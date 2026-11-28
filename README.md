@@ -56,6 +56,7 @@ Kartdata: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
 - **Servern bestämmer.** Klienten skickar bara ordrar. Servern validerar, simulerar och skickar händelser.
 - **`sim` är deterministisk.** Ingen `Math.random()`, `Date.now()` eller I/O. All slump går via den seedade RNG:n i state.
 - **Innehållet är data.** Nya provinser, nationer och events läggs i `packages/data/scenarios/`, inte i kod.
+- **Spelet är på engelska.** All text som spelaren ser skrivs på engelska: UI, nationsnamn, events och felmeddelanden. Kod-kommentarer och dokumentation får vara på svenska.
 - **1 tick = 1 speltimme.** Hastighet 1–5 (se `SPEED_MS_PER_TICK`).
 
 ## Status

@@ -235,26 +235,26 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     <div className="mapwrap" ref={wrapRef}>
       <canvas ref={glRef} className="maplayer" />
       <canvas ref={overlayRef} className="maplayer overlay" />
-      {!map && !error && <div className="maploading">Laddar karta…</div>}
+      {!map && !error && <div className="maploading">Loading map…</div>}
       {error && <div className="maploading error">{error}</div>}
       {(unit || province) && (
         <div className="infobar">
           {unit ? (
             <>
-              <strong>{unit.name}</strong> i {state.provinces[unit.location]?.name}
+              <strong>{unit.name}</strong> in {state.provinces[unit.location]?.name}
               {unit.path.length > 0
                 ? ` → ${state.provinces[unit.path[unit.path.length - 1]!]?.name}`
-                : " – tryck på en provins för att flytta"}
+                : " – tap a province to move"}
               {unit.path.length > 0 && (
-                <button onClick={() => onOrder({ type: "halt", unitId: unit.id })}>Stoppa</button>
+                <button onClick={() => onOrder({ type: "halt", unitId: unit.id })}>Halt</button>
               )}
             </>
           ) : (
             province && (
               <>
                 <strong>{province.name}</strong> · {state.nations[province.owner]?.name}
-                {province.controller !== province.owner && ` (ockuperad av ${state.nations[province.controller]?.name})`}
-                {" · infra "}
+                {province.controller !== province.owner && ` (occupied by ${state.nations[province.controller]?.name})`}
+                {" · infrastructure "}
                 {Math.round(province.infra * 100)}%
               </>
             )

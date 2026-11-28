@@ -33,14 +33,14 @@ wss.on("connection", (ws) => {
     try {
       parsed = JSON.parse(String(raw));
     } catch {
-      return conn.send({ type: "error", message: "Ogiltig JSON" });
+      return conn.send({ type: "error", message: "Invalid JSON" });
     }
     const msg = ClientMessageSchema.safeParse(parsed);
-    if (!msg.success) return conn.send({ type: "error", message: "Ogiltigt meddelande" });
+    if (!msg.success) return conn.send({ type: "error", message: "Invalid message" });
     match.handle(conn, msg.data);
   });
 
   ws.on("close", () => match.disconnect(conn.id));
 });
 
-console.log(`overthewire-server: scenario "${scenario.name}" på ws://localhost:${PORT}`);
+console.log(`overthewire-server: scenario "${scenario.name}" on ws://localhost:${PORT}`);

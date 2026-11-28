@@ -461,7 +461,7 @@ async function main() {
     }
     if (!name) {
       const topAdmin = [...s.admins.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
-      const adminName = topAdmin > 0 ? String(admin[topAdmin - 1]!.properties.name) : "Okänd";
+      const adminName = topAdmin > 0 ? String(admin[topAdmin - 1]!.properties.name) : "Unknown";
       name = adminName;
       for (let n = 2; usedNames.has(name); n++) name = `${adminName}${ROMAN[n] ?? ` ${n}`}`;
     }

@@ -45,18 +45,18 @@ export class Match {
   handle(conn: Connection, msg: ClientMessage) {
     switch (msg.type) {
       case "join": {
-        if (!this.state.nations[msg.nation]) return conn.send({ type: "error", message: "Okänd nation" });
+        if (!this.state.nations[msg.nation]) return conn.send({ type: "error", message: "Unknown nation" });
         const taken = [...this.connections.values()].some(
           (c) => c !== conn && c.player?.nation === msg.nation,
         );
-        if (taken) return conn.send({ type: "error", message: "Nationen är redan tagen" });
-        conn.player = { name: msg.name || "Spelare", nation: msg.nation };
+        if (taken) return conn.send({ type: "error", message: "That nation is already taken" });
+        conn.player = { name: msg.name || "Player", nation: msg.nation };
         this.sendWelcome(conn);
         this.broadcastPlayers();
         return;
       }
       case "order": {
-        if (!conn.player) return conn.send({ type: "orderRejected", reason: "Välj en nation först" });
+        if (!conn.player) return conn.send({ type: "orderRejected", reason: "Choose a nation first" });
         const result = applyOrder(this.state, conn.player.nation, msg.order);
         if (!result.ok) return conn.send({ type: "orderRejected", reason: result.reason });
         // Ny väg påverkar UI direkt: skicka ny snapshot av enheten via en full welcome tills diff-format för ordrar finns.

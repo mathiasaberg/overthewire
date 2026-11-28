@@ -119,7 +119,7 @@ export function useGame(): GameView {
     setLastError(null);
     const ws = wsRef.current;
     if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
-    else setLastError("Inte ansluten till servern – försöker igen …");
+    else setLastError("Not connected to the server – retrying…");
   }, []);
 
   return { status, state, mapId, you, players, ...clock, lastError, send };
