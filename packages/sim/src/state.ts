@@ -32,6 +32,8 @@ export interface Nation {
   name: string;
   /** Färg som hex, t.ex. "#6b6b6b". */
   color: string;
+  /** Visas som spelbar i lobbyn. */
+  playable?: boolean;
 }
 
 export interface Unit {

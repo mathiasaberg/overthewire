@@ -23,7 +23,19 @@ button:disabled { opacity: 0.4; }
 input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 4px; }
 
 .center { display: grid; place-content: center; height: 100%; text-align: center; gap: 12px; padding: 16px; }
+.join {
+  /* Scrollbar och toppjusterad, så att inget hamnar utanför skärmen när listan är lång. */
+  display: flex; flex-direction: column; align-items: stretch;
+  height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  max-width: 520px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 16px 32px;
+  place-content: start;
+}
+.join h1 { margin: 8px 0 0; }
 .join .nations { display: grid; gap: 8px; }
+.join .nations.grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); margin-top: 8px; }
+.join button.small { font-size: 0.9em; }
+.join .others { text-align: left; }
+.join .others summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .join .nations button { border-left-width: 10px; }
 .error { color: var(--accent); }
 .status { font-size: 0.85em; opacity: 0.7; }

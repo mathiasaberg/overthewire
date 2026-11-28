@@ -123,7 +123,7 @@ export function createInitialState({ scenario, map }: LoadedScenario): GameState
     startDate: scenario.startDate,
     rngState: scenario.seed,
     provinces,
-    nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color }])),
+    nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable }])),
     units,
     nextUnitSeq: scenario.units.length + 1,
   };

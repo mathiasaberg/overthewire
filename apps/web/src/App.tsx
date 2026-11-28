@@ -21,10 +21,12 @@ export function App() {
         <h1>Over the Wire</h1>
         <p>Välj nation</p>
         <input placeholder="Ditt namn" value={name} onChange={(e) => setName(e.target.value)} maxLength={32} />
-        <div className="nations">
-          {Object.values(state.nations).map((n) => (
+        {(() => {
+          const all = Object.values(state.nations);
+          const button = (n: (typeof all)[number], small = false) => (
             <button
               key={n.tag}
+              className={small ? "small" : ""}
               disabled={taken.has(n.tag)}
               style={{ borderColor: n.color }}
               onClick={() => {
@@ -35,8 +37,20 @@ export function App() {
               {n.name}
               {taken.has(n.tag) ? " (tagen)" : ""}
             </button>
-          ))}
-        </div>
+          );
+          const others = all.filter((n) => !n.playable);
+          return (
+            <>
+              <div className="nations">{all.filter((n) => n.playable).map((n) => button(n))}</div>
+              {others.length > 0 && (
+                <details className="others">
+                  <summary>Övriga nationer ({others.length}) – för test</summary>
+                  <div className="nations grid">{others.map((n) => button(n, true))}</div>
+                </details>
+              )}
+            </>
+          );
+        })()}
         {joining && !game.lastError && <p>Ansluter som {joining} …</p>}
         {game.lastError && <p className="error">{game.lastError}</p>}
         <p className="status">

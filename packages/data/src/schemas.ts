@@ -49,6 +49,8 @@ export const NationSchema = z.object({
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   /** Standardvärde för infrastruktur i nationens provinser. */
   infra: z.number().min(0).max(1).default(0.5),
+  /** Spelbar i lobbyn (övriga styrs av AI när den finns). */
+  playable: z.boolean().default(false),
 });
 
 export const UnitSchema = z.object({

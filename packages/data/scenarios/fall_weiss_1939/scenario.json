@@ -5,8 +5,8 @@
   "seed": 19390901,
   "map": "baltic_test",
   "nations": [
-    { "tag": "GER", "name": "Tyskland", "color": "#77776b", "infra": 0.8 },
-    { "tag": "POL", "name": "Polen", "color": "#b5626e", "infra": 0.45 },
+    { "tag": "GER", "name": "Tyskland", "color": "#77776b", "infra": 0.8, "playable": true },
+    { "tag": "POL", "name": "Polen", "color": "#b5626e", "infra": 0.45, "playable": true },
     { "tag": "DAN", "name": "Fria staden Danzig", "color": "#c9a96b", "infra": 0.8 },
     { "tag": "SOV", "name": "Sovjetunionen", "color": "#8f3d33", "infra": 0.35 },
     { "tag": "LIT", "name": "Litauen", "color": "#b9a24c", "infra": 0.4 },
