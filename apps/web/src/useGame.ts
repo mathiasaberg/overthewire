@@ -63,13 +63,17 @@ export function useGame(): GameView {
       setStatus("connecting");
       const ws = new WebSocket(SERVER_URL);
       wsRef.current = ws;
+      // Händelser från en gammal socket (t.ex. efter React StrictMode eller återanslutning) ignoreras.
+      const current = () => wsRef.current === ws;
       ws.onopen = () => {
+        if (!current()) return;
         retry = 0;
         setStatus("open");
         // Återanslut till samma nation efter tapp.
         if (joinRef.current) ws.send(JSON.stringify(joinRef.current));
       };
       ws.onmessage = (ev) => {
+        if (!current()) return;
         const msg = JSON.parse(String(ev.data)) as ServerMessage;
         switch (msg.type) {
           case "welcome":
@@ -97,8 +101,8 @@ export function useGame(): GameView {
         }
       };
       ws.onclose = () => {
+        if (stopped || !current()) return;
         setStatus("closed");
-        if (stopped) return;
         timer = setTimeout(open, Math.min(1000 * 2 ** retry++, 10_000));
       };
     };
@@ -115,6 +119,7 @@ export function useGame(): GameView {
     setLastError(null);
     const ws = wsRef.current;
     if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
+    else setLastError("Inte ansluten till servern – försöker igen …");
   }, []);
 
   return { status, state, mapId, you, players, ...clock, lastError, send };

@@ -6,6 +6,7 @@ import { useGame } from "./useGame.js";
 export function App() {
   const game = useGame();
   const [name, setName] = useState("");
+  const [joining, setJoining] = useState<string | null>(null);
   const { state, you, send } = game;
   const onOrder = useCallback((order: Order) => send({ type: "order", order }), [send]);
 
@@ -26,14 +27,21 @@ export function App() {
               key={n.tag}
               disabled={taken.has(n.tag)}
               style={{ borderColor: n.color }}
-              onClick={() => game.send({ type: "join", nation: n.tag, name: name.trim() || "Spelare" })}
+              onClick={() => {
+                setJoining(n.name);
+                game.send({ type: "join", nation: n.tag, name: name.trim() || "Spelare" });
+              }}
             >
               {n.name}
               {taken.has(n.tag) ? " (tagen)" : ""}
             </button>
           ))}
         </div>
+        {joining && !game.lastError && <p>Ansluter som {joining} …</p>}
         {game.lastError && <p className="error">{game.lastError}</p>}
+        <p className="status">
+          Server: {game.status === "open" ? "ansluten" : game.status === "connecting" ? "ansluter …" : "frånkopplad"}
+        </p>
       </div>
     );
   }

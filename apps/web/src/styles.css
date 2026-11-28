@@ -26,6 +26,7 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 .join .nations { display: grid; gap: 8px; }
 .join .nations button { border-left-width: 10px; }
 .error { color: var(--accent); }
+.status { font-size: 0.85em; opacity: 0.7; }
 
 .game { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
 .topbar, .clockbar {
