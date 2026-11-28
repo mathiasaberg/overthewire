@@ -53,9 +53,20 @@ export const NationSchema = z.object({
   playable: z.boolean().default(false),
 });
 
+export const UnitTypeSchema = z.object({
+  id: z.string().regex(/^[a-z0-9_]+$/),
+  name: z.string().min(1),
+  symbol: z.enum(["infantry", "armor", "motorized", "cavalry", "mountain"]),
+  speed: z.number().positive(),
+  attack: z.number().min(0),
+  defense: z.number().min(0),
+  maxOrg: z.number().positive(),
+});
+
 export const UnitSchema = z.object({
   owner: tag,
   name: z.string().min(1),
+  type: z.string(),
   location: provinceId,
   strength: z.number().min(0).max(100).default(100),
 });
@@ -71,7 +82,11 @@ export const ScenarioSchema = z.object({
   /** Avvikelser från kartans standardvärden, per provins-id. */
   provinces: z.record(provinceId, ProvinceSetupSchema).default({}),
   units: z.array(UnitSchema),
+  /** Krig som pågår vid start, som par av nationstaggar. */
+  wars: z.array(z.tuple([tag, tag])).default([]),
 });
+
+export type UnitTypeData = z.infer<typeof UnitTypeSchema>;
 
 export type MapData = z.infer<typeof MapSchema>;
 

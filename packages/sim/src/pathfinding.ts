@@ -1,43 +1,69 @@
-import type { GameState, Province, ProvinceId, Terrain } from "./state.js";
+import { canEnter, isHostile } from "./diplomacy.js";
+import type { GameState, Province, ProvinceId, Terrain, Unit } from "./state.js";
 
-const TERRAIN_FACTOR: Record<Terrain, number> = {
+/** Hur mycket långsammare man tar sig fram i terrängen (1 = slätt). */
+export const TERRAIN_MOVE: Record<Terrain, number> = {
   plains: 1,
   urban: 1,
-  forest: 1.5,
-  hills: 1.5,
-  marsh: 2,
-  mountain: 2.5,
+  forest: 1.4,
+  hills: 1.4,
+  marsh: 1.8,
+  mountain: 2.2,
 };
 
-/** Basnivå: timmar att förflytta sig in i en slättprovins med full infrastruktur. */
-const BASE_HOURS = 24;
-
-/** Antal timmar det tar att gå in i en provins. */
-export function moveCostHours(province: Province): number {
-  const infraFactor = 0.5 + province.infra; // 0.5 (ingen infra) – 1.5 (full)
-  return Math.ceil((BASE_HOURS * TERRAIN_FACTOR[province.terrain] * 1.5) / infraFactor);
+/** Infrastruktur 0–1 → faktor på restiden (dålig infra = långsammare). */
+function infraFactor(infra: number) {
+  return 1.4 - 0.6 * infra; // 1.4 (ingen) – 0.8 (full)
 }
 
+export function distanceKm(state: GameState, a: Province, b: Province): number {
+  return Math.hypot(a.x - b.x, a.y - b.y) * state.kmPerPixel;
+}
+
+/** Timmar för en enhet av given hastighet att förflytta sig från `from` in i `to`. */
+export function moveHours(state: GameState, speedKmh: number, from: Province, to: Province): number {
+  const hours = (distanceKm(state, from, to) / speedKmh) * TERRAIN_MOVE[to.terrain] * infraFactor(to.infra);
+  return Math.max(1, Math.ceil(hours));
+}
+
+/** Att marschera in i fiendeland (säkra, ockupera) tar längre tid än i eget land. */
+export const HOSTILE_MOVE_FACTOR = 1.5;
+
+/** Restid för en viss enhet mellan två grannprovinser, med hänsyn till fiendeland. */
+export function stepHours(state: GameState, unit: Unit, from: Province, to: Province): number | null {
+  const type = state.unitTypes[unit.type];
+  if (!type) return null;
+  const base = moveHours(state, type.speed, from, to);
+  return isHostile(state, unit.owner, to) ? Math.ceil(base * HOSTILE_MOVE_FACTOR) : base;
+}
+
+/** Restid för enhetens nästa steg (för förloppsstaplar m.m.). */
+export function nextStepHours(state: GameState, unit: Unit): number | null {
+  const next = unit.path[0];
+  if (next === undefined) return null;
+  const from = state.provinces[unit.location];
+  const to = state.provinces[next];
+  if (!from || !to) return null;
+  return stepHours(state, unit, from, to);
+}
+
+/** Extra kostnad (timmar) för att gå genom fientliga provinser, så att vägar genom eget land föredras. */
+const HOSTILE_PENALTY = 48;
+
 /**
- * A* på provinsgrafen. Returnerar vägen exklusive startprovinsen, eller null om ingen väg finns.
- * `canEnter` avgör vilka provinser som får passeras (t.ex. bara egna/allierade, eller fiender i krig).
+ * A* på provinsgrafen för en viss enhet. Returnerar vägen exklusive startprovinsen,
+ * eller null om ingen väg finns. Vägen får gå genom egna provinser och genom provinser
+ * som kontrolleras av fiender (varje sådant steg blir ett anfall eller en ockupation).
  */
-export function findPath(
-  state: GameState,
-  from: ProvinceId,
-  to: ProvinceId,
-  canEnter: (p: Province) => boolean = () => true,
-): ProvinceId[] | null {
+export function findPath(state: GameState, unit: Unit, to: ProvinceId): ProvinceId[] | null {
+  const from = unit.location;
   if (from === to) return [];
   const goal = state.provinces[to];
-  if (!goal || !state.provinces[from] || !canEnter(goal)) return null;
+  const type = state.unitTypes[unit.type];
+  if (!goal || !state.provinces[from] || !type || !canEnter(state, unit.owner, goal)) return null;
 
-  // Heuristik: avstånd × lägsta möjliga kostnad per avståndsenhet. Kartenheter är godtyckliga,
-  // så vi håller den låg (admissible) genom en liten faktor.
-  const h = (id: ProvinceId) => {
-    const p = state.provinces[id]!;
-    return Math.hypot(p.x - goal.x, p.y - goal.y) * 0.01;
-  };
+  // Tillåten heuristik: fågelvägen i bästa möjliga terräng och infrastruktur.
+  const h = (id: ProvinceId) => (distanceKm(state, state.provinces[id]!, goal) / type.speed) * 0.8;
 
   const g = new Map<ProvinceId, number>([[from, 0]]);
   const cameFrom = new Map<ProvinceId, ProvinceId>();
@@ -69,8 +95,9 @@ export function findPath(
     const cur = state.provinces[current]!;
     for (const nId of cur.neighbors) {
       const n = state.provinces[nId];
-      if (!n || !canEnter(n)) continue;
-      const tentative = g.get(current)! + moveCostHours(n);
+      if (!n || !canEnter(state, unit.owner, n)) continue;
+      const step = moveHours(state, type.speed, cur, n) + (isHostile(state, unit.owner, n) ? HOSTILE_PENALTY : 0);
+      const tentative = g.get(current)! + step;
       if (tentative < (g.get(nId) ?? Infinity)) {
         g.set(nId, tentative);
         cameFrom.set(nId, current);

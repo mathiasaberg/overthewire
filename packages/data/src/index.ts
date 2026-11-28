@@ -2,11 +2,13 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
-import type { GameState, Province, Unit } from "@otw/sim";
+import { addWar, type GameState, type Province, type Unit } from "@otw/sim";
 import {
   EventSchema,
   MapSchema,
   ScenarioSchema,
+  UnitTypeSchema,
+  type UnitTypeData,
   type EventData,
   type MapData,
   type ScenarioData,
@@ -29,10 +31,15 @@ export function loadMap(id: string): MapData {
   return MapSchema.parse(JSON.parse(readFileSync(join(MAPS_ROOT, id, "provinces.json"), "utf8")));
 }
 
+export function loadUnitTypes(): UnitTypeData[] {
+  return UnitTypeSchema.array().parse(JSON.parse(readFileSync(join(ROOT, "unit_types.json"), "utf8")));
+}
+
 export interface LoadedScenario {
   scenario: ScenarioData;
   events: EventData[];
   map: MapData;
+  unitTypes: UnitTypeData[];
 }
 
 export function loadScenario(id: string): LoadedScenario {
@@ -45,11 +52,11 @@ export function loadScenario(id: string): LoadedScenario {
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
   }
-  return { scenario, events, map: loadMap(scenario.map) };
+  return { scenario, events, map: loadMap(scenario.map), unitTypes: loadUnitTypes() };
 }
 
 /** Semantiska kontroller som Zod inte kan göra: referenser, symmetri osv. */
-export function checkScenario({ scenario, events, map }: LoadedScenario): string[] {
+export function checkScenario({ scenario, events, map, unitTypes }: LoadedScenario): string[] {
   const errors: string[] = [];
   const provinces = new Map(map.provinces.map((p) => [p.id, p]));
   const tags = new Set(scenario.nations.map((n) => n.tag));
@@ -74,7 +81,13 @@ export function checkScenario({ scenario, events, map }: LoadedScenario): string
     if (!provinces.has(id)) errors.push(`Scenario: okänd provins ${id}`);
     if (setup.controller && !tags.has(setup.controller)) errors.push(`${id}: okänd kontrollant ${setup.controller}`);
   }
+  const typeIds = new Set(unitTypes.map((t) => t.id));
+  if (typeIds.size !== unitTypes.length) errors.push("Dubbletter bland enhetstyper");
+  for (const [a, b] of scenario.wars) {
+    if (!tags.has(a) || !tags.has(b) || a === b) errors.push(`Ogiltigt krig: ${a}–${b}`);
+  }
   for (const u of scenario.units) {
+    if (!typeIds.has(u.type)) errors.push(`Enhet ${u.name}: okänd enhetstyp ${u.type}`);
     if (!tags.has(u.owner)) errors.push(`Enhet ${u.name}: okänd ägare ${u.owner}`);
     if (!provinces.has(u.location)) errors.push(`Enhet ${u.name}: okänd provins ${u.location}`);
   }
@@ -95,7 +108,7 @@ export function checkScenario({ scenario, events, map }: LoadedScenario): string
 }
 
 /** Skapar ett startläge för simuleringen från karta + scenario. */
-export function createInitialState({ scenario, map }: LoadedScenario): GameState {
+export function createInitialState({ scenario, map, unitTypes }: LoadedScenario): GameState {
   const nations = Object.fromEntries(scenario.nations.map((n) => [n.tag, n]));
   const provinces: Record<string, Province> = {};
   for (const p of map.provinces) {
@@ -113,18 +126,25 @@ export function createInitialState({ scenario, map }: LoadedScenario): GameState
       y: p.y,
     };
   }
+  const types = Object.fromEntries(unitTypes.map((t) => [t.id, t]));
   const units: Record<string, Unit> = {};
   scenario.units.forEach((u, i) => {
-    const id = `u${i + 1}`;
-    units[id] = { id, ...u, path: [], progress: 0 };
+    const id = `u${String(i + 1).padStart(3, "0")}`;
+    units[id] = { id, ...u, org: types[u.type]?.maxOrg ?? 0, path: [], progress: 0 };
   });
-  return {
+  const state: GameState = {
     tick: 0,
     startDate: scenario.startDate,
     rngState: scenario.seed,
+    kmPerPixel: map.kmPerPixel,
+    unitTypes: types,
+    wars: [],
+    battles: {},
     provinces,
     nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable }])),
     units,
     nextUnitSeq: scenario.units.length + 1,
   };
+  for (const [a, b] of scenario.wars) addWar(state, a, b);
+  return state;
 }

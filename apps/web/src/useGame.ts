@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ClientMessage, PlayerInfo, ServerMessage } from "@otw/protocol";
+import { applyPatch, type ClientMessage, type PlayerInfo, type ServerMessage } from "@otw/protocol";
 import type { GameState, SimEvent } from "@otw/sim";
 
 export type ConnStatus = "connecting" | "open" | "closed";
@@ -14,25 +14,54 @@ export interface GameView {
   paused: boolean;
   pausedBy: string[];
   lastError: string | null;
+  log: LogEntry[];
   send: (msg: ClientMessage) => void;
 }
 
 const SERVER_URL =
   import.meta.env.VITE_SERVER_URL ?? `ws://${window.location.hostname}:8787`;
 
-function applyEvents(state: GameState, tick: number, events: SimEvent[]): GameState {
-  const next: GameState = { ...state, tick, units: { ...state.units } };
-  for (const e of events) {
-    if (e.type === "unitMoved") {
-      const u = next.units[e.unitId];
-      if (!u) continue;
-      next.units[e.unitId] = { ...u, location: e.to, path: u.path.slice(1), progress: 0 };
-    } else if (e.type === "unitProgress") {
-      const u = next.units[e.unitId];
-      if (u) next.units[e.unitId] = { ...u, progress: e.progress };
+export interface LogEntry {
+  id: number;
+  tick: number;
+  text: string;
+  /** "good" = bra för spelaren, "bad" = dåligt, "info" = neutralt. */
+  tone: "good" | "bad" | "info";
+}
+
+let logSeq = 0;
+
+/** Gör om simhändelser till korta notiser på engelska, ur spelarens perspektiv. */
+function describe(state: GameState, prev: GameState, you: string | null, e: SimEvent): LogEntry | null {
+  const nation = (t: string) => state.nations[t]?.name ?? t;
+  const province = (id: string) => state.provinces[id]?.name ?? id;
+  const unit = (id: string) => state.units[id] ?? prev.units[id];
+  const entry = (text: string, tone: LogEntry["tone"]): LogEntry => ({ id: ++logSeq, tick: state.tick, text, tone });
+  switch (e.type) {
+    case "warDeclared":
+      return entry(`${nation(e.attacker)} declared war on ${nation(e.defender)}`, e.defender === you ? "bad" : "info");
+    case "provinceCaptured":
+      return entry(`${nation(e.by)} captured ${province(e.province)}`, e.by === you ? "good" : e.from === you ? "bad" : "info");
+    case "unitDestroyed":
+      return entry(`${e.name} destroyed${e.encircled ? " (encircled)" : ""} at ${province(e.province)}`, e.owner === you ? "bad" : "good");
+    case "unitRetreated": {
+      const u = unit(e.unitId);
+      if (!u || u.owner !== you) return null;
+      return entry(`${u.name} retreated to ${province(e.to)}`, "bad");
     }
+    case "attackStalled": {
+      const u = unit(e.unitId);
+      if (!u || u.owner !== you) return null;
+      return entry(`${u.name}: attack on ${province(e.province)} has stalled`, "bad");
+    }
+    case "battleStarted": {
+      const b = state.battles[e.province];
+      const involved = b && [...b.attackers, ...b.defenders].some((id) => unit(id)?.owner === you);
+      return involved ? entry(`Battle at ${province(e.province)}`, "info") : null;
+    }
+    default:
+      return null;
   }
-  return next;
 }
 
 /** WebSocket-anslutning med automatisk återanslutning (viktigt på mobilnät). */
@@ -44,6 +73,9 @@ export function useGame(): GameView {
   const [players, setPlayers] = useState<PlayerInfo[]>([]);
   const [clock, setClock] = useState({ speed: 2, paused: true, pausedBy: [] as string[] });
   const [lastError, setLastError] = useState<string | null>(null);
+  const [log, setLog] = useState<LogEntry[]>([]);
+  const youRef = useRef<string | null>(null);
+  const stateRef = useRef<GameState | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
 
   // Felmeddelanden försvinner av sig själva efter en stund.
@@ -77,15 +109,25 @@ export function useGame(): GameView {
         const msg = JSON.parse(String(ev.data)) as ServerMessage;
         switch (msg.type) {
           case "welcome":
+            stateRef.current = msg.snapshot;
             setState(msg.snapshot);
             setMapId(msg.mapId);
             setYou(msg.you);
+            youRef.current = msg.you?.nation ?? null;
             setPlayers(msg.players);
             setClock((c) => ({ ...c, speed: msg.speed, paused: msg.paused }));
             break;
-          case "events":
-            setState((s) => (s ? applyEvents(s, msg.tick, msg.events) : s));
+          case "patch":
+          {
+            const s = stateRef.current;
+            if (!s) break;
+            const next = applyPatch(s, msg);
+            stateRef.current = next;
+            setState(next);
+            const entries = msg.events.flatMap((e) => describe(next, s, youRef.current, e) ?? []).reverse();
+            if (entries.length) setLog((l) => [...entries, ...l].slice(0, 30));
             break;
+          }
           case "clock":
             setClock({ speed: msg.speed, paused: msg.paused, pausedBy: msg.pausedBy });
             break;
@@ -122,5 +164,5 @@ export function useGame(): GameView {
     else setLastError("Not connected to the server – retrying…");
   }, []);
 
-  return { status, state, mapId, you, players, ...clock, lastError, send };
+  return { status, state, mapId, you, players, ...clock, lastError, log, send };
 }

@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { dateAt, formatDate, type Order, type Speed } from "@otw/sim";
 import { MapCanvas } from "./map/MapCanvas.js";
-import { useGame } from "./useGame.js";
+import { useGame, type LogEntry } from "./useGame.js";
 
 export function App() {
   const game = useGame();
@@ -61,16 +61,23 @@ export function App() {
   }
 
   const date = formatDate(dateAt(state.startDate, state.tick));
+  const enemies = state.wars
+    .filter(([a, b]) => a === you.nation || b === you.nation)
+    .map(([a, b]) => state.nations[a === you.nation ? b : a]?.name ?? "?");
   return (
     <div className="game">
       <header className="topbar">
         <span className="flag" style={{ background: state.nations[you.nation]?.color }} />
         <strong>{state.nations[you.nation]?.name}</strong>
+        {enemies.length > 0 && <span className="wars">At war with {enemies.join(", ")}</span>}
         <span className="date">{date}</span>
-        <span className={`conn conn-${game.status}`} title={`Anslutning: ${game.status}`} />
+        <span className={`conn conn-${game.status}`} title={`Connection: ${game.status}`} />
       </header>
 
-      {game.mapId && <MapCanvas mapId={game.mapId} state={state} you={you.nation} onOrder={onOrder} />}
+      <div className="mainarea">
+        {game.mapId && <MapCanvas mapId={game.mapId} state={state} you={you.nation} onOrder={onOrder} />}
+        <EventLog entries={game.log} tick={state.tick} startDate={state.startDate} />
+      </div>
 
       <footer className="clockbar">
         <button
@@ -95,4 +102,25 @@ export function App() {
       {game.lastError && <div className="toast">{game.lastError}</div>}
     </div>
   );
+}
+
+/** De senaste händelserna. Nya notiser syns tydligt en stund och tonar sedan ner. */
+function EventLog({ entries, tick, startDate }: { entries: LogEntry[]; tick: number; startDate: string }) {
+  const [open, setOpen] = useState(false);
+  if (entries.length === 0) return null;
+  const shown = open ? entries.slice(0, 12) : entries.slice(0, 3);
+  return (
+    <div className={`eventlog ${open ? "open" : ""}`} onClick={() => setOpen((o) => !o)}>
+      {shown.map((e) => (
+        <div key={e.id} className={`logentry ${e.tone} ${tick - e.tick > 48 && !open ? "old" : ""}`}>
+          <span className="logdate">{shortDate(startDate, e.tick)}</span> {e.text}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function shortDate(startDate: string, tick: number) {
+  const d = dateAt(startDate, tick);
+  return `${d.day}/${d.month}`;
 }

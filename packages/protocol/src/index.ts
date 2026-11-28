@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { GameState, SimEvent } from "@otw/sim";
+import type { Battle, GameState, NationTag, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
 
 /** Meddelanden klient → server. Allt som kommer in valideras med Zod på servern. */
 export const ClientMessageSchema = z.discriminatedUnion("type", [
@@ -9,6 +9,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
     order: z.discriminatedUnion("type", [
       z.object({ type: z.literal("move"), unitId: z.string(), target: z.string() }),
       z.object({ type: z.literal("halt"), unitId: z.string() }),
+      z.object({ type: z.literal("declareWar"), target: z.string().regex(/^[A-Z]{3}$/) }),
     ]),
   }),
   z.object({ type: z.literal("setSpeed"), speed: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]) }),
@@ -21,10 +22,25 @@ export interface PlayerInfo {
   nation: string;
 }
 
+/**
+ * Ändringar sedan förra patchen. Enheter skickas som hela objekt (idempotent),
+ * så klienten kan bara ersätta dem. Fält som saknas har inte ändrats.
+ */
+export interface StatePatch {
+  tick: number;
+  units: Unit[];
+  removedUnits: UnitId[];
+  provinces: { id: ProvinceId; controller: NationTag }[];
+  battles?: Record<ProvinceId, Battle>;
+  wars?: [NationTag, NationTag][];
+  /** Händelser för notiser och logg. */
+  events: SimEvent[];
+}
+
 /** Meddelanden server → klient. */
 export type ServerMessage =
   | { type: "welcome"; mapId: string; you: PlayerInfo | null; snapshot: GameState; speed: number; paused: boolean; players: PlayerInfo[] }
-  | { type: "events"; tick: number; events: SimEvent[] }
+  | ({ type: "patch" } & StatePatch)
   | { type: "clock"; speed: number; paused: boolean; pausedBy: string[] }
   | { type: "players"; players: PlayerInfo[] }
   | { type: "orderRejected"; reason: string }
@@ -32,4 +48,24 @@ export type ServerMessage =
 
 export function encode(msg: ServerMessage | ClientMessage): string {
   return JSON.stringify(msg);
+}
+
+/** Applicerar en patch på ett state (används av klienten). Returnerar ett nytt state-objekt. */
+export function applyPatch(state: GameState, patch: StatePatch): GameState {
+  const next: GameState = { ...state, tick: patch.tick };
+  if (patch.units.length || patch.removedUnits.length) {
+    next.units = { ...state.units };
+    for (const u of patch.units) next.units[u.id] = u;
+    for (const id of patch.removedUnits) delete next.units[id];
+  }
+  if (patch.provinces.length) {
+    next.provinces = { ...state.provinces };
+    for (const p of patch.provinces) {
+      const cur = next.provinces[p.id];
+      if (cur) next.provinces[p.id] = { ...cur, controller: p.controller };
+    }
+  }
+  if (patch.battles) next.battles = patch.battles;
+  if (patch.wars) next.wars = patch.wars;
+  return next;
 }

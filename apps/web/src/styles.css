@@ -41,6 +41,23 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 .status { font-size: 0.85em; opacity: 0.7; }
 
 .game { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
+.mainarea { position: relative; min-height: 0; display: grid; }
+.mainarea > .mapwrap { grid-area: 1 / 1; }
+.wars { color: #e8a08f; font-size: 0.9em; margin-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.eventlog {
+  position: absolute; top: 8px; left: 8px; max-width: min(360px, calc(100% - 16px));
+  display: flex; flex-direction: column; gap: 4px; cursor: pointer; z-index: 2;
+}
+.logentry {
+  background: rgba(43, 42, 36, 0.88); color: #efe6cf; padding: 4px 8px; border-radius: 3px;
+  font-size: 13px; border-left: 4px solid #9a927c; transition: opacity 0.6s;
+}
+.logentry.good { border-left-color: #7fc46a; }
+.logentry.bad { border-left-color: #d0573f; }
+.logentry.old { opacity: 0.55; }
+.logdate { opacity: 0.6; font-variant-numeric: tabular-nums; }
+.eventlog.open { max-height: 60%; overflow-y: auto; }
 .topbar, .clockbar {
   display: flex; align-items: center; gap: 8px; padding: 8px 12px;
   background: var(--ink); color: var(--paper);
@@ -69,7 +86,24 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
   background: rgba(239, 230, 207, 0.95); border: 2px solid var(--ink); border-radius: 4px;
   padding: 6px 10px; font-size: 15px;
 }
-.infobar button { margin-left: auto; min-height: 36px; }
+.infobar { flex-direction: column; align-items: stretch; max-height: 45%; overflow-y: auto; }
+.infohead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.infohead .hint { opacity: 0.7; font-size: 0.9em; }
+.infohead button { margin-left: auto; min-height: 36px; }
+button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
+.battleinfo { color: #8b2e1f; font-weight: bold; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 2px 8px;
+  font-size: 13px; background: #e4dabf; border-width: 1px; opacity: 0.7;
+}
+.chip.on { opacity: 1; background: #f7efd9; border-color: #c9a227; border-width: 2px; }
+.chip:disabled { opacity: 1; cursor: default; }
+.symbolicon { width: 26px; height: 18px; display: block; }
+.chipname { max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chipstat { font-variant-numeric: tabular-nums; opacity: 0.8; }
+.orgbar { width: 28px; height: 4px; background: rgba(0,0,0,0.25); display: inline-block; position: relative; }
+.orgbar > span { position: absolute; left: 0; top: 0; bottom: 0; }
 @media (min-width: 800px) {
   .infobar { left: auto; right: 12px; bottom: 12px; max-width: 420px; }
 }

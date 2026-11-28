@@ -1,0 +1,7 @@
+[
+  { "id": "infantry", "name": "Infantry Division", "symbol": "infantry", "speed": 2.5, "attack": 4, "defense": 6, "maxOrg": 60 },
+  { "id": "mountain", "name": "Mountain Division", "symbol": "mountain", "speed": 2.5, "attack": 4, "defense": 7, "maxOrg": 70 },
+  { "id": "cavalry", "name": "Cavalry Division", "symbol": "cavalry", "speed": 4, "attack": 3, "defense": 3, "maxOrg": 50 },
+  { "id": "motorized", "name": "Motorized Division", "symbol": "motorized", "speed": 5, "attack": 5, "defense": 5, "maxOrg": 50 },
+  { "id": "armor", "name": "Panzer Division", "symbol": "armor", "speed": 6, "attack": 10, "defense": 4, "maxOrg": 60 }
+]

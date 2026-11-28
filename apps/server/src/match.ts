@@ -1,5 +1,5 @@
 import { applyOrder, SPEED_MS_PER_TICK, step, type GameState, type SimEvent, type Speed } from "@otw/sim";
-import type { ClientMessage, PlayerInfo, ServerMessage } from "@otw/protocol";
+import type { ClientMessage, PlayerInfo, ServerMessage, StatePatch } from "@otw/protocol";
 
 export interface Connection {
   id: string;
@@ -7,12 +7,12 @@ export interface Connection {
   send(msg: ServerMessage): void;
 }
 
-/** Hur ofta händelser skickas ut till klienterna, oberoende av spelhastighet. */
+/** Hur ofta ändringar skickas ut till klienterna, oberoende av spelhastighet. */
 const BROADCAST_MS = 100;
 
 /**
  * En match = ett spelparti. Äger simuleringen och klockan.
- * Fas 0: en match per serverprocess, ingen persistens än.
+ * Klienter får en full snapshot när de ansluter och därefter patchar med det som ändrats.
  */
 export class Match {
   private speed: Speed = 2;
@@ -22,12 +22,20 @@ export class Match {
   private tickTimer: NodeJS.Timeout | null = null;
   private broadcastTimer: NodeJS.Timeout;
 
+  // Det som senast skickades, för att räkna ut patchar.
+  private sentUnits = new Map<string, string>();
+  private sentControllers = new Map<string, string>();
+  private sentBattles = "";
+  private sentWars = "";
+  private sentTick = -1;
+
   constructor(
     private state: GameState,
     private mapId: string,
   ) {
     // Matchen startar pausad tills någon trycker play.
     this.pausedBy.add("lobby");
+    this.markAllSent();
     this.broadcastTimer = setInterval(() => this.flush(), BROADCAST_MS);
   }
 
@@ -46,9 +54,7 @@ export class Match {
     switch (msg.type) {
       case "join": {
         if (!this.state.nations[msg.nation]) return conn.send({ type: "error", message: "Unknown nation" });
-        const taken = [...this.connections.values()].some(
-          (c) => c !== conn && c.player?.nation === msg.nation,
-        );
+        const taken = [...this.connections.values()].some((c) => c !== conn && c.player?.nation === msg.nation);
         if (taken) return conn.send({ type: "error", message: "That nation is already taken" });
         conn.player = { name: msg.name || "Player", nation: msg.nation };
         this.sendWelcome(conn);
@@ -59,8 +65,8 @@ export class Match {
         if (!conn.player) return conn.send({ type: "orderRejected", reason: "Choose a nation first" });
         const result = applyOrder(this.state, conn.player.nation, msg.order);
         if (!result.ok) return conn.send({ type: "orderRejected", reason: result.reason });
-        // Ny väg påverkar UI direkt: skicka ny snapshot av enheten via en full welcome tills diff-format för ordrar finns.
-        this.broadcastSnapshot();
+        if (result.events) this.pending.push(...result.events);
+        this.flush(); // visa ordern direkt, även när spelet är pausat
         return;
       }
       case "setSpeed":
@@ -89,14 +95,65 @@ export class Match {
     }, SPEED_MS_PER_TICK[this.speed]);
   }
 
+  private markAllSent() {
+    this.sentUnits = new Map(Object.values(this.state.units).map((u) => [u.id, JSON.stringify(u)]));
+    this.sentControllers = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.controller]));
+    this.sentBattles = JSON.stringify(this.state.battles);
+    this.sentWars = JSON.stringify(this.state.wars);
+    this.sentTick = this.state.tick;
+  }
+
+  private makePatch(): StatePatch | null {
+    const patch: StatePatch = { tick: this.state.tick, units: [], removedUnits: [], provinces: [], events: this.pending };
+    for (const u of Object.values(this.state.units)) {
+      const json = JSON.stringify(u);
+      if (this.sentUnits.get(u.id) !== json) {
+        patch.units.push(u);
+        this.sentUnits.set(u.id, json);
+      }
+    }
+    for (const id of [...this.sentUnits.keys()]) {
+      if (!this.state.units[id]) {
+        patch.removedUnits.push(id);
+        this.sentUnits.delete(id);
+      }
+    }
+    for (const p of Object.values(this.state.provinces)) {
+      if (this.sentControllers.get(p.id) !== p.controller) {
+        patch.provinces.push({ id: p.id, controller: p.controller });
+        this.sentControllers.set(p.id, p.controller);
+      }
+    }
+    const battles = JSON.stringify(this.state.battles);
+    if (battles !== this.sentBattles) {
+      patch.battles = this.state.battles;
+      this.sentBattles = battles;
+    }
+    const wars = JSON.stringify(this.state.wars);
+    if (wars !== this.sentWars) {
+      patch.wars = this.state.wars;
+      this.sentWars = wars;
+    }
+    const changed =
+      patch.units.length > 0 ||
+      patch.removedUnits.length > 0 ||
+      patch.provinces.length > 0 ||
+      patch.battles !== undefined ||
+      patch.wars !== undefined ||
+      patch.events.length > 0 ||
+      this.sentTick !== this.state.tick;
+    this.sentTick = this.state.tick;
+    return changed ? patch : null;
+  }
+
   private flush() {
-    if (this.pending.length === 0 && this.pausedBy.size > 0) return;
-    const events = this.pending;
+    const patch = this.makePatch();
     this.pending = [];
-    this.broadcast({ type: "events", tick: this.state.tick, events });
+    if (patch) this.broadcast({ type: "patch", ...patch });
   }
 
   private sendWelcome(conn: Connection) {
+    this.flush(); // så att snapshot och efterföljande patchar hänger ihop
     conn.send({
       type: "welcome",
       mapId: this.mapId,
@@ -108,18 +165,8 @@ export class Match {
     });
   }
 
-  private broadcastSnapshot() {
-    this.flush();
-    for (const c of this.connections.values()) this.sendWelcome(c);
-  }
-
   private broadcastClock() {
-    this.broadcast({
-      type: "clock",
-      speed: this.speed,
-      paused: this.pausedBy.size > 0,
-      pausedBy: [...this.pausedBy],
-    });
+    this.broadcast({ type: "clock", speed: this.speed, paused: this.pausedBy.size > 0, pausedBy: [...this.pausedBy] });
   }
 
   private broadcastPlayers() {

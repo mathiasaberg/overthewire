@@ -5,42 +5,394 @@
   "seed": 19390901,
   "map": "baltic_test",
   "nations": [
-    { "tag": "GER", "name": "Germany", "color": "#77776b", "infra": 0.8, "playable": true },
-    { "tag": "POL", "name": "Poland", "color": "#b5626e", "infra": 0.45, "playable": true },
-    { "tag": "DAN", "name": "Free City of Danzig", "color": "#c9a96b", "infra": 0.8 },
-    { "tag": "SOV", "name": "Soviet Union", "color": "#8f3d33", "infra": 0.35 },
-    { "tag": "LIT", "name": "Lithuania", "color": "#b9a24c", "infra": 0.4 },
-    { "tag": "LAT", "name": "Latvia", "color": "#8e5f78", "infra": 0.45 },
-    { "tag": "EST", "name": "Estonia", "color": "#5f86a8", "infra": 0.45 },
-    { "tag": "FIN", "name": "Finland", "color": "#d6d6cb", "infra": 0.4 },
-    { "tag": "SWE", "name": "Sweden", "color": "#4f6fa0", "infra": 0.6 },
-    { "tag": "NOR", "name": "Norway", "color": "#a7735b", "infra": 0.45 },
-    { "tag": "DEN", "name": "Denmark", "color": "#a9584c", "infra": 0.75 },
-    { "tag": "HUN", "name": "Hungary", "color": "#a58d5e", "infra": 0.5 },
-    { "tag": "ROM", "name": "Romania", "color": "#c7b35a", "infra": 0.4 },
-    { "tag": "SLK", "name": "Slovakia", "color": "#7a8fb0", "infra": 0.45 },
-    { "tag": "HOL", "name": "Netherlands", "color": "#d08a3e", "infra": 0.8 },
-    { "tag": "BEL", "name": "Belgium", "color": "#b8a03f", "infra": 0.8 },
-    { "tag": "LUX", "name": "Luxembourg", "color": "#7fa3a3", "infra": 0.8 },
-    { "tag": "FRA", "name": "France", "color": "#5a76b8", "infra": 0.75 },
-    { "tag": "SWI", "name": "Switzerland", "color": "#b04848", "infra": 0.7 },
-    { "tag": "ITA", "name": "Italy", "color": "#5f8f57", "infra": 0.6 },
-    { "tag": "YUG", "name": "Yugoslavia", "color": "#7d6aa0", "infra": 0.35 }
+    {
+      "tag": "GER",
+      "name": "Germany",
+      "color": "#77776b",
+      "infra": 0.8,
+      "playable": true
+    },
+    {
+      "tag": "POL",
+      "name": "Poland",
+      "color": "#b5626e",
+      "infra": 0.45,
+      "playable": true
+    },
+    {
+      "tag": "DAN",
+      "name": "Free City of Danzig",
+      "color": "#c9a96b",
+      "infra": 0.8
+    },
+    {
+      "tag": "SOV",
+      "name": "Soviet Union",
+      "color": "#8f3d33",
+      "infra": 0.35
+    },
+    {
+      "tag": "LIT",
+      "name": "Lithuania",
+      "color": "#b9a24c",
+      "infra": 0.4
+    },
+    {
+      "tag": "LAT",
+      "name": "Latvia",
+      "color": "#8e5f78",
+      "infra": 0.45
+    },
+    {
+      "tag": "EST",
+      "name": "Estonia",
+      "color": "#5f86a8",
+      "infra": 0.45
+    },
+    {
+      "tag": "FIN",
+      "name": "Finland",
+      "color": "#d6d6cb",
+      "infra": 0.4
+    },
+    {
+      "tag": "SWE",
+      "name": "Sweden",
+      "color": "#4f6fa0",
+      "infra": 0.6
+    },
+    {
+      "tag": "NOR",
+      "name": "Norway",
+      "color": "#a7735b",
+      "infra": 0.45
+    },
+    {
+      "tag": "DEN",
+      "name": "Denmark",
+      "color": "#a9584c",
+      "infra": 0.75
+    },
+    {
+      "tag": "HUN",
+      "name": "Hungary",
+      "color": "#a58d5e",
+      "infra": 0.5
+    },
+    {
+      "tag": "ROM",
+      "name": "Romania",
+      "color": "#c7b35a",
+      "infra": 0.4
+    },
+    {
+      "tag": "SLK",
+      "name": "Slovakia",
+      "color": "#7a8fb0",
+      "infra": 0.45
+    },
+    {
+      "tag": "HOL",
+      "name": "Netherlands",
+      "color": "#d08a3e",
+      "infra": 0.8
+    },
+    {
+      "tag": "BEL",
+      "name": "Belgium",
+      "color": "#b8a03f",
+      "infra": 0.8
+    },
+    {
+      "tag": "LUX",
+      "name": "Luxembourg",
+      "color": "#7fa3a3",
+      "infra": 0.8
+    },
+    {
+      "tag": "FRA",
+      "name": "France",
+      "color": "#5a76b8",
+      "infra": 0.75
+    },
+    {
+      "tag": "SWI",
+      "name": "Switzerland",
+      "color": "#b04848",
+      "infra": 0.7
+    },
+    {
+      "tag": "ITA",
+      "name": "Italy",
+      "color": "#5f8f57",
+      "infra": 0.6
+    },
+    {
+      "tag": "YUG",
+      "name": "Yugoslavia",
+      "color": "#7d6aa0",
+      "infra": 0.35
+    }
   ],
   "provinces": {},
   "units": [
-    { "owner": "GER", "name": "3. Armee", "location": "allenstein" },
-    { "owner": "GER", "name": "4. Armee", "location": "koslin" },
-    { "owner": "GER", "name": "8. Armee", "location": "breslau" },
-    { "owner": "GER", "name": "10. Armee", "location": "gleiwitz" },
-    { "owner": "GER", "name": "14. Armee", "location": "ostrava" },
-    { "owner": "GER", "name": "Panzergruppe", "location": "stettin" },
-    { "owner": "POL", "name": "Armia Pomorze", "location": "bydgoszcz" },
-    { "owner": "POL", "name": "Armia Poznań", "location": "poznan" },
-    { "owner": "POL", "name": "Armia Łódź", "location": "lodz" },
-    { "owner": "POL", "name": "Armia Kraków", "location": "katowice" },
-    { "owner": "POL", "name": "Armia Modlin", "location": "masovian" },
-    { "owner": "POL", "name": "Armia Prusy", "location": "kielce" },
-    { "owner": "POL", "name": "SGO Narew", "location": "podlachian" }
+    {
+      "owner": "GER",
+      "name": "II. Armeekorps",
+      "type": "infantry",
+      "location": "koslin"
+    },
+    {
+      "owner": "GER",
+      "name": "III. Armeekorps",
+      "type": "infantry",
+      "location": "koslin"
+    },
+    {
+      "owner": "GER",
+      "name": "XIX. Armeekorps (mot.)",
+      "type": "motorized",
+      "location": "koslin"
+    },
+    {
+      "owner": "GER",
+      "name": "3. Panzer-Division",
+      "type": "armor",
+      "location": "koslin"
+    },
+    {
+      "owner": "GER",
+      "name": "I. Armeekorps",
+      "type": "infantry",
+      "location": "allenstein"
+    },
+    {
+      "owner": "GER",
+      "name": "XXI. Armeekorps",
+      "type": "infantry",
+      "location": "allenstein"
+    },
+    {
+      "owner": "GER",
+      "name": "Korps Wodrig",
+      "type": "infantry",
+      "location": "lyck"
+    },
+    {
+      "owner": "GER",
+      "name": "Panzer-Division Kempf",
+      "type": "armor",
+      "location": "allenstein"
+    },
+    {
+      "owner": "GER",
+      "name": "X. Armeekorps",
+      "type": "infantry",
+      "location": "breslau"
+    },
+    {
+      "owner": "GER",
+      "name": "XIII. Armeekorps",
+      "type": "infantry",
+      "location": "breslau"
+    },
+    {
+      "owner": "GER",
+      "name": "IV. Armeekorps",
+      "type": "infantry",
+      "location": "gleiwitz"
+    },
+    {
+      "owner": "GER",
+      "name": "XI. Armeekorps",
+      "type": "infantry",
+      "location": "breslau"
+    },
+    {
+      "owner": "GER",
+      "name": "XIV. Armeekorps (mot.)",
+      "type": "motorized",
+      "location": "breslau"
+    },
+    {
+      "owner": "GER",
+      "name": "XV. Armeekorps (mot.)",
+      "type": "motorized",
+      "location": "gleiwitz"
+    },
+    {
+      "owner": "GER",
+      "name": "1. Panzer-Division",
+      "type": "armor",
+      "location": "gleiwitz"
+    },
+    {
+      "owner": "GER",
+      "name": "4. Panzer-Division",
+      "type": "armor",
+      "location": "breslau"
+    },
+    {
+      "owner": "GER",
+      "name": "VIII. Armeekorps",
+      "type": "infantry",
+      "location": "ostrava"
+    },
+    {
+      "owner": "GER",
+      "name": "XVII. Armeekorps",
+      "type": "infantry",
+      "location": "ostrava"
+    },
+    {
+      "owner": "GER",
+      "name": "XVIII. Armeekorps",
+      "type": "mountain",
+      "location": "ostrava"
+    },
+    {
+      "owner": "GER",
+      "name": "2. Panzer-Division",
+      "type": "armor",
+      "location": "ostrava"
+    },
+    {
+      "owner": "POL",
+      "name": "8 Dywizja Piechoty",
+      "type": "infantry",
+      "location": "masovian"
+    },
+    {
+      "owner": "POL",
+      "name": "20 Dywizja Piechoty",
+      "type": "infantry",
+      "location": "masovian"
+    },
+    {
+      "owner": "POL",
+      "name": "Mazowiecka BK",
+      "type": "cavalry",
+      "location": "masovian"
+    },
+    {
+      "owner": "POL",
+      "name": "9 Dywizja Piechoty",
+      "type": "infantry",
+      "location": "bydgoszcz"
+    },
+    {
+      "owner": "POL",
+      "name": "15 Dywizja Piechoty",
+      "type": "infantry",
+      "location": "bydgoszcz"
+    },
+    {
+      "owner": "POL",
+      "name": "16 Dywizja Piechoty",
+      "type": "infantry",
+      "location": "grudziadz"
+    },
+    {
+      "owner": "POL",
+      "name": "14 Dywizja Piechoty",
+      "type": "infantry",
+      "location": "poznan"
+    },
+    {
+      "owner": "POL",
+      "name": "25 Dywizja Piechoty",
+      "type": "infantry",
+      "location": "greater_poland"
+    },
+    {
+      "owner": "POL",
+      "name": "Wielkopolska BK",
+      "type": "cavalry",
+      "location": "poznan"
+    },
+    {
+      "owner": "POL",
+      "name": "10 Dywizja Piechoty",
+      "type": "infantry",
+      "location": "lodz"
+    },
+    {
+      "owner": "POL",
+      "name": "28 Dywizja Piechoty",
+      "type": "infantry",
+      "location": "lodz_ii"
+    },
+    {
+      "owner": "POL",
+      "name": "Wołyńska BK",
+      "type": "cavalry",
+      "location": "lodz"
+    },
+    {
+      "owner": "POL",
+      "name": "6 Dywizja Piechoty",
+      "type": "infantry",
+      "location": "katowice"
+    },
+    {
+      "owner": "POL",
+      "name": "23 Dywizja Piechoty",
+      "type": "infantry",
+      "location": "katowice"
+    },
+    {
+      "owner": "POL",
+      "name": "21 Dywizja Piechoty Górskiej",
+      "type": "mountain",
+      "location": "lesser_poland"
+    },
+    {
+      "owner": "POL",
+      "name": "10 Brygada Kawalerii (zmot.)",
+      "type": "motorized",
+      "location": "lesser_poland"
+    },
+    {
+      "owner": "POL",
+      "name": "13 Dywizja Piechoty",
+      "type": "infantry",
+      "location": "kielce"
+    },
+    {
+      "owner": "POL",
+      "name": "19 Dywizja Piechoty",
+      "type": "infantry",
+      "location": "warszawa"
+    },
+    {
+      "owner": "POL",
+      "name": "18 Dywizja Piechoty",
+      "type": "infantry",
+      "location": "podlachian"
+    },
+    {
+      "owner": "POL",
+      "name": "Podlaska BK",
+      "type": "cavalry",
+      "location": "bialystok"
+    },
+    {
+      "owner": "POL",
+      "name": "22 Dywizja Piechoty Górskiej",
+      "type": "mountain",
+      "location": "rzeszow"
+    },
+    {
+      "owner": "POL",
+      "name": "Lądowa Obrona Wybrzeża",
+      "type": "infantry",
+      "location": "gdingen"
+    }
+  ],
+  "wars": [
+    [
+      "GER",
+      "POL"
+    ]
   ]
 }
