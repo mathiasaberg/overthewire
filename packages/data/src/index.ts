@@ -3,11 +3,21 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 import type { GameState, Province, Unit } from "@otw/sim";
-import { EventSchema, ScenarioSchema, type EventData, type ScenarioData } from "./schemas.js";
+import {
+  EventSchema,
+  MapSchema,
+  ScenarioSchema,
+  type EventData,
+  type MapData,
+  type ScenarioData,
+} from "./schemas.js";
 
 export * from "./schemas.js";
 
-const SCENARIO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "scenarios");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SCENARIO_ROOT = join(ROOT, "scenarios");
+/** Mapp med genererade kartor. Klienten serverar samma filer statiskt. */
+export const MAPS_ROOT = join(ROOT, "maps");
 
 export function listScenarios(): string[] {
   return readdirSync(SCENARIO_ROOT, { withFileTypes: true })
@@ -15,11 +25,19 @@ export function listScenarios(): string[] {
     .map((d) => d.name);
 }
 
-export function loadScenario(id: string): { scenario: ScenarioData; events: EventData[] } {
+export function loadMap(id: string): MapData {
+  return MapSchema.parse(JSON.parse(readFileSync(join(MAPS_ROOT, id, "provinces.json"), "utf8")));
+}
+
+export interface LoadedScenario {
+  scenario: ScenarioData;
+  events: EventData[];
+  map: MapData;
+}
+
+export function loadScenario(id: string): LoadedScenario {
   const dir = join(SCENARIO_ROOT, id);
-  const scenario = ScenarioSchema.parse(
-    JSON.parse(readFileSync(join(dir, "scenario.json"), "utf8")),
-  );
+  const scenario = ScenarioSchema.parse(JSON.parse(readFileSync(join(dir, "scenario.json"), "utf8")));
   let events: EventData[] = [];
   try {
     const raw = parseYaml(readFileSync(join(dir, "events.yaml"), "utf8")) as unknown;
@@ -27,27 +45,34 @@ export function loadScenario(id: string): { scenario: ScenarioData; events: Even
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
   }
-  return { scenario, events };
+  return { scenario, events, map: loadMap(scenario.map) };
 }
 
 /** Semantiska kontroller som Zod inte kan göra: referenser, symmetri osv. */
-export function checkScenario(scenario: ScenarioData, events: EventData[]): string[] {
+export function checkScenario({ scenario, events, map }: LoadedScenario): string[] {
   const errors: string[] = [];
-  const provinces = new Map(scenario.provinces.map((p) => [p.id, p]));
+  const provinces = new Map(map.provinces.map((p) => [p.id, p]));
   const tags = new Set(scenario.nations.map((n) => n.tag));
 
-  if (provinces.size !== scenario.provinces.length) errors.push("Dubbletter bland provins-id");
+  if (provinces.size !== map.provinces.length) errors.push("Kartan: dubbletter bland provins-id");
   if (tags.size !== scenario.nations.length) errors.push("Dubbletter bland nationstaggar");
+  map.provinces.forEach((p, i) => {
+    if (p.index !== i + 1) errors.push(`Kartan: ${p.id} har index ${p.index}, väntat ${i + 1}`);
+  });
 
-  for (const p of scenario.provinces) {
-    if (!tags.has(p.owner)) errors.push(`${p.id}: okänd ägare ${p.owner}`);
-    if (p.controller && !tags.has(p.controller)) errors.push(`${p.id}: okänd kontrollant ${p.controller}`);
+  for (const p of map.provinces) {
     for (const n of p.neighbors) {
       const other = provinces.get(n);
-      if (!other) errors.push(`${p.id}: okänd granne ${n}`);
-      else if (!other.neighbors.includes(p.id)) errors.push(`${p.id} → ${n} saknar motsvarande ${n} → ${p.id}`);
-      if (n === p.id) errors.push(`${p.id}: är sin egen granne`);
+      if (!other) errors.push(`Kartan: ${p.id} har okänd granne ${n}`);
+      else if (!other.neighbors.includes(p.id)) errors.push(`Kartan: ${p.id} → ${n} saknar motsvarande ${n} → ${p.id}`);
     }
+    const setup = scenario.provinces[p.id];
+    const owner = setup?.owner ?? p.owner1939;
+    if (!tags.has(owner)) errors.push(`${p.id}: ägaren ${owner} saknas bland scenariots nationer`);
+  }
+  for (const [id, setup] of Object.entries(scenario.provinces)) {
+    if (!provinces.has(id)) errors.push(`Scenario: okänd provins ${id}`);
+    if (setup.controller && !tags.has(setup.controller)) errors.push(`${id}: okänd kontrollant ${setup.controller}`);
   }
   for (const u of scenario.units) {
     if (!tags.has(u.owner)) errors.push(`Enhet ${u.name}: okänd ägare ${u.owner}`);
@@ -62,15 +87,31 @@ export function checkScenario(scenario: ScenarioData, events: EventData[]): stri
     for (const m of json.matchAll(/"(?:fire_event|event_fired)":"([a-z0-9_]+)"/g)) {
       if (!eventIds.has(m[1]!)) errors.push(`Event ${e.id}: refererar okänt event ${m[1]}`);
     }
+    for (const m of json.matchAll(/"province":"([a-z0-9_]+)"/g)) {
+      if (!provinces.has(m[1]!)) errors.push(`Event ${e.id}: okänd provins ${m[1]}`);
+    }
   }
   return errors;
 }
 
-/** Skapar ett startläge för simuleringen från scenariodata. */
-export function createInitialState(scenario: ScenarioData): GameState {
+/** Skapar ett startläge för simuleringen från karta + scenario. */
+export function createInitialState({ scenario, map }: LoadedScenario): GameState {
+  const nations = Object.fromEntries(scenario.nations.map((n) => [n.tag, n]));
   const provinces: Record<string, Province> = {};
-  for (const p of scenario.provinces) {
-    provinces[p.id] = { ...p, controller: p.controller ?? p.owner, neighbors: [...p.neighbors] };
+  for (const p of map.provinces) {
+    const setup = scenario.provinces[p.id] ?? {};
+    const owner = setup.owner ?? p.owner1939;
+    provinces[p.id] = {
+      id: p.id,
+      name: setup.name ?? p.name,
+      owner,
+      controller: setup.controller ?? owner,
+      terrain: setup.terrain ?? "plains",
+      infra: setup.infra ?? nations[owner]?.infra ?? 0.5,
+      neighbors: [...p.neighbors],
+      x: p.x,
+      y: p.y,
+    };
   }
   const units: Record<string, Unit> = {};
   scenario.units.forEach((u, i) => {
@@ -82,7 +123,7 @@ export function createInitialState(scenario: ScenarioData): GameState {
     startDate: scenario.startDate,
     rngState: scenario.seed,
     provinces,
-    nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { ...n }])),
+    nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color }])),
     units,
     nextUnitSeq: scenario.units.length + 1,
   };

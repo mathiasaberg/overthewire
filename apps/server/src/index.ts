@@ -5,16 +5,17 @@ import { ClientMessageSchema, encode } from "@otw/protocol";
 import { Match, type Connection } from "./match.js";
 
 const PORT = Number(process.env.PORT ?? 8787);
-const SCENARIO = process.env.SCENARIO ?? "poland1939";
+const SCENARIO = process.env.SCENARIO ?? "fall_weiss_1939";
 
-const { scenario, events } = loadScenario(SCENARIO);
-const problems = checkScenario(scenario, events);
+const loaded = loadScenario(SCENARIO);
+const { scenario } = loaded;
+const problems = checkScenario(loaded);
 if (problems.length) {
   console.error(`Scenariot ${SCENARIO} har fel:\n - ${problems.join("\n - ")}`);
   process.exit(1);
 }
 
-const match = new Match(createInitialState(scenario));
+const match = new Match(createInitialState(loaded), scenario.map);
 const wss = new WebSocketServer({ port: PORT });
 
 wss.on("connection", (ws) => {

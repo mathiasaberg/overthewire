@@ -23,7 +23,7 @@ export interface PlayerInfo {
 
 /** Meddelanden server → klient. */
 export type ServerMessage =
-  | { type: "welcome"; you: PlayerInfo | null; snapshot: GameState; speed: number; paused: boolean; players: PlayerInfo[] }
+  | { type: "welcome"; mapId: string; you: PlayerInfo | null; snapshot: GameState; speed: number; paused: boolean; players: PlayerInfo[] }
   | { type: "events"; tick: number; events: SimEvent[] }
   | { type: "clock"; speed: number; paused: boolean; pausedBy: string[] }
   | { type: "players"; players: PlayerInfo[] }

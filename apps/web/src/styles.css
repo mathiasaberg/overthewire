@@ -18,7 +18,7 @@ button {
   color: var(--ink);
   border-radius: 4px;
 }
-button.active { background: var(--ink); color: var(--paper); }
+button.active { background: #c9a227; color: var(--ink); border-color: #c9a227; font-weight: bold; }
 button:disabled { opacity: 0.4; }
 input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 4px; }
 
@@ -42,16 +42,24 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 .conn-closed { background: #c0392b; }
 .pausedby { font-size: 0.85em; opacity: 0.8; }
 
-.map { width: 100%; height: 100%; touch-action: manipulation; user-select: none; }
-.edge { stroke: #7d7259; stroke-width: 2; stroke-dasharray: 4 3; }
-.province circle { stroke: var(--ink); stroke-width: 1.5; opacity: 0.85; }
-.label { font-size: 11px; text-anchor: middle; fill: var(--ink); pointer-events: none; }
-.unit rect + rect { stroke: var(--ink); stroke-width: 1; }
-.unit.own rect + rect { stroke-width: 1.5; }
-.unit.selected rect + rect { stroke: #f5e663; stroke-width: 2.5; }
-.strength { font-size: 10px; text-anchor: middle; fill: #fff; pointer-events: none; font-family: system-ui, sans-serif; font-weight: 700; }
-.route { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 6 4; marker-end: none; }
-.hint { font-size: 12px; fill: var(--accent); }
+.mapwrap { position: relative; overflow: hidden; min-height: 0; background: #52707a; }
+.maplayer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.overlay { touch-action: none; cursor: grab; }
+.overlay:active { cursor: grabbing; }
+.maploading {
+  position: absolute; inset: 0; display: grid; place-content: center;
+  color: var(--paper); font-style: italic;
+}
+.infobar {
+  position: absolute; left: 8px; right: 8px; bottom: 8px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  background: rgba(239, 230, 207, 0.95); border: 2px solid var(--ink); border-radius: 4px;
+  padding: 6px 10px; font-size: 15px;
+}
+.infobar button { margin-left: auto; min-height: 36px; }
+@media (min-width: 800px) {
+  .infobar { left: auto; right: 12px; bottom: 12px; max-width: 420px; }
+}
 
 .toast {
   position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%);

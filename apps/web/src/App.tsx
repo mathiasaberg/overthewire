@@ -1,12 +1,13 @@
-import { useState } from "react";
-import { dateAt, formatDate, type Speed } from "@otw/sim";
-import { MapView } from "./MapView.js";
+import { useCallback, useState } from "react";
+import { dateAt, formatDate, type Order, type Speed } from "@otw/sim";
+import { MapCanvas } from "./map/MapCanvas.js";
 import { useGame } from "./useGame.js";
 
 export function App() {
   const game = useGame();
   const [name, setName] = useState("");
-  const { state, you } = game;
+  const { state, you, send } = game;
+  const onOrder = useCallback((order: Order) => send({ type: "order", order }), [send]);
 
   if (!state) {
     return <div className="center">Ansluter till servern… ({game.status})</div>;
@@ -47,7 +48,7 @@ export function App() {
         <span className={`conn conn-${game.status}`} title={`Anslutning: ${game.status}`} />
       </header>
 
-      <MapView state={state} you={you.nation} onOrder={(o) => game.send({ type: "order", order: o })} />
+      {game.mapId && <MapCanvas mapId={game.mapId} state={state} you={you.nation} onOrder={onOrder} />}
 
       <footer className="clockbar">
         <button

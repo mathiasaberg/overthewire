@@ -4,22 +4,51 @@ const tag = z.string().regex(/^[A-Z]{3}$/, "Nationstaggar är tre versaler, t.ex
 const provinceId = z.string().regex(/^[a-z0-9_]+$/, "Provins-id: gemener, siffror, _");
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
-export const ProvinceSchema = z.object({
-  id: provinceId,
-  name: z.string().min(1),
-  owner: tag,
+const terrain = z.enum(["plains", "forest", "hills", "mountain", "marsh", "urban"]);
+
+/** En karta genererad av tools/mapgen (packages/data/maps/<id>/provinces.json). */
+export const MapSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  kmPerPixel: z.number().positive(),
+  tileSize: z.number().int().positive(),
+  tiles: z.array(
+    z.object({ x: z.number(), y: z.number(), file: z.string(), ox: z.number(), oy: z.number(), w: z.number(), h: z.number() }),
+  ),
+  owners: z.array(tag),
+  provinces: z.array(
+    z.object({
+      index: z.number().int().positive(),
+      id: provinceId,
+      name: z.string().min(1),
+      owner1939: tag,
+      areaKm2: z.number(),
+      x: z.number(),
+      y: z.number(),
+      bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]),
+      coastal: z.boolean(),
+      neighbors: z.array(provinceId),
+    }),
+  ),
+});
+
+/** Scenariots inställningar för en provins. Allt är valfritt – kartan ger standardvärden. */
+export const ProvinceSetupSchema = z.object({
+  owner: tag.optional(),
   controller: tag.optional(),
-  terrain: z.enum(["plains", "forest", "hills", "mountain", "marsh", "urban"]),
-  infra: z.number().min(0).max(1),
-  neighbors: z.array(provinceId),
-  x: z.number(),
-  y: z.number(),
+  terrain: terrain.optional(),
+  infra: z.number().min(0).max(1).optional(),
+  name: z.string().min(1).optional(),
 });
 
 export const NationSchema = z.object({
   tag,
   name: z.string().min(1),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  /** Standardvärde för infrastruktur i nationens provinser. */
+  infra: z.number().min(0).max(1).default(0.5),
 });
 
 export const UnitSchema = z.object({
@@ -34,10 +63,15 @@ export const ScenarioSchema = z.object({
   name: z.string(),
   startDate: isoDate,
   seed: z.number().int(),
+  /** Id för kartan i packages/data/maps/. */
+  map: z.string(),
   nations: z.array(NationSchema),
-  provinces: z.array(ProvinceSchema),
+  /** Avvikelser från kartans standardvärden, per provins-id. */
+  provinces: z.record(provinceId, ProvinceSetupSchema).default({}),
   units: z.array(UnitSchema),
 });
+
+export type MapData = z.infer<typeof MapSchema>;
 
 // ---- Events --------------------------------------------------------------
 

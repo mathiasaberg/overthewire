@@ -8,11 +8,13 @@ Arbetsnamn. Hobbyprojekt.
 ```
 packages/
   sim/       Ren, deterministisk spellogik (ingen I/O). Delas av server och klient.
-  data/      Scenarier, provinser, nationer och events (JSON/YAML) + Zod-validering.
+  data/      Kartor, scenarier, nationer och events (JSON/YAML) + Zod-validering.
   protocol/  Meddelandetyper mellan klient och server.
 apps/
   server/    Auktoritativ spelserver (WebSocket). Kör simuleringen och skickar diffar.
-  web/       Klient (Vite + React). Touch först, fungerar på mobil.
+  web/       Klient (Vite + React + WebGL2). Touch först, fungerar på mobil.
+tools/
+  mapgen/    Genererar provinskartor från Natural Earth.
 ```
 
 ## Kom igång
@@ -29,6 +31,26 @@ pnpm typecheck
 Testa på mobil: anslut telefonen till samma wifi och öppna `http://<datorns-ip>:5173`.
 Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 
+## Kartor
+
+Kartorna ligger i `packages/data/maps/<id>/`:
+
+- `tile_X_Y.png`: ID-bitmap i tiles på 2048 px (plus 1 px kant). Pixelns RGB kodar provinsindex, och 0 betyder vatten.
+- `provinces.json`: provinser med namn, mittpunkt, grannar och föreslagen ägare 1939.
+- `preview.png`: en förhandsvisning för granskning. Den används inte i spelet.
+
+Kartan ritas med WebGL. En shader slår upp varje provins färg i en liten tabell och ritar gränserna genom att jämföra grannpixlar. Ett ägarbyte uppdaterar därför bara ett enda värde.
+
+Generera om en karta (laddar ner Natural Earth första gången):
+
+```sh
+pnpm map            # baltic_test
+```
+
+Generatorn är deterministisk. Inställningarna finns i `tools/mapgen/src/config.ts`: region, provinsstorlek, ägare 1939 och historiska ortnamn. Gränserna för 1939 är grova och bygger på dagens regioner plus några handritade polygoner. De ska finjusteras i en editor senare.
+
+Kartdata: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+
 ## Principer
 
 - **Servern bestämmer.** Klienten skickar bara ordrar. Servern validerar, simulerar och skickar händelser.
@@ -38,4 +60,4 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 
 ## Status
 
-Fas 0: grundstruktur. Kartan är en tillfällig SVG-graf tills kartpipelinen (Natural Earth → provins-bitmap → WebGL) är på plats.
+Fas 0: Grundstrukturen och kartpipelinen är klara. Testkartan täcker Östersjöområdet med 268 provinser, och scenariot är Fall Weiss 1939.

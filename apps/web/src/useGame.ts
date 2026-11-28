@@ -7,6 +7,7 @@ export type ConnStatus = "connecting" | "open" | "closed";
 export interface GameView {
   status: ConnStatus;
   state: GameState | null;
+  mapId: string | null;
   you: PlayerInfo | null;
   players: PlayerInfo[];
   speed: number;
@@ -38,11 +39,19 @@ function applyEvents(state: GameState, tick: number, events: SimEvent[]): GameSt
 export function useGame(): GameView {
   const [status, setStatus] = useState<ConnStatus>("connecting");
   const [state, setState] = useState<GameState | null>(null);
+  const [mapId, setMapId] = useState<string | null>(null);
   const [you, setYou] = useState<PlayerInfo | null>(null);
   const [players, setPlayers] = useState<PlayerInfo[]>([]);
   const [clock, setClock] = useState({ speed: 2, paused: true, pausedBy: [] as string[] });
   const [lastError, setLastError] = useState<string | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
+
+  // Felmeddelanden försvinner av sig själva efter en stund.
+  useEffect(() => {
+    if (!lastError) return;
+    const t = setTimeout(() => setLastError(null), 3000);
+    return () => clearTimeout(t);
+  }, [lastError]);
   const joinRef = useRef<ClientMessage | null>(null);
 
   useEffect(() => {
@@ -65,6 +74,7 @@ export function useGame(): GameView {
         switch (msg.type) {
           case "welcome":
             setState(msg.snapshot);
+            setMapId(msg.mapId);
             setYou(msg.you);
             setPlayers(msg.players);
             setClock((c) => ({ ...c, speed: msg.speed, paused: msg.paused }));
@@ -107,5 +117,5 @@ export function useGame(): GameView {
     if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
   }, []);
 
-  return { status, state, you, players, ...clock, lastError, send };
+  return { status, state, mapId, you, players, ...clock, lastError, send };
 }

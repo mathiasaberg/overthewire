@@ -22,7 +22,10 @@ export class Match {
   private tickTimer: NodeJS.Timeout | null = null;
   private broadcastTimer: NodeJS.Timeout;
 
-  constructor(private state: GameState) {
+  constructor(
+    private state: GameState,
+    private mapId: string,
+  ) {
     // Matchen startar pausad tills någon trycker play.
     this.pausedBy.add("lobby");
     this.broadcastTimer = setInterval(() => this.flush(), BROADCAST_MS);
@@ -96,6 +99,7 @@ export class Match {
   private sendWelcome(conn: Connection) {
     conn.send({
       type: "welcome",
+      mapId: this.mapId,
       you: conn.player,
       snapshot: this.state,
       speed: this.speed,
