@@ -54,6 +54,19 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       if (!u || u.owner !== you) return null;
       return entry(`${u.name}: attack on ${province(e.province)} has stalled`, "bad");
     }
+    case "eventResolved": {
+      const def = state.events.find((d) => d.id === e.eventId);
+      const opt = def?.options.find((o) => o.id === e.option);
+      if (!def || !opt) return null;
+      return entry(`${nation(e.nation)}: ${def.title} – “${opt.text}”`, "info");
+    }
+    case "provinceTransferred":
+      return entry(`${province(e.province)} transferred to ${nation(e.to)}`, e.to === you ? "good" : e.from === you ? "bad" : "info");
+    case "capitulated":
+      return entry(
+        `${nation(e.nation)} has capitulated${e.to ? ` – ${nation(e.to)} occupies the rest` : ""}`,
+        e.nation === you ? "bad" : e.to === you ? "good" : "info",
+      );
     case "battleStarted": {
       const b = state.battles[e.province];
       const involved = b && [...b.attackers, ...b.defenders].some((id) => unit(id)?.owner === you);
@@ -134,6 +147,12 @@ export function useGame(): GameView {
           case "players":
             setPlayers(msg.players);
             break;
+          case "notice": {
+            const s = stateRef.current;
+            const text = msg.text;
+            setLog((l) => [{ id: ++logSeq, tick: s?.tick ?? 0, text, tone: "info" as const }, ...l].slice(0, 30));
+            break;
+          }
           case "orderRejected":
             setLastError(msg.reason);
             break;

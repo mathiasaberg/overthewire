@@ -48,3 +48,27 @@
       ai_weight: 5
       effects:
         - set_flag: soviet_poland_decided
+
+- id: france_declares_war
+  title: France Honours Its Guarantee
+  description: >
+    German troops have crossed into Poland. Paris must decide whether to stand
+    by its guarantee of Polish independence.
+  fire_for: [FRA]
+  trigger:
+    all:
+      - date_after: 1939-09-03
+      - at_war: { a: GER, b: POL }
+      - not: { at_war: { a: FRA, b: GER } }
+  mean_time_to_happen_days: 1
+  options:
+    - id: declare
+      text: "Declare war on Germany"
+      historical: true
+      ai_weight: 95
+      effects:
+        - declare_war: { attacker: FRA, defender: GER }
+    - id: abandon
+      text: "Abandon Poland to its fate"
+      ai_weight: 5
+      effects: []

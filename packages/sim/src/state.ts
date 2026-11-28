@@ -36,6 +36,8 @@ export interface Nation {
   color: string;
   /** Visas som spelbar i lobbyn. */
   playable?: boolean;
+  /** Huvudstad. Faller den (och tillräckligt mycket mer) kapitulerar nationen. */
+  capital?: ProvinceId;
 }
 
 /** Symbol som klienten ritar på countern (NATO-liknande). */
@@ -78,6 +80,53 @@ export interface Battle {
   startedTick: number;
 }
 
+// --- Events -----------------------------------------------------------------
+
+export type Condition =
+  | { all: Condition[] }
+  | { any: Condition[] }
+  | { not: Condition }
+  | { date_after: string }
+  | { flag: string }
+  | { controls: { nation: NationTag; province: ProvinceId } }
+  | { at_war: { a: NationTag; b: NationTag } }
+  | { event_fired: string };
+
+export type Effect =
+  | { set_flag: string }
+  | { declare_war: { attacker: NationTag; defender: NationTag } }
+  | { transfer_province: { province: ProvinceId; to: NationTag } }
+  | { fire_event: string };
+
+export interface EventOption {
+  id: string;
+  text: string;
+  ai_weight: number;
+  historical: boolean;
+  effects: Effect[];
+}
+
+export interface EventDef {
+  id: string;
+  title: string;
+  description: string;
+  fire_for: NationTag[];
+  trigger: Condition;
+  mean_time_to_happen_days: number;
+  options: EventOption[];
+}
+
+/** Ett event som väntar på att en spelare ska välja. */
+export interface PendingEvent {
+  /** Unik nyckel: `${eventId}:${nation}`. */
+  key: string;
+  eventId: string;
+  nation: NationTag;
+  firedTick: number;
+  /** Efter denna tick väljer AI:n åt spelaren. */
+  deadlineTick: number;
+}
+
 export interface GameState {
   /** Antal spelade timmar sedan scenariots start. 1 tick = 1 timme. */
   tick: number;
@@ -94,5 +143,16 @@ export interface GameState {
   wars: [NationTag, NationTag][];
   /** Pågående strider, per provins. */
   battles: Record<ProvinceId, Battle>;
+  /** Alla events i scenariot (statiskt). */
+  events: EventDef[];
+  /** Globala flaggor som events sätter och läser. */
+  flags: Record<string, boolean>;
+  /** Events som redan har avfyrats, nyckel `${eventId}:${nation}` → tick. */
+  firedEvents: Record<string, number>;
+  pendingEvents: PendingEvent[];
+  /** Nationer som spelas av människor just nu (sätts av servern). Övriga väljer via AI. */
+  humanNations: NationTag[];
+  /** Nationer som har kapitulerat. */
+  capitulated: NationTag[];
   nextUnitSeq: number;
 }

@@ -1,4 +1,6 @@
+import { checkCapitulations } from "./capitulation.js";
 import { inBattle, resolveBattles } from "./combat.js";
+import { processEvents } from "./events.js";
 import { atWar, canEnter, isHostile } from "./diplomacy.js";
 import { stepHours } from "./pathfinding.js";
 import type { GameState, NationTag, ProvinceId, UnitId } from "./state.js";
@@ -17,6 +19,10 @@ export type SimEvent =
   | { type: "unitDestroyed"; unitId: UnitId; owner: NationTag; name: string; province: ProvinceId; encircled?: boolean }
   | { type: "attackStalled"; unitId: UnitId; province: ProvinceId }
   | { type: "warDeclared"; attacker: NationTag; defender: NationTag }
+  | { type: "eventFired"; key: string; eventId: string; nation: NationTag }
+  | { type: "eventResolved"; key: string; eventId: string; nation: NationTag; option: string }
+  | { type: "provinceTransferred"; province: ProvinceId; from: NationTag; to: NationTag }
+  | { type: "capitulated"; nation: NationTag; to: NationTag | null }
   | { type: "newDay"; tick: number };
 
 /** Organisation som återhämtas per timme utanför strid. */
@@ -78,6 +84,12 @@ export function step(state: GameState): SimEvent[] {
     if (friendly && here?.owner === unit.owner) unit.strength = Math.min(100, unit.strength + REINFORCE);
   }
 
-  if (state.tick % HOURS_PER_DAY === 0) events.push({ type: "newDay", tick: state.tick });
+  // 4. Events och kapitulationer.
+  const newDay = state.tick % HOURS_PER_DAY === 0;
+  processEvents(state, events, newDay);
+  if (newDay) {
+    checkCapitulations(state, events);
+    events.push({ type: "newDay", tick: state.tick });
+  }
   return events;
 }

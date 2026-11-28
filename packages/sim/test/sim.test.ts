@@ -49,6 +49,12 @@ function makeState(): GameState {
     units: {},
     wars: [],
     battles: {},
+    events: [],
+    flags: {},
+    firedEvents: {},
+    pendingEvents: [],
+    humanNations: [],
+    capitulated: [],
     nextUnitSeq: 1,
   };
 }
@@ -185,5 +191,79 @@ describe("determinism", () => {
       return JSON.stringify(s);
     };
     expect(go()).toBe(go());
+  });
+});
+
+describe("events", () => {
+  const annex = {
+    id: "annex_x",
+    title: "Annex",
+    description: "",
+    fire_for: ["GER"],
+    trigger: { all: [{ date_after: "1939-09-02" }, { at_war: { a: "GER", b: "POL" } }] },
+    mean_time_to_happen_days: 0,
+    options: [
+      { id: "yes", text: "Yes", ai_weight: 100, historical: true, effects: [{ transfer_province: { province: "x", to: "GER" } }, { set_flag: "annexed" }] },
+      { id: "no", text: "No", ai_weight: 0, historical: false, effects: [] },
+    ],
+  };
+
+  it("AI-nation får eventet direkt när villkoret uppfylls och väljer efter vikt", () => {
+    const s = makeState();
+    s.events = [annex];
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    run(s, 24); // 2 september 00:00 – villkoret precis uppfyllt
+    expect(s.flags.annexed).toBe(true);
+    expect(s.provinces.x!.owner).toBe("GER");
+    // Avfyras bara en gång.
+    const events = run(s, 24 * 3);
+    expect(events.some((e) => e.type === "eventFired")).toBe(false);
+  });
+
+  it("mänsklig spelare får välja, och AI väljer när tiden gått ut", () => {
+    const s = makeState();
+    s.events = [annex];
+    s.humanNations = ["GER"];
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    run(s, 24);
+    expect(s.pendingEvents.map((p) => p.key)).toEqual(["annex_x:GER"]);
+    expect(applyOrder(s, "POL", { type: "eventChoice", key: "annex_x:GER", option: "no" }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "eventChoice", key: "annex_x:GER", option: "no" }).ok).toBe(true);
+    expect(s.pendingEvents).toEqual([]);
+    expect(s.provinces.x!.owner).toBe("POL");
+
+    const t = makeState();
+    t.events = [annex];
+    t.humanNations = ["GER"];
+    applyOrder(t, "GER", { type: "declareWar", target: "POL" });
+    run(t, 24 + 14 * 24 + 1);
+    expect(t.pendingEvents).toEqual([]);
+    expect(t.provinces.x!.owner).toBe("GER");
+  });
+});
+
+describe("kapitulation", () => {
+  it("nation utan huvudstad och med under hälften av landet kapitulerar", () => {
+    const s = makeState();
+    s.nations.POL!.capital = "x";
+    addUnit(s, "p1", "POL", "n"); // polsk enhet (i neutralt land, för testets skull)
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    s.provinces.x!.controller = "GER";
+    s.provinces.y!.controller = "GER";
+    const events = run(s, 24);
+    expect(events.some((e) => e.type === "capitulated" && e.nation === "POL" && e.to === "GER")).toBe(true);
+    expect(s.capitulated).toEqual(["POL"]);
+    expect(atWar(s, "GER", "POL")).toBe(false);
+    expect(s.units.p1).toBeUndefined();
+    expect(applyOrder(s, "POL", { type: "declareWar", target: "GER" }).ok).toBe(false);
+  });
+
+  it("med huvudstaden kvar kapitulerar man inte", () => {
+    const s = makeState();
+    s.nations.POL!.capital = "x";
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    s.provinces.y!.controller = "GER";
+    run(s, 48);
+    expect(s.capitulated).toEqual([]);
   });
 });

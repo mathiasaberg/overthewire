@@ -10,74 +10,86 @@
       "name": "Germany",
       "color": "#77776b",
       "infra": 0.8,
-      "playable": true
+      "playable": true,
+      "capital": "berlin"
     },
     {
       "tag": "POL",
       "name": "Poland",
       "color": "#b5626e",
       "infra": 0.45,
-      "playable": true
+      "playable": true,
+      "capital": "warszawa"
     },
     {
       "tag": "DAN",
       "name": "Free City of Danzig",
       "color": "#c9a96b",
-      "infra": 0.8
+      "infra": 0.8,
+      "capital": "danzig"
     },
     {
       "tag": "SOV",
       "name": "Soviet Union",
       "color": "#8f3d33",
-      "infra": 0.35
+      "infra": 0.35,
+      "playable": true
     },
     {
       "tag": "LIT",
       "name": "Lithuania",
       "color": "#b9a24c",
-      "infra": 0.4
+      "infra": 0.4,
+      "capital": "kaunas"
     },
     {
       "tag": "LAT",
       "name": "Latvia",
       "color": "#8e5f78",
-      "infra": 0.45
+      "infra": 0.45,
+      "capital": "riga"
     },
     {
       "tag": "EST",
       "name": "Estonia",
       "color": "#5f86a8",
-      "infra": 0.45
+      "infra": 0.45,
+      "capital": "tallinn"
     },
     {
       "tag": "FIN",
       "name": "Finland",
       "color": "#d6d6cb",
-      "infra": 0.4
+      "infra": 0.4,
+      "capital": "helsinki"
     },
     {
       "tag": "SWE",
       "name": "Sweden",
       "color": "#4f6fa0",
-      "infra": 0.6
+      "infra": 0.6,
+      "capital": "stockholm"
     },
     {
       "tag": "NOR",
       "name": "Norway",
       "color": "#a7735b",
-      "infra": 0.45
+      "infra": 0.45,
+      "capital": "oslo"
     },
     {
       "tag": "DEN",
       "name": "Denmark",
       "color": "#a9584c",
-      "infra": 0.75
+      "infra": 0.75,
+      "capital": "kobenhavn"
     },
     {
       "tag": "HUN",
       "name": "Hungary",
       "color": "#a58d5e",
-      "infra": 0.5
+      "infra": 0.5,
+      "capital": "budapest"
     },
     {
       "tag": "ROM",
@@ -89,7 +101,8 @@
       "tag": "SLK",
       "name": "Slovakia",
       "color": "#7a8fb0",
-      "infra": 0.45
+      "infra": 0.45,
+      "capital": "bratislava"
     },
     {
       "tag": "HOL",
@@ -387,6 +400,66 @@
       "name": "Lądowa Obrona Wybrzeża",
       "type": "infantry",
       "location": "gdingen"
+    },
+    {
+      "owner": "SOV",
+      "name": "4-ja Armija",
+      "type": "infantry",
+      "location": "barysaw"
+    },
+    {
+      "owner": "SOV",
+      "name": "10-ja Armija",
+      "type": "infantry",
+      "location": "minsk"
+    },
+    {
+      "owner": "SOV",
+      "name": "11-ja Armija",
+      "type": "infantry",
+      "location": "polatsk"
+    },
+    {
+      "owner": "SOV",
+      "name": "3-ja Armija",
+      "type": "infantry",
+      "location": "minsk_ii"
+    },
+    {
+      "owner": "SOV",
+      "name": "6-ja Armija",
+      "type": "infantry",
+      "location": "khmelnytskyy"
+    },
+    {
+      "owner": "SOV",
+      "name": "5-ja Armija",
+      "type": "infantry",
+      "location": "zhytomyr"
+    },
+    {
+      "owner": "SOV",
+      "name": "12-ja Armija",
+      "type": "infantry",
+      "location": "khmelnytskyy"
+    },
+    {
+      "owner": "SOV",
+      "name": "6-j Kavalerijskij Korpus",
+      "type": "cavalry",
+      "location": "mazyr"
+    },
+    {
+      "owner": "SOV",
+      "name": "15-j Tankovyj Korpus",
+      "type": "armor",
+      "location": "minsk"
+    },
+    {
+      "owner": "SOV",
+      "name": "25-j Tankovyj Korpus",
+      "type": "armor",
+      "location": "zhytomyr"
     }
   ],
   "wars": [

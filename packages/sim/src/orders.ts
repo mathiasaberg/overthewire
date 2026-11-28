@@ -1,4 +1,5 @@
 import { addWar } from "./diplomacy.js";
+import { chooseEventOption } from "./events.js";
 import { findPath } from "./pathfinding.js";
 import type { GameState, NationTag, ProvinceId, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
@@ -6,7 +7,8 @@ import type { SimEvent } from "./tick.js";
 export type Order =
   | { type: "move"; unitId: UnitId; target: ProvinceId }
   | { type: "halt"; unitId: UnitId }
-  | { type: "declareWar"; target: NationTag };
+  | { type: "declareWar"; target: NationTag }
+  | { type: "eventChoice"; key: string; option: string };
 
 export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reason: string };
 
@@ -16,8 +18,15 @@ export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reaso
  * Meddelanden (reason) visas för spelaren och skrivs därför på engelska.
  */
 export function applyOrder(state: GameState, issuer: NationTag, order: Order): OrderResult {
+  if (state.capitulated.includes(issuer)) return { ok: false, reason: "Your nation has capitulated" };
+  if (order.type === "eventChoice") {
+    const events: SimEvent[] = [];
+    const err = chooseEventOption(state, issuer, order.key, order.option, events);
+    return err ? { ok: false, reason: err } : { ok: true, events };
+  }
   if (order.type === "declareWar") {
     if (order.target === issuer) return { ok: false, reason: "You cannot declare war on yourself" };
+    if (state.capitulated.includes(order.target)) return { ok: false, reason: "That nation has capitulated" };
     if (!state.nations[order.target]) return { ok: false, reason: "Unknown nation" };
     if (!addWar(state, issuer, order.target)) return { ok: false, reason: "Already at war" };
     return { ok: true, events: [{ type: "warDeclared", attacker: issuer, defender: order.target }] };

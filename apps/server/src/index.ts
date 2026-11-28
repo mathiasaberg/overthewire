@@ -2,20 +2,40 @@ import { randomUUID } from "node:crypto";
 import { WebSocketServer } from "ws";
 import { checkScenario, createInitialState, loadScenario } from "@otw/data";
 import { ClientMessageSchema, encode } from "@otw/protocol";
+import type { GameState } from "@otw/sim";
 import { Match, type Connection } from "./match.js";
+import { readSave, SAVE_DIR } from "./saves.js";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const SCENARIO = process.env.SCENARIO ?? "fall_weiss_1939";
+/** Starta från en sparfil: LOAD=apps/server/saves/autosave.json pnpm dev */
+const LOAD = process.env.LOAD;
 
-const loaded = loadScenario(SCENARIO);
-const { scenario } = loaded;
-const problems = checkScenario(loaded);
-if (problems.length) {
-  console.error(`Scenariot ${SCENARIO} har fel:\n - ${problems.join("\n - ")}`);
-  process.exit(1);
+let state: GameState;
+let mapId: string;
+let scenarioId: string;
+
+if (LOAD) {
+  const save = readSave(LOAD);
+  state = save.state;
+  mapId = save.mapId;
+  scenarioId = save.scenarioId;
+  console.log(`Laddade sparfil ${LOAD} (${save.savedAt})`);
+} else {
+  const loaded = loadScenario(SCENARIO);
+  const problems = checkScenario(loaded);
+  if (problems.length) {
+    console.error(`Scenariot ${SCENARIO} har fel:\n - ${problems.join("\n - ")}`);
+    process.exit(1);
+  }
+  state = createInitialState(loaded);
+  mapId = loaded.scenario.map;
+  scenarioId = loaded.scenario.id;
 }
 
-const match = new Match(createInitialState(loaded), scenario.map);
+// Ingen människa är ansluten vid start.
+state.humanNations = [];
+const match = new Match(state, mapId, scenarioId);
 const wss = new WebSocketServer({ port: PORT });
 
 wss.on("connection", (ws) => {
@@ -43,4 +63,16 @@ wss.on("connection", (ws) => {
   ws.on("close", () => match.disconnect(conn.id));
 });
 
-console.log(`overthewire-server: scenario "${scenario.name}" on ws://localhost:${PORT}`);
+// Spara vid avstängning (Ctrl+C), så att inget går förlorat.
+for (const sig of ["SIGINT", "SIGTERM"] as const) {
+  process.once(sig, () => {
+    try {
+      console.log(`Sparat: ${match.save("autosave")}`);
+    } catch (err) {
+      console.error("Kunde inte spara vid avstängning:", err);
+    }
+    process.exit(0);
+  });
+}
+
+console.log(`overthewire-server: ${scenarioId} på ws://localhost:${PORT} (sparfiler i ${SAVE_DIR})`);

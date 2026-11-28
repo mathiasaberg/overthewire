@@ -1,0 +1,54 @@
+/**
+ * Kapitulation. En nation ger upp när huvudstaden är ockuperad och den kontrollerar
+ * mindre än en viss andel av sina egna provinser.
+ *
+ * Förenklad modell tills fredsförhandlingar finns:
+ * - Krigen med nationen upphör och dess enheter upplöses.
+ * - Provinser som fortfarande kontrolleras av nationen ockuperas av den fiende
+ *   som redan håller flest av dess provinser.
+ * - Ägandet ändras inte – det avgörs senare (events eller fred).
+ */
+import { atWar } from "./diplomacy.js";
+import type { GameState, NationTag } from "./state.js";
+import type { SimEvent } from "./tick.js";
+
+/** Under denna andel kontrollerade egna provinser (med fallen huvudstad) kapitulerar man. */
+export const CAPITULATION_THRESHOLD = 0.5;
+
+export function checkCapitulations(state: GameState, events: SimEvent[]) {
+  for (const tag of Object.keys(state.nations).sort()) {
+    const nation = state.nations[tag]!;
+    if (!nation.capital || state.capitulated.includes(tag)) continue;
+    const capital = state.provinces[nation.capital];
+    if (!capital || capital.controller === tag) continue;
+    if (!state.wars.some(([a, b]) => a === tag || b === tag)) continue;
+
+    const owned = Object.values(state.provinces).filter((p) => p.owner === tag);
+    const held = owned.filter((p) => p.controller === tag);
+    if (owned.length === 0 || held.length / owned.length >= CAPITULATION_THRESHOLD) continue;
+
+    capitulate(state, tag, events);
+  }
+}
+
+function capitulate(state: GameState, tag: NationTag, events: SimEvent[]) {
+  // Vem håller mest av nationens land?
+  const occupiers = new Map<NationTag, number>();
+  for (const p of Object.values(state.provinces)) {
+    if (p.owner === tag && p.controller !== tag && atWar(state, tag, p.controller)) {
+      occupiers.set(p.controller, (occupiers.get(p.controller) ?? 0) + 1);
+    }
+  }
+  const main = [...occupiers.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
+
+  for (const p of Object.values(state.provinces)) {
+    if (p.controller === tag && main) p.controller = main;
+  }
+  for (const id of Object.keys(state.units).sort()) {
+    if (state.units[id]!.owner === tag) delete state.units[id];
+  }
+  state.wars = state.wars.filter(([a, b]) => a !== tag && b !== tag);
+  state.pendingEvents = state.pendingEvents.filter((p) => p.nation !== tag);
+  state.capitulated.push(tag);
+  events.push({ type: "capitulated", nation: tag, to: main ?? null });
+}

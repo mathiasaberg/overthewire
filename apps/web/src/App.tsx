@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { dateAt, formatDate, type Order, type Speed } from "@otw/sim";
+import { EventDialog } from "./EventDialog.js";
 import { MapCanvas } from "./map/MapCanvas.js";
 import { useGame, type LogEntry } from "./useGame.js";
 
@@ -77,6 +78,10 @@ export function App() {
       <div className="mainarea">
         {game.mapId && <MapCanvas mapId={game.mapId} state={state} you={you.nation} onOrder={onOrder} />}
         <EventLog entries={game.log} tick={state.tick} startDate={state.startDate} />
+        <EventDialog state={state} you={you.nation} onOrder={onOrder} />
+        {state.capitulated.includes(you.nation) && (
+          <div className="capitulated">{state.nations[you.nation]?.name} has capitulated.</div>
+        )}
       </div>
 
       <footer className="clockbar">
@@ -95,6 +100,9 @@ export function App() {
             {s}
           </button>
         ))}
+        <button className="save" onClick={() => game.send({ type: "save" })} title="Save game">
+          Save
+        </button>
         {game.paused && game.pausedBy.length > 0 && (
           <span className="pausedby">Paused by: {game.pausedBy.join(", ")}</span>
         )}

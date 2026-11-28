@@ -31,6 +31,16 @@ pnpm typecheck
 Testa på mobil: anslut telefonen till samma wifi och öppna `http://<datorns-ip>:5173`.
 Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 
+## Spara och ladda
+
+- Servern autosparar var 30:e speldag och när den stängs av (Ctrl+C) till `apps/server/saves/autosave.json`.
+- Knappen **Save** i spelet sparar en fil med datum, t.ex. `save-1939-09-14-06.json`.
+- Starta från en sparfil (sökvägen räknas från `apps/server`):
+
+```sh
+LOAD=saves/autosave.json pnpm dev
+```
+
 ## Kartor
 
 Kartorna ligger i `packages/data/maps/<id>/`:

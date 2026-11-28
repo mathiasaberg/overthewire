@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Battle, GameState, NationTag, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
+import type { Battle, GameState, NationTag, PendingEvent, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
 
 /** Meddelanden klient → server. Allt som kommer in valideras med Zod på servern. */
 export const ClientMessageSchema = z.discriminatedUnion("type", [
@@ -10,10 +10,12 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("move"), unitId: z.string(), target: z.string() }),
       z.object({ type: z.literal("halt"), unitId: z.string() }),
       z.object({ type: z.literal("declareWar"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("eventChoice"), key: z.string().max(100), option: z.string().max(100) }),
     ]),
   }),
   z.object({ type: z.literal("setSpeed"), speed: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]) }),
   z.object({ type: z.literal("setPaused"), paused: z.boolean() }),
+  z.object({ type: z.literal("save") }),
 ]);
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;
 
@@ -33,6 +35,10 @@ export interface StatePatch {
   provinces: { id: ProvinceId; controller: NationTag }[];
   battles?: Record<ProvinceId, Battle>;
   wars?: [NationTag, NationTag][];
+  pendingEvents?: PendingEvent[];
+  capitulated?: NationTag[];
+  /** Provinser vars ägare ändrats (t.ex. genom events). */
+  owners?: { id: ProvinceId; owner: NationTag }[];
   /** Händelser för notiser och logg. */
   events: SimEvent[];
 }
@@ -44,6 +50,7 @@ export type ServerMessage =
   | { type: "clock"; speed: number; paused: boolean; pausedBy: string[] }
   | { type: "players"; players: PlayerInfo[] }
   | { type: "orderRejected"; reason: string }
+  | { type: "notice"; text: string }
   | { type: "error"; message: string };
 
 export function encode(msg: ServerMessage | ClientMessage): string {
@@ -65,6 +72,15 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
       if (cur) next.provinces[p.id] = { ...cur, controller: p.controller };
     }
   }
+  if (patch.owners?.length) {
+    next.provinces = next.provinces === state.provinces ? { ...state.provinces } : next.provinces;
+    for (const p of patch.owners) {
+      const cur = next.provinces[p.id];
+      if (cur) next.provinces[p.id] = { ...cur, owner: p.owner };
+    }
+  }
+  if (patch.pendingEvents) next.pendingEvents = patch.pendingEvents;
+  if (patch.capitulated) next.capitulated = patch.capitulated;
   if (patch.battles) next.battles = patch.battles;
   if (patch.wars) next.wars = patch.wars;
   return next;

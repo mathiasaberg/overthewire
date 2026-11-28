@@ -83,6 +83,9 @@ export function checkScenario({ scenario, events, map, unitTypes }: LoadedScenar
   }
   const typeIds = new Set(unitTypes.map((t) => t.id));
   if (typeIds.size !== unitTypes.length) errors.push("Dubbletter bland enhetstyper");
+  for (const n of scenario.nations) {
+    if (n.capital && !provinces.has(n.capital)) errors.push(`${n.tag}: okänd huvudstad ${n.capital}`);
+  }
   for (const [a, b] of scenario.wars) {
     if (!tags.has(a) || !tags.has(b) || a === b) errors.push(`Ogiltigt krig: ${a}–${b}`);
   }
@@ -108,7 +111,7 @@ export function checkScenario({ scenario, events, map, unitTypes }: LoadedScenar
 }
 
 /** Skapar ett startläge för simuleringen från karta + scenario. */
-export function createInitialState({ scenario, map, unitTypes }: LoadedScenario): GameState {
+export function createInitialState({ scenario, map, unitTypes, events }: LoadedScenario): GameState {
   const nations = Object.fromEntries(scenario.nations.map((n) => [n.tag, n]));
   const provinces: Record<string, Province> = {};
   for (const p of map.provinces) {
@@ -140,8 +143,14 @@ export function createInitialState({ scenario, map, unitTypes }: LoadedScenario)
     unitTypes: types,
     wars: [],
     battles: {},
+    events,
+    flags: {},
+    firedEvents: {},
+    pendingEvents: [],
+    humanNations: [],
+    capitulated: [],
     provinces,
-    nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable }])),
+    nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable, capital: n.capital }])),
     units,
     nextUnitSeq: scenario.units.length + 1,
   };

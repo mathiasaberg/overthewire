@@ -1,5 +1,9 @@
 import { applyOrder, SPEED_MS_PER_TICK, step, type GameState, type SimEvent, type Speed } from "@otw/sim";
 import type { ClientMessage, PlayerInfo, ServerMessage, StatePatch } from "@otw/protocol";
+import { saveName, writeSave } from "./saves.js";
+
+/** Autosave var 30:e speldag. */
+const AUTOSAVE_HOURS = 30 * 24;
 
 export interface Connection {
   id: string;
@@ -27,11 +31,15 @@ export class Match {
   private sentControllers = new Map<string, string>();
   private sentBattles = "";
   private sentWars = "";
+  private sentOwners = new Map<string, string>();
+  private sentPending = "";
+  private sentCapitulated = "";
   private sentTick = -1;
 
   constructor(
     private state: GameState,
     private mapId: string,
+    private scenarioId: string,
   ) {
     // Matchen startar pausad tills någon trycker play.
     this.pausedBy.add("lobby");
@@ -47,7 +55,20 @@ export class Match {
   disconnect(id: string) {
     const conn = this.connections.get(id);
     this.connections.delete(id);
-    if (conn?.player) this.broadcastPlayers();
+    if (conn?.player) {
+      this.updateHumans();
+      this.broadcastPlayers();
+    }
+  }
+
+  /** Simuleringen behöver veta vilka nationer som har en mänsklig spelare (för events). */
+  private updateHumans() {
+    this.state.humanNations = [...new Set(this.players().map((p) => p.nation))].sort();
+  }
+
+  /** Sparar spelet. Returnerar filnamnet. */
+  save(name = saveName(this.state)): string {
+    return writeSave(name, this.scenarioId, this.mapId, this.state);
   }
 
   handle(conn: Connection, msg: ClientMessage) {
@@ -57,6 +78,7 @@ export class Match {
         const taken = [...this.connections.values()].some((c) => c !== conn && c.player?.nation === msg.nation);
         if (taken) return conn.send({ type: "error", message: "That nation is already taken" });
         conn.player = { name: msg.name || "Player", nation: msg.nation };
+        this.updateHumans();
         this.sendWelcome(conn);
         this.broadcastPlayers();
         return;
@@ -67,6 +89,16 @@ export class Match {
         if (!result.ok) return conn.send({ type: "orderRejected", reason: result.reason });
         if (result.events) this.pending.push(...result.events);
         this.flush(); // visa ordern direkt, även när spelet är pausat
+        return;
+      }
+      case "save": {
+        try {
+          const file = this.save();
+          this.broadcast({ type: "notice", text: `Game saved (${file.split(/[\\/]/).pop()})` });
+        } catch (err) {
+          console.error(err);
+          conn.send({ type: "error", message: "Could not save the game" });
+        }
         return;
       }
       case "setSpeed":
@@ -92,6 +124,13 @@ export class Match {
     if (this.pausedBy.size > 0) return;
     this.tickTimer = setInterval(() => {
       this.pending.push(...step(this.state));
+      if (this.state.tick % AUTOSAVE_HOURS === 0) {
+        try {
+          this.save("autosave");
+        } catch (err) {
+          console.error("Autosave misslyckades:", err);
+        }
+      }
     }, SPEED_MS_PER_TICK[this.speed]);
   }
 
@@ -100,6 +139,9 @@ export class Match {
     this.sentControllers = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.controller]));
     this.sentBattles = JSON.stringify(this.state.battles);
     this.sentWars = JSON.stringify(this.state.wars);
+    this.sentOwners = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.owner]));
+    this.sentPending = JSON.stringify(this.state.pendingEvents);
+    this.sentCapitulated = JSON.stringify(this.state.capitulated);
     this.sentTick = this.state.tick;
   }
 
@@ -134,7 +176,26 @@ export class Match {
       patch.wars = this.state.wars;
       this.sentWars = wars;
     }
+    for (const p of Object.values(this.state.provinces)) {
+      if (this.sentOwners.get(p.id) !== p.owner) {
+        (patch.owners ??= []).push({ id: p.id, owner: p.owner });
+        this.sentOwners.set(p.id, p.owner);
+      }
+    }
+    const pending = JSON.stringify(this.state.pendingEvents);
+    if (pending !== this.sentPending) {
+      patch.pendingEvents = this.state.pendingEvents;
+      this.sentPending = pending;
+    }
+    const capitulated = JSON.stringify(this.state.capitulated);
+    if (capitulated !== this.sentCapitulated) {
+      patch.capitulated = this.state.capitulated;
+      this.sentCapitulated = capitulated;
+    }
     const changed =
+      patch.owners !== undefined ||
+      patch.pendingEvents !== undefined ||
+      patch.capitulated !== undefined ||
       patch.units.length > 0 ||
       patch.removedUnits.length > 0 ||
       patch.provinces.length > 0 ||
