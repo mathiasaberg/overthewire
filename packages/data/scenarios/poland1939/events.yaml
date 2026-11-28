@@ -1,0 +1,48 @@
+# Events för testscenariot. Formatet valideras av packages/data/src/schemas.ts.
+# Event-motorn i @otw/sim byggs i Fas 1 – än så länge valideras bara datan.
+
+- id: danzig_annexed
+  title: Danzig ansluts till riket
+  description: >
+    Senatet i Fria staden Danzig förklarar staden ansluten till Tyska riket.
+  fire_for: [GER]
+  trigger:
+    all:
+      - date_after: 1939-09-01
+      - at_war: { a: GER, b: POL }
+      - not: { flag: danzig_resolved }
+  mean_time_to_happen_days: 1
+  options:
+    - id: annex
+      text: "Välkomna Danzig hem"
+      historical: true
+      ai_weight: 100
+      effects:
+        - transfer_province: { province: danzig, to: GER }
+        - set_flag: danzig_resolved
+
+- id: soviet_invasion_of_poland
+  title: Röda armén vid gränsen
+  description: >
+    Med den polska armén bunden i väst ser Moskva sin chans att ta de östra
+    provinserna som utlovats i det hemliga tilläggsprotokollet.
+  fire_for: [SOV]
+  trigger:
+    all:
+      - date_after: 1939-09-17
+      - at_war: { a: GER, b: POL }
+      - not: { flag: soviet_poland_decided }
+  mean_time_to_happen_days: 2
+  options:
+    - id: invade
+      text: "Marschera in för att 'skydda' befolkningen"
+      historical: true
+      ai_weight: 95
+      effects:
+        - declare_war: { attacker: SOV, defender: POL }
+        - set_flag: soviet_poland_decided
+    - id: wait
+      text: "Avvakta – låt Tyskland bära kostnaden"
+      ai_weight: 5
+      effects:
+        - set_flag: soviet_poland_decided

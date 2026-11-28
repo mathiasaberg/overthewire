@@ -1,0 +1,75 @@
+import { useState } from "react";
+import { dateAt, formatDate, type Speed } from "@otw/sim";
+import { MapView } from "./MapView.js";
+import { useGame } from "./useGame.js";
+
+export function App() {
+  const game = useGame();
+  const [name, setName] = useState("");
+  const { state, you } = game;
+
+  if (!state) {
+    return <div className="center">Ansluter till servern… ({game.status})</div>;
+  }
+
+  if (!you) {
+    const taken = new Set(game.players.map((p) => p.nation));
+    return (
+      <div className="center join">
+        <h1>Over the Wire</h1>
+        <p>Välj nation</p>
+        <input placeholder="Ditt namn" value={name} onChange={(e) => setName(e.target.value)} maxLength={32} />
+        <div className="nations">
+          {Object.values(state.nations).map((n) => (
+            <button
+              key={n.tag}
+              disabled={taken.has(n.tag)}
+              style={{ borderColor: n.color }}
+              onClick={() => game.send({ type: "join", nation: n.tag, name: name.trim() || "Spelare" })}
+            >
+              {n.name}
+              {taken.has(n.tag) ? " (tagen)" : ""}
+            </button>
+          ))}
+        </div>
+        {game.lastError && <p className="error">{game.lastError}</p>}
+      </div>
+    );
+  }
+
+  const date = formatDate(dateAt(state.startDate, state.tick));
+  return (
+    <div className="game">
+      <header className="topbar">
+        <span className="flag" style={{ background: state.nations[you.nation]?.color }} />
+        <strong>{state.nations[you.nation]?.name}</strong>
+        <span className="date">{date}</span>
+        <span className={`conn conn-${game.status}`} title={`Anslutning: ${game.status}`} />
+      </header>
+
+      <MapView state={state} you={you.nation} onOrder={(o) => game.send({ type: "order", order: o })} />
+
+      <footer className="clockbar">
+        <button
+          className="pause"
+          onClick={() => game.send({ type: "setPaused", paused: !game.paused })}
+        >
+          {game.paused ? "▶︎" : "❚❚"}
+        </button>
+        {([1, 2, 3, 4, 5] as Speed[]).map((s) => (
+          <button
+            key={s}
+            className={game.speed === s ? "active" : ""}
+            onClick={() => game.send({ type: "setSpeed", speed: s })}
+          >
+            {s}
+          </button>
+        ))}
+        {game.paused && game.pausedBy.length > 0 && (
+          <span className="pausedby">Pausat av: {game.pausedBy.join(", ")}</span>
+        )}
+      </footer>
+      {game.lastError && <div className="toast">{game.lastError}</div>}
+    </div>
+  );
+}

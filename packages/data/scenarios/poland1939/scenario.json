@@ -1,0 +1,39 @@
+{
+  "id": "poland1939",
+  "name": "Fall Weiss – september 1939 (testscenario)",
+  "startDate": "1939-09-01",
+  "seed": 19390901,
+  "nations": [
+    { "tag": "GER", "name": "Tyskland", "color": "#6f6f66" },
+    { "tag": "POL", "name": "Polen", "color": "#b8606e" },
+    { "tag": "DAN", "name": "Fria staden Danzig", "color": "#c9a86a" },
+    { "tag": "SOV", "name": "Sovjetunionen", "color": "#8e3b32" }
+  ],
+  "provinces": [
+    { "id": "berlin", "name": "Berlin", "owner": "GER", "terrain": "urban", "infra": 0.9, "x": 380, "y": 260, "neighbors": ["stettin", "breslau", "poznan"] },
+    { "id": "stettin", "name": "Stettin", "owner": "GER", "terrain": "plains", "infra": 0.8, "x": 410, "y": 175, "neighbors": ["berlin", "pommern", "poznan"] },
+    { "id": "pommern", "name": "Pommern", "owner": "GER", "terrain": "forest", "infra": 0.6, "x": 475, "y": 145, "neighbors": ["stettin", "pomorze", "poznan"] },
+    { "id": "breslau", "name": "Breslau", "owner": "GER", "terrain": "plains", "infra": 0.8, "x": 470, "y": 385, "neighbors": ["berlin", "poznan", "lodz", "krakow"] },
+    { "id": "konigsberg", "name": "Königsberg", "owner": "GER", "terrain": "plains", "infra": 0.7, "x": 650, "y": 110, "neighbors": ["danzig", "pomorze", "warszawa", "bialystok"] },
+    { "id": "danzig", "name": "Danzig", "owner": "DAN", "terrain": "urban", "infra": 0.8, "x": 555, "y": 120, "neighbors": ["pomorze", "konigsberg"] },
+    { "id": "pomorze", "name": "Pomorze", "owner": "POL", "terrain": "plains", "infra": 0.5, "x": 535, "y": 195, "neighbors": ["pommern", "danzig", "poznan", "warszawa", "konigsberg"] },
+    { "id": "poznan", "name": "Poznań", "owner": "POL", "terrain": "plains", "infra": 0.6, "x": 485, "y": 275, "neighbors": ["berlin", "stettin", "pommern", "pomorze", "warszawa", "lodz", "breslau"] },
+    { "id": "lodz", "name": "Łódź", "owner": "POL", "terrain": "urban", "infra": 0.6, "x": 580, "y": 330, "neighbors": ["poznan", "breslau", "krakow", "warszawa"] },
+    { "id": "warszawa", "name": "Warszawa", "owner": "POL", "terrain": "urban", "infra": 0.7, "x": 645, "y": 265, "neighbors": ["pomorze", "konigsberg", "poznan", "lodz", "bialystok", "brest", "krakow"] },
+    { "id": "krakow", "name": "Kraków", "owner": "POL", "terrain": "hills", "infra": 0.6, "x": 590, "y": 445, "neighbors": ["breslau", "lodz", "warszawa", "lwow"] },
+    { "id": "bialystok", "name": "Białystok", "owner": "POL", "terrain": "forest", "infra": 0.4, "x": 735, "y": 200, "neighbors": ["konigsberg", "warszawa", "brest"] },
+    { "id": "brest", "name": "Brześć", "owner": "POL", "terrain": "marsh", "infra": 0.3, "x": 765, "y": 305, "neighbors": ["bialystok", "warszawa", "lwow"] },
+    { "id": "lwow", "name": "Lwów", "owner": "POL", "terrain": "hills", "infra": 0.5, "x": 745, "y": 445, "neighbors": ["krakow", "brest"] }
+  ],
+  "units": [
+    { "owner": "GER", "name": "3. Armee", "location": "konigsberg" },
+    { "owner": "GER", "name": "4. Armee", "location": "pommern" },
+    { "owner": "GER", "name": "8. Armee", "location": "breslau" },
+    { "owner": "GER", "name": "10. Armee", "location": "breslau" },
+    { "owner": "POL", "name": "Armia Pomorze", "location": "pomorze" },
+    { "owner": "POL", "name": "Armia Poznań", "location": "poznan" },
+    { "owner": "POL", "name": "Armia Łódź", "location": "lodz" },
+    { "owner": "POL", "name": "Armia Kraków", "location": "krakow" },
+    { "owner": "POL", "name": "Armia Modlin", "location": "warszawa" }
+  ]
+}
