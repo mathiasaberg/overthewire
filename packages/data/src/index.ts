@@ -130,6 +130,7 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
       infra: setup.infra ?? nations[owner]?.infra ?? 0.5,
       neighbors: [...p.neighbors],
       rivers: [...p.riverNeighbors],
+      coastal: p.coastal,
       x: p.x,
       y: p.y,
     };

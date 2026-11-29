@@ -30,6 +30,10 @@ const ATTACK_RATIO = 1.15;
 const READY_ORG = 0.6;
 /** Under denna andel avbryts ett pågående anfall. */
 const GIVE_UP_ORG = 0.25;
+/** AI anfaller bara från provinser med minst så här god försörjning. */
+const ATTACK_MIN_SUPPLY = 0.7;
+/** Under denna försörjning drar AI:n tillbaka lediga enheter mot bättre försörjning. */
+const PULL_BACK_SUPPLY = 0.5;
 
 export function runAI(state: GameState) {
   if (state.tick % AI_INTERVAL !== 0) return;
@@ -63,10 +67,14 @@ function planNation(state: GameState, tag: NationTag) {
   }
   const enemyUnitsAt = (pid: ProvinceId) => (unitsAt.get(pid) ?? []).filter((u) => atWar(state, tag, u.owner));
 
-  // 1. Avbryt hopplösa anfall.
+  // 1. Avbryt hopplösa anfall och marscher in i fiendeland utan försörjning.
   for (const u of units) {
     const target = u.path[0];
-    if (target && enemyUnitsAt(target).length > 0 && orgRatio(state, u) < GIVE_UP_ORG) {
+    const intoHostile = target !== undefined && isHostile(state, tag, state.provinces[target]!);
+    if (
+      (target && enemyUnitsAt(target).length > 0 && orgRatio(state, u) < GIVE_UP_ORG) ||
+      (intoHostile && supplyAt(state, u) < PULL_BACK_SUPPLY)
+    ) {
       u.path = [];
       u.progress = 0;
     }
@@ -74,14 +82,15 @@ function planNation(state: GameState, tag: NationTag) {
 
   const idle = new Set(units.filter((u) => u.path.length === 0 && !inAnyBattle(state, u.id)).map((u) => u.id));
 
-  // 1b. Avskurna enheter: bryt ut mot närmaste provins med försörjning.
+  // 1b. Avskurna eller dåligt försörjda enheter: bryt ut/dra tillbaka mot närmaste provins med god försörjning.
   const mySupply = state.supply?.[tag] ?? {};
   for (const u of units) {
-    if (!idle.has(u.id) || supplyAt(state, u) > 0) continue;
+    const s = supplyAt(state, u);
+    if (!idle.has(u.id) || s >= PULL_BACK_SUPPLY) continue;
     let best: ProvinceId | null = null;
     let bestDist = Infinity;
     for (const pid of Object.keys(mySupply).sort()) {
-      if ((mySupply[pid] ?? 0) < 0.5) continue;
+      if ((mySupply[pid] ?? 0) < Math.max(0.7, s + 0.2)) continue;
       const a = state.provinces[u.location]!, b = state.provinces[pid]!;
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       if (d < bestDist) {
@@ -126,7 +135,7 @@ function planNation(state: GameState, tag: NationTag) {
     const candidates = state.provinces[target]!.neighbors
       .filter((n) => state.provinces[n]?.controller === tag)
       .flatMap((n) => unitsAt.get(n) ?? [])
-      .filter((u) => u.owner === tag && idle.has(u.id) && orgRatio(state, u) >= READY_ORG)
+      .filter((u) => u.owner === tag && idle.has(u.id) && orgRatio(state, u) >= READY_ORG && supplyAt(state, u) >= ATTACK_MIN_SUPPLY)
       .sort((a, b) => power(state, b, "attack") - power(state, a, "attack") || a.id.localeCompare(b.id));
     const atkOf = (u: Unit) => power(state, u, "attack") * (crossesRiver(state, u.location, target) ? RIVER_ATTACK_FACTOR : 1);
     if (candidates.length === 0) continue;
@@ -191,8 +200,13 @@ function planNation(state: GameState, tag: NationTag) {
   }
 }
 
+/**
+ * Ger en order. AI:n rör sig bara genom eget land; anfall är alltid ett steg in i en grannprovins.
+ * (Långa marscher genom fiendeland leder annars rakt in i inringningar.)
+ */
 function order(state: GameState, u: Unit, target: ProvinceId, idle: Set<string>): boolean {
-  const path = findPath(state, u, target);
+  const here = state.provinces[u.location]!;
+  const path = here.neighbors.includes(target) ? [target] : findPath(state, u, target, { friendlyOnly: true });
   if (!path || path.length === 0) return false;
   u.path = path;
   u.progress = 0;

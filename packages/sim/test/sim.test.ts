@@ -438,3 +438,36 @@ describe("försörjning", () => {
     expect(go(true)).toBeGreaterThan(go(false));
   });
 });
+
+describe("försörjning över havet", () => {
+  it("avskilt eget kustområde försörjs över havet, inlandsområde inte", () => {
+    const s = makeState();
+    s.nations.GER!.capital = "a";
+    // y blir en tysk exklav (ägd och kontrollerad), avskild av polska x.
+    s.provinces.y!.owner = "GER";
+    s.provinces.y!.controller = "GER";
+    addUnit(s, "g1", "GER", "y");
+    run(s, 1);
+    expect(s.supply.GER!.y).toBe(0); // inland
+    s.provinces.y!.coastal = true;
+    run(s, 1);
+    expect(s.supply.GER!.y).toBe(0.85); // kust → sjöförsörjning
+  });
+});
+
+describe("robusthet", () => {
+  it("enhet som förintas i en strid kraschar inte en annan strid samma timme", () => {
+    const s = makeState();
+    // p1 i x försvarar sig mot g1–g3 från b och anfaller samtidigt y (tyskockuperad med g4).
+    for (const id of ["g1", "g2", "g3"]) addUnit(s, id, "GER", "b");
+    s.provinces.y!.controller = "GER";
+    addUnit(s, "g4", "GER", "y");
+    const p1 = addUnit(s, "p1", "POL", "x");
+    p1.strength = 0.6; // förintas direkt
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    for (const id of ["g1", "g2", "g3"]) applyOrder(s, "GER", { type: "move", unitId: id, target: "x" });
+    p1.path = ["y"];
+    expect(() => run(s, 5)).not.toThrow();
+    expect(s.units.p1).toBeUndefined();
+  });
+});

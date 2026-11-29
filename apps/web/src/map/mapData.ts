@@ -15,6 +15,9 @@ export interface MapProvince {
   index: number;
   id: string;
   name: string;
+  areaKm2: number;
+  /** Invånare i provinsens största ort (0 om ingen). */
+  cityPop?: number;
   x: number;
   y: number;
   bbox: [number, number, number, number];
@@ -31,6 +34,7 @@ export interface MapMeta {
   id: string;
   width: number;
   height: number;
+  kmPerPixel: number;
   tileSize: number;
   tiles: MapTile[];
   provinces: MapProvince[];

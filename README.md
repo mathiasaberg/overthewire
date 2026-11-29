@@ -59,11 +59,18 @@ Nationer utan mänsklig spelare styrs av en enkel AI (`packages/sim/src/ai.ts`).
 
 "Historisk AI" (på som standard) gör att AI-nationer alltid väljer det historiska alternativet i events.
 
+## Kartan
+
+- **Huvudstäder** visas som stjärnor och **större städer** (över 300 000 invånare) som fyrkanter, större ju fler invånare.
+- **Krigsgränser** ritas röda och bredare. Det gäller gränsen mellan alla två länder som är i krig med varandra, som i HoI2.
+- **Landsnamn** ligger i bakgrunden med glesa versaler längs landets huvudriktning, i en lätt båge. De räknas om när kontrollen över provinser ändras.
+
 ## Försörjning
 
 Inspirerad av HoI2 men förenklad (`packages/sim/src/supply.ts`):
 
 - **Hemland** = egna provinser som hänger ihop med huvudstaden. Från hemlandet sprids försörjning genom provinser man kontrollerar, även ockuperat land.
+- Egna kustområden som är avskilda från huvudstaden, som Ostpreussen 1939, försörjs över havet (85 %).
 - Nivån sjunker med avståndet: full de första två stegen in i ockuperat land, sedan 85 %, 70 %, 55 %, 40 % och lägst 30 %. Är huvudstaden förlorad är taket 60 %.
 - **Inringade** enheter (ingen väg till hemlandet) har ingen försörjning. De tappar organisation och ungefär 2 % styrka per dag, och förintas till slut.
 - Dålig försörjning ger långsammare återhämtning, ingen påfyllning (under 75 %) och lägre stridskraft (ner till 50 %).

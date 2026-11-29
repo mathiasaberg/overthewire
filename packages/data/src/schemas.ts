@@ -25,6 +25,7 @@ export const MapSchema = z.object({
       name: z.string().min(1),
       owner1939: tag,
       areaKm2: z.number(),
+      cityPop: z.number().default(0),
       x: z.number(),
       y: z.number(),
       bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]),

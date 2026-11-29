@@ -4,6 +4,8 @@
  * För varje nation räknas en försörjningsnivå 0–1 per provins den kontrollerar:
  *  - "Hemland" = egna provinser (ägda och kontrollerade) som hänger ihop med huvudstaden.
  *    Är huvudstaden förlorad räknas allt eget land som hemland, men med sänkt nivå.
+ *  - Egna områden som är avskilda från huvudstaden men har kust (t.ex. Ostpreussen 1939)
+ *    försörjs över havet, med något lägre nivå.
  *  - Från hemlandet sprids försörjning genom provinser nationen kontrollerar (även ockuperat
  *    land). Nivån sjunker med antal steg från hemlandet – långa framstötar tappar fart.
  *  - Provinser som inte går att nå från hemlandet (inringade) får 0.
@@ -58,14 +60,51 @@ function nationSupply(state: GameState, tag: NationTag): Record<ProvinceId, numb
   }
   const cap = capital && !capitalHeld ? NO_CAPITAL_CAP : 1;
 
-  // 2. Spridning genom kontrollerade provinser.
+  // 1b. Avskilda egna områden med kust: försörjning över havet (startar som om de låg 3 steg bort).
+  const seaSupplied = new Set<ProvinceId>();
+  if (capitalHeld) {
+    const seen = new Set<ProvinceId>(home);
+    for (const start of Object.keys(provinces).sort()) {
+      if (seen.has(start) || !isHome(start)) continue;
+      const comp: ProvinceId[] = [];
+      const q = [start];
+      seen.add(start);
+      while (q.length) {
+        const cur = q.shift()!;
+        comp.push(cur);
+        for (const n of provinces[cur]!.neighbors) {
+          if (!seen.has(n) && isHome(n)) {
+            seen.add(n);
+            q.push(n);
+          }
+        }
+      }
+      if (comp.some((pid) => provinces[pid]!.coastal)) for (const pid of comp) seaSupplied.add(pid);
+    }
+  }
+
+  // 2. Spridning genom kontrollerade provinser (bredden först, i ordning efter avstånd).
   const hops = new Map<ProvinceId, number>();
   const queue: ProvinceId[] = [];
   for (const pid of [...home].sort()) {
     hops.set(pid, 0);
     queue.push(pid);
   }
-  while (queue.length) {
+  const SEA_HOPS = 3;
+  const seaSeeds = [...seaSupplied].sort();
+  let seaAdded = seaSeeds.length === 0;
+  while (queue.length || !seaAdded) {
+    // Lägg till sjöförsörjda områden när BFS:en når deras avstånd (så att närmaste källa vinner).
+    if (!seaAdded && (queue.length === 0 || hops.get(queue[0]!)! >= SEA_HOPS)) {
+      for (const pid of seaSeeds) {
+        if (!hops.has(pid)) {
+          hops.set(pid, SEA_HOPS);
+          queue.push(pid);
+        }
+      }
+      seaAdded = true;
+      continue;
+    }
     const cur = queue.shift()!;
     const d = hops.get(cur)!;
     for (const n of provinces[cur]!.neighbors) {

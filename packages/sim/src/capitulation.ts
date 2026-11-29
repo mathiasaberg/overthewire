@@ -5,7 +5,7 @@
  * Förenklad modell tills fredsförhandlingar finns:
  * - Krigen med nationen upphör och dess enheter upplöses.
  * - Provinser som fortfarande kontrolleras av nationen ockuperas av den fiende
- *   som redan håller flest av dess provinser.
+ *   som står närmast (räknat i steg genom landet), så att landet delas längs fronterna.
  * - Ägandet ändras inte – det avgörs senare (events eller fred).
  */
 import { atWar } from "./diplomacy.js";
@@ -41,8 +41,30 @@ function capitulate(state: GameState, tag: NationTag, events: SimEvent[]) {
   }
   const main = [...occupiers.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
 
+  // Fördela kvarvarande provinser till närmaste ockupant (BFS från ockuperade provinser).
+  const nearest = new Map<string, NationTag>();
+  const queue: string[] = [];
+  for (const pid of Object.keys(state.provinces).sort()) {
+    const p = state.provinces[pid]!;
+    if (p.owner === tag && p.controller !== tag && atWar(state, tag, p.controller)) {
+      nearest.set(pid, p.controller);
+      queue.push(pid);
+    }
+  }
+  while (queue.length) {
+    const cur = queue.shift()!;
+    for (const n of state.provinces[cur]!.neighbors) {
+      const np = state.provinces[n];
+      if (!np || nearest.has(n) || np.controller !== tag) continue;
+      nearest.set(n, nearest.get(cur)!);
+      queue.push(n);
+    }
+  }
   for (const p of Object.values(state.provinces)) {
-    if (p.controller === tag && main) p.controller = main;
+    if (p.controller === tag) {
+      const to = nearest.get(p.id) ?? main;
+      if (to) p.controller = to;
+    }
   }
   for (const id of Object.keys(state.units).sort()) {
     if (state.units[id]!.owner === tag) delete state.units[id];

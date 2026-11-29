@@ -120,6 +120,15 @@ export function resolveBattles(state: GameState, events: SimEvent[]) {
   for (const pid of sortedIds(battles)) {
     const b = battles[pid]!;
     const province = state.provinces[pid]!;
+    // En enhet kan vara med i två strider (försvarar sin provins och anfaller en annan);
+    // har den förintats tidigare samma timme ska den inte räknas här.
+    b.attackers = b.attackers.filter((id) => state.units[id]);
+    b.defenders = b.defenders.filter((id) => state.units[id]);
+    if (b.attackers.length === 0 || b.defenders.length === 0) {
+      events.push({ type: "battleEnded", province: pid, winner: b.defenders.length ? "defenders" : "attackers" });
+      delete battles[pid];
+      continue;
+    }
     const ap = b.attackers.reduce((s, id) => {
       const u = state.units[id]!;
       return s + power(state, u, "attack") * (crossesRiver(state, u.location, pid) ? RIVER_ATTACK_FACTOR : 1);

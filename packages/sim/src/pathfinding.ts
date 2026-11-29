@@ -59,7 +59,12 @@ const HOSTILE_PENALTY = 48;
  * eller null om ingen väg finns. Vägen får gå genom egna provinser och genom provinser
  * som kontrolleras av fiender (varje sådant steg blir ett anfall eller en ockupation).
  */
-export function findPath(state: GameState, unit: Unit, to: ProvinceId): ProvinceId[] | null {
+export function findPath(
+  state: GameState,
+  unit: Unit,
+  to: ProvinceId,
+  opts: { friendlyOnly?: boolean } = {},
+): ProvinceId[] | null {
   const from = unit.location;
   if (from === to) return [];
   const goal = state.provinces[to];
@@ -100,6 +105,8 @@ export function findPath(state: GameState, unit: Unit, to: ProvinceId): Province
     for (const nId of cur.neighbors) {
       const n = state.provinces[nId];
       if (!n || !canEnter(state, unit.owner, n)) continue;
+      // Endast eget land på vägen (målet får ändå vara fientligt).
+      if (opts.friendlyOnly && nId !== to && n.controller !== unit.owner) continue;
       const step = moveHours(state, type.speed, cur, n) + (isHostile(state, unit.owner, n) ? HOSTILE_PENALTY : 0);
       const tentative = g.get(current)! + step;
       if (tentative < (g.get(nId) ?? Infinity)) {

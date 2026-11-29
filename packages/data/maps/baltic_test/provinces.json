@@ -105,6 +105,7 @@
    "name": "Ålesund",
    "owner1939": "NOR",
    "areaKm2": 32223,
+   "cityPop": 47772,
    "x": 538,
    "y": 1335,
    "bbox": [
@@ -133,6 +134,7 @@
    "name": "Allenstein",
    "owner1939": "GER",
    "areaKm2": 12164,
+   "cityPop": 186670,
    "x": 1540,
    "y": 2687,
    "bbox": [
@@ -165,6 +167,7 @@
    "name": "Alta",
    "owner1939": "NOR",
    "areaKm2": 33395,
+   "cityPop": 12077,
    "x": 1593,
    "y": 291,
    "bbox": [
@@ -193,6 +196,7 @@
    "name": "Alytaus",
    "owner1939": "LIT",
    "areaKm2": 10265,
+   "cityPop": 0,
    "x": 1832,
    "y": 2579,
    "bbox": [
@@ -226,6 +230,7 @@
    "name": "Ardennes",
    "owner1939": "FRA",
    "areaKm2": 10225,
+   "cityPop": 0,
    "x": 46,
    "y": 3216,
    "bbox": [
@@ -259,6 +264,7 @@
    "name": "Århus",
    "owner1939": "DEN",
    "areaKm2": 15461,
+   "cityPop": 237551,
    "x": 686,
    "y": 2306,
    "bbox": [
@@ -284,6 +290,7 @@
    "name": "Arnhem",
    "owner1939": "HOL",
    "areaKm2": 7088,
+   "cityPop": 141674,
    "x": 227,
    "y": 2860,
    "bbox": [
@@ -315,6 +322,7 @@
    "name": "Babruysk",
    "owner1939": "SOV",
    "areaKm2": 15453,
+   "cityPop": 220517,
    "x": 2313,
    "y": 2708,
    "bbox": [
@@ -349,6 +357,7 @@
    "name": "Baia Mare",
    "owner1939": "ROM",
    "areaKm2": 11100,
+   "cityPop": 136553,
    "x": 1886,
    "y": 3581,
    "bbox": [
@@ -378,6 +387,7 @@
    "name": "Bălți",
    "owner1939": "ROM",
    "areaKm2": 10254,
+   "cityPop": 151355,
    "x": 2318,
    "y": 3516,
    "bbox": [
@@ -413,6 +423,7 @@
    "name": "Banskobystrický",
    "owner1939": "SLK",
    "areaKm2": 11901,
+   "cityPop": 0,
    "x": 1512,
    "y": 3447,
    "bbox": [
@@ -447,6 +458,7 @@
    "name": "Baranowicze",
    "owner1939": "POL",
    "areaKm2": 10100,
+   "cityPop": 168772,
    "x": 2033,
    "y": 2747,
    "bbox": [
@@ -478,6 +490,7 @@
    "name": "Barysaw",
    "owner1939": "SOV",
    "areaKm2": 12583,
+   "cityPop": 155389,
    "x": 2226,
    "y": 2557,
    "bbox": [
@@ -513,6 +526,7 @@
    "name": "Bergen",
    "owner1939": "NOR",
    "areaKm2": 22517,
+   "cityPop": 213585,
    "x": 407,
    "y": 1633,
    "bbox": [
@@ -541,6 +555,7 @@
    "name": "Berlin",
    "owner1939": "GER",
    "areaKm2": 13048,
+   "cityPop": 3406000,
    "x": 909,
    "y": 2866,
    "bbox": [
@@ -578,6 +593,7 @@
    "name": "Białystok",
    "owner1939": "POL",
    "areaKm2": 11311,
+   "cityPop": 291855,
    "x": 1782,
    "y": 2770,
    "bbox": [
@@ -611,6 +627,7 @@
    "name": "Biel",
    "owner1939": "SWI",
    "areaKm2": 9788,
+   "cityPop": 78708,
    "x": 231,
    "y": 3590,
    "bbox": [
@@ -640,6 +657,7 @@
    "name": "Bielefeld",
    "owner1939": "GER",
    "areaKm2": 11915,
+   "cityPop": 331906,
    "x": 463,
    "y": 2892,
    "bbox": [
@@ -675,6 +693,7 @@
    "name": "Bila Tserkva",
    "owner1939": "SOV",
    "areaKm2": 15788,
+   "cityPop": 199163,
    "x": 2485,
    "y": 3183,
    "bbox": [
@@ -706,6 +725,7 @@
    "name": "Bistrița",
    "owner1939": "ROM",
    "areaKm2": 11531,
+   "cityPop": 81318,
    "x": 1988,
    "y": 3651,
    "bbox": [
@@ -738,6 +758,7 @@
    "name": "Botoșani",
    "owner1939": "ROM",
    "areaKm2": 11657,
+   "cityPop": 114783,
    "x": 2194,
    "y": 3535,
    "bbox": [
@@ -773,6 +794,7 @@
    "name": "Bozen",
    "owner1939": "ITA",
    "areaKm2": 2514,
+   "cityPop": 0,
    "x": 651,
    "y": 3689,
    "bbox": [
@@ -801,6 +823,7 @@
    "name": "Brandenburg",
    "owner1939": "GER",
    "areaKm2": 10079,
+   "cityPop": 0,
    "x": 818,
    "y": 2791,
    "bbox": [
@@ -834,6 +857,7 @@
    "name": "Bratislava",
    "owner1939": "SLK",
    "areaKm2": 14686,
+   "cityPop": 423737,
    "x": 1235,
    "y": 3531,
    "bbox": [
@@ -870,6 +894,7 @@
    "name": "Bregenz",
    "owner1939": "GER",
    "areaKm2": 11327,
+   "cityPop": 26928,
    "x": 492,
    "y": 3575,
    "bbox": [
@@ -903,6 +928,7 @@
    "name": "Breslau",
    "owner1939": "GER",
    "areaKm2": 10581,
+   "cityPop": 634893,
    "x": 1233,
    "y": 3089,
    "bbox": [
@@ -938,6 +964,7 @@
    "name": "Brest",
    "owner1939": "POL",
    "areaKm2": 10827,
+   "cityPop": 0,
    "x": 1981,
    "y": 2863,
    "bbox": [
@@ -969,6 +996,7 @@
    "name": "Brno",
    "owner1939": "GER",
    "areaKm2": 10809,
+   "cityPop": 388277,
    "x": 1188,
    "y": 3373,
    "bbox": [
@@ -1003,6 +1031,7 @@
    "name": "Bryansk",
    "owner1939": "SOV",
    "areaKm2": 12818,
+   "cityPop": 0,
    "x": 2684,
    "y": 2626,
    "bbox": [
@@ -1031,6 +1060,7 @@
    "name": "Brześć",
    "owner1939": "POL",
    "areaKm2": 9377,
+   "cityPop": 300715,
    "x": 1842,
    "y": 2921,
    "bbox": [
@@ -1064,6 +1094,7 @@
    "name": "Budapest",
    "owner1939": "HUN",
    "areaKm2": 15122,
+   "cityPop": 1679000,
    "x": 1433,
    "y": 3628,
    "bbox": [
@@ -1097,6 +1128,7 @@
    "name": "Bydgoszcz",
    "owner1939": "POL",
    "areaKm2": 11030,
+   "cityPop": 366452,
    "x": 1325,
    "y": 2792,
    "bbox": [
@@ -1132,6 +1164,7 @@
    "name": "Cernăuți",
    "owner1939": "ROM",
    "areaKm2": 10816,
+   "cityPop": 298251,
    "x": 2110,
    "y": 3461,
    "bbox": [
@@ -1167,6 +1200,7 @@
    "name": "Chemnitz",
    "owner1939": "GER",
    "areaKm2": 11987,
+   "cityPop": 302643,
    "x": 847,
    "y": 3113,
    "bbox": [
@@ -1200,6 +1234,7 @@
    "name": "Cherkasy",
    "owner1939": "SOV",
    "areaKm2": 13683,
+   "cityPop": 0,
    "x": 2643,
    "y": 3250,
    "bbox": [
@@ -1232,6 +1267,7 @@
    "name": "Chernihiv",
    "owner1939": "SOV",
    "areaKm2": 14819,
+   "cityPop": 0,
    "x": 2660,
    "y": 2787,
    "bbox": [
@@ -1261,6 +1297,7 @@
    "name": "Chișinău",
    "owner1939": "ROM",
    "areaKm2": 11093,
+   "cityPop": 688134,
    "x": 2431,
    "y": 3613,
    "bbox": [
@@ -1294,6 +1331,7 @@
    "name": "Coburg",
    "owner1939": "GER",
    "areaKm2": 10450,
+   "cityPop": 61054,
    "x": 656,
    "y": 3180,
    "bbox": [
@@ -1326,6 +1364,7 @@
    "name": "Dalarna",
    "owner1939": "SWE",
    "areaKm2": 20844,
+   "cityPop": 0,
    "x": 1013,
    "y": 1553,
    "bbox": [
@@ -1356,6 +1395,7 @@
    "name": "Danzig",
    "owner1939": "DAN",
    "areaKm2": 1490,
+   "cityPop": 740000,
    "x": 1379,
    "y": 2609,
    "bbox": [
@@ -1387,6 +1427,7 @@
    "name": "Daugavpils",
    "owner1939": "LAT",
    "areaKm2": 12769,
+   "cityPop": 111564,
    "x": 2025,
    "y": 2340,
    "bbox": [
@@ -1423,6 +1464,7 @@
    "name": "Debrecen",
    "owner1939": "HUN",
    "areaKm2": 11459,
+   "cityPop": 231286,
    "x": 1691,
    "y": 3614,
    "bbox": [
@@ -1451,6 +1493,7 @@
    "name": "Dijon",
    "owner1939": "FRA",
    "areaKm2": 13188,
+   "cityPop": 169946,
    "x": 13,
    "y": 3526,
    "bbox": [
@@ -1479,6 +1522,7 @@
    "name": "Dresden",
    "owner1939": "GER",
    "areaKm2": 12273,
+   "cityPop": 617515,
    "x": 927,
    "y": 3086,
    "bbox": [
@@ -1515,6 +1559,7 @@
    "name": "Drohobycz",
    "owner1939": "POL",
    "areaKm2": 10641,
+   "cityPop": 124269,
    "x": 1858,
    "y": 3331,
    "bbox": [
@@ -1550,6 +1595,7 @@
    "name": "Düsseldorf",
    "owner1939": "GER",
    "areaKm2": 9493,
+   "cityPop": 1220000,
    "x": 285,
    "y": 2986,
    "bbox": [
@@ -1584,6 +1630,7 @@
    "name": "Erfurt",
    "owner1939": "GER",
    "areaKm2": 12089,
+   "cityPop": 203254,
    "x": 673,
    "y": 3077,
    "bbox": [
@@ -1619,6 +1666,7 @@
    "name": "Esbjerg",
    "owner1939": "DEN",
    "areaKm2": 13244,
+   "cityPop": 72205,
    "x": 528,
    "y": 2388,
    "bbox": [
@@ -1645,6 +1693,7 @@
    "name": "Essen",
    "owner1939": "GER",
    "areaKm2": 8658,
+   "cityPop": 1742135,
    "x": 312,
    "y": 2956,
    "bbox": [
@@ -1676,6 +1725,7 @@
    "name": "Falun",
    "owner1939": "SWE",
    "areaKm2": 22919,
+   "cityPop": 36477,
    "x": 1154,
    "y": 1685,
    "bbox": [
@@ -1706,6 +1756,7 @@
    "name": "Finnmark",
    "owner1939": "NOR",
    "areaKm2": 926,
+   "cityPop": 0,
    "x": 1560,
    "y": 191,
    "bbox": [
@@ -1728,6 +1779,7 @@
    "name": "Finnmark II",
    "owner1939": "NOR",
    "areaKm2": 1537,
+   "cityPop": 0,
    "x": 1589,
    "y": 219,
    "bbox": [
@@ -1750,6 +1802,7 @@
    "name": "Flevoland",
    "owner1939": "HOL",
    "areaKm2": 927,
+   "cityPop": 0,
    "x": 203,
    "y": 2787,
    "bbox": [
@@ -1772,6 +1825,7 @@
    "name": "Frankfurt",
    "owner1939": "GER",
    "areaKm2": 9784,
+   "cityPop": 2895000,
    "x": 436,
    "y": 3178,
    "bbox": [
@@ -1805,6 +1859,7 @@
    "name": "Freiburg",
    "owner1939": "GER",
    "areaKm2": 11872,
+   "cityPop": 254889,
    "x": 312,
    "y": 3477,
    "bbox": [
@@ -1842,6 +1897,7 @@
    "name": "Gatchina",
    "owner1939": "SOV",
    "areaKm2": 13217,
+   "cityPop": 90486,
    "x": 2223,
    "y": 1759,
    "bbox": [
@@ -1871,6 +1927,7 @@
    "name": "Gdingen",
    "owner1939": "POL",
    "areaKm2": 7805,
+   "cityPop": 314664,
    "x": 1369,
    "y": 2585,
    "bbox": [
@@ -1902,6 +1959,7 @@
    "name": "Gleiwitz",
    "owner1939": "GER",
    "areaKm2": 10908,
+   "cityPop": 507670,
    "x": 1387,
    "y": 3206,
    "bbox": [
@@ -1938,6 +1996,7 @@
    "name": "Göteborg",
    "owner1939": "SWE",
    "areaKm2": 20334,
+   "cityPop": 537797,
    "x": 853,
    "y": 2088,
    "bbox": [
@@ -1967,6 +2026,7 @@
    "name": "Graz",
    "owner1939": "GER",
    "areaKm2": 9993,
+   "cityPop": 263234,
    "x": 1059,
    "y": 3687,
    "bbox": [
@@ -1998,6 +2058,7 @@
    "name": "Greater Poland",
    "owner1939": "POL",
    "areaKm2": 11530,
+   "cityPop": 0,
    "x": 1336,
    "y": 3007,
    "bbox": [
@@ -2034,6 +2095,7 @@
    "name": "Grodno",
    "owner1939": "POL",
    "areaKm2": 10468,
+   "cityPop": 317365,
    "x": 1834,
    "y": 2687,
    "bbox": [
@@ -2063,6 +2125,7 @@
    "name": "Groningen",
    "owner1939": "HOL",
    "areaKm2": 11050,
+   "cityPop": 216688,
    "x": 317,
    "y": 2691,
    "bbox": [
@@ -2092,6 +2155,7 @@
    "name": "Grudziądz",
    "owner1939": "POL",
    "areaKm2": 9106,
+   "cityPop": 102443,
    "x": 1390,
    "y": 2738,
    "bbox": [
@@ -2127,6 +2191,7 @@
    "name": "Grünberg",
    "owner1939": "GER",
    "areaKm2": 11763,
+   "cityPop": 118433,
    "x": 1095,
    "y": 2961,
    "bbox": [
@@ -2165,6 +2230,7 @@
    "name": "Győr",
    "owner1939": "HUN",
    "areaKm2": 12731,
+   "cityPop": 136081,
    "x": 1286,
    "y": 3599,
    "bbox": [
@@ -2197,6 +2263,7 @@
    "name": "Hamburg",
    "owner1939": "GER",
    "areaKm2": 11324,
+   "cityPop": 1757000,
    "x": 622,
    "y": 2686,
    "bbox": [
@@ -2233,6 +2300,7 @@
    "name": "Hanover",
    "owner1939": "GER",
    "areaKm2": 10693,
+   "cityPop": 722490,
    "x": 576,
    "y": 2857,
    "bbox": [
@@ -2268,6 +2336,7 @@
    "name": "Hasselt",
    "owner1939": "BEL",
    "areaKm2": 12558,
+   "cityPop": 69222,
    "x": 159,
    "y": 3002,
    "bbox": [
@@ -2301,6 +2370,7 @@
    "name": "Haute-Marne",
    "owner1939": "FRA",
    "areaKm2": 12427,
+   "cityPop": 0,
    "x": 60,
    "y": 3422,
    "bbox": [
@@ -2333,6 +2403,7 @@
    "name": "Haute-Savoie",
    "owner1939": "FRA",
    "areaKm2": 540,
+   "cityPop": 0,
    "x": 135,
    "y": 3695,
    "bbox": [
@@ -2357,6 +2428,7 @@
    "name": "Helsinki",
    "owner1939": "FIN",
    "areaKm2": 36009,
+   "cityPop": 1115000,
    "x": 1830,
    "y": 1726,
    "bbox": [
@@ -2385,6 +2457,7 @@
    "name": "Hessen",
    "owner1939": "GER",
    "areaKm2": 10178,
+   "cityPop": 0,
    "x": 522,
    "y": 3093,
    "bbox": [
@@ -2418,6 +2491,7 @@
    "name": "Hiiu",
    "owner1939": "EST",
    "areaKm2": 1356,
+   "cityPop": 0,
    "x": 1674,
    "y": 1928,
    "bbox": [
@@ -2442,6 +2516,7 @@
    "name": "Homyel",
    "owner1939": "SOV",
    "areaKm2": 17180,
+   "cityPop": 480951,
    "x": 2490,
    "y": 2780,
    "bbox": [
@@ -2479,6 +2554,7 @@
    "name": "Hovedstaden",
    "owner1939": "DEN",
    "areaKm2": 590,
+   "cityPop": 0,
    "x": 1062,
    "y": 2489,
    "bbox": [
@@ -2501,6 +2577,7 @@
    "name": "Iași",
    "owner1939": "ROM",
    "areaKm2": 11400,
+   "cityPop": 325914,
    "x": 2298,
    "y": 3608,
    "bbox": [
@@ -2533,6 +2610,7 @@
    "name": "Innsbruck",
    "owner1939": "GER",
    "areaKm2": 10932,
+   "cityPop": 155214,
    "x": 654,
    "y": 3629,
    "bbox": [
@@ -2563,6 +2641,7 @@
    "name": "Inowrocław",
    "owner1939": "POL",
    "areaKm2": 11313,
+   "cityPop": 79007,
    "x": 1346,
    "y": 2842,
    "bbox": [
@@ -2599,6 +2678,7 @@
    "name": "Jämtland",
    "owner1939": "SWE",
    "areaKm2": 25642,
+   "cityPop": 0,
    "x": 1168,
    "y": 1131,
    "bbox": [
@@ -2630,6 +2710,7 @@
    "name": "Jena",
    "owner1939": "GER",
    "areaKm2": 11027,
+   "cityPop": 104712,
    "x": 723,
    "y": 3088,
    "bbox": [
@@ -2662,6 +2743,7 @@
    "name": "Jihlava",
    "owner1939": "GER",
    "areaKm2": 11311,
+   "cityPop": 53921,
    "x": 1089,
    "y": 3340,
    "bbox": [
@@ -2695,6 +2777,7 @@
    "name": "Joensuu",
    "owner1939": "FIN",
    "areaKm2": 23170,
+   "cityPop": 53388,
    "x": 2118,
    "y": 1325,
    "bbox": [
@@ -2725,6 +2808,7 @@
    "name": "Jyväskylä",
    "owner1939": "FIN",
    "areaKm2": 37170,
+   "cityPop": 98136,
    "x": 1854,
    "y": 1414,
    "bbox": [
@@ -2752,6 +2836,7 @@
    "name": "Kainuu",
    "owner1939": "FIN",
    "areaKm2": 28609,
+   "cityPop": 0,
    "x": 2017,
    "y": 1156,
    "bbox": [
@@ -2782,6 +2867,7 @@
    "name": "Kalmar",
    "owner1939": "SWE",
    "areaKm2": 1255,
+   "cityPop": 0,
    "x": 1216,
    "y": 2257,
    "bbox": [
@@ -2805,6 +2891,7 @@
    "name": "Karelia",
    "owner1939": "SOV",
    "areaKm2": 22316,
+   "cityPop": 0,
    "x": 2340,
    "y": 1310,
    "bbox": [
@@ -2833,6 +2920,7 @@
    "name": "Karelia II",
    "owner1939": "SOV",
    "areaKm2": 23192,
+   "cityPop": 0,
    "x": 2418,
    "y": 1105,
    "bbox": [
@@ -2860,6 +2948,7 @@
    "name": "Karelia III",
    "owner1939": "SOV",
    "areaKm2": 17589,
+   "cityPop": 0,
    "x": 2130,
    "y": 949,
    "bbox": [
@@ -2888,6 +2977,7 @@
    "name": "Karelia IV",
    "owner1939": "SOV",
    "areaKm2": 22840,
+   "cityPop": 0,
    "x": 2559,
    "y": 1297,
    "bbox": [
@@ -2914,6 +3004,7 @@
    "name": "Karelia V",
    "owner1939": "SOV",
    "areaKm2": 20790,
+   "cityPop": 0,
    "x": 2446,
    "y": 1471,
    "bbox": [
@@ -2942,6 +3033,7 @@
    "name": "Karelia VI",
    "owner1939": "SOV",
    "areaKm2": 22206,
+   "cityPop": 0,
    "x": 2231,
    "y": 1122,
    "bbox": [
@@ -2971,6 +3063,7 @@
    "name": "Karelia VII",
    "owner1939": "SOV",
    "areaKm2": 21335,
+   "cityPop": 0,
    "x": 2275,
    "y": 876,
    "bbox": [
@@ -2998,6 +3091,7 @@
    "name": "Karlstad",
    "owner1939": "SWE",
    "areaKm2": 25783,
+   "cityPop": 74141,
    "x": 986,
    "y": 1860,
    "bbox": [
@@ -3029,6 +3123,7 @@
    "name": "Kassel",
    "owner1939": "GER",
    "areaKm2": 9563,
+   "cityPop": 289924,
    "x": 537,
    "y": 3012,
    "bbox": [
@@ -3062,6 +3157,7 @@
    "name": "Katowice",
    "owner1939": "POL",
    "areaKm2": 12327,
+   "cityPop": 2746000,
    "x": 1421,
    "y": 3216,
    "bbox": [
@@ -3098,6 +3194,7 @@
    "name": "Kaunas",
    "owner1939": "LIT",
    "areaKm2": 11098,
+   "cityPop": 374643,
    "x": 1821,
    "y": 2500,
    "bbox": [
@@ -3134,6 +3231,7 @@
    "name": "Khmelnytskyy",
    "owner1939": "SOV",
    "areaKm2": 17497,
+   "cityPop": 398346,
    "x": 2194,
    "y": 3282,
    "bbox": [
@@ -3172,6 +3270,7 @@
    "name": "Kiel",
    "owner1939": "GER",
    "areaKm2": 10722,
+   "cityPop": 269427,
    "x": 648,
    "y": 2573,
    "bbox": [
@@ -3198,6 +3297,7 @@
    "name": "Kielce",
    "owner1939": "POL",
    "areaKm2": 11312,
+   "cityPop": 215733,
    "x": 1573,
    "y": 3118,
    "bbox": [
@@ -3233,6 +3333,7 @@
    "name": "Kiev",
    "owner1939": "SOV",
    "areaKm2": 14299,
+   "cityPop": 2709000,
    "x": 2503,
    "y": 3079,
    "bbox": [
@@ -3269,6 +3370,7 @@
    "name": "Kirovohrad",
    "owner1939": "SOV",
    "areaKm2": 13026,
+   "cityPop": 0,
    "x": 2668,
    "y": 3383,
    "bbox": [
@@ -3296,6 +3398,7 @@
    "name": "Kiruna",
    "owner1939": "SWE",
    "areaKm2": 26016,
+   "cityPop": 18154,
    "x": 1448,
    "y": 616,
    "bbox": [
@@ -3325,6 +3428,7 @@
    "name": "København",
    "owner1939": "DEN",
    "areaKm2": 8990,
+   "cityPop": 1085000,
    "x": 872,
    "y": 2396,
    "bbox": [
@@ -3348,6 +3452,7 @@
    "name": "Kokkola",
    "owner1939": "FIN",
    "areaKm2": 36403,
+   "cityPop": 46714,
    "x": 1656,
    "y": 1200,
    "bbox": [
@@ -3377,6 +3482,7 @@
    "name": "Königsberg",
    "owner1939": "GER",
    "areaKm2": 9514,
+   "cityPop": 434954,
    "x": 1537,
    "y": 2555,
    "bbox": [
@@ -3406,6 +3512,7 @@
    "name": "Korosten",
    "owner1939": "SOV",
    "areaKm2": 14618,
+   "cityPop": 72984,
    "x": 2316,
    "y": 3034,
    "bbox": [
@@ -3440,6 +3547,7 @@
    "name": "Košice",
    "owner1939": "SLK",
    "areaKm2": 12043,
+   "cityPop": 236563,
    "x": 1644,
    "y": 3437,
    "bbox": [
@@ -3469,6 +3577,7 @@
    "name": "Köslin",
    "owner1939": "GER",
    "areaKm2": 10656,
+   "cityPop": 107450,
    "x": 1167,
    "y": 2630,
    "bbox": [
@@ -3498,6 +3607,7 @@
    "name": "Kowel",
    "owner1939": "POL",
    "areaKm2": 10825,
+   "cityPop": 71301,
    "x": 1947,
    "y": 3043,
    "bbox": [
@@ -3531,6 +3641,7 @@
    "name": "Kuopio",
    "owner1939": "FIN",
    "areaKm2": 20392,
+   "cityPop": 91900,
    "x": 1973,
    "y": 1304,
    "bbox": [
@@ -3559,6 +3670,7 @@
    "name": "Lapland",
    "owner1939": "FIN",
    "areaKm2": 36607,
+   "cityPop": 0,
    "x": 1745,
    "y": 448,
    "bbox": [
@@ -3590,6 +3702,7 @@
    "name": "Leipzig",
    "owner1939": "GER",
    "areaKm2": 11858,
+   "cityPop": 542529,
    "x": 806,
    "y": 3035,
    "bbox": [
@@ -3623,6 +3736,7 @@
    "name": "Leningrad",
    "owner1939": "SOV",
    "areaKm2": 13579,
+   "cityPop": 4553000,
    "x": 2226,
    "y": 1703,
    "bbox": [
@@ -3653,6 +3767,7 @@
    "name": "Leningrad II",
    "owner1939": "SOV",
    "areaKm2": 19032,
+   "cityPop": 0,
    "x": 2496,
    "y": 1648,
    "bbox": [
@@ -3681,6 +3796,7 @@
    "name": "Lesser Poland",
    "owner1939": "POL",
    "areaKm2": 12101,
+   "cityPop": 0,
    "x": 1599,
    "y": 3266,
    "bbox": [
@@ -3715,6 +3831,7 @@
    "name": "Lida",
    "owner1939": "POL",
    "areaKm2": 11424,
+   "cityPop": 100216,
    "x": 1957,
    "y": 2644,
    "bbox": [
@@ -3747,6 +3864,7 @@
    "name": "Liège",
    "owner1939": "BEL",
    "areaKm2": 11994,
+   "cityPop": 749110,
    "x": 159,
    "y": 3053,
    "bbox": [
@@ -3784,6 +3902,7 @@
    "name": "Liepaga",
    "owner1939": "LAT",
    "areaKm2": 17084,
+   "cityPop": 85132,
    "x": 1568,
    "y": 2286,
    "bbox": [
@@ -3812,6 +3931,7 @@
    "name": "Lillehammer",
    "owner1939": "NOR",
    "areaKm2": 28618,
+   "cityPop": 19542,
    "x": 792,
    "y": 1581,
    "bbox": [
@@ -3843,6 +3963,7 @@
    "name": "Limbaži",
    "owner1939": "LAT",
    "areaKm2": 10289,
+   "cityPop": 0,
    "x": 1895,
    "y": 2113,
    "bbox": [
@@ -3874,6 +3995,7 @@
    "name": "Linz",
    "owner1939": "GER",
    "areaKm2": 10666,
+   "cityPop": 349161,
    "x": 955,
    "y": 3496,
    "bbox": [
@@ -3910,6 +4032,7 @@
    "name": "Łódź",
    "owner1939": "POL",
    "areaKm2": 10440,
+   "cityPop": 0,
    "x": 1450,
    "y": 3113,
    "bbox": [
@@ -3946,6 +4069,7 @@
    "name": "Łódź II",
    "owner1939": "POL",
    "areaKm2": 10812,
+   "cityPop": 0,
    "x": 1486,
    "y": 2974,
    "bbox": [
@@ -3980,6 +4104,7 @@
    "name": "Lübeck",
    "owner1939": "GER",
    "areaKm2": 10767,
+   "cityPop": 235390,
    "x": 686,
    "y": 2646,
    "bbox": [
@@ -4011,6 +4136,7 @@
    "name": "Lublin",
    "owner1939": "POL",
    "areaKm2": 12197,
+   "cityPop": 0,
    "x": 1719,
    "y": 3138,
    "bbox": [
@@ -4046,6 +4172,7 @@
    "name": "Lublin II",
    "owner1939": "POL",
    "areaKm2": 10594,
+   "cityPop": 0,
    "x": 1860,
    "y": 3087,
    "bbox": [
@@ -4081,6 +4208,7 @@
    "name": "Lublin III",
    "owner1939": "POL",
    "areaKm2": 11231,
+   "cityPop": 0,
    "x": 1749,
    "y": 2975,
    "bbox": [
@@ -4117,6 +4245,7 @@
    "name": "Lubusz",
    "owner1939": "GER",
    "areaKm2": 12000,
+   "cityPop": 0,
    "x": 1059,
    "y": 2886,
    "bbox": [
@@ -4152,6 +4281,7 @@
    "name": "Luleå",
    "owner1939": "SWE",
    "areaKm2": 25010,
+   "cityPop": 48638,
    "x": 1578,
    "y": 945,
    "bbox": [
@@ -4180,6 +4310,7 @@
    "name": "Luxembourg",
    "owner1939": "LUX",
    "areaKm2": 2630,
+   "cityPop": 107260,
    "x": 183,
    "y": 3211,
    "bbox": [
@@ -4208,6 +4339,7 @@
    "name": "Lwów",
    "owner1939": "POL",
    "areaKm2": 10774,
+   "cityPop": 803880,
    "x": 1902,
    "y": 3254,
    "bbox": [
@@ -4242,6 +4374,7 @@
    "name": "Lyck",
    "owner1939": "GER",
    "areaKm2": 12461,
+   "cityPop": 55769,
    "x": 1703,
    "y": 2674,
    "bbox": [
@@ -4276,6 +4409,7 @@
    "name": "Madona",
    "owner1939": "LAT",
    "areaKm2": 11165,
+   "cityPop": 0,
    "x": 2027,
    "y": 2164,
    "bbox": [
@@ -4308,6 +4442,7 @@
    "name": "Magdeburg",
    "owner1939": "GER",
    "areaKm2": 11570,
+   "cityPop": 229826,
    "x": 744,
    "y": 2911,
    "bbox": [
@@ -4342,6 +4477,7 @@
    "name": "Mahilyow",
    "owner1939": "SOV",
    "areaKm2": 15125,
+   "cityPop": 369200,
    "x": 2391,
    "y": 2578,
    "bbox": [
@@ -4380,6 +4516,7 @@
    "name": "Malmö",
    "owner1939": "SWE",
    "areaKm2": 16664,
+   "cityPop": 269349,
    "x": 910,
    "y": 2413,
    "bbox": [
@@ -4407,6 +4544,7 @@
    "name": "Mannheim",
    "owner1939": "GER",
    "areaKm2": 9350,
+   "cityPop": 2362000,
    "x": 404,
    "y": 3264,
    "bbox": [
@@ -4442,6 +4580,7 @@
    "name": "Masovian",
    "owner1939": "POL",
    "areaKm2": 11019,
+   "cityPop": 0,
    "x": 1549,
    "y": 2839,
    "bbox": [
@@ -4476,6 +4615,7 @@
    "name": "Mazyr",
    "owner1939": "SOV",
    "areaKm2": 16157,
+   "cityPop": 112137,
    "x": 2346,
    "y": 2864,
    "bbox": [
@@ -4513,6 +4653,7 @@
    "name": "Mecklenburg-Vorpommern",
    "owner1939": "GER",
    "areaKm2": 1097,
+   "cityPop": 0,
    "x": 929,
    "y": 2583,
    "bbox": [
@@ -4535,6 +4676,7 @@
    "name": "Memel",
    "owner1939": "GER",
    "areaKm2": 8205,
+   "cityPop": 192307,
    "x": 1583,
    "y": 2402,
    "bbox": [
@@ -4567,6 +4709,7 @@
    "name": "Metz",
    "owner1939": "FRA",
    "areaKm2": 11337,
+   "cityPop": 409186,
    "x": 175,
    "y": 3284,
    "bbox": [
@@ -4602,6 +4745,7 @@
    "name": "Minsk",
    "owner1939": "SOV",
    "areaKm2": 13101,
+   "cityPop": 0,
    "x": 2189,
    "y": 2771,
    "bbox": [
@@ -4632,6 +4776,7 @@
    "name": "Minsk II",
    "owner1939": "SOV",
    "areaKm2": 14135,
+   "cityPop": 0,
    "x": 2204,
    "y": 2630,
    "bbox": [
@@ -4667,6 +4812,7 @@
    "name": "Miskolc",
    "owner1939": "HUN",
    "areaKm2": 12681,
+   "cityPop": 247757,
    "x": 1602,
    "y": 3533,
    "bbox": [
@@ -4698,6 +4844,7 @@
    "name": "Mo i Rana",
    "owner1939": "NOR",
    "areaKm2": 27602,
+   "cityPop": 20409,
    "x": 1095,
    "y": 839,
    "bbox": [
@@ -4727,6 +4874,7 @@
    "name": "Mołodeczno",
    "owner1939": "POL",
    "areaKm2": 12009,
+   "cityPop": 101300,
    "x": 2085,
    "y": 2564,
    "bbox": [
@@ -4759,6 +4907,7 @@
    "name": "Mulhouse",
    "owner1939": "FRA",
    "areaKm2": 12219,
+   "cityPop": 215454,
    "x": 255,
    "y": 3506,
    "bbox": [
@@ -4795,6 +4944,7 @@
    "name": "Munich",
    "owner1939": "GER",
    "areaKm2": 11446,
+   "cityPop": 1275000,
    "x": 682,
    "y": 3503,
    "bbox": [
@@ -4827,6 +4977,7 @@
    "name": "Murmansk",
    "owner1939": "SOV",
    "areaKm2": 20779,
+   "cityPop": 0,
    "x": 2287,
    "y": 397,
    "bbox": [
@@ -4854,6 +5005,7 @@
    "name": "Murmansk II",
    "owner1939": "SOV",
    "areaKm2": 17382,
+   "cityPop": 0,
    "x": 2485,
    "y": 458,
    "bbox": [
@@ -4880,6 +5032,7 @@
    "name": "Murmansk III",
    "owner1939": "SOV",
    "areaKm2": 21452,
+   "cityPop": 0,
    "x": 2085,
    "y": 718,
    "bbox": [
@@ -4910,6 +5063,7 @@
    "name": "Murmansk IV",
    "owner1939": "SOV",
    "areaKm2": 19571,
+   "cityPop": 0,
    "x": 2160,
    "y": 548,
    "bbox": [
@@ -4938,6 +5092,7 @@
    "name": "Murmansk V",
    "owner1939": "SOV",
    "areaKm2": 20089,
+   "cityPop": 0,
    "x": 2343,
    "y": 601,
    "bbox": [
@@ -4965,6 +5120,7 @@
    "name": "Murmansk VI",
    "owner1939": "SOV",
    "areaKm2": 18008,
+   "cityPop": 0,
    "x": 2543,
    "y": 596,
    "bbox": [
@@ -4990,6 +5146,7 @@
    "name": "Murmansk VII",
    "owner1939": "SOV",
    "areaKm2": 17165,
+   "cityPop": 0,
    "x": 1988,
    "y": 472,
    "bbox": [
@@ -5019,6 +5176,7 @@
    "name": "Neamt",
    "owner1939": "ROM",
    "areaKm2": 11258,
+   "cityPop": 0,
    "x": 2150,
    "y": 3634,
    "bbox": [
@@ -5048,6 +5206,7 @@
    "name": "Niederösterreich",
    "owner1939": "GER",
    "areaKm2": 10163,
+   "cityPop": 0,
    "x": 1058,
    "y": 3482,
    "bbox": [
@@ -5084,6 +5243,7 @@
    "name": "Niedersachsen",
    "owner1939": "GER",
    "areaKm2": 9453,
+   "cityPop": 0,
    "x": 681,
    "y": 2783,
    "bbox": [
@@ -5118,6 +5278,7 @@
    "name": "Nikel",
    "owner1939": "SOV",
    "areaKm2": 17963,
+   "cityPop": 15866,
    "x": 1964,
    "y": 326,
    "bbox": [
@@ -5146,6 +5307,7 @@
    "name": "Nizhyn",
    "owner1939": "SOV",
    "areaKm2": 14707,
+   "cityPop": 116288,
    "x": 2611,
    "y": 2964,
    "bbox": [
@@ -5176,6 +5338,7 @@
    "name": "Nordland",
    "owner1939": "NOR",
    "areaKm2": 573,
+   "cityPop": 0,
    "x": 1205,
    "y": 427,
    "bbox": [
@@ -5199,6 +5362,7 @@
    "name": "Nordland II",
    "owner1939": "NOR",
    "areaKm2": 973,
+   "cityPop": 0,
    "x": 1158,
    "y": 480,
    "bbox": [
@@ -5221,6 +5385,7 @@
    "name": "Nordland III",
    "owner1939": "NOR",
    "areaKm2": 2652,
+   "cityPop": 0,
    "x": 1205,
    "y": 501,
    "bbox": [
@@ -5244,6 +5409,7 @@
    "name": "Nordrhein-Westfalen",
    "owner1939": "GER",
    "areaKm2": 9381,
+   "cityPop": 0,
    "x": 407,
    "y": 3000,
    "bbox": [
@@ -5275,6 +5441,7 @@
    "name": "Norrbotten",
    "owner1939": "SWE",
    "areaKm2": 25206,
+   "cityPop": 0,
    "x": 1573,
    "y": 791,
    "bbox": [
@@ -5302,6 +5469,7 @@
    "name": "Norrbotten II",
    "owner1939": "SWE",
    "areaKm2": 26835,
+   "cityPop": 0,
    "x": 1332,
    "y": 722,
    "bbox": [
@@ -5331,6 +5499,7 @@
    "name": "Novgorod",
    "owner1939": "SOV",
    "areaKm2": 12710,
+   "cityPop": 0,
    "x": 2548,
    "y": 1821,
    "bbox": [
@@ -5361,6 +5530,7 @@
    "name": "Novgorod II",
    "owner1939": "SOV",
    "areaKm2": 11373,
+   "cityPop": 0,
    "x": 2363,
    "y": 2097,
    "bbox": [
@@ -5393,6 +5563,7 @@
    "name": "Novgorod III",
    "owner1939": "SOV",
    "areaKm2": 12479,
+   "cityPop": 0,
    "x": 2409,
    "y": 1805,
    "bbox": [
@@ -5422,6 +5593,7 @@
    "name": "Novozybkov",
    "owner1939": "SOV",
    "areaKm2": 15046,
+   "cityPop": 43534,
    "x": 2571,
    "y": 2748,
    "bbox": [
@@ -5455,6 +5627,7 @@
    "name": "Nürnberg",
    "owner1939": "GER",
    "areaKm2": 11567,
+   "cityPop": 737304,
    "x": 654,
    "y": 3302,
    "bbox": [
@@ -5488,6 +5661,7 @@
    "name": "Odense",
    "owner1939": "DEN",
    "areaKm2": 3728,
+   "cityPop": 158222,
    "x": 687,
    "y": 2419,
    "bbox": [
@@ -5511,6 +5685,7 @@
    "name": "Odessa",
    "owner1939": "SOV",
    "areaKm2": 12220,
+   "cityPop": 0,
    "x": 2568,
    "y": 3611,
    "bbox": [
@@ -5541,6 +5716,7 @@
    "name": "Oldenburg",
    "owner1939": "GER",
    "areaKm2": 9236,
+   "cityPop": 167458,
    "x": 459,
    "y": 2727,
    "bbox": [
@@ -5571,6 +5747,7 @@
    "name": "Oppland",
    "owner1939": "NOR",
    "areaKm2": 20712,
+   "cityPop": 0,
    "x": 678,
    "y": 1608,
    "bbox": [
@@ -5601,6 +5778,7 @@
    "name": "Oradea",
    "owner1939": "ROM",
    "areaKm2": 8371,
+   "cityPop": 213830,
    "x": 1725,
    "y": 3684,
    "bbox": [
@@ -5630,6 +5808,7 @@
    "name": "Örebro",
    "owner1939": "SWE",
    "areaKm2": 23562,
+   "cityPop": 98573,
    "x": 1115,
    "y": 1880,
    "bbox": [
@@ -5660,6 +5839,7 @@
    "name": "Oslo",
    "owner1939": "NOR",
    "areaKm2": 21482,
+   "cityPop": 835000,
    "x": 790,
    "y": 1761,
    "bbox": [
@@ -5691,6 +5871,7 @@
    "name": "Östersund",
    "owner1939": "SWE",
    "areaKm2": 27138,
+   "cityPop": 46178,
    "x": 1101,
    "y": 1304,
    "bbox": [
@@ -5722,6 +5903,7 @@
    "name": "Ostrava",
    "owner1939": "GER",
    "areaKm2": 10897,
+   "cityPop": 478963,
    "x": 1348,
    "y": 3280,
    "bbox": [
@@ -5757,6 +5939,7 @@
    "name": "Oulu",
    "owner1939": "FIN",
    "areaKm2": 38031,
+   "cityPop": 136752,
    "x": 1790,
    "y": 1015,
    "bbox": [
@@ -5788,6 +5971,7 @@
    "name": "Panevežys",
    "owner1939": "LIT",
    "areaKm2": 11851,
+   "cityPop": 127405,
    "x": 1851,
    "y": 2380,
    "bbox": [
@@ -5824,6 +6008,7 @@
    "name": "Pardubice",
    "owner1939": "GER",
    "areaKm2": 11912,
+   "cityPop": 107064,
    "x": 1109,
    "y": 3245,
    "bbox": [
@@ -5862,6 +6047,7 @@
    "name": "Passau",
    "owner1939": "GER",
    "areaKm2": 11445,
+   "cityPop": 50560,
    "x": 873,
    "y": 3452,
    "bbox": [
@@ -5897,6 +6083,7 @@
    "name": "Pińsk",
    "owner1939": "POL",
    "areaKm2": 11694,
+   "cityPop": 130777,
    "x": 2058,
    "y": 2894,
    "bbox": [
@@ -5931,6 +6118,7 @@
    "name": "Pizen",
    "owner1939": "GER",
    "areaKm2": 12014,
+   "cityPop": 164180,
    "x": 877,
    "y": 3278,
    "bbox": [
@@ -5966,6 +6154,7 @@
    "name": "Podlachian",
    "owner1939": "POL",
    "areaKm2": 12378,
+   "cityPop": 0,
    "x": 1688,
    "y": 2813,
    "bbox": [
@@ -6000,6 +6189,7 @@
    "name": "Polatsk",
    "owner1939": "SOV",
    "areaKm2": 11235,
+   "cityPop": 82258,
    "x": 2221,
    "y": 2369,
    "bbox": [
@@ -6036,6 +6226,7 @@
    "name": "Poltava",
    "owner1939": "SOV",
    "areaKm2": 12999,
+   "cityPop": 0,
    "x": 2677,
    "y": 3100,
    "bbox": [
@@ -6066,6 +6257,7 @@
    "name": "Poznań",
    "owner1939": "POL",
    "areaKm2": 12914,
+   "cityPop": 623997,
    "x": 1224,
    "y": 2897,
    "bbox": [
@@ -6103,6 +6295,7 @@
    "name": "Prague",
    "owner1939": "GER",
    "areaKm2": 12567,
+   "cityPop": 1162000,
    "x": 986,
    "y": 3233,
    "bbox": [
@@ -6138,6 +6331,7 @@
    "name": "Pskov",
    "owner1939": "SOV",
    "areaKm2": 10655,
+   "cityPop": 201990,
    "x": 2130,
    "y": 2035,
    "bbox": [
@@ -6167,6 +6361,7 @@
    "name": "Pskov II",
    "owner1939": "SOV",
    "areaKm2": 11055,
+   "cityPop": 0,
    "x": 2135,
    "y": 1939,
    "bbox": [
@@ -6196,6 +6391,7 @@
    "name": "Pskov III",
    "owner1939": "SOV",
    "areaKm2": 10695,
+   "cityPop": 0,
    "x": 2248,
    "y": 2041,
    "bbox": [
@@ -6226,6 +6422,7 @@
    "name": "Pskov IV",
    "owner1939": "SOV",
    "areaKm2": 12569,
+   "cityPop": 0,
    "x": 2242,
    "y": 2223,
    "bbox": [
@@ -6260,6 +6457,7 @@
    "name": "Regensburg",
    "owner1939": "GER",
    "areaKm2": 12539,
+   "cityPop": 164359,
    "x": 749,
    "y": 3376,
    "bbox": [
@@ -6299,6 +6497,7 @@
    "name": "Riga",
    "owner1939": "LAT",
    "areaKm2": 12092,
+   "cityPop": 742572,
    "x": 1813,
    "y": 2205,
    "bbox": [
@@ -6334,6 +6533,7 @@
    "name": "Rivne",
    "owner1939": "POL",
    "areaKm2": 10353,
+   "cityPop": 0,
    "x": 2132,
    "y": 3045,
    "bbox": [
@@ -6366,6 +6566,7 @@
    "name": "Rovaniemi",
    "owner1939": "FIN",
    "areaKm2": 27066,
+   "cityPop": 34781,
    "x": 1779,
    "y": 792,
    "bbox": [
@@ -6394,6 +6595,7 @@
    "name": "Równe",
    "owner1939": "POL",
    "areaKm2": 11292,
+   "cityPop": 255106,
    "x": 2100,
    "y": 3115,
    "bbox": [
@@ -6431,6 +6633,7 @@
    "name": "Rzeszów",
    "owner1939": "POL",
    "areaKm2": 11431,
+   "cityPop": 245686,
    "x": 1706,
    "y": 3233,
    "bbox": [
@@ -6463,6 +6666,7 @@
    "name": "Saarbrücken",
    "owner1939": "GER",
    "areaKm2": 9635,
+   "cityPop": 770001,
    "x": 254,
    "y": 3278,
    "bbox": [
@@ -6498,6 +6702,7 @@
    "name": "Saare",
    "owner1939": "EST",
    "areaKm2": 2748,
+   "cityPop": 0,
    "x": 1669,
    "y": 2004,
    "bbox": [
@@ -6521,6 +6726,7 @@
    "name": "Saint Gallen",
    "owner1939": "SWI",
    "areaKm2": 9527,
+   "cityPop": 70572,
    "x": 449,
    "y": 3584,
    "bbox": [
@@ -6556,6 +6762,7 @@
    "name": "Salzburg",
    "owner1939": "GER",
    "areaKm2": 11477,
+   "cityPop": 206279,
    "x": 825,
    "y": 3564,
    "bbox": [
@@ -6585,6 +6792,7 @@
    "name": "Šiauliai",
    "owner1939": "LIT",
    "areaKm2": 12530,
+   "cityPop": 133528,
    "x": 1763,
    "y": 2358,
    "bbox": [
@@ -6615,6 +6823,7 @@
    "name": "Skien",
    "owner1939": "NOR",
    "areaKm2": 19653,
+   "cityPop": 73330,
    "x": 692,
    "y": 1856,
    "bbox": [
@@ -6644,6 +6853,7 @@
    "name": "Smolensk",
    "owner1939": "SOV",
    "areaKm2": 12475,
+   "cityPop": 0,
    "x": 2662,
    "y": 2211,
    "bbox": [
@@ -6672,6 +6882,7 @@
    "name": "Smolensk II",
    "owner1939": "SOV",
    "areaKm2": 12367,
+   "cityPop": 0,
    "x": 2494,
    "y": 2438,
    "bbox": [
@@ -6707,6 +6918,7 @@
    "name": "Smolensk III",
    "owner1939": "SOV",
    "areaKm2": 12577,
+   "cityPop": 0,
    "x": 2659,
    "y": 2355,
    "bbox": [
@@ -6736,6 +6948,7 @@
    "name": "Smolensk IV",
    "owner1939": "SOV",
    "areaKm2": 12086,
+   "cityPop": 0,
    "x": 2519,
    "y": 2292,
    "bbox": [
@@ -6769,6 +6982,7 @@
    "name": "Smolensk V",
    "owner1939": "SOV",
    "areaKm2": 12756,
+   "cityPop": 0,
    "x": 2593,
    "y": 2528,
    "bbox": [
@@ -6799,6 +7013,7 @@
    "name": "Sodankylä",
    "owner1939": "FIN",
    "areaKm2": 25689,
+   "cityPop": 8942,
    "x": 1814,
    "y": 651,
    "bbox": [
@@ -6828,6 +7043,7 @@
    "name": "Sør-Trøndelag",
    "owner1939": "NOR",
    "areaKm2": 1424,
+   "cityPop": 0,
    "x": 714,
    "y": 1214,
    "bbox": [
@@ -6851,6 +7067,7 @@
    "name": "Southern Savonia",
    "owner1939": "FIN",
    "areaKm2": 1277,
+   "cityPop": 0,
    "x": 2088,
    "y": 1424,
    "bbox": [
@@ -6875,6 +7092,7 @@
    "name": "Stanisławów",
    "owner1939": "POL",
    "areaKm2": 9338,
+   "cityPop": 241239,
    "x": 1981,
    "y": 3381,
    "bbox": [
@@ -6910,6 +7128,7 @@
    "name": "Staraya Russa",
    "owner1939": "SOV",
    "areaKm2": 12672,
+   "cityPop": 34303,
    "x": 2358,
    "y": 1969,
    "bbox": [
@@ -6941,6 +7160,7 @@
    "name": "Stavanger",
    "owner1939": "NOR",
    "areaKm2": 20633,
+   "cityPop": 173132,
    "x": 394,
    "y": 1844,
    "bbox": [
@@ -6968,6 +7188,7 @@
    "name": "Steiermark",
    "owner1939": "GER",
    "areaKm2": 10925,
+   "cityPop": 0,
    "x": 966,
    "y": 3630,
    "bbox": [
@@ -6999,6 +7220,7 @@
    "name": "Stettin",
    "owner1939": "GER",
    "areaKm2": 16184,
+   "cityPop": 407811,
    "x": 1018,
    "y": 2740,
    "bbox": [
@@ -7035,6 +7257,7 @@
    "name": "Stockholm",
    "owner1939": "SWE",
    "areaKm2": 25380,
+   "cityPop": 1264000,
    "x": 1331,
    "y": 1873,
    "bbox": [
@@ -7063,6 +7286,7 @@
    "name": "Stralsund",
    "owner1939": "GER",
    "areaKm2": 13568,
+   "cityPop": 61368,
    "x": 902,
    "y": 2602,
    "bbox": [
@@ -7092,6 +7316,7 @@
    "name": "Strasbourg",
    "owner1939": "FRA",
    "areaKm2": 10640,
+   "cityPop": 439972,
    "x": 314,
    "y": 3389,
    "bbox": [
@@ -7125,6 +7350,7 @@
    "name": "Stuttgart",
    "owner1939": "GER",
    "areaKm2": 10392,
+   "cityPop": 2944700,
    "x": 460,
    "y": 3380,
    "bbox": [
@@ -7153,6 +7379,7 @@
    "name": "Sundsvall",
    "owner1939": "SWE",
    "areaKm2": 24891,
+   "cityPop": 73389,
    "x": 1277,
    "y": 1424,
    "bbox": [
@@ -7182,6 +7409,7 @@
    "name": "Svolvær",
    "owner1939": "NOR",
    "areaKm2": 1568,
+   "cityPop": 4197,
    "x": 1134,
    "y": 556,
    "bbox": [
@@ -7204,6 +7432,7 @@
    "name": "Tallinn",
    "owner1939": "EST",
    "areaKm2": 19767,
+   "cityPop": 394024,
    "x": 1826,
    "y": 1836,
    "bbox": [
@@ -7231,6 +7460,7 @@
    "name": "Tarnopol",
    "owner1939": "POL",
    "areaKm2": 9609,
+   "cityPop": 244768,
    "x": 2056,
    "y": 3283,
    "bbox": [
@@ -7264,6 +7494,7 @@
    "name": "Tartu",
    "owner1939": "EST",
    "areaKm2": 19416,
+   "cityPop": 101092,
    "x": 1994,
    "y": 1972,
    "bbox": [
@@ -7295,6 +7526,7 @@
    "name": "Ternopil'",
    "owner1939": "POL",
    "areaKm2": 7997,
+   "cityPop": 0,
    "x": 2078,
    "y": 3351,
    "bbox": [
@@ -7327,6 +7559,7 @@
    "name": "Transcarpathia",
    "owner1939": "HUN",
    "areaKm2": 6416,
+   "cityPop": 0,
    "x": 1902,
    "y": 3488,
    "bbox": [
@@ -7355,6 +7588,7 @@
    "name": "Trollhättan",
    "owner1939": "SWE",
    "areaKm2": 16228,
+   "cityPop": 44543,
    "x": 883,
    "y": 2014,
    "bbox": [
@@ -7383,6 +7617,7 @@
    "name": "Troms",
    "owner1939": "NOR",
    "areaKm2": 1672,
+   "cityPop": 0,
    "x": 1389,
    "y": 304,
    "bbox": [
@@ -7405,6 +7640,7 @@
    "name": "Troms II",
    "owner1939": "NOR",
    "areaKm2": 719,
+   "cityPop": 0,
    "x": 1353,
    "y": 343,
    "bbox": [
@@ -7427,6 +7663,7 @@
    "name": "Troms III",
    "owner1939": "NOR",
    "areaKm2": 1743,
+   "cityPop": 0,
    "x": 1296,
    "y": 398,
    "bbox": [
@@ -7449,6 +7686,7 @@
    "name": "Tromsø",
    "owner1939": "NOR",
    "areaKm2": 22571,
+   "cityPop": 52436,
    "x": 1375,
    "y": 351,
    "bbox": [
@@ -7477,6 +7715,7 @@
    "name": "Trondheim",
    "owner1939": "NOR",
    "areaKm2": 32135,
+   "cityPop": 147139,
    "x": 824,
    "y": 1246,
    "bbox": [
@@ -7507,6 +7746,7 @@
    "name": "Tver'",
    "owner1939": "SOV",
    "areaKm2": 11925,
+   "cityPop": 0,
    "x": 2682,
    "y": 2058,
    "bbox": [
@@ -7534,6 +7774,7 @@
    "name": "Tver' II",
    "owner1939": "SOV",
    "areaKm2": 11360,
+   "cityPop": 0,
    "x": 2573,
    "y": 1981,
    "bbox": [
@@ -7563,6 +7804,7 @@
    "name": "Tver' III",
    "owner1939": "SOV",
    "areaKm2": 12800,
+   "cityPop": 0,
    "x": 2686,
    "y": 1873,
    "bbox": [
@@ -7590,6 +7832,7 @@
    "name": "Tver' IV",
    "owner1939": "SOV",
    "areaKm2": 13156,
+   "cityPop": 0,
    "x": 2518,
    "y": 2130,
    "bbox": [
@@ -7624,6 +7867,7 @@
    "name": "Ulm",
    "owner1939": "GER",
    "areaKm2": 11509,
+   "cityPop": 172955,
    "x": 531,
    "y": 3446,
    "bbox": [
@@ -7660,6 +7904,7 @@
    "name": "Uman",
    "owner1939": "SOV",
    "areaKm2": 16944,
+   "cityPop": 87658,
    "x": 2520,
    "y": 3331,
    "bbox": [
@@ -7698,6 +7943,7 @@
    "name": "Umeå",
    "owner1939": "SWE",
    "areaKm2": 27720,
+   "cityPop": 78197,
    "x": 1469,
    "y": 1211,
    "bbox": [
@@ -7726,6 +7972,7 @@
    "name": "Ungvár",
    "owner1939": "HUN",
    "areaKm2": 10356,
+   "cityPop": 150832,
    "x": 1743,
    "y": 3446,
    "bbox": [
@@ -7758,6 +8005,7 @@
    "name": "Utrecht",
    "owner1939": "HOL",
    "areaKm2": 14791,
+   "cityPop": 640000,
    "x": 158,
    "y": 2830,
    "bbox": [
@@ -7794,6 +8042,7 @@
    "name": "Vadsø",
    "owner1939": "NOR",
    "areaKm2": 21404,
+   "cityPop": 5139,
    "x": 1922,
    "y": 229,
    "bbox": [
@@ -7821,6 +8070,7 @@
    "name": "Västerbotten",
    "owner1939": "SWE",
    "areaKm2": 25975,
+   "cityPop": 0,
    "x": 1232,
    "y": 929,
    "bbox": [
@@ -7850,6 +8100,7 @@
    "name": "Växjö",
    "owner1939": "SWE",
    "areaKm2": 20342,
+   "cityPop": 59600,
    "x": 1068,
    "y": 2231,
    "bbox": [
@@ -7878,6 +8129,7 @@
    "name": "Velikiy Novgorod",
    "owner1939": "SOV",
    "areaKm2": 11910,
+   "cityPop": 218717,
    "x": 2342,
    "y": 1897,
    "bbox": [
@@ -7909,6 +8161,7 @@
    "name": "Velikiye Luki",
    "owner1939": "SOV",
    "areaKm2": 11365,
+   "cityPop": 103149,
    "x": 2341,
    "y": 2224,
    "bbox": [
@@ -7943,6 +8196,7 @@
    "name": "Vienna",
    "owner1939": "GER",
    "areaKm2": 8394,
+   "cityPop": 2400000,
    "x": 1160,
    "y": 3522,
    "bbox": [
@@ -7977,6 +8231,7 @@
    "name": "Viipuri",
    "owner1939": "FIN",
    "areaKm2": 20904,
+   "cityPop": 117201,
    "x": 2095,
    "y": 1612,
    "bbox": [
@@ -8007,6 +8262,7 @@
    "name": "Vinnytsya",
    "owner1939": "SOV",
    "areaKm2": 14744,
+   "cityPop": 352115,
    "x": 2341,
    "y": 3290,
    "bbox": [
@@ -8041,6 +8297,7 @@
    "name": "Visby",
    "owner1939": "SWE",
    "areaKm2": 3040,
+   "cityPop": 22593,
    "x": 1347,
    "y": 2126,
    "bbox": [
@@ -8063,6 +8320,7 @@
    "name": "Vitebsk",
    "owner1939": "POL",
    "areaKm2": 12925,
+   "cityPop": 0,
    "x": 2096,
    "y": 2449,
    "bbox": [
@@ -8100,6 +8358,7 @@
    "name": "Vitsyebsk",
    "owner1939": "SOV",
    "areaKm2": 13340,
+   "cityPop": 342700,
    "x": 2344,
    "y": 2393,
    "bbox": [
@@ -8139,6 +8398,7 @@
    "name": "Voznesensk",
    "owner1939": "SOV",
    "areaKm2": 12849,
+   "cityPop": 43996,
    "x": 2664,
    "y": 3487,
    "bbox": [
@@ -8170,6 +8430,7 @@
    "name": "Warszawa",
    "owner1939": "POL",
    "areaKm2": 10887,
+   "cityPop": 1707000,
    "x": 1595,
    "y": 2914,
    "bbox": [
@@ -8206,6 +8467,7 @@
    "name": "Wilno",
    "owner1939": "POL",
    "areaKm2": 12391,
+   "cityPop": 542366,
    "x": 1947,
    "y": 2527,
    "bbox": [
@@ -8242,6 +8504,7 @@
    "name": "Würzburg",
    "owner1939": "GER",
    "areaKm2": 9945,
+   "cityPop": 168561,
    "x": 551,
    "y": 3238,
    "bbox": [
@@ -8273,6 +8536,7 @@
    "name": "Zeeland",
    "owner1939": "HOL",
    "areaKm2": 771,
+   "cityPop": 0,
    "x": 25,
    "y": 2923,
    "bbox": [
@@ -8297,6 +8561,7 @@
    "name": "Zhytomyr",
    "owner1939": "SOV",
    "areaKm2": 13884,
+   "cityPop": 0,
    "x": 2232,
    "y": 3102,
    "bbox": [
@@ -8330,6 +8595,7 @@
    "name": "Zhytomyr II",
    "owner1939": "SOV",
    "areaKm2": 13370,
+   "cityPop": 0,
    "x": 2336,
    "y": 3201,
    "bbox": [
@@ -8362,6 +8628,7 @@
    "name": "Žilina",
    "owner1939": "SLK",
    "areaKm2": 10464,
+   "cityPop": 87625,
    "x": 1397,
    "y": 3371,
    "bbox": [
@@ -8393,6 +8660,7 @@
    "name": "Zürich",
    "owner1939": "SWI",
    "areaKm2": 11449,
+   "cityPop": 1108000,
    "x": 366,
    "y": 3578,
    "bbox": [

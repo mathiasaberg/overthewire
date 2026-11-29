@@ -465,7 +465,7 @@ async function main() {
   const usedIds = new Set<string>();
   const provinces = stats.map((s, l) => {
     let name: string | undefined;
-    let capital: { lon: number; lat: number } | undefined;
+    let capital: { lon: number; lat: number; pop: number } | undefined;
     for (const pl of provPlaces[l]!) {
       if (!usedNames.has(pl.name)) { name = pl.name; capital = pl; break; }
     }
@@ -508,6 +508,7 @@ async function main() {
       name,
       owner: tags[provOwner[l]!]!,
       areaKm2: Math.round(s.n * pxKm2),
+      cityPop: capital?.pop ?? 0,
       x: Math.round(cx),
       y: Math.round(cy),
       bbox: [s.minX, s.minY, s.maxX, s.maxY] as [number, number, number, number],
@@ -609,6 +610,8 @@ async function main() {
       name: p.name,
       owner1939: p.owner,
       areaKm2: p.areaKm2,
+      /** Invånare i provinsens största ort (som provinsen är uppkallad efter), 0 om ingen. */
+      cityPop: p.cityPop,
       x: p.x,
       y: p.y,
       bbox: p.bbox,

@@ -3,6 +3,7 @@ import { atWar, findPath, isHostile, nextStepHours, stepHours, supplyAt, type Ga
 import { buildStacks, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
 import { formatHours, stackActivity, supplyText, unitStatus } from "../status.js";
+import { computeCountryLabels, drawCities, drawCountryLabels, type CountryLabel } from "./labels.js";
 import { MapRenderer, type Camera } from "./renderer.js";
 
 export type MapMode = "political" | "supply";
@@ -161,8 +162,15 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     [hover, selected, state, you],
   );
 
-  const latest = useRef({ state, you, selected, moveMode, preview, areaMode, coarse });
-  latest.current = { state, you, selected, moveMode, preview, areaMode, coarse };
+  // Landsnamn räknas om när kontrollen över provinser ändras.
+  const countryLabels = useMemo(
+    () => (map ? computeCountryLabels(state, map.meta) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [map, state.provinces, state.nations],
+  );
+
+  const latest = useRef({ state, you, selected, moveMode, preview, areaMode, coarse, countryLabels });
+  latest.current = { state, you, selected, moveMode, preview, areaMode, coarse, countryLabels };
 
   // Rensa bort valda enheter som inte längre finns (förintade).
   useEffect(() => {
@@ -239,6 +247,8 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     const r = rendererRef.current;
     if (!r) return;
     const mySupply = state.supply?.[you] ?? {};
+    const nationIndex = new Map(Object.keys(state.nations).sort().map((t, i) => [t, i + 1]));
+    r.setWars(state.wars.map(([a, b]) => [nationIndex.get(a) ?? 0, nationIndex.get(b) ?? 0]));
     r.setProvinceColors((id) => {
       const p = state.provinces[id];
       if (!p) return undefined;
@@ -247,11 +257,11 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
         return supplyColor(mySupply[id] ?? 0);
       }
       return state.nations[p.controller]?.color;
-    }, selectedProvince);
+    }, (id) => nationIndex.get(state.provinces[id]?.controller ?? "") ?? 0, selectedProvince);
     requestDraw();
   }, [map, state.provinces, state.nations, state.supply, state.wars, selectedProvince, mapMode, you, requestDraw]);
 
-  useEffect(requestDraw, [state.units, state.battles, selected, preview, requestDraw]);
+  useEffect(requestDraw, [state.units, state.battles, selected, preview, countryLabels, requestDraw]);
 
   const orderMove = useCallback(
     (target: ProvinceId) => {
@@ -836,7 +846,13 @@ function drawOverlay(
   w: number,
   h: number,
   dpr: number,
-  { state, you, selected, preview }: { state: GameState; you: string; selected: UnitId[]; preview: MovePreview | null },
+  {
+    state,
+    you,
+    selected,
+    preview,
+    countryLabels,
+  }: { state: GameState; you: string; selected: UnitId[]; preview: MovePreview | null; countryLabels: CountryLabel[] },
   hitsRef: { current: Hit[] },
 ) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -849,7 +865,13 @@ function drawOverlay(
     return toScreen(p.x, p.y);
   };
 
-  // Floder (ritas i kartkoordinater via en transform, under allt annat i lagret).
+  // Landsnamn i bakgrunden (i kartkoordinater, skalar med zoomen).
+  ctx.save();
+  ctx.setTransform(dpr * cam.zoom, 0, 0, dpr * cam.zoom, dpr * (w / 2 - cam.cx * cam.zoom), dpr * (h / 2 - cam.cy * cam.zoom));
+  drawCountryLabels(ctx, countryLabels, cam.zoom);
+  ctx.restore();
+
+  // Floder (ritas i kartkoordinater via en transform).
   if (map.rivers) {
     ctx.save();
     ctx.setTransform(dpr * cam.zoom, 0, 0, dpr * cam.zoom, dpr * (w / 2 - cam.cx * cam.zoom), dpr * (h / 2 - cam.cy * cam.zoom));
@@ -865,6 +887,9 @@ function drawOverlay(
     }
     ctx.restore();
   }
+
+  // Huvudstäder och större städer.
+  drawCities(ctx, state, map.meta, toScreen, (s) => visible(s), cam.zoom);
 
   // Provinsnamn när man zoomat in tillräckligt.
   if (cam.zoom >= 0.55) {
