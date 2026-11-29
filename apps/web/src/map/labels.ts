@@ -335,12 +335,7 @@ export function drawCities(
     } else {
       const r = pop >= 1_500_000 ? 4.5 : pop >= 700_000 ? 3.5 : 2.6;
       ctx.fillStyle = "#2b2a24";
-      ctx.strokeStyle = "#efe6cf";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.rect(s.x - r, s.y - r, r * 2, r * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillRect(s.x - r, s.y - r, r * 2, r * 2);
     }
   }
   ctx.restore();

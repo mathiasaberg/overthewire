@@ -22,6 +22,7 @@ export interface MapProvince {
   y: number;
   bbox: [number, number, number, number];
   coastal: boolean;
+  terrain?: string;
 }
 
 export interface RiverLine {

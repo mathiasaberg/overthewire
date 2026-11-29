@@ -246,6 +246,12 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     if (!map || !glRef.current || !wrapRef.current) return;
     try {
       rendererRef.current = new MapRenderer(glRef.current, map);
+      // Urbana provinser: stadskärnan ligger vid staden, radien efter provinsens storlek.
+      rendererRef.current.setUrbanCenters(
+        map.meta.provinces
+          .filter((p) => p.terrain === "urban")
+          .map((p) => [p.x, p.y, Math.max(25, (0.6 * Math.sqrt(p.areaKm2 / Math.PI)) / map.meta.kmPerPixel)]),
+      );
     } catch (e) {
       setError(String(e));
       return;
@@ -285,7 +291,7 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
         return supplyColor(mySupply[id] ?? 0);
       }
       return state.nations[p.controller]?.color;
-    }, (id) => nationIndex.get(state.provinces[id]?.controller ?? "") ?? 0, selectedProvince);
+    }, (id) => nationIndex.get(state.provinces[id]?.controller ?? "") ?? 0, selectedProvince, (id) => state.provinces[id]?.terrain === "urban");
     requestDraw();
   }, [map, state.provinces, state.nations, state.supply, state.wars, selectedProvince, mapMode, you, requestDraw]);
 
@@ -939,12 +945,12 @@ function drawOverlay(
     ctx.save();
     ctx.setTransform(dpr * cam.zoom, 0, 0, dpr * cam.zoom, dpr * (w / 2 - cam.cx * cam.zoom), dpr * (h / 2 - cam.cy * cam.zoom));
     const px = 1 / cam.zoom;
-    const lw = Math.max(2, 3.5 * Math.min(1, cam.zoom / 0.6));
+    const lw = Math.max(3, 5 * Math.min(1, cam.zoom / 0.6));
     ctx.lineJoin = "round";
     ctx.lineCap = "butt";
     ctx.strokeStyle = "rgba(196, 36, 22, 0.95)";
     ctx.lineWidth = lw * px;
-    ctx.setLineDash([lw * 4 * px, lw * 2 * px]);
+    ctx.setLineDash([lw * 3.5 * px, lw * 2.6 * px]);
     ctx.stroke(warBorders);
     ctx.restore();
   }

@@ -28,7 +28,7 @@ const FRAG = `#version 300 es
 precision highp float;
 precision highp int;
 uniform sampler2D uIds;
-uniform sampler2D uLookup;   // RGB = färg, A = nationsindex (0 = ingen)
+uniform sampler2D uLookup;   // RGB = färg, A = nationsindex 0–63 (0 = ingen) + 64 om urban
 uniform int uSelected;       // valt provinsindex (0 = inget)
 uniform int uStep;        // gränsbredd i texlar (växer när man zoomar ut)
 uniform ivec2 uTexSize;
@@ -36,6 +36,8 @@ uniform sampler2D uTerrain;  // terrängklass per pixel (R), låg upplösning
 uniform float uTerrainScale; // kartpixlar per terrängtexel (0 = ingen terräng)
 uniform ivec2 uTerrainSize;
 uniform float uZoom;         // skärmpixlar per kartpixel
+uniform vec3 uUrban[32];     // stadskärnor: x, y, radie (kartpixlar)
+uniform int uUrbanCount;
 in vec2 vTex;
 in vec2 vWorld;
 out vec4 outColor;
@@ -77,32 +79,64 @@ int terrainAt(vec2 w) {
  * bort när man zoomar ut (annars blir det brus).
  */
 vec3 paintTerrain(vec3 col, int t, vec2 w) {
-  float detail = smoothstep(0.22, 0.55, uZoom);
+  // Mönstret syns från medelzoom; färgtonen tonas ner när man zoomar ut, så att
+  // utzoomade länder behåller sin politiska färg i stället för att bli mörkare.
+  float detail = smoothstep(0.16, 0.42, uZoom);
+  float tint = 0.25 + 0.75 * smoothstep(0.14, 0.4, uZoom);
   if (t == T_FOREST) {
-    col *= vec3(0.86, 0.93, 0.80);
-    vec2 cell = floor(w / 9.0);
-    vec2 c = (cell + vec2(0.5) + (vec2(hash(cell), hash(cell + 7.3)) - 0.5) * 0.6) * 9.0;
+    col *= mix(vec3(1.0), vec3(0.88, 0.94, 0.82), tint);
+    const float S = 15.0;
+    vec2 cell = floor(w / S);
+    vec2 c = (cell + vec2(0.5) + (vec2(hash(cell), hash(cell + 7.3)) - 0.5) * 0.6) * S;
     float d = length(w - c);
-    col *= 1.0 - detail * 0.22 * (1.0 - smoothstep(2.2, 3.2, d));
+    col *= 1.0 - detail * 0.22 * (1.0 - smoothstep(3.4, 4.8, d));
   } else if (t == T_HILLS) {
-    col *= vec3(0.96, 0.92, 0.85);
-    float wave = sin(w.x * 0.18 + sin(w.y * 0.09) * 2.0) * sin(w.y * 0.21);
-    col *= 1.0 - detail * 0.08 * smoothstep(0.55, 0.95, wave);
+    col *= mix(vec3(1.0), vec3(0.96, 0.92, 0.85), tint);
+    float wave = sin(w.x * 0.11 + sin(w.y * 0.055) * 2.0) * sin(w.y * 0.13);
+    col *= 1.0 - detail * 0.1 * smoothstep(0.55, 0.95, wave);
   } else if (t == T_MOUNTAIN) {
-    col *= vec3(0.84, 0.80, 0.74);
-    vec2 cell = floor(w / 14.0);
-    vec2 f = fract(w / 14.0) - 0.5;
+    col *= mix(vec3(1.0), vec3(0.86, 0.82, 0.76), tint);
+    const float S = 22.0;
+    vec2 cell = floor(w / S);
+    vec2 f = fract(w / S) - 0.5;
     f.x += (hash(cell) - 0.5) * 0.3;
     // Små "^"-toppar.
     float peak = abs(abs(f.x) * 1.6 - (0.25 - f.y)) ;
     float inTri = step(-0.35, f.y) * step(f.y, 0.25) * step(abs(f.x), 0.4);
-    col *= 1.0 - detail * 0.35 * inTri * (1.0 - smoothstep(0.03, 0.09, peak));
+    col *= 1.0 - detail * 0.35 * inTri * (1.0 - smoothstep(0.025, 0.07, peak));
   } else if (t == T_MARSH) {
-    col *= vec3(0.86, 0.93, 0.92);
-    vec2 g = fract(w / vec2(10.0, 6.0));
-    float dash = step(0.15, g.x) * step(g.x, 0.65) * step(0.45, g.y) * step(g.y, 0.6);
+    col *= mix(vec3(1.0), vec3(0.88, 0.94, 0.93), tint);
+    vec2 g = fract(w / vec2(16.0, 9.0));
+    float dash = step(0.15, g.x) * step(g.x, 0.65) * step(0.45, g.y) * step(g.y, 0.58);
     col = mix(col, vec3(0.30, 0.45, 0.52), detail * 0.35 * dash);
   }
+  return col;
+}
+
+/** Urban terräng: gråare ton och ett oregelbundet kvartersmönster. */
+vec3 paintUrban(vec3 col, vec2 w) {
+  float detail = smoothstep(0.16, 0.42, uZoom);
+  float tint = 0.25 + 0.75 * smoothstep(0.14, 0.4, uZoom);
+  // Täthet: hög i stadskärnan, glesnar utåt med en ojämn (brusig) kant.
+  float dens = 0.0;
+  for (int i = 0; i < 32; i++) {
+    if (i >= uUrbanCount) break;
+    float d = length(w - uUrban[i].xy) / uUrban[i].z;
+    dens = max(dens, 1.0 - d);
+  }
+  dens = clamp(dens * 1.6 + (fbm(w * 0.05) - 0.5) * 0.9, 0.0, 1.0);
+  col = mix(col, vec3(0.62, 0.58, 0.52), 0.35 * tint * smoothstep(0.0, 0.5, dens));
+  // Kvarter: rutor i två storlekar, med gator emellan; glesare längre ut.
+  const float S = 6.0;
+  vec2 cell = floor(w / S);
+  vec2 f = fract(w / S);
+  float h = hash(cell);
+  float big = step(0.5, hash(floor(w / (S * 2.0)) + 3.1));
+  vec2 f2 = fract(w / (S * 2.0));
+  vec2 ff = big > 0.5 ? f2 : f;
+  float m = big > 0.5 ? 0.1 : 0.18;
+  float block = step(m, ff.x) * step(ff.x, 1.0 - m) * step(m, ff.y) * step(ff.y, 1.0 - m) * step(h, dens * 0.95);
+  col *= 1.0 - detail * 0.24 * block;
   return col;
 }
 
@@ -121,10 +155,11 @@ void main() {
   }
 
   vec4 me = info(id);
-  int myNation = int(round(me.a * 255.0));
+  int meA = int(round(me.a * 255.0));
+  int myNation = meA & 63;
   vec3 paper = vec3(0.86, 0.82, 0.70);
   vec3 col = mix(paper, me.rgb, 0.78) + grain;
-  col = paintTerrain(col, terrainAt(vWorld), vWorld);
+  col = (meA & 64) != 0 ? paintUrban(col, vWorld) : paintTerrain(col, terrainAt(vWorld), vWorld);
   if (int(id) == uSelected) col = mix(col, vec3(1.0, 0.95, 0.6), 0.35); // vald provins
 
   // Gränser: jämför med grannarna. Krigsgränser ritas streckade i 2D-lagret ovanpå.
@@ -134,7 +169,7 @@ void main() {
     uint o = idAt(p + d);
     if (o == id) continue;
     if (o == 0u) { edge = min(edge, 0.35); continue; }                  // kust
-    int other = int(round(info(o).a * 255.0));
+    int other = int(round(info(o).a * 255.0)) & 63;
     edge = min(edge, other != myNation ? 0.18 : 0.72);                  // nations- / provinsgräns
   }
   col *= edge;
@@ -182,7 +217,7 @@ export class MapRenderer {
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? "link error");
     this.program = prog;
-    for (const u of ["uSelected", "uIds", "uLookup", "uStep", "uTexSize", "uTileOrigin", "uTileSize", "uCenter", "uScale", "uTerrain", "uTerrainScale", "uTerrainSize", "uZoom"]) {
+    for (const u of ["uSelected", "uIds", "uLookup", "uStep", "uTexSize", "uTileOrigin", "uTileSize", "uCenter", "uScale", "uTerrain", "uTerrainScale", "uTerrainSize", "uZoom", "uUrban", "uUrbanCount"]) {
       this.uniforms[u] = gl.getUniformLocation(prog, u);
     }
 
@@ -232,7 +267,12 @@ export class MapRenderer {
    * Sätter färg och nation per provins, samt vald provins. Anropas när kontroll, kartläge eller val ändras.
    * `nationOf` ger ett nationsindex 1–63 (0 = ingen); används för nations- och krigsgränser.
    */
-  setProvinceColors(colorOf: (id: string) => string | undefined, nationOf: (id: string) => number, selectedId: string | null) {
+  setProvinceColors(
+    colorOf: (id: string) => string | undefined,
+    nationOf: (id: string) => number,
+    selectedId: string | null,
+    isUrban: (id: string) => boolean = () => false,
+  ) {
     const d = this.lookupData;
     d.fill(0);
     this.selectedIndex = 0;
@@ -242,13 +282,19 @@ export class MapRenderer {
       d[o] = parseInt(hex.slice(1, 3), 16);
       d[o + 1] = parseInt(hex.slice(3, 5), 16);
       d[o + 2] = parseInt(hex.slice(5, 7), 16);
-      d[o + 3] = Math.max(0, Math.min(63, nationOf(p.id)));
+      d[o + 3] = Math.max(0, Math.min(63, nationOf(p.id))) | (isUrban(p.id) ? 64 : 0);
       if (p.id === selectedId) this.selectedIndex = p.index;
     }
     const gl = this.gl;
     gl.bindTexture(gl.TEXTURE_2D, this.lookupTex);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, this.lookupRows, gl.RGBA, gl.UNSIGNED_BYTE, d);
   }
+
+  /** Stadskärnor för urban terräng: [x, y, radie] i kartkoordinater (högst 32). */
+  setUrbanCenters(centers: [number, number, number][]) {
+    this.urban = centers.slice(0, 32);
+  }
+  private urban: [number, number, number][] = [];
 
   render(cam: Camera, cssWidth: number, cssHeight: number) {
     const gl = this.gl;
@@ -267,6 +313,8 @@ export class MapRenderer {
     gl.uniform1i(u.uTerrain!, 2);
     gl.uniform1i(u.uSelected!, this.selectedIndex);
     gl.uniform1f(u.uZoom!, cam.zoom);
+    gl.uniform1i(u.uUrbanCount!, this.urban.length);
+    if (this.urban.length) gl.uniform3fv(u.uUrban!, this.urban.flat());
     const tt = this.map.meta.terrainTexture;
     gl.uniform1f(u.uTerrainScale!, this.map.terrain && tt ? tt.scale : 0);
     gl.uniform2i(u.uTerrainSize!, this.map.terrain?.width ?? 1, this.map.terrain?.height ?? 1);

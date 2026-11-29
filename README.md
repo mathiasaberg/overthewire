@@ -62,6 +62,8 @@ Nationer utan mänsklig spelare styrs av en enkel AI (`packages/sim/src/ai.ts`).
 ## Kartan
 
 - **Huvudstäder** visas som stjärnor och **större städer** (över 300 000 invånare) som fyrkanter, större ju fler invånare.
+- **Urban terräng** (städer över en miljon invånare) ritas som ett kvartersmönster som är tätast i stadskärnan och glesnar utåt.
+- Terrängens färgton tonas ner när man zoomar ut, så att länderna behåller sin politiska färg.
 - **Krigsgränser** ritas som streckade röda linjer mellan alla två länder som är i krig med varandra. Gränslinjerna plockas ut som vektorer ur provinskartan när den laddas.
 - **Landsnamn** ligger i bakgrunden med glesa versaler längs landets huvudriktning, i en lätt båge. De räknas om när kontrollen över provinser ändras, och krymps, flyttas eller vrids så att de håller sig inom det egna landet (hav under texten är okej).
 
