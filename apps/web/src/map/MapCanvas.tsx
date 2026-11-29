@@ -564,6 +564,7 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
             <strong onClick={() => setPanelOpen(!panelOpen)}>
               {selUnits.length === 1 ? selUnits[0]!.name : `${selUnits.length} units selected`}
             </strong>
+            {!panelOpen && selUnits.length > 1 && <span className="hint">▴ to list</span>}
             {panelOpen && (
               <span className="hint">
                 {coarse

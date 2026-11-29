@@ -86,7 +86,26 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
   background: rgba(239, 230, 207, 0.95); border: 2px solid var(--ink); border-radius: 4px;
   padding: 6px 10px; font-size: 15px;
 }
-.infobar { flex-direction: column; align-items: stretch; max-height: 45%; overflow-y: auto; }
+/* Panelen är en kolumn som aldrig bryts ut åt sidan; bara enhetslistan scrollar. */
+.infobar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; max-height: 45%; overflow: hidden; }
+.infobar > .infohead { flex: 0 0 auto; }
+.infobar > .chips {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  display: grid; grid-template-columns: 1fr; gap: 4px; padding: 2px 2px 4px;
+  overscroll-behavior: contain;
+  /* Skuggor som visar att det finns mer att scrolla (syns bara när innehållet är större än rutan). */
+  background:
+    linear-gradient(#efe6cf 30%, rgba(239, 230, 207, 0)) top,
+    linear-gradient(rgba(239, 230, 207, 0), #efe6cf 70%) bottom,
+    radial-gradient(farthest-side at 50% 0, rgba(0, 0, 0, 0.28), transparent) top,
+    radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0.28), transparent) bottom;
+  background-repeat: no-repeat;
+  background-size: 100% 28px, 100% 28px, 100% 10px, 100% 10px;
+  background-attachment: local, local, scroll, scroll;
+}
+.infobar > .chips .chip { width: 100%; justify-content: flex-start; }
+.infobar > .chips .chip .chiptext { flex: 1 1 auto; min-width: 0; }
+.infobar > .chips .chipname { max-width: 100%; }
 .infohead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .infohead .hint { opacity: 0.7; font-size: 0.9em; }
 .infohead button { margin-left: auto; min-height: 36px; }
