@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { atWar, nextStepHours, type GameState, type Order, type UnitId } from "@otw/sim";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { atWar, findPath, isHostile, nextStepHours, stepHours, type GameState, type Order, type ProvinceId, type UnitId } from "@otw/sim";
 import { buildStacks, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
 import { MapRenderer, type Camera } from "./renderer.js";
@@ -13,7 +13,9 @@ interface Props {
 
 const MIN_ZOOM = 0.12;
 const MAX_ZOOM = 6;
-const TAP_SLOP = 10; // px – rörelse under detta räknas som tryck, inte drag
+const TAP_SLOP = 6; // px – rörelse under detta räknas som klick/tryck, inte drag
+const LONG_PRESS_MS = 550;
+const KEY_PAN = 120; // px per tangenttryck
 
 interface Hit {
   stack: Stack;
@@ -23,30 +25,98 @@ interface Hit {
   h: number;
 }
 
+/** Förhandsvisning av en flytt: vägar, restid och om det blir anfall. */
+export interface MovePreview {
+  target: ProvinceId;
+  paths: ProvinceId[][];
+  hours: number | null;
+  kind: "move" | "attack" | "capture" | "none" | "here";
+  defenders: number;
+}
+
+function computePreview(state: GameState, you: string, ids: UnitId[], target: ProvinceId): MovePreview {
+  const units = ids.flatMap((id) => state.units[id] ?? []).slice(0, 16);
+  const province = state.provinces[target];
+  if (!province || units.length === 0) return { target, paths: [], hours: null, kind: "none", defenders: 0 };
+  if (units.every((u) => u.location === target && u.path.length === 0)) {
+    return { target, paths: [], hours: null, kind: "here", defenders: 0 };
+  }
+  const seen = new Set<string>();
+  const paths: ProvinceId[][] = [];
+  let hours: number | null = null;
+  for (const u of units) {
+    const path = findPath(state, u, target);
+    if (!path || path.length === 0) continue;
+    let h = 0;
+    let from = state.provinces[u.location]!;
+    for (const pid of path) {
+      const to = state.provinces[pid]!;
+      h += stepHours(state, u, from, to) ?? 0;
+      from = to;
+    }
+    hours = Math.max(hours ?? 0, h);
+    const full = [u.location, ...path];
+    const key = full.join(">");
+    if (!seen.has(key)) {
+      seen.add(key);
+      paths.push(full);
+    }
+  }
+  if (paths.length === 0) return { target, paths, hours: null, kind: "none", defenders: 0 };
+  const defenders = Object.values(state.units).filter((u) => u.location === target && atWar(state, you, u.owner)).length;
+  const kind = defenders > 0 ? "attack" : isHostile(state, you, province) ? "capture" : "move";
+  return { target, paths, hours, kind, defenders };
+}
+
+function formatHours(h: number) {
+  const d = Math.floor(h / 24);
+  const r = Math.round(h % 24);
+  return d > 0 ? `${d}d ${r}h` : `${r}h`;
+}
+
+const isCoarsePointer = () => typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
+
 /**
  * Kartvyn: WebGL-karta underst, ett 2D-lager ovanpå för counters, namn, rutter och strider.
- * Touch först: ett finger panorerar, två fingrar zoomar, tryck väljer.
  *
- * Val: tryck på en egen stapel väljer alla dess enheter. Tryck sedan på en provins
- * (egen eller fientlig) för att flytta dit / anfalla. I panelen kan man välja bort enskilda enheter.
+ * Desktop (huvudfokus):
+ *   vänsterklick på enhet = välj (shift = lägg till), vänsterklick på provins = avmarkera,
+ *   högerklick på provins = flytta/anfalla, vänsterdrag = panorera, shift+drag = markera med ruta,
+ *   hjul = zoom, M = flyttläge, H = stoppa, Esc = avmarkera, pilar/WASD = panorera.
+ *   Med enheter valda visar muspekaren väg, restid och om det blir anfall.
+ * Touch:
+ *   tryck på enhet = välj, tryck på provins = avmarkera, knappen Move och sedan målet = flytta,
+ *   långt tryck på en provins = flytta dit. Ett finger panorerar, två zoomar.
  */
 export function MapCanvas({ mapId, state, you, onOrder }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const glRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<LoadedMap | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<UnitId[]>([]);
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
+  const [moveMode, setMoveMode] = useState(false);
+  const [hover, setHover] = useState<ProvinceId | null>(null);
   const [confirmWar, setConfirmWar] = useState(false);
+  const coarse = useMemo(isCoarsePointer, []);
 
   const rendererRef = useRef<MapRenderer | null>(null);
   const camRef = useRef<Camera>({ cx: 1450, cy: 2850, zoom: 0.6 });
   const sizeRef = useRef({ w: 1, h: 1, dpr: 1 });
   const hitsRef = useRef<Hit[]>([]);
   const frameRef = useRef(0);
-  const latest = useRef({ state, you, selected });
-  latest.current = { state, you, selected };
+
+  // Förhandsvisning av flytt när man har enheter valda och pekar på en provins.
+  const preview = useMemo(
+    () => (hover && selected.length > 0 ? computePreview(state, you, selected, hover) : null),
+    [hover, selected, state, you],
+  );
+
+  const latest = useRef({ state, you, selected, moveMode, preview });
+  latest.current = { state, you, selected, moveMode, preview };
 
   // Rensa bort valda enheter som inte längre finns (förintade).
   useEffect(() => {
@@ -55,7 +125,9 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
       return kept.length === sel.length ? sel : kept;
     });
   }, [state.units]);
-
+  useEffect(() => {
+    if (selected.length === 0) setMoveMode(false);
+  }, [selected]);
   useEffect(() => setConfirmWar(false), [selectedProvince]);
 
   // --- Ladda kartan ---------------------------------------------------------
@@ -127,21 +199,34 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     requestDraw();
   }, [map, state.provinces, state.nations, selectedProvince, requestDraw]);
 
-  useEffect(requestDraw, [state.units, state.battles, selected, requestDraw]);
+  useEffect(requestDraw, [state.units, state.battles, selected, preview, requestDraw]);
+
+  const orderMove = useCallback(
+    (target: ProvinceId) => {
+      const { selected: sel } = latest.current;
+      for (const id of sel) onOrder({ type: "move", unitId: id, target });
+      setMoveMode(false);
+    },
+    [onOrder],
+  );
 
   // --- Interaktion ------------------------------------------------------------
   useEffect(() => {
     const el = overlayRef.current;
     if (!el || !map) return;
-    const pointers = new Map<number, { x: number; y: number; sx: number; sy: number; t: number }>();
+    type Ptr = { x: number; y: number; sx: number; sy: number; t: number; button: number; shift: boolean; touch: boolean; moved: boolean };
+    const pointers = new Map<number, Ptr>();
     let pinch: { dist: number; zoom: number; wx: number; wy: number } | null = null;
+    let longPress: ReturnType<typeof setTimeout> | null = null;
+    let longPressed = false;
+    let box: { x0: number; y0: number; x1: number; y1: number } | null = null;
 
     const toWorld = (sx: number, sy: number) => {
       const cam = camRef.current;
       const { w, h } = sizeRef.current;
       return { x: cam.cx + (sx - w / 2) / cam.zoom, y: cam.cy + (sy - h / 2) / cam.zoom };
     };
-    const local = (e: PointerEvent | WheelEvent) => {
+    const local = (e: PointerEvent | WheelEvent | MouseEvent) => {
       const r = el.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
     };
@@ -151,46 +236,121 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
       cam.cx = Math.min(map.meta.width, Math.max(0, cam.cx));
       cam.cy = Math.min(map.meta.height, Math.max(0, cam.cy));
     };
-
-    const onTap = (sx: number, sy: number) => {
-      const { you, selected } = latest.current;
-      const hit = [...hitsRef.current].reverse().find((h) => sx >= h.x && sx <= h.x + h.w && sy >= h.y && sy <= h.y + h.h);
+    const hitAt = (sx: number, sy: number) =>
+      [...hitsRef.current].reverse().find((h) => sx >= h.x && sx <= h.x + h.w && sy >= h.y && sy <= h.y + h.h);
+    const provinceAtScreen = (sx: number, sy: number) => {
+      const hit = hitAt(sx, sy);
+      if (hit) return hit.stack.province;
       const w = toWorld(sx, sy);
-      const province = hit?.stack.province ?? provinceAt(map, w.x, w.y);
+      return provinceAt(map, w.x, w.y);
+    };
+    const cancelLongPress = () => {
+      if (longPress) clearTimeout(longPress);
+      longPress = null;
+    };
+    const updateHover = (sx: number, sy: number) => {
+      const p = provinceAtScreen(sx, sy);
+      setHover((cur) => (cur === p ? cur : p));
+      const tip = tooltipRef.current;
+      if (tip) {
+        tip.style.transform = `translate(${Math.round(sx + 16)}px, ${Math.round(sy + 18)}px)`;
+        tip.style.display = p ? "block" : "none";
+      }
+    };
+    const hideHover = () => {
+      setHover(null);
+      if (tooltipRef.current) tooltipRef.current.style.display = "none";
+    };
 
-      // Egen stapel: välj den (eller växla bort om exakt den redan är vald).
+    const onClick = (sx: number, sy: number, shift: boolean) => {
+      const { you, selected, moveMode } = latest.current;
+      const province = provinceAtScreen(sx, sy);
+      if (moveMode) {
+        if (province) orderMove(province);
+        return;
+      }
+      const hit = hitAt(sx, sy);
       if (hit && hit.stack.owner === you) {
         const ids = hit.stack.units.map((u) => u.id);
-        // (För att flytta till en egen provins där det redan står trupper: tryck på provinsen bredvid countern.)
-        const same = ids.length === selected.length && ids.every((id) => selected.includes(id));
-        setSelected(same ? [] : ids);
+        if (shift) {
+          const all = ids.every((id) => selected.includes(id));
+          setSelected(all ? selected.filter((id) => !ids.includes(id)) : [...new Set([...selected, ...ids])]);
+        } else {
+          const same = ids.length === selected.length && ids.every((id) => selected.includes(id));
+          setSelected(same ? [] : ids);
+        }
         setSelectedProvince(null);
         return;
       }
-      if (selected.length > 0 && province) {
-        for (const id of selected) onOrder({ type: "move", unitId: id, target: province });
-        return;
-      }
+      // Klick på en provins avmarkerar alltid enheterna och visar provinsinfo.
       setSelected([]);
       setSelectedProvince(province);
+    };
+
+    const finishBox = () => {
+      if (!box) return;
+      const { you } = latest.current;
+      const x0 = Math.min(box.x0, box.x1), x1 = Math.max(box.x0, box.x1);
+      const y0 = Math.min(box.y0, box.y1), y1 = Math.max(box.y0, box.y1);
+      const ids = hitsRef.current
+        .filter((h) => h.stack.owner === you && h.x + h.w > x0 && h.x < x1 && h.y + h.h > y0 && h.y < y1)
+        .flatMap((h) => h.stack.units.map((u) => u.id));
+      setSelected((sel) => [...new Set([...sel, ...ids])]);
+      setSelectedProvince(null);
+      box = null;
+      if (boxRef.current) boxRef.current.style.display = "none";
     };
 
     const down = (e: PointerEvent) => {
       el.setPointerCapture(e.pointerId);
       const p = local(e);
-      pointers.set(e.pointerId, { x: p.x, y: p.y, sx: p.x, sy: p.y, t: performance.now() });
+      const touch = e.pointerType !== "mouse";
+      pointers.set(e.pointerId, { x: p.x, y: p.y, sx: p.x, sy: p.y, t: performance.now(), button: e.button, shift: e.shiftKey, touch, moved: false });
+      longPressed = false;
       if (pointers.size === 2) {
+        cancelLongPress();
         const [a, b] = [...pointers.values()];
         const mid = toWorld((a!.x + b!.x) / 2, (a!.y + b!.y) / 2);
         pinch = { dist: Math.hypot(a!.x - b!.x, a!.y - b!.y), zoom: camRef.current.zoom, wx: mid.x, wy: mid.y };
+        return;
       }
+      if (touch && latest.current.selected.length > 0) {
+        longPress = setTimeout(() => {
+          const target = provinceAtScreen(p.x, p.y);
+          if (target) {
+            longPressed = true;
+            navigator.vibrate?.(15);
+            orderMove(target);
+          }
+        }, LONG_PRESS_MS);
+      }
+      if (!touch && e.button === 0 && e.shiftKey) box = { x0: p.x, y0: p.y, x1: p.x, y1: p.y };
     };
+
     const move = (e: PointerEvent) => {
-      const ptr = pointers.get(e.pointerId);
-      if (!ptr) return;
       const p = local(e);
+      const ptr = pointers.get(e.pointerId);
+      if (!ptr) {
+        if (e.pointerType === "mouse") updateHover(p.x, p.y);
+        return;
+      }
+      if (Math.hypot(p.x - ptr.sx, p.y - ptr.sy) > TAP_SLOP) {
+        ptr.moved = true;
+        cancelLongPress();
+      }
       const cam = camRef.current;
-      if (pointers.size === 1) {
+      if (box) {
+        box.x1 = p.x;
+        box.y1 = p.y;
+        const b = boxRef.current;
+        if (b) {
+          b.style.display = "block";
+          b.style.left = `${Math.min(box.x0, box.x1)}px`;
+          b.style.top = `${Math.min(box.y0, box.y1)}px`;
+          b.style.width = `${Math.abs(box.x1 - box.x0)}px`;
+          b.style.height = `${Math.abs(box.y1 - box.y0)}px`;
+        }
+      } else if (pointers.size === 1 && ptr.moved && ptr.button !== 2) {
         cam.cx -= (p.x - ptr.x) / cam.zoom;
         cam.cy -= (p.y - ptr.y) / cam.zoom;
       }
@@ -207,16 +367,27 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
         cam.cy = pinch.wy - (my - h / 2) / cam.zoom;
       }
       clampCam();
+      if (!ptr.touch) updateHover(p.x, p.y);
       requestDraw();
     };
+
     const up = (e: PointerEvent) => {
+      cancelLongPress();
       const ptr = pointers.get(e.pointerId);
       pointers.delete(e.pointerId);
       if (pointers.size < 2) pinch = null;
       if (!ptr || pointers.size > 0) return;
-      const moved = Math.hypot(ptr.x - ptr.sx, ptr.y - ptr.sy);
-      if (moved < TAP_SLOP && performance.now() - ptr.t < 500) onTap(ptr.x, ptr.y);
+      if (box) return finishBox();
+      if (longPressed || ptr.moved) return;
+      if (ptr.button === 2) {
+        // Högerklick: flytta/anfalla med valda enheter.
+        const target = provinceAtScreen(ptr.x, ptr.y);
+        if (target && latest.current.selected.length > 0) orderMove(target);
+        return;
+      }
+      if (ptr.button === 0) onClick(ptr.x, ptr.y, ptr.shift);
     };
+
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       const p = local(e);
@@ -231,50 +402,102 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
       requestDraw();
     };
 
+    const key = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const cam = camRef.current;
+      const k = e.key.toLowerCase();
+      const pan = KEY_PAN / cam.zoom;
+      if (k === "escape") {
+        setSelected([]);
+        setMoveMode(false);
+        setSelectedProvince(null);
+      } else if (k === "m" && latest.current.selected.length > 0) setMoveMode((m) => !m);
+      else if (k === "h") latest.current.selected.forEach((id) => onOrder({ type: "halt", unitId: id }));
+      else if (k === "arrowleft" || k === "a") cam.cx -= pan;
+      else if (k === "arrowright" || k === "d") cam.cx += pan;
+      else if (k === "arrowup" || k === "w") cam.cy -= pan;
+      else if (k === "arrowdown" || k === "s") cam.cy += pan;
+      else if (k === "+" || k === "=") cam.zoom *= 1.25;
+      else if (k === "-") cam.zoom /= 1.25;
+      else return;
+      e.preventDefault();
+      clampCam();
+      requestDraw();
+    };
+
+    const noMenu = (e: MouseEvent) => e.preventDefault();
+
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
+    el.addEventListener("pointerleave", hideHover);
     el.addEventListener("wheel", wheel, { passive: false });
+    el.addEventListener("contextmenu", noMenu);
+    window.addEventListener("keydown", key);
     return () => {
+      cancelLongPress();
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
+      el.removeEventListener("pointerleave", hideHover);
       el.removeEventListener("wheel", wheel);
+      el.removeEventListener("contextmenu", noMenu);
+      window.removeEventListener("keydown", key);
     };
-  }, [map, onOrder, requestDraw]);
+  }, [map, onOrder, orderMove, requestDraw]);
 
   // --- Panel ------------------------------------------------------------------
   const selUnits = selected.flatMap((id) => state.units[id] ?? []);
   const province = selectedProvince ? state.provinces[selectedProvince] : undefined;
   const battle = selectedProvince ? state.battles[selectedProvince] : undefined;
-  const provinceStacks = selectedProvince
-    ? buildStacks(state).filter((s) => s.province === selectedProvince)
-    : [];
+  const provinceStacks = selectedProvince ? buildStacks(state).filter((s) => s.province === selectedProvince) : [];
+  const hoverProvince = hover ? state.provinces[hover] : undefined;
+  const selLocations = [...new Set(selUnits.map((u) => u.location))];
 
   return (
-    <div className="mapwrap" ref={wrapRef}>
+    <div className={`mapwrap ${moveMode ? "movemode" : ""} ${selUnits.length > 0 ? "hasselection" : ""}`} ref={wrapRef}>
       <canvas ref={glRef} className="maplayer" />
       <canvas ref={overlayRef} className="maplayer overlay" />
+      <div ref={boxRef} className="selectbox" />
       {!map && !error && <div className="maploading">Loading map…</div>}
       {error && <div className="maploading error">{error}</div>}
+      {moveMode && <div className="modebanner">{coarse ? "Tap" : "Click"} the destination · Esc to cancel</div>}
+
+      {!coarse && (
+        <div ref={tooltipRef} className="maptooltip">
+          {hoverProvince && <TooltipText state={state} you={you} province={hoverProvince.id} preview={preview} />}
+        </div>
+      )}
 
       {selUnits.length > 0 && (
-        <div className="infobar">
+        <div className={`infobar ${moveMode ? "compact" : ""}`}>
           <div className="infohead">
             <strong>{selUnits.length === 1 ? selUnits[0]!.name : `${selUnits.length} units selected`}</strong>
-            <span className="hint">Tap a province to move or attack</span>
-            <button onClick={() => selUnits.forEach((u) => onOrder({ type: "halt", unitId: u.id }))}>Halt</button>
+            <span className="hint">
+              {coarse ? "Tap Move, then the destination – or long-press a province" : "Right-click a province to move or attack"}
+            </span>
+            <div className="infobuttons">
+              <button className={moveMode ? "active" : ""} onClick={() => setMoveMode((m) => !m)} title="Move (M)">
+                Move
+              </button>
+              <button onClick={() => selUnits.forEach((u) => onOrder({ type: "halt", unitId: u.id }))} title="Halt (H)">
+                Halt
+              </button>
+              <button onClick={() => setSelected([])} title="Deselect (Esc)" aria-label="Deselect">
+                ✕
+              </button>
+            </div>
           </div>
+          {!moveMode && (
           <UnitChips
             state={state}
-            units={Object.values(state.units).filter((u) => u.owner === you && u.location === selUnits[0]!.location)}
+            units={Object.values(state.units).filter((u) => u.owner === you && selLocations.includes(u.location))}
             selected={selected}
-            onToggle={(id) =>
-              setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]))
-            }
+            onToggle={(id) => setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]))}
           />
+          )}
         </div>
       )}
 
@@ -288,21 +511,27 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
               {" · infrastructure "}
               {Math.round(province.infra * 100)}%
             </span>
-            {province.controller !== you &&
-              !atWar(state, you, province.controller) &&
-              (confirmWar ? (
-                <button
-                  className="danger"
-                  onClick={() => {
-                    onOrder({ type: "declareWar", target: province.controller });
-                    setConfirmWar(false);
-                  }}
-                >
-                  Confirm: declare war on {state.nations[province.controller]?.name}
-                </button>
-              ) : (
-                <button onClick={() => setConfirmWar(true)}>Declare war…</button>
-              ))}
+            <div className="infobuttons">
+              {province.controller !== you &&
+                !atWar(state, you, province.controller) &&
+                !state.capitulated.includes(province.controller) &&
+                (confirmWar ? (
+                  <button
+                    className="danger"
+                    onClick={() => {
+                      onOrder({ type: "declareWar", target: province.controller });
+                      setConfirmWar(false);
+                    }}
+                  >
+                    Confirm: declare war on {state.nations[province.controller]?.name}
+                  </button>
+                ) : (
+                  <button onClick={() => setConfirmWar(true)}>Declare war…</button>
+                ))}
+              <button onClick={() => setSelectedProvince(null)} aria-label="Close">
+                ✕
+              </button>
+            </div>
           </div>
           {battle && (
             <div className="battleinfo">
@@ -310,12 +539,55 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
             </div>
           )}
           {provinceStacks.map((s) => (
-            <UnitChips key={s.owner} state={state} units={s.units} selected={[]} />
+            <UnitChips
+              key={s.owner}
+              state={state}
+              units={s.units}
+              selected={[]}
+              onToggle={
+                s.owner === you
+                  ? (id) => {
+                      setSelected([id]);
+                      setSelectedProvince(null);
+                    }
+                  : undefined
+              }
+            />
           ))}
         </div>
       )}
     </div>
   );
+}
+
+function TooltipText({ state, you, province, preview }: { state: GameState; you: string; province: ProvinceId; preview: MovePreview | null }) {
+  const p = state.provinces[province]!;
+  const owner = state.nations[p.controller]?.name ?? p.controller;
+  if (!preview) {
+    return (
+      <>
+        <strong>{p.name}</strong>
+        <span>
+          {owner}
+          {p.controller !== p.owner && ` (occupied)`}
+        </span>
+      </>
+    );
+  }
+  const eta = preview.hours !== null ? ` · ${formatHours(preview.hours)}` : "";
+  const line =
+    preview.kind === "attack"
+      ? `Attack ${p.name} (${preview.defenders} defending)${eta}`
+      : preview.kind === "capture"
+        ? `Capture ${p.name}${eta}`
+        : preview.kind === "move"
+          ? `Move to ${p.name}${eta}`
+          : preview.kind === "here"
+            ? `Already in ${p.name}`
+            : atWar(state, you, p.controller) || p.controller === you
+              ? `No route to ${p.name}`
+              : `${p.name}: ${owner} – not at war`;
+  return <strong className={`tip-${preview.kind}`}>{line}</strong>;
 }
 
 function UnitChips({
@@ -381,7 +653,7 @@ function drawOverlay(
   w: number,
   h: number,
   dpr: number,
-  { state, you, selected }: { state: GameState; you: string; selected: UnitId[] },
+  { state, you, selected, preview }: { state: GameState; you: string; selected: UnitId[]; preview: MovePreview | null },
   hitsRef: { current: Hit[] },
 ) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -422,6 +694,28 @@ function drawOverlay(
     ctx.stroke();
     ctx.setLineDash([]);
     arrowHead(ctx, pts[pts.length - 2]!, pts[pts.length - 1]!, "#8b2e1f");
+  }
+
+  // Förhandsvisning av flytt (där muspekaren är).
+  if (preview && preview.paths.length > 0) {
+    const color = preview.kind === "attack" ? "rgba(178, 48, 30, 0.85)" : preview.kind === "capture" ? "rgba(196, 120, 30, 0.9)" : "rgba(40, 80, 130, 0.85)";
+    for (const path of preview.paths) {
+      const pts = path.map(at);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      arrowHead(ctx, pts[pts.length - 2]!, pts[pts.length - 1]!, color, 14);
+    }
+    const t = at(preview.target);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, 22, 0, Math.PI * 2);
+    ctx.stroke();
   }
 
   // Anfallspilar (från anfallarnas provins in i striden).

@@ -31,6 +31,19 @@ pnpm typecheck
 Testa på mobil: anslut telefonen till samma wifi och öppna `http://<datorns-ip>:5173`.
 Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 
+## Styrning
+
+| | Desktop | Touch |
+|---|---|---|
+| Välj enheter | Vänsterklick på counter (shift = lägg till), shift+drag = ruta | Tryck på counter |
+| Flytta / anfalla | **Högerklick** på provins, eller **M** och sedan klick | **Move** och sedan tryck på målet, eller långt tryck på provinsen |
+| Avmarkera | Vänsterklick på provins, Esc | Tryck på provins, ✕ |
+| Stoppa | H | Halt |
+| Panorera / zooma | Dra, piltangenter/WASD / hjul, +/− | Dra / nyp |
+| Paus / hastighet | Blanksteg / 1–5 | Knapparna nere |
+
+Med enheter valda visar muspekaren väg, restid och om det blir anfall innan man klickar.
+
 ## AI
 
 Nationer utan mänsklig spelare styrs av en enkel AI (`packages/sim/src/ai.ts`). Den tänker var 6:e speltimme:

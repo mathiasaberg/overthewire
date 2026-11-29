@@ -27,11 +27,11 @@ export function formatDate(date: GameDate): string {
 
 /** Hastighetsnivåer: millisekunder realtid per tick. Justeras efter speltester. */
 export const SPEED_MS_PER_TICK: Record<1 | 2 | 3 | 4 | 5, number> = {
-  1: 250, // ~6 s per speldag
-  2: 125, // ~3 s per speldag
-  3: 60, // ~1,4 s per speldag
-  4: 30, // ~0,7 s per speldag
-  5: 10, // så fort servern hinner (~0,24 s per speldag)
+  1: 1250, // ~30 s per speldag
+  2: 625, // ~15 s per speldag
+  3: 300, // ~7 s per speldag
+  4: 150, // ~3,6 s per speldag
+  5: 50, // ~1,2 s per speldag
 };
 
 export type Speed = keyof typeof SPEED_MS_PER_TICK;

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { dateAt, formatDate, type Order, type Speed } from "@otw/sim";
 import { EventDialog } from "./EventDialog.js";
 import { MapCanvas } from "./map/MapCanvas.js";
@@ -10,6 +10,25 @@ export function App() {
   const [joining, setJoining] = useState<string | null>(null);
   const { state, you, send } = game;
   const onOrder = useCallback((order: Order) => send({ type: "order", order }), [send]);
+
+  // Tangentbord: blanksteg = paus, 1–5 = hastighet (som i HoI2).
+  const pausedRef = useRef(game.paused);
+  pausedRef.current = game.paused;
+  const joinedRef = useRef(false);
+  joinedRef.current = !!you;
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (!joinedRef.current || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.key === " ") {
+        e.preventDefault();
+        send({ type: "setPaused", paused: !pausedRef.current });
+      } else if (["1", "2", "3", "4", "5"].includes(e.key)) {
+        send({ type: "setSpeed", speed: Number(e.key) as Speed });
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [send]);
 
   if (!state) {
     return <div className="center">Connecting to server… ({game.status})</div>;
@@ -88,6 +107,7 @@ export function App() {
       <footer className="clockbar">
         <button
           className="pause"
+          title="Pause / resume (Space)"
           onClick={() => game.send({ type: "setPaused", paused: !game.paused })}
         >
           {game.paused ? "▶︎" : "❚❚"}

@@ -134,3 +134,30 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
   .clockbar button { min-width: 40px; padding: 0 8px; }
   .clockbar .pausedby { display: none; }
 }
+
+/* --- Kartstyrning ------------------------------------------------------- */
+.mapwrap.movemode .overlay, .mapwrap.movemode .overlay:active { cursor: crosshair; }
+.mapwrap.hasselection .overlay { cursor: pointer; }
+.selectbox {
+  position: absolute; display: none; pointer-events: none; z-index: 2;
+  border: 1.5px dashed #f5e663; background: rgba(245, 230, 99, 0.12);
+}
+.maptooltip {
+  position: absolute; left: 0; top: 0; display: none; pointer-events: none; z-index: 4;
+  background: rgba(43, 42, 36, 0.92); color: #efe6cf; padding: 4px 8px; border-radius: 3px;
+  font-size: 13px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+}
+.maptooltip span { margin-left: 6px; opacity: 0.75; }
+.maptooltip .tip-attack { color: #ff9d85; }
+.maptooltip .tip-capture { color: #ffcc7a; }
+.maptooltip .tip-move { color: #a9d0ff; }
+.modebanner {
+  position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3;
+  background: #c9a227; color: var(--ink); padding: 6px 14px; border-radius: 3px; font-weight: bold;
+  pointer-events: none;
+}
+.infobuttons { margin-left: auto; display: flex; gap: 6px; }
+.infobuttons button { min-height: 36px; }
+.infobuttons button.active { background: #c9a227; border-color: #c9a227; font-weight: bold; }
+.infohead button { margin-left: 0; }
+.infobar.compact .hint { display: none; }
