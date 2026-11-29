@@ -174,3 +174,23 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
   user-select: text;
 }
 .maplayer { -webkit-user-drag: none; }
+
+/* --- Status, verktyg och flerval -------------------------------------- */
+.maptools { position: absolute; left: 8px; bottom: 8px; z-index: 2; display: flex; gap: 6px; }
+.mapwrap.hasselection .maptools { display: none; }
+.maptools button.active { background: #c9a227; border-color: #c9a227; font-weight: bold; }
+.stacktip { display: grid; gap: 2px; white-space: nowrap; }
+.stacktip span { opacity: 0.75; margin-left: 4px; }
+.stacktip em { font-style: normal; margin-left: 6px; }
+.chiptext { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.chipstatus { font-size: 11px; opacity: 0.85; }
+.st-moving { color: #a9d0ff; }
+.st-attacking { color: #ff9d85; }
+.st-defending { color: #9fd6a8; }
+.st-retreated { color: #ffcc7a; }
+.st-reorganizing, .st-idle { color: #cfc6ad; }
+.chip .st-moving { color: #285082; }
+.chip .st-attacking { color: #b2301e; }
+.chip .st-defending { color: #2f5f3a; }
+.chip .st-retreated { color: #a3611a; }
+.chip .st-reorganizing, .chip .st-idle { color: #6b6658; }

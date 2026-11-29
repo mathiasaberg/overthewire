@@ -143,6 +143,7 @@ export function resolveBattles(state: GameState, events: SimEvent[]) {
         u.location = to;
         u.path = [];
         u.progress = 0;
+        u.retreatedAt = state.tick;
       } else {
         events.push({ type: "unitDestroyed", unitId: id, owner: u.owner, name: u.name, province: u.location, encircled: true });
         delete state.units[id];

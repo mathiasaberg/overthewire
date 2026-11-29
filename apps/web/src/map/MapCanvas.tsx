@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { atWar, findPath, isHostile, nextStepHours, stepHours, type GameState, type Order, type ProvinceId, type UnitId } from "@otw/sim";
 import { buildStacks, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
+import { formatHours, stackActivity, unitStatus } from "../status.js";
 import { MapRenderer, type Camera } from "./renderer.js";
 
 interface Props {
@@ -17,8 +18,13 @@ const TAP_SLOP = 6; // px – rörelse under detta räknas som klick/tryck, inte
 const LONG_PRESS_MS = 550;
 const KEY_PAN = 120; // px per tangenttryck
 
+/** Under denna zoom slås staplar ihop till grupper. */
+const CLUSTER_ZOOM = 0.34;
+
 interface Hit {
   stack: Stack;
+  /** Satt för en grupp av flera provinser (utzoomat läge): mittpunkt i kartkoordinater. */
+  cluster?: { wx: number; wy: number };
   x: number;
   y: number;
   w: number;
@@ -68,11 +74,6 @@ function computePreview(state: GameState, you: string, ids: UnitId[], target: Pr
   return { target, paths, hours, kind, defenders };
 }
 
-function formatHours(h: number) {
-  const d = Math.floor(h / 24);
-  const r = Math.round(h % 24);
-  return d > 0 ? `${d}d ${r}h` : `${r}h`;
-}
 
 const isCoarsePointer = () => typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
 
@@ -100,6 +101,8 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
   const [moveMode, setMoveMode] = useState(false);
   const [hover, setHover] = useState<ProvinceId | null>(null);
+  const [hoverStack, setHoverStack] = useState<UnitId[] | null>(null);
+  const [areaMode, setAreaMode] = useState(false);
   const [confirmWar, setConfirmWar] = useState(false);
   const coarse = useMemo(isCoarsePointer, []);
 
@@ -115,8 +118,8 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     [hover, selected, state, you],
   );
 
-  const latest = useRef({ state, you, selected, moveMode, preview });
-  latest.current = { state, you, selected, moveMode, preview };
+  const latest = useRef({ state, you, selected, moveMode, preview, areaMode, coarse });
+  latest.current = { state, you, selected, moveMode, preview, areaMode, coarse };
 
   // Rensa bort valda enheter som inte längre finns (förintade).
   useEffect(() => {
@@ -232,9 +235,15 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     };
     const clampCam = () => {
       const cam = camRef.current;
-      cam.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, cam.zoom));
-      cam.cx = Math.min(map.meta.width, Math.max(0, cam.cx));
-      cam.cy = Math.min(map.meta.height, Math.max(0, cam.cy));
+      // Längst ut: hela kartan fyller vyn (inte mindre).
+      const { w, h } = sizeRef.current;
+      const fit = Math.max(MIN_ZOOM, Math.min(w / map.meta.width, h / map.meta.height));
+      cam.zoom = Math.min(MAX_ZOOM, Math.max(fit, cam.zoom));
+      // Håll kartans kanter utanför vyn; är kartan smalare än vyn centreras den.
+      const halfW = w / 2 / cam.zoom, halfH = h / 2 / cam.zoom;
+      const W = map.meta.width, H = map.meta.height;
+      cam.cx = halfW * 2 >= W ? W / 2 : Math.min(W - halfW, Math.max(halfW, cam.cx));
+      cam.cy = halfH * 2 >= H ? H / 2 : Math.min(H - halfH, Math.max(halfH, cam.cy));
     };
     const hitAt = (sx: number, sy: number) =>
       [...hitsRef.current].reverse().find((h) => sx >= h.x && sx <= h.x + h.w && sy >= h.y && sy <= h.y + h.h);
@@ -251,6 +260,9 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     const updateHover = (sx: number, sy: number) => {
       const p = provinceAtScreen(sx, sy);
       setHover((cur) => (cur === p ? cur : p));
+      const hit = hitAt(sx, sy);
+      const ids = hit && !hit.cluster ? hit.stack.units.map((u) => u.id) : null;
+      setHoverStack((cur) => (cur?.join() === ids?.join() ? cur : ids));
       const tip = tooltipRef.current;
       if (tip) {
         tip.style.transform = `translate(${Math.round(sx + 16)}px, ${Math.round(sy + 18)}px)`;
@@ -259,6 +271,7 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     };
     const hideHover = () => {
       setHover(null);
+      setHoverStack(null);
       if (tooltipRef.current) tooltipRef.current.style.display = "none";
     };
 
@@ -270,9 +283,20 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
         return;
       }
       const hit = hitAt(sx, sy);
+      if (hit?.cluster) {
+        // Grupp i utzoomat läge: zooma in dit.
+        const cam = camRef.current;
+        cam.cx = hit.cluster.wx;
+        cam.cy = hit.cluster.wy;
+        cam.zoom = Math.max(0.6, cam.zoom * 2.2);
+        clampCam();
+        requestDraw();
+        return;
+      }
       if (hit && hit.stack.owner === you) {
         const ids = hit.stack.units.map((u) => u.id);
-        if (shift) {
+        // På pekskärm lägger varje tryck till/tar bort stapeln (flerval utan shift).
+        if (shift || latest.current.coarse) {
           const all = ids.every((id) => selected.includes(id));
           setSelected(all ? selected.filter((id) => !ids.includes(id)) : [...new Set([...selected, ...ids])]);
         } else {
@@ -297,6 +321,7 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
         .flatMap((h) => h.stack.units.map((u) => u.id));
       setSelected((sel) => [...new Set([...sel, ...ids])]);
       setSelectedProvince(null);
+      setAreaMode(false);
       box = null;
       if (boxRef.current) boxRef.current.style.display = "none";
     };
@@ -324,7 +349,10 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
           }
         }, LONG_PRESS_MS);
       }
-      if (!touch && e.button === 0 && e.shiftKey) box = { x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+      if ((!touch && e.button === 0 && e.shiftKey) || (latest.current.areaMode && pointers.size === 1)) {
+        box = { x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+        cancelLongPress();
+      }
     };
 
     const move = (e: PointerEvent) => {
@@ -408,6 +436,7 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
       const k = e.key.toLowerCase();
       const pan = KEY_PAN / cam.zoom;
       if (k === "escape") {
+        setAreaMode(false);
         setSelected([]);
         setMoveMode(false);
         setSelectedProvince(null);
@@ -472,10 +501,21 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
       {!map && !error && <div className="maploading">Loading map…</div>}
       {error && <div className="maploading error">{error}</div>}
       {moveMode && <div className="modebanner">{coarse ? "Tap" : "Click"} the destination · Esc to cancel</div>}
+      {areaMode && <div className="modebanner">Drag to select an area</div>}
+      {coarse && !moveMode && (
+        <div className="maptools">
+          <button className={areaMode ? "active" : ""} onClick={() => setAreaMode((a) => !a)}>
+            Area select
+          </button>
+        </div>
+      )}
 
       {!coarse && (
         <div ref={tooltipRef} className="maptooltip">
-          {hoverProvince && <TooltipText state={state} you={you} province={hoverProvince.id} preview={preview} />}
+          {hoverProvince && (!hoverStack || selected.length > 0) && (
+            <TooltipText state={state} you={you} province={hoverProvince.id} preview={preview} />
+          )}
+          {hoverStack && selected.length === 0 && <StackTooltip state={state} you={you} ids={hoverStack} />}
         </div>
       )}
 
@@ -484,7 +524,9 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
           <div className="infohead">
             <strong>{selUnits.length === 1 ? selUnits[0]!.name : `${selUnits.length} units selected`}</strong>
             <span className="hint">
-              {coarse ? "Tap Move, then the destination – or long-press a province" : "Right-click a province to move or attack"}
+              {coarse
+                ? "Tap more units to add them · Move, then the destination – or long-press a province"
+                : "Right-click a province to move or attack · Shift+click to add units"}
             </span>
             <div className="infobuttons">
               <button className={moveMode ? "active" : ""} onClick={() => setMoveMode((m) => !m)} title="Move (M)">
@@ -501,6 +543,7 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
           {!moveMode && (
           <UnitChips
             state={state}
+            you={you}
             units={Object.values(state.units).filter((u) => u.owner === you && selLocations.includes(u.location))}
             selected={selected}
             onToggle={(id) => setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]))}
@@ -550,6 +593,7 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
             <UnitChips
               key={s.owner}
               state={state}
+              you={you}
               units={s.units}
               selected={[]}
               onToggle={
@@ -564,6 +608,26 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function StackTooltip({ state, you, ids }: { state: GameState; you: string; ids: UnitId[] }) {
+  const units = ids.flatMap((id) => state.units[id] ?? []);
+  if (units.length === 0) return null;
+  const own = units[0]!.owner === you;
+  return (
+    <div className="stacktip">
+      {units.map((u) => {
+        const st = unitStatus(state, u);
+        const show = own || st.activity === "attacking" || st.activity === "defending";
+        return (
+          <div key={u.id}>
+            <strong>{u.name}</strong> <span>{Math.round(u.strength)}%</span>
+            {show && <em className={`st-${st.activity}`}> {st.text}</em>}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -600,11 +664,13 @@ function TooltipText({ state, you, province, preview }: { state: GameState; you:
 
 function UnitChips({
   state,
+  you,
   units,
   selected,
   onToggle,
 }: {
   state: GameState;
+  you: string;
   units: GameState["units"][string][];
   selected: UnitId[];
   onToggle?: (id: UnitId) => void;
@@ -623,7 +689,12 @@ function UnitChips({
             title={t?.name}
           >
             <SymbolIcon symbol={t?.symbol ?? "infantry"} color={state.nations[u.owner]?.color ?? "#777"} />
-            <span className="chipname">{u.name}</span>
+            <span className="chiptext">
+              <span className="chipname">{u.name}</span>
+              {(u.owner === you || ["attacking", "defending"].includes(unitStatus(state, u).activity)) && (
+                <span className={`chipstatus st-${unitStatus(state, u).activity}`}>{unitStatus(state, u).text}</span>
+              )}
+            </span>
             <span className="chipstat">{Math.round(u.strength)}%</span>
             <span className="orgbar">
               <span style={{ width: `${Math.round(org * 100)}%`, background: org > 0.6 ? "#7fc46a" : org > 0.3 ? "#e0c04a" : "#d0573f" }} />
@@ -668,6 +739,7 @@ function drawOverlay(
   ctx.clearRect(0, 0, w, h);
   const toScreen = (x: number, y: number) => ({ x: (x - cam.cx) * cam.zoom + w / 2, y: (y - cam.cy) * cam.zoom + h / 2 });
   const visible = (s: { x: number; y: number }, m = 60) => s.x > -m && s.y > -m && s.x < w + m && s.y < h + m;
+  const clusterMode = cam.zoom < CLUSTER_ZOOM;
   const at = (pid: string) => {
     const p = state.provinces[pid]!;
     return toScreen(p.x, p.y);
@@ -685,23 +757,50 @@ function drawOverlay(
     }
   }
 
-  // Rutter för valda enheter (en per unik väg).
+  // Rutter för egna enheter på väg: tunna för alla, tydliga för valda. ETA vid målet.
   const drawn = new Set<string>();
-  for (const id of selected) {
-    const u = state.units[id];
-    if (!u || u.path.length === 0) continue;
-    const key = [u.location, ...u.path].join(">");
+  const etaByTarget = new Map<string, number>();
+  const ownMoving = Object.values(state.units)
+    .filter((u) => u.owner === you && u.path.length > 0)
+    .sort((a, b) => Number(selected.includes(a.id)) - Number(selected.includes(b.id)));
+  for (const u of ownMoving) {
+    const isSel = selected.includes(u.id);
+    const key = `${isSel ? "s" : "o"}:${[u.location, ...u.path].join(">")}`;
+    const st = unitStatus(state, u);
+    if (st.activity === "moving" && st.target && st.eta !== undefined) {
+      etaByTarget.set(st.target, Math.max(etaByTarget.get(st.target) ?? 0, st.eta));
+    }
     if (drawn.has(key)) continue;
     drawn.add(key);
     const pts = [u.location, ...u.path].map(at);
-    ctx.strokeStyle = "#8b2e1f";
-    ctx.lineWidth = 3;
-    ctx.setLineDash([8, 6]);
+    const color = isSel ? "rgba(40, 80, 130, 0.95)" : "rgba(40, 80, 130, 0.45)";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = isSel ? 3 : 2;
+    ctx.setLineDash(isSel ? [8, 6] : [5, 6]);
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
     ctx.stroke();
     ctx.setLineDash([]);
-    arrowHead(ctx, pts[pts.length - 2]!, pts[pts.length - 1]!, "#8b2e1f");
+    arrowHead(ctx, pts[pts.length - 2]!, pts[pts.length - 1]!, color, isSel ? 12 : 9);
+  }
+  if (!clusterMode) {
+    ctx.font = "bold 11px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    for (const [pid, eta] of etaByTarget) {
+      const c = at(pid);
+      if (!visible(c)) continue;
+      const text = formatHours(eta);
+      const tw = ctx.measureText(text).width;
+      const bx = c.x + 14, by = c.y - 30;
+      ctx.fillStyle = "rgba(40, 80, 130, 0.92)";
+      ctx.beginPath();
+      ctx.roundRect(bx, by - 8, tw + 10, 16, 8);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.fillText(text, bx + 5, by + 0.5);
+    }
+    ctx.textBaseline = "alphabetic";
   }
 
   // Förhandsvisning av flytt (där muspekaren är).
@@ -743,35 +842,62 @@ function drawOverlay(
     }
   }
 
-  // Counters: en per stapel (provins + nation). Fast storlek oavsett zoom.
+  // Counters. Fast storlek när man är inzoomad; krymper när man zoomar ut, och långt ut
+  // slås närliggande staplar från samma nation ihop till grupper (klick zoomar in).
+  const scale = Math.max(0.55, Math.min(1, cam.zoom / 0.55));
+  const CW = COUNTER_W * scale, CH = COUNTER_H * scale;
   const stacks = buildStacks(state);
-  const byProvince = new Map<string, Stack[]>();
-  for (const s of stacks) byProvince.set(s.province, [...(byProvince.get(s.province) ?? []), s]);
   const inBattle = new Set(Object.values(state.battles).flatMap((b) => [...b.attackers, ...b.defenders]));
   const hits: Hit[] = [];
-  // 1. Önskade positioner (centrerat på provinsen, staplar från olika nationer bredvid varandra).
-  const placed: { stack: Stack; ax: number; ay: number; x: number; y: number }[] = [];
-  for (const [pid, list] of [...byProvince].sort(([a], [b]) => a.localeCompare(b))) {
-    const c = at(pid);
-    if (!visible(c, 120)) continue;
-    list.sort((a, b) => (a.owner === you ? -1 : b.owner === you ? 1 : a.owner.localeCompare(b.owner)));
-    list.forEach((stack, i) => {
-      const x = c.x - ((list.length - 1) * (COUNTER_W + 4)) / 2 + i * (COUNTER_W + 4) - COUNTER_W / 2;
-      placed.push({ stack, ax: c.x, ay: c.y, x, y: c.y - COUNTER_H / 2 });
-    });
+
+  type Item = { stack: Stack; provinces: string[]; ax: number; ay: number; wx: number; wy: number; x: number; y: number };
+  const items: Item[] = [];
+  if (!clusterMode) {
+    const byProvince = new Map<string, Stack[]>();
+    for (const s of stacks) byProvince.set(s.province, [...(byProvince.get(s.province) ?? []), s]);
+    for (const [pid, list] of [...byProvince].sort(([a], [b]) => a.localeCompare(b))) {
+      const c = at(pid);
+      if (!visible(c, 120)) continue;
+      const p = state.provinces[pid]!;
+      list.sort((a, b) => (a.owner === you ? -1 : b.owner === you ? 1 : a.owner.localeCompare(b.owner)));
+      list.forEach((stack, i) => {
+        const x = c.x - ((list.length - 1) * (CW + 4)) / 2 + i * (CW + 4) - CW / 2;
+        items.push({ stack, provinces: [pid], ax: c.x, ay: c.y, wx: p.x, wy: p.y, x, y: c.y - CH / 2 });
+      });
+    }
+  } else {
+    // Gruppera per nation i ett rutnät i skärmkoordinater.
+    const CELL = 70;
+    const groups = new Map<string, { units: Stack["units"]; provinces: string[]; owner: string; sx: number; sy: number; wx: number; wy: number; n: number }>();
+    for (const s of stacks) {
+      const c = at(s.province);
+      if (!visible(c, 120)) continue;
+      const key = `${s.owner}|${Math.floor(c.x / CELL)}|${Math.floor(c.y / CELL)}`;
+      const p = state.provinces[s.province]!;
+      const g = groups.get(key) ?? { units: [], provinces: [], owner: s.owner, sx: 0, sy: 0, wx: 0, wy: 0, n: 0 };
+      g.units.push(...s.units);
+      g.provinces.push(s.province);
+      g.sx += c.x; g.sy += c.y; g.wx += p.x; g.wy += p.y; g.n++;
+      groups.set(key, g);
+    }
+    for (const [, g] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
+      const ax = g.sx / g.n, ay = g.sy / g.n;
+      const stack: Stack = { province: g.provinces[0]!, owner: g.owner, units: g.units };
+      items.push({ stack, provinces: g.provinces, ax, ay, wx: g.wx / g.n, wy: g.wy / g.n, x: ax - CW / 2, y: ay - CH / 2 });
+    }
   }
-  // 2. Knuffa isär countrar som överlappar (grannprovinser med mittpunkter nära varandra).
-  const GAP = 4;
+
+  // Knuffa isär counters som överlappar.
+  const GAP = 4 * scale;
   for (let iter = 0; iter < 8; iter++) {
     let moved = false;
-    for (let i = 0; i < placed.length; i++) {
-      for (let j = i + 1; j < placed.length; j++) {
-        const a = placed[i]!, b = placed[j]!;
-        const ox = COUNTER_W + GAP - Math.abs(a.x - b.x);
-        const oy = COUNTER_H + GAP + 8 - Math.abs(a.y - b.y);
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i]!, b = items[j]!;
+        const ox = CW + GAP - Math.abs(a.x - b.x);
+        const oy = CH + GAP + 8 * scale - Math.abs(a.y - b.y);
         if (ox <= 0 || oy <= 0) continue;
         moved = true;
-        // Skjut längs den axel där överlappet är minst.
         if (ox * 0.6 < oy) {
           const d = (ox / 2) * (a.x <= b.x ? -1 : 1);
           a.x += d;
@@ -785,33 +911,47 @@ function drawOverlay(
     }
     if (!moved) break;
   }
-  // 3. Rita (med en tunn linje till provinsen om countern flyttats en bit).
-  for (const { stack, ax, ay, x, y } of placed) {
-    {
-      const cx = x + COUNTER_W / 2, cy = y + COUNTER_H / 2;
-      if (Math.hypot(cx - ax, cy - ay) > 10) {
-        ctx.strokeStyle = "rgba(29, 27, 22, 0.7)";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(ax, ay);
-        ctx.lineTo(cx, cy);
-        ctx.stroke();
-        ctx.fillStyle = "rgba(29, 27, 22, 0.8)";
-        ctx.beginPath();
-        ctx.arc(ax, ay, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      const moving = stack.units.find((u) => u.path.length > 0);
-      const hours = moving ? nextStepHours(state, moving) : null;
-      drawCounter(ctx, state, stack, x, y, {
-        color: state.nations[stack.owner]?.color ?? "#777",
-        own: stack.owner === you,
-        selected: stack.units.some((u) => selected.includes(u.id)),
-        inBattle: stack.units.some((u) => inBattle.has(u.id)),
-        progress: moving && hours ? Math.min(1, moving.progress / hours) : null,
-      });
-      hits.push({ stack, x: x - 6, y: y - 10, w: COUNTER_W + 12, h: COUNTER_H + 18 });
+
+  for (const it of items) {
+    const { stack, ax, ay, x, y } = it;
+    const cx = x + CW / 2, cy = y + CH / 2;
+    if (Math.hypot(cx - ax, cy - ay) > 10 * scale) {
+      ctx.strokeStyle = "rgba(29, 27, 22, 0.7)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(cx, cy);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(29, 27, 22, 0.8)";
+      ctx.beginPath();
+      ctx.arc(ax, ay, 2.5, 0, Math.PI * 2);
+      ctx.fill();
     }
+    const own = stack.owner === you;
+    const statuses = stack.units.map((u) => unitStatus(state, u));
+    let activity = stackActivity(statuses);
+    // Fiendens marschmål visas inte – bara strid syns.
+    if (!own && activity !== "attacking" && activity !== "defending") activity = "idle";
+    const moving = it.provinces.length === 1 ? stack.units.find((u) => u.path.length > 0) : undefined;
+    const hours = moving ? nextStepHours(state, moving) : null;
+    drawCounter(ctx, state, stack, x, y, {
+      color: state.nations[stack.owner]?.color ?? "#777",
+      own,
+      selected: stack.units.some((u) => selected.includes(u.id)),
+      inBattle: stack.units.some((u) => inBattle.has(u.id)),
+      progress: own && moving && hours ? Math.min(1, moving.progress / hours) : null,
+      scale,
+      activity,
+      provinces: it.provinces.length,
+    });
+    hits.push({
+      stack,
+      cluster: it.provinces.length > 1 ? { wx: it.wx, wy: it.wy } : undefined,
+      x: x - 6 * scale,
+      y: y - 10 * scale,
+      w: CW + 12 * scale,
+      h: CH + 18 * scale,
+    });
   }
 
   // Stridsmarkörer ovanför provinsen.

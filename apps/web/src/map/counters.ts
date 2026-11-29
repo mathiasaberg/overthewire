@@ -3,6 +3,7 @@
  * En counter representerar en stapel: alla enheter från samma nation i en provins.
  */
 import type { GameState, Unit, UnitSymbol } from "@otw/sim";
+import type { UnitActivity } from "../status.js";
 
 export const COUNTER_W = 44;
 export const COUNTER_H = 26;
@@ -86,15 +87,36 @@ export interface CounterStyle {
   inBattle: boolean;
   /** 0–1, visas som stapel under countern när enheten är på väg. */
   progress: number | null;
+  /** Skalning (1 = full storlek). Counters krymper när man zoomar ut. */
+  scale: number;
+  /** Statusikon i hörnet (null = ingen). */
+  activity: UnitActivity | null;
+  /** Antal provinser i en grupp (utzoomat läge). 1 = vanlig stapel. */
+  provinces: number;
 }
 
 /** Ritar en counter för en stapel med övre vänstra hörnet i (x, y). */
-export function drawCounter(ctx: CanvasRenderingContext2D, state: GameState, stack: Stack, x: number, y: number, style: CounterStyle) {
+export function drawCounter(ctx: CanvasRenderingContext2D, state: GameState, stack: Stack, ox: number, oy: number, style: CounterStyle) {
+  ctx.save();
+  ctx.translate(ox, oy);
+  ctx.scale(style.scale, style.scale);
+  const x = 0, y = 0;
   const top = stack.units[0]!;
   const type = state.unitTypes[top.type];
   const strength = stack.units.reduce((s, u) => s + u.strength, 0);
   const orgRatio =
     stack.units.reduce((s, u) => s + u.org / (state.unitTypes[u.type]?.maxOrg ?? 1), 0) / stack.units.length;
+
+  // Grupp: en extra "bricka" bakom antyder att flera provinser är sammanslagna.
+  if (style.provinces > 1) {
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.fillRect(x + 5, y - 4, COUNTER_W, COUNTER_H);
+    ctx.fillStyle = style.color;
+    ctx.fillRect(x + 3, y - 2, COUNTER_W, COUNTER_H);
+    ctx.strokeStyle = "#1d1b16";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 3, y - 2, COUNTER_W, COUNTER_H);
+  }
 
   // Skugga + bricka.
   ctx.fillStyle = "rgba(0,0,0,0.35)";
@@ -140,6 +162,8 @@ export function drawCounter(ctx: CanvasRenderingContext2D, state: GameState, sta
     ctx.fillText(String(stack.units.length), bx, by + 0.5);
   }
 
+  if (style.activity && style.activity !== "idle") drawActivityBadge(ctx, style.activity, x - 4, y - 4);
+
   // Stridsmarkering.
   if (style.inBattle) {
     ctx.strokeStyle = "#d0573f";
@@ -148,7 +172,72 @@ export function drawCounter(ctx: CanvasRenderingContext2D, state: GameState, sta
     ctx.strokeRect(x - 3, y - 3, COUNTER_W + 6, COUNTER_H + 6);
     ctx.setLineDash([]);
   }
-  ctx.textBaseline = "alphabetic";
+  ctx.restore();
+}
+
+const BADGE_COLORS: Record<UnitActivity, string> = {
+  attacking: "#b2301e",
+  defending: "#2f5f3a",
+  moving: "#285082",
+  retreated: "#c4781e",
+  reorganizing: "#6b6658",
+  idle: "#6b6658",
+};
+
+/** Liten rund statusikon: pil (på väg), svärd (anfaller), sköld (försvarar), bakåtpil (retirerat), z (omorganiserar). */
+export function drawActivityBadge(ctx: CanvasRenderingContext2D, activity: UnitActivity, cx: number, cy: number) {
+  ctx.save();
+  ctx.fillStyle = BADGE_COLORS[activity];
+  ctx.strokeStyle = "#f3ecd8";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#f3ecd8";
+  ctx.strokeStyle = "#f3ecd8";
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  switch (activity) {
+    case "moving":
+      ctx.moveTo(cx - 3, cy - 4);
+      ctx.lineTo(cx + 4, cy);
+      ctx.lineTo(cx - 3, cy + 4);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case "retreated":
+      ctx.moveTo(cx + 3, cy - 4);
+      ctx.lineTo(cx - 4, cy);
+      ctx.lineTo(cx + 3, cy + 4);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case "attacking":
+      ctx.lineWidth = 1.8;
+      ctx.moveTo(cx - 3.5, cy - 3.5);
+      ctx.lineTo(cx + 3.5, cy + 3.5);
+      ctx.moveTo(cx + 3.5, cy - 3.5);
+      ctx.lineTo(cx - 3.5, cy + 3.5);
+      ctx.stroke();
+      break;
+    case "defending":
+      ctx.moveTo(cx - 3.5, cy - 3.5);
+      ctx.lineTo(cx + 3.5, cy - 3.5);
+      ctx.lineTo(cx + 3.5, cy);
+      ctx.quadraticCurveTo(cx + 3, cy + 3.5, cx, cy + 4.5);
+      ctx.quadraticCurveTo(cx - 3, cy + 3.5, cx - 3.5, cy);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case "reorganizing":
+      ctx.font = "bold 10px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("z", cx, cy + 0.5);
+      break;
+  }
+  ctx.restore();
 }
 
 /** Korslagda svärd: markerar en pågående strid. */

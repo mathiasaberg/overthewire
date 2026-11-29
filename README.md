@@ -35,7 +35,7 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 
 | | Desktop | Touch |
 |---|---|---|
-| Välj enheter | Vänsterklick på counter (shift = lägg till), shift+drag = ruta | Tryck på counter |
+| Välj enheter | Vänsterklick på counter (shift = lägg till), shift+drag = ruta | Tryck på counters (varje tryck lägger till/tar bort), **Area select** + drag = ruta |
 | Flytta / anfalla | **Högerklick** på provins, eller **M** och sedan klick | **Move** och sedan tryck på målet, eller långt tryck på provinsen |
 | Avmarkera | Vänsterklick på provins, Esc | Tryck på provins, ✕ |
 | Stoppa | H | Halt |
@@ -43,6 +43,10 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 | Paus / hastighet | Blanksteg / 1–5 | Knapparna nere |
 
 Med enheter valda visar muspekaren väg, restid och om det blir anfall innan man klickar.
+
+Varje counter har en statusikon: blå pil = på väg, röd = anfaller, grön sköld = försvarar, orange bakåtpil = har retirerat, z = omorganiserar. Egna förflyttningar ritas som pilar med ankomsttid vid målet. Hovra över en counter (desktop) eller välj den för att se vad varje enhet gör.
+
+Utzoomat krymper counters, och långt ut slås närliggande staplar från samma nation ihop till grupper. Klick på en grupp zoomar in.
 
 ## AI
 

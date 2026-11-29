@@ -71,6 +71,8 @@ export interface Unit {
   path: ProvinceId[];
   /** Timmar ackumulerade mot nästa provins i path. */
   progress: number;
+  /** Tick då enheten senast retirerade (för att visa status i klienten). */
+  retreatedAt?: number;
 }
 
 export interface Battle {
