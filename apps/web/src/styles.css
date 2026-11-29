@@ -291,3 +291,46 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 }
 .peacelist input[type="checkbox"] { width: auto; min-height: 0; height: auto; margin: 0; padding: 0; flex: none; }
 .peacelist li label { min-height: 0; }
+
+/* --- Produktion ----------------------------------------------------------- */
+.prodbtn { display: inline-flex; align-items: center; gap: 6px; position: relative; }
+.prodbtn .ic { opacity: 0.75; font-size: 0.9em; }
+.prodbtn .idle { width: 8px; height: 8px; border-radius: 50%; background: #d9822b; box-shadow: 0 0 0 2px rgba(217, 130, 43, 0.3); }
+.prodpanel {
+  position: absolute; z-index: 3; left: 12px; bottom: 12px; width: min(440px, calc(100% - 24px));
+  max-height: calc(100% - 24px); overflow-y: auto;
+  background: #efe6cf; border: 3px double var(--ink); border-radius: 4px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); padding: 14px 16px;
+}
+.prodpanel h2 { margin: 0 0 8px; font-size: 1.25em; }
+.prodpanel h3 { margin: 14px 0 6px; font-size: 1em; }
+.prodpanel .closex {
+  position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 1.5em; line-height: 1;
+  padding: 2px 6px; min-height: 0; cursor: pointer; color: var(--ink);
+}
+.icline { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.icline strong { font-size: 1.2em; }
+.icsub { font-size: 0.85em; opacity: 0.7; }
+.icbar { display: flex; height: 12px; margin: 8px 0 4px; border-radius: 3px; overflow: hidden; background: rgba(43, 42, 36, 0.12); }
+.icbar .seg, .iclegend i { background: #999; }
+.icbar .reinforce, .iclegend i.reinforce { background: #c0803a; }
+.icbar .production, .iclegend i.production { background: #4f7396; }
+.icbar .unused, .iclegend i.unused { background: rgba(43, 42, 36, 0.25); }
+.iclegend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85em; }
+.iclegend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.prodnote { font-size: 0.85em; opacity: 0.8; margin: 6px 0 0; line-height: 1.35; }
+.warn { color: #9b4a12; opacity: 1; }
+.prodqueue, .prodtypes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.prodqueue li, .prodtypes li { display: flex; align-items: center; gap: 8px; font-size: 0.92em; }
+.prodqueue .qname, .prodtypes .qname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qbar { width: 70px; height: 7px; background: rgba(43, 42, 36, 0.15); border-radius: 4px; overflow: hidden; flex: none; }
+.qbar span { display: block; height: 100%; background: #4f7396; }
+.qeta { width: 74px; text-align: right; font-size: 0.85em; opacity: 0.75; flex: none; }
+.tcost { font-size: 0.82em; opacity: 0.7; white-space: nowrap; }
+.prodqueue button, .prodtypes button { min-height: 0; min-width: 0; padding: 2px 7px; font-size: 0.9em; flex: none; }
+.prodqueue button:disabled { opacity: 0.35; }
+@media (max-width: 480px) {
+  .prodbtn .ic { display: none; }
+  .qbar { width: 50px; }
+  .tcost { display: none; }
+}

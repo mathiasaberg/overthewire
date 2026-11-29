@@ -860,7 +860,7 @@ function UnitChips({
   );
 }
 
-function SymbolIcon({ symbol, color }: { symbol: Parameters<typeof drawSymbol>[1]; color: string }) {
+export function SymbolIcon({ symbol, color }: { symbol: Parameters<typeof drawSymbol>[1]; color: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current;

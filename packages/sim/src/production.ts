@@ -1,0 +1,241 @@
+/**
+ * Enkel produktion.
+ *
+ * - Varje provins har en industrikapacitet (IC). Ägaren som också kontrollerar provinsen
+ *   får hela kapaciteten; en ockupant får 30 %.
+ * - En gång per speldag fördelas nationens IC:
+ *     1. Påfyllning av förluster (styrka) i försörjda enheter – högst halva kapaciteten.
+ *        Räcker det inte fylls enheterna på långsammare.
+ *     2. Resten går till produktionskön, uppifrån och ned. Varje beställning tar emot högst
+ *        `cost / buildDays` IC per dag, så flera divisioner byggs parallellt när IC räcker.
+ * - Färdiga divisioner sätts in i huvudstaden (eller närmaste egna provins med god försörjning),
+ *   med låg organisation som byggs upp under några dagar.
+ * - AI-nationer i krig bygger tills armén är något större än fiendernas (högst en division
+ *   per 2 IC); i fred bygger de inget.
+ *
+ * Kostnader är i "IC-dagar": en division som kostar 450 tar 450 IC under en dag, eller
+ * 15 IC per dag i 30 dagar.
+ */
+import type { GameState, NationEconomy, NationTag, Province, ProvinceId, Unit, UnitTypeId } from "./state.js";
+import type { SimEvent } from "./tick.js";
+
+/** Andel av en ockuperad provins IC som ockupanten får. */
+export const OCCUPIED_IC_SHARE = 0.3;
+/** Högsta andel av IC som går till påfyllning. */
+export const MAX_REINFORCE_SHARE = 0.5;
+/** Påfyllning per timme vid full försörjning och full finansiering (styrkepoäng). */
+export const REINFORCE_PER_HOUR = 0.05;
+/** Kostnad för påfyllning per styrkepoäng, som andel av divisionens pris. */
+const REINFORCE_COST_PER_POINT = 0.01;
+/** Organisation (andel av max) när en ny division sätts in. */
+const NEW_UNIT_ORG = 0.3;
+/** AI bygger tills den har så här många divisioner per fiendedivision. */
+const ARMS_RACE = 1.2;
+/** Längsta kö. */
+export const MAX_QUEUE = 30;
+
+export function emptyEconomy(): NationEconomy {
+  return { queue: [], ic: 0, reinforce: 0, production: 0, unused: 0, reinforceFunding: 1, nextItem: 1, built: {} };
+}
+
+export function economyOf(state: GameState, tag: NationTag): NationEconomy {
+  state.economy ??= {};
+  return (state.economy[tag] ??= emptyEconomy());
+}
+
+/** Nationens industrikapacitet just nu (IC). */
+export function industryOf(state: GameState, tag: NationTag): { total: number; owned: number; occupied: number } {
+  let owned = 0, occupied = 0;
+  for (const p of Object.values(state.provinces)) {
+    if (p.controller !== tag) continue;
+    const ic = p.industry ?? 0.5;
+    if (p.owner === tag) owned += ic;
+    else occupied += ic * OCCUPIED_IC_SHARE;
+  }
+  return { total: owned + occupied, owned, occupied };
+}
+
+/** Kostnad (IC-dagar) och minsta byggtid för en enhetstyp. */
+export function buildCost(state: GameState, type: UnitTypeId): { cost: number; days: number } {
+  const t = state.unitTypes[type];
+  return { cost: t?.cost ?? 500, days: t?.buildDays ?? 30 };
+}
+
+/** Lägg beställningar i kön. Returnerar ett felmeddelande (engelska) eller null. */
+export function queueProduction(state: GameState, tag: NationTag, type: UnitTypeId, count: number): string | null {
+  if (!state.unitTypes[type]) return "Unknown unit type";
+  const econ = economyOf(state, tag);
+  const n = Math.max(1, Math.min(10, Math.floor(count)));
+  if (econ.queue.length + n > MAX_QUEUE) return `The production queue is full (max ${MAX_QUEUE})`;
+  for (let i = 0; i < n; i++) econ.queue.push({ id: `${tag}-p${econ.nextItem++}`, type, progress: 0, daily: 0 });
+  return null;
+}
+
+export function cancelProduction(state: GameState, tag: NationTag, itemId: string): string | null {
+  const econ = economyOf(state, tag);
+  const i = econ.queue.findIndex((q) => q.id === itemId);
+  if (i < 0) return "That order is no longer in the queue";
+  econ.queue.splice(i, 1);
+  return null;
+}
+
+export function prioritizeProduction(state: GameState, tag: NationTag, itemId: string): string | null {
+  const econ = economyOf(state, tag);
+  const i = econ.queue.findIndex((q) => q.id === itemId);
+  if (i < 0) return "That order is no longer in the queue";
+  const [item] = econ.queue.splice(i, 1);
+  econ.queue.unshift(item!);
+  return null;
+}
+
+/** Påfyllning per timme för en enhet, med hänsyn till försörjning och finansiering. */
+export function reinforceRate(state: GameState, unit: Unit, supply: number): number {
+  if (supply < 0.75) return 0;
+  const funding = state.economy?.[unit.owner]?.reinforceFunding ?? 1;
+  return REINFORCE_PER_HOUR * supply * funding;
+}
+
+/** Körs en gång per speldag. */
+export function runEconomy(state: GameState, events: SimEvent[]) {
+  for (const tag of Object.keys(state.nations).sort()) {
+    if (state.capitulated.includes(tag)) {
+      if (state.economy?.[tag]) delete state.economy[tag];
+      continue;
+    }
+    const econ = economyOf(state, tag);
+    const ic = industryOf(state, tag).total;
+    econ.ic = round1(ic);
+
+    // 1. Påfyllning: vad behövs i morgon för försörjda enheter som saknar styrka?
+    let need = 0;
+    for (const u of Object.values(state.units)) {
+      if (u.owner !== tag || u.strength >= 100) continue;
+      const s = state.supply?.[tag]?.[u.location] ?? 0;
+      if (s < 0.75) continue;
+      const points = Math.min(100 - u.strength, REINFORCE_PER_HOUR * s * 24);
+      need += points * buildCost(state, u.type).cost * REINFORCE_COST_PER_POINT;
+    }
+    const toReinforce = Math.min(need, ic * MAX_REINFORCE_SHARE);
+    econ.reinforceFunding = need > 0 ? toReinforce / need : 1;
+    econ.reinforce = round1(toReinforce);
+
+    // 2. AI fyller på kön.
+    let left = ic - toReinforce;
+    if (!state.humanNations.includes(tag)) planAIProduction(state, tag, left);
+
+    // 3. Produktion, uppifrån och ned.
+    let spent = 0;
+    for (const item of econ.queue) {
+      const { cost, days } = buildCost(state, item.type);
+      const give = Math.max(0, Math.min(cost / days, left, cost - item.progress));
+      item.progress += give;
+      item.daily = round1(give);
+      left -= give;
+      spent += give;
+    }
+    econ.production = round1(spent);
+    econ.unused = round1(Math.max(0, left));
+
+    // 4. Färdiga divisioner sätts in.
+    for (const item of [...econ.queue]) {
+      if (item.progress < buildCost(state, item.type).cost - 1e-6) continue;
+      const where = deployLocation(state, tag);
+      if (!where) break; // ingen plats att sätta in – vänta
+      econ.queue.splice(econ.queue.indexOf(item), 1);
+      const unit = createUnit(state, tag, item.type, where);
+      events.push({ type: "unitDeployed", unitId: unit.id, owner: tag, name: unit.name, province: where });
+    }
+  }
+}
+
+function createUnit(state: GameState, tag: NationTag, typeId: UnitTypeId, location: ProvinceId): Unit {
+  const econ = economyOf(state, tag);
+  const type = state.unitTypes[typeId]!;
+  // Numrering per nation och typ, efter de divisioner av typen som fanns från start.
+  if (econ.built[typeId] === undefined) {
+    econ.built[typeId] = Object.values(state.units).filter((u) => u.owner === tag && u.type === typeId).length;
+  }
+  const n = (econ.built[typeId] = econ.built[typeId]! + 1);
+  const id = `u${String(state.nextUnitSeq++).padStart(3, "0")}`;
+  const unit: Unit = {
+    id,
+    owner: tag,
+    name: `${ordinal(n)} ${type.name}`,
+    type: typeId,
+    location,
+    strength: 100,
+    org: type.maxOrg * NEW_UNIT_ORG,
+    path: [],
+    progress: 0,
+  };
+  state.units[id] = unit;
+  return unit;
+}
+
+/** Huvudstaden om den är egen och försörjd, annars närmaste egna, väl försörjda provins. */
+export function deployLocation(state: GameState, tag: NationTag): ProvinceId | null {
+  const supply = state.supply?.[tag] ?? {};
+  const ok = (p: Province) => p.controller === tag && p.owner === tag && (supply[p.id] ?? 0) >= 0.85;
+  const capital = state.nations[tag]?.capital;
+  const start = capital && state.provinces[capital] ? capital : Object.keys(state.provinces).sort().find((id) => state.provinces[id]!.owner === tag);
+  if (!start) return null;
+  const seen = new Set([start]);
+  let frontier = [start];
+  while (frontier.length) {
+    for (const id of frontier) if (ok(state.provinces[id]!)) return id;
+    const next: ProvinceId[] = [];
+    for (const id of frontier) {
+      for (const n of state.provinces[id]!.neighbors) {
+        if (!seen.has(n) && state.provinces[n]) {
+          seen.add(n);
+          next.push(n);
+        }
+      }
+    }
+    frontier = next.sort();
+  }
+  return null;
+}
+
+/**
+ * AI: bygger bara i krig. Fyller kön tills den kan ta emot all IC som blir över efter påfyllning.
+ * Mest infanteri; nationer som har pansar eller motoriserat bygger också sådant.
+ */
+function planAIProduction(state: GameState, tag: NationTag, available: number) {
+  const econ = economyOf(state, tag);
+  const enemies = new Set(state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : [])));
+  if (enemies.size === 0) return;
+  // Kapprustning: bygg tills armén är något större än fiendernas tillsammans, men högst
+  // en division per 2 IC (annars bygger en stark nation i ett "låtsaskrig" i all oändlighet).
+  let own = econ.queue.length, theirs = 0;
+  for (const u of Object.values(state.units)) {
+    if (u.owner === tag) own++;
+    else if (enemies.has(u.owner)) theirs++;
+  }
+  const target = Math.min(econ.ic / 2, theirs * ARMS_RACE + 2);
+  if (own >= target) return;
+  const has = (t: UnitTypeId) => Object.values(state.units).some((u) => u.owner === tag && u.type === t);
+  const cycle: UnitTypeId[] = ["infantry", "infantry", "infantry"];
+  if (has("armor") && state.unitTypes.armor) cycle.push("armor");
+  if (has("motorized") && state.unitTypes.motorized) cycle.push("motorized");
+  if (has("mountain") && state.unitTypes.mountain) cycle.push("mountain");
+  if (!state.unitTypes.infantry) return;
+  const capacity = () => econ.queue.reduce((s, q) => {
+    const { cost, days } = buildCost(state, q.type);
+    return s + Math.min(cost / days, cost - q.progress);
+  }, 0);
+  while (capacity() < available && econ.queue.length < MAX_QUEUE / 2 && own < target) {
+    own++;
+    const type = cycle[(econ.nextItem - 1) % cycle.length]!;
+    econ.queue.push({ id: `${tag}-p${econ.nextItem++}`, type, progress: 0, daily: 0 });
+  }
+}
+
+function ordinal(n: number): string {
+  const s = n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
+  return `${n}${s}`;
+}
+
+function round1(x: number): number {
+  return Math.round(x * 10) / 10;
+}

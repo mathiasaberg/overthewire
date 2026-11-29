@@ -8,6 +8,7 @@ import {
   nextRandom,
   step,
   warScore,
+  industryOf,
   type GameState,
   type SimEvent,
   type Unit,
@@ -45,7 +46,7 @@ function makeState(): GameState {
       SWE: { tag: "SWE", name: "Sweden", color: "#4466aa" },
     },
     unitTypes: {
-      infantry: { id: "infantry", name: "Infantry", symbol: "infantry", speed: 4, attack: 4, defense: 6, maxOrg: 60 },
+      infantry: { id: "infantry", name: "Infantry Division", symbol: "infantry", speed: 4, attack: 4, defense: 6, maxOrg: 60, cost: 100, buildDays: 10 },
     },
     units: {},
     wars: [],
@@ -62,6 +63,7 @@ function makeState(): GameState {
     peaceCooldowns: {},
     settings: { historicalAI: false },
     supply: {},
+    economy: {},
     nextUnitSeq: 1,
   };
 }
@@ -404,6 +406,64 @@ describe("fred", () => {
     expect(events.some((e) => e.type === "nationAnnexed" && e.nation === "POL" && e.by === "GER")).toBe(true);
     expect(s.provinces.y!.owner).toBe("GER");
     expect(s.capitulated).toEqual(["POL"]);
+  });
+});
+
+describe("produktion", () => {
+  function eco() {
+    const s = makeState();
+    for (const p of Object.values(s.provinces)) p.industry = 10; // GER 30 IC, POL 20 IC
+    s.nations.GER!.capital = "a";
+    return s;
+  }
+
+  it("IC räknas på egna provinser, ockuperade ger 30 %", () => {
+    const s = eco();
+    expect(industryOf(s, "GER").total).toBe(30);
+    s.provinces.x!.controller = "GER";
+    expect(industryOf(s, "GER").total).toBe(33);
+    expect(industryOf(s, "POL").total).toBe(10);
+  });
+
+  it("beställningar byggs parallellt med tak per dag och sätts in i huvudstaden", () => {
+    const s = eco();
+    expect(applyOrder(s, "GER", { type: "queueProduction", unitType: "infantry", count: 3 }).ok).toBe(true);
+    run(s, 24);
+    // 30 IC, varje beställning tar högst 100/10 = 10 per dag → alla tre får 10.
+    expect(s.economy.GER!.queue.map((q) => q.progress)).toEqual([10, 10, 10]);
+    expect(s.economy.GER!.unused).toBe(0);
+    const events = run(s, 9 * 24);
+    const deployed = events.filter((e) => e.type === "unitDeployed");
+    expect(deployed).toHaveLength(3);
+    const u = Object.values(s.units).find((x) => x.owner === "GER")!;
+    expect(u.location).toBe("a");
+    expect(u.name).toBe("1st Infantry Division");
+    expect(u.org).toBeLessThan(60);
+  });
+
+  it("kö: avbryt och prioritera", () => {
+    const s = eco();
+    applyOrder(s, "GER", { type: "queueProduction", unitType: "infantry", count: 2 });
+    const [first, second] = s.economy.GER!.queue;
+    expect(applyOrder(s, "GER", { type: "prioritizeProduction", itemId: second!.id }).ok).toBe(true);
+    expect(s.economy.GER!.queue[0]!.id).toBe(second!.id);
+    expect(applyOrder(s, "GER", { type: "cancelProduction", itemId: first!.id }).ok).toBe(true);
+    expect(s.economy.GER!.queue).toHaveLength(1);
+    expect(applyOrder(s, "POL", { type: "cancelProduction", itemId: second!.id }).ok).toBe(false);
+  });
+
+  it("påfyllning kostar IC och tar högst hälften", () => {
+    const s = eco();
+    for (let i = 0; i < 6; i++) addUnit(s, `g${i}`, "GER", "a").strength = 50;
+    s.supply = { GER: { a: 1, b: 1, c: 1 } };
+    run(s, 24);
+    // Behov: 6 enheter × 1,2 poäng × 1 IC = 7,2 IC < 15 → fullt finansierat.
+    expect(s.economy.GER!.reinforce).toBeCloseTo(7.2, 1);
+    expect(s.economy.GER!.reinforceFunding).toBe(1);
+    for (let i = 6; i < 20; i++) addUnit(s, `g${i}`, "GER", "a").strength = 50;
+    run(s, 24);
+    expect(s.economy.GER!.reinforce).toBe(15);
+    expect(s.economy.GER!.reinforceFunding).toBeLessThan(1);
   });
 });
 

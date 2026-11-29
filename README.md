@@ -92,6 +92,24 @@ Klicka på ett land i listan "At war with" i toppfältet för att förhandla fre
 - **Events** kan annektera ett land i fredstid med effekten `annex: { nation, by }`. Scenariot innehåller två sådana: Vilnius lämnas till Litauen (oktober 1939) och Sovjet annekterar Baltikum (juni 1940).
 - **Ny huvudstad:** om en nation förlorar sin huvudstad i en fred får den en ny, den närmaste egna provinsen.
 
+## Produktion
+
+Öppna med knappen **Production** i nederkanten eller tangenten **P**. Knappen visar din industrikapacitet (IC). En orange prick betyder att industri står oanvänd.
+
+- **Industrikapacitet:** varje provins har IC efter storleken på sin största ort: 0,3 utan stad, upp till 4 för en miljonstad. Värdet multipliceras med (0,5 + infrastruktur), så utvecklade länder får mer ut av sina städer. Ockuperade provinser ger ockupanten 30 %. Vid start har Tyskland cirka 128 IC, Polen 39 och Sovjet (den del som finns på kartan) 35.
+- **Varje dag går IC först till påfyllning av förluster**, men högst hälften. Räcker det inte fylls enheterna på långsammare, vilket panelen visar. Påfyllningen kostar 1 % av divisionens pris per styrkepoäng.
+- **Resten går till kön**, uppifrån och ned. Varje beställning tar emot högst pris ÷ byggtid IC per dag, så flera divisioner byggs parallellt när IC räcker. Beställningar kan flyttas först (↑) eller avbrytas (✕). Investerad IC går förlorad vid avbrott.
+- **Färdiga divisioner** sätts in i huvudstaden, eller närmaste egna provins med god försörjning, med 30 % organisation.
+- **AI:n** bygger bara i krig, och bara tills den har ungefär 20 % fler divisioner än fienderna tillsammans (högst en division per 2 IC).
+
+| Typ | Pris (IC-dagar) | Minsta byggtid |
+|---|---|---|
+| Kavalleri | 350 | 25 dagar |
+| Infanteri | 450 | 30 dagar |
+| Bergsinfanteri | 520 | 35 dagar |
+| Motoriserat | 650 | 40 dagar |
+| Pansar | 900 | 50 dagar |
+
 ## Spara och ladda
 
 - Servern autosparar var 30:e speldag och när den stängs av (Ctrl+C) till `apps/server/saves/autosave.json`.

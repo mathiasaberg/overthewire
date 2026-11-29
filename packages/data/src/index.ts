@@ -114,6 +114,15 @@ export function checkScenario({ scenario, events, map, unitTypes }: LoadedScenar
   return errors;
 }
 
+/**
+ * Industrikapacitet (IC) för en provins: efter största ortens storlek, och högre i mer
+ * utvecklade länder (infrastrukturen används som mått på utvecklingsnivå).
+ */
+export function industryFor(cityPop: number, infra: number): number {
+  const base = cityPop >= 1_000_000 ? 4 : cityPop >= 500_000 ? 2.5 : cityPop >= 200_000 ? 1.5 : cityPop >= 50_000 ? 0.8 : 0.3;
+  return Math.round(base * (0.5 + infra) * 100) / 100;
+}
+
 /** Skapar ett startläge för simuleringen från karta + scenario. */
 export function createInitialState({ scenario, map, unitTypes, events }: LoadedScenario): GameState {
   const nations = Object.fromEntries(scenario.nations.map((n) => [n.tag, n]));
@@ -131,6 +140,7 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
       neighbors: [...p.neighbors],
       rivers: [...p.riverNeighbors],
       coastal: p.coastal,
+      industry: industryFor(p.cityPop, setup.infra ?? nations[owner]?.infra ?? 0.5),
       x: p.x,
       y: p.y,
     };
@@ -160,6 +170,7 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
     peaceCooldowns: {},
     settings: { historicalAI: scenario.historicalAI },
     supply: {},
+    economy: {},
     provinces,
     nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable, capital: n.capital }])),
     units,

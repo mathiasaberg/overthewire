@@ -2,6 +2,7 @@ import { addWar } from "./diplomacy.js";
 import { chooseEventOption } from "./events.js";
 import { findPath } from "./pathfinding.js";
 import { proposePeace, respondPeace } from "./peace.js";
+import { cancelProduction, prioritizeProduction, queueProduction } from "./production.js";
 import type { GameState, NationTag, ProvinceId, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -11,7 +12,10 @@ export type Order =
   | { type: "declareWar"; target: NationTag }
   | { type: "eventChoice"; key: string; option: string }
   | { type: "proposePeace"; target: NationTag; demands: ProvinceId[]; concessions: ProvinceId[] }
-  | { type: "respondPeace"; offerId: string; accept: boolean };
+  | { type: "respondPeace"; offerId: string; accept: boolean }
+  | { type: "queueProduction"; unitType: string; count: number }
+  | { type: "cancelProduction"; itemId: string }
+  | { type: "prioritizeProduction"; itemId: string };
 
 export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reason: string };
 
@@ -36,6 +40,15 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
     const events: SimEvent[] = [];
     const err = respondPeace(state, issuer, order.offerId, order.accept, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
+  }
+  if (order.type === "queueProduction" || order.type === "cancelProduction" || order.type === "prioritizeProduction") {
+    const err =
+      order.type === "queueProduction"
+        ? queueProduction(state, issuer, order.unitType, order.count)
+        : order.type === "cancelProduction"
+          ? cancelProduction(state, issuer, order.itemId)
+          : prioritizeProduction(state, issuer, order.itemId);
+    return err ? { ok: false, reason: err } : { ok: true };
   }
   if (order.type === "declareWar") {
     if (order.target === issuer) return { ok: false, reason: "You cannot declare war on yourself" };

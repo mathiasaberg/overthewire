@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Battle, GameState, Nation, NationTag, PeaceOffer, PendingEvent, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
+import type { Battle, GameState, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
 
 /** Meddelanden klient → server. Allt som kommer in valideras med Zod på servern. */
 export const ClientMessageSchema = z.discriminatedUnion("type", [
@@ -18,6 +18,9 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
         concessions: z.array(z.string().max(64)).max(2000),
       }),
       z.object({ type: z.literal("respondPeace"), offerId: z.string().max(100), accept: z.boolean() }),
+      z.object({ type: z.literal("queueProduction"), unitType: z.string().max(40), count: z.number().int().min(1).max(10) }),
+      z.object({ type: z.literal("cancelProduction"), itemId: z.string().max(60) }),
+      z.object({ type: z.literal("prioritizeProduction"), itemId: z.string().max(60) }),
     ]),
   }),
   z.object({ type: z.literal("setSpeed"), speed: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]) }),
@@ -46,6 +49,7 @@ export interface StatePatch {
   capitulated?: NationTag[];
   supply?: Record<NationTag, Record<ProvinceId, number>>;
   peaceOffers?: PeaceOffer[];
+  economy?: Record<NationTag, NationEconomy>;
   /** Skickas tillsammans med wars. */
   warStart?: Record<string, number>;
   /** Nationer (t.ex. ny huvudstad efter en fred). */
@@ -99,6 +103,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   if (patch.wars) next.wars = patch.wars;
   if (patch.warStart) next.warStart = patch.warStart;
   if (patch.peaceOffers) next.peaceOffers = patch.peaceOffers;
+  if (patch.economy) next.economy = patch.economy;
   if (patch.nations) next.nations = patch.nations;
   return next;
 }

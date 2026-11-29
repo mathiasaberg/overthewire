@@ -3,6 +3,7 @@ import { checkCapitulations } from "./capitulation.js";
 import { inBattle, resolveBattles } from "./combat.js";
 import { processEvents } from "./events.js";
 import { processPeace } from "./peace.js";
+import { reinforceRate, runEconomy } from "./production.js";
 import { atWar, canEnter, isHostile } from "./diplomacy.js";
 import { stepHours } from "./pathfinding.js";
 import type { GameState, NationTag, ProvinceId, UnitId } from "./state.js";
@@ -30,14 +31,13 @@ export type SimEvent =
   | { type: "peaceRejected"; offerId: string; from: NationTag; to: NationTag; reason: "declined" | "expired" }
   | { type: "peaceSigned"; from: NationTag; to: NationTag; gained: number; lost: number }
   | { type: "nationAnnexed"; nation: NationTag; by: NationTag | null }
+  | { type: "unitDeployed"; unitId: UnitId; owner: NationTag; name: string; province: ProvinceId }
   | { type: "newDay"; tick: number };
 
 /** Organisation som återhämtas per timme utanför strid, vid full försörjning. */
 const ORG_RECOVERY = 1.5;
 /** Organisation som går förlorad per timme helt utan försörjning. */
 const ORG_DECAY_UNSUPPLIED = 0.4;
-/** Styrka som fylls på per timme vid god försörjning (≥ 0,75). */
-const REINFORCE = 0.05;
 /** Styrka som går förlorad per timme helt utan försörjning (≈ 2 per dag). */
 const ATTRITION_UNSUPPLIED = 0.08;
 
@@ -104,7 +104,7 @@ export function step(state: GameState): SimEvent[] {
     }
     if (inBattle(state, id)) continue;
     unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s);
-    if (s >= 0.75) unit.strength = Math.min(100, unit.strength + REINFORCE * s);
+    unit.strength = Math.min(100, unit.strength + reinforceRate(state, unit, s));
   }
 
   // 4. Events och kapitulationer.
@@ -113,6 +113,7 @@ export function step(state: GameState): SimEvent[] {
   processPeace(state, events);
   if (newDay) {
     checkCapitulations(state, events);
+    runEconomy(state, events);
     events.push({ type: "newDay", tick: state.tick });
   }
   return events;

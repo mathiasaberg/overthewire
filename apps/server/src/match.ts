@@ -35,6 +35,7 @@ export class Match {
   private sentPending = "";
   private sentCapitulated = "";
   private sentPeace = "";
+  private sentEconomy = "";
   private sentNations = "";
   private sentSupply = "";
   private sentTick = -1;
@@ -146,6 +147,7 @@ export class Match {
     this.sentPending = JSON.stringify(this.state.pendingEvents);
     this.sentCapitulated = JSON.stringify(this.state.capitulated);
     this.sentPeace = JSON.stringify(this.state.peaceOffers);
+    this.sentEconomy = JSON.stringify(this.state.economy);
     this.sentNations = JSON.stringify(this.state.nations);
     this.sentSupply = JSON.stringify(this.state.supply);
     this.sentTick = this.state.tick;
@@ -204,6 +206,11 @@ export class Match {
       patch.peaceOffers = this.state.peaceOffers;
       this.sentPeace = peace;
     }
+    const economy = JSON.stringify(this.state.economy);
+    if (economy !== this.sentEconomy) {
+      patch.economy = this.state.economy;
+      this.sentEconomy = economy;
+    }
     const nations = JSON.stringify(this.state.nations);
     if (nations !== this.sentNations) {
       patch.nations = this.state.nations;
@@ -220,6 +227,7 @@ export class Match {
       patch.pendingEvents !== undefined ||
       patch.capitulated !== undefined ||
       patch.peaceOffers !== undefined ||
+      patch.economy !== undefined ||
       patch.nations !== undefined ||
       patch.units.length > 0 ||
       patch.removedUnits.length > 0 ||

@@ -1,7 +1,7 @@
 [
-  { "id": "infantry", "name": "Infantry Division", "symbol": "infantry", "speed": 2.5, "attack": 4, "defense": 6, "maxOrg": 60 },
-  { "id": "mountain", "name": "Mountain Division", "symbol": "mountain", "speed": 2.5, "attack": 4, "defense": 7, "maxOrg": 70 },
-  { "id": "cavalry", "name": "Cavalry Division", "symbol": "cavalry", "speed": 4, "attack": 3, "defense": 3, "maxOrg": 50 },
-  { "id": "motorized", "name": "Motorized Division", "symbol": "motorized", "speed": 5, "attack": 5, "defense": 5, "maxOrg": 50 },
-  { "id": "armor", "name": "Panzer Division", "symbol": "armor", "speed": 6, "attack": 10, "defense": 4, "maxOrg": 60 }
+  { "id": "infantry", "name": "Infantry Division", "symbol": "infantry", "speed": 2.5, "attack": 4, "defense": 6, "maxOrg": 60, "cost": 450, "buildDays": 30 },
+  { "id": "mountain", "name": "Mountain Division", "symbol": "mountain", "speed": 2.5, "attack": 4, "defense": 7, "maxOrg": 70, "cost": 520, "buildDays": 35 },
+  { "id": "cavalry", "name": "Cavalry Division", "symbol": "cavalry", "speed": 4, "attack": 3, "defense": 3, "maxOrg": 50, "cost": 350, "buildDays": 25 },
+  { "id": "motorized", "name": "Motorized Division", "symbol": "motorized", "speed": 5, "attack": 5, "defense": 5, "maxOrg": 50, "cost": 650, "buildDays": 40 },
+  { "id": "armor", "name": "Armored Division", "symbol": "armor", "speed": 6, "attack": 10, "defense": 4, "maxOrg": 60, "cost": 900, "buildDays": 50 }
 ]

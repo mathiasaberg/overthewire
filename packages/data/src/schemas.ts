@@ -68,6 +68,10 @@ export const UnitTypeSchema = z.object({
   attack: z.number().min(0),
   defense: z.number().min(0),
   maxOrg: z.number().positive(),
+  /** Produktionskostnad i IC-dagar. */
+  cost: z.number().positive(),
+  /** Kortaste byggtid i dagar. */
+  buildDays: z.number().positive(),
 });
 
 export const UnitSchema = z.object({

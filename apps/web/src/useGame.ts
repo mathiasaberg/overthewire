@@ -90,6 +90,8 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       const involved = e.from === you || e.to === you;
       return entry(`Peace between ${nation(e.from)} and ${nation(e.to)} (${terms})`, involved ? "good" : "info");
     }
+    case "unitDeployed":
+      return e.owner === you ? entry(`New division: ${e.name} in ${province(e.province)}`, "good") : null;
     case "battleStarted": {
       const b = state.battles[e.province];
       const involved = b && [...b.attackers, ...b.defenders].some((id) => unit(id)?.owner === you);

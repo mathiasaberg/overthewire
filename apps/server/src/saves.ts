@@ -36,6 +36,7 @@ export function readSave(path: string): SaveFile {
   data.state.peaceOffers ??= [];
   data.state.peaceCooldowns ??= {};
   data.state.warStart ??= {};
+  data.state.economy ??= {};
   return data;
 }
 

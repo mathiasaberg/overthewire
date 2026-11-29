@@ -28,6 +28,8 @@ export interface Province {
   coastal?: boolean;
   /** Grannar på andra sidan en stor flod (anfall över floden försvagas). */
   rivers?: ProvinceId[];
+  /** Industrikapacitet (IC) för ägaren. */
+  industry?: number;
   /** Kartposition (provinsens mittpunkt) i kartpixlar. */
   x: number;
   y: number;
@@ -59,6 +61,10 @@ export interface UnitType {
   defense: number;
   /** Maximal organisation. Når en enhet 0 måste den retirera. */
   maxOrg: number;
+  /** Produktionskostnad i IC-dagar. */
+  cost?: number;
+  /** Kortaste byggtid i dagar (begränsar hur mycket IC en beställning tar emot per dag). */
+  buildDays?: number;
 }
 
 export interface Unit {
@@ -148,6 +154,32 @@ export interface PeaceOffer {
   expiresTick: number;
 }
 
+/** En beställning i produktionskön. */
+export interface ProductionItem {
+  id: string;
+  type: UnitTypeId;
+  /** Investerad IC (IC-dagar). Klar när den når typens kostnad. */
+  progress: number;
+  /** IC som gick till beställningen senaste dagen (för tidsuppskattning). */
+  daily: number;
+}
+
+/** En nations ekonomi (räknas om en gång per speldag). */
+export interface NationEconomy {
+  queue: ProductionItem[];
+  /** Total industrikapacitet. */
+  ic: number;
+  /** IC som gick till påfyllning, produktion respektive inte användes senaste dagen. */
+  reinforce: number;
+  production: number;
+  unused: number;
+  /** Andel av påfyllningsbehovet som finansierades (0–1). */
+  reinforceFunding: number;
+  nextItem: number;
+  /** Antal byggda divisioner per typ (för numrering). */
+  built: Record<UnitTypeId, number>;
+}
+
 export interface GameSettings {
   /** "Historisk AI": AI-nationer väljer alltid det historiska alternativet i events. */
   historicalAI: boolean;
@@ -188,6 +220,8 @@ export interface GameState {
   peaceCooldowns: Record<string, number>;
   /** Försörjningsnivå 0–1 per nation och kontrollerad provins (räknas om varje timme). */
   supply: Record<NationTag, Record<ProvinceId, number>>;
+  /** Ekonomi och produktion per nation. */
+  economy: Record<NationTag, NationEconomy>;
   settings: GameSettings;
   nextUnitSeq: number;
 }

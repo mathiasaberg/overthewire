@@ -20,6 +20,15 @@ if (LOAD) {
   state = save.state;
   mapId = save.mapId;
   scenarioId = save.scenarioId;
+  // Äldre sparfiler saknar industri och produktionskostnader: hämta dem från scenariot.
+  if (Object.values(state.provinces).some((p) => p.industry === undefined)) {
+    const fresh = createInitialState(loadScenario(scenarioId));
+    for (const p of Object.values(state.provinces)) p.industry ??= fresh.provinces[p.id]?.industry;
+    for (const t of Object.values(state.unitTypes)) {
+      t.cost ??= fresh.unitTypes[t.id]?.cost;
+      t.buildDays ??= fresh.unitTypes[t.id]?.buildDays;
+    }
+  }
   console.log(`Laddade sparfil ${LOAD} (${save.savedAt})`);
 } else {
   const loaded = loadScenario(SCENARIO);
