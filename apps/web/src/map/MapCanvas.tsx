@@ -3,6 +3,7 @@ import { atWar, findPath, isHostile, nextStepHours, stepHours, supplyAt, type Ga
 import { buildStacks, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
 import { formatHours, stackActivity, supplyText, unitStatus } from "../status.js";
+import { buildBorders, warBorderPath } from "./borders.js";
 import { computeCountryLabels, drawCities, drawCountryLabels, type CountryLabel } from "./labels.js";
 import { MapRenderer, type Camera } from "./renderer.js";
 
@@ -33,6 +34,16 @@ const KEY_PAN = 120; // px per tangenttryck
 
 /** Under denna zoom slås staplar ihop till grupper. */
 const CLUSTER_ZOOM = 0.34;
+
+/** Animation när en marschorder ges: rutten växer fram till målet. */
+interface RouteAnim {
+  unitIds: Set<UnitId>;
+  paths: ProvinceId[][];
+  target: ProvinceId;
+  start: number;
+}
+const ROUTE_GROW_MS = 420;
+const ROUTE_ANIM_MS = 700;
 
 interface Hit {
   stack: Stack;
@@ -157,20 +168,35 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
   const frameRef = useRef(0);
 
   // Förhandsvisning av flytt när man har enheter valda och pekar på en provins.
+  // Precis beordrat mål: ingen förhandsvisning där förrän pekaren flyttats (rutten syns ändå).
+  const [orderedTarget, setOrderedTarget] = useState<ProvinceId | null>(null);
+  useEffect(() => setOrderedTarget((t) => (t === hover ? t : null)), [hover]);
   const preview = useMemo(
-    () => (hover && selected.length > 0 ? computePreview(state, you, selected, hover) : null),
-    [hover, selected, state, you],
+    () => (hover && hover !== orderedTarget && selected.length > 0 ? computePreview(state, you, selected, hover) : null),
+    [hover, orderedTarget, selected, state, you],
   );
+  const animRef = useRef<RouteAnim | null>(null);
 
   // Landsnamn räknas om när kontrollen över provinser ändras.
   const countryLabels = useMemo(
-    () => (map ? computeCountryLabels(state, map.meta) : []),
+    () => (map ? computeCountryLabels(state, map) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [map, state.provinces, state.nations],
   );
 
-  const latest = useRef({ state, you, selected, moveMode, preview, areaMode, coarse, countryLabels });
-  latest.current = { state, you, selected, moveMode, preview, areaMode, coarse, countryLabels };
+  // Gränslinjer som vektorer (en gång per karta) och de som just nu är krigsgränser.
+  const borders = useMemo(() => (map ? buildBorders(map) : null), [map]);
+  const warBorders = useMemo(
+    () =>
+      map && borders
+        ? warBorderPath(borders, map, (id) => state.provinces[id]?.controller, (a, b) => atWar(state, a, b))
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [map, borders, state.provinces, state.wars],
+  );
+
+  const latest = useRef({ state, you, selected, moveMode, preview, areaMode, coarse, countryLabels, warBorders });
+  latest.current = { state, you, selected, moveMode, preview, areaMode, coarse, countryLabels, warBorders };
 
   // Rensa bort valda enheter som inte längre finns (förintade).
   useEffect(() => {
@@ -205,7 +231,10 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     const { w, h, dpr } = sizeRef.current;
     const cam = camRef.current;
     r.render(cam, w, h);
-    drawOverlay(overlay.getContext("2d")!, map, cam, w, h, dpr, latest.current, hitsRef);
+    const now = performance.now();
+    if (animRef.current && now - animRef.current.start > ROUTE_ANIM_MS) animRef.current = null;
+    drawOverlay(overlay.getContext("2d")!, map, cam, w, h, dpr, { ...latest.current, anim: animRef.current, now }, hitsRef);
+    if (animRef.current) frameRef.current = requestAnimationFrame(draw);
   }, [map]);
 
   const requestDraw = useCallback(() => {
@@ -248,7 +277,6 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     if (!r) return;
     const mySupply = state.supply?.[you] ?? {};
     const nationIndex = new Map(Object.keys(state.nations).sort().map((t, i) => [t, i + 1]));
-    r.setWars(state.wars.map(([a, b]) => [nationIndex.get(a) ?? 0, nationIndex.get(b) ?? 0]));
     r.setProvinceColors((id) => {
       const p = state.provinces[id];
       if (!p) return undefined;
@@ -261,15 +289,21 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     requestDraw();
   }, [map, state.provinces, state.nations, state.supply, state.wars, selectedProvince, mapMode, you, requestDraw]);
 
-  useEffect(requestDraw, [state.units, state.battles, selected, preview, countryLabels, requestDraw]);
+  useEffect(requestDraw, [state.units, state.battles, selected, preview, countryLabels, warBorders, requestDraw]);
 
   const orderMove = useCallback(
     (target: ProvinceId) => {
-      const { selected: sel } = latest.current;
+      const { selected: sel, state: st, you: me } = latest.current;
+      const pv = computePreview(st, me, sel, target);
+      if (pv.paths.length > 0) {
+        animRef.current = { unitIds: new Set(sel), paths: pv.paths, target, start: performance.now() };
+        setOrderedTarget(target);
+        requestDraw();
+      }
       for (const id of sel) onOrder({ type: "move", unitId: id, target });
       setMoveMode(false);
     },
-    [onOrder],
+    [onOrder, requestDraw],
   );
 
   // --- Interaktion ------------------------------------------------------------
@@ -852,7 +886,19 @@ function drawOverlay(
     selected,
     preview,
     countryLabels,
-  }: { state: GameState; you: string; selected: UnitId[]; preview: MovePreview | null; countryLabels: CountryLabel[] },
+    warBorders,
+    anim,
+    now,
+  }: {
+    state: GameState;
+    you: string;
+    selected: UnitId[];
+    preview: MovePreview | null;
+    countryLabels: CountryLabel[];
+    warBorders: Path2D | null;
+    anim: RouteAnim | null;
+    now: number;
+  },
   hitsRef: { current: Hit[] },
 ) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -888,6 +934,21 @@ function drawOverlay(
     ctx.restore();
   }
 
+  // Krigsgränser: streckade röda linjer (strecklängd i skärmpixlar, oberoende av zoom).
+  if (warBorders) {
+    ctx.save();
+    ctx.setTransform(dpr * cam.zoom, 0, 0, dpr * cam.zoom, dpr * (w / 2 - cam.cx * cam.zoom), dpr * (h / 2 - cam.cy * cam.zoom));
+    const px = 1 / cam.zoom;
+    const lw = Math.max(2, 3.5 * Math.min(1, cam.zoom / 0.6));
+    ctx.lineJoin = "round";
+    ctx.lineCap = "butt";
+    ctx.strokeStyle = "rgba(196, 36, 22, 0.95)";
+    ctx.lineWidth = lw * px;
+    ctx.setLineDash([lw * 4 * px, lw * 2 * px]);
+    ctx.stroke(warBorders);
+    ctx.restore();
+  }
+
   // Huvudstäder och större städer.
   drawCities(ctx, state, map.meta, toScreen, (s) => visible(s), cam.zoom);
 
@@ -909,8 +970,10 @@ function drawOverlay(
   const ownMoving = Object.values(state.units)
     .filter((u) => u.owner === you && u.path.length > 0)
     .sort((a, b) => Number(selected.includes(a.id)) - Number(selected.includes(b.id)));
+  const animating = anim && now - anim.start < ROUTE_GROW_MS ? anim : null;
   for (const u of ownMoving) {
     const isSel = selected.includes(u.id);
+    if (animating?.unitIds.has(u.id)) continue; // ritas av animationen nedan
     const key = `${isSel ? "s" : "o"}:${[u.location, ...u.path].join(">")}`;
     const st = unitStatus(state, u);
     if (st.activity === "moving" && st.target && st.eta !== undefined) {
@@ -929,7 +992,8 @@ function drawOverlay(
     ctx.setLineDash([]);
     arrowHead(ctx, pts[pts.length - 2]!, pts[pts.length - 1]!, color, isSel ? 12 : 9);
   }
-  if (!clusterMode) {
+  if (anim) drawRouteAnim(ctx, anim, now, at);
+  if (!clusterMode && !animating) {
     ctx.font = "bold 11px system-ui, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
@@ -1108,6 +1172,46 @@ function drawOverlay(
   }
 
   hitsRef.current = hits;
+}
+
+/** Rutten växer fram från enheterna till målet, följt av en puls vid målet. */
+function drawRouteAnim(ctx: CanvasRenderingContext2D, anim: RouteAnim, now: number, at: (pid: string) => { x: number; y: number }) {
+  const age = now - anim.start;
+  const color = "rgba(40, 80, 130, 0.95)";
+  if (age < ROUTE_GROW_MS) {
+    const t = 1 - (1 - age / ROUTE_GROW_MS) ** 3; // snabbt i början, mjukt in mot målet
+    for (const path of anim.paths) {
+      const pts = path.map(at);
+      const seg = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i]!.x, p.y - pts[i]!.y));
+      let left = t * seg.reduce((s, l) => s + l, 0);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(pts[0]!.x, pts[0]!.y);
+      let tip = pts[0]!, from = pts[0]!;
+      for (let i = 0; i < seg.length && left > 0; i++) {
+        const f = Math.min(1, left / Math.max(1e-6, seg[i]!));
+        from = pts[i]!;
+        tip = { x: from.x + (pts[i + 1]!.x - from.x) * f, y: from.y + (pts[i + 1]!.y - from.y) * f };
+        ctx.lineTo(tip.x, tip.y);
+        left -= seg[i]!;
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (tip !== pts[0]) arrowHead(ctx, from, tip, color, 12);
+    }
+  }
+  // Puls vid målet när pilen kommer fram.
+  const pulse = (age - ROUTE_GROW_MS * 0.7) / (ROUTE_ANIM_MS - ROUTE_GROW_MS * 0.7);
+  if (pulse > 0 && pulse < 1) {
+    const c = at(anim.target);
+    ctx.strokeStyle = `rgba(40, 80, 130, ${0.8 * (1 - pulse)})`;
+    ctx.lineWidth = 3 * (1 - pulse) + 1;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, 10 + 22 * pulse, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 }
 
 function arrowHead(

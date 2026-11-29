@@ -45,7 +45,7 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 
 Med enheter valda visar muspekaren väg, restid och om det blir anfall innan man klickar.
 
-Varje counter har en statusikon: blå pil = på väg, röd = anfaller, grön sköld = försvarar, orange bakåtpil = har retirerat, z = omorganiserar. Egna förflyttningar ritas som pilar med ankomsttid vid målet. Hovra över en counter (desktop) eller välj den för att se vad varje enhet gör.
+Varje counter har en statusikon: blå pil = på väg, röd = anfaller, grön sköld = försvarar, orange bakåtpil = har retirerat, z = omorganiserar. Egna förflyttningar ritas som pilar med ankomsttid vid målet. När du ger en marschorder växer pilen fram längs rutten till målet. Hovra över en counter (desktop) eller välj den för att se vad varje enhet gör.
 
 Utzoomat krymper counters, och långt ut slås närliggande staplar från samma nation ihop till grupper. Klick på en grupp zoomar in.
 
@@ -62,8 +62,8 @@ Nationer utan mänsklig spelare styrs av en enkel AI (`packages/sim/src/ai.ts`).
 ## Kartan
 
 - **Huvudstäder** visas som stjärnor och **större städer** (över 300 000 invånare) som fyrkanter, större ju fler invånare.
-- **Krigsgränser** ritas röda och bredare. Det gäller gränsen mellan alla två länder som är i krig med varandra, som i HoI2.
-- **Landsnamn** ligger i bakgrunden med glesa versaler längs landets huvudriktning, i en lätt båge. De räknas om när kontrollen över provinser ändras.
+- **Krigsgränser** ritas som streckade röda linjer mellan alla två länder som är i krig med varandra. Gränslinjerna plockas ut som vektorer ur provinskartan när den laddas.
+- **Landsnamn** ligger i bakgrunden med glesa versaler längs landets huvudriktning, i en lätt båge. De räknas om när kontrollen över provinser ändras, och krymps, flyttas eller vrids så att de håller sig inom det egna landet (hav under texten är okej).
 
 ## Försörjning
 

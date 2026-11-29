@@ -29,7 +29,6 @@ precision highp float;
 precision highp int;
 uniform sampler2D uIds;
 uniform sampler2D uLookup;   // RGB = färg, A = nationsindex (0 = ingen)
-uniform sampler2D uWars;     // R > 0 på (a, b) om nation a och b är i krig
 uniform int uSelected;       // valt provinsindex (0 = inget)
 uniform int uStep;        // gränsbredd i texlar (växer när man zoomar ut)
 uniform ivec2 uTexSize;
@@ -128,26 +127,17 @@ void main() {
   col = paintTerrain(col, terrainAt(vWorld), vWorld);
   if (int(id) == uSelected) col = mix(col, vec3(1.0, 0.95, 0.6), 0.35); // vald provins
 
-  // Gränser: jämför med grannarna. Krigsgränser (två nationer i krig) blir röda och bredare.
+  // Gränser: jämför med grannarna. Krigsgränser ritas streckade i 2D-lagret ovanpå.
   float edge = 1.0;
-  bool war = false;
-  for (int i = 0; i < 8; i++) {
-    int s = i < 4 ? uStep : uStep * 2;          // yttre ringen används bara för krigsgränser
-    ivec2 d = (i % 4 == 0) ? ivec2(s, 0) : (i % 4 == 1) ? ivec2(-s, 0) : (i % 4 == 2) ? ivec2(0, s) : ivec2(0, -s);
+  for (int i = 0; i < 4; i++) {
+    ivec2 d = i == 0 ? ivec2(uStep, 0) : i == 1 ? ivec2(-uStep, 0) : i == 2 ? ivec2(0, uStep) : ivec2(0, -uStep);
     uint o = idAt(p + d);
     if (o == id) continue;
-    if (o == 0u) { if (i < 4) edge = min(edge, 0.35); continue; }       // kust
+    if (o == 0u) { edge = min(edge, 0.35); continue; }                  // kust
     int other = int(round(info(o).a * 255.0));
-    if (other != myNation) {
-      bool atWar = myNation > 0 && other > 0 && texelFetch(uWars, ivec2(myNation, other), 0).r > 0.5;
-      if (atWar) war = true;
-      else if (i < 4) edge = min(edge, 0.18);                           // nationsgräns
-    } else if (i < 4) {
-      edge = min(edge, 0.72);                                           // provinsgräns
-    }
+    edge = min(edge, other != myNation ? 0.18 : 0.72);                  // nations- / provinsgräns
   }
   col *= edge;
-  if (war) col = vec3(0.78, 0.12, 0.08);
   outColor = vec4(col, 1.0);
 }`;
 
@@ -173,8 +163,6 @@ export class MapRenderer {
   private tileTextures: WebGLTexture[] = [];
   private lookupTex: WebGLTexture;
   private terrainTex: WebGLTexture;
-  private warsTex: WebGLTexture;
-  private warsData = new Uint8Array(64 * 64 * 4);
   private selectedIndex = 0;
   private lookupData: Uint8Array;
   private lookupRows: number;
@@ -194,7 +182,7 @@ export class MapRenderer {
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? "link error");
     this.program = prog;
-    for (const u of ["uWars", "uSelected", "uIds", "uLookup", "uStep", "uTexSize", "uTileOrigin", "uTileSize", "uCenter", "uScale", "uTerrain", "uTerrainScale", "uTerrainSize", "uZoom"]) {
+    for (const u of ["uSelected", "uIds", "uLookup", "uStep", "uTexSize", "uTileOrigin", "uTileSize", "uCenter", "uScale", "uTerrain", "uTerrainScale", "uTerrainSize", "uZoom"]) {
       this.uniforms[u] = gl.getUniformLocation(prog, u);
     }
 
@@ -222,11 +210,6 @@ export class MapRenderer {
     gl.bindTexture(gl.TEXTURE_2D, this.terrainTex);
     if (map.terrain) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, map.terrain);
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    this.setNearest();
-
-    this.warsTex = gl.createTexture()!;
-    gl.bindTexture(gl.TEXTURE_2D, this.warsTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 64, 64, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.warsData);
     this.setNearest();
 
     this.lookupRows = Math.ceil((map.meta.provinces.length + 1) / 256);
@@ -267,20 +250,6 @@ export class MapRenderer {
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, this.lookupRows, gl.RGBA, gl.UNSIGNED_BYTE, d);
   }
 
-  /** Sätter vilka nationer (index 1–63) som är i krig med varandra. */
-  setWars(pairs: [number, number][]) {
-    const d = this.warsData;
-    d.fill(0);
-    for (const [a, b] of pairs) {
-      if (a < 1 || b < 1 || a > 63 || b > 63) continue;
-      d[(b * 64 + a) * 4] = 255;
-      d[(a * 64 + b) * 4] = 255;
-    }
-    const gl = this.gl;
-    gl.bindTexture(gl.TEXTURE_2D, this.warsTex);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 64, 64, gl.RGBA, gl.UNSIGNED_BYTE, d);
-  }
-
   render(cam: Camera, cssWidth: number, cssHeight: number) {
     const gl = this.gl;
     const dpr = this.canvas.width / Math.max(1, cssWidth);
@@ -296,10 +265,7 @@ export class MapRenderer {
     gl.uniform1i(u.uIds!, 0);
     gl.uniform1i(u.uLookup!, 1);
     gl.uniform1i(u.uTerrain!, 2);
-    gl.uniform1i(u.uWars!, 3);
     gl.uniform1i(u.uSelected!, this.selectedIndex);
-    gl.activeTexture(gl.TEXTURE3);
-    gl.bindTexture(gl.TEXTURE_2D, this.warsTex);
     gl.uniform1f(u.uZoom!, cam.zoom);
     const tt = this.map.meta.terrainTexture;
     gl.uniform1f(u.uTerrainScale!, this.map.terrain && tt ? tt.scale : 0);
@@ -328,7 +294,6 @@ export class MapRenderer {
     for (const t of this.tileTextures) gl.deleteTexture(t);
     gl.deleteTexture(this.lookupTex);
     gl.deleteTexture(this.terrainTex);
-    gl.deleteTexture(this.warsTex);
     gl.deleteProgram(this.program);
   }
 }
