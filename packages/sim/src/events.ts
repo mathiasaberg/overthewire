@@ -5,7 +5,8 @@
  *   väntetid (mean time to happen). Varje event avfyras högst en gång per nation.
  * - Spelas nationen av en människa hamnar eventet i `pendingEvents` tills spelaren väljer,
  *   eller tills tidsfristen gått ut – då väljer AI:n.
- * - AI:n väljer ett alternativ slumpat enligt `ai_weight` (oftast det historiska).
+ * - AI:n väljer det historiska alternativet om "Historisk AI" är på, annars slumpat
+ *   enligt `ai_weight` (oftast det historiska).
  */
 import { addWar, atWar } from "./diplomacy.js";
 import { nextRandom } from "./rng.js";
@@ -74,6 +75,10 @@ function fireEvent(state: GameState, def: EventDef, nation: NationTag, events: S
 }
 
 function aiChoice(state: GameState, def: EventDef): string {
+  if (state.settings.historicalAI) {
+    const historical = def.options.find((o) => o.historical);
+    if (historical) return historical.id;
+  }
   const total = def.options.reduce((s, o) => s + Math.max(0, o.ai_weight), 0);
   if (total <= 0) return def.options[0]!.id;
   let r = nextRandom(state) * total;

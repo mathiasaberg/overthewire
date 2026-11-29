@@ -149,6 +149,7 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
     pendingEvents: [],
     humanNations: [],
     capitulated: [],
+    settings: { historicalAI: scenario.historicalAI },
     provinces,
     nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable, capital: n.capital }])),
     units,

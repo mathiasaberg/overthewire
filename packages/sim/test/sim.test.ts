@@ -53,8 +53,10 @@ function makeState(): GameState {
     flags: {},
     firedEvents: {},
     pendingEvents: [],
-    humanNations: [],
+    // Som standard spelas alla av människor, så att AI:n inte lägger sig i testerna.
+    humanNations: ["GER", "POL", "SWE"],
     capitulated: [],
+    settings: { historicalAI: false },
     nextUnitSeq: 1,
   };
 }
@@ -210,6 +212,7 @@ describe("events", () => {
 
   it("AI-nation får eventet direkt när villkoret uppfylls och väljer efter vikt", () => {
     const s = makeState();
+    s.humanNations = ["POL", "SWE"];
     s.events = [annex];
     applyOrder(s, "GER", { type: "declareWar", target: "POL" });
     run(s, 24); // 2 september 00:00 – villkoret precis uppfyllt
@@ -265,5 +268,71 @@ describe("kapitulation", () => {
     s.provinces.y!.controller = "GER";
     run(s, 48);
     expect(s.capitulated).toEqual([]);
+  });
+});
+
+describe("AI", () => {
+  it("tar en tom fientlig provins", () => {
+    const s = makeState();
+    s.humanNations = ["GER"];
+    addUnit(s, "p1", "POL", "x");
+    addUnit(s, "p2", "POL", "x");
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    run(s, 24 * 3);
+    // b är tysk och tom – polackerna går in och tar den.
+    expect(s.provinces.b!.controller).toBe("POL");
+  });
+
+  it("anfaller inte en starkare försvarare", () => {
+    const s = makeState();
+    s.humanNations = ["GER"];
+    for (const id of ["g1", "g2", "g3"]) addUnit(s, id, "GER", "b");
+    addUnit(s, "p1", "POL", "x");
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    run(s, 24);
+    expect(s.units.p1!.path).toEqual([]);
+    expect(s.battles).toEqual({});
+  });
+
+  it("flyttar reserver till hotad front", () => {
+    const s = makeState();
+    s.humanNations = ["POL"];
+    addUnit(s, "g1", "GER", "a"); // i baklandet
+    addUnit(s, "p1", "POL", "x"); // hotar b
+    addUnit(s, "p2", "POL", "x");
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    run(s, 12);
+    expect(s.units.g1!.path.at(-1) ?? s.units.g1!.location).toBe("b");
+  });
+
+  it("styr inte mänskliga spelares enheter", () => {
+    const s = makeState();
+    addUnit(s, "g1", "GER", "a");
+    addUnit(s, "p1", "POL", "x");
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    run(s, 48);
+    expect(s.units.g1!.location).toBe("a");
+    expect(s.units.p1!.location).toBe("x");
+  });
+});
+
+describe("historisk AI", () => {
+  it("väljer alltid det historiska alternativet när inställningen är på", () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const s = makeState();
+      s.rngState = seed;
+      s.humanNations = [];
+      s.settings.historicalAI = true;
+      s.events = [{
+        id: "e", title: "", description: "", fire_for: ["SWE"], trigger: { flag: "go" }, mean_time_to_happen_days: 0,
+        options: [
+          { id: "ahistorical", text: "", ai_weight: 1000, historical: false, effects: [] },
+          { id: "historical", text: "", ai_weight: 1, historical: true, effects: [{ set_flag: "chosen_historical" }] },
+        ],
+      }];
+      s.flags.go = true;
+      run(s, 24);
+      expect(s.flags.chosen_historical).toBe(true);
+    }
   });
 });

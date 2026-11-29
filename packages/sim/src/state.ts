@@ -127,6 +127,11 @@ export interface PendingEvent {
   deadlineTick: number;
 }
 
+export interface GameSettings {
+  /** "Historisk AI": AI-nationer väljer alltid det historiska alternativet i events. */
+  historicalAI: boolean;
+}
+
 export interface GameState {
   /** Antal spelade timmar sedan scenariots start. 1 tick = 1 timme. */
   tick: number;
@@ -154,5 +159,6 @@ export interface GameState {
   humanNations: NationTag[];
   /** Nationer som har kapitulerat. */
   capitulated: NationTag[];
+  settings: GameSettings;
   nextUnitSeq: number;
 }

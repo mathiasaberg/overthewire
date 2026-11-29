@@ -52,6 +52,7 @@ export function App() {
             </>
           );
         })()}
+        <p className="status">Nations without a player are controlled by the AI.</p>
         {joining && !game.lastError && <p>Joining as {joining}…</p>}
         {game.lastError && <p className="error">{game.lastError}</p>}
         <p className="status">

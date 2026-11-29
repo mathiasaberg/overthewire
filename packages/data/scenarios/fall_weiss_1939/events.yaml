@@ -34,7 +34,7 @@
       - date_after: 1939-09-17
       - at_war: { a: GER, b: POL }
       - not: { flag: soviet_poland_decided }
-  mean_time_to_happen_days: 2
+  mean_time_to_happen_days: 0
   options:
     - id: invade
       text: "March in to 'protect' the population"

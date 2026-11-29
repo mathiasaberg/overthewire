@@ -84,6 +84,8 @@ export const ScenarioSchema = z.object({
   /** Avvikelser från kartans standardvärden, per provins-id. */
   provinces: z.record(provinceId, ProvinceSetupSchema).default({}),
   units: z.array(UnitSchema),
+  /** "Historisk AI" som standard (kan ändras i lobbyn senare). */
+  historicalAI: z.boolean().default(true),
   /** Krig som pågår vid start, som par av nationstaggar. */
   wars: z.array(z.tuple([tag, tag])).default([]),
 });

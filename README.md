@@ -31,6 +31,16 @@ pnpm typecheck
 Testa på mobil: anslut telefonen till samma wifi och öppna `http://<datorns-ip>:5173`.
 Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 
+## AI
+
+Nationer utan mänsklig spelare styrs av en enkel AI (`packages/sim/src/ai.ts`). Den tänker var 6:e speltimme:
+
+1. Avbryter anfall där organisationen är slut.
+2. Anfaller fientliga grannprovinser där den har minst 1,4 gånger försvarets styrka, och tar tomma provinser med snabba enheter.
+3. Flyttar övriga enheter till de mest hotade frontprovinserna.
+
+"Historisk AI" (på som standard) gör att AI-nationer alltid väljer det historiska alternativet i events.
+
 ## Spara och ladda
 
 - Servern autosparar var 30:e speldag och när den stängs av (Ctrl+C) till `apps/server/saves/autosave.json`.

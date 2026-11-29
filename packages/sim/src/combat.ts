@@ -33,7 +33,7 @@ function sortedIds(record: Record<string, unknown>) {
   return Object.keys(record).sort();
 }
 
-function power(state: GameState, u: Unit, stat: "attack" | "defense") {
+export function power(state: GameState, u: Unit, stat: "attack" | "defense") {
   const t = state.unitTypes[u.type]!;
   return t[stat] * (u.strength / 100) * (0.4 + 0.6 * (u.org / t.maxOrg));
 }

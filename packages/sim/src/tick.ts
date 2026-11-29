@@ -1,3 +1,4 @@
+import { runAI } from "./ai.js";
 import { checkCapitulations } from "./capitulation.js";
 import { inBattle, resolveBattles } from "./combat.js";
 import { processEvents } from "./events.js";
@@ -35,6 +36,9 @@ const REINFORCE = 0.05;
 export function step(state: GameState): SimEvent[] {
   const events: SimEvent[] = [];
   state.tick += 1;
+
+  // 0. AI ger order till nationer utan spelare.
+  runAI(state);
 
   // 1. Strider.
   resolveBattles(state, events);

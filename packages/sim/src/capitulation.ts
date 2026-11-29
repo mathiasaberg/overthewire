@@ -1,6 +1,6 @@
 /**
  * Kapitulation. En nation ger upp när huvudstaden är ockuperad och den kontrollerar
- * mindre än en viss andel av sina egna provinser.
+ * mindre än en viss andel (35 %) av sina egna provinser.
  *
  * Förenklad modell tills fredsförhandlingar finns:
  * - Krigen med nationen upphör och dess enheter upplöses.
@@ -13,7 +13,7 @@ import type { GameState, NationTag } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
 /** Under denna andel kontrollerade egna provinser (med fallen huvudstad) kapitulerar man. */
-export const CAPITULATION_THRESHOLD = 0.5;
+export const CAPITULATION_THRESHOLD = 0.35;
 
 export function checkCapitulations(state: GameState, events: SimEvent[]) {
   for (const tag of Object.keys(state.nations).sort()) {

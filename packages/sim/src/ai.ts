@@ -1,0 +1,191 @@
+/**
+ * Enkel AI för nationer utan mänsklig spelare.
+ *
+ * Körs var 6:e speltimme och ger bara order till enheter som står still (inte i strid,
+ * inte på väg). Tre steg, i prioritetsordning:
+ *
+ *  1. Avbryt hopplösa anfall (låg organisation).
+ *  2. Anfall: för varje fientlig grannprovins – samla lediga enheter runt den och anfall
+ *     om anfallskraften klart överstiger försvaret. Tomma provinser tas med en enhet.
+ *  3. Försvar: flytta resterande enheter till den frontprovins som är mest hotad
+ *     (fientlig anfallskraft intill minus eget försvar), med avdrag för avstånd.
+ *
+ * Allt är deterministiskt: sorterad iteration och ingen slump.
+ */
+import { power } from "./combat.js";
+import { atWar, isHostile } from "./diplomacy.js";
+import { findPath } from "./pathfinding.js";
+import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
+import { TERRAIN_DEFENSE } from "./combat.js";
+
+/** Hur ofta AI:n tänker (speltimmar). */
+export const AI_INTERVAL = 6;
+/** Anfallskraft som krävs i förhållande till försvaret. */
+const ATTACK_RATIO = 1.4;
+/** Under denna andel av max-organisation anfaller enheten inte. */
+const READY_ORG = 0.6;
+/** Under denna andel avbryts ett pågående anfall. */
+const GIVE_UP_ORG = 0.25;
+
+export function runAI(state: GameState) {
+  if (state.tick % AI_INTERVAL !== 0) return;
+  for (const tag of Object.keys(state.nations).sort()) {
+    if (state.humanNations.includes(tag) || state.capitulated.includes(tag)) continue;
+    if (!state.wars.some(([a, b]) => a === tag || b === tag)) continue;
+    planNation(state, tag);
+  }
+}
+
+function orgRatio(state: GameState, u: Unit) {
+  return u.org / (state.unitTypes[u.type]?.maxOrg ?? 1);
+}
+
+function inAnyBattle(state: GameState, id: string) {
+  return Object.values(state.battles).some((b) => b.attackers.includes(id) || b.defenders.includes(id));
+}
+
+function planNation(state: GameState, tag: NationTag) {
+  const units = Object.keys(state.units)
+    .sort()
+    .map((id) => state.units[id]!)
+    .filter((u) => u.owner === tag);
+  if (units.length === 0) return;
+
+  const unitsAt = new Map<ProvinceId, Unit[]>();
+  for (const u of Object.values(state.units)) {
+    const list = unitsAt.get(u.location) ?? [];
+    list.push(u);
+    unitsAt.set(u.location, list);
+  }
+  const enemyUnitsAt = (pid: ProvinceId) => (unitsAt.get(pid) ?? []).filter((u) => atWar(state, tag, u.owner));
+
+  // 1. Avbryt hopplösa anfall.
+  for (const u of units) {
+    const target = u.path[0];
+    if (target && enemyUnitsAt(target).length > 0 && orgRatio(state, u) < GIVE_UP_ORG) {
+      u.path = [];
+      u.progress = 0;
+    }
+  }
+
+  const idle = new Set(units.filter((u) => u.path.length === 0 && !inAnyBattle(state, u.id)).map((u) => u.id));
+
+  // Frontprovinser: egna provinser med fientliga grannar.
+  const own = Object.keys(state.provinces)
+    .sort()
+    .filter((pid) => state.provinces[pid]!.controller === tag);
+  const front = own.filter((pid) => state.provinces[pid]!.neighbors.some((n) => isHostile(state, tag, state.provinces[n]!)));
+
+  // Hot mot varje frontprovins = fientlig anfallskraft i grannprovinserna.
+  const threat = new Map<ProvinceId, number>();
+  for (const pid of front) {
+    let t = 0;
+    for (const n of state.provinces[pid]!.neighbors) for (const e of enemyUnitsAt(n)) t += power(state, e, "attack");
+    threat.set(pid, t);
+  }
+
+  // 2. Anfall.
+  const targets = new Set<ProvinceId>();
+  for (const pid of front) {
+    for (const n of state.provinces[pid]!.neighbors) if (isHostile(state, tag, state.provinces[n]!)) targets.add(n);
+  }
+  // Prioritet: egna ockuperade provinser först, sedan svagast försvarade.
+  const defenseOf = (pid: ProvinceId) =>
+    enemyUnitsAt(pid).reduce((s, e) => s + power(state, e, "defense"), 0) * TERRAIN_DEFENSE[state.provinces[pid]!.terrain];
+  const orderedTargets = [...targets].sort((a, b) => {
+    const pa = state.provinces[a]!, pb = state.provinces[b]!;
+    const la = pa.owner === tag ? 0 : 1, lb = pb.owner === tag ? 0 : 1;
+    return la - lb || defenseOf(a) - defenseOf(b) || a.localeCompare(b);
+  });
+
+  for (const target of orderedTargets) {
+    const def = defenseOf(target);
+    // Lediga, stridsdugliga enheter i grannprovinserna, starkast först.
+    const candidates = state.provinces[target]!.neighbors
+      .filter((n) => state.provinces[n]?.controller === tag)
+      .flatMap((n) => unitsAt.get(n) ?? [])
+      .filter((u) => u.owner === tag && idle.has(u.id) && orgRatio(state, u) >= READY_ORG)
+      .sort((a, b) => power(state, b, "attack") - power(state, a, "attack") || a.id.localeCompare(b.id));
+    if (candidates.length === 0) continue;
+
+    if (def === 0) {
+      // Tom provins: skicka den snabbaste enheten från en provins som inte lämnas tom under hot.
+      const pick = [...candidates]
+        .sort((a, b) => (state.unitTypes[b.type]?.speed ?? 0) - (state.unitTypes[a.type]?.speed ?? 0) || a.id.localeCompare(b.id))
+        .find((u) => {
+          const others = (unitsAt.get(u.location) ?? []).filter((o) => o.owner === tag && o.id !== u.id);
+          return others.length > 0 || (threat.get(u.location) ?? 0) === 0;
+        });
+      if (pick) order(state, pick, target, idle);
+      continue;
+    }
+
+    const chosen: Unit[] = [];
+    let atk = 0;
+    for (const u of candidates) {
+      if (atk >= def * ATTACK_RATIO) break;
+      chosen.push(u);
+      atk += power(state, u, "attack");
+    }
+    if (atk >= def * ATTACK_RATIO) for (const u of chosen) order(state, u, target, idle);
+  }
+
+  // 3. Försvar: fördela kvarvarande enheter till de mest hotade frontprovinserna.
+  if (front.length === 0) return;
+  const defense = new Map<ProvinceId, number>();
+  for (const u of units) {
+    const dest = u.path.length > 0 ? u.path[u.path.length - 1]! : u.location;
+    if (threat.has(dest) && !isHostile(state, tag, state.provinces[dest]!)) {
+      defense.set(dest, (defense.get(dest) ?? 0) + power(state, u, "defense"));
+    }
+  }
+  for (const id of [...idle].sort()) {
+    const u = state.units[id]!;
+    // Står enheten redan i en frontprovins som behöver den, stannar den.
+    const hereNeed = (threat.get(u.location) ?? 0) - (defense.get(u.location) ?? 0) + power(state, u, "defense");
+    if (threat.has(u.location) && hereNeed > 0) continue;
+
+    const dist = hopDistances(state, tag, u.location);
+    let best: ProvinceId | null = null;
+    let bestScore = 0;
+    for (const pid of front) {
+      const d = dist.get(pid);
+      if (d === undefined || pid === u.location) continue;
+      const need = (threat.get(pid) ?? 0) - (defense.get(pid) ?? 0);
+      // Utan hot alls: dra ändå mot fronten (svagt), så att reserver inte blir kvar i baklandet.
+      const score = (need > 0 ? need : threat.size > 0 && !threat.has(u.location) ? 0.1 : 0) / (1 + d);
+      if (score > bestScore) {
+        bestScore = score;
+        best = pid;
+      }
+    }
+    if (best && order(state, u, best, idle)) {
+      defense.set(best, (defense.get(best) ?? 0) + power(state, u, "defense"));
+      if (threat.has(u.location)) defense.set(u.location, (defense.get(u.location) ?? 0) - power(state, u, "defense"));
+    }
+  }
+}
+
+function order(state: GameState, u: Unit, target: ProvinceId, idle: Set<string>): boolean {
+  const path = findPath(state, u, target);
+  if (!path || path.length === 0) return false;
+  u.path = path;
+  u.progress = 0;
+  idle.delete(u.id);
+  return true;
+}
+
+/** Antal steg till varje egen provins (BFS genom eget land). */
+function hopDistances(state: GameState, tag: NationTag, from: ProvinceId): Map<ProvinceId, number> {
+  const dist = new Map<ProvinceId, number>([[from, 0]]);
+  const queue = [from];
+  while (queue.length) {
+    const cur = queue.shift()!;
+    for (const n of state.provinces[cur]!.neighbors) {
+      if (dist.has(n) || state.provinces[n]?.controller !== tag) continue;
+      dist.set(n, dist.get(cur)! + 1);
+      queue.push(n);
+    }
+  }
+  return dist;
+}
