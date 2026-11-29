@@ -105,6 +105,24 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
   const [areaMode, setAreaMode] = useState(false);
   const [confirmWar, setConfirmWar] = useState(false);
   const coarse = useMemo(isCoarsePointer, []);
+  // Panelen för valda enheter: ihopfälld som standard på mobil, utfälld på desktop. Valet sparas.
+  const [panelOpen, setPanelOpenState] = useState<boolean>(() => {
+    try {
+      const v = localStorage.getItem("otw.panelOpen");
+      if (v !== null) return v === "1";
+    } catch {
+      /* lagring ej tillgänglig */
+    }
+    return !isCoarsePointer();
+  });
+  const setPanelOpen = (open: boolean) => {
+    setPanelOpenState(open);
+    try {
+      localStorage.setItem("otw.panelOpen", open ? "1" : "0");
+    } catch {
+      /* ignorera */
+    }
+  };
 
   const rendererRef = useRef<MapRenderer | null>(null);
   const camRef = useRef<Camera>({ cx: 1450, cy: 2850, zoom: 0.6 });
@@ -500,8 +518,20 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
       <div ref={boxRef} className="selectbox" />
       {!map && !error && <div className="maploading">Loading map…</div>}
       {error && <div className="maploading error">{error}</div>}
-      {moveMode && <div className="modebanner">{coarse ? "Tap" : "Click"} the destination · Esc to cancel</div>}
-      {areaMode && <div className="modebanner">Drag to select an area</div>}
+      {moveMode && (
+        <div className="modebanner">
+          <span>
+            {coarse ? "Tap" : "Click"} the destination for {selUnits.length === 1 ? selUnits[0]!.name : `${selUnits.length} units`}
+          </span>
+          <button onClick={() => setMoveMode(false)}>Cancel</button>
+        </div>
+      )}
+      {areaMode && (
+        <div className="modebanner">
+          <span>Drag to select an area</span>
+          <button onClick={() => setAreaMode(false)}>Cancel</button>
+        </div>
+      )}
       {coarse && !moveMode && (
         <div className="maptools">
           <button className={areaMode ? "active" : ""} onClick={() => setAreaMode((a) => !a)}>
@@ -519,17 +549,30 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
         </div>
       )}
 
-      {selUnits.length > 0 && (
-        <div className={`infobar ${moveMode ? "compact" : ""}`}>
+      {/* I flyttläget döljs panelen helt, så att hela kartan går att trycka på. */}
+      {selUnits.length > 0 && !moveMode && (
+        <div className={`infobar ${panelOpen ? "" : "collapsed"}`}>
           <div className="infohead">
-            <strong>{selUnits.length === 1 ? selUnits[0]!.name : `${selUnits.length} units selected`}</strong>
-            <span className="hint">
-              {coarse
-                ? "Tap more units to add them · Move, then the destination – or long-press a province"
-                : "Right-click a province to move or attack · Shift+click to add units"}
-            </span>
+            <button
+              className="collapse"
+              onClick={() => setPanelOpen(!panelOpen)}
+              aria-label={panelOpen ? "Collapse panel" : "Expand panel"}
+              title={panelOpen ? "Collapse" : "Show units"}
+            >
+              {panelOpen ? "▾" : "▴"}
+            </button>
+            <strong onClick={() => setPanelOpen(!panelOpen)}>
+              {selUnits.length === 1 ? selUnits[0]!.name : `${selUnits.length} units selected`}
+            </strong>
+            {panelOpen && (
+              <span className="hint">
+                {coarse
+                  ? "Tap more units to add them · Move, then the destination – or long-press a province"
+                  : "Right-click a province to move or attack · Shift+click to add units"}
+              </span>
+            )}
             <div className="infobuttons">
-              <button className={moveMode ? "active" : ""} onClick={() => setMoveMode((m) => !m)} title="Move (M)">
+              <button className="primary" onClick={() => setMoveMode(true)} title="Move (M)">
                 Move
               </button>
               <button onClick={() => selUnits.forEach((u) => onOrder({ type: "halt", unitId: u.id }))} title="Halt (H)">
@@ -540,14 +583,14 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
               </button>
             </div>
           </div>
-          {!moveMode && (
-          <UnitChips
-            state={state}
-            you={you}
-            units={Object.values(state.units).filter((u) => u.owner === you && selLocations.includes(u.location))}
-            selected={selected}
-            onToggle={(id) => setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]))}
-          />
+          {panelOpen && (
+            <UnitChips
+              state={state}
+              you={you}
+              units={Object.values(state.units).filter((u) => u.owner === you && selLocations.includes(u.location))}
+              selected={selected}
+              onToggle={(id) => setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]))}
+            />
           )}
         </div>
       )}
