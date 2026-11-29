@@ -426,6 +426,10 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     };
 
     const noMenu = (e: MouseEvent) => e.preventDefault();
+    // iOS Safari startar textmarkering/förstoringsglas vid långa tryck om inte touchstart stoppas.
+    // Pointer events (som vi använder) påverkas inte.
+    const noTouchDefault = (e: TouchEvent) => e.preventDefault();
+    const noSelect = (e: Event) => e.preventDefault();
 
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointermove", move);
@@ -434,6 +438,8 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     el.addEventListener("pointerleave", hideHover);
     el.addEventListener("wheel", wheel, { passive: false });
     el.addEventListener("contextmenu", noMenu);
+    el.addEventListener("touchstart", noTouchDefault, { passive: false });
+    el.addEventListener("selectstart", noSelect);
     window.addEventListener("keydown", key);
     return () => {
       cancelLongPress();
@@ -444,6 +450,8 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
       el.removeEventListener("pointerleave", hideHover);
       el.removeEventListener("wheel", wheel);
       el.removeEventListener("contextmenu", noMenu);
+      el.removeEventListener("touchstart", noTouchDefault);
+      el.removeEventListener("selectstart", noSelect);
       window.removeEventListener("keydown", key);
     };
   }, [map, onOrder, orderMove, requestDraw]);

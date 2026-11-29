@@ -161,3 +161,16 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .infobuttons button.active { background: #c9a227; border-color: #c9a227; font-weight: bold; }
 .infohead button { margin-left: 0; }
 .infobar.compact .hint { display: none; }
+
+/* --- iOS/Safari: inga markeringar, kopieringsmenyer eller blå tryckmarkeringar i spelet --- */
+.game, .game * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.game input, .game textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.maplayer { -webkit-user-drag: none; }
