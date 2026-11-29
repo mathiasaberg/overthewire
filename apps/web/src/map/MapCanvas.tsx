@@ -1,15 +1,27 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { atWar, findPath, isHostile, nextStepHours, stepHours, type GameState, type Order, type ProvinceId, type UnitId } from "@otw/sim";
+import { atWar, findPath, isHostile, nextStepHours, stepHours, supplyAt, type GameState, type Order, type ProvinceId, type UnitId } from "@otw/sim";
 import { buildStacks, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
-import { formatHours, stackActivity, unitStatus } from "../status.js";
+import { formatHours, stackActivity, supplyText, unitStatus } from "../status.js";
 import { MapRenderer, type Camera } from "./renderer.js";
+
+export type MapMode = "political" | "supply";
 
 interface Props {
   mapId: string;
   state: GameState;
   you: string;
   onOrder: (order: Order) => void;
+}
+
+/** Färg för försörjningsnivå 0–1: rött → gult → grönt. */
+function supplyColor(level: number): string {
+  const lerp = (a: number, b: number, t: number) => Math.round(a + (b - a) * t);
+  const [r, g, b] =
+    level < 0.5
+      ? [lerp(0xb8, 0xd8, level * 2), lerp(0x40, 0xb3, level * 2), lerp(0x2e, 0x43, level * 2)]
+      : [lerp(0xd8, 0x5f, (level - 0.5) * 2), lerp(0xb3, 0x9e, (level - 0.5) * 2), lerp(0x43, 0x4f, (level - 0.5) * 2)];
+  return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
 const MIN_ZOOM = 0.12;
@@ -115,6 +127,7 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
   const [hover, setHover] = useState<ProvinceId | null>(null);
   const [hoverStack, setHoverStack] = useState<UnitId[] | null>(null);
   const [areaMode, setAreaMode] = useState(false);
+  const [mapMode, setMapMode] = useState<MapMode>("political");
   const [confirmWar, setConfirmWar] = useState(false);
   const coarse = useMemo(isCoarsePointer, []);
   // Panelen för valda enheter: ihopfälld som standard på mobil, utfälld på desktop. Valet sparas.
@@ -225,12 +238,18 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
   useEffect(() => {
     const r = rendererRef.current;
     if (!r) return;
+    const mySupply = state.supply?.[you] ?? {};
     r.setProvinceColors((id) => {
       const p = state.provinces[id];
-      return p ? state.nations[p.controller]?.color : undefined;
+      if (!p) return undefined;
+      if (mapMode === "supply") {
+        if (p.controller !== you) return atWar(state, you, p.controller) ? "#8a8274" : "#aaa592";
+        return supplyColor(mySupply[id] ?? 0);
+      }
+      return state.nations[p.controller]?.color;
     }, selectedProvince);
     requestDraw();
-  }, [map, state.provinces, state.nations, selectedProvince, requestDraw]);
+  }, [map, state.provinces, state.nations, state.supply, state.wars, selectedProvince, mapMode, you, requestDraw]);
 
   useEffect(requestDraw, [state.units, state.battles, selected, preview, requestDraw]);
 
@@ -471,6 +490,7 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
         setMoveMode(false);
         setSelectedProvince(null);
       } else if (k === "m" && latest.current.selected.length > 0) setMoveMode((m) => !m);
+      else if (k === "v") setMapMode((m) => (m === "political" ? "supply" : "political"));
       else if (k === "h") latest.current.selected.forEach((id) => onOrder({ type: "halt", unitId: id }));
       else if (k === "arrowleft" || k === "a") cam.cx -= pan;
       else if (k === "arrowright" || k === "d") cam.cx += pan;
@@ -544,11 +564,27 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
           <button onClick={() => setAreaMode(false)}>Cancel</button>
         </div>
       )}
-      {coarse && !moveMode && (
+      {!moveMode && (
         <div className="maptools">
-          <button className={areaMode ? "active" : ""} onClick={() => setAreaMode((a) => !a)}>
-            Area select
-          </button>
+          <div className="mapmodes" role="group" aria-label="Map mode">
+            <button className={mapMode === "political" ? "active" : ""} onClick={() => setMapMode("political")} title="Political map (V)">
+              Political
+            </button>
+            <button className={mapMode === "supply" ? "active" : ""} onClick={() => setMapMode("supply")} title="Supply map (V)">
+              Supply
+            </button>
+          </div>
+          {coarse && (
+            <button className={areaMode ? "active" : ""} onClick={() => setAreaMode((a) => !a)}>
+              Area select
+            </button>
+          )}
+        </div>
+      )}
+      {mapMode === "supply" && !moveMode && (
+        <div className="supplylegend">
+          <span style={{ background: supplyColor(1) }} /> Full <span style={{ background: supplyColor(0.5) }} /> Low{" "}
+          <span style={{ background: supplyColor(0) }} /> None
         </div>
       )}
 
@@ -685,6 +721,7 @@ function StackTooltip({ state, you, ids }: { state: GameState; you: string; ids:
           <div key={u.id}>
             <strong>{u.name}</strong> <span>{Math.round(u.strength)}%</span>
             {show && <em className={`st-${st.activity}`}> {st.text}</em>}
+            {own && supplyText(state, u) && <em className={supplyAt(state, u) <= 0 ? "nosupply" : "lowsupply"}> · {supplyText(state, u)}</em>}
           </div>
         );
       })}
@@ -694,6 +731,7 @@ function StackTooltip({ state, you, ids }: { state: GameState; you: string; ids:
 
 function TooltipText({ state, you, province, preview }: { state: GameState; you: string; province: ProvinceId; preview: MovePreview | null }) {
   const p = state.provinces[province]!;
+  const supply = p.controller === you ? state.supply?.[you]?.[province] : undefined;
   const owner = state.nations[p.controller]?.name ?? p.controller;
   if (!preview) {
     return (
@@ -702,6 +740,7 @@ function TooltipText({ state, you, province, preview }: { state: GameState; you:
         <span>
           {owner}
           {p.controller !== p.owner && ` (occupied)`} · {TERRAIN_NAMES[p.terrain] ?? p.terrain}
+          {supply !== undefined && ` · supply ${Math.round(supply * 100)}%`}
         </span>
       </>
     );
@@ -752,7 +791,12 @@ function UnitChips({
             <span className="chiptext">
               <span className="chipname">{u.name}</span>
               {(u.owner === you || ["attacking", "defending"].includes(unitStatus(state, u).activity)) && (
-                <span className={`chipstatus st-${unitStatus(state, u).activity}`}>{unitStatus(state, u).text}</span>
+                <span className={`chipstatus st-${unitStatus(state, u).activity}`}>
+                  {unitStatus(state, u).text}
+                  {u.owner === you && supplyText(state, u) && (
+                    <span className={supplyAt(state, u) <= 0 ? "nosupply" : "lowsupply"}> · {supplyText(state, u)}</span>
+                  )}
+                </span>
               )}
             </span>
             <span className="chipstat">{Math.round(u.strength)}%</span>
@@ -1020,6 +1064,7 @@ function drawOverlay(
       scale,
       activity,
       provinces: it.provinces.length,
+      supply: own ? Math.min(...stack.units.map((u) => supplyAt(state, u))) : null,
     });
     hits.push({
       stack,

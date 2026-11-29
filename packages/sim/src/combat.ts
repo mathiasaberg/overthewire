@@ -10,6 +10,7 @@
  */
 import { atWar } from "./diplomacy.js";
 import { nextRandom } from "./rng.js";
+import { supplyCombatFactor } from "./supply.js";
 import type { Battle, GameState, ProvinceId, Terrain, Unit, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -38,7 +39,7 @@ function sortedIds(record: Record<string, unknown>) {
 
 export function power(state: GameState, u: Unit, stat: "attack" | "defense") {
   const t = state.unitTypes[u.type]!;
-  return t[stat] * (u.strength / 100) * (0.4 + 0.6 * (u.org / t.maxOrg));
+  return t[stat] * (u.strength / 100) * (0.4 + 0.6 * (u.org / t.maxOrg)) * supplyCombatFactor(state, u);
 }
 
 /** Hittar alla pågående strider utifrån enheternas lägen och vägar. */

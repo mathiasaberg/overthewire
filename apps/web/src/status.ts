@@ -2,7 +2,7 @@
  * Vad en enhet håller på med – härlett ur state. Används för statusikoner,
  * panelen och tooltips. Texterna visas för spelaren och är därför på engelska.
  */
-import { nextStepHours, stepHours, type GameState, type ProvinceId, type Unit } from "@otw/sim";
+import { nextStepHours, stepHours, supplyAt, type GameState, type ProvinceId, type Unit } from "@otw/sim";
 
 export type UnitActivity = "attacking" | "defending" | "moving" | "retreated" | "reorganizing" | "idle";
 
@@ -36,6 +36,14 @@ export function remainingHours(state: GameState, u: Unit): number | null {
     from = to;
   }
   return Math.max(0, total);
+}
+
+/** Kort text om försörjning, eller null vid full försörjning. */
+export function supplyText(state: GameState, u: Unit): string | null {
+  const s = supplyAt(state, u);
+  if (s >= 1) return null;
+  if (s <= 0) return "OUT OF SUPPLY";
+  return `Supply ${Math.round(s * 100)}%`;
 }
 
 export function unitStatus(state: GameState, u: Unit): UnitStatus {

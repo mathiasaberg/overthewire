@@ -200,7 +200,7 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 
 /* --- Status, verktyg och flerval -------------------------------------- */
 .maptools { position: absolute; left: 8px; bottom: 8px; z-index: 2; display: flex; gap: 6px; }
-.mapwrap.hasselection .maptools { display: none; }
+@media (pointer: coarse) { .mapwrap.hasselection .maptools { display: none; } }
 .maptools button.active { background: #c9a227; border-color: #c9a227; font-weight: bold; }
 .stacktip { display: grid; gap: 2px; white-space: nowrap; }
 .stacktip span { opacity: 0.75; margin-left: 4px; }
@@ -228,3 +228,19 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
   .infobar.collapsed .infohead { flex-wrap: nowrap; }
   .infobar.collapsed .infobuttons button { padding: 0 10px; }
 }
+
+/* --- Kartlägen och försörjning ----------------------------------------- */
+.mapmodes { display: inline-flex; }
+.mapmodes button { border-radius: 0; min-height: 36px; }
+.mapmodes button:first-child { border-radius: 4px 0 0 4px; }
+.mapmodes button:last-child { border-radius: 0 4px 4px 0; border-left-width: 0; }
+.mapmodes button.active, .maptools button.active { background: #c9a227; border-color: #8a6d12; font-weight: bold; }
+.supplylegend {
+  position: absolute; left: 8px; bottom: 54px; z-index: 2; display: flex; align-items: center; gap: 6px;
+  background: rgba(43, 42, 36, 0.88); color: #efe6cf; padding: 4px 8px; border-radius: 3px; font-size: 12px;
+}
+.supplylegend span { display: inline-block; width: 12px; height: 12px; border: 1px solid #1d1b16; }
+.lowsupply { color: #d98a1c; font-weight: bold; }
+.nosupply { color: #c0301e; font-weight: bold; }
+.maptooltip .lowsupply { color: #ffbe5c; }
+.maptooltip .nosupply { color: #ff7a66; }

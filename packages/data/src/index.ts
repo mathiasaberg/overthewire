@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
-import { addWar, type GameState, type Province, type Unit } from "@otw/sim";
+import { addWar, computeSupply, type GameState, type Province, type Unit } from "@otw/sim";
 import {
   EventSchema,
   MapSchema,
@@ -155,11 +155,13 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
     humanNations: [],
     capitulated: [],
     settings: { historicalAI: scenario.historicalAI },
+    supply: {},
     provinces,
     nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable, capital: n.capital }])),
     units,
     nextUnitSeq: scenario.units.length + 1,
   };
   for (const [a, b] of scenario.wars) addWar(state, a, b);
+  computeSupply(state);
   return state;
 }

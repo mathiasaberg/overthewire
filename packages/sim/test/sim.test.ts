@@ -57,6 +57,7 @@ function makeState(): GameState {
     humanNations: ["GER", "POL", "SWE"],
     capitulated: [],
     settings: { historicalAI: false },
+    supply: {},
     nextUnitSeq: 1,
   };
 }
@@ -368,5 +369,72 @@ describe("terräng och floder", () => {
       return s.units.g1!.org;
     };
     expect(go("mountain")).toBeLessThan(go("plains"));
+  });
+});
+
+describe("försörjning", () => {
+  it("hemland har full försörjning, ockuperat land sjunker med avståndet", () => {
+    const s = makeState();
+    s.nations.GER!.capital = "a";
+    addUnit(s, "g1", "GER", "b");
+    s.provinces.x!.controller = "GER";
+    s.provinces.y!.controller = "GER";
+    run(s, 1);
+    expect(s.supply.GER!.a).toBe(1);
+    expect(s.supply.GER!.x).toBe(1); // ett steg från hemlandet
+    expect(s.supply.GER!.y).toBe(1); // två steg – fortfarande full försörjning
+    // Med en lång kedja av ockuperade provinser sjunker nivån.
+    const chain = ["c1", "c2", "c3", "c4", "c5", "c6"];
+    let prev = "y";
+    chain.forEach((id, i) => {
+      s.provinces[id] = { id, name: id, owner: "POL", controller: "GER", terrain: "plains", infra: 1, neighbors: [prev], x: 200 + i * 80, y: 80 };
+      s.provinces[prev]!.neighbors.push(id);
+      prev = id;
+    });
+    run(s, 1);
+    expect(s.supply.GER!.c1).toBe(0.85);
+    expect(s.supply.GER!.c4).toBe(0.4);
+    expect(s.supply.GER!.c6).toBe(0.3);
+  });
+
+  it("inringad enhet utan försörjning nöts ned och fylls inte på", () => {
+    const s = makeState();
+    s.nations.POL!.capital = "y";
+    addUnit(s, "p1", "POL", "x");
+    // x är polsk men avskuren: y (huvudstaden) är tyskockuperad.
+    s.provinces.y!.controller = "GER";
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    run(s, 48);
+    expect(s.supply.POL!.x).toBe(0.6); // eget land, men huvudstaden förlorad → tak 0,6
+    // Gör x till ockuperat polskt land långt bort: ingen väg till eget land alls.
+    const t = makeState();
+    addUnit(t, "g1", "GER", "y");
+    t.provinces.y!.controller = "GER"; // tysk enhet i ockuperad provins …
+    t.provinces.x!.controller = "POL"; // … avskuren från Tyskland av polsk mark
+    t.provinces.b!.controller = "POL";
+    applyOrder(t, "GER", { type: "declareWar", target: "POL" });
+    run(t, 48);
+    expect(t.supply.GER!.y).toBe(0);
+    expect(t.units.g1!.strength).toBeLessThan(97);
+    expect(t.units.g1!.org).toBeLessThan(60);
+  });
+
+  it("enhet utan försörjning slåss sämre", () => {
+    const go = (cutOff: boolean) => {
+      const s = makeState();
+      for (const id of ["g1", "g2"]) addUnit(s, id, "GER", "b");
+      addUnit(s, "p1", "POL", "x");
+      if (cutOff) {
+        // Tyskarna i b är avskurna: a och c är polska.
+        s.provinces.a!.controller = "POL";
+        s.provinces.c!.controller = "POL";
+        s.provinces.b!.owner = "POL";
+      }
+      applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+      for (const id of ["g1", "g2"]) applyOrder(s, "GER", { type: "move", unitId: id, target: "x" });
+      run(s, 6);
+      return s.units.p1!.org;
+    };
+    expect(go(true)).toBeGreaterThan(go(false));
   });
 });

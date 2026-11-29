@@ -34,6 +34,7 @@ export class Match {
   private sentOwners = new Map<string, string>();
   private sentPending = "";
   private sentCapitulated = "";
+  private sentSupply = "";
   private sentTick = -1;
 
   constructor(
@@ -142,6 +143,7 @@ export class Match {
     this.sentOwners = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.owner]));
     this.sentPending = JSON.stringify(this.state.pendingEvents);
     this.sentCapitulated = JSON.stringify(this.state.capitulated);
+    this.sentSupply = JSON.stringify(this.state.supply);
     this.sentTick = this.state.tick;
   }
 
@@ -192,7 +194,13 @@ export class Match {
       patch.capitulated = this.state.capitulated;
       this.sentCapitulated = capitulated;
     }
+    const supply = JSON.stringify(this.state.supply);
+    if (supply !== this.sentSupply) {
+      patch.supply = this.state.supply;
+      this.sentSupply = supply;
+    }
     const changed =
+      patch.supply !== undefined ||
       patch.owners !== undefined ||
       patch.pendingEvents !== undefined ||
       patch.capitulated !== undefined ||

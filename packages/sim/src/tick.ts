@@ -6,6 +6,7 @@ import { atWar, canEnter, isHostile } from "./diplomacy.js";
 import { stepHours } from "./pathfinding.js";
 import type { GameState, NationTag, ProvinceId, UnitId } from "./state.js";
 import { HOURS_PER_DAY } from "./time.js";
+import { computeSupply, supplyAt } from "./supply.js";
 
 /**
  * Händelser som uppstår under en tick. Används för notiser och logg.
@@ -26,18 +27,22 @@ export type SimEvent =
   | { type: "capitulated"; nation: NationTag; to: NationTag | null }
   | { type: "newDay"; tick: number };
 
-/** Organisation som återhämtas per timme utanför strid. */
-const ORG_RECOVERY_FRIENDLY = 1.5;
-const ORG_RECOVERY_HOSTILE = 0.5;
-/** Styrka som fylls på per timme i eget, kontrollerat land (förenklat tills försörjning finns). */
+/** Organisation som återhämtas per timme utanför strid, vid full försörjning. */
+const ORG_RECOVERY = 1.5;
+/** Organisation som går förlorad per timme helt utan försörjning. */
+const ORG_DECAY_UNSUPPLIED = 0.4;
+/** Styrka som fylls på per timme vid god försörjning (≥ 0,75). */
 const REINFORCE = 0.05;
+/** Styrka som går förlorad per timme helt utan försörjning (≈ 2 per dag). */
+const ATTRITION_UNSUPPLIED = 0.08;
 
 /** Kör en tick (en speltimme). Muterar state och returnerar händelserna. */
 export function step(state: GameState): SimEvent[] {
   const events: SimEvent[] = [];
   state.tick += 1;
 
-  // 0. AI ger order till nationer utan spelare.
+  // 0. Försörjning räknas om, sedan ger AI:n order till nationer utan spelare.
+  computeSupply(state); // billigt (BFS över några hundra provinser per nation)
   runAI(state);
 
   // 1. Strider.
@@ -77,15 +82,24 @@ export function step(state: GameState): SimEvent[] {
     }
   }
 
-  // 3. Återhämtning utanför strid.
+  // 3. Försörjning: återhämtning, påfyllning och förslitning.
   for (const id of Object.keys(state.units).sort()) {
     const unit = state.units[id]!;
-    if (inBattle(state, id)) continue;
     const type = state.unitTypes[unit.type]!;
-    const here = state.provinces[unit.location];
-    const friendly = here?.controller === unit.owner;
-    unit.org = Math.min(type.maxOrg, unit.org + (friendly ? ORG_RECOVERY_FRIENDLY : ORG_RECOVERY_HOSTILE));
-    if (friendly && here?.owner === unit.owner) unit.strength = Math.min(100, unit.strength + REINFORCE);
+    const s = supplyAt(state, unit);
+    if (s <= 0) {
+      // Utan försörjning: organisation och styrka nöts ned, även i strid.
+      unit.org = Math.max(0, unit.org - ORG_DECAY_UNSUPPLIED);
+      unit.strength = Math.max(0, unit.strength - ATTRITION_UNSUPPLIED);
+      if (unit.strength <= 0.5) {
+        events.push({ type: "unitDestroyed", unitId: id, owner: unit.owner, name: unit.name, province: unit.location, encircled: true });
+        delete state.units[id];
+      }
+      continue;
+    }
+    if (inBattle(state, id)) continue;
+    unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s);
+    if (s >= 0.75) unit.strength = Math.min(100, unit.strength + REINFORCE * s);
   }
 
   // 4. Events och kapitulationer.

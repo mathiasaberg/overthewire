@@ -41,6 +41,7 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 | Stoppa | H | Halt |
 | Panorera / zooma | Dra, piltangenter/WASD / hjul, +/− | Dra / nyp |
 | Paus / hastighet | Blanksteg / 1–5 | Knapparna nere |
+| Kartläge (politisk/försörjning) | V eller knapparna nere till vänster | Knapparna nere till vänster |
 
 Med enheter valda visar muspekaren väg, restid och om det blir anfall innan man klickar.
 
@@ -57,6 +58,16 @@ Nationer utan mänsklig spelare styrs av en enkel AI (`packages/sim/src/ai.ts`).
 3. Flyttar övriga enheter till de mest hotade frontprovinserna.
 
 "Historisk AI" (på som standard) gör att AI-nationer alltid väljer det historiska alternativet i events.
+
+## Försörjning
+
+Inspirerad av HoI2 men förenklad (`packages/sim/src/supply.ts`):
+
+- **Hemland** = egna provinser som hänger ihop med huvudstaden. Från hemlandet sprids försörjning genom provinser man kontrollerar, även ockuperat land.
+- Nivån sjunker med avståndet: full de första två stegen in i ockuperat land, sedan 85 %, 70 %, 55 %, 40 % och lägst 30 %. Är huvudstaden förlorad är taket 60 %.
+- **Inringade** enheter (ingen väg till hemlandet) har ingen försörjning. De tappar organisation och ungefär 2 % styrka per dag, och förintas till slut.
+- Dålig försörjning ger långsammare återhämtning, ingen påfyllning (under 75 %) och lägre stridskraft (ner till 50 %).
+- Kartläget **Supply** (knapp eller V) visar försörjningen i dina provinser. Counters med låg eller ingen försörjning får en orange eller röd varning.
 
 ## Spara och ladda
 

@@ -93,6 +93,8 @@ export interface CounterStyle {
   activity: UnitActivity | null;
   /** Antal provinser i en grupp (utzoomat läge). 1 = vanlig stapel. */
   provinces: number;
+  /** Lägsta försörjning i stapeln (0–1), eller null om den inte ska visas (fiender). */
+  supply: number | null;
 }
 
 /** Ritar en counter för en stapel med övre vänstra hörnet i (x, y). */
@@ -163,6 +165,7 @@ export function drawCounter(ctx: CanvasRenderingContext2D, state: GameState, sta
   }
 
   if (style.activity && style.activity !== "idle") drawActivityBadge(ctx, style.activity, x - 4, y - 4);
+  if (style.supply !== null && style.supply < 0.5) drawSupplyWarning(ctx, style.supply, x - 4, y + COUNTER_H - 2);
 
   // Stridsmarkering.
   if (style.inBattle) {
@@ -237,6 +240,28 @@ export function drawActivityBadge(ctx: CanvasRenderingContext2D, activity: UnitA
       ctx.fillText("z", cx, cy + 0.5);
       break;
   }
+  ctx.restore();
+}
+
+/** Försörjningsvarning: orange (låg) eller röd (ingen) romb med utropstecken. */
+export function drawSupplyWarning(ctx: CanvasRenderingContext2D, supply: number, cx: number, cy: number) {
+  ctx.save();
+  ctx.fillStyle = supply <= 0 ? "#c0301e" : "#d98a1c";
+  ctx.strokeStyle = "#f3ecd8";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 8);
+  ctx.lineTo(cx + 8, cy);
+  ctx.lineTo(cx, cy + 8);
+  ctx.lineTo(cx - 8, cy);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 10px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("!", cx, cy + 0.5);
   ctx.restore();
 }
 

@@ -37,6 +37,7 @@ export interface StatePatch {
   wars?: [NationTag, NationTag][];
   pendingEvents?: PendingEvent[];
   capitulated?: NationTag[];
+  supply?: Record<NationTag, Record<ProvinceId, number>>;
   /** Provinser vars ägare ändrats (t.ex. genom events). */
   owners?: { id: ProvinceId; owner: NationTag }[];
   /** Händelser för notiser och logg. */
@@ -81,6 +82,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   }
   if (patch.pendingEvents) next.pendingEvents = patch.pendingEvents;
   if (patch.capitulated) next.capitulated = patch.capitulated;
+  if (patch.supply) next.supply = patch.supply;
   if (patch.battles) next.battles = patch.battles;
   if (patch.wars) next.wars = patch.wars;
   return next;

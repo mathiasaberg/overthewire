@@ -163,6 +163,8 @@ export interface GameState {
   humanNations: NationTag[];
   /** Nationer som har kapitulerat. */
   capitulated: NationTag[];
+  /** Försörjningsnivå 0–1 per nation och kontrollerad provins (räknas om varje timme). */
+  supply: Record<NationTag, Record<ProvinceId, number>>;
   settings: GameSettings;
   nextUnitSeq: number;
 }

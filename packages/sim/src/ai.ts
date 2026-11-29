@@ -10,11 +10,15 @@
  *  3. Försvar: flytta resterande enheter till den frontprovins som är mest hotad
  *     (fientlig anfallskraft intill minus eget försvar), med avdrag för avstånd.
  *
+ * Försörjning: avskurna enheter försöker först bryta sig ut mot närmaste försörjda provins,
+ * och tomma provinser tas bara när den egna försörjningen är god (annars konsoliderar AI:n).
+ *
  * Allt är deterministiskt: sorterad iteration och ingen slump.
  */
 import { crossesRiver, power, RIVER_ATTACK_FACTOR } from "./combat.js";
 import { atWar, isHostile } from "./diplomacy.js";
 import { findPath } from "./pathfinding.js";
+import { supplyAt } from "./supply.js";
 import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
 import { TERRAIN_DEFENSE } from "./combat.js";
 
@@ -70,6 +74,24 @@ function planNation(state: GameState, tag: NationTag) {
 
   const idle = new Set(units.filter((u) => u.path.length === 0 && !inAnyBattle(state, u.id)).map((u) => u.id));
 
+  // 1b. Avskurna enheter: bryt ut mot närmaste provins med försörjning.
+  const mySupply = state.supply?.[tag] ?? {};
+  for (const u of units) {
+    if (!idle.has(u.id) || supplyAt(state, u) > 0) continue;
+    let best: ProvinceId | null = null;
+    let bestDist = Infinity;
+    for (const pid of Object.keys(mySupply).sort()) {
+      if ((mySupply[pid] ?? 0) < 0.5) continue;
+      const a = state.provinces[u.location]!, b = state.provinces[pid]!;
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = pid;
+      }
+    }
+    if (best) order(state, u, best, idle);
+  }
+
   // Frontprovinser: egna provinser med fientliga grannar.
   const own = Object.keys(state.provinces)
     .sort()
@@ -114,6 +136,8 @@ function planNation(state: GameState, tag: NationTag) {
       const pick = [...candidates]
         .sort((a, b) => (state.unitTypes[b.type]?.speed ?? 0) - (state.unitTypes[a.type]?.speed ?? 0) || a.id.localeCompare(b.id))
         .find((u) => {
+          // Rusa inte längre in om försörjningen redan är tunn.
+          if (supplyAt(state, u) < 0.85) return false;
           const others = (unitsAt.get(u.location) ?? []).filter((o) => o.owner === tag && o.id !== u.id);
           return others.length > 0 || (threat.get(u.location) ?? 0) === 0;
         });
