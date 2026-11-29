@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { dateAt, formatDate, type Order, type Speed } from "@otw/sim";
 import { EventDialog } from "./EventDialog.js";
+import { IncomingPeace, PeaceDialog } from "./PeaceDialog.js";
 import { MapCanvas } from "./map/MapCanvas.js";
 import { useGame, type LogEntry } from "./useGame.js";
 
@@ -8,6 +9,7 @@ export function App() {
   const game = useGame();
   const [name, setName] = useState("");
   const [joining, setJoining] = useState<string | null>(null);
+  const [peaceWith, setPeaceWith] = useState<string | null>(null);
   const { state, you, send } = game;
   const onOrder = useCallback((order: Order) => send({ type: "order", order }), [send]);
 
@@ -84,13 +86,23 @@ export function App() {
   const date = formatDate(dateAt(state.startDate, state.tick));
   const enemies = state.wars
     .filter(([a, b]) => a === you.nation || b === you.nation)
-    .map(([a, b]) => state.nations[a === you.nation ? b : a]?.name ?? "?");
+    .map(([a, b]) => (a === you.nation ? b : a));
+  const hasEvent = state.pendingEvents.some((p) => p.nation === you.nation);
   return (
     <div className="game">
       <header className="topbar">
         <span className="flag" style={{ background: state.nations[you.nation]?.color }} />
         <strong>{state.nations[you.nation]?.name}</strong>
-        {enemies.length > 0 && <span className="wars">At war with {enemies.join(", ")}</span>}
+        {enemies.length > 0 && (
+          <span className="wars">
+            At war with{" "}
+            {enemies.map((t) => (
+              <button key={t} className="warchip" onClick={() => setPeaceWith(t)} title={`Negotiate peace with ${state.nations[t]?.name}`}>
+                {state.nations[t]?.name ?? t}
+              </button>
+            ))}
+          </span>
+        )}
         <span className="date">{date}</span>
         <span className={`conn conn-${game.status}`} title={`Connection: ${game.status}`} />
       </header>
@@ -99,6 +111,10 @@ export function App() {
         {game.mapId && <MapCanvas mapId={game.mapId} state={state} you={you.nation} onOrder={onOrder} />}
         <EventLog entries={game.log} tick={state.tick} startDate={state.startDate} />
         <EventDialog state={state} you={you.nation} onOrder={onOrder} />
+        {!hasEvent && <IncomingPeace state={state} you={you.nation} onOrder={onOrder} />}
+        {peaceWith && enemies.includes(peaceWith) && (
+          <PeaceDialog key={peaceWith} state={state} you={you.nation} target={peaceWith} onOrder={onOrder} onClose={() => setPeaceWith(null)} />
+        )}
         {state.capitulated.includes(you.nation) && (
           <div className="capitulated">{state.nations[you.nation]?.name} has capitulated.</div>
         )}

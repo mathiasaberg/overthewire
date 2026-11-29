@@ -72,3 +72,54 @@
       text: "Abandon Poland to its fate"
       ai_weight: 5
       effects: []
+
+- id: vilnius_to_lithuania
+  title: Vilnius Handed to Lithuania
+  description: >
+    With Poland partitioned, Moscow offers Vilnius to Lithuania – in exchange
+    for Soviet garrisons on Lithuanian soil.
+  fire_for: [SOV]
+  trigger:
+    all:
+      - date_after: 1939-10-10
+      - controls: { nation: SOV, province: wilno }
+      - not: { at_war: { a: SOV, b: LIT } }
+  mean_time_to_happen_days: 3
+  options:
+    - id: hand_over
+      text: "Return Vilnius to Lithuania"
+      historical: true
+      ai_weight: 90
+      effects:
+        - transfer_province: { province: wilno, to: LIT }
+    - id: keep
+      text: "Keep the city for the Soviet Union"
+      ai_weight: 10
+      effects: []
+
+- id: soviet_annexation_of_baltics
+  title: Ultimatum to the Baltic States
+  description: >
+    The Soviet garrisons are in place. Moscow can now demand new governments in
+    Kaunas, Riga and Tallinn – and their 'request' to join the Soviet Union.
+  fire_for: [SOV]
+  trigger:
+    all:
+      - date_after: 1940-06-14
+      - not: { at_war: { a: SOV, b: LIT } }
+      - not: { at_war: { a: SOV, b: LAT } }
+      - not: { at_war: { a: SOV, b: EST } }
+  mean_time_to_happen_days: 2
+  options:
+    - id: annex
+      text: "Annex Lithuania, Latvia and Estonia"
+      historical: true
+      ai_weight: 90
+      effects:
+        - annex: { nation: LIT, by: SOV }
+        - annex: { nation: LAT, by: SOV }
+        - annex: { nation: EST, by: SOV }
+    - id: refrain
+      text: "Leave the Baltic states alone – for now"
+      ai_weight: 10
+      effects: []

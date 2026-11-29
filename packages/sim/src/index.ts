@@ -6,6 +6,7 @@ export * from "./pathfinding.js";
 export * from "./combat.js";
 export * from "./events.js";
 export * from "./capitulation.js";
+export * from "./peace.js";
 export * from "./supply.js";
 export * from "./ai.js";
 export * from "./orders.js";

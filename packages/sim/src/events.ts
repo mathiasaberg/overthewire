@@ -9,6 +9,7 @@
  *   enligt `ai_weight` (oftast det historiska).
  */
 import { addWar, atWar } from "./diplomacy.js";
+import { afterTerritoryChange, annexNation } from "./peace.js";
 import { nextRandom } from "./rng.js";
 import type { Condition, Effect, EventDef, GameState, NationTag, PendingEvent } from "./state.js";
 import type { SimEvent } from "./tick.js";
@@ -45,9 +46,11 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
       const from = p.owner;
       p.owner = e.transfer_province.to;
       p.controller = e.transfer_province.to;
-      // Främmande trupper som står kvar flyttas inte – de blir gäster tills vidare.
       events.push({ type: "provinceTransferred", province: p.id, from, to: p.owner });
+      afterTerritoryChange(state); // trupper som inte längre får stå där flyttas hem
     }
+  } else if ("annex" in e) {
+    annexNation(state, e.annex.nation, e.annex.by, events);
   } else if ("fire_event" in e) {
     const def = state.events.find((d) => d.id === e.fire_event);
     if (def) for (const n of def.fire_for) fireEvent(state, def, n, events);

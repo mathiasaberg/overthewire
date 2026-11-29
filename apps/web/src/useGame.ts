@@ -64,9 +64,32 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       return entry(`${province(e.province)} transferred to ${nation(e.to)}`, e.to === you ? "good" : e.from === you ? "bad" : "info");
     case "capitulated":
       return entry(
-        `${nation(e.nation)} has capitulated${e.to ? ` – ${nation(e.to)} occupies the rest` : ""}`,
-        e.nation === you ? "bad" : e.to === you ? "good" : "info",
+        `${nation(e.nation)} has capitulated and is partitioned among the occupiers`,
+        e.nation === you ? "bad" : prev.wars.some(([a, b]) => (a === you && b === e.nation) || (b === you && a === e.nation)) ? "good" : "info",
       );
+    case "nationAnnexed":
+      return entry(
+        `${nation(e.nation)} has been annexed${e.by ? ` by ${nation(e.by)}` : ""}`,
+        e.nation === you ? "bad" : e.by === you ? "good" : "info",
+      );
+    case "peaceProposed":
+      if (e.to === you) return entry(`${nation(e.from)} proposes peace`, "info");
+      if (e.from === you) return entry(`Peace offer sent to ${nation(e.to)}`, "info");
+      return null;
+    case "peaceRejected":
+      if (e.from === you) return entry(`${nation(e.to)} ${e.reason === "expired" ? "did not answer" : "rejected"} our peace offer`, "bad");
+      if (e.to === you) return entry(`We ${e.reason === "expired" ? "let the peace offer from" : "rejected the peace offer from"} ${nation(e.from)}${e.reason === "expired" ? " expire" : ""}`, "info");
+      return null;
+    case "peaceSigned": {
+      const terms =
+        e.gained === 0 && e.lost === 0
+          ? "white peace"
+          : [e.gained && `${nation(e.from)} gains ${e.gained} province${e.gained > 1 ? "s" : ""}`, e.lost && `${nation(e.to)} gains ${e.lost}`]
+              .filter(Boolean)
+              .join(", ");
+      const involved = e.from === you || e.to === you;
+      return entry(`Peace between ${nation(e.from)} and ${nation(e.to)} (${terms})`, involved ? "good" : "info");
+    }
     case "battleStarted": {
       const b = state.battles[e.province];
       const involved = b && [...b.attackers, ...b.defenders].some((id) => unit(id)?.owner === you);

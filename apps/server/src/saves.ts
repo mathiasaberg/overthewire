@@ -32,6 +32,10 @@ export function readSave(path: string): SaveFile {
   if (data.version !== 1 || !data.state || typeof data.state.tick !== "number") {
     throw new Error(`Ogiltig sparfil: ${path}`);
   }
+  // Fält som tillkommit efter att sparfilen skrevs.
+  data.state.peaceOffers ??= [];
+  data.state.peaceCooldowns ??= {};
+  data.state.warStart ??= {};
   return data;
 }
 

@@ -2,13 +2,15 @@
  * Kapitulation. En nation ger upp när huvudstaden är ockuperad och den kontrollerar
  * mindre än en viss andel (35 %) av sina egna provinser.
  *
- * Förenklad modell tills fredsförhandlingar finns:
- * - Krigen med nationen upphör och dess enheter upplöses.
- * - Provinser som fortfarande kontrolleras av nationen ockuperas av den fiende
- *   som står närmast (räknat i steg genom landet), så att landet delas längs fronterna.
- * - Ägandet ändras inte – det avgörs senare (events eller fred).
+ * Kapitulation är annektering genom erövring:
+ * - Provinser som fortfarande kontrolleras av nationen tas över av den fiende som står
+ *   närmast (räknat i steg genom landet), så att landet delas längs fronterna.
+ * - Varje ockupant blir ägare till det den håller. Land som nationen själv ockuperade
+ *   lämnas tillbaka till ägarna.
+ * - Nationen upphör: krigen med den tar slut och dess enheter upplöses.
  */
 import { atWar } from "./diplomacy.js";
+import { afterTerritoryChange, eliminateNation } from "./peace.js";
 import type { GameState, NationTag } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -60,17 +62,21 @@ function capitulate(state: GameState, tag: NationTag, events: SimEvent[]) {
       queue.push(n);
     }
   }
-  for (const p of Object.values(state.provinces)) {
+  for (const id of Object.keys(state.provinces).sort()) {
+    const p = state.provinces[id]!;
+    if (p.controller === tag && p.owner !== tag) {
+      p.controller = p.owner; // ockuperat land lämnas tillbaka
+      continue;
+    }
     if (p.controller === tag) {
       const to = nearest.get(p.id) ?? main;
       if (to) p.controller = to;
     }
+    if (p.owner === tag && p.controller !== tag) {
+      p.owner = p.controller;
+    }
   }
-  for (const id of Object.keys(state.units).sort()) {
-    if (state.units[id]!.owner === tag) delete state.units[id];
-  }
-  state.wars = state.wars.filter(([a, b]) => a !== tag && b !== tag);
-  state.pendingEvents = state.pendingEvents.filter((p) => p.nation !== tag);
-  state.capitulated.push(tag);
   events.push({ type: "capitulated", nation: tag, to: main ?? null });
+  eliminateNation(state, tag, main ?? null, events, true);
+  afterTerritoryChange(state);
 }

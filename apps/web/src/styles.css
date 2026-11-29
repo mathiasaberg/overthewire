@@ -244,3 +244,50 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .nosupply { color: #c0301e; font-weight: bold; }
 .maptooltip .lowsupply { color: #ffbe5c; }
 .maptooltip .nosupply { color: #ff7a66; }
+
+/* --- Fred --------------------------------------------------------------- */
+.warchip {
+  font: inherit; font-size: 0.95em; color: #ffd2c6; background: rgba(139, 46, 31, 0.55);
+  border: 1px solid rgba(255, 180, 160, 0.5); border-radius: 10px; padding: 1px 9px; margin-left: 4px;
+  min-height: 0; cursor: pointer;
+}
+.warchip:hover { background: rgba(170, 56, 38, 0.85); }
+.peacedialog { width: min(640px, calc(100% - 24px)); }
+.peacedialog h3 { margin: 0 0 6px; font-size: 1em; }
+.peacedialog .closex {
+  position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 1.5em; line-height: 1;
+  padding: 2px 6px; min-height: 0; cursor: pointer; color: var(--ink);
+}
+.peacescore { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.peacescore .good, .verdict.good { color: #2f6b2a; }
+.peacescore .bad, .verdict.bad { color: #9b2c1c; }
+.scorebar { position: relative; flex: 1; height: 10px; background: rgba(43, 42, 36, 0.15); border-radius: 5px; overflow: hidden; }
+.scorebar .fill { position: absolute; top: 0; bottom: 0; }
+.scorebar .fill.pos { background: #5e8a4c; }
+.scorebar .fill.neg { background: #b0503a; }
+.scorebar .mid { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: var(--ink); }
+.peacepresets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.peacepresets button { padding: 4px 10px; min-height: 0; font-size: 0.9em; }
+.peacecols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.peacecols .count { font-weight: normal; opacity: 0.6; margin-left: 4px; }
+.peacelist {
+  list-style: none; margin: 0; padding: 4px 6px; max-height: 220px; overflow-y: auto;
+  background: rgba(255, 255, 255, 0.35); border: 1px solid rgba(43, 42, 36, 0.25); border-radius: 3px;
+}
+.peacelist li label { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; font-size: 0.92em; }
+.peacelist .pname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.peacelist .pval { color: #8a6a12; }
+.peacelist .ptag { font-size: 0.8em; opacity: 0.65; white-space: nowrap; }
+.peaceempty { opacity: 0.6; font-style: italic; }
+.peacesummary { margin-top: 12px; display: grid; gap: 4px; font-size: 0.95em; }
+.peacecost { opacity: 0.8; }
+.verdict { font-weight: 600; }
+.peaceactions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.peaceactions .primary { background: var(--ink); color: #efe6cf; }
+.peaceactions button:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 560px) {
+  .peacecols { grid-template-columns: 1fr; }
+  .peacelist { max-height: 150px; }
+}
+.peacelist input[type="checkbox"] { width: auto; min-height: 0; height: auto; margin: 0; padding: 0; flex: none; }
+.peacelist li label { min-height: 0; }

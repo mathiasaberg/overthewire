@@ -7,6 +7,7 @@ import {
   formatDate,
   nextRandom,
   step,
+  warScore,
   type GameState,
   type SimEvent,
   type Unit,
@@ -56,6 +57,9 @@ function makeState(): GameState {
     // Som standard spelas alla av människor, så att AI:n inte lägger sig i testerna.
     humanNations: ["GER", "POL", "SWE"],
     capitulated: [],
+    peaceOffers: [],
+    warStart: {},
+    peaceCooldowns: {},
     settings: { historicalAI: false },
     supply: {},
     nextUnitSeq: 1,
@@ -260,6 +264,9 @@ describe("kapitulation", () => {
     expect(atWar(s, "GER", "POL")).toBe(false);
     expect(s.units.p1).toBeUndefined();
     expect(applyOrder(s, "POL", { type: "declareWar", target: "GER" }).ok).toBe(false);
+    // Kapitulation = annektering: ockupanten blir ägare.
+    expect(s.provinces.x!.owner).toBe("GER");
+    expect(s.provinces.y!.owner).toBe("GER");
   });
 
   it("med huvudstaden kvar kapitulerar man inte", () => {
@@ -269,6 +276,134 @@ describe("kapitulation", () => {
     s.provinces.y!.controller = "GER";
     run(s, 48);
     expect(s.capitulated).toEqual([]);
+  });
+});
+
+describe("fred", () => {
+  /** GER mot POL (AI). POL har huvudstad i x (värd 3) och y (värd 1). */
+  function war() {
+    const s = makeState();
+    s.nations.POL!.capital = "x";
+    s.humanNations = ["GER", "SWE"];
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    s.warStart["GER-POL"] = -31 * 24; // kriget har pågått en månad
+    return s;
+  }
+
+  it("krigspoäng räknas på ockuperat land viktat efter värde", () => {
+    const s = war();
+    expect(warScore(s, "GER", "POL")).toBe(0);
+    s.provinces.y!.controller = "GER";
+    expect(warScore(s, "GER", "POL")).toBe(25);
+    expect(warScore(s, "POL", "GER")).toBe(-25);
+    s.provinces.a!.controller = "POL";
+    expect(warScore(s, "GER", "POL")).toBe(25 - 33);
+  });
+
+  it("AI förhandlar inte i ett ungt krig, och man får vänta innan nästa förslag", () => {
+    const s = war();
+    s.warStart["GER-POL"] = 0;
+    const r = applyOrder(s, "GER", { type: "proposePeace", target: "POL", demands: [], concessions: [] });
+    expect(r.ok && r.events?.some((e) => e.type === "peaceRejected")).toBe(true);
+    expect(atWar(s, "GER", "POL")).toBe(true);
+    expect(applyOrder(s, "GER", { type: "proposePeace", target: "POL", demands: [], concessions: [] }).ok).toBe(false);
+    run(s, 7 * 24);
+    expect(applyOrder(s, "GER", { type: "proposePeace", target: "POL", demands: [], concessions: [] }).ok).toBe(true);
+  });
+
+  it("efter en månad av dödläge godtar AI vitfred; den som ligger efter måste ge upp det motparten håller", () => {
+    const s = war();
+    const r = applyOrder(s, "GER", { type: "proposePeace", target: "POL", demands: [], concessions: [] });
+    expect(r.ok && r.events?.some((e) => e.type === "peaceSigned")).toBe(true);
+
+    const t = war();
+    t.provinces.a!.controller = "POL"; // POL håller en av tre tyska provinser
+    expect(applyOrder(t, "GER", { type: "proposePeace", target: "POL", demands: [], concessions: [] }).ok).toBe(true);
+    expect(atWar(t, "GER", "POL")).toBe(true);
+    t.peaceCooldowns = {};
+    applyOrder(t, "GER", { type: "proposePeace", target: "POL", demands: [], concessions: ["a"] });
+    expect(atWar(t, "GER", "POL")).toBe(false);
+    expect(t.provinces.a!.owner).toBe("POL");
+  });
+
+  it("AI godtar att den som leder behåller det den håller, men inte den som ligger efter", () => {
+    const s = war();
+    s.provinces.y!.controller = "GER";
+    s.provinces.a!.controller = "POL";
+    s.provinces.c!.controller = "POL"; // POL håller 2 av 3 tyska provinser → GER ligger efter
+    expect(applyOrder(s, "GER", { type: "proposePeace", target: "POL", demands: ["y"], concessions: [] }).ok).toBe(true);
+    expect(atWar(s, "GER", "POL")).toBe(true); // avböjt
+
+    const t = war();
+    t.provinces.y!.controller = "GER"; // GER leder med 25 och kräver bara det den håller
+    addUnit(t, "g1", "GER", "y");
+    const r = applyOrder(t, "GER", { type: "proposePeace", target: "POL", demands: ["y"], concessions: [] });
+    expect(r.ok && r.events?.some((e) => e.type === "peaceSigned")).toBe(true);
+    expect(atWar(t, "GER", "POL")).toBe(false);
+    expect(t.provinces.y!.owner).toBe("GER");
+    expect(t.provinces.x!.owner).toBe("POL");
+    expect(t.units.g1!.location).toBe("y"); // står nu i eget land
+  });
+
+  it("vid fred lämnas övrigt ockuperat land tillbaka och trupper i främmande land flyttas hem", () => {
+    const s = war();
+    s.humanNations = ["GER", "POL", "SWE"];
+    s.provinces.y!.controller = "GER";
+    addUnit(s, "g1", "GER", "y");
+    expect(applyOrder(s, "GER", { type: "proposePeace", target: "POL", demands: [], concessions: [] }).ok).toBe(true);
+    expect(s.peaceOffers).toHaveLength(1);
+    expect(applyOrder(s, "GER", { type: "respondPeace", offerId: s.peaceOffers[0]!.id, accept: true }).ok).toBe(false);
+    expect(applyOrder(s, "POL", { type: "respondPeace", offerId: s.peaceOffers[0]!.id, accept: true }).ok).toBe(true);
+    expect(atWar(s, "GER", "POL")).toBe(false);
+    expect(s.provinces.y!.controller).toBe("POL");
+    expect(s.units.g1!.location).toBe("b"); // närmaste egna provins
+  });
+
+  it("obesvarade förslag går ut", () => {
+    const s = war();
+    s.humanNations = ["GER", "POL", "SWE"];
+    applyOrder(s, "GER", { type: "proposePeace", target: "POL", demands: [], concessions: [] });
+    const events = run(s, 14 * 24);
+    expect(events.some((e) => e.type === "peaceRejected" && e.reason === "expired")).toBe(true);
+    expect(s.peaceOffers).toEqual([]);
+  });
+
+  it("annektering: kräver man allt och motparten godtar upphör nationen", () => {
+    const s = war();
+    s.humanNations = ["GER", "POL", "SWE"];
+    addUnit(s, "p1", "POL", "y");
+    applyOrder(s, "GER", { type: "proposePeace", target: "POL", demands: ["x", "y"], concessions: [] });
+    applyOrder(s, "POL", { type: "respondPeace", offerId: s.peaceOffers[0]!.id, accept: true });
+    expect(s.provinces.x!.owner).toBe("GER");
+    expect(s.capitulated).toEqual(["POL"]);
+    expect(s.units.p1).toBeUndefined();
+  });
+
+  it("annektering via event, och huvudstaden flyttas när den lämnas över", () => {
+    const s = makeState();
+    s.nations.POL!.capital = "x";
+    s.events = [
+      {
+        id: "baltic", title: "", description: "", fire_for: ["GER"], trigger: { date_after: "1939-09-01" },
+        mean_time_to_happen_days: 0,
+        options: [{ id: "go", text: "", ai_weight: 1, historical: true, effects: [{ transfer_province: { province: "x", to: "GER" } }] }],
+      },
+    ];
+    s.humanNations = [];
+    run(s, 24);
+    expect(s.provinces.x!.owner).toBe("GER");
+    expect(s.nations.POL!.capital).toBe("y");
+    s.events = [
+      {
+        id: "annex", title: "", description: "", fire_for: ["GER"], trigger: { date_after: "1939-09-01" },
+        mean_time_to_happen_days: 0,
+        options: [{ id: "go", text: "", ai_weight: 1, historical: true, effects: [{ annex: { nation: "POL", by: "GER" } }] }],
+      },
+    ];
+    const events = run(s, 24);
+    expect(events.some((e) => e.type === "nationAnnexed" && e.nation === "POL" && e.by === "GER")).toBe(true);
+    expect(s.provinces.y!.owner).toBe("GER");
+    expect(s.capitulated).toEqual(["POL"]);
   });
 });
 

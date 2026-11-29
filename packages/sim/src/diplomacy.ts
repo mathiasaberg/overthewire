@@ -13,7 +13,9 @@ export function atWar(state: GameState, a: NationTag, b: NationTag): boolean {
 /** Lägger till ett krig. Returnerar false om det redan finns eller är ogiltigt. */
 export function addWar(state: GameState, a: NationTag, b: NationTag): boolean {
   if (a === b || !state.nations[a] || !state.nations[b] || atWar(state, a, b)) return false;
-  state.wars.push(pair(a, b));
+  const [x, y] = pair(a, b);
+  state.wars.push([x, y]);
+  (state.warStart ??= {})[`${x}-${y}`] = state.tick;
   state.wars.sort((p, q) => (p[0] + p[1] < q[0] + q[1] ? -1 : 1));
   return true;
 }

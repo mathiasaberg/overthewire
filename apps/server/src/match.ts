@@ -34,6 +34,8 @@ export class Match {
   private sentOwners = new Map<string, string>();
   private sentPending = "";
   private sentCapitulated = "";
+  private sentPeace = "";
+  private sentNations = "";
   private sentSupply = "";
   private sentTick = -1;
 
@@ -143,6 +145,8 @@ export class Match {
     this.sentOwners = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.owner]));
     this.sentPending = JSON.stringify(this.state.pendingEvents);
     this.sentCapitulated = JSON.stringify(this.state.capitulated);
+    this.sentPeace = JSON.stringify(this.state.peaceOffers);
+    this.sentNations = JSON.stringify(this.state.nations);
     this.sentSupply = JSON.stringify(this.state.supply);
     this.sentTick = this.state.tick;
   }
@@ -176,6 +180,7 @@ export class Match {
     const wars = JSON.stringify(this.state.wars);
     if (wars !== this.sentWars) {
       patch.wars = this.state.wars;
+      patch.warStart = this.state.warStart;
       this.sentWars = wars;
     }
     for (const p of Object.values(this.state.provinces)) {
@@ -194,6 +199,16 @@ export class Match {
       patch.capitulated = this.state.capitulated;
       this.sentCapitulated = capitulated;
     }
+    const peace = JSON.stringify(this.state.peaceOffers);
+    if (peace !== this.sentPeace) {
+      patch.peaceOffers = this.state.peaceOffers;
+      this.sentPeace = peace;
+    }
+    const nations = JSON.stringify(this.state.nations);
+    if (nations !== this.sentNations) {
+      patch.nations = this.state.nations;
+      this.sentNations = nations;
+    }
     const supply = JSON.stringify(this.state.supply);
     if (supply !== this.sentSupply) {
       patch.supply = this.state.supply;
@@ -204,6 +219,8 @@ export class Match {
       patch.owners !== undefined ||
       patch.pendingEvents !== undefined ||
       patch.capitulated !== undefined ||
+      patch.peaceOffers !== undefined ||
+      patch.nations !== undefined ||
       patch.units.length > 0 ||
       patch.removedUnits.length > 0 ||
       patch.provinces.length > 0 ||

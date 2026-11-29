@@ -1,0 +1,313 @@
+/**
+ * Fred och annektering.
+ *
+ * - Krigspoäng (−100…100) mäter hur det går i ett krig: hur stor del av motståndarens land
+ *   (viktat efter värde) man ockuperar, minus hur stor del av det egna landet motståndaren håller.
+ * - Ett fredsförslag består av krav (provinser motståndaren äger som ska bli ens egna) och
+ *   eftergifter (egna provinser som lämnas över). Allt annat ockuperat land mellan parterna
+ *   lämnas tillbaka. Inga krav och inga eftergifter = vitfred.
+ * - AI:n godtar ett förslag om "priset" (kravens värde minus eftergifternas) inte överstiger
+ *   förslagsställarens krigspoäng, och inte under krigets första 30 dagar om ingen leder stort.
+ *   Krav på land man inte håller kostar dubbelt. En människa får förslaget och svarar själv.
+ * - Kräver man allt motståndaren äger blir det annektering: nationen upphör.
+ *
+ * Kapitulation (capitulation.ts) är annektering genom erövring: landet delas mellan
+ * ockupanterna längs fronterna.
+ */
+import { atWar } from "./diplomacy.js";
+import type { GameState, NationTag, PeaceOffer, Province, ProvinceId } from "./state.js";
+import type { SimEvent } from "./tick.js";
+import { HOURS_PER_DAY } from "./time.js";
+
+/** Så länge ett förslag gäller innan det räknas som avböjt. */
+export const PEACE_OFFER_HOURS = 14 * HOURS_PER_DAY;
+/** Efter ett avslag dröjer det så här länge innan samma nation kan föreslå fred igen. */
+export const PEACE_COOLDOWN_HOURS = 7 * HOURS_PER_DAY;
+
+/** En provins värde vid fredsförhandling: huvudstäder och storstäder väger tyngre. */
+export function provinceValue(state: GameState, p: Province): number {
+  const isCapital = state.nations[p.owner]?.capital === p.id;
+  return 1 + (isCapital ? 2 : 0) + (p.terrain === "urban" ? 1 : 0);
+}
+
+function ownedValue(state: GameState, tag: NationTag): number {
+  let v = 0;
+  for (const p of Object.values(state.provinces)) if (p.owner === tag) v += provinceValue(state, p);
+  return v;
+}
+
+/** Krigspoäng för `a` mot `b`: positivt om `a` ligger bäst till. */
+export function warScore(state: GameState, a: NationTag, b: NationTag): number {
+  let aHolds = 0, bHolds = 0;
+  for (const p of Object.values(state.provinces)) {
+    if (p.owner === b && p.controller === a) aHolds += provinceValue(state, p);
+    else if (p.owner === a && p.controller === b) bHolds += provinceValue(state, p);
+  }
+  const va = ownedValue(state, a), vb = ownedValue(state, b);
+  const score = (vb ? (100 * aHolds) / vb : 0) - (va ? (100 * bHolds) / va : 0);
+  return Math.round(Math.max(-100, Math.min(100, score)));
+}
+
+export interface PeaceTerms {
+  from: NationTag;
+  to: NationTag;
+  demands: ProvinceId[];
+  concessions: ProvinceId[];
+}
+
+/**
+ * Priset för förslaget, i krigspoäng ur förslagsställarens perspektiv.
+ * Krav på land man inte håller kostar dubbelt; eftergifter av land motståndaren redan håller
+ * är värda mindre än land de får "gratis".
+ */
+export function peaceCost(state: GameState, t: PeaceTerms): number {
+  const vTo = ownedValue(state, t.to) || 1, vFrom = ownedValue(state, t.from) || 1;
+  let cost = 0;
+  for (const id of t.demands) {
+    const p = state.provinces[id];
+    if (p) cost += (100 * provinceValue(state, p) * (p.controller === t.from ? 1 : 2)) / vTo;
+  }
+  for (const id of t.concessions) {
+    const p = state.provinces[id];
+    if (p) cost -= (100 * provinceValue(state, p) * (p.controller === t.to ? 1 : 2)) / vFrom;
+  }
+  return Math.round(cost);
+}
+
+/** Under så här många dagar förhandlar AI:n inte, om inte någon leder stort. */
+export const PEACE_MIN_WAR_DAYS = 30;
+/** Krigspoäng (för någon av parterna) som gör att AI:n förhandlar även i ett ungt krig. */
+export const PEACE_DECISIVE_SCORE = 50;
+
+/** Hur många dagar kriget pågått. */
+export function warDays(state: GameState, a: NationTag, b: NationTag): number {
+  const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+  return Math.floor((state.tick - (state.warStart?.[key] ?? 0)) / HOURS_PER_DAY);
+}
+
+export interface PeaceVerdict {
+  accept: boolean;
+  cost: number;
+  /** Högsta pris AI:n godtar (= förslagsställarens krigspoäng). */
+  limit: number;
+  /** Satt när AI:n inte förhandlar alls än (kriget är för ungt). */
+  tooEarly?: number;
+}
+
+/**
+ * AI:ns bedömning av ett förslag: priset får inte överstiga förslagsställarens krigspoäng.
+ * Den som leder kan alltså behålla det den håller (eller få vitfred); den som ligger efter
+ * måste ge upp minst det motparten håller. I ett ungt krig vill ingen förhandla, om inte
+ * någon av parterna leder stort.
+ */
+export function judgePeace(state: GameState, t: PeaceTerms): PeaceVerdict {
+  const score = warScore(state, t.from, t.to);
+  const cost = peaceCost(state, t);
+  const days = warDays(state, t.from, t.to);
+  if (days < PEACE_MIN_WAR_DAYS && Math.abs(score) < PEACE_DECISIVE_SCORE) {
+    return { accept: false, cost, limit: score, tooEarly: PEACE_MIN_WAR_DAYS - days };
+  }
+  return { accept: cost <= score, cost, limit: score };
+}
+
+/** Skulle AI:n godta förslaget? */
+export function aiAcceptsPeace(state: GameState, t: PeaceTerms): boolean {
+  return judgePeace(state, t).accept;
+}
+
+/** Kontrollerar villkoren. Returnerar ett felmeddelande (engelska, visas för spelaren) eller null. */
+export function validatePeace(state: GameState, t: PeaceTerms): string | null {
+  if (t.from === t.to) return "You cannot make peace with yourself";
+  if (!state.nations[t.to] || state.capitulated.includes(t.to)) return "Unknown nation";
+  if (!atWar(state, t.from, t.to)) return "You are not at war with that nation";
+  const seen = new Set<string>();
+  for (const id of [...t.demands, ...t.concessions]) {
+    if (seen.has(id)) return "A province is listed twice";
+    seen.add(id);
+  }
+  for (const id of t.demands) if (state.provinces[id]?.owner !== t.to) return `${state.provinces[id]?.name ?? id} is not theirs to give`;
+  for (const id of t.concessions) if (state.provinces[id]?.owner !== t.from) return `${state.provinces[id]?.name ?? id} is not yours to give`;
+  return null;
+}
+
+/** Ett nytt förslag (order från spelare). AI-mottagare svarar direkt. */
+export function proposePeace(state: GameState, t: PeaceTerms, events: SimEvent[]): string | null {
+  const err = validatePeace(state, t);
+  if (err) return err;
+  if (state.peaceOffers.some((o) => (o.from === t.from && o.to === t.to) || (o.from === t.to && o.to === t.from))) {
+    return "A peace offer between you is already waiting for an answer";
+  }
+  const cooldown = state.peaceCooldowns[`${t.from}>${t.to}`];
+  if (cooldown !== undefined && state.tick < cooldown) {
+    const days = Math.ceil((cooldown - state.tick) / HOURS_PER_DAY);
+    return `They refused recently. Wait ${days} more ${days === 1 ? "day" : "days"}`;
+  }
+  const offer: PeaceOffer = {
+    id: `peace:${state.tick}:${t.from}:${t.to}`,
+    from: t.from,
+    to: t.to,
+    demands: [...t.demands].sort(),
+    concessions: [...t.concessions].sort(),
+    createdTick: state.tick,
+    expiresTick: state.tick + PEACE_OFFER_HOURS,
+  };
+  events.push({ type: "peaceProposed", offerId: offer.id, from: t.from, to: t.to });
+  if (state.humanNations.includes(t.to)) {
+    state.peaceOffers.push(offer);
+  } else if (aiAcceptsPeace(state, offer)) {
+    signPeace(state, offer, events);
+  } else {
+    reject(state, offer, "declined", events);
+  }
+  return null;
+}
+
+/** Mottagaren svarar på ett förslag. */
+export function respondPeace(state: GameState, issuer: NationTag, offerId: string, accept: boolean, events: SimEvent[]): string | null {
+  const offer = state.peaceOffers.find((o) => o.id === offerId);
+  if (!offer) return "That peace offer is no longer valid";
+  if (offer.to !== issuer) return "That peace offer is not addressed to you";
+  state.peaceOffers = state.peaceOffers.filter((o) => o.id !== offerId);
+  if (!accept) {
+    reject(state, offer, "declined", events);
+    return null;
+  }
+  const err = validatePeace(state, offer);
+  if (err) return "The situation has changed; the offer is no longer valid";
+  signPeace(state, offer, events);
+  return null;
+}
+
+function reject(state: GameState, offer: PeaceOffer, reason: "declined" | "expired", events: SimEvent[]) {
+  state.peaceCooldowns[`${offer.from}>${offer.to}`] = state.tick + PEACE_COOLDOWN_HOURS;
+  events.push({ type: "peaceRejected", offerId: offer.id, from: offer.from, to: offer.to, reason });
+}
+
+/** Varje timme: förslag som gått ut avböjs, ogiltiga tas bort, AI svarar om spelaren lämnat. */
+export function processPeace(state: GameState, events: SimEvent[]) {
+  for (const offer of [...state.peaceOffers]) {
+    if (!state.peaceOffers.includes(offer)) continue;
+    if (validatePeace(state, offer)) {
+      state.peaceOffers = state.peaceOffers.filter((o) => o !== offer);
+      continue;
+    }
+    if (!state.humanNations.includes(offer.to)) {
+      respondPeace(state, offer.to, offer.id, aiAcceptsPeace(state, offer), events);
+    } else if (state.tick >= offer.expiresTick) {
+      state.peaceOffers = state.peaceOffers.filter((o) => o !== offer);
+      reject(state, offer, "expired", events);
+    }
+  }
+  for (const k of Object.keys(state.peaceCooldowns).sort()) {
+    if (state.tick >= state.peaceCooldowns[k]!) delete state.peaceCooldowns[k];
+  }
+}
+
+/** Verkställer freden: land byter ägare, resten lämnas tillbaka, kriget upphör. */
+export function signPeace(state: GameState, t: PeaceTerms, events: SimEvent[]) {
+  const transfer = (id: ProvinceId, to: NationTag) => {
+    const p = state.provinces[id];
+    if (!p) return;
+    p.owner = p.controller = to;
+  };
+  // Ägarbytena syns i kartan; loggen får en sammanfattning (peaceSigned).
+  for (const id of t.demands) transfer(id, t.from);
+  for (const id of t.concessions) transfer(id, t.to);
+  // Övrigt ockuperat land mellan parterna återgår till ägaren.
+  for (const id of Object.keys(state.provinces).sort()) {
+    const p = state.provinces[id]!;
+    if ((p.owner === t.from && p.controller === t.to) || (p.owner === t.to && p.controller === t.from)) p.controller = p.owner;
+  }
+  const [a, b] = t.from < t.to ? [t.from, t.to] : [t.to, t.from];
+  state.wars = state.wars.filter(([x, y]) => !(x === a && y === b));
+  delete state.warStart[`${a}-${b}`];
+  state.peaceOffers = state.peaceOffers.filter((o) => !((o.from === a && o.to === b) || (o.from === b && o.to === a)));
+  events.push({ type: "peaceSigned", from: t.from, to: t.to, gained: t.demands.length, lost: t.concessions.length });
+
+  for (const tag of [t.from, t.to]) {
+    const other = tag === t.from ? t.to : t.from;
+    if (!Object.values(state.provinces).some((p) => p.owner === tag)) eliminateNation(state, tag, other, events);
+  }
+  afterTerritoryChange(state);
+}
+
+/**
+ * Annektering (t.ex. via event): nationen upphör och allt den äger går till `by`.
+ * Land som nationen ockuperade av andra lämnas tillbaka till ägarna.
+ */
+export function annexNation(state: GameState, tag: NationTag, by: NationTag, events: SimEvent[]) {
+  if (tag === by || !state.nations[tag] || !state.nations[by] || state.capitulated.includes(tag)) return;
+  for (const id of Object.keys(state.provinces).sort()) {
+    const p = state.provinces[id]!;
+    if (p.owner === tag) {
+      p.owner = p.controller = by;
+    } else if (p.controller === tag) {
+      p.controller = p.owner;
+    }
+  }
+  eliminateNation(state, tag, by, events);
+  afterTerritoryChange(state);
+}
+
+/** Nationen är ute ur spelet: enheter upplöses, krig, events och förslag försvinner. */
+export function eliminateNation(state: GameState, tag: NationTag, by: NationTag | null, events: SimEvent[], silent = false) {
+  if (state.capitulated.includes(tag)) return;
+  for (const id of Object.keys(state.units).sort()) {
+    if (state.units[id]!.owner === tag) delete state.units[id];
+  }
+  state.wars = state.wars.filter(([a, b]) => a !== tag && b !== tag);
+  state.pendingEvents = state.pendingEvents.filter((p) => p.nation !== tag);
+  state.peaceOffers = state.peaceOffers.filter((o) => o.from !== tag && o.to !== tag);
+  state.capitulated.push(tag);
+  if (!silent) events.push({ type: "nationAnnexed", nation: tag, by });
+}
+
+/**
+ * Städar efter att land bytt ägare eller krig upphört:
+ * - enheter i land de inte längre får vara i flyttas hem (närmaste egna provins),
+ * - nationer vars huvudstad gått förlorad får en ny (närmaste egna provins).
+ */
+export function afterTerritoryChange(state: GameState) {
+  for (const id of Object.keys(state.units).sort()) {
+    const u = state.units[id]!;
+    const loc = state.provinces[u.location];
+    if (!loc || loc.controller === u.owner || atWar(state, u.owner, loc.controller)) continue;
+    const home = nearest(state, u.location, (p) => p.controller === u.owner);
+    if (!home) {
+      delete state.units[id];
+      continue;
+    }
+    u.location = home;
+    u.path = [];
+    u.progress = 0;
+  }
+  for (const tag of Object.keys(state.nations).sort()) {
+    const n = state.nations[tag]!;
+    if (!n.capital || state.capitulated.includes(tag)) continue;
+    if (state.provinces[n.capital]?.owner === tag) continue;
+    const next = nearest(state, n.capital, (p) => p.owner === tag && p.controller === tag) ?? nearest(state, n.capital, (p) => p.owner === tag);
+    if (next) n.capital = next;
+  }
+}
+
+/** Närmaste provins (i steg) som uppfyller villkoret. Sorterad BFS för determinism. */
+function nearest(state: GameState, start: ProvinceId, ok: (p: Province) => boolean): ProvinceId | null {
+  const seen = new Set([start]);
+  let frontier = [start];
+  while (frontier.length) {
+    const next: ProvinceId[] = [];
+    for (const id of frontier) {
+      const p = state.provinces[id];
+      if (!p) continue;
+      if (ok(p)) return id;
+      for (const n of [...p.neighbors].sort()) {
+        if (!seen.has(n)) {
+          seen.add(n);
+          next.push(n);
+        }
+      }
+    }
+    frontier = next.sort();
+  }
+  return null;
+}

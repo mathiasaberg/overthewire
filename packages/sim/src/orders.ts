@@ -1,6 +1,7 @@
 import { addWar } from "./diplomacy.js";
 import { chooseEventOption } from "./events.js";
 import { findPath } from "./pathfinding.js";
+import { proposePeace, respondPeace } from "./peace.js";
 import type { GameState, NationTag, ProvinceId, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -8,7 +9,9 @@ export type Order =
   | { type: "move"; unitId: UnitId; target: ProvinceId }
   | { type: "halt"; unitId: UnitId }
   | { type: "declareWar"; target: NationTag }
-  | { type: "eventChoice"; key: string; option: string };
+  | { type: "eventChoice"; key: string; option: string }
+  | { type: "proposePeace"; target: NationTag; demands: ProvinceId[]; concessions: ProvinceId[] }
+  | { type: "respondPeace"; offerId: string; accept: boolean };
 
 export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reason: string };
 
@@ -22,6 +25,16 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
   if (order.type === "eventChoice") {
     const events: SimEvent[] = [];
     const err = chooseEventOption(state, issuer, order.key, order.option, events);
+    return err ? { ok: false, reason: err } : { ok: true, events };
+  }
+  if (order.type === "proposePeace") {
+    const events: SimEvent[] = [];
+    const err = proposePeace(state, { from: issuer, to: order.target, demands: order.demands, concessions: order.concessions }, events);
+    return err ? { ok: false, reason: err } : { ok: true, events };
+  }
+  if (order.type === "respondPeace") {
+    const events: SimEvent[] = [];
+    const err = respondPeace(state, issuer, order.offerId, order.accept, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
   }
   if (order.type === "declareWar") {

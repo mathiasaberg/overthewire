@@ -78,6 +78,20 @@ Inspirerad av HoI2 men förenklad (`packages/sim/src/supply.ts`):
 - Dålig försörjning ger långsammare återhämtning, ingen påfyllning (under 75 %) och lägre stridskraft (ner till 50 %).
 - Kartläget **Supply** (knapp eller V) visar försörjningen i dina provinser. Counters med låg eller ingen försörjning får en orange eller röd varning.
 
+## Fred och annektering
+
+Klicka på ett land i listan "At war with" i toppfältet för att förhandla fred.
+
+- **Krigspoäng** (−100 till +100) är den andel av motståndarens land du ockuperar, minus den andel av ditt land de håller. Andelen viktas efter provinsernas värde: en provins är värd 1, en storstad 2 och en huvudstad 3.
+- **Ett förslag** består av krav (provinser motståndaren äger) och eftergifter (egna provinser). Allt annat ockuperat land mellan er lämnas tillbaka, och trupper på främmande mark flyttas hem. Inga krav och inga eftergifter blir vitfred. Den som kräver allt motståndaren äger annekterar landet.
+- **Snabbval:** White peace, Keep what we hold, Annex och Cede what they hold.
+- **Priset** för ett förslag är kravens värde i krigspoäng minus eftergifternas. Krav på land du inte håller kostar dubbelt.
+- **AI:n** godtar ett förslag om priset inte överstiger din krigspoäng. Under krigets första 30 dagar förhandlar AI:n inte alls, om inte någon av parterna leder med minst 50. Dialogen visar i förväg om AI:n kommer att säga ja.
+- **En mänsklig motpart** får förslaget i en dialog och har 14 speldagar på sig att svara. Efter ett avslag måste du vänta 7 dagar innan du föreslår fred till samma land igen.
+- **Kapitulation är annektering genom erövring.** Landet delas mellan ockupanterna längs fronterna, och varje ockupant blir ägare till det den håller.
+- **Events** kan annektera ett land i fredstid med effekten `annex: { nation, by }`. Scenariot innehåller två sådana: Vilnius lämnas till Litauen (oktober 1939) och Sovjet annekterar Baltikum (juni 1940).
+- **Ny huvudstad:** om en nation förlorar sin huvudstad i en fred får den en ny, den närmaste egna provinsen.
+
 ## Spara och ladda
 
 - Servern autosparar var 30:e speldag och när den stängs av (Ctrl+C) till `apps/server/saves/autosave.json`.

@@ -1,0 +1,251 @@
+import { useMemo, useState } from "react";
+import {
+  HOURS_PER_DAY,
+  judgePeace,
+  warScore,
+  type GameState,
+  type NationTag,
+  type Order,
+  type Province,
+  type ProvinceId,
+} from "@otw/sim";
+
+/** Krigspoäng som en stapel från −100 till 100. */
+function ScoreBar({ score }: { score: number }) {
+  const left = score >= 0 ? 50 : 50 + score / 2;
+  return (
+    <div className="scorebar" title={`War score ${score > 0 ? "+" : ""}${score}`}>
+      <div className={`fill ${score >= 0 ? "pos" : "neg"}`} style={{ left: `${left}%`, width: `${Math.abs(score) / 2}%` }} />
+      <div className="mid" />
+    </div>
+  );
+}
+
+function ProvinceList({
+  state,
+  provinces,
+  chosen,
+  toggle,
+  tagOf,
+}: {
+  state: GameState;
+  provinces: Province[];
+  chosen: Set<ProvinceId>;
+  toggle: (id: ProvinceId) => void;
+  tagOf: (p: Province) => string | null;
+}) {
+  if (provinces.length === 0) return <p className="peaceempty">None</p>;
+  return (
+    <ul className="peacelist">
+      {provinces.map((p) => {
+        const tag = tagOf(p);
+        return (
+          <li key={p.id}>
+            <label>
+              <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />
+              <span className="pname">{p.name}</span>
+              {state.nations[p.owner]?.capital === p.id ? (
+                <span className="pval" title="Capital – worth 3">★</span>
+              ) : p.terrain === "urban" ? (
+                <span className="pval" title="City – worth 2">◆</span>
+              ) : null}
+              {tag && <span className="ptag">{tag}</span>}
+            </label>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Förhandla fred med en nation man är i krig med: krav, eftergifter, krigspoäng och bedömning. */
+export function PeaceDialog({
+  state,
+  you,
+  target,
+  onOrder,
+  onClose,
+}: {
+  state: GameState;
+  you: NationTag;
+  target: NationTag;
+  onOrder: (o: Order) => void;
+  onClose: () => void;
+}) {
+  const them = state.nations[target]?.name ?? target;
+  const score = warScore(state, you, target);
+  const sortHeld = (holder: NationTag) => (a: Province, b: Province) =>
+    Number(b.controller === holder) - Number(a.controller === holder) || a.name.localeCompare(b.name);
+  const theirs = useMemo(
+    () => Object.values(state.provinces).filter((p) => p.owner === target).sort(sortHeld(you)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [state.provinces, target, you],
+  );
+  const ours = useMemo(
+    () => Object.values(state.provinces).filter((p) => p.owner === you).sort(sortHeld(target)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [state.provinces, target, you],
+  );
+  const heldByUs = theirs.filter((p) => p.controller === you).map((p) => p.id);
+  const heldByThem = ours.filter((p) => p.controller === target).map((p) => p.id);
+
+  const [demands, setDemands] = useState<Set<ProvinceId>>(() => new Set(heldByUs));
+  const [concessions, setConcessions] = useState<Set<ProvinceId>>(() => new Set());
+  const toggle = (set: Set<ProvinceId>, setter: (s: Set<ProvinceId>) => void) => (id: ProvinceId) => {
+    const next = new Set(set);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setter(next);
+  };
+
+  const terms = { from: you, to: target, demands: [...demands], concessions: [...concessions] };
+  const { cost, limit, accept: accepts, tooEarly } = judgePeace(state, terms);
+  const human = state.humanNations.includes(target);
+  const annex = theirs.length > 0 && theirs.every((p) => demands.has(p.id));
+  const pending = state.peaceOffers.find((o) => (o.from === you && o.to === target) || (o.from === target && o.to === you));
+  const cooldown = state.peaceCooldowns[`${you}>${target}`];
+  const waitDays = cooldown !== undefined && cooldown > state.tick ? Math.ceil((cooldown - state.tick) / HOURS_PER_DAY) : 0;
+
+  const propose = () => {
+    onOrder({ type: "proposePeace", target, demands: terms.demands, concessions: terms.concessions });
+    onClose();
+  };
+
+  const kind = annex ? "Annexation" : demands.size === 0 && concessions.size === 0 ? "White peace" : "Peace with terms";
+
+  return (
+    <div className="eventdialog peacedialog" role="dialog" aria-label={`Peace with ${them}`}>
+      <button className="closex" onClick={onClose} aria-label="Close">
+        ×
+      </button>
+      <h2>Peace with {them}</h2>
+      <div className="peacescore">
+        <span>War score</span>
+        <ScoreBar score={score} />
+        <strong className={score >= 0 ? "good" : "bad"}>
+          {score > 0 ? "+" : ""}
+          {score}
+        </strong>
+      </div>
+
+      <div className="peacepresets">
+        <button onClick={() => (setDemands(new Set()), setConcessions(new Set()))}>White peace</button>
+        <button onClick={() => (setDemands(new Set(heldByUs)), setConcessions(new Set()))} disabled={heldByUs.length === 0}>
+          Keep what we hold
+        </button>
+        <button onClick={() => (setDemands(new Set(theirs.map((p) => p.id))), setConcessions(new Set()))}>Annex</button>
+        <button onClick={() => (setDemands(new Set()), setConcessions(new Set(heldByThem)))} disabled={heldByThem.length === 0}>
+          Cede what they hold
+        </button>
+      </div>
+
+      <div className="peacecols">
+        <section>
+          <h3>
+            We demand <span className="count">{demands.size}</span>
+          </h3>
+          <ProvinceList
+            state={state}
+            provinces={theirs}
+            chosen={demands}
+            toggle={toggle(demands, setDemands)}
+            tagOf={(p) => (p.controller === you ? "held by us" : null)}
+          />
+        </section>
+        <section>
+          <h3>
+            We give up <span className="count">{concessions.size}</span>
+          </h3>
+          <ProvinceList
+            state={state}
+            provinces={ours}
+            chosen={concessions}
+            toggle={toggle(concessions, setConcessions)}
+            tagOf={(p) => (p.controller === target ? `held by ${them}` : null)}
+          />
+        </section>
+      </div>
+
+      <div className="peacesummary">
+        <div>
+          <strong>{kind}.</strong>{" "}
+          {annex
+            ? `${them} will cease to exist.`
+            : "All other occupied land between us is returned to its owner, and troops on foreign soil go home."}
+        </div>
+        <div className="peacecost">
+          Cost of these terms: <strong>{cost}</strong>
+          {!human && !tooEarly && <> · they accept up to {limit}</>}
+        </div>
+        <div className={`verdict ${human ? "" : accepts ? "good" : "bad"}`}>
+          {human
+            ? `${them} is played by a person and will decide (within 14 days).`
+            : tooEarly
+              ? `${them} will not negotiate yet – the war is too young (${tooEarly} more ${tooEarly === 1 ? "day" : "days"}, unless one side gains a decisive lead).`
+              : accepts
+                ? `${them} is likely to accept.`
+                : `${them} will refuse. Demand less or offer more.`}
+        </div>
+      </div>
+
+      <div className="peaceactions">
+        <button onClick={onClose}>Cancel</button>
+        <button className="primary" onClick={propose} disabled={!!pending || waitDays > 0}>
+          {pending ? "Offer pending…" : waitDays > 0 ? `Refused – wait ${waitDays} d` : "Propose peace"}
+        </button>
+      </div>
+      <p className="eventfoot">Provinces held by the demanding side cost half as much as land it has not taken. ★ capital, ◆ city.</p>
+    </div>
+  );
+}
+
+/** Ett inkommande fredsförslag till spelaren. */
+export function IncomingPeace({ state, you, onOrder }: { state: GameState; you: NationTag; onOrder: (o: Order) => void }) {
+  const offer = state.peaceOffers.find((o) => o.to === you);
+  if (!offer) return null;
+  const them = state.nations[offer.from]?.name ?? offer.from;
+  const names = (ids: ProvinceId[]) => ids.map((id) => state.provinces[id]?.name ?? id);
+  const score = warScore(state, you, offer.from);
+  const days = Math.max(0, Math.ceil((offer.expiresTick - state.tick) / HOURS_PER_DAY));
+  const annex = offer.demands.length > 0 && Object.values(state.provinces).every((p) => p.owner !== you || offer.demands.includes(p.id));
+  return (
+    <div className="eventdialog peacedialog" role="dialog" aria-label={`Peace offer from ${them}`}>
+      <h2>{them} offers peace</h2>
+      <div className="peacescore">
+        <span>War score</span>
+        <ScoreBar score={score} />
+        <strong className={score >= 0 ? "good" : "bad"}>
+          {score > 0 ? "+" : ""}
+          {score}
+        </strong>
+      </div>
+      {annex ? (
+        <p>
+          <strong>{them} demands our annexation.</strong> If we accept, our nation ceases to exist.
+        </p>
+      ) : (
+        <>
+          {offer.demands.length === 0 && offer.concessions.length === 0 && <p>A white peace: no land changes hands.</p>}
+          {offer.demands.length > 0 && (
+            <p>
+              <strong>We give up:</strong> {names(offer.demands).join(", ")}
+            </p>
+          )}
+          {offer.concessions.length > 0 && (
+            <p>
+              <strong>We receive:</strong> {names(offer.concessions).join(", ")}
+            </p>
+          )}
+          <p>All other occupied land between us is returned to its owner.</p>
+        </>
+      )}
+      <div className="eventoptions">
+        <button onClick={() => onOrder({ type: "respondPeace", offerId: offer.id, accept: true })}>Accept</button>
+        <button onClick={() => onOrder({ type: "respondPeace", offerId: offer.id, accept: false })}>Decline – fight on</button>
+      </div>
+      <p className="eventfoot">
+        If we do not answer within {days} {days === 1 ? "day" : "days"}, the offer is declined.
+      </p>
+    </div>
+  );
+}

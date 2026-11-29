@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Battle, GameState, NationTag, PendingEvent, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
+import type { Battle, GameState, Nation, NationTag, PeaceOffer, PendingEvent, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
 
 /** Meddelanden klient → server. Allt som kommer in valideras med Zod på servern. */
 export const ClientMessageSchema = z.discriminatedUnion("type", [
@@ -11,6 +11,13 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("halt"), unitId: z.string() }),
       z.object({ type: z.literal("declareWar"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("eventChoice"), key: z.string().max(100), option: z.string().max(100) }),
+      z.object({
+        type: z.literal("proposePeace"),
+        target: z.string().regex(/^[A-Z]{3}$/),
+        demands: z.array(z.string().max(64)).max(2000),
+        concessions: z.array(z.string().max(64)).max(2000),
+      }),
+      z.object({ type: z.literal("respondPeace"), offerId: z.string().max(100), accept: z.boolean() }),
     ]),
   }),
   z.object({ type: z.literal("setSpeed"), speed: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]) }),
@@ -38,6 +45,11 @@ export interface StatePatch {
   pendingEvents?: PendingEvent[];
   capitulated?: NationTag[];
   supply?: Record<NationTag, Record<ProvinceId, number>>;
+  peaceOffers?: PeaceOffer[];
+  /** Skickas tillsammans med wars. */
+  warStart?: Record<string, number>;
+  /** Nationer (t.ex. ny huvudstad efter en fred). */
+  nations?: Record<NationTag, Nation>;
   /** Provinser vars ägare ändrats (t.ex. genom events). */
   owners?: { id: ProvinceId; owner: NationTag }[];
   /** Händelser för notiser och logg. */
@@ -85,5 +97,8 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   if (patch.supply) next.supply = patch.supply;
   if (patch.battles) next.battles = patch.battles;
   if (patch.wars) next.wars = patch.wars;
+  if (patch.warStart) next.warStart = patch.warStart;
+  if (patch.peaceOffers) next.peaceOffers = patch.peaceOffers;
+  if (patch.nations) next.nations = patch.nations;
   return next;
 }

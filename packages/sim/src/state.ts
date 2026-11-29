@@ -102,6 +102,7 @@ export type Effect =
   | { set_flag: string }
   | { declare_war: { attacker: NationTag; defender: NationTag } }
   | { transfer_province: { province: ProvinceId; to: NationTag } }
+  | { annex: { nation: NationTag; by: NationTag } }
   | { fire_event: string };
 
 export interface EventOption {
@@ -133,6 +134,20 @@ export interface PendingEvent {
   deadlineTick: number;
 }
 
+/** Ett fredsförslag som väntar på svar från en mänsklig spelare. */
+export interface PeaceOffer {
+  id: string;
+  from: NationTag;
+  to: NationTag;
+  /** Provinser som `to` äger och ska lämna över till `from`. */
+  demands: ProvinceId[];
+  /** Provinser som `from` äger och lämnar över till `to`. */
+  concessions: ProvinceId[];
+  createdTick: number;
+  /** Obesvarat efter denna tick = avböjt. */
+  expiresTick: number;
+}
+
 export interface GameSettings {
   /** "Historisk AI": AI-nationer väljer alltid det historiska alternativet i events. */
   historicalAI: boolean;
@@ -152,6 +167,8 @@ export interface GameState {
   units: Record<UnitId, Unit>;
   /** Pågående krig som sorterade par [a, b] där a < b. */
   wars: [NationTag, NationTag][];
+  /** "A-B" (sorterat) → tick då kriget började. */
+  warStart: Record<string, number>;
   /** Pågående strider, per provins. */
   battles: Record<ProvinceId, Battle>;
   /** Alla events i scenariot (statiskt). */
@@ -163,8 +180,12 @@ export interface GameState {
   pendingEvents: PendingEvent[];
   /** Nationer som spelas av människor just nu (sätts av servern). Övriga väljer via AI. */
   humanNations: NationTag[];
-  /** Nationer som har kapitulerat. */
+  /** Nationer som är ute ur spelet (kapitulerat eller annekterats). */
   capitulated: NationTag[];
+  /** Fredsförslag som väntar på svar. */
+  peaceOffers: PeaceOffer[];
+  /** "FRÅN>TILL" → tick då FRÅN får föreslå fred till TILL igen (efter ett avslag). */
+  peaceCooldowns: Record<string, number>;
   /** Försörjningsnivå 0–1 per nation och kontrollerad provins (räknas om varje timme). */
   supply: Record<NationTag, Record<ProvinceId, number>>;
   settings: GameSettings;

@@ -128,6 +128,7 @@ export const EffectSchema = z.union([
   z.object({ set_flag: z.string() }).strict(),
   z.object({ declare_war: z.object({ attacker: tag, defender: tag }) }).strict(),
   z.object({ transfer_province: z.object({ province: provinceId, to: tag }) }).strict(),
+  z.object({ annex: z.object({ nation: tag, by: tag }) }).strict(),
   z.object({ fire_event: z.string() }).strict(),
 ]);
 
