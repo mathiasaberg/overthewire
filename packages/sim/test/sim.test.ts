@@ -336,3 +336,37 @@ describe("historisk AI", () => {
     }
   });
 });
+
+describe("terräng och floder", () => {
+  it("anfall över flod är svagare än utan flod", () => {
+    const go = (river: boolean) => {
+      const s = makeState();
+      if (river) {
+        s.provinces.b!.rivers = ["x"];
+        s.provinces.x!.rivers = ["b"];
+      }
+      for (const id of ["g1", "g2"]) addUnit(s, id, "GER", "b");
+      addUnit(s, "p1", "POL", "x");
+      applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+      for (const id of ["g1", "g2"]) applyOrder(s, "GER", { type: "move", unitId: id, target: "x" });
+      run(s, 10);
+      return s.units.p1!.org;
+    };
+    // Försvararen har mer organisation kvar när anfallet går över en flod.
+    expect(go(true)).toBeGreaterThan(go(false));
+  });
+
+  it("försvar i berg är starkare än på slätt", () => {
+    const go = (terrain: "plains" | "mountain") => {
+      const s = makeState();
+      s.provinces.x!.terrain = terrain;
+      addUnit(s, "g1", "GER", "b");
+      addUnit(s, "p1", "POL", "x");
+      applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+      applyOrder(s, "GER", { type: "move", unitId: "g1", target: "x" });
+      run(s, 10);
+      return s.units.g1!.org;
+    };
+    expect(go("mountain")).toBeLessThan(go("plains"));
+  });
+});

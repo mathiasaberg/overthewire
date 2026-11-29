@@ -12,7 +12,7 @@
  *
  * Allt är deterministiskt: sorterad iteration och ingen slump.
  */
-import { power } from "./combat.js";
+import { crossesRiver, power, RIVER_ATTACK_FACTOR } from "./combat.js";
 import { atWar, isHostile } from "./diplomacy.js";
 import { findPath } from "./pathfinding.js";
 import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
@@ -21,7 +21,7 @@ import { TERRAIN_DEFENSE } from "./combat.js";
 /** Hur ofta AI:n tänker (speltimmar). */
 export const AI_INTERVAL = 6;
 /** Anfallskraft som krävs i förhållande till försvaret. */
-const ATTACK_RATIO = 1.4;
+const ATTACK_RATIO = 1.15;
 /** Under denna andel av max-organisation anfaller enheten inte. */
 const READY_ORG = 0.6;
 /** Under denna andel avbryts ett pågående anfall. */
@@ -106,6 +106,7 @@ function planNation(state: GameState, tag: NationTag) {
       .flatMap((n) => unitsAt.get(n) ?? [])
       .filter((u) => u.owner === tag && idle.has(u.id) && orgRatio(state, u) >= READY_ORG)
       .sort((a, b) => power(state, b, "attack") - power(state, a, "attack") || a.id.localeCompare(b.id));
+    const atkOf = (u: Unit) => power(state, u, "attack") * (crossesRiver(state, u.location, target) ? RIVER_ATTACK_FACTOR : 1);
     if (candidates.length === 0) continue;
 
     if (def === 0) {
@@ -125,7 +126,7 @@ function planNation(state: GameState, tag: NationTag) {
     for (const u of candidates) {
       if (atk >= def * ATTACK_RATIO) break;
       chosen.push(u);
-      atk += power(state, u, "attack");
+      atk += atkOf(u);
     }
     if (atk >= def * ATTACK_RATIO) for (const u of chosen) order(state, u, target, idle);
   }

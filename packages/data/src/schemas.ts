@@ -30,8 +30,12 @@ export const MapSchema = z.object({
       bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]),
       coastal: z.boolean(),
       neighbors: z.array(provinceId),
+      terrain: terrain.default("plains"),
+      /** Grannar som ligger på andra sidan en stor flod. */
+      riverNeighbors: z.array(provinceId).default([]),
     }),
   ),
+  terrainTexture: z.object({ file: z.string(), scale: z.number(), classes: z.array(z.string()) }).optional(),
 });
 
 /** Scenariots inställningar för en provins. Allt är valfritt – kartan ger standardvärden. */

@@ -19,6 +19,7 @@ import { geoConicConformal, type GeoProjection } from "d3-geo";
 import { PNG } from "pngjs";
 import { MAPS, type MapConfig } from "./config.js";
 import { fillPolygon, Raster, type Ring } from "./raster.js";
+import { buildRivers, buildTerrainRaster, classifyProvince, riverBetween, TERRAIN_CLASS } from "./terrain.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const CACHE = join(here, "..", ".cache");
@@ -395,12 +396,18 @@ async function main() {
   }
   log(`${provOwner.length} provinser (${attached} småöar anslutna)`);
 
+  // --- Terräng --------------------------------------------------------------
+  const regions = await loadGeoJson("ne_10m_geography_regions_polys");
+  const latAt = (x: number, y: number) => latGrid[Math.round(y / GRID) * gw + Math.round(x / GRID)]!;
+  const terrainPx = buildTerrainRaster(W, H, projection, cfg.terrain, regions as never, (i) => label.data[i]! >= 0, latAt);
+  log("terrängraster klart");
+
   // --- Statistik per provins -----------------------------------------------
   const P = provOwner.length;
   const stats = Array.from({ length: P }, () => ({
     n: 0, sx: 0, sy: 0, mainN: 0, msx: 0, msy: 0,
     minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity,
-    admins: new Map<number, number>(), coastal: false,
+    admins: new Map<number, number>(), coastal: false, terrain: [0, 0, 0, 0, 0],
   }));
   const neighborSets = Array.from({ length: P }, () => new Set<number>());
   for (let y = 0; y < H; y++) {
@@ -410,6 +417,8 @@ async function main() {
       if (l < 0) continue;
       const s = stats[l]!;
       s.n++; s.sx += x; s.sy += y;
+      const tc = terrainPx[i]!;
+      s.terrain[tc] = (s.terrain[tc] ?? 0) + 1;
       if (compSize[comp.data[i]!]! >= minIslandPx) { s.mainN++; s.msx += x; s.msy += y; }
       if (x < s.minX) s.minX = x; if (x > s.maxX) s.maxX = x;
       if (y < s.minY) s.minY = y; if (y > s.maxY) s.maxY = y;
@@ -436,7 +445,7 @@ async function main() {
       return lon >= bw && lon <= be && lat >= bs && lat <= bn;
     })
     .sort((a, b) => Number(b.properties.pop_max) - Number(a.properties.pop_max));
-  const provPlaces: { name: string; lon: number; lat: number }[][] = Array.from({ length: P }, () => []);
+  const provPlaces: { name: string; lon: number; lat: number; pop: number }[][] = Array.from({ length: P }, () => []);
   for (const f of places) {
     const [x, y] = projection([Number(f.properties.longitude), Number(f.properties.latitude)])!;
     const xi = Math.floor(x), yi = Math.floor(y);
@@ -448,6 +457,7 @@ async function main() {
       name: cfg.placeNames[key] ?? String(f.properties.name),
       lon: Number(f.properties.longitude),
       lat: Number(f.properties.latitude),
+      pop: Number(f.properties.pop_max ?? 0),
     });
   }
 
@@ -502,6 +512,7 @@ async function main() {
       y: Math.round(cy),
       bbox: [s.minX, s.minY, s.maxX, s.maxY] as [number, number, number, number],
       coastal: s.coastal,
+      terrain: classifyProvince(s.terrain, s.n, provPlaces[l]!.some((pl) => pl.pop >= cfg.terrain.urbanMinPop)),
       source: topAdmins,
     };
   });
@@ -545,6 +556,40 @@ async function main() {
   log(`${tiles.length} tiles à ${T}px`);
 
   // --- provinces.json --------------------------------------------------------
+  // --- Floder -------------------------------------------------------------------
+  const rivers = buildRivers((await loadGeoJson("ne_10m_rivers_lake_centerlines")) as never, projection, cfg.terrain, cfg.bbox, W, H);
+  const byLabel = new Map(provinces.map((p) => [p.label, p]));
+  const riverNeighbors = new Map<number, Set<string>>();
+  for (const p of provinces) {
+    for (const nl of neighborSets[p.label]!) {
+      if (nl < p.label) continue;
+      const q = byLabel.get(nl)!;
+      if (riverBetween(rivers, p, q)) {
+        (riverNeighbors.get(p.label) ?? riverNeighbors.set(p.label, new Set()).get(p.label)!).add(q.id);
+        (riverNeighbors.get(q.label) ?? riverNeighbors.set(q.label, new Set()).get(q.label)!).add(p.id);
+      }
+    }
+  }
+  writeFileSync(join(out, "rivers.json"), JSON.stringify({ rivers }));
+  log(`${rivers.length} flodlinjer, ${[...riverNeighbors.values()].reduce((s, v) => s + v.size, 0) / 2} flodgränser mellan provinser`);
+
+  // --- Terrängtextur (1/4 upplösning, R = terrängklass) ---------------------------
+  const TS = 4;
+  const tw = Math.ceil(W / TS), th = Math.ceil(H / TS);
+  const tpng = new PNG({ width: tw, height: th });
+  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+    const gx = Math.min(W - 1, x * TS + 2), gy = Math.min(H - 1, y * TS + 2);
+    const o = (y * tw + x) * 4;
+    tpng.data[o] = terrainPx[gy * W + gx]!;
+    tpng.data[o + 1] = 0;
+    tpng.data[o + 2] = 0;
+    tpng.data[o + 3] = 255;
+  }
+  writeFileSync(join(out, "terrain.png"), PNG.sync.write(tpng));
+  const terrainCount = new Map<string, number>();
+  for (const p of provinces) terrainCount.set(p.terrain, (terrainCount.get(p.terrain) ?? 0) + 1);
+  log(`terräng: ${[...terrainCount.entries()].map(([t, n]) => `${t} ${n}`).join(", ")}`);
+
   const json = {
     id: cfg.id,
     name: cfg.name,
@@ -556,6 +601,7 @@ async function main() {
     projection: { type: "conicConformal", ...cfg.projection, scale: R, translate, bbox: cfg.bbox },
     tileSize: T,
     tiles,
+    terrainTexture: { file: "terrain.png", scale: TS, classes: Object.keys(TERRAIN_CLASS) },
     owners: tags,
     provinces: provinces.map((p, i) => ({
       index: i + 1,
@@ -568,6 +614,8 @@ async function main() {
       bbox: p.bbox,
       coastal: p.coastal,
       neighbors: [...neighborSets[p.label]!].map((l) => provinces.find((q) => q.label === l)!.id).sort(),
+      terrain: p.terrain,
+      riverNeighbors: [...(riverNeighbors.get(p.label) ?? [])].sort(),
       source: p.source,
     })),
   };

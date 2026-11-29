@@ -38,14 +38,25 @@ export interface MovePreview {
   hours: number | null;
   kind: "move" | "attack" | "capture" | "none" | "here";
   defenders: number;
+  /** Sista steget går över en stor flod. */
+  river: boolean;
 }
+
+const TERRAIN_NAMES: Record<string, string> = {
+  plains: "Plains",
+  forest: "Forest",
+  hills: "Hills",
+  mountain: "Mountains",
+  marsh: "Marsh",
+  urban: "Urban",
+};
 
 function computePreview(state: GameState, you: string, ids: UnitId[], target: ProvinceId): MovePreview {
   const units = ids.flatMap((id) => state.units[id] ?? []).slice(0, 16);
   const province = state.provinces[target];
-  if (!province || units.length === 0) return { target, paths: [], hours: null, kind: "none", defenders: 0 };
+  if (!province || units.length === 0) return { target, paths: [], hours: null, kind: "none", defenders: 0, river: false };
   if (units.every((u) => u.location === target && u.path.length === 0)) {
-    return { target, paths: [], hours: null, kind: "here", defenders: 0 };
+    return { target, paths: [], hours: null, kind: "here", defenders: 0, river: false };
   }
   const seen = new Set<string>();
   const paths: ProvinceId[][] = [];
@@ -68,10 +79,11 @@ function computePreview(state: GameState, you: string, ids: UnitId[], target: Pr
       paths.push(full);
     }
   }
-  if (paths.length === 0) return { target, paths, hours: null, kind: "none", defenders: 0 };
+  if (paths.length === 0) return { target, paths, hours: null, kind: "none", defenders: 0, river: false };
   const defenders = Object.values(state.units).filter((u) => u.location === target && atWar(state, you, u.owner)).length;
   const kind = defenders > 0 ? "attack" : isHostile(state, you, province) ? "capture" : "move";
-  return { target, paths, hours, kind, defenders };
+  const river = paths.some((p) => p.length >= 2 && (state.provinces[p[p.length - 2]!]?.rivers?.includes(target) ?? false));
+  return { target, paths, hours, kind, defenders, river };
 }
 
 
@@ -603,8 +615,12 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
             <span>
               {state.nations[province.owner]?.name}
               {province.controller !== province.owner && ` · occupied by ${state.nations[province.controller]?.name}`}
+              {" · "}
+              {TERRAIN_NAMES[province.terrain] ?? province.terrain}
               {" · infrastructure "}
               {Math.round(province.infra * 100)}%
+              {(province.rivers?.length ?? 0) > 0 &&
+                ` · river towards ${province.rivers!.map((r) => state.provinces[r]?.name ?? r).join(", ")}`}
             </span>
             <div className="infobuttons">
               {province.controller !== you &&
@@ -685,7 +701,7 @@ function TooltipText({ state, you, province, preview }: { state: GameState; you:
         <strong>{p.name}</strong>
         <span>
           {owner}
-          {p.controller !== p.owner && ` (occupied)`}
+          {p.controller !== p.owner && ` (occupied)`} · {TERRAIN_NAMES[p.terrain] ?? p.terrain}
         </span>
       </>
     );
@@ -693,7 +709,7 @@ function TooltipText({ state, you, province, preview }: { state: GameState; you:
   const eta = preview.hours !== null ? ` · ${formatHours(preview.hours)}` : "";
   const line =
     preview.kind === "attack"
-      ? `Attack ${p.name} (${preview.defenders} defending)${eta}`
+      ? `Attack ${p.name} (${preview.defenders} defending${preview.river ? ", across river" : ""})${eta}`
       : preview.kind === "capture"
         ? `Capture ${p.name}${eta}`
         : preview.kind === "move"
@@ -788,6 +804,23 @@ function drawOverlay(
     const p = state.provinces[pid]!;
     return toScreen(p.x, p.y);
   };
+
+  // Floder (ritas i kartkoordinater via en transform, under allt annat i lagret).
+  if (map.rivers) {
+    ctx.save();
+    ctx.setTransform(dpr * cam.zoom, 0, 0, dpr * cam.zoom, dpr * (w / 2 - cam.cx * cam.zoom), dpr * (h / 2 - cam.cy * cam.zoom));
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(52, 86, 112, 0.85)";
+    ctx.lineWidth = Math.max(1.3, 2.4 * Math.min(1, cam.zoom)) / cam.zoom;
+    ctx.stroke(map.rivers.major);
+    if (cam.zoom >= 0.3) {
+      ctx.strokeStyle = "rgba(52, 86, 112, 0.6)";
+      ctx.lineWidth = 1 / cam.zoom;
+      ctx.stroke(map.rivers.minor);
+    }
+    ctx.restore();
+  }
 
   // Provinsnamn när man zoomat in tillräckligt.
   if (cam.zoom >= 0.55) {

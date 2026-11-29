@@ -73,6 +73,10 @@ export function checkScenario({ scenario, events, map, unitTypes }: LoadedScenar
       if (!other) errors.push(`Kartan: ${p.id} har okänd granne ${n}`);
       else if (!other.neighbors.includes(p.id)) errors.push(`Kartan: ${p.id} → ${n} saknar motsvarande ${n} → ${p.id}`);
     }
+    for (const n of p.riverNeighbors) {
+      if (!p.neighbors.includes(n)) errors.push(`Kartan: ${p.id} har flodgräns mot ${n} som inte är granne`);
+      else if (!provinces.get(n)?.riverNeighbors.includes(p.id)) errors.push(`Kartan: flodgränsen ${p.id}–${n} är inte symmetrisk`);
+    }
     const setup = scenario.provinces[p.id];
     const owner = setup?.owner ?? p.owner1939;
     if (!tags.has(owner)) errors.push(`${p.id}: ägaren ${owner} saknas bland scenariots nationer`);
@@ -122,9 +126,10 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
       name: setup.name ?? p.name,
       owner,
       controller: setup.controller ?? owner,
-      terrain: setup.terrain ?? "plains",
+      terrain: setup.terrain ?? p.terrain,
       infra: setup.infra ?? nations[owner]?.infra ?? 0.5,
       neighbors: [...p.neighbors],
+      rivers: [...p.riverNeighbors],
       x: p.x,
       y: p.y,
     };

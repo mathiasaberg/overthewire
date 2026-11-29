@@ -84,6 +84,18 @@ Generera om en karta (laddar ner Natural Earth första gången):
 pnpm map            # baltic_test
 ```
 
+Terrängen (slätt, skog, kuperat, berg, träsk, stad) byggs av Natural Earths bergskedjor, några handritade områden (t.ex. Pripjatträsken), barrskog i norr och storstäder. Den sparas per pixel i `terrain.png` (för grafiken) och per provins i `provinces.json` (för spelet). Stora floder (`rivers.json`) ritas på kartan, och anfall över dem försvagas.
+
+| Terräng | Försvar | Marsch |
+|---|---|---|
+| Slätt | ×1,0 | ×1,0 |
+| Skog | ×1,25 | ×1,4 |
+| Kuperat | ×1,3 | ×1,4 |
+| Träsk | ×1,3 | ×1,8 |
+| Stad | ×1,35 | ×1,0 |
+| Berg | ×1,6 | ×2,2 |
+| Anfall över stor flod | anfall ×0,6 | ×1,25 |
+
 Generatorn är deterministisk. Inställningarna finns i `tools/mapgen/src/config.ts`: region, provinsstorlek, ägare 1939 och historiska ortnamn. Gränserna för 1939 är grova och bygger på dagens regioner plus några handritade polygoner. De ska finjusteras i en editor senare.
 
 Kartdata: [Natural Earth](https://www.naturalearthdata.com/) (public domain).

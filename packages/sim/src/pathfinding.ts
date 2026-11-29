@@ -21,8 +21,12 @@ export function distanceKm(state: GameState, a: Province, b: Province): number {
 }
 
 /** Timmar för en enhet av given hastighet att förflytta sig från `from` in i `to`. */
+/** Att ta sig över en stor flod tar längre tid. */
+export const RIVER_MOVE_FACTOR = 1.25;
+
 export function moveHours(state: GameState, speedKmh: number, from: Province, to: Province): number {
-  const hours = (distanceKm(state, from, to) / speedKmh) * TERRAIN_MOVE[to.terrain] * infraFactor(to.infra);
+  const river = from.rivers?.includes(to.id) ? RIVER_MOVE_FACTOR : 1;
+  const hours = (distanceKm(state, from, to) / speedKmh) * TERRAIN_MOVE[to.terrain] * infraFactor(to.infra) * river;
   return Math.max(1, Math.ceil(hours));
 }
 

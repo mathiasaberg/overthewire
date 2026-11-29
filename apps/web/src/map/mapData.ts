@@ -21,6 +21,12 @@ export interface MapProvince {
   coastal: boolean;
 }
 
+export interface RiverLine {
+  name: string;
+  major: boolean;
+  points: number[];
+}
+
 export interface MapMeta {
   id: string;
   width: number;
@@ -28,12 +34,17 @@ export interface MapMeta {
   tileSize: number;
   tiles: MapTile[];
   provinces: MapProvince[];
+  terrainTexture?: { file: string; scale: number; classes: string[] };
 }
 
 export interface LoadedMap {
   meta: MapMeta;
   /** Avkodade tile-bilder, i samma ordning som meta.tiles. */
   bitmaps: ImageBitmap[];
+  /** Terrängklass per pixel i låg upplösning (R-kanalen), om kartan har en. */
+  terrain: ImageBitmap | null;
+  /** Floder som Path2D i kartkoordinater (stora och små för sig). */
+  rivers: { major: Path2D; minor: Path2D } | null;
   /** Provinsindex per kartpixel (0 = vatten). Används för att se vad spelaren tryckte på. */
   indexRaster: Uint16Array;
   indexToId: string[];
@@ -51,6 +62,28 @@ export async function loadMap(mapId: string): Promise<LoadedMap> {
       return createImageBitmap(blob, { colorSpaceConversion: "none", premultiplyAlpha: "none" });
     }),
   );
+
+  const terrain = meta.terrainTexture
+    ? await fetch(`${MAP_BASE}/${mapId}/${meta.terrainTexture.file}`)
+        .then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+        .then((b) => createImageBitmap(b, { colorSpaceConversion: "none", premultiplyAlpha: "none" }))
+        .catch(() => null)
+    : null;
+  const rivers = await fetch(`${MAP_BASE}/${mapId}/rivers.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<{ rivers: RiverLine[] }>) : null))
+    .then((d) => {
+      if (!d) return null;
+      const major = new Path2D(), minor = new Path2D();
+      for (const r of d.rivers) {
+        const path = r.major ? major : minor;
+        for (let i = 0; i + 1 < r.points.length; i += 2) {
+          if (i === 0) path.moveTo(r.points[0]!, r.points[1]!);
+          else path.lineTo(r.points[i]!, r.points[i + 1]!);
+        }
+      }
+      return { major, minor };
+    })
+    .catch(() => null);
 
   const indexRaster = new Uint16Array(meta.width * meta.height);
   const maxIndex = meta.provinces.length;
@@ -82,7 +115,7 @@ export async function loadMap(mapId: string): Promise<LoadedMap> {
     indexToId[p.index] = p.id;
     idToIndex.set(p.id, p.index);
   }
-  return { meta, bitmaps, indexRaster, indexToId, idToIndex };
+  return { meta, bitmaps, terrain, rivers, indexRaster, indexToId, idToIndex };
 }
 
 export function provinceAt(map: LoadedMap, wx: number, wy: number): string | null {

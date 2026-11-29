@@ -15,9 +15,11 @@ uniform vec2 uTileSize;   // innehållets storlek i kartpixlar (exkl. marginal)
 uniform vec2 uCenter;     // kamerans mittpunkt i kartkoordinater
 uniform vec2 uScale;      // kartpixel → clip space
 out vec2 vTex;            // texelkoordinat inkl. marginal
+out vec2 vWorld;          // kartkoordinat (för terräng och mönster)
 void main() {
   vec2 world = uTileOrigin + aPos * uTileSize;
   vTex = aPos * uTileSize + vec2(1.0);
+  vWorld = world;
   vec2 clip = (world - uCenter) * uScale;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
 }`;
@@ -29,7 +31,12 @@ uniform sampler2D uIds;
 uniform sampler2D uLookup;
 uniform int uStep;        // gränsbredd i texlar (växer när man zoomar ut)
 uniform ivec2 uTexSize;
+uniform sampler2D uTerrain;  // terrängklass per pixel (R), låg upplösning
+uniform float uTerrainScale; // kartpixlar per terrängtexel (0 = ingen terräng)
+uniform ivec2 uTerrainSize;
+uniform float uZoom;         // skärmpixlar per kartpixel
 in vec2 vTex;
+in vec2 vWorld;
 out vec4 outColor;
 
 uint idAt(ivec2 p) {
@@ -41,6 +48,62 @@ vec4 info(uint id) {
   return texelFetch(uLookup, ivec2(int(id % 256u), int(id / 256u)), 0);
 }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+// Terrängklasser (samma ordning som i tools/mapgen/src/terrain.ts).
+const int T_PLAINS = 0, T_FOREST = 1, T_MARSH = 2, T_HILLS = 3, T_MOUNTAIN = 4;
+
+// Värdebrus (mjukt), för att ge terrängkanterna en organisk form.
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+float fbm(vec2 p) {
+  return 0.55 * vnoise(p) + 0.3 * vnoise(p * 2.1 + 3.7) + 0.15 * vnoise(p * 4.3 + 9.1);
+}
+
+int terrainAt(vec2 w) {
+  if (uTerrainScale <= 0.0) return T_PLAINS;
+  // Förskjut uppslaget med brus ("domain warp"): raka kanter och trappsteg blir naturliga konturer.
+  vec2 warp = vec2(fbm(w * 0.012), fbm(w * 0.012 + 17.3)) - 0.5;
+  w += warp * 46.0;
+  ivec2 t = clamp(ivec2(w / uTerrainScale), ivec2(0), uTerrainSize - 1);
+  return int(round(texelFetch(uTerrain, t, 0).r * 255.0));
+}
+
+/**
+ * Målad terräng i HoI2-anda: en ton per terrängtyp plus ett diskret mönster som tonar
+ * bort när man zoomar ut (annars blir det brus).
+ */
+vec3 paintTerrain(vec3 col, int t, vec2 w) {
+  float detail = smoothstep(0.22, 0.55, uZoom);
+  if (t == T_FOREST) {
+    col *= vec3(0.86, 0.93, 0.80);
+    vec2 cell = floor(w / 9.0);
+    vec2 c = (cell + vec2(0.5) + (vec2(hash(cell), hash(cell + 7.3)) - 0.5) * 0.6) * 9.0;
+    float d = length(w - c);
+    col *= 1.0 - detail * 0.22 * (1.0 - smoothstep(2.2, 3.2, d));
+  } else if (t == T_HILLS) {
+    col *= vec3(0.96, 0.92, 0.85);
+    float wave = sin(w.x * 0.18 + sin(w.y * 0.09) * 2.0) * sin(w.y * 0.21);
+    col *= 1.0 - detail * 0.08 * smoothstep(0.55, 0.95, wave);
+  } else if (t == T_MOUNTAIN) {
+    col *= vec3(0.84, 0.80, 0.74);
+    vec2 cell = floor(w / 14.0);
+    vec2 f = fract(w / 14.0) - 0.5;
+    f.x += (hash(cell) - 0.5) * 0.3;
+    // Små "^"-toppar.
+    float peak = abs(abs(f.x) * 1.6 - (0.25 - f.y)) ;
+    float inTri = step(-0.35, f.y) * step(f.y, 0.25) * step(abs(f.x), 0.4);
+    col *= 1.0 - detail * 0.35 * inTri * (1.0 - smoothstep(0.03, 0.09, peak));
+  } else if (t == T_MARSH) {
+    col *= vec3(0.86, 0.93, 0.92);
+    vec2 g = fract(w / vec2(10.0, 6.0));
+    float dash = step(0.15, g.x) * step(g.x, 0.65) * step(0.45, g.y) * step(g.y, 0.6);
+    col = mix(col, vec3(0.30, 0.45, 0.52), detail * 0.35 * dash);
+  }
+  return col;
+}
 
 void main() {
   ivec2 p = ivec2(floor(vTex));
@@ -59,6 +122,7 @@ void main() {
   vec4 me = info(id);
   vec3 paper = vec3(0.86, 0.82, 0.70);
   vec3 col = mix(paper, me.rgb, 0.78) + grain;
+  col = paintTerrain(col, terrainAt(vWorld), vWorld);
   if (me.a > 0.5) col = mix(col, vec3(1.0, 0.95, 0.6), 0.35); // vald provins
 
   // Gränser: jämför med grannarna.
@@ -97,6 +161,7 @@ export class MapRenderer {
   private program: WebGLProgram;
   private tileTextures: WebGLTexture[] = [];
   private lookupTex: WebGLTexture;
+  private terrainTex: WebGLTexture;
   private lookupData: Uint8Array;
   private lookupRows: number;
   private uniforms: Record<string, WebGLUniformLocation | null> = {};
@@ -115,7 +180,7 @@ export class MapRenderer {
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? "link error");
     this.program = prog;
-    for (const u of ["uIds", "uLookup", "uStep", "uTexSize", "uTileOrigin", "uTileSize", "uCenter", "uScale"]) {
+    for (const u of ["uIds", "uLookup", "uStep", "uTexSize", "uTileOrigin", "uTileSize", "uCenter", "uScale", "uTerrain", "uTerrainScale", "uTerrainSize", "uZoom"]) {
       this.uniforms[u] = gl.getUniformLocation(prog, u);
     }
 
@@ -138,6 +203,12 @@ export class MapRenderer {
       this.setNearest();
       this.tileTextures.push(tex);
     }
+
+    this.terrainTex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, this.terrainTex);
+    if (map.terrain) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, map.terrain);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    this.setNearest();
 
     this.lookupRows = Math.ceil((map.meta.provinces.length + 1) / 256);
     this.lookupData = new Uint8Array(256 * this.lookupRows * 4);
@@ -186,6 +257,13 @@ export class MapRenderer {
     gl.uniform1i(u.uStep!, Math.max(1, Math.round(1 / (cam.zoom * dpr))));
     gl.uniform1i(u.uIds!, 0);
     gl.uniform1i(u.uLookup!, 1);
+    gl.uniform1i(u.uTerrain!, 2);
+    gl.uniform1f(u.uZoom!, cam.zoom);
+    const tt = this.map.meta.terrainTexture;
+    gl.uniform1f(u.uTerrainScale!, this.map.terrain && tt ? tt.scale : 0);
+    gl.uniform2i(u.uTerrainSize!, this.map.terrain?.width ?? 1, this.map.terrain?.height ?? 1);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.terrainTex);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.lookupTex);
 
@@ -207,6 +285,7 @@ export class MapRenderer {
     const gl = this.gl;
     for (const t of this.tileTextures) gl.deleteTexture(t);
     gl.deleteTexture(this.lookupTex);
+    gl.deleteTexture(this.terrainTex);
     gl.deleteProgram(this.program);
   }
 }

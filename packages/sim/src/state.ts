@@ -24,6 +24,8 @@ export interface Province {
   /** Infrastruktur 0–1. */
   infra: number;
   neighbors: ProvinceId[];
+  /** Grannar på andra sidan en stor flod (anfall över floden försvagas). */
+  rivers?: ProvinceId[];
   /** Kartposition (provinsens mittpunkt) i kartpixlar. */
   x: number;
   y: number;

@@ -18,6 +18,8 @@ export interface OwnerOverride {
   onlyCountries: string[];
 }
 
+import type { TerrainConfig } from "./terrain.js";
+
 export interface MapConfig {
   id: string;
   name: string;
@@ -41,6 +43,7 @@ export interface MapConfig {
   /** Namnbyten för platser (dagens namn → 1939 års namn). Nyckel = "ISO_A3:namn". */
   placeNames: Record<string, string>;
   seed: number;
+  terrain: TerrainConfig;
 }
 
 export const balticTest: MapConfig = {
@@ -54,6 +57,33 @@ export const balticTest: MapConfig = {
   minIslandKm2: 450,
   maxLakeScalerank: 4,
   seed: 1939,
+  terrain: {
+    mountainRanges: ["ALPS", "KJØLEN MOUNTAINS", "Hardanger-vidda"],
+    // Natural Earths "Tatra Mts." täcker hela västra Karpaterna/Beskiderna, så den räknas som kuperat.
+    hillRanges: [
+      "Tatra Mts.", "CARPATHIAN MOUNTAINS", "Sudetes Mts.", "Erzgebirge", "Böhmerwald", "Harz",
+      "Vosges", "Ardennes", "Jura",
+    ],
+    areas: [
+      { note: "Pripjatträsken (Polesie)", terrain: "marsh", polygon: [[23.6, 51.4], [25.0, 51.9], [26.5, 52.3], [28.2, 52.4], [30.2, 52.2], [30.5, 51.6], [29.0, 51.2], [27.0, 51.3], [25.5, 51.1], [24.2, 51.1]] },
+      { note: "Biebrza-/Narewträsken", terrain: "marsh", polygon: [[22.2, 53.2], [22.9, 53.2], [23.4, 53.6], [22.9, 53.8], [22.3, 53.5]] },
+      { note: "Masuriska skogarna", terrain: "forest", polygon: [[20.6, 53.5], [21.3, 53.35], [22.2, 53.4], [22.7, 53.7], [22.4, 54.05], [21.6, 54.15], [20.8, 53.95]] },
+      { note: "Białowieża- och Augustówskogarna", terrain: "forest", polygon: [[22.9, 52.5], [23.6, 52.4], [24.2, 52.8], [24.1, 53.4], [23.6, 53.95], [23.0, 54.05], [22.75, 53.6], [23.1, 53.1]] },
+      { note: "Tucholaskogen", terrain: "forest", polygon: [[17.3, 53.45], [17.7, 53.35], [18.2, 53.45], [18.35, 53.75], [18.1, 54.0], [17.6, 53.95], [17.25, 53.7]] },
+      { note: "Thüringer Wald", terrain: "hills", polygon: [[10.0, 50.55], [10.5, 50.4], [11.2, 50.35], [11.65, 50.45], [11.4, 50.7], [10.7, 50.8], [10.2, 50.85]] },
+      { note: "Schwarzwald", terrain: "hills", polygon: [[7.8, 47.65], [8.3, 47.6], [8.6, 47.9], [8.65, 48.5], [8.5, 48.9], [8.15, 48.95], [7.95, 48.5], [7.7, 48.0]] },
+      { note: "Lüneburger Heide/Heide-skogar", terrain: "forest", polygon: [[9.7, 52.9], [10.1, 52.75], [10.6, 52.8], [10.9, 53.05], [10.7, 53.3], [10.2, 53.35], [9.8, 53.2]] },
+      { note: "Brjansk-/Smolenskskogarna", terrain: "forest", polygon: [[30.6, 53.2], [31.2, 52.9], [31.9, 53.3], [32.0, 54.2], [31.7, 55.0], [31.1, 55.4], [30.6, 54.8], [30.8, 54.0]] },
+    ],
+    forestNorthOfLat: 59.5,
+    urbanMinPop: 1_000_000,
+    riverDrawMaxScalerank: 9,
+    riverCrossingMaxScalerank: 8,
+    riverCrossingNames: [
+      "Vistula", "Oder", "Elbe", "Donau", "Danube", "Dnipro", "Daugava", "Dniester", "Bug", "Warta",
+      "Neman", "Rhine", "Rhein", "Rhin", "Weser", "Maas", "Prut", "Southern Bug", "Pripyat", "Neris",
+    ],
+  },
   countryOwner: {
     DEU: "GER", AUT: "GER", CZE: "GER", // Böhmen-Mähren förenklat som tyskt
     SVK: "SLK", POL: "POL", LTU: "LIT", LVA: "LAT", EST: "EST",
@@ -141,6 +171,8 @@ export const balticTest: MapConfig = {
     "RUS:Vyborg": "Viipuri",
     "RUS:Sortavala": "Sortavala",
     "RUS:St. Petersburg": "Leningrad",
+    "RUS:St.  Petersburg": "Leningrad",
+    "UKR:Kyiv": "Kiev",
     "LTU:Klaipėda": "Memel",
     "POL:Warsaw": "Warszawa",
     "BLR:Baranavichy": "Baranowicze",

@@ -24,6 +24,9 @@ export const TERRAIN_DEFENSE: Record<Terrain, number> = {
 };
 
 // Kalibrerat så att 1 mot 1 tar ett par dygn och en kraftig övermakt vinner på ungefär ett halvt dygn.
+/** Anfall över en stor flod: anfallskraften multipliceras med detta. */
+export const RIVER_ATTACK_FACTOR = 0.6;
+
 const ATTACK_K = 0.18; // skada per anfallspoäng och timme
 const DEFENSE_K = 0.13; // skada per försvarspoäng och timme
 const ORG_LOSS = 1.0; // organisationsförlust per skadepoäng
@@ -116,7 +119,10 @@ export function resolveBattles(state: GameState, events: SimEvent[]) {
   for (const pid of sortedIds(battles)) {
     const b = battles[pid]!;
     const province = state.provinces[pid]!;
-    const ap = b.attackers.reduce((s, id) => s + power(state, state.units[id]!, "attack"), 0);
+    const ap = b.attackers.reduce((s, id) => {
+      const u = state.units[id]!;
+      return s + power(state, u, "attack") * (crossesRiver(state, u.location, pid) ? RIVER_ATTACK_FACTOR : 1);
+    }, 0);
     const dp =
       b.defenders.reduce((s, id) => s + power(state, state.units[id]!, "defense"), 0) *
       TERRAIN_DEFENSE[province.terrain];
@@ -167,6 +173,11 @@ export function resolveBattles(state: GameState, events: SimEvent[]) {
   }
 
   state.battles = battles;
+}
+
+/** Går gränsen mellan två grannprovinser över en stor flod? */
+export function crossesRiver(state: GameState, from: ProvinceId, to: ProvinceId): boolean {
+  return state.provinces[from]?.rivers?.includes(to) ?? false;
 }
 
 /** Är enheten inblandad i någon strid just nu? */
