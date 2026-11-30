@@ -6,19 +6,21 @@
  * en uppdatering av en enda texel – kartan behöver aldrig ritas om på CPU:n.
  * Gränser hittas i shadern genom att jämföra provinsindex med grannpixlar.
  */
-import type { LoadedMap } from "./mapData.js";
+import { requestTile, type LoadedMap } from "./mapData.js";
 
 const VERT = `#version 300 es
 in vec2 aPos;          // 0..1 över tile-quadden
 uniform vec2 uTileOrigin; // kartkoordinat för tile-innehållets övre vänstra hörn (exkl. marginal)
 uniform vec2 uTileSize;   // innehållets storlek i kartpixlar (exkl. marginal)
+uniform float uTexScale;  // kartpixlar per texel (1 för tiles, n för översikten)
+uniform float uTexMargin; // marginal i texlar (1 för tiles, 0 för översikten)
 uniform vec2 uCenter;     // kamerans mittpunkt i kartkoordinater
 uniform vec2 uScale;      // kartpixel → clip space
 out vec2 vTex;            // texelkoordinat inkl. marginal
 out vec2 vWorld;          // kartkoordinat (för terräng och mönster)
 void main() {
   vec2 world = uTileOrigin + aPos * uTileSize;
-  vTex = aPos * uTileSize + vec2(1.0);
+  vTex = aPos * uTileSize / uTexScale + vec2(uTexMargin);
   vWorld = world;
   vec2 clip = (world - uCenter) * uScale;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
@@ -28,9 +30,12 @@ const FRAG = `#version 300 es
 precision highp float;
 precision highp int;
 uniform sampler2D uIds;
-uniform sampler2D uLookup;   // RGB = färg, A = nationsindex 0–63 (0 = ingen) + 64 om urban
+uniform sampler2D uLookup;   // RGB = färg, A = nationsindex 0–63 (0 = ingen) + 64 om urban + 128 om hav
+uniform float uWorldW;       // kartans bredd om den går runt i öst–väst, annars 0
+uniform float uTexScale;
 uniform int uSelected;       // valt provinsindex (0 = inget)
 uniform int uStep;        // gränsbredd i texlar (växer när man zoomar ut)
+uniform float uLine;      // gränsbredd i texlar när uStep = 1 (tunnare än en texel när man zoomar in)
 uniform ivec2 uTexSize;
 uniform sampler2D uTerrain;  // terrängklass per pixel (R), låg upplösning
 uniform float uTerrainScale; // kartpixlar per terrängtexel (0 = ingen terräng)
@@ -53,7 +58,8 @@ vec4 info(uint id) {
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
 // Terrängklasser (samma ordning som i tools/mapgen/src/terrain.ts).
-const int T_PLAINS = 0, T_FOREST = 1, T_MARSH = 2, T_HILLS = 3, T_MOUNTAIN = 4;
+const int T_PLAINS = 0, T_FOREST = 1, T_MARSH = 2, T_HILLS = 3, T_MOUNTAIN = 4, T_DESERT = 5, T_JUNGLE = 6;
+bool isSea(uint id) { return id == 0u || (int(round(info(id).a * 255.0)) & 128) != 0; }
 
 // Värdebrus (mjukt), för att ge terrängkanterna en organisk form.
 float vnoise(vec2 p) {
@@ -109,6 +115,18 @@ vec3 paintTerrain(vec3 col, int t, vec2 w) {
     vec2 g = fract(w / vec2(16.0, 9.0));
     float dash = step(0.15, g.x) * step(g.x, 0.65) * step(0.45, g.y) * step(g.y, 0.58);
     col = mix(col, vec3(0.30, 0.45, 0.52), detail * 0.35 * dash);
+  } else if (t == T_DESERT) {
+    // Sandigare, ljusare ton med glesa sanddyner.
+    col = mix(col, col * vec3(1.08, 1.0, 0.82) + vec3(0.05, 0.04, 0.0), tint * 0.8);
+    float dune = sin(w.x * 0.09 + sin(w.y * 0.07) * 3.0 + w.y * 0.05);
+    col *= 1.0 - detail * 0.07 * smoothstep(0.75, 0.98, dune);
+  } else if (t == T_JUNGLE) {
+    // Djupare grönt och tätare, mindre prickar än skog.
+    col *= mix(vec3(1.0), vec3(0.80, 0.92, 0.74), tint);
+    const float S = 9.0;
+    vec2 cell = floor(w / S);
+    vec2 c = (cell + vec2(0.5) + (vec2(hash(cell), hash(cell + 3.1)) - 0.5) * 0.7) * S;
+    col *= 1.0 - detail * 0.25 * (1.0 - smoothstep(2.4, 3.6, length(w - c)));
   }
   return col;
 }
@@ -121,7 +139,9 @@ vec3 paintUrban(vec3 col, vec2 w) {
   float dens = 0.0;
   for (int i = 0; i < 32; i++) {
     if (i >= uUrbanCount) break;
-    float d = length(w - uUrban[i].xy) / uUrban[i].z;
+    vec2 dd = w - uUrban[i].xy;
+    if (uWorldW > 0.0) dd.x = mod(dd.x + 0.5 * uWorldW, uWorldW) - 0.5 * uWorldW;
+    float d = length(dd) / uUrban[i].z;
     dens = max(dens, 1.0 - d);
   }
   dens = clamp(dens * 1.6 + (fbm(w * 0.05) - 0.5) * 0.9, 0.0, 1.0);
@@ -143,14 +163,22 @@ vec3 paintUrban(vec3 col, vec2 w) {
 void main() {
   ivec2 p = ivec2(floor(vTex));
   uint id = idAt(p);
-  float grain = (hash(floor(vTex / 2.0)) - 0.5) * 0.035;
+  vec2 wpos = vWorld;
+  if (uWorldW > 0.0) wpos.x = mod(wpos.x, uWorldW);
+  float grain = (hash(floor(wpos / (2.0 * uTexScale))) - 0.5) * 0.035;
 
-  if (id == 0u) {
-    // Hav: dämpat blågrått med svag struktur, mörkare nära kusten.
+  if (isSea(id)) {
+    // Hav: dämpat blågrått med svag struktur, mörkare nära kusten, ljusa linjer mellan havszoner.
     vec3 sea = vec3(0.32, 0.43, 0.48) + grain;
-    bool nearLand = idAt(p + ivec2(uStep * 2, 0)) != 0u || idAt(p - ivec2(uStep * 2, 0)) != 0u ||
-                    idAt(p + ivec2(0, uStep * 2)) != 0u || idAt(p - ivec2(0, uStep * 2)) != 0u;
-    outColor = vec4(nearLand ? sea * 0.86 : sea, 1.0);
+    bool nearLand = !isSea(idAt(p + ivec2(uStep * 2, 0))) || !isSea(idAt(p - ivec2(uStep * 2, 0))) ||
+                    !isSea(idAt(p + ivec2(0, uStep * 2))) || !isSea(idAt(p - ivec2(0, uStep * 2)));
+    if (nearLand) sea *= 0.86;
+    if (id != 0u) {
+      uint r = idAt(p + ivec2(uStep, 0)), d = idAt(p + ivec2(0, uStep));
+      if ((r != id && r != 0u && isSea(r)) || (d != id && d != 0u && isSea(d))) sea = mix(sea, vec3(0.62, 0.70, 0.74), 0.35);
+      if (int(id) == uSelected) sea = mix(sea, vec3(0.75, 0.85, 0.9), 0.25);
+    }
+    outColor = vec4(sea, 1.0);
     return;
   }
 
@@ -159,16 +187,20 @@ void main() {
   int myNation = meA & 63;
   vec3 paper = vec3(0.86, 0.82, 0.70);
   vec3 col = mix(paper, me.rgb, 0.78) + grain;
-  col = (meA & 64) != 0 ? paintUrban(col, vWorld) : paintTerrain(col, terrainAt(vWorld), vWorld);
+  col = (meA & 64) != 0 ? paintUrban(col, wpos) : paintTerrain(col, terrainAt(wpos), wpos);
   if (int(id) == uSelected) col = mix(col, vec3(1.0, 0.95, 0.6), 0.35); // vald provins
 
   // Gränser: jämför med grannarna. Krigsgränser ritas streckade i 2D-lagret ovanpå.
   float edge = 1.0;
+  vec2 f = fract(vTex);
   for (int i = 0; i < 4; i++) {
     ivec2 d = i == 0 ? ivec2(uStep, 0) : i == 1 ? ivec2(-uStep, 0) : i == 2 ? ivec2(0, uStep) : ivec2(0, -uStep);
     uint o = idAt(p + d);
     if (o == id) continue;
-    if (o == 0u) { edge = min(edge, 0.35); continue; }                  // kust
+    // Inzoomat: rita bara en tunn linje närmast den delade kanten.
+    float toEdge = i == 0 ? 1.0 - f.x : i == 1 ? f.x : i == 2 ? 1.0 - f.y : f.y;
+    if (uStep == 1 && toEdge > uLine) continue;
+    if (isSea(o)) { edge = min(edge, 0.35); continue; }                 // kust
     int other = int(round(info(o).a * 255.0)) & 63;
     edge = min(edge, other != myNation ? 0.18 : 0.72);                  // nations- / provinsgräns
   }
@@ -192,10 +224,14 @@ export interface Camera {
   zoom: number;
 }
 
+/** Från denna zoom (skärmpixlar per kartpixel) ritas tiles i full upplösning på stora kartor. */
+const TILE_ZOOM = 0.5;
+
 export class MapRenderer {
   private gl: WebGL2RenderingContext;
   private program: WebGLProgram;
-  private tileTextures: WebGLTexture[] = [];
+  private tileTextures: (WebGLTexture | null)[] = [];
+  private overviewTex: WebGLTexture | null = null;
   private lookupTex: WebGLTexture;
   private terrainTex: WebGLTexture;
   private selectedIndex = 0;
@@ -217,7 +253,10 @@ export class MapRenderer {
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? "link error");
     this.program = prog;
-    for (const u of ["uSelected", "uIds", "uLookup", "uStep", "uTexSize", "uTileOrigin", "uTileSize", "uCenter", "uScale", "uTerrain", "uTerrainScale", "uTerrainSize", "uZoom", "uUrban", "uUrbanCount"]) {
+    for (const u of [
+      "uSelected", "uIds", "uLookup", "uStep", "uTexSize", "uTileOrigin", "uTileSize", "uCenter", "uScale", "uTerrain",
+      "uTerrainScale", "uTerrainSize", "uZoom", "uUrban", "uUrbanCount", "uWorldW", "uTexScale", "uTexMargin", "uLine",
+    ]) {
       this.uniforms[u] = gl.getUniformLocation(prog, u);
     }
 
@@ -233,13 +272,8 @@ export class MapRenderer {
 
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    for (const bmp of map.bitmaps) {
-      const tex = gl.createTexture()!;
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
-      this.setNearest();
-      this.tileTextures.push(tex);
-    }
+    this.tileTextures = map.tiles.map(() => null);
+    if (map.overview) this.overviewTex = this.upload(map.overview.bitmap);
 
     this.terrainTex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, this.terrainTex);
@@ -255,6 +289,17 @@ export class MapRenderer {
     this.setNearest();
   }
 
+  private upload(bmp: ImageBitmap): WebGLTexture {
+    const gl = this.gl;
+    const tex = gl.createTexture()!;
+    // Enhet 0 är tile-enheten; annars skulle uppladdningen skriva över bindningen av t.ex. färgtabellen.
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+    this.setNearest();
+    return tex;
+  }
+
   private setNearest() {
     const gl = this.gl;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
@@ -265,7 +310,7 @@ export class MapRenderer {
 
   /**
    * Sätter färg och nation per provins, samt vald provins. Anropas när kontroll, kartläge eller val ändras.
-   * `nationOf` ger ett nationsindex 1–63 (0 = ingen); används för nations- och krigsgränser.
+   * `nationOf` ger ett nationsindex 1–63 (0 = ingen); används för nationsgränser.
    */
   setProvinceColors(
     colorOf: (id: string) => string | undefined,
@@ -277,69 +322,128 @@ export class MapRenderer {
     d.fill(0);
     this.selectedIndex = 0;
     for (const p of this.map.meta.provinces) {
-      const hex = colorOf(p.id) ?? "#888888";
       const o = p.index * 4;
+      if (p.id === selectedId) this.selectedIndex = p.index;
+      if (p.kind === "sea") {
+        d[o + 3] = 128;
+        continue;
+      }
+      const hex = colorOf(p.id) ?? "#888888";
       d[o] = parseInt(hex.slice(1, 3), 16);
       d[o + 1] = parseInt(hex.slice(3, 5), 16);
       d[o + 2] = parseInt(hex.slice(5, 7), 16);
       d[o + 3] = Math.max(0, Math.min(63, nationOf(p.id))) | (isUrban(p.id) ? 64 : 0);
-      if (p.id === selectedId) this.selectedIndex = p.index;
     }
     const gl = this.gl;
     gl.bindTexture(gl.TEXTURE_2D, this.lookupTex);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, this.lookupRows, gl.RGBA, gl.UNSIGNED_BYTE, d);
   }
 
-  /** Stadskärnor för urban terräng: [x, y, radie] i kartkoordinater (högst 32). */
+  /** Stadskärnor för urban terräng: [x, y, radie] i kartkoordinater (de 32 närmast kameran används). */
   setUrbanCenters(centers: [number, number, number][]) {
-    this.urban = centers.slice(0, 32);
+    this.urban = centers;
   }
   private urban: [number, number, number][] = [];
 
   render(cam: Camera, cssWidth: number, cssHeight: number) {
     const gl = this.gl;
+    const map = this.map;
     const dpr = this.canvas.width / Math.max(1, cssWidth);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clearColor(0.32, 0.43, 0.48, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(this.program);
     const u = this.uniforms;
+    const W = map.meta.width;
     gl.uniform2f(u.uCenter!, cam.cx, cam.cy);
     gl.uniform2f(u.uScale!, (2 * cam.zoom) / cssWidth, (2 * cam.zoom) / cssHeight);
-    // Gränsbredd: minst 1 texel, och minst ~1 skärmpixel när man zoomar ut.
-    gl.uniform1i(u.uStep!, Math.max(1, Math.round(1 / (cam.zoom * dpr))));
     gl.uniform1i(u.uIds!, 0);
     gl.uniform1i(u.uLookup!, 1);
     gl.uniform1i(u.uTerrain!, 2);
     gl.uniform1i(u.uSelected!, this.selectedIndex);
     gl.uniform1f(u.uZoom!, cam.zoom);
-    gl.uniform1i(u.uUrbanCount!, this.urban.length);
-    if (this.urban.length) gl.uniform3fv(u.uUrban!, this.urban.flat());
-    const tt = this.map.meta.terrainTexture;
-    gl.uniform1f(u.uTerrainScale!, this.map.terrain && tt ? tt.scale : 0);
-    gl.uniform2i(u.uTerrainSize!, this.map.terrain?.width ?? 1, this.map.terrain?.height ?? 1);
+    gl.uniform1f(u.uWorldW!, map.wrapX ? W : 0);
+    const dist = (c: [number, number, number]) => {
+      let dx = Math.abs(c[0] - cam.cx);
+      if (map.wrapX) dx = Math.min(dx, W - dx);
+      return dx * dx + (c[1] - cam.cy) ** 2;
+    };
+    const urban = this.urban.length <= 32 ? this.urban : [...this.urban].sort((a, b) => dist(a) - dist(b)).slice(0, 32);
+    gl.uniform1i(u.uUrbanCount!, urban.length);
+    if (urban.length) gl.uniform3fv(u.uUrban!, urban.flat());
+    const tt = map.meta.terrainTexture;
+    gl.uniform1f(u.uTerrainScale!, map.terrain && tt ? tt.scale : 0);
+    gl.uniform2i(u.uTerrainSize!, map.terrain?.width ?? 1, map.terrain?.height ?? 1);
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, this.terrainTex);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.lookupTex);
 
     const halfW = cssWidth / 2 / cam.zoom, halfH = cssHeight / 2 / cam.zoom;
-    const view = [cam.cx - halfW, cam.cy - halfH, cam.cx + halfW, cam.cy + halfH];
-    this.map.meta.tiles.forEach((t, i) => {
-      const x0 = t.ox + 1, y0 = t.oy + 1, w = t.w - 2, h = t.h - 2;
-      if (x0 > view[2]! || y0 > view[3]! || x0 + w < view[0]! || y0 + h < view[1]!) return; // utanför bild
+    const view = [cam.cx - halfW, cam.cy - halfH, cam.cx + halfW, cam.cy + halfH] as const;
+    // Kopior av kartan i sidled (kartan går runt): förskjutningar k·W som syns.
+    const copies: number[] = [];
+    if (map.wrapX) for (let k = Math.floor(view[0] / W); k <= Math.floor(view[2] / W); k++) copies.push(k * W);
+    else copies.push(0);
+    const visible = (x0: number, y0: number, w: number, h: number, dx: number) =>
+      !(x0 + dx > view[2] || y0 > view[3] || x0 + dx + w < view[0] || y0 + h < view[1]);
+
+    const drawQuad = (tex: WebGLTexture, x0: number, y0: number, w: number, h: number, texW: number, texH: number, scale: number, margin: number) => {
       gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, this.tileTextures[i]!);
-      gl.uniform2f(u.uTileOrigin!, x0, y0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.uniform2f(u.uTileSize!, w, h);
-      gl.uniform2i(u.uTexSize!, t.w, t.h);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.uniform2i(u.uTexSize!, texW, texH);
+      gl.uniform1f(u.uTexScale!, scale);
+      gl.uniform1f(u.uTexMargin!, margin);
+      // Gränsbredd: minst 1 texel, och minst ~1 skärmpixel när man zoomar ut.
+      gl.uniform1i(u.uStep!, Math.max(1, Math.round(1 / (cam.zoom * dpr * scale))));
+      gl.uniform1f(u.uLine!, Math.min(1, 1.5 / (cam.zoom * dpr * scale)));
+      for (const dx of copies) {
+        if (!visible(x0, y0, w, h, dx)) continue;
+        gl.uniform2f(u.uTileOrigin!, x0 + dx, y0);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+    };
+
+    // Släpp texturer för tiles som datalagret har släppt.
+    map.tiles.forEach((t, i) => {
+      if (!t.bitmap && this.tileTextures[i]) {
+        gl.deleteTexture(this.tileTextures[i]!);
+        this.tileTextures[i] = null;
+      }
+    });
+
+    const useTiles = !map.overview || cam.zoom >= TILE_ZOOM;
+    const now = performance.now();
+    let missing = !useTiles;
+    if (useTiles) {
+      map.meta.tiles.forEach((t, i) => {
+        if (!copies.some((dx) => visible(t.ox + 1, t.oy + 1, t.w - 2, t.h - 2, dx))) return;
+        if (!map.tiles[i]!.bitmap) {
+          missing = true;
+          requestTile(map, i, now);
+        } else map.tiles[i]!.lastUsed = now;
+      });
+    }
+    // Översikten under (eller i stället för) tiles som inte laddats än.
+    if (missing && this.overviewTex && map.overview) {
+      const o = map.overview;
+      drawQuad(this.overviewTex, 0, 0, map.meta.width, map.meta.height, o.bitmap.width, o.bitmap.height, o.raster.scale, 0);
+    }
+    if (!useTiles) return;
+    map.meta.tiles.forEach((t, i) => {
+      const bmp = map.tiles[i]!.bitmap;
+      if (!bmp) return;
+      if (!copies.some((dx) => visible(t.ox + 1, t.oy + 1, t.w - 2, t.h - 2, dx))) return;
+      const tex = (this.tileTextures[i] ??= this.upload(bmp));
+      drawQuad(tex, t.ox + 1, t.oy + 1, t.w - 2, t.h - 2, t.w, t.h, 1, 1);
     });
   }
 
   dispose() {
     const gl = this.gl;
-    for (const t of this.tileTextures) gl.deleteTexture(t);
+    for (const t of this.tileTextures) if (t) gl.deleteTexture(t);
+    if (this.overviewTex) gl.deleteTexture(this.overviewTex);
     gl.deleteTexture(this.lookupTex);
     gl.deleteTexture(this.terrainTex);
     gl.deleteProgram(this.program);

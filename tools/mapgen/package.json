@@ -6,6 +6,7 @@
   "description": "Genererar provinskartor (ID-bitmap i tiles + provinces.json) från Natural Earth.",
   "scripts": {
     "gen": "tsx src/main.ts",
+    "gen:world": "node --max-old-space-size=6000 --import tsx src/world.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

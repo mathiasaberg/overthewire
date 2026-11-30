@@ -15,8 +15,10 @@ import type { GeoProjection } from "d3-geo";
 import type { LonLat } from "./config.js";
 import { fillPolygon, Raster, type Ring } from "./raster.js";
 
-/** Terrängklass per pixel. Ordningen är också prioritet: högre vinner när områden överlappar. */
-export const TERRAIN_CLASS = { plains: 0, forest: 1, marsh: 2, hills: 3, mountain: 4 } as const;
+/** Terrängklass per pixel (värdet lagras i terrain.png och används av shadern). */
+export const TERRAIN_CLASS = { plains: 0, forest: 1, marsh: 2, hills: 3, mountain: 4, desert: 5, jungle: 6 } as const;
+/** Prioritet när områden överlappar: högre vinner (berg skriver över skog osv.). */
+const PRIORITY = [0, 1, 3, 4, 5, 1, 2];
 export type TerrainClass = keyof typeof TERRAIN_CLASS;
 export type ProvinceTerrain = TerrainClass | "urban";
 
@@ -86,7 +88,7 @@ export function buildTerrainRaster(
   }
   // 2. Områden i stigande prioritet, så att berg skriver över skog osv.
   const fill = (rings: Ring[], cls: number) =>
-    fillPolygon(raster, rings, cls, (i) => raster.data[i]! < cls);
+    fillPolygon(raster, rings, cls, (i) => PRIORITY[raster.data[i]!]! < PRIORITY[cls]!);
   const project = (poly: Position[][]) => poly.map((ring) => ring.map((p) => projection(p) as [number, number]));
 
   const byClass: [number, Position[][][]][] = [];
@@ -119,6 +121,8 @@ export function classifyProvince(counts: number[], total: number, hasBigCity: bo
   if (hasBigCity) return "urban";
   if (m + h >= 0.35) return "hills";
   if (f(TERRAIN_CLASS.marsh) >= 0.35) return "marsh";
+  if (f(TERRAIN_CLASS.jungle) >= 0.45) return "jungle";
+  if (f(TERRAIN_CLASS.desert) >= 0.5) return "desert";
   if (f(TERRAIN_CLASS.forest) >= 0.5) return "forest";
   return "plains";
 }
@@ -152,6 +156,71 @@ function simplify(pts: [number, number][], tol: number): [number, number][] {
   return [...simplify(pts.slice(0, idx + 1), tol).slice(0, -1), ...simplify(pts.slice(idx), tol)];
 }
 
+/** Regler för världskartans terräng (se config-world.ts). */
+export interface WorldTerrainRules {
+  mountainMaxRank: number;
+  mountainRanges: string[];
+  hillRanges: string[];
+  mountainPlateaus: string[];
+  desertMaxRank: number;
+  notDesert: string[];
+  forestBands: [number, number, number, number][];
+  areas: TerrainArea[];
+}
+
+/**
+ * Terräng för hela världen: barrskogsbälten, öknar och bergskedjor från Natural Earth
+ * (efter rang), handritade områden (djungel, träsk, skogar). `lonLatAt` ger lon/lat för en pixel.
+ */
+export function buildWorldTerrainRaster(
+  W: number,
+  H: number,
+  projectRings: (poly: Position[][]) => Ring[][],
+  rules: WorldTerrainRules,
+  regions: Feature[],
+  isLand: (i: number) => boolean,
+  lonLatAt: (x: number, y: number) => [number, number],
+): Uint8Array {
+  const out = new Uint8Array(W * H);
+  const raster = { width: W, height: H, data: out } as unknown as Raster;
+  // 1. Barrskogsbälten.
+  for (let y = 0; y < H; y++) {
+    const lat = lonLatAt(0, y)[1];
+    const bands = rules.forestBands.filter(([, s, , n]) => lat >= s && lat <= n);
+    if (!bands.length) continue;
+    for (let x = 0; x < W; x++) {
+      const lon = lonLatAt(x, y)[0];
+      if (bands.some(([w, , e]) => lon >= w && lon <= e)) out[y * W + x] = TERRAIN_CLASS.forest;
+    }
+  }
+  // 2. Öknar, bergskedjor och handritade områden i stigande prioritet.
+  const items: [number, Position[][][]][] = [];
+  for (const f of regions) {
+    const name = String(f.properties.NAME ?? "");
+    const cls = String(f.properties.FEATURECLA ?? "");
+    const rank = Number(f.properties.SCALERANK ?? 9);
+    if (cls === "Desert" && rank <= rules.desertMaxRank && !rules.notDesert.includes(name)) items.push([TERRAIN_CLASS.desert, polygonsOf(f)]);
+    else if (cls === "Plateau" && rules.mountainPlateaus.includes(name)) items.push([TERRAIN_CLASS.mountain, polygonsOf(f)]);
+    else if (cls === "Range/mtn") {
+      if (rules.mountainRanges.includes(name)) items.push([TERRAIN_CLASS.mountain, polygonsOf(f)]);
+      else if (rules.hillRanges.includes(name)) items.push([TERRAIN_CLASS.hills, polygonsOf(f)]);
+      else if (rank <= rules.mountainMaxRank) items.push([TERRAIN_CLASS.mountain, polygonsOf(f)]);
+      else if (rank === rules.mountainMaxRank + 1) items.push([TERRAIN_CLASS.hills, polygonsOf(f)]);
+    }
+  }
+  for (const a of rules.areas) items.push([TERRAIN_CLASS[a.terrain], [[a.polygon]]]);
+  items.sort((a, b) => PRIORITY[a[0]]! - PRIORITY[b[0]]!);
+  for (const [cls, polys] of items) {
+    for (const poly of polys) {
+      for (const rings of projectRings(poly)) {
+        fillPolygon(raster, rings, cls, (i) => PRIORITY[out[i]!]! < PRIORITY[cls]!);
+      }
+    }
+  }
+  for (let i = 0; i < W * H; i++) if (!isLand(i)) out[i] = 0;
+  return out;
+}
+
 export function buildRivers(
   features: Feature[],
   projection: GeoProjection,
@@ -173,12 +242,21 @@ export function buildRivers(
       // Klipp grovt mot kartan (behåll punkter i eller nära bild).
       const inside = projected.filter(([x, y]) => x > -50 && y > -50 && x < W + 50 && y < H + 50);
       if (inside.length < 2) continue;
-      const simple = simplify(inside, 1.2);
-      rivers.push({
-        name: String(f.properties.name ?? ""),
-        major: rank <= cfg.riverCrossingMaxScalerank && cfg.riverCrossingNames.includes(String(f.properties.name ?? "")),
-        points: simple.flatMap(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]),
+      // Dela linjen där den hoppar över kartans kant (världskartan går runt).
+      const pieces: [number, number][][] = [[]];
+      inside.forEach((pt, i) => {
+        if (i > 0 && Math.abs(pt[0] - inside[i - 1]![0]) > W / 2) pieces.push([]);
+        pieces[pieces.length - 1]!.push(pt);
       });
+      for (const piece of pieces) {
+        if (piece.length < 2) continue;
+        const simple = simplify(piece, 1.2);
+        rivers.push({
+          name: String(f.properties.name ?? ""),
+          major: rank <= cfg.riverCrossingMaxScalerank && cfg.riverCrossingNames.includes(String(f.properties.name ?? "")),
+          points: simple.flatMap(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]),
+        });
+      }
     }
   }
   return rivers;

@@ -1,0 +1,606 @@
+{
+ "id": "world_1939",
+ "name": "World 1939 (map preview)",
+ "startDate": "1939-09-01",
+ "seed": 1939,
+ "map": "world",
+ "nations": [
+  {
+   "tag": "AFG",
+   "name": "Afghanistan",
+   "color": "#9a8a6a",
+   "infra": 0.1,
+   "playable": false,
+   "capital": "kabul"
+  },
+  {
+   "tag": "ARG",
+   "name": "Argentina",
+   "color": "#8cb4d2",
+   "infra": 0.35,
+   "playable": false,
+   "capital": "buenos_aires"
+  },
+  {
+   "tag": "AST",
+   "name": "Australia",
+   "color": "#c8925a",
+   "infra": 0.5,
+   "playable": false,
+   "capital": "canberra"
+  },
+  {
+   "tag": "BEL",
+   "name": "Belgium",
+   "color": "#b8a03f",
+   "infra": 0.8,
+   "playable": false,
+   "capital": "brussels"
+  },
+  {
+   "tag": "BHU",
+   "name": "Bhutan",
+   "color": "#c4a06a",
+   "infra": 0.1,
+   "playable": false,
+   "capital": "thimphu"
+  },
+  {
+   "tag": "BOL",
+   "name": "Bolivia",
+   "color": "#b49a6a",
+   "infra": 0.15,
+   "playable": false,
+   "capital": "cochabamba"
+  },
+  {
+   "tag": "BRA",
+   "name": "Brazil",
+   "color": "#6aa06a",
+   "infra": 0.25,
+   "playable": false,
+   "capital": "sao_paulo"
+  },
+  {
+   "tag": "BUL",
+   "name": "Bulgaria",
+   "color": "#6d9a74",
+   "infra": 0.35,
+   "playable": false,
+   "capital": "sofia"
+  },
+  {
+   "tag": "CAN",
+   "name": "Canada",
+   "color": "#b8686a",
+   "infra": 0.6,
+   "playable": false,
+   "capital": "ottawa"
+  },
+  {
+   "tag": "CHI",
+   "name": "China",
+   "color": "#c39a5b",
+   "infra": 0.2,
+   "playable": true,
+   "capital": "chungking"
+  },
+  {
+   "tag": "CHL",
+   "name": "Chile",
+   "color": "#b46a6a",
+   "infra": 0.3,
+   "playable": false,
+   "capital": "santiago"
+  },
+  {
+   "tag": "COL",
+   "name": "Colombia",
+   "color": "#d2b45a",
+   "infra": 0.2,
+   "playable": false,
+   "capital": "bogota"
+  },
+  {
+   "tag": "COS",
+   "name": "Costa Rica",
+   "color": "#a06ab4",
+   "infra": 0.2,
+   "playable": false,
+   "capital": "san_jose"
+  },
+  {
+   "tag": "CUB",
+   "name": "Cuba",
+   "color": "#9a6a8a",
+   "infra": 0.3,
+   "playable": false,
+   "capital": "havana"
+  },
+  {
+   "tag": "DAN",
+   "name": "Free City of Danzig",
+   "color": "#c9a96b",
+   "infra": 0.8,
+   "playable": false,
+   "capital": "danzig"
+  },
+  {
+   "tag": "DEN",
+   "name": "Denmark",
+   "color": "#a9584c",
+   "infra": 0.75,
+   "playable": false,
+   "capital": "kobenhavn"
+  },
+  {
+   "tag": "DOM",
+   "name": "Dominican Republic",
+   "color": "#b4b46a",
+   "infra": 0.2,
+   "playable": false,
+   "capital": "santo_domingo"
+  },
+  {
+   "tag": "ECU",
+   "name": "Ecuador",
+   "color": "#9ab45a",
+   "infra": 0.2,
+   "playable": false,
+   "capital": "guayaquil"
+  },
+  {
+   "tag": "EGY",
+   "name": "Egypt",
+   "color": "#c8b47a",
+   "infra": 0.3,
+   "playable": false,
+   "capital": "cairo"
+  },
+  {
+   "tag": "ENG",
+   "name": "United Kingdom",
+   "color": "#b0634f",
+   "infra": 0.8,
+   "playable": true,
+   "capital": "london"
+  },
+  {
+   "tag": "EST",
+   "name": "Estonia",
+   "color": "#5f86a8",
+   "infra": 0.45,
+   "playable": false,
+   "capital": "tallinn"
+  },
+  {
+   "tag": "FIN",
+   "name": "Finland",
+   "color": "#d6d6cb",
+   "infra": 0.4,
+   "playable": false,
+   "capital": "helsinki"
+  },
+  {
+   "tag": "FRA",
+   "name": "France",
+   "color": "#5a76b8",
+   "infra": 0.75,
+   "playable": true,
+   "capital": "paris"
+  },
+  {
+   "tag": "GER",
+   "name": "Germany",
+   "color": "#77776b",
+   "infra": 0.8,
+   "playable": true,
+   "capital": "berlin"
+  },
+  {
+   "tag": "GRE",
+   "name": "Greece",
+   "color": "#6aa1c4",
+   "infra": 0.35,
+   "playable": false,
+   "capital": "athens"
+  },
+  {
+   "tag": "GUA",
+   "name": "Guatemala",
+   "color": "#6ab4a0",
+   "infra": 0.2,
+   "playable": false,
+   "capital": "guatemala_city"
+  },
+  {
+   "tag": "HAI",
+   "name": "Haiti",
+   "color": "#7ab4b4",
+   "infra": 0.15,
+   "playable": false,
+   "capital": "port_au_prince"
+  },
+  {
+   "tag": "HOL",
+   "name": "Netherlands",
+   "color": "#d08a3e",
+   "infra": 0.8,
+   "playable": false,
+   "capital": "amsterdam"
+  },
+  {
+   "tag": "HON",
+   "name": "Honduras",
+   "color": "#8ab46a",
+   "infra": 0.15,
+   "playable": false,
+   "capital": "tegucigalpa"
+  },
+  {
+   "tag": "HUN",
+   "name": "Hungary",
+   "color": "#a58d5e",
+   "infra": 0.5,
+   "playable": false,
+   "capital": "budapest"
+  },
+  {
+   "tag": "ICL",
+   "name": "Iceland",
+   "color": "#9bb0c4",
+   "infra": 0.4,
+   "playable": false,
+   "capital": "reykjavik"
+  },
+  {
+   "tag": "IRE",
+   "name": "Ireland",
+   "color": "#7ab07a",
+   "infra": 0.5,
+   "playable": false,
+   "capital": "dublin"
+  },
+  {
+   "tag": "IRQ",
+   "name": "Iraq",
+   "color": "#a0b46a",
+   "infra": 0.2,
+   "playable": false,
+   "capital": "baghdad"
+  },
+  {
+   "tag": "ITA",
+   "name": "Italy",
+   "color": "#5f8f57",
+   "infra": 0.6,
+   "playable": true,
+   "capital": "rome"
+  },
+  {
+   "tag": "JAP",
+   "name": "Japan",
+   "color": "#d8d0b4",
+   "infra": 0.6,
+   "playable": true,
+   "capital": "tokyo"
+  },
+  {
+   "tag": "LAT",
+   "name": "Latvia",
+   "color": "#8e5f78",
+   "infra": 0.45,
+   "playable": false,
+   "capital": "riga"
+  },
+  {
+   "tag": "LIB",
+   "name": "Liberia",
+   "color": "#9a7ab4",
+   "infra": 0.1,
+   "playable": false,
+   "capital": "monrovia"
+  },
+  {
+   "tag": "LIT",
+   "name": "Lithuania",
+   "color": "#b9a24c",
+   "infra": 0.4,
+   "playable": false,
+   "capital": "kaunas"
+  },
+  {
+   "tag": "LUX",
+   "name": "Luxembourg",
+   "color": "#7fa3a3",
+   "infra": 0.8,
+   "playable": false,
+   "capital": "luxembourg"
+  },
+  {
+   "tag": "MAN",
+   "name": "Manchukuo",
+   "color": "#b4785a",
+   "infra": 0.4,
+   "playable": false,
+   "capital": "hsinking"
+  },
+  {
+   "tag": "MEX",
+   "name": "Mexico",
+   "color": "#8fa368",
+   "infra": 0.3,
+   "playable": false,
+   "capital": "mexico_city"
+  },
+  {
+   "tag": "MON",
+   "name": "Mongolia",
+   "color": "#8a9a6a",
+   "infra": 0.1,
+   "playable": false,
+   "capital": "ulaanbaatar"
+  },
+  {
+   "tag": "NEP",
+   "name": "Nepal",
+   "color": "#b48a8a",
+   "infra": 0.1,
+   "playable": false,
+   "capital": "kathmandu"
+  },
+  {
+   "tag": "NIC",
+   "name": "Nicaragua",
+   "color": "#b4a06a",
+   "infra": 0.15,
+   "playable": false,
+   "capital": "managua"
+  },
+  {
+   "tag": "NOR",
+   "name": "Norway",
+   "color": "#a7735b",
+   "infra": 0.45,
+   "playable": false,
+   "capital": "oslo"
+  },
+  {
+   "tag": "NZL",
+   "name": "New Zealand",
+   "color": "#5a7fa0",
+   "infra": 0.5,
+   "playable": false,
+   "capital": "auckland"
+  },
+  {
+   "tag": "OMA",
+   "name": "Oman",
+   "color": "#b46a7a",
+   "infra": 0.1,
+   "playable": false,
+   "capital": "muscat"
+  },
+  {
+   "tag": "PAN",
+   "name": "Panama",
+   "color": "#b47a6a",
+   "infra": 0.25,
+   "playable": false,
+   "capital": "panama_city"
+  },
+  {
+   "tag": "PAR",
+   "name": "Paraguay",
+   "color": "#7a9ab4",
+   "infra": 0.15,
+   "playable": false,
+   "capital": "asuncion"
+  },
+  {
+   "tag": "PER",
+   "name": "Persia",
+   "color": "#7aa08a",
+   "infra": 0.2,
+   "playable": false,
+   "capital": "tehran"
+  },
+  {
+   "tag": "PHI",
+   "name": "Philippines",
+   "color": "#8aa0c4",
+   "infra": 0.3,
+   "playable": false,
+   "capital": "manila"
+  },
+  {
+   "tag": "POL",
+   "name": "Poland",
+   "color": "#b5626e",
+   "infra": 0.45,
+   "playable": true,
+   "capital": "warszawa"
+  },
+  {
+   "tag": "POR",
+   "name": "Portugal",
+   "color": "#4f8a6a",
+   "infra": 0.35,
+   "playable": false,
+   "capital": "lisbon"
+  },
+  {
+   "tag": "PRU",
+   "name": "Peru",
+   "color": "#c4865a",
+   "infra": 0.2,
+   "playable": false,
+   "capital": "lima"
+  },
+  {
+   "tag": "ROM",
+   "name": "Romania",
+   "color": "#c7b35a",
+   "infra": 0.4,
+   "playable": false,
+   "capital": "bucharest"
+  },
+  {
+   "tag": "SAF",
+   "name": "South Africa",
+   "color": "#a08a5a",
+   "infra": 0.4,
+   "playable": false,
+   "capital": "johannesburg"
+  },
+  {
+   "tag": "SAL",
+   "name": "El Salvador",
+   "color": "#6a7ab4",
+   "infra": 0.2,
+   "playable": false,
+   "capital": "san_salvador"
+  },
+  {
+   "tag": "SAU",
+   "name": "Saudi Arabia",
+   "color": "#8ab47a",
+   "infra": 0.1,
+   "playable": false,
+   "capital": "riyadh"
+  },
+  {
+   "tag": "SIA",
+   "name": "Siam",
+   "color": "#7ab49a",
+   "infra": 0.25,
+   "playable": false,
+   "capital": "bangkok"
+  },
+  {
+   "tag": "SIK",
+   "name": "Sinkiang",
+   "color": "#a0a06a",
+   "infra": 0.1,
+   "playable": false,
+   "capital": "tihwa"
+  },
+  {
+   "tag": "SLK",
+   "name": "Slovakia",
+   "color": "#7a8fb0",
+   "infra": 0.45,
+   "playable": false,
+   "capital": "bratislava"
+  },
+  {
+   "tag": "SOV",
+   "name": "Soviet Union",
+   "color": "#8f3d33",
+   "infra": 0.35,
+   "playable": true,
+   "capital": "moscow"
+  },
+  {
+   "tag": "SPA",
+   "name": "Spain",
+   "color": "#c9b25a",
+   "infra": 0.4,
+   "playable": false,
+   "capital": "madrid"
+  },
+  {
+   "tag": "SWE",
+   "name": "Sweden",
+   "color": "#4f6fa0",
+   "infra": 0.6,
+   "playable": false,
+   "capital": "stockholm"
+  },
+  {
+   "tag": "SWI",
+   "name": "Switzerland",
+   "color": "#b04848",
+   "infra": 0.7,
+   "playable": false,
+   "capital": "geneva"
+  },
+  {
+   "tag": "TAN",
+   "name": "Tannu Tuva",
+   "color": "#a07a5a",
+   "infra": 0.1,
+   "playable": false,
+   "capital": "kyzyl"
+  },
+  {
+   "tag": "TIB",
+   "name": "Tibet",
+   "color": "#d2c08a",
+   "infra": 0.05,
+   "playable": false,
+   "capital": "lhasa"
+  },
+  {
+   "tag": "TUR",
+   "name": "Turkey",
+   "color": "#8fae7a",
+   "infra": 0.3,
+   "playable": false,
+   "capital": "ankara"
+  },
+  {
+   "tag": "URU",
+   "name": "Uruguay",
+   "color": "#6a8ab4",
+   "infra": 0.3,
+   "playable": false,
+   "capital": "montevideo"
+  },
+  {
+   "tag": "USA",
+   "name": "United States",
+   "color": "#5f8a6e",
+   "infra": 0.8,
+   "playable": true,
+   "capital": "new_york"
+  },
+  {
+   "tag": "VEN",
+   "name": "Venezuela",
+   "color": "#a87a9a",
+   "infra": 0.25,
+   "playable": false,
+   "capital": "caracas"
+  },
+  {
+   "tag": "YEM",
+   "name": "Yemen",
+   "color": "#a08a6a",
+   "infra": 0.1,
+   "playable": false,
+   "capital": "sanaa"
+  },
+  {
+   "tag": "YUG",
+   "name": "Yugoslavia",
+   "color": "#7d6aa0",
+   "infra": 0.35,
+   "playable": false,
+   "capital": "belgrade"
+  }
+ ],
+ "provinces": {},
+ "units": [],
+ "wars": [
+  [
+   "GER",
+   "POL"
+  ],
+  [
+   "CHI",
+   "JAP"
+  ]
+ ],
+ "historicalAI": true
+}

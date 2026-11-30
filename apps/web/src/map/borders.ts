@@ -13,8 +13,22 @@ export interface BorderSet {
 const key = (a: number, b: number) => (a < b ? a * 65536 + b : b * 65536 + a);
 
 export function buildBorders(map: LoadedMap): BorderSet {
+  // Stora kartor: förberäknade av kartgeneratorn (koordinater × scale).
+  if (map.borders) {
+    const paths = new Map<number, Path2D>();
+    const k = 1 / map.borders.scale;
+    for (const [a, b, lines] of map.borders.pairs) {
+      const path = new Path2D();
+      for (const line of lines) for (let i = 0; i + 1 < line.length; i += 2) {
+        if (i === 0) path.moveTo(line[0]! * k, line[1]! * k);
+        else path.lineTo(line[i]! * k, line[i + 1]! * k);
+      }
+      paths.set(key(a, b), path);
+    }
+    return { paths };
+  }
   const { width: W, height: H } = map.meta;
-  const r = map.indexRaster;
+  const r = map.full!.data;
   const VW = W + 1; // hörnpunkter per rad
   // Enhetskanter mellan pixlar per provinspar: [x0, y0, x1, y1] i hörnkoordinater.
   const edges = new Map<number, number[]>();

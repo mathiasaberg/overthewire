@@ -78,6 +78,28 @@ Inspirerad av HoI2 men förenklad (`packages/sim/src/supply.ts`):
 - Dålig försörjning ger långsammare återhämtning, ingen påfyllning (under 75 %) och lägre stridskraft (ner till 50 %).
 - Kartläget **Supply** (knapp eller V) visar försörjningen i dina provinser. Counters med låg eller ingen försörjning får en orange eller röd varning.
 
+## Världskartan
+
+`SCENARIO=world_1939 pnpm dev` startar världskartan, ett provisoriskt scenario utan arméer, för att titta på kartan. Den fullständiga datan för 1939 kommer i ett senare steg.
+
+- **Format:** Millers cylindriska projektion, 12 288 × 5 575 pixlar (cirka 2 km per pixel i Europa). Kartan går runt i öst–väst.
+- **Fyra täthetsnivåer** (målstorlek per provins):
+
+  | Nivå | Områden | Provinsstorlek |
+  |---|---|---|
+  | S | England, Benelux, Ruhr, Paris, Poslätten, Berlin–Schlesien–Böhmen, Moskva, Leningrad, Kanto–Kansai | ~3 500 km² |
+  | A | övriga Europa, Medelhavskusten, Mellanöstern, Japan, Korea, östra Kina | ~9 000 km² |
+  | B | Volga–Ural, Indien, Sydostasien, USA, Kanada, Östafrika | ~50 000 km² |
+  | C | resten (Sibirien, Sahara, Amazonas …) | ~260 000 km² |
+
+  Övergångarna mellan nivåerna jämnas ut. Resultatet är 2 738 landprovinser och 491 havszoner.
+- **Havszoner** namnges efter Natural Earths havsområden, till exempel North Sea och Tyrrhenian Sea. De används först när flottan finns. Sund (Gibraltar, Öresund, Stora Bält, Kertj, Messina) förbinder land över vatten.
+- **Terräng** omfattar även öken (från Natural Earth) och djungel (handritade områden).
+- **Ägarskap 1939** sätts per land, med kolonier och mandat till kolonialmakterna, plus undantag för bland annat Manchukuo, Karafuto, Spanska Marocko och Dodekanesos.
+- **I klienten** laddas en översikt i 1/4 upplösning direkt. Tiles i full upplösning laddas när man zoomar in, och högst 10 hålls i minnet. Gränslinjerna är förberäknade av kartgeneratorn (`borders.json`).
+
+Kartan genereras med `pnpm --filter @otw/mapgen gen:world`, vilket tar cirka 3 minuter och kräver cirka 3 GB minne. Testkartan genereras med `pnpm map`.
+
 ## Fred och annektering
 
 Klicka på ett land i listan "At war with" i toppfältet för att förhandla fred.

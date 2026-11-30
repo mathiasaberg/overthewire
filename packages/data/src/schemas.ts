@@ -4,7 +4,7 @@ const tag = z.string().regex(/^[A-Z]{3}$/, "Nationstaggar är tre versaler, t.ex
 const provinceId = z.string().regex(/^[a-z0-9_]+$/, "Provins-id: gemener, siffror, _");
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
-const terrain = z.enum(["plains", "forest", "hills", "mountain", "marsh", "urban"]);
+const terrain = z.enum(["plains", "forest", "hills", "mountain", "marsh", "urban", "desert", "jungle"]);
 
 /** En karta genererad av tools/mapgen (packages/data/maps/<id>/provinces.json). */
 export const MapSchema = z.object({
@@ -23,19 +23,28 @@ export const MapSchema = z.object({
       index: z.number().int().positive(),
       id: provinceId,
       name: z.string().min(1),
-      owner1939: tag,
+      /** Land eller havszon (havszoner finns bara på världskartan). */
+      kind: z.enum(["land", "sea"]).default("land"),
+      /** Ägare 1939 (saknas för havszoner). */
+      owner1939: tag.optional(),
       areaKm2: z.number(),
       cityPop: z.number().default(0),
       x: z.number(),
       y: z.number(),
+      lon: z.number().optional(),
+      lat: z.number().optional(),
       bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]),
       coastal: z.boolean(),
       neighbors: z.array(provinceId),
       terrain: terrain.default("plains"),
       /** Grannar som ligger på andra sidan en stor flod. */
       riverNeighbors: z.array(provinceId).default([]),
+      /** Land: angränsande havszoner. Hav: angränsande kustprovinser. */
+      seaNeighbors: z.array(provinceId).default([]),
     }),
   ),
+  projection: z.object({ type: z.string(), wrapX: z.boolean().optional() }).passthrough().optional(),
+  straits: z.array(z.object({ note: z.string(), a: provinceId, b: provinceId })).default([]),
   terrainTexture: z.object({ file: z.string(), scale: z.number(), classes: z.array(z.string()) }).optional(),
 });
 

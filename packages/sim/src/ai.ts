@@ -17,7 +17,7 @@
  */
 import { crossesRiver, power, RIVER_ATTACK_FACTOR } from "./combat.js";
 import { atWar, isHostile } from "./diplomacy.js";
-import { findPath } from "./pathfinding.js";
+import { distanceKm, findPath } from "./pathfinding.js";
 import { supplyAt } from "./supply.js";
 import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
 import { TERRAIN_DEFENSE } from "./combat.js";
@@ -91,8 +91,7 @@ function planNation(state: GameState, tag: NationTag) {
     let bestDist = Infinity;
     for (const pid of Object.keys(mySupply).sort()) {
       if ((mySupply[pid] ?? 0) < Math.max(0.7, s + 0.2)) continue;
-      const a = state.provinces[u.location]!, b = state.provinces[pid]!;
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      const d = distanceKm(state, state.provinces[u.location]!, state.provinces[pid]!);
       if (d < bestDist) {
         bestDist = d;
         best = pid;

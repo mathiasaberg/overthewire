@@ -77,9 +77,10 @@ export function checkScenario({ scenario, events, map, unitTypes }: LoadedScenar
       if (!p.neighbors.includes(n)) errors.push(`Kartan: ${p.id} har flodgräns mot ${n} som inte är granne`);
       else if (!provinces.get(n)?.riverNeighbors.includes(p.id)) errors.push(`Kartan: flodgränsen ${p.id}–${n} är inte symmetrisk`);
     }
+    if (p.kind === "sea") continue;
     const setup = scenario.provinces[p.id];
     const owner = setup?.owner ?? p.owner1939;
-    if (!tags.has(owner)) errors.push(`${p.id}: ägaren ${owner} saknas bland scenariots nationer`);
+    if (!owner || !tags.has(owner)) errors.push(`${p.id}: ägaren ${owner} saknas bland scenariots nationer`);
   }
   for (const [id, setup] of Object.entries(scenario.provinces)) {
     if (!provinces.has(id)) errors.push(`Scenario: okänd provins ${id}`);
@@ -128,8 +129,9 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
   const nations = Object.fromEntries(scenario.nations.map((n) => [n.tag, n]));
   const provinces: Record<string, Province> = {};
   for (const p of map.provinces) {
+    if (p.kind === "sea") continue; // havszoner används först när flottan finns
     const setup = scenario.provinces[p.id] ?? {};
-    const owner = setup.owner ?? p.owner1939;
+    const owner = setup.owner ?? p.owner1939!;
     provinces[p.id] = {
       id: p.id,
       name: setup.name ?? p.name,
@@ -143,6 +145,7 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
       industry: industryFor(p.cityPop, setup.infra ?? nations[owner]?.infra ?? 0.5),
       x: p.x,
       y: p.y,
+      ...(p.lon !== undefined && p.lat !== undefined ? { lon: p.lon, lat: p.lat } : {}),
     };
   }
   const types = Object.fromEntries(unitTypes.map((t) => [t.id, t]));

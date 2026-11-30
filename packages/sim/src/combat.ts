@@ -22,6 +22,8 @@ export const TERRAIN_DEFENSE: Record<Terrain, number> = {
   marsh: 1.3,
   urban: 1.35,
   mountain: 1.6,
+  desert: 1.0,
+  jungle: 1.4,
 };
 
 // Kalibrerat så att 1 mot 1 tar ett par dygn och en kraftig övermakt vinner på ungefär ett halvt dygn.

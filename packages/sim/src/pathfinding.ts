@@ -9,6 +9,8 @@ export const TERRAIN_MOVE: Record<Terrain, number> = {
   hills: 1.4,
   marsh: 1.8,
   mountain: 2.2,
+  desert: 1.3,
+  jungle: 2.0,
 };
 
 /** Infrastruktur 0–1 → faktor på restiden (dålig infra = långsammare). */
@@ -16,7 +18,17 @@ function infraFactor(infra: number) {
   return 1.4 - 0.6 * infra; // 1.4 (ingen) – 0.8 (full)
 }
 
+/**
+ * Avstånd mellan två provinsers mittpunkter. Med geografiska koordinater (världskartan)
+ * räknas storcirkelavstånd; annars kartavstånd gånger skala (regionkartor med jämn skala).
+ */
 export function distanceKm(state: GameState, a: Province, b: Province): number {
+  if (a.lat !== undefined && b.lat !== undefined && a.lon !== undefined && b.lon !== undefined) {
+    const r = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
   return Math.hypot(a.x - b.x, a.y - b.y) * state.kmPerPixel;
 }
 

@@ -4,7 +4,7 @@
  * (sammanhängande områden) och ritas i kartkoordinater, så de skalar med zoomen.
  */
 import type { GameState } from "@otw/sim";
-import type { LoadedMap, MapMeta } from "./mapData.js";
+import { coarseIndex, type LoadedMap, type MapMeta } from "./mapData.js";
 
 export interface CountryLabel {
   text: string;
@@ -31,7 +31,8 @@ const MAX_ANGLE = 40;
 
 export function computeCountryLabels(state: GameState, map: LoadedMap): CountryLabel[] {
   const meta = map.meta;
-  const kmPerPx = meta.kmPerPixel ?? 0.75;
+  const MW = meta.width;
+  const unwrap = (x: number, ref: number) => (map.wrapX ? ref + ((((x - ref) % MW) + MW * 1.5) % MW) - MW / 2 : x);
   // Kontrollant per provinsindex, för att se om texten hamnar över ett annat land.
   const ctrlByIndex = map.indexToId.map((id) => (id ? state.provinces[id]?.controller ?? "" : ""));
   const metaById = new Map(meta.provinces.map((p) => [p.id, p]));
@@ -75,10 +76,16 @@ export function computeCountryLabels(state: GameState, map: LoadedMap): CountryL
     if (bestArea < MIN_AREA_KM2) continue;
 
     // Viktat medelvärde och kovarians (vikt = yta).
+    // Världskartan går runt: lägg alla punkter på samma sida om kartans kant som den största provinsen.
+    const ref = metaById.get([...best].sort((a, b) => (metaById.get(b)?.areaKm2 ?? 0) - (metaById.get(a)?.areaKm2 ?? 0))[0]!)!.x;
     const pts = best.map((id) => {
       const m = metaById.get(id)!;
-      // Använd bboxens mitt i stället för stadens läge, så att formen blir rättvisande.
-      return { x: (m.bbox[0] + m.bbox[2]) / 2, y: (m.bbox[1] + m.bbox[3]) / 2, w: m.areaKm2, r: Math.sqrt(m.areaKm2 / Math.PI) / kmPerPx };
+      const bw = m.bbox[2] - m.bbox[0] + 1, bh = m.bbox[3] - m.bbox[1] + 1;
+      // Bboxens mitt i stället för stadens läge, så att formen blir rättvisande (utom när
+      // provinsen går över kartans kant). Vikt och radie i kartpixlar (projektionen är inte ytriktig).
+      const cx = bw > MW / 2 ? m.x : (m.bbox[0] + m.bbox[2]) / 2;
+      const w = Math.min(bw, MW / 2) * bh * 0.65;
+      return { x: unwrap(cx, ref), y: (m.bbox[1] + m.bbox[3]) / 2, w, r: Math.sqrt(w / Math.PI) };
     });
     const W = pts.reduce((s, p) => s + p.w, 0);
     const mx = pts.reduce((s, p) => s + p.x * p.w, 0) / W;
@@ -189,9 +196,11 @@ function fitLabel(frames: Frame[], tag: string, map: LoadedMap, ctrl: string[]):
   for (const du of [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3]) for (const dv of [0, 0.12, -0.12, 0.25, -0.25]) offsets.push([du, dv]);
   offsets.sort((p, q) => Math.hypot(p[0], p[1]) - Math.hypot(q[0], q[1]));
   const maxSize = Math.max(...frames.map((f) => f.label.size));
+  // Först de vanliga lägena; de fasta lägena (på de största provinserna) bara om inget får plats.
+  for (const pass of [frames.filter((f) => !f.fixed), frames.filter((f) => f.fixed)]) {
   for (let size = maxSize; size >= MIN_SIZE; size *= 0.9) {
     let best: { l: CountryLabel; score: number } | null = null;
-    frames.forEach((f, fi) => {
+    pass.forEach((f, fi) => {
       if (f.label.size < size) return; // texten får inte plats längs den här riktningen
       for (const [du, dv] of f.fixed ? [[0, 0] as [number, number]] : offsets) {
         const l = { ...f.label, size, u0: f.label.u0 + du * f.L, c: dv * f.H };
@@ -202,6 +211,7 @@ function fitLabel(frames: Frame[], tag: string, map: LoadedMap, ctrl: string[]):
       }
     });
     if (best) return (best as { l: CountryLabel }).l;
+  }
   }
   return null;
 }
@@ -243,28 +253,34 @@ function layout(l: CountryLabel, ctx: CanvasRenderingContext2D) {
 function coverage(l: CountryLabel, tag: string, map: LoadedMap, ctrl: string[]) {
   measureCtx ??= document.createElement("canvas").getContext("2d")!;
   const { width: W, height: Hm } = map.meta;
+  const idx = coarseIndex(map);
+  const glyphs = layout(l, measureCtx);
+  const expected = glyphs.filter((g) => g.ch !== " ").length * 20;
   let own = 0, foreign = 0, total = 0;
-  for (const g of layout(l, measureCtx)) {
+  for (const g of glyphs) {
     if (g.ch === " ") continue;
     const cos = Math.cos(g.rot), sin = Math.sin(g.rot);
     const foreignBefore = foreign;
     for (const fu of [-0.5, -0.25, 0, 0.25, 0.5]) {
       for (const fv of [-0.4, -0.13, 0.13, 0.4]) {
         const du = fu * g.w, dv = fv * l.size;
-        const x = Math.floor(g.x + du * cos - dv * sin), y = Math.floor(g.y + du * sin + dv * cos);
+        let x = Math.floor(g.x + du * cos - dv * sin);
+        const y = Math.floor(g.y + du * sin + dv * cos);
+        if (map.wrapX) x = ((x % W) + W) % W;
         total++;
         if (x < 0 || y < 0 || x >= W || y >= Hm) {
           foreign++; // utanför kartan
           continue;
         }
-        const c = ctrl[map.indexRaster[y * W + x]!];
+        const c = ctrl[idx.data[Math.floor(y / idx.scale) * idx.w + Math.floor(x / idx.scale)]!];
         if (!c) continue; // hav
         if (c === tag) own++;
         else foreign++;
       }
     }
-    // En enskild bokstav får inte sticka ut i ett grannland.
-    if (foreign - foreignBefore >= 2) return { own: 0, foreign: 1 };
+    // En enskild bokstav får inte sticka ut i ett grannland, och när det redan står klart
+    // att för mycket hamnar utanför behöver resten inte provas.
+    if (foreign - foreignBefore >= 2 || foreign > MAX_FOREIGN * expected) return { own: 0, foreign: 1 };
   }
   return { own: own / Math.max(1, total), foreign: foreign / Math.max(1, total) };
 }
@@ -322,7 +338,10 @@ export function drawCities(
   visible: (s: { x: number; y: number }) => boolean,
   zoom: number,
 ) {
-  const capitals = new Set(Object.values(state.nations).flatMap((n) => (n.capital ? [n.capital] : [])));
+  // Långt utzoomat (hela världen) visas bara de spelbara nationernas huvudstäder.
+  const capitals = new Set(
+    Object.values(state.nations).flatMap((n) => (n.capital && (zoom >= 0.12 || n.playable) ? [n.capital] : [])),
+  );
   ctx.save();
   for (const p of meta.provinces) {
     const isCapital = capitals.has(p.id);

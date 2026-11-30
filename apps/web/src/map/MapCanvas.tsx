@@ -246,6 +246,16 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     if (!map || !glRef.current || !wrapRef.current) return;
     try {
       rendererRef.current = new MapRenderer(glRef.current, map);
+      map.onTileLoaded = () => requestDraw();
+      // Starta över den egna huvudstaden (eller kartans mitt).
+      const st = latest.current.state;
+      const cap = st.nations[latest.current.you]?.capital;
+      const capP = cap ? st.provinces[cap] : undefined;
+      camRef.current = {
+        cx: capP?.x ?? map.meta.width / 2,
+        cy: capP?.y ?? map.meta.height / 2,
+        zoom: 0.6 / zoomScale(map),
+      };
       // Urbana provinser: stadskärnan ligger vid staden, radien efter provinsens storlek.
       rendererRef.current.setUrbanCenters(
         map.meta.provinces
@@ -336,12 +346,15 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
       const cam = camRef.current;
       // Längst ut: hela kartan fyller vyn (inte mindre).
       const { w, h } = sizeRef.current;
-      const fit = Math.max(MIN_ZOOM, Math.min(w / map.meta.width, h / map.meta.height));
-      cam.zoom = Math.min(MAX_ZOOM, Math.max(fit, cam.zoom));
+      const W = map.meta.width, H = map.meta.height;
+      const zs = zoomScale(map);
+      // En karta som går runt behöver bara fylla vyn på höjden.
+      const fit = map.wrapX ? h / H : Math.max(MIN_ZOOM, Math.min(w / W, h / H));
+      cam.zoom = Math.min(Math.min(MAX_ZOOM, MAX_ZOOM / zs), Math.max(fit, cam.zoom));
       // Håll kartans kanter utanför vyn; är kartan smalare än vyn centreras den.
       const halfW = w / 2 / cam.zoom, halfH = h / 2 / cam.zoom;
-      const W = map.meta.width, H = map.meta.height;
-      cam.cx = halfW * 2 >= W ? W / 2 : Math.min(W - halfW, Math.max(halfW, cam.cx));
+      if (map.wrapX) cam.cx = ((cam.cx % W) + W) % W;
+      else cam.cx = halfW * 2 >= W ? W / 2 : Math.min(W - halfW, Math.max(halfW, cam.cx));
       cam.cy = halfH * 2 >= H ? H / 2 : Math.min(H - halfH, Math.max(halfH, cam.cy));
     };
     const hitAt = (sx: number, sy: number) =>
@@ -350,7 +363,9 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
       const hit = hitAt(sx, sy);
       if (hit) return hit.stack.province;
       const w = toWorld(sx, sy);
-      return provinceAt(map, w.x, w.y);
+      const id = provinceAt(map, w.x, w.y);
+      // Havszoner används inte i spelet än (ingen flotta).
+      return id && latest.current.state.provinces[id] ? id : null;
     };
     const cancelLongPress = () => {
       if (longPress) clearTimeout(longPress);
@@ -879,6 +894,11 @@ export function SymbolIcon({ symbol, color }: { symbol: Parameters<typeof drawSy
 
 // ---------------------------------------------------------------------------
 
+/** Hur mycket större kartpixlarna är än på testkartan (0,75 km/px): 1 där, ~0,36 på världskartan. */
+function zoomScale(map: LoadedMap) {
+  return 0.75 / map.meta.kmPerPixel;
+}
+
 function drawOverlay(
   ctx: CanvasRenderingContext2D,
   map: LoadedMap,
@@ -909,9 +929,22 @@ function drawOverlay(
 ) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  const toScreen = (x: number, y: number) => ({ x: (x - cam.cx) * cam.zoom + w / 2, y: (y - cam.cy) * cam.zoom + h / 2 });
+  const MW = map.meta.width;
+  // Kartan går runt: varje punkt ritas vid den kopia som ligger närmast kameran.
+  const near = (x: number) => (map.wrapX ? x + MW * Math.round((cam.cx - x) / MW) : x);
+  const toScreen = (x: number, y: number) => ({ x: (near(x) - cam.cx) * cam.zoom + w / 2, y: (y - cam.cy) * cam.zoom + h / 2 });
   const visible = (s: { x: number; y: number }, m = 60) => s.x > -m && s.y > -m && s.x < w + m && s.y < h + m;
-  const clusterMode = cam.zoom < CLUSTER_ZOOM;
+  // Zoom i "provinsskala": samma värde ger ungefär samma provinsstorlek på skärmen oavsett karta.
+  const nz = cam.zoom * zoomScale(map);
+  const clusterMode = nz < CLUSTER_ZOOM;
+  // Kopior av kartan i sidled (för sådant som ritas i kartkoordinater).
+  const copies: number[] = [];
+  if (map.wrapX) {
+    const half = w / 2 / cam.zoom;
+    for (let k = Math.floor((cam.cx - half) / MW); k <= Math.floor((cam.cx + half) / MW); k++) copies.push(k * MW);
+  } else copies.push(0);
+  const worldTransform = (dx: number) =>
+    ctx.setTransform(dpr * cam.zoom, 0, 0, dpr * cam.zoom, dpr * (w / 2 - (cam.cx - dx) * cam.zoom), dpr * (h / 2 - cam.cy * cam.zoom));
   const at = (pid: string) => {
     const p = state.provinces[pid]!;
     return toScreen(p.x, p.y);
@@ -919,23 +952,27 @@ function drawOverlay(
 
   // Landsnamn i bakgrunden (i kartkoordinater, skalar med zoomen).
   ctx.save();
-  ctx.setTransform(dpr * cam.zoom, 0, 0, dpr * cam.zoom, dpr * (w / 2 - cam.cx * cam.zoom), dpr * (h / 2 - cam.cy * cam.zoom));
-  drawCountryLabels(ctx, countryLabels, cam.zoom);
+  for (const dx of copies) {
+    worldTransform(dx);
+    drawCountryLabels(ctx, countryLabels, cam.zoom);
+  }
   ctx.restore();
 
   // Floder (ritas i kartkoordinater via en transform).
   if (map.rivers) {
     ctx.save();
-    ctx.setTransform(dpr * cam.zoom, 0, 0, dpr * cam.zoom, dpr * (w / 2 - cam.cx * cam.zoom), dpr * (h / 2 - cam.cy * cam.zoom));
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(52, 86, 112, 0.85)";
-    ctx.lineWidth = Math.max(1.3, 2.4 * Math.min(1, cam.zoom)) / cam.zoom;
-    ctx.stroke(map.rivers.major);
-    if (cam.zoom >= 0.3) {
-      ctx.strokeStyle = "rgba(52, 86, 112, 0.6)";
-      ctx.lineWidth = 1 / cam.zoom;
-      ctx.stroke(map.rivers.minor);
+    for (const dx of copies) {
+      worldTransform(dx);
+      ctx.strokeStyle = "rgba(52, 86, 112, 0.85)";
+      ctx.lineWidth = Math.max(1.3, 2.4 * Math.min(1, nz)) / cam.zoom;
+      ctx.stroke(map.rivers.major);
+      if (nz >= 0.3) {
+        ctx.strokeStyle = "rgba(52, 86, 112, 0.6)";
+        ctx.lineWidth = 1 / cam.zoom;
+        ctx.stroke(map.rivers.minor);
+      }
     }
     ctx.restore();
   }
@@ -943,30 +980,43 @@ function drawOverlay(
   // Krigsgränser: streckade röda linjer (strecklängd i skärmpixlar, oberoende av zoom).
   if (warBorders) {
     ctx.save();
-    ctx.setTransform(dpr * cam.zoom, 0, 0, dpr * cam.zoom, dpr * (w / 2 - cam.cx * cam.zoom), dpr * (h / 2 - cam.cy * cam.zoom));
     const px = 1 / cam.zoom;
-    const lw = Math.max(3, 5 * Math.min(1, cam.zoom / 0.6));
+    const lw = Math.max(3, 5 * Math.min(1, nz / 0.6));
     ctx.lineJoin = "round";
     ctx.lineCap = "butt";
     ctx.strokeStyle = "rgba(196, 36, 22, 0.95)";
     ctx.lineWidth = lw * px;
     ctx.setLineDash([lw * 3.5 * px, lw * 2.6 * px]);
-    ctx.stroke(warBorders);
+    for (const dx of copies) {
+      worldTransform(dx);
+      ctx.stroke(warBorders);
+    }
     ctx.restore();
   }
 
   // Huvudstäder och större städer.
-  drawCities(ctx, state, map.meta, toScreen, (s) => visible(s), cam.zoom);
+  drawCities(ctx, state, map.meta, toScreen, (s) => visible(s), nz);
 
-  // Provinsnamn när man zoomat in tillräckligt.
-  if (cam.zoom >= 0.55) {
-    ctx.font = `italic ${Math.round(Math.min(14, 9 + cam.zoom * 2))}px Georgia, serif`;
+  // Provins- och havsnamn när man zoomat in tillräckligt.
+  if (nz >= 0.55) {
+    ctx.font = `italic ${Math.round(Math.min(14, 9 + nz * 2))}px Georgia, serif`;
     ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(40, 34, 24, 0.75)";
     for (const p of map.meta.provinces) {
       const s = toScreen(p.x, p.y);
       if (!visible(s)) continue;
-      ctx.fillText(state.provinces[p.id]?.name ?? p.name, s.x, s.y + COUNTER_H / 2 + 14);
+      const sea = p.kind === "sea";
+      ctx.fillStyle = sea ? "rgba(220, 232, 238, 0.7)" : "rgba(40, 34, 24, 0.75)";
+      ctx.fillText(state.provinces[p.id]?.name ?? p.name, s.x, sea ? s.y : s.y + COUNTER_H / 2 + 14);
+    }
+  } else if (map.wrapX && nz >= 0.25) {
+    // Havsnamn syns lite längre ut på världskartan.
+    ctx.font = "italic 12px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(220, 232, 238, 0.6)";
+    for (const p of map.meta.provinces) {
+      if (p.kind !== "sea" || p.areaKm2 < 150000) continue;
+      const s = toScreen(p.x, p.y);
+      if (visible(s)) ctx.fillText(p.name, s.x, s.y);
     }
   }
 
@@ -1060,7 +1110,7 @@ function drawOverlay(
 
   // Counters. Fast storlek när man är inzoomad; krymper när man zoomar ut, och långt ut
   // slås närliggande staplar från samma nation ihop till grupper (klick zoomar in).
-  const scale = Math.max(0.55, Math.min(1, cam.zoom / 0.55));
+  const scale = Math.max(0.55, Math.min(1, nz / 0.55));
   const CW = COUNTER_W * scale, CH = COUNTER_H * scale;
   const stacks = buildStacks(state);
   const inBattle = new Set(Object.values(state.battles).flatMap((b) => [...b.attackers, ...b.defenders]));

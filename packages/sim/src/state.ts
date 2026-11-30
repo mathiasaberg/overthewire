@@ -13,7 +13,7 @@ export type NationTag = string;
 export type UnitId = string;
 export type UnitTypeId = string;
 
-export type Terrain = "plains" | "forest" | "hills" | "mountain" | "marsh" | "urban";
+export type Terrain = "plains" | "forest" | "hills" | "mountain" | "marsh" | "urban" | "desert" | "jungle";
 
 export interface Province {
   id: ProvinceId;
@@ -33,6 +33,9 @@ export interface Province {
   /** Kartposition (provinsens mittpunkt) i kartpixlar. */
   x: number;
   y: number;
+  /** Geografisk position (världskartan); används för avstånd på jordklotet. */
+  lon?: number;
+  lat?: number;
 }
 
 export interface Nation {
