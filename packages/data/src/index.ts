@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
-import { addWar, computeSupply, type GameState, type Province, type Unit } from "@otw/sim";
+import { addWar, computeSupply, economyOf, industryOf, type GameState, type Province, type Unit } from "@otw/sim";
 import {
   EventSchema,
   MapSchema,
@@ -181,5 +181,10 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
   };
   for (const [a, b] of scenario.wars) addWar(state, a, b);
   computeSupply(state);
+  // Industrin syns direkt i startläget (annars först efter första speldagen).
+  for (const tag of Object.keys(state.nations).sort()) {
+    const econ = economyOf(state, tag);
+    econ.ic = econ.unused = Math.round(industryOf(state, tag).total * 10) / 10;
+  }
   return state;
 }

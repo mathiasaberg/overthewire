@@ -47,11 +47,11 @@ export function computeCountryLabels(state: GameState, map: LoadedMap): CountryL
   for (const [tag, ids] of [...byNation].sort(([a], [b]) => a.localeCompare(b))) {
     const nation = state.nations[tag];
     if (!nation) continue;
-    // Sammanhängande områden; namnet hamnar på det största.
+    // Sammanhängande områden. Namnet hamnar i första hand på området med huvudstaden
+    // (Frankrike, inte Algeriet), annars på det största som får plats.
     const set = new Set(ids);
     const seen = new Set<string>();
-    let best: string[] = [];
-    let bestArea = 0;
+    const comps: { ids: string[]; area: number }[] = [];
     for (const start of ids) {
       if (seen.has(start)) continue;
       const comp: string[] = [];
@@ -68,61 +68,63 @@ export function computeCountryLabels(state: GameState, map: LoadedMap): CountryL
         }
       }
       const area = comp.reduce((s, id) => s + (metaById.get(id)?.areaKm2 ?? 0), 0);
-      if (area > bestArea) {
-        bestArea = area;
-        best = comp;
+      if (area >= MIN_AREA_KM2) comps.push({ ids: comp, area });
+    }
+    const capital = nation.capital ?? "";
+    comps.sort((p, q) => Number(q.ids.includes(capital)) - Number(p.ids.includes(capital)) || q.area - p.area);
+    for (const { ids: best } of comps.slice(0, 3)) {
+      // Viktat medelvärde och kovarians (vikt = yta).
+      // Världskartan går runt: lägg alla punkter på samma sida om kartans kant som den största provinsen.
+      const ref = metaById.get([...best].sort((a, b) => (metaById.get(b)?.areaKm2 ?? 0) - (metaById.get(a)?.areaKm2 ?? 0))[0]!)!.x;
+      const pts = best.map((id) => {
+        const m = metaById.get(id)!;
+        const bw = m.bbox[2] - m.bbox[0] + 1, bh = m.bbox[3] - m.bbox[1] + 1;
+        // Bboxens mitt i stället för stadens läge, så att formen blir rättvisande (utom när
+        // provinsen går över kartans kant). Vikt och radie i kartpixlar (projektionen är inte ytriktig).
+        const cx = bw > MW / 2 ? m.x : (m.bbox[0] + m.bbox[2]) / 2;
+        const w = Math.min(bw, MW / 2) * bh * 0.65;
+        return { x: unwrap(cx, ref), y: (m.bbox[1] + m.bbox[3]) / 2, w, r: Math.sqrt(w / Math.PI) };
+      });
+      const W = pts.reduce((s, p) => s + p.w, 0);
+      const mx = pts.reduce((s, p) => s + p.x * p.w, 0) / W;
+      const my = pts.reduce((s, p) => s + p.y * p.w, 0) / W;
+      let sxx = 0, syy = 0, sxy = 0;
+      for (const p of pts) {
+        sxx += p.w * (p.x - mx) ** 2;
+        syy += p.w * (p.y - my) ** 2;
+        sxy += p.w * (p.x - mx) * (p.y - my);
+      }
+      let angle = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+      // Läs alltid från vänster till höger och inte för brant.
+      if (angle > Math.PI / 2) angle -= Math.PI;
+      if (angle < -Math.PI / 2) angle += Math.PI;
+      const lim = (MAX_ANGLE * Math.PI) / 180;
+      const clampA = (x: number) => Math.max(-lim, Math.min(lim, x));
+      angle = clampA(angle);
+
+      // Kandidater: huvudriktningen (med och utan båge), lite vriden, och vågrät.
+      const deg = Math.PI / 180;
+      const angles = [...new Set([angle, clampA(angle + 15 * deg), clampA(angle - 15 * deg), 0].map((x) => Math.round(x * 1000) / 1000))];
+      const text = nation.name.toUpperCase();
+      const frames = angles.flatMap((ang, i) => {
+        const f = frame(pts, mx, my, ang, text);
+        return i === 0 ? [f, { ...f, label: { ...f.label, a: 0, b: 0 } }] : [{ ...f, label: { ...f.label, a: 0, b: 0 } }];
+      });
+      // Fler kandidater: rak text centrerad på de största provinserna (för långsmala eller
+      // oregelbundna länder, där mitten av hela området inte ligger i landet).
+      const big = [...pts].sort((p, q) => q.w - p.w).slice(0, 30);
+      const cap = frames[0]!.label.size;
+      for (const ang of [...new Set([angles[0]!, 0])]) {
+        for (const p of big) {
+          frames.push({ label: { text, cx: p.x, cy: p.y, ex: Math.cos(ang), ey: Math.sin(ang), a: 0, b: 0, c: 0, size: cap, u0: 0 }, L: 0, H: 0, fixed: true });
+        }
+      }
+      const placed = fitLabel(frames, tag, map, ctrlByIndex);
+      if (placed) {
+        labels.push(placed);
+        break;
       }
     }
-    if (bestArea < MIN_AREA_KM2) continue;
-
-    // Viktat medelvärde och kovarians (vikt = yta).
-    // Världskartan går runt: lägg alla punkter på samma sida om kartans kant som den största provinsen.
-    const ref = metaById.get([...best].sort((a, b) => (metaById.get(b)?.areaKm2 ?? 0) - (metaById.get(a)?.areaKm2 ?? 0))[0]!)!.x;
-    const pts = best.map((id) => {
-      const m = metaById.get(id)!;
-      const bw = m.bbox[2] - m.bbox[0] + 1, bh = m.bbox[3] - m.bbox[1] + 1;
-      // Bboxens mitt i stället för stadens läge, så att formen blir rättvisande (utom när
-      // provinsen går över kartans kant). Vikt och radie i kartpixlar (projektionen är inte ytriktig).
-      const cx = bw > MW / 2 ? m.x : (m.bbox[0] + m.bbox[2]) / 2;
-      const w = Math.min(bw, MW / 2) * bh * 0.65;
-      return { x: unwrap(cx, ref), y: (m.bbox[1] + m.bbox[3]) / 2, w, r: Math.sqrt(w / Math.PI) };
-    });
-    const W = pts.reduce((s, p) => s + p.w, 0);
-    const mx = pts.reduce((s, p) => s + p.x * p.w, 0) / W;
-    const my = pts.reduce((s, p) => s + p.y * p.w, 0) / W;
-    let sxx = 0, syy = 0, sxy = 0;
-    for (const p of pts) {
-      sxx += p.w * (p.x - mx) ** 2;
-      syy += p.w * (p.y - my) ** 2;
-      sxy += p.w * (p.x - mx) * (p.y - my);
-    }
-    let angle = 0.5 * Math.atan2(2 * sxy, sxx - syy);
-    // Läs alltid från vänster till höger och inte för brant.
-    if (angle > Math.PI / 2) angle -= Math.PI;
-    if (angle < -Math.PI / 2) angle += Math.PI;
-    const lim = (MAX_ANGLE * Math.PI) / 180;
-    const clampA = (x: number) => Math.max(-lim, Math.min(lim, x));
-    angle = clampA(angle);
-
-    // Kandidater: huvudriktningen (med och utan båge), lite vriden, och vågrät.
-    const deg = Math.PI / 180;
-    const angles = [...new Set([angle, clampA(angle + 15 * deg), clampA(angle - 15 * deg), 0].map((x) => Math.round(x * 1000) / 1000))];
-    const text = nation.name.toUpperCase();
-    const frames = angles.flatMap((ang, i) => {
-      const f = frame(pts, mx, my, ang, text);
-      return i === 0 ? [f, { ...f, label: { ...f.label, a: 0, b: 0 } }] : [{ ...f, label: { ...f.label, a: 0, b: 0 } }];
-    });
-    // Fler kandidater: rak text centrerad på de största provinserna (för långsmala eller
-    // oregelbundna länder, där mitten av hela området inte ligger i landet).
-    const big = [...pts].sort((p, q) => q.w - p.w).slice(0, 30);
-    const cap = frames[0]!.label.size;
-    for (const ang of [...new Set([angles[0]!, 0])]) {
-      for (const p of big) {
-        frames.push({ label: { text, cx: p.x, cy: p.y, ex: Math.cos(ang), ey: Math.sin(ang), a: 0, b: 0, c: 0, size: cap, u0: 0 }, L: 0, H: 0, fixed: true });
-      }
-    }
-    const placed = fitLabel(frames, tag, map, ctrlByIndex);
-    if (placed) labels.push(placed);
   }
   return labels;
 }

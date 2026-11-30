@@ -76,7 +76,14 @@ int terrainAt(vec2 w) {
   // Förskjut uppslaget med brus ("domain warp"): raka kanter och trappsteg blir naturliga konturer.
   vec2 warp = vec2(fbm(w * 0.012), fbm(w * 0.012 + 17.3)) - 0.5;
   w += warp * 46.0;
-  ivec2 t = clamp(ivec2(w / uTerrainScale), ivec2(0), uTerrainSize - 1);
+  // Terrängtexturen har lägre upplösning än kartan (1/4). I stället för att visa dess rutor
+  // väljs en av de fyra närmaste texlarna med en brusig tröskel ("stokastisk bilinjär"):
+  // gränsen mellan två klasser följer då brusets mjuka konturer, inte rutnätet.
+  vec2 tp = w / uTerrainScale - 0.5;
+  vec2 f = fract(tp);
+  vec2 n = vec2(fbm(w * 0.09 + 3.1), fbm(w * 0.09 + 41.7));
+  ivec2 t = ivec2(floor(tp)) + ivec2(f.x > n.x ? 1 : 0, f.y > n.y ? 1 : 0);
+  t = clamp(t, ivec2(0), uTerrainSize - 1);
   return int(round(texelFetch(uTerrain, t, 0).r * 255.0));
 }
 
@@ -225,7 +232,7 @@ export interface Camera {
 }
 
 /** Från denna zoom (skärmpixlar per kartpixel) ritas tiles i full upplösning på stora kartor. */
-const TILE_ZOOM = 0.5;
+export const TILE_ZOOM = 0.5;
 
 export class MapRenderer {
   private gl: WebGL2RenderingContext;
@@ -281,7 +288,7 @@ export class MapRenderer {
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     this.setNearest();
 
-    this.lookupRows = Math.ceil((map.meta.provinces.length + 1) / 256);
+    this.lookupRows = Math.ceil((map.maxIndex + 1) / 256);
     this.lookupData = new Uint8Array(256 * this.lookupRows * 4);
     this.lookupTex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, this.lookupTex);
@@ -438,6 +445,37 @@ export class MapRenderer {
       const tex = (this.tileTextures[i] ??= this.upload(bmp));
       drawQuad(tex, t.ox + 1, t.oy + 1, t.w - 2, t.h - 2, t.w, t.h, 1, 1);
     });
+  }
+
+  /**
+   * Laddar upp en tile på nytt från dess (ändrade) raster – för editorns penseldrag innan de
+   * sparats. Marginalen fylls med kantpixlarna (gränser mot grannens tile syns först efter sparning).
+   */
+  refreshTile(i: number) {
+    const t = this.map.tiles[i];
+    const info = this.map.meta.tiles[i];
+    if (!t?.raster || !info) return;
+    const gl = this.gl;
+    const w = info.w, h = info.h, iw = w - 2, ih = h - 2;
+    const data = new Uint8Array(w * h * 4);
+    for (let y = 0; y < h; y++) {
+      const sy = Math.min(ih - 1, Math.max(0, y - 1));
+      for (let x = 0; x < w; x++) {
+        const idx = t.raster[sy * iw + Math.min(iw - 1, Math.max(0, x - 1))]!;
+        const o = (y * w + x) * 4;
+        data[o] = idx & 255;
+        data[o + 1] = (idx >> 8) & 255;
+        data[o + 2] = (idx >> 16) & 255;
+        data[o + 3] = 255;
+      }
+    }
+    if (this.tileTextures[i]) gl.deleteTexture(this.tileTextures[i]!);
+    const tex = gl.createTexture()!;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    this.setNearest();
+    this.tileTextures[i] = tex;
   }
 
   dispose() {

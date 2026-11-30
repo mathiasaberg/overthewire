@@ -38,6 +38,12 @@ export interface MapProvince {
   bbox: [number, number, number, number];
   coastal: boolean;
   terrain?: string;
+  /** Ägare 1939 enligt kartan (världskartan; scenariot kan ändra). */
+  owner1939?: string | null;
+  /** Täthetsnivå S/A/B/C (världskartan). */
+  tier?: string;
+  neighbors?: string[];
+  seaNeighbors?: string[];
 }
 
 export interface RiverLine {
@@ -101,6 +107,10 @@ export interface LoadedMap {
   isSea: Uint8Array;
   /** Anropas när en tile laddats klart (för omritning). */
   onTileLoaded?: () => void;
+  /** Frågesträng som läggs till filnamnen (t.ex. "?v=…" efter en ändring i editorn). */
+  query: string;
+  /** Största provinsindex (index kan ha luckor efter ändringar i editorn). */
+  maxIndex: number;
 }
 
 const MAP_BASE = import.meta.env.VITE_MAP_BASE ?? "/maps";
@@ -134,15 +144,16 @@ function decodeIndex(bmp: ImageBitmap, margin: number, maxIndex: number): Uint16
   return out;
 }
 
-export async function loadMap(mapId: string): Promise<LoadedMap> {
+export async function loadMap(mapId: string, version?: number): Promise<LoadedMap> {
   const base = `${MAP_BASE}/${mapId}`;
-  const meta = (await (await fetch(`${base}/provinces.json`)).json()) as MapMeta;
-  const maxIndex = meta.provinces.length;
+  const q = version ? `?v=${version}` : "";
+  const meta = (await (await fetch(`${base}/provinces.json${q}`)).json()) as MapMeta;
+  const maxIndex = meta.provinces.reduce((m, p) => Math.max(m, p.index), 0);
 
   const terrainP = meta.terrainTexture
-    ? fetchBitmap(`${base}/${meta.terrainTexture.file}`).catch(() => null)
+    ? fetchBitmap(`${base}/${meta.terrainTexture.file}${q}`).catch(() => null)
     : Promise.resolve(null);
-  const riversP = fetch(`${base}/rivers.json`)
+  const riversP = fetch(`${base}/rivers.json${q}`)
     .then((r) => (r.ok ? (r.json() as Promise<{ rivers: RiverLine[] }>) : null))
     .then((d) => {
       if (!d) return null;
@@ -158,7 +169,7 @@ export async function loadMap(mapId: string): Promise<LoadedMap> {
     })
     .catch(() => null);
   const bordersP = meta.borders
-    ? fetch(`${base}/${meta.borders}`).then((r) => (r.ok ? (r.json() as Promise<BorderData>) : null)).catch(() => null)
+    ? fetch(`${base}/${meta.borders}${q}`).then((r) => (r.ok ? (r.json() as Promise<BorderData>) : null)).catch(() => null)
     : Promise.resolve(null);
 
   const tiles: TileState[] = meta.tiles.map(() => ({ bitmap: null, raster: null, loading: null, lastUsed: 0 }));
@@ -166,14 +177,14 @@ export async function loadMap(mapId: string): Promise<LoadedMap> {
   let full: IndexRaster | null = null;
 
   if (meta.overview) {
-    const bmp = await fetchBitmap(`${base}/${meta.overview.file}`);
+    const bmp = await fetchBitmap(`${base}/${meta.overview.file}${q}`);
     overview = { bitmap: bmp, raster: { data: decodeIndex(bmp, 0, maxIndex), w: bmp.width, h: bmp.height, scale: meta.overview.scale } };
   } else {
     // Liten karta: allt direkt.
     const data = new Uint16Array(meta.width * meta.height);
     await Promise.all(
       meta.tiles.map(async (t, i) => {
-        const bmp = await fetchBitmap(`${base}/${t.file}`);
+        const bmp = await fetchBitmap(`${base}/${t.file}${q}`);
         const r = decodeIndex(bmp, 1, maxIndex);
         tiles[i] = { bitmap: bmp, raster: r, loading: null, lastUsed: 0 };
         const w = t.w - 2;
@@ -208,6 +219,8 @@ export async function loadMap(mapId: string): Promise<LoadedMap> {
     indexToId,
     idToIndex,
     isSea,
+    query: q,
+    maxIndex,
   };
 }
 
@@ -217,10 +230,10 @@ export function requestTile(map: LoadedMap, i: number, now: number) {
   t.lastUsed = now;
   if (t.bitmap || t.loading || map.full) return;
   const info = map.meta.tiles[i]!;
-  t.loading = fetchBitmap(`${MAP_BASE}/${map.meta.id}/${info.file}`)
+  t.loading = fetchBitmap(`${MAP_BASE}/${map.meta.id}/${info.file}${map.query}`)
     .then((bmp) => {
       t.bitmap = bmp;
-      t.raster = decodeIndex(bmp, 1, map.meta.provinces.length);
+      t.raster = decodeIndex(bmp, 1, map.maxIndex);
       t.loading = null;
       const loaded = map.tiles.map((x, j) => [x, j] as const).filter(([x]) => x.bitmap);
       if (loaded.length > MAX_TILES) {
@@ -269,4 +282,16 @@ export function provinceAt(map: LoadedMap, wx: number, wy: number): string | nul
 /** Ett grovt index för hela kartan (för landsnamn): översikten, eller hela rastret. */
 export function coarseIndex(map: LoadedMap): IndexRaster {
   return map.overview?.raster ?? map.full!;
+}
+
+/** Tile-index och läge i tilens raster för en kartpixel, eller null om tilen inte är laddad. */
+export function tilePixel(map: LoadedMap, wx: number, wy: number): { tile: number; offset: number } | null {
+  const x = Math.floor(wrapX(map, wx)), y = Math.floor(wy);
+  const { width: W, height: H, tileSize: T } = map.meta;
+  if (x < 0 || y < 0 || x >= W || y >= H) return null;
+  const ti = map.meta.tiles.findIndex((t) => t.x === Math.floor(x / T) && t.y === Math.floor(y / T));
+  const tile = ti >= 0 ? map.tiles[ti] : undefined;
+  if (!tile?.raster) return null;
+  const info = map.meta.tiles[ti]!;
+  return { tile: ti, offset: (y - info.oy - 1) * (info.w - 2) + (x - info.ox - 1) };
 }

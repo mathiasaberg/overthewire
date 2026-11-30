@@ -7,7 +7,9 @@
   "scripts": {
     "gen": "tsx src/main.ts",
     "gen:world": "node --max-old-space-size=6000 --import tsx src/world.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "derive": "node --max-old-space-size=6000 --import tsx src/derive.ts",
+    "editor": "node --max-old-space-size=6000 --import tsx src/editor-server.ts"
   },
   "dependencies": {
     "d3-geo": "^3.1.0",

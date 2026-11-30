@@ -14,6 +14,55 @@ interface Props {
   state: GameState;
   you: string;
   onOrder: (order: Order) => void;
+  /** Editorläge: tar över klick och drag och ritar egna markeringar. */
+  editor?: EditorHooks;
+  /** Ändras när kartfilerna ändrats (editorn) – kartan laddas då om utan cache. */
+  mapVersion?: number;
+  onMapLoaded?: (map: LoadedMap) => void;
+  /** Markerad provins (styr markeringen i stället för spelets provinsval), t.ex. i editorn. */
+  highlight?: string | null;
+}
+
+/** Det editorn får tillgång till i sina anrop. */
+export interface EditorApi {
+  map: LoadedMap;
+  renderer: MapRenderer;
+  requestDraw: () => void;
+  /** Skärmpixlar per kartpixel. */
+  zoom: number;
+  /** Kartkoordinat → skärmkoordinat (närmaste kopia när kartan går runt). */
+  toScreen: (wx: number, wy: number) => { x: number; y: number };
+  /** Centrera kartan på en punkt (och zooma, om angivet). */
+  focus: (wx: number, wy: number, zoom?: number) => void;
+}
+
+export interface EditorHooks {
+  /** Returnerar true om editorn tar över draget (då panoreras inte kartan). */
+  pointerDown?: (w: { x: number; y: number }, e: PointerEvent, api: EditorApi) => boolean;
+  pointerMove?: (w: { x: number; y: number }, e: PointerEvent, api: EditorApi) => void;
+  pointerUp?: (w: { x: number; y: number }, e: PointerEvent, api: EditorApi) => void;
+  /** Klick utan drag. `province` kan vara en havszon. */
+  click?: (w: { x: number; y: number }, province: string | null, mods: { shift: boolean }, api: EditorApi) => void;
+  /** Pekarens läge (mus) – för penselns förhandsvisning. */
+  hover?: (w: { x: number; y: number } | null, api: EditorApi) => void;
+  drawOverlay?: (ctx: CanvasRenderingContext2D, api: EditorApi) => void;
+  /** Anropas en gång när kartvyn är klar. */
+  ready?: (api: EditorApi) => void;
+}
+
+/**
+ * Håller kameran inom kartan: längst ut fyller kartan vyn (en karta som går runt behöver bara
+ * fylla höjden), och kartans kanter hålls utanför vyn.
+ */
+function clampCamera(map: LoadedMap, cam: Camera, w: number, h: number) {
+  const W = map.meta.width, H = map.meta.height;
+  const zs = zoomScale(map);
+  const fit = map.wrapX ? h / H : Math.max(MIN_ZOOM, Math.min(w / W, h / H));
+  cam.zoom = Math.min(Math.min(MAX_ZOOM, MAX_ZOOM / zs), Math.max(fit, cam.zoom));
+  const halfW = w / 2 / cam.zoom, halfH = h / 2 / cam.zoom;
+  if (map.wrapX) cam.cx = ((cam.cx % W) + W) % W;
+  else cam.cx = halfW * 2 >= W ? W / 2 : Math.min(W - halfW, Math.max(halfW, cam.cx));
+  cam.cy = halfH * 2 >= H ? H / 2 : Math.min(H - halfH, Math.max(halfH, cam.cy));
 }
 
 /** Färg för försörjningsnivå 0–1: rött → gult → grönt. */
@@ -125,7 +174,7 @@ const isCoarsePointer = () => typeof window !== "undefined" && window.matchMedia
  *   tryck på enhet = välj, tryck på provins = avmarkera, knappen Move och sedan målet = flytta,
  *   långt tryck på en provins = flytta dit. Ett finger panorerar, två zoomar.
  */
-export function MapCanvas({ mapId, state, you, onOrder }: Props) {
+export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMapLoaded, highlight }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const glRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
@@ -162,6 +211,11 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
   };
 
   const rendererRef = useRef<MapRenderer | null>(null);
+  const editorRef = useRef(editor);
+  editorRef.current = editor;
+  const onMapLoadedRef = useRef(onMapLoaded);
+  onMapLoadedRef.current = onMapLoaded;
+  const lastMapIdRef = useRef<string | null>(null);
   const camRef = useRef<Camera>({ cx: 1450, cy: 2850, zoom: 0.6 });
   const sizeRef = useRef({ w: 1, h: 1, dpr: 1 });
   const hitsRef = useRef<Hit[]>([]);
@@ -214,13 +268,17 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
   useEffect(() => {
     let cancelled = false;
     setMap(null);
-    loadMap(mapId)
-      .then((m) => !cancelled && setMap(m))
+    loadMap(mapId, mapVersion)
+      .then((m) => {
+        if (cancelled) return;
+        setMap(m);
+        onMapLoadedRef.current?.(m);
+      })
       .catch((e: unknown) => !cancelled && setError(String(e)));
     return () => {
       cancelled = true;
     };
-  }, [mapId]);
+  }, [mapId, mapVersion]);
 
   // --- Rita (bara när något ändrats) -----------------------------------------
   const draw = useCallback(() => {
@@ -233,13 +291,48 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     r.render(cam, w, h);
     const now = performance.now();
     if (animRef.current && now - animRef.current.start > ROUTE_ANIM_MS) animRef.current = null;
-    drawOverlay(overlay.getContext("2d")!, map, cam, w, h, dpr, { ...latest.current, anim: animRef.current, now }, hitsRef);
+    const ctx = overlay.getContext("2d")!;
+    drawOverlay(ctx, map, cam, w, h, dpr, { ...latest.current, anim: animRef.current, now }, hitsRef);
+    const ed = editorRef.current;
+    if (ed?.drawOverlay) {
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ed.drawOverlay(ctx, editorApi());
+      ctx.restore();
+    }
     if (animRef.current) frameRef.current = requestAnimationFrame(draw);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map]);
+
+  /** Editorns gränssnitt mot kartvyn. */
+  const editorApi = (): EditorApi => {
+    const cam = camRef.current;
+    const { w, h } = sizeRef.current;
+    const W = map!.meta.width;
+    return {
+      map: map!,
+      renderer: rendererRef.current!,
+      requestDraw: () => requestDrawRef.current(),
+      zoom: cam.zoom,
+      toScreen: (wx, wy) => {
+        let dx = wx - cam.cx;
+        if (map!.wrapX) dx = ((((dx + W / 2) % W) + W) % W) - W / 2;
+        return { x: w / 2 + dx * cam.zoom, y: h / 2 + (wy - cam.cy) * cam.zoom };
+      },
+      focus: (wx, wy, zoom) => {
+        cam.cx = wx;
+        cam.cy = wy;
+        if (zoom) cam.zoom = zoom;
+        requestDrawRef.current();
+      },
+    };
+  };
 
   const requestDraw = useCallback(() => {
     if (!frameRef.current) frameRef.current = requestAnimationFrame(draw);
   }, [draw]);
+  const requestDrawRef = useRef(requestDraw);
+  requestDrawRef.current = requestDraw;
 
   // --- Skapa renderaren och hantera storleksändring ---------------------------
   useEffect(() => {
@@ -247,15 +340,19 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     try {
       rendererRef.current = new MapRenderer(glRef.current, map);
       map.onTileLoaded = () => requestDraw();
-      // Starta över den egna huvudstaden (eller kartans mitt).
-      const st = latest.current.state;
-      const cap = st.nations[latest.current.you]?.capital;
-      const capP = cap ? st.provinces[cap] : undefined;
-      camRef.current = {
-        cx: capP?.x ?? map.meta.width / 2,
-        cy: capP?.y ?? map.meta.height / 2,
-        zoom: 0.6 / zoomScale(map),
-      };
+      // Starta över den egna huvudstaden (eller kartans mitt). Laddas samma karta om
+      // (editorn) behålls kameran.
+      if (lastMapIdRef.current !== map.meta.id) {
+        const st = latest.current.state;
+        const cap = st.nations[latest.current.you]?.capital;
+        const capP = cap ? st.provinces[cap] : undefined;
+        camRef.current = {
+          cx: capP?.x ?? map.meta.width / 2,
+          cy: capP?.y ?? map.meta.height / 2,
+          zoom: 0.6 / zoomScale(map),
+        };
+        lastMapIdRef.current = map.meta.id;
+      }
       // Urbana provinser: stadskärnan ligger vid staden, radien efter provinsens storlek.
       rendererRef.current.setUrbanCenters(
         map.meta.provinces
@@ -271,6 +368,7 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = wrap.clientWidth, h = wrap.clientHeight;
       sizeRef.current = { w, h, dpr };
+      clampCamera(map, camRef.current, w, h);
       for (const c of [glRef.current!, overlayRef.current!]) {
         c.width = Math.round(w * dpr);
         c.height = Math.round(h * dpr);
@@ -280,6 +378,7 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
     resize();
+    editorRef.current?.ready?.(editorApi());
     return () => {
       ro.disconnect();
       rendererRef.current?.dispose();
@@ -301,9 +400,9 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
         return supplyColor(mySupply[id] ?? 0);
       }
       return state.nations[p.controller]?.color;
-    }, (id) => nationIndex.get(state.provinces[id]?.controller ?? "") ?? 0, selectedProvince, (id) => state.provinces[id]?.terrain === "urban");
+    }, (id) => nationIndex.get(state.provinces[id]?.controller ?? "") ?? 0, highlight !== undefined ? highlight : selectedProvince, (id) => state.provinces[id]?.terrain === "urban");
     requestDraw();
-  }, [map, state.provinces, state.nations, state.supply, state.wars, selectedProvince, mapMode, you, requestDraw]);
+  }, [map, state.provinces, state.nations, state.supply, state.wars, selectedProvince, highlight, mapMode, you, requestDraw]);
 
   useEffect(requestDraw, [state.units, state.battles, selected, preview, countryLabels, warBorders, requestDraw]);
 
@@ -326,7 +425,7 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
   useEffect(() => {
     const el = overlayRef.current;
     if (!el || !map) return;
-    type Ptr = { x: number; y: number; sx: number; sy: number; t: number; button: number; shift: boolean; touch: boolean; moved: boolean };
+    type Ptr = { x: number; y: number; sx: number; sy: number; t: number; button: number; shift: boolean; touch: boolean; moved: boolean; editor?: boolean };
     const pointers = new Map<number, Ptr>();
     let pinch: { dist: number; zoom: number; wx: number; wy: number } | null = null;
     let longPress: ReturnType<typeof setTimeout> | null = null;
@@ -342,21 +441,7 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
       const r = el.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
     };
-    const clampCam = () => {
-      const cam = camRef.current;
-      // Längst ut: hela kartan fyller vyn (inte mindre).
-      const { w, h } = sizeRef.current;
-      const W = map.meta.width, H = map.meta.height;
-      const zs = zoomScale(map);
-      // En karta som går runt behöver bara fylla vyn på höjden.
-      const fit = map.wrapX ? h / H : Math.max(MIN_ZOOM, Math.min(w / W, h / H));
-      cam.zoom = Math.min(Math.min(MAX_ZOOM, MAX_ZOOM / zs), Math.max(fit, cam.zoom));
-      // Håll kartans kanter utanför vyn; är kartan smalare än vyn centreras den.
-      const halfW = w / 2 / cam.zoom, halfH = h / 2 / cam.zoom;
-      if (map.wrapX) cam.cx = ((cam.cx % W) + W) % W;
-      else cam.cx = halfW * 2 >= W ? W / 2 : Math.min(W - halfW, Math.max(halfW, cam.cx));
-      cam.cy = halfH * 2 >= H ? H / 2 : Math.min(H - halfH, Math.max(halfH, cam.cy));
-    };
+    const clampCam = () => clampCamera(map, camRef.current, sizeRef.current.w, sizeRef.current.h);
     const hitAt = (sx: number, sy: number) =>
       [...hitsRef.current].reverse().find((h) => sx >= h.x && sx <= h.x + h.w && sy >= h.y && sy <= h.y + h.h);
     const provinceAtScreen = (sx: number, sy: number) => {
@@ -390,6 +475,12 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     };
 
     const onClick = (sx: number, sy: number, shift: boolean) => {
+      const ed = editorRef.current;
+      if (ed?.click) {
+        const w = toWorld(sx, sy);
+        ed.click(w, provinceAt(map, w.x, w.y), { shift }, editorApi());
+        return;
+      }
       const { you, selected, moveMode } = latest.current;
       const province = provinceAtScreen(sx, sy);
       if (moveMode) {
@@ -446,6 +537,12 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
       const touch = e.pointerType !== "mouse";
       pointers.set(e.pointerId, { x: p.x, y: p.y, sx: p.x, sy: p.y, t: performance.now(), button: e.button, shift: e.shiftKey, touch, moved: false });
       longPressed = false;
+      const ed = editorRef.current;
+      if (ed?.pointerDown && pointers.size === 1 && e.button === 0 && ed.pointerDown(toWorld(p.x, p.y), e, editorApi())) {
+        pointers.get(e.pointerId)!.editor = true;
+        requestDraw();
+        return;
+      }
       if (pointers.size === 2) {
         cancelLongPress();
         const [a, b] = [...pointers.values()];
@@ -453,6 +550,7 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
         pinch = { dist: Math.hypot(a!.x - b!.x, a!.y - b!.y), zoom: camRef.current.zoom, wx: mid.x, wy: mid.y };
         return;
       }
+      if (editorRef.current) return; // i editorn: bara panorering, zoom och klick
       if (touch && latest.current.selected.length > 0) {
         longPress = setTimeout(() => {
           const target = provinceAtScreen(p.x, p.y);
@@ -472,6 +570,18 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
     const move = (e: PointerEvent) => {
       const p = local(e);
       const ptr = pointers.get(e.pointerId);
+      const ed = editorRef.current;
+      if (ed?.hover && e.pointerType === "mouse") {
+        ed.hover(toWorld(p.x, p.y), editorApi());
+        requestDraw();
+      }
+      if (ptr?.editor) {
+        ed?.pointerMove?.(toWorld(p.x, p.y), e, editorApi());
+        ptr.x = p.x;
+        ptr.y = p.y;
+        requestDraw();
+        return;
+      }
       if (!ptr) {
         if (e.pointerType === "mouse") updateHover(p.x, p.y);
         return;
@@ -518,6 +628,12 @@ export function MapCanvas({ mapId, state, you, onOrder }: Props) {
       const ptr = pointers.get(e.pointerId);
       pointers.delete(e.pointerId);
       if (pointers.size < 2) pinch = null;
+      if (ptr?.editor) {
+        const p = local(e);
+        editorRef.current?.pointerUp?.(toWorld(p.x, p.y), e, editorApi());
+        requestDraw();
+        return;
+      }
       if (!ptr || pointers.size > 0) return;
       if (box) return finishBox();
       if (longPressed || ptr.moved) return;

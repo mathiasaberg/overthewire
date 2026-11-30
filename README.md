@@ -100,6 +100,26 @@ Inspirerad av HoI2 men förenklad (`packages/sim/src/supply.ts`):
 
 Kartan genereras med `pnpm --filter @otw/mapgen gen:world`, vilket tar cirka 3 minuter och kräver cirka 3 GB minne. Testkartan genereras med `pnpm map`.
 
+### Provinseditor
+
+Världskartan är **fryst**: provinsrastret (`tile_*.png`) och `provinces.json` är sanningen, och editorn ändrar dem direkt. Allt som går att härleda räknas om ur rastret varje gång något sparas: ytor, mittpunkter, grannar (land, hav och sund), kust, flodgränser, gränslinjer, översikt och förhandsbild. Att generera om världen från Natural Earth (`gen:world`) skriver över alla handgjorda ändringar och ska bara göras med flit.
+
+Starta med `pnpm editor` och öppna http://localhost:5173/?editor. Kommandot startar en editorserver på port 8790 och webbklienten. Världskartan laddas på cirka 3 sekunder, och varje sparning tar cirka 7 sekunder.
+
+| Verktyg | Tangent | Vad det gör |
+|---|---|---|
+| Select | 1 | Klicka på en provins eller havszon. Ändra namn, ägare 1939, terräng, nivå (S/A/B/C) och stadsstorlek. |
+| Brush | 2 / B | Måla den valda provinsen över grannarnas pixlar för att flytta gränser. Penseldragen syns direkt och sparas med Save. `[` och `]` ändrar storleken. "Keep coastline" hindrar att land målas över hav och tvärtom. Shift-klick väljer en annan provins. |
+| Split | 3 | Klicka två punkter för en linje genom den valda provinsen. Delen till vänster om linjen, sett från första punkten mot den andra, blir en ny provins med det namn du anger. |
+| Merge | 4 | Klicka på provinser som ska slås ihop med den valda (land med land, hav med hav). |
+
+Panelen visar **varningar**, och ett klick på en varning flyttar kartan dit. Editorn varnar för:
+- provinser som är för små eller för stora för sin nivå (öar undantagna),
+- dubblerade namn och provinser utan namn,
+- exklaver som är helt omgivna av annat land.
+
+Provinsindex är stabila: en ny provins får nästa lediga index, och bara ändrade tiles skrivs om. Ändringarna hamnar direkt i `packages/data/maps/world/`. Granska dem med `git diff` och ångra med `git checkout packages/data/maps/world`. `pnpm --filter @otw/mapgen derive world` räknar om kartan utan ändringar, till exempel efter en handredigering av `provinces.json`.
+
 ## Fred och annektering
 
 Klicka på ett land i listan "At war with" i toppfältet för att förhandla fred.

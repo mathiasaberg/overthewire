@@ -334,3 +334,34 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
   .qbar { width: 50px; }
   .tcost { display: none; }
 }
+
+/* --- Provinseditor -------------------------------------------------------- */
+.editor { position: fixed; inset: 0; display: flex; background: var(--ink); }
+.editormap { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.editormap > * { flex: 1; }
+.editorpanel {
+  width: 340px; flex: none; overflow-y: auto; background: #efe6cf; color: var(--ink);
+  padding: 12px 14px; border-left: 3px double var(--ink); font-size: 0.92em;
+}
+.editorpanel h2 { margin: 0 0 10px; font-size: 1.15em; }
+.editorpanel h3 { margin: 14px 0 6px; font-size: 1em; }
+.editorpanel .count { font-weight: normal; opacity: 0.6; font-size: 0.85em; margin-left: 4px; }
+.editorpanel section { border-top: 1px solid rgba(43, 42, 36, 0.2); padding-top: 8px; margin-top: 10px; }
+.editorpanel button { min-height: 32px; min-width: 0; padding: 0 10px; }
+.editorpanel .primary { background: var(--ink); color: #efe6cf; }
+.editorpanel button:disabled { opacity: 0.4; }
+.edtools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.edrow { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+.edrow input:not([type="checkbox"]), .edrow select { flex: 1; min-width: 120px; font: inherit; padding: 3px 5px; min-height: 0; }
+.edhelp { opacity: 0.8; line-height: 1.35; margin: 4px 0; }
+.edmeta { opacity: 0.65; font-size: 0.85em; margin: 0 0 4px; }
+.edbusy { color: #4f7396; font-weight: 600; }
+.edok { color: #2f6b2a; }
+.edwarn { color: #9b2c1c; font-weight: 600; }
+.edwarnings { list-style: none; margin: 6px 0 0; padding: 0; max-height: 260px; overflow-y: auto; }
+.edwarnings button {
+  display: block; width: 100%; text-align: left; border: 0; background: none; padding: 3px 2px; min-height: 0;
+  font-size: 0.88em; cursor: pointer; color: var(--ink);
+}
+.edwarnings button:hover { background: rgba(43, 42, 36, 0.08); }
+.edfoot { opacity: 0.6; font-size: 0.8em; margin-top: 12px; }
