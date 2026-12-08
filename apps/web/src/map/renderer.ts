@@ -6,6 +6,7 @@
  * en uppdatering av en enda texel – kartan behöver aldrig ritas om på CPU:n.
  * Gränser hittas i shadern genom att jämföra provinsindex med grannpixlar.
  */
+import type { Decoded } from "./decode.js";
 import { requestTile, type LoadedMap } from "./mapData.js";
 
 const VERT = `#version 300 es
@@ -233,11 +234,17 @@ export interface Camera {
 
 /** Från denna zoom (skärmpixlar per kartpixel) ritas tiles i full upplösning på stora kartor. */
 export const TILE_ZOOM = 0.5;
+/** Längsta tid (ms) per bildruta för att ladda upp tiles till grafikkortet. */
+const UPLOAD_BUDGET_MS = 6;
+/** Rader per uppladdningsremsa (2050 px × 2 byte × 128 rader ≈ 0,5 MB). */
+const UPLOAD_ROWS = 128;
 
 export class MapRenderer {
   private gl: WebGL2RenderingContext;
   private program: WebGLProgram;
   private tileTextures: (WebGLTexture | null)[] = [];
+  /** Tiles som håller på att laddas upp i remsor. */
+  private uploading = new Map<number, { tex: WebGLTexture; data: Decoded; row: number }>();
   private overviewTex: WebGLTexture | null = null;
   private lookupTex: WebGLTexture;
   private terrainTex: WebGLTexture;
@@ -280,7 +287,7 @@ export class MapRenderer {
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     this.tileTextures = map.tiles.map(() => null);
-    if (map.overview) this.overviewTex = this.upload(map.overview.bitmap);
+    if (map.overview) this.overviewTex = this.uploadRG(map.overview.rg, map.overview.width, map.overview.height);
 
     this.terrainTex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, this.terrainTex);
@@ -294,6 +301,19 @@ export class MapRenderer {
     gl.bindTexture(gl.TEXTURE_2D, this.lookupTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, this.lookupRows, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.lookupData);
     this.setNearest();
+  }
+
+  /** Indexdata (RG8) till en ny textur i ett svep (för översikten, som är liten). */
+  private uploadRG(rg: Uint8Array, w: number, h: number): WebGLTexture {
+    const gl = this.gl;
+    const tex = gl.createTexture()!;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, w, h, 0, gl.RG, gl.UNSIGNED_BYTE, rg);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    this.setNearest();
+    return tex;
   }
 
   private upload(bmp: ImageBitmap): WebGLTexture {
@@ -414,37 +434,112 @@ export class MapRenderer {
 
     // Släpp texturer för tiles som datalagret har släppt.
     map.tiles.forEach((t, i) => {
-      if (!t.bitmap && this.tileTextures[i]) {
+      if (!t.raster && this.tileTextures[i]) {
         gl.deleteTexture(this.tileTextures[i]!);
         this.tileTextures[i] = null;
       }
+      const up = this.uploading.get(i);
+      if (up && up.data !== t.pending) {
+        gl.deleteTexture(up.tex);
+        this.uploading.delete(i);
+      }
     });
+
+    // Laddar upp avkodade tiles till grafikkortet i remsor, med en tidsbudget per bildruta:
+    // en hel tile (~8 MB) på en gång ger annars ett ryck. En tile ritas först när den är klar.
+    const budgetEnd = performance.now() + UPLOAD_BUDGET_MS;
+    let uploaded = false;
+    let needsFrame = false;
+    const ensureTexture = (i: number): WebGLTexture | null => {
+      const done = this.tileTextures[i];
+      if (done) return done;
+      const t = map.tiles[i]!;
+      const d = t.pending;
+      if (!d) return null;
+      if (performance.now() >= budgetEnd) {
+        needsFrame = true;
+        return null;
+      }
+      uploaded = true;
+      let up = this.uploading.get(i);
+      if (!up || up.data !== d) {
+        const tex = gl.createTexture()!;
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RG8, d.width, d.height);
+        this.setNearest();
+        if (up) gl.deleteTexture(up.tex);
+        up = { tex, data: d, row: 0 };
+        this.uploading.set(i, up);
+      }
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, up.tex);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      while (up.row < d.height && performance.now() < budgetEnd) {
+        const rows = Math.min(UPLOAD_ROWS, d.height - up.row);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, up.row, d.width, rows, gl.RG, gl.UNSIGNED_BYTE, d.rg, up.row * d.width * 2);
+        up.row += rows;
+      }
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      if (up.row < d.height) {
+        needsFrame = true;
+        return null;
+      }
+      this.uploading.delete(i);
+      this.tileTextures[i] = up.tex;
+      t.pending = null; // datan behövs inte längre i arbetsminnet
+      return up.tex;
+    };
+    const inView = (t: { ox: number; oy: number; w: number; h: number }, pad: number) => {
+      const px = (view[2] - view[0]) * pad, py = (view[3] - view[1]) * pad;
+      return copies.some(
+        (dx) => !(t.ox + 1 + dx > view[2] + px || t.oy + 1 > view[3] + py || t.ox + 1 + dx + t.w - 2 < view[0] - px || t.oy + 1 + t.h - 2 < view[1] - py),
+      );
+    };
 
     const useTiles = !map.overview || cam.zoom >= TILE_ZOOM;
     const now = performance.now();
     let missing = !useTiles;
+    if (map.overview) {
+      // Förhämtning: hämta och avkoda tiles i och runt vyn redan innan de behövs – när man
+      // närmar sig inzoomningen, och runt vyn när tiles används (för panorering).
+      const pad = useTiles ? 0.6 : cam.zoom >= TILE_ZOOM * 0.55 ? 0.25 : -1;
+      if (pad >= 0) map.meta.tiles.forEach((t, i) => inView(t, pad) && requestTile(map, i, now));
+    }
     if (useTiles) {
       map.meta.tiles.forEach((t, i) => {
         if (!copies.some((dx) => visible(t.ox + 1, t.oy + 1, t.w - 2, t.h - 2, dx))) return;
-        if (!map.tiles[i]!.bitmap) {
+        const tile = map.tiles[i]!;
+        if (!tile.raster) {
           missing = true;
           requestTile(map, i, now);
-        } else map.tiles[i]!.lastUsed = now;
+        } else {
+          tile.lastUsed = now;
+          if (!this.tileTextures[i] && !ensureTexture(i)) missing = true;
+        }
       });
     }
-    // Översikten under (eller i stället för) tiles som inte laddats än.
+    // Översikten under (eller i stället för) tiles som inte är klara än.
     if (missing && this.overviewTex && map.overview) {
       const o = map.overview;
-      drawQuad(this.overviewTex, 0, 0, map.meta.width, map.meta.height, o.bitmap.width, o.bitmap.height, o.raster.scale, 0);
+      drawQuad(this.overviewTex, 0, 0, map.meta.width, map.meta.height, o.width, o.height, o.raster.scale, 0);
     }
-    if (!useTiles) return;
-    map.meta.tiles.forEach((t, i) => {
-      const bmp = map.tiles[i]!.bitmap;
-      if (!bmp) return;
-      if (!copies.some((dx) => visible(t.ox + 1, t.oy + 1, t.w - 2, t.h - 2, dx))) return;
-      const tex = (this.tileTextures[i] ??= this.upload(bmp));
-      drawQuad(tex, t.ox + 1, t.oy + 1, t.w - 2, t.h - 2, t.w, t.h, 1, 1);
-    });
+    if (useTiles) {
+      map.meta.tiles.forEach((t, i) => {
+        const tex = this.tileTextures[i];
+        if (!tex) return;
+        if (!copies.some((dx) => visible(t.ox + 1, t.oy + 1, t.w - 2, t.h - 2, dx))) return;
+        drawQuad(tex, t.ox + 1, t.oy + 1, t.w - 2, t.h - 2, t.w, t.h, 1, 1);
+      });
+    }
+    // Tid över i den här bildrutan: ladda upp förhämtade tiles nära vyn i förväg.
+    if (map.overview) {
+      map.meta.tiles.forEach((t, i) => {
+        if (map.tiles[i]!.pending && !this.tileTextures[i] && inView(t, 0.6) && !ensureTexture(i)) needsFrame = true;
+      });
+    }
+    void uploaded;
+    if (needsFrame) requestAnimationFrame(() => map.onTileLoaded?.());
   }
 
   /**
@@ -481,6 +576,7 @@ export class MapRenderer {
   dispose() {
     const gl = this.gl;
     for (const t of this.tileTextures) if (t) gl.deleteTexture(t);
+    for (const up of this.uploading.values()) gl.deleteTexture(up.tex);
     if (this.overviewTex) gl.deleteTexture(this.overviewTex);
     gl.deleteTexture(this.lookupTex);
     gl.deleteTexture(this.terrainTex);

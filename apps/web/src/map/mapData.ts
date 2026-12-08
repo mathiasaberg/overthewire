@@ -9,7 +9,10 @@
  *    använts på länge släpps igen. Gränslinjer kommer förberäknade från borders.json.
  *
  * Världskartan går runt i öst–väst (`wrapX`): x och x + width är samma plats.
+ *
+ * Bilderna avkodas i en bakgrundstråd (tileWorker.ts) så att huvudtråden inte hackar.
  */
+import { decodePixels, type Decoded } from "./decode.js";
 
 export interface MapTile {
   x: number;
@@ -75,7 +78,9 @@ export interface IndexRaster {
 }
 
 export interface TileState {
-  bitmap: ImageBitmap | null;
+  /** Texturdata (RG8) tills renderaren laddat upp den till grafikkortet (sedan släpps den). */
+  pending: Decoded | null;
+  /** Provinsindex per pixel (utan marginal). Satt så länge tilen är laddad. */
   raster: Uint16Array | null;
   loading: Promise<void> | null;
   lastUsed: number;
@@ -92,7 +97,7 @@ export interface LoadedMap {
   wrapX: boolean;
   tiles: TileState[];
   /** Översikt (stora kartor): bild för renderaren och index för klick och landsnamn. */
-  overview: { bitmap: ImageBitmap; raster: IndexRaster } | null;
+  overview: { width: number; height: number; rg: Uint8Array; raster: IndexRaster } | null;
   /** Hela provinsrastret (bara små kartor). */
   full: IndexRaster | null;
   /** Terrängklass per pixel i låg upplösning (R-kanalen), om kartan har en. */
@@ -114,8 +119,68 @@ export interface LoadedMap {
 }
 
 const MAP_BASE = import.meta.env.VITE_MAP_BASE ?? "/maps";
-/** Högst så här många tiles i full upplösning hålls laddade samtidigt. */
-const MAX_TILES = 10;
+/**
+ * Högst så här många tiles i full upplösning hålls laddade samtidigt. På dator räcker det till
+ * hela världskartan (18 tiles, cirka 450 MB grafik- och arbetsminne); på telefon färre.
+ */
+const MAX_TILES = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches ? 10 : 18;
+
+// --- Avkodning i bakgrundstrådar ------------------------------------------------
+const workers: Worker[] = [];
+const waiting = new Map<number, { resolve: (d: Decoded) => void; reject: (e: Error) => void }>();
+let nextJob = 1;
+let workersBroken = typeof Worker !== "function" || typeof OffscreenCanvas !== "function";
+
+function worker(): Worker {
+  if (workers.length < 2) {
+    const w = new Worker(new URL("./tileWorker.ts", import.meta.url), { type: "module" });
+    w.onmessage = (e: MessageEvent<Partial<Decoded> & { id: number; error?: string }>) => {
+      const job = waiting.get(e.data.id);
+      waiting.delete(e.data.id);
+      if (!job) return;
+      const d = e.data;
+      if (d.error || !d.raster || !d.rg) job.reject(new Error(d.error ?? "decode failed"));
+      else job.resolve({ width: d.width!, height: d.height!, raster: d.raster, rg: d.rg });
+    };
+    w.onerror = () => {
+      // Kan inte starta (t.ex. äldre webbläsare): allt som väntar görs om på huvudtråden.
+      workersBroken = true;
+      for (const [id, job] of waiting) {
+        waiting.delete(id);
+        job.reject(new Error("worker failed"));
+      }
+    };
+    workers.push(w);
+    return w;
+  }
+  return workers[nextJob % workers.length]!;
+}
+
+/** Hämtar och avkodar en indexbild – i en bakgrundstråd när webbläsaren klarar det. */
+async function fetchDecoded(url: string, margin: number, maxIndex: number): Promise<Decoded> {
+  if (!workersBroken) {
+    try {
+      const id = nextJob++;
+      return await new Promise<Decoded>((resolve, reject) => {
+        waiting.set(id, { resolve, reject });
+        worker().postMessage({ id, url: new URL(url, location.href).href, margin, maxIndex });
+      });
+    } catch {
+      // T.ex. äldre Safari utan 2D i OffscreenCanvas: gör resten på huvudtråden.
+      workersBroken = true;
+    }
+  }
+  const bitmap = await fetchBitmap(url);
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const c2d = canvas.getContext("2d", { willReadFrequently: true })!;
+  c2d.drawImage(bitmap, 0, 0);
+  const out = decodePixels(c2d.getImageData(0, 0, bitmap.width, bitmap.height).data, bitmap.width, bitmap.height, margin, maxIndex);
+  canvas.width = canvas.height = 0;
+  bitmap.close();
+  return out;
+}
 
 async function fetchBitmap(url: string): Promise<ImageBitmap> {
   const blob = await (await fetch(url)).blob();
@@ -124,25 +189,6 @@ async function fetchBitmap(url: string): Promise<ImageBitmap> {
 }
 
 /** Avkodar RGB-index ur en bild (utan marginal om `margin` = 1). */
-function decodeIndex(bmp: ImageBitmap, margin: number, maxIndex: number): Uint16Array {
-  const canvas = document.createElement("canvas");
-  canvas.width = bmp.width;
-  canvas.height = bmp.height;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
-  ctx.drawImage(bmp, 0, 0);
-  const px = ctx.getImageData(0, 0, bmp.width, bmp.height).data;
-  const w = bmp.width - 2 * margin, h = bmp.height - 2 * margin;
-  const out = new Uint16Array(w * h);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const o = ((y + margin) * bmp.width + x + margin) * 4;
-      const idx = px[o]! | (px[o + 1]! << 8) | (px[o + 2]! << 16);
-      out[y * w + x] = idx <= maxIndex ? idx : 0;
-    }
-  }
-  canvas.width = canvas.height = 0;
-  return out;
-}
 
 export async function loadMap(mapId: string, version?: number): Promise<LoadedMap> {
   const base = `${MAP_BASE}/${mapId}`;
@@ -172,21 +218,21 @@ export async function loadMap(mapId: string, version?: number): Promise<LoadedMa
     ? fetch(`${base}/${meta.borders}${q}`).then((r) => (r.ok ? (r.json() as Promise<BorderData>) : null)).catch(() => null)
     : Promise.resolve(null);
 
-  const tiles: TileState[] = meta.tiles.map(() => ({ bitmap: null, raster: null, loading: null, lastUsed: 0 }));
+  const tiles: TileState[] = meta.tiles.map(() => ({ pending: null, raster: null, loading: null, lastUsed: 0 }));
   let overview: LoadedMap["overview"] = null;
   let full: IndexRaster | null = null;
 
   if (meta.overview) {
-    const bmp = await fetchBitmap(`${base}/${meta.overview.file}${q}`);
-    overview = { bitmap: bmp, raster: { data: decodeIndex(bmp, 0, maxIndex), w: bmp.width, h: bmp.height, scale: meta.overview.scale } };
+    const d = await fetchDecoded(`${base}/${meta.overview.file}${q}`, 0, maxIndex);
+    overview = { width: d.width, height: d.height, rg: d.rg, raster: { data: d.raster, w: d.width, h: d.height, scale: meta.overview.scale } };
   } else {
     // Liten karta: allt direkt.
     const data = new Uint16Array(meta.width * meta.height);
     await Promise.all(
       meta.tiles.map(async (t, i) => {
-        const bmp = await fetchBitmap(`${base}/${t.file}${q}`);
-        const r = decodeIndex(bmp, 1, maxIndex);
-        tiles[i] = { bitmap: bmp, raster: r, loading: null, lastUsed: 0 };
+        const d = await fetchDecoded(`${base}/${t.file}${q}`, 1, maxIndex);
+        const r = d.raster;
+        tiles[i] = { pending: d, raster: r, loading: null, lastUsed: 0 };
         const w = t.w - 2;
         for (let y = 0; y < t.h - 2; y++) {
           const gy = t.oy + 1 + y;
@@ -228,19 +274,18 @@ export async function loadMap(mapId: string, version?: number): Promise<LoadedMa
 export function requestTile(map: LoadedMap, i: number, now: number) {
   const t = map.tiles[i]!;
   t.lastUsed = now;
-  if (t.bitmap || t.loading || map.full) return;
+  if (t.raster || t.loading || map.full) return;
   const info = map.meta.tiles[i]!;
-  t.loading = fetchBitmap(`${MAP_BASE}/${map.meta.id}/${info.file}${map.query}`)
-    .then((bmp) => {
-      t.bitmap = bmp;
-      t.raster = decodeIndex(bmp, 1, map.maxIndex);
+  t.loading = fetchDecoded(`${MAP_BASE}/${map.meta.id}/${info.file}${map.query}`, 1, map.maxIndex)
+    .then((d) => {
+      t.pending = d;
+      t.raster = d.raster;
       t.loading = null;
-      const loaded = map.tiles.map((x, j) => [x, j] as const).filter(([x]) => x.bitmap);
+      const loaded = map.tiles.map((x, j) => [x, j] as const).filter(([x]) => x.raster);
       if (loaded.length > MAX_TILES) {
         loaded.sort((a, b) => a[0].lastUsed - b[0].lastUsed);
         for (const [old] of loaded.slice(0, loaded.length - MAX_TILES)) {
-          old.bitmap?.close();
-          old.bitmap = null;
+          old.pending = null;
           old.raster = null;
         }
       }

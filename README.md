@@ -96,7 +96,11 @@ Inspirerad av HoI2 men förenklad (`packages/sim/src/supply.ts`):
 - **Havszoner** namnges efter Natural Earths havsområden, till exempel North Sea och Tyrrhenian Sea. De används först när flottan finns. Sund (Gibraltar, Öresund, Stora Bält, Kertj, Messina) förbinder land över vatten.
 - **Terräng** omfattar även öken (från Natural Earth) och djungel (handritade områden).
 - **Ägarskap 1939** sätts per land, med kolonier och mandat till kolonialmakterna, plus undantag för bland annat Manchukuo, Karafuto, Spanska Marocko och Dodekanesos.
-- **I klienten** laddas en översikt i 1/4 upplösning direkt. Tiles i full upplösning laddas när man zoomar in, och högst 10 hålls i minnet. Gränslinjerna är förberäknade av kartgeneratorn (`borders.json`).
+- **I klienten** laddas en översikt i 1/4 upplösning direkt. Tiles i full upplösning laddas när man zoomar in. Gränslinjerna är förberäknade av kartgeneratorn (`borders.json`).
+  - Tiles avkodas i bakgrundstrådar (`tileWorker.ts`), så att huvudtråden inte hackar.
+  - De laddas upp till grafikkortet som 2 byte per pixel, i remsor med högst 6 ms per bildruta.
+  - Tiles i och runt vyn förhämtas redan när man närmar sig inzoomningen, och runt vyn när man panorerar.
+  - På dator hålls alla 18 tiles i minnet (cirka 450 MB), på telefon högst 10.
 
 Kartan genereras med `pnpm --filter @otw/mapgen gen:world`, vilket tar cirka 3 minuter och kräver cirka 3 GB minne. Testkartan genereras med `pnpm map`.
 
