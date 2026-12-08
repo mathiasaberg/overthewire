@@ -1,6 +1,6 @@
 {
  "id": "world_1939",
- "name": "World 1939 (map preview)",
+ "name": "World 1939",
  "startDate": "1939-09-01",
  "seed": 1939,
  "map": "world",
@@ -399,7 +399,7 @@
   },
   {
    "tag": "PER",
-   "name": "Persia",
+   "name": "Iran",
    "color": "#7aa08a",
    "infra": 0.2,
    "playable": false,
@@ -471,7 +471,7 @@
   },
   {
    "tag": "SIA",
-   "name": "Siam",
+   "name": "Thailand",
    "color": "#7ab49a",
    "infra": 0.25,
    "playable": false,
@@ -523,7 +523,7 @@
    "color": "#b04848",
    "infra": 0.7,
    "playable": false,
-   "capital": "geneva"
+   "capital": "basel"
   },
   {
    "tag": "TAN",
@@ -563,7 +563,7 @@
    "color": "#5f8a6e",
    "infra": 0.8,
    "playable": true,
-   "capital": "new_york"
+   "capital": "washington_d_c"
   },
   {
    "tag": "VEN",
@@ -590,7 +590,260 @@
    "capital": "belgrade"
   }
  ],
- "provinces": {},
+ "provinces": {
+  "baotou": {
+   "controller": "JAP"
+  },
+  "hohhot": {
+   "controller": "JAP"
+  },
+  "jining": {
+   "controller": "JAP"
+  },
+  "zhangjiakou": {
+   "controller": "JAP"
+  },
+  "xuanhua": {
+   "controller": "JAP"
+  },
+  "datong": {
+   "controller": "JAP"
+  },
+  "inner_mongol_iii": {
+   "controller": "JAP"
+  },
+  "peiping": {
+   "controller": "JAP"
+  },
+  "tientsin": {
+   "controller": "JAP"
+  },
+  "baoding": {
+   "controller": "JAP"
+  },
+  "qinhuangdao": {
+   "controller": "JAP"
+  },
+  "shijiazhuang": {
+   "controller": "JAP"
+  },
+  "hengshui": {
+   "controller": "JAP"
+  },
+  "cangzhou": {
+   "controller": "JAP"
+  },
+  "handan": {
+   "controller": "JAP"
+  },
+  "nangong": {
+   "controller": "JAP"
+  },
+  "taiyuan": {
+   "controller": "JAP"
+  },
+  "yangquan": {
+   "controller": "JAP"
+  },
+  "jiexiu": {
+   "controller": "JAP"
+  },
+  "shanxi": {
+   "controller": "JAP"
+  },
+  "linfen": {
+   "controller": "JAP"
+  },
+  "dezhou": {
+   "controller": "JAP"
+  },
+  "jinan": {
+   "controller": "JAP"
+  },
+  "buizhou": {
+   "controller": "JAP"
+  },
+  "zibo": {
+   "controller": "JAP"
+  },
+  "weifang": {
+   "controller": "JAP"
+  },
+  "laiyang": {
+   "controller": "JAP"
+  },
+  "yantai": {
+   "controller": "JAP"
+  },
+  "shandong_iii": {
+   "controller": "JAP"
+  },
+  "liaocheng": {
+   "controller": "JAP"
+  },
+  "shandong": {
+   "controller": "JAP"
+  },
+  "laiwu": {
+   "controller": "JAP"
+  },
+  "yishui": {
+   "controller": "JAP"
+  },
+  "zhucheng": {
+   "controller": "JAP"
+  },
+  "tsingtao": {
+   "controller": "JAP"
+  },
+  "heze": {
+   "controller": "JAP"
+  },
+  "shandong_ii": {
+   "controller": "JAP"
+  },
+  "zaozhuang": {
+   "controller": "JAP"
+  },
+  "linyi": {
+   "controller": "JAP"
+  },
+  "anyang": {
+   "controller": "JAP"
+  },
+  "puyang": {
+   "controller": "JAP"
+  },
+  "jiaozuo": {
+   "controller": "JAP"
+  },
+  "henan_iii": {
+   "controller": "JAP"
+  },
+  "shangqiu": {
+   "controller": "JAP"
+  },
+  "xuzhou": {
+   "controller": "JAP"
+  },
+  "xinyi": {
+   "controller": "JAP"
+  },
+  "shuyang": {
+   "controller": "JAP"
+  },
+  "huaiyin": {
+   "controller": "JAP"
+  },
+  "yancheng": {
+   "controller": "JAP"
+  },
+  "jiangsu": {
+   "controller": "JAP"
+  },
+  "nanking": {
+   "controller": "JAP"
+  },
+  "zhenjiang": {
+   "controller": "JAP"
+  },
+  "taizhou": {
+   "controller": "JAP"
+  },
+  "wuxi": {
+   "controller": "JAP"
+  },
+  "nantong": {
+   "controller": "JAP"
+  },
+  "maanshan": {
+   "controller": "JAP"
+  },
+  "shanghai": {
+   "controller": "JAP"
+  },
+  "suzhou": {
+   "controller": "JAP"
+  },
+  "bengbu": {
+   "controller": "JAP"
+  },
+  "huainan": {
+   "controller": "JAP"
+  },
+  "hefei": {
+   "controller": "JAP"
+  },
+  "anhui_ii": {
+   "controller": "JAP"
+  },
+  "anhui_iv": {
+   "controller": "JAP"
+  },
+  "xuanzhou": {
+   "controller": "JAP"
+  },
+  "anqing": {
+   "controller": "JAP"
+  },
+  "tongling": {
+   "controller": "JAP"
+  },
+  "huzhou": {
+   "controller": "JAP"
+  },
+  "hangzhou": {
+   "controller": "JAP"
+  },
+  "hankow": {
+   "controller": "JAP"
+  },
+  "xiaogan": {
+   "controller": "JAP"
+  },
+  "huangshi": {
+   "controller": "JAP"
+  },
+  "macheng": {
+   "controller": "JAP"
+  },
+  "hubei_v": {
+   "controller": "JAP"
+  },
+  "puqi": {
+   "controller": "JAP"
+  },
+  "yueyang": {
+   "controller": "JAP"
+  },
+  "xinyang": {
+   "controller": "JAP"
+  },
+  "jiujiang": {
+   "controller": "JAP"
+  },
+  "nanchang": {
+   "controller": "JAP"
+  },
+  "jiangxi_viii": {
+   "controller": "JAP"
+  },
+  "jiangxi_v": {
+   "controller": "JAP"
+  },
+  "canton": {
+   "controller": "JAP"
+  },
+  "shenzhen": {
+   "controller": "JAP"
+  },
+  "shantou": {
+   "controller": "JAP"
+  },
+  "haikou": {
+   "controller": "JAP"
+  }
+ },
  "units": [],
  "wars": [
   [
