@@ -1,4 +1,4 @@
-import { applyOrder, SPEED_MS_PER_TICK, step, type GameState, type SimEvent, type Speed } from "@otw/sim";
+import { applyOrder, SPEED_MS_PER_TICK, step, type GameState, type SimEvent, type Speed, type Unit } from "@otw/sim";
 import type { ClientMessage, PlayerInfo, ServerMessage, StatePatch } from "@otw/protocol";
 import { saveName, writeSave } from "./saves.js";
 
@@ -18,6 +18,15 @@ const BROADCAST_MS = 100;
  * En match = ett spelparti. Äger simuleringen och klockan.
  * Klienter får en full snapshot när de ansluter och därefter patchar med det som ändrats.
  */
+/**
+ * Det som avgör om en enhet skickas i en patch. Organisation och styrka ändras lite varje timme
+ * för många enheter; de skickas bara när de ändrats märkbart (eller något annat ändrats), så att
+ * patcharna hålls små med ~1 000 enheter.
+ */
+function unitSignature(u: Unit): string {
+  return JSON.stringify({ ...u, org: Math.round(u.org), strength: Math.round(u.strength) });
+}
+
 export class Match {
   private speed: Speed = 2;
   private pausedBy = new Set<string>();
@@ -37,7 +46,7 @@ export class Match {
   private sentPeace = "";
   private sentEconomy = "";
   private sentNations = "";
-  private sentSupply = "";
+  private sentSupply = new Map<string, Record<string, number>>();
   private sentTick = -1;
 
   constructor(
@@ -139,7 +148,7 @@ export class Match {
   }
 
   private markAllSent() {
-    this.sentUnits = new Map(Object.values(this.state.units).map((u) => [u.id, JSON.stringify(u)]));
+    this.sentUnits = new Map(Object.values(this.state.units).map((u) => [u.id, unitSignature(u)]));
     this.sentControllers = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.controller]));
     this.sentBattles = JSON.stringify(this.state.battles);
     this.sentWars = JSON.stringify(this.state.wars);
@@ -149,14 +158,14 @@ export class Match {
     this.sentPeace = JSON.stringify(this.state.peaceOffers);
     this.sentEconomy = JSON.stringify(this.state.economy);
     this.sentNations = JSON.stringify(this.state.nations);
-    this.sentSupply = JSON.stringify(this.state.supply);
+    this.sentSupply = new Map(Object.entries(this.state.supply ?? {}));
     this.sentTick = this.state.tick;
   }
 
   private makePatch(): StatePatch | null {
     const patch: StatePatch = { tick: this.state.tick, units: [], removedUnits: [], provinces: [], events: this.pending };
     for (const u of Object.values(this.state.units)) {
-      const json = JSON.stringify(u);
+      const json = unitSignature(u);
       if (this.sentUnits.get(u.id) !== json) {
         patch.units.push(u);
         this.sentUnits.set(u.id, json);
@@ -216,10 +225,21 @@ export class Match {
       patch.nations = this.state.nations;
       this.sentNations = nations;
     }
-    const supply = JSON.stringify(this.state.supply);
-    if (supply !== this.sentSupply) {
-      patch.supply = this.state.supply;
-      this.sentSupply = supply;
+    // computeSupply återanvänder objektet för nationer som inte ändrats, så identitet räcker.
+    const supplyNow = this.state.supply ?? {};
+    const supplyTags = Object.keys(supplyNow).sort();
+    let supplyChanged = supplyTags.length !== this.sentSupply.size;
+    for (const tag of supplyTags) {
+      if (this.sentSupply.get(tag) !== supplyNow[tag]) {
+        (patch.supply ??= {})[tag] = supplyNow[tag]!;
+        this.sentSupply.set(tag, supplyNow[tag]!);
+        supplyChanged = true;
+      }
+    }
+    if (supplyChanged) {
+      for (const tag of [...this.sentSupply.keys()]) if (!(tag in supplyNow)) this.sentSupply.delete(tag);
+      patch.supply ??= {};
+      patch.supplyNations = supplyTags;
     }
     const changed =
       patch.supply !== undefined ||

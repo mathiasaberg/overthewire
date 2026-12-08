@@ -20,13 +20,22 @@ export function addWar(state: GameState, a: NationTag, b: NationTag): boolean {
   return true;
 }
 
+/** Har `guest` militär passage genom `host`s område? (Upphör om de är i krig.) */
+export function hasAccess(state: GameState, guest: NationTag, host: NationTag): boolean {
+  return !!state.access?.some(([g, h]) => g === guest && h === host) && !atWar(state, guest, host);
+}
+
 /**
  * Får `nation` gå in i provinsen? Ja om den kontrolleras av nationen själv,
  * eller av någon den är i krig med (då blir det anfall/ockupation).
- * Neutrala länder kräver militär passage, vilket inte finns än.
+ * eller av ett land som gett nationen militär passage.
  */
 export function canEnter(state: GameState, nation: NationTag, province: Province): boolean {
-  return province.controller === nation || atWar(state, nation, province.controller);
+  return (
+    province.controller === nation ||
+    atWar(state, nation, province.controller) ||
+    hasAccess(state, nation, province.controller)
+  );
 }
 
 /** Är provinsen fientlig för nationen (kontrolleras av någon den är i krig med)? */

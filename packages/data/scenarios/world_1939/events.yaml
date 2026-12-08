@@ -1,0 +1,376 @@
+# Events för "World 1939". Formatet valideras av packages/data/src/schemas.ts.
+# Speltexter skrivs på engelska.
+
+- id: danzig_annexed
+  title: Danzig Returns to the Reich
+  description: >
+    The Senate of the Free City of Danzig has declared the city part of the
+    German Reich.
+  fire_for: [GER]
+  trigger:
+    all:
+      - date_after: 1939-09-01
+      - at_war: { a: GER, b: POL }
+      - not: { flag: danzig_resolved }
+  mean_time_to_happen_days: 1
+  options:
+    - id: annex
+      text: "Welcome Danzig home"
+      historical: true
+      ai_weight: 100
+      effects:
+        - annex: { nation: DAN, by: GER }
+        - set_flag: danzig_resolved
+
+- id: soviet_invasion_of_poland
+  title: The Red Army at the Border
+  description: >
+    With the Polish army tied down in the west, Moscow sees its chance to take
+    the eastern provinces promised in the secret protocol.
+  fire_for: [SOV]
+  trigger:
+    all:
+      - date_after: 1939-09-17
+      - at_war: { a: GER, b: POL }
+      - not: { flag: soviet_poland_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: invade
+      text: "March in to 'protect' the population"
+      historical: true
+      ai_weight: 95
+      effects:
+        - declare_war: { attacker: SOV, defender: POL }
+        - set_flag: soviet_poland_decided
+    - id: wait
+      text: "Wait – let Germany bear the cost"
+      ai_weight: 5
+      effects:
+        - set_flag: soviet_poland_decided
+
+- id: france_declares_war
+  title: France Honours Its Guarantee
+  description: >
+    German troops have crossed into Poland. Paris must decide whether to stand
+    by its guarantee of Polish independence.
+  fire_for: [FRA]
+  trigger:
+    all:
+      - date_after: 1939-09-03
+      - at_war: { a: GER, b: POL }
+      - not: { at_war: { a: FRA, b: GER } }
+  mean_time_to_happen_days: 1
+  options:
+    - id: declare
+      text: "Declare war on Germany"
+      historical: true
+      ai_weight: 95
+      effects:
+        - declare_war: { attacker: FRA, defender: GER }
+    - id: abandon
+      text: "Abandon Poland to its fate"
+      ai_weight: 5
+      effects: []
+
+
+- id: britain_declares_war
+  title: Britain Honours Its Guarantee
+  description: >
+    The British ultimatum demanding a German withdrawal from Poland has
+    expired at eleven o'clock without an answer.
+  fire_for: [ENG]
+  trigger:
+    all:
+      - date_after: 1939-09-03
+      - at_war: { a: GER, b: POL }
+      - not: { at_war: { a: ENG, b: GER } }
+  mean_time_to_happen_days: 1
+  options:
+    - id: declare
+      text: "This country is at war with Germany"
+      historical: true
+      ai_weight: 95
+      effects:
+        - declare_war: { attacker: ENG, defender: GER }
+    - id: abandon
+      text: "Seek another Munich"
+      ai_weight: 5
+      effects: []
+
+- id: australia_declares_war
+  title: Australia Follows Britain
+  description: >
+    Prime Minister Menzies announces that, Britain being at war, Australia is also at war.
+  fire_for: [AST]
+  trigger:
+    all:
+      - date_after: 1939-09-03
+      - at_war: { a: ENG, b: GER }
+      - not: { at_war: { a: AST, b: GER } }
+  mean_time_to_happen_days: 1
+  options:
+    - id: declare
+      text: "Stand with Britain"
+      historical: true
+      ai_weight: 90
+      effects:
+        - declare_war: { attacker: AST, defender: GER }
+    - id: neutral
+      text: "Stay out of Europe's war"
+      ai_weight: 10
+      effects: []
+
+- id: new_zealand_declares_war
+  title: New Zealand Stands with Britain
+  description: >
+    Where Britain goes, we go; where she stands, we stand.
+  fire_for: [NZL]
+  trigger:
+    all:
+      - date_after: 1939-09-03
+      - at_war: { a: ENG, b: GER }
+      - not: { at_war: { a: NZL, b: GER } }
+  mean_time_to_happen_days: 1
+  options:
+    - id: declare
+      text: "Stand with Britain"
+      historical: true
+      ai_weight: 90
+      effects:
+        - declare_war: { attacker: NZL, defender: GER }
+    - id: neutral
+      text: "Stay out of Europe's war"
+      ai_weight: 10
+      effects: []
+
+- id: south_africa_declares_war
+  title: South Africa Divided
+  description: >
+    Hertzog wants neutrality, Smuts wants war. Parliament has narrowly sided with Smuts.
+  fire_for: [SAF]
+  trigger:
+    all:
+      - date_after: 1939-09-06
+      - at_war: { a: ENG, b: GER }
+      - not: { at_war: { a: SAF, b: GER } }
+  mean_time_to_happen_days: 1
+  options:
+    - id: declare
+      text: "Join the war under Smuts"
+      historical: true
+      ai_weight: 90
+      effects:
+        - declare_war: { attacker: SAF, defender: GER }
+    - id: neutral
+      text: "Stay out of Europe's war"
+      ai_weight: 10
+      effects: []
+
+- id: canada_declares_war
+  title: Canada Decides
+  description: >
+    Parliament in Ottawa has debated for a week. Canada will make its own declaration of war.
+  fire_for: [CAN]
+  trigger:
+    all:
+      - date_after: 1939-09-10
+      - at_war: { a: ENG, b: GER }
+      - not: { at_war: { a: CAN, b: GER } }
+  mean_time_to_happen_days: 1
+  options:
+    - id: declare
+      text: "Declare war on Germany"
+      historical: true
+      ai_weight: 90
+      effects:
+        - declare_war: { attacker: CAN, defender: GER }
+    - id: neutral
+      text: "Stay out of Europe's war"
+      ai_weight: 10
+      effects: []
+
+- id: vilnius_to_lithuania
+  title: Vilnius Handed to Lithuania
+  description: >
+    With Poland partitioned, Moscow offers Vilnius to Lithuania – in exchange
+    for Soviet garrisons on Lithuanian soil.
+  fire_for: [SOV]
+  trigger:
+    all:
+      - date_after: 1939-10-10
+      - controls: { nation: SOV, province: wilno }
+      - not: { at_war: { a: SOV, b: LIT } }
+  mean_time_to_happen_days: 3
+  options:
+    - id: hand_over
+      text: "Return Vilnius to Lithuania"
+      historical: true
+      ai_weight: 90
+      effects:
+        - transfer_province: { province: wilno, to: LIT }
+    - id: keep
+      text: "Keep the city for the Soviet Union"
+      ai_weight: 10
+      effects: []
+
+- id: soviet_annexation_of_baltics
+  title: Ultimatum to the Baltic States
+  description: >
+    The Soviet garrisons are in place. Moscow can now demand new governments in
+    Kaunas, Riga and Tallinn – and their 'request' to join the Soviet Union.
+  fire_for: [SOV]
+  trigger:
+    all:
+      - date_after: 1940-06-14
+      - not: { at_war: { a: SOV, b: LIT } }
+      - not: { at_war: { a: SOV, b: LAT } }
+      - not: { at_war: { a: SOV, b: EST } }
+  mean_time_to_happen_days: 2
+  options:
+    - id: annex
+      text: "Annex Lithuania, Latvia and Estonia"
+      historical: true
+      ai_weight: 90
+      effects:
+        - annex: { nation: LIT, by: SOV }
+        - annex: { nation: LAT, by: SOV }
+        - annex: { nation: EST, by: SOV }
+    - id: refrain
+      text: "Leave the Baltic states alone – for now"
+      ai_weight: 10
+      effects: []
+
+- id: winter_war
+  title: The Winter War
+  description: >
+    Helsinki has refused to cede the Karelian Isthmus. The Red Army is ordered
+    across the border, and Soviet bombers appear over the Finnish capital.
+  fire_for: [SOV]
+  trigger:
+    all:
+      - date_after: 1939-11-30
+      - not: { at_war: { a: SOV, b: FIN } }
+      - not: { flag: winter_war_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: attack
+      text: "Liberate the Finnish workers"
+      historical: true
+      ai_weight: 90
+      effects:
+        - declare_war: { attacker: SOV, defender: FIN }
+        - set_flag: winter_war_decided
+    - id: negotiate
+      text: "Keep negotiating"
+      ai_weight: 10
+      effects:
+        - set_flag: winter_war_decided
+
+- id: fall_gelb
+  title: Fall Gelb
+  description: >
+    After months of the "Phoney War", the order is given: the Wehrmacht will
+    strike through the Low Countries and the Ardennes.
+  fire_for: [GER]
+  trigger:
+    all:
+      - date_after: 1940-05-10
+      - at_war: { a: GER, b: FRA }
+      - not: { flag: fall_gelb_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: attack
+      text: "Launch the offensive in the West"
+      historical: true
+      ai_weight: 95
+      effects:
+        - declare_war: { attacker: GER, defender: BEL }
+        - declare_war: { attacker: GER, defender: HOL }
+        - declare_war: { attacker: GER, defender: LUX }
+        - allow_offensive: { nation: GER, against: FRA }
+        - allow_offensive: { nation: GER, against: ENG }
+        - allow_offensive: { nation: FRA, against: GER }
+        - allow_offensive: { nation: ENG, against: GER }
+        - set_flag: fall_gelb_decided
+    - id: wait
+      text: "Wait for a better moment"
+      ai_weight: 5
+      effects:
+        - set_flag: fall_gelb_decided
+
+- id: italy_enters_war
+  title: Italy Enters the War
+  description: >
+    With France collapsing, Mussolini announces from the balcony of the Palazzo
+    Venezia that Italy is at war with Britain and France.
+  fire_for: [ITA]
+  trigger:
+    all:
+      - date_after: 1940-06-10
+      - at_war: { a: GER, b: FRA }
+      - not: { flag: italy_war_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: war
+      text: "A few thousand dead to sit at the peace table"
+      historical: true
+      ai_weight: 85
+      effects:
+        - declare_war: { attacker: ITA, defender: FRA }
+        - declare_war: { attacker: ITA, defender: ENG }
+        - set_flag: italy_war_decided
+    - id: stay_out
+      text: "Remain non-belligerent"
+      ai_weight: 15
+      effects:
+        - set_flag: italy_war_decided
+
+- id: chinese_winter_offensive
+  title: The Winter Offensive
+  description: >
+    Chongqing orders a general offensive along the whole front, the largest
+    Chinese counter-attack of the war so far.
+  fire_for: [CHI]
+  trigger:
+    all:
+      - date_after: 1939-12-01
+      - at_war: { a: CHI, b: JAP }
+      - not: { flag: chinese_winter_offensive_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: attack
+      text: "Attack along the whole front"
+      historical: true
+      ai_weight: 80
+      effects:
+        - allow_offensive: { nation: CHI, against: JAP }
+        - set_flag: chinese_winter_offensive_decided
+    - id: conserve
+      text: "Conserve our strength"
+      ai_weight: 20
+      effects:
+        - set_flag: chinese_winter_offensive_decided
+
+- id: chinese_winter_offensive_ends
+  title: The Winter Offensive Peters Out
+  description: >
+    The offensive has cost the National Revolutionary Army dearly. The armies
+    return to the defensive to rebuild.
+  fire_for: [CHI]
+  trigger:
+    all:
+      - date_after: 1940-03-01
+      - event_fired: chinese_winter_offensive
+      - at_war: { a: CHI, b: JAP }
+  mean_time_to_happen_days: 0
+  options:
+    - id: defend
+      text: "Return to the defensive"
+      historical: true
+      ai_weight: 80
+      effects:
+        - hold_offensive: { nation: CHI, against: JAP, firm: true }
+    - id: press_on
+      text: "Press on regardless"
+      ai_weight: 20
+      effects: []

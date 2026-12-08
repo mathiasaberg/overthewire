@@ -41,7 +41,8 @@ function sortedIds(record: Record<string, unknown>) {
 
 export function power(state: GameState, u: Unit, stat: "attack" | "defense") {
   const t = state.unitTypes[u.type]!;
-  return t[stat] * (u.strength / 100) * (0.4 + 0.6 * (u.org / t.maxOrg)) * supplyCombatFactor(state, u);
+  const quality = state.nations[u.owner]?.quality ?? 1;
+  return t[stat] * (u.strength / 100) * (0.4 + 0.6 * (u.org / t.maxOrg)) * supplyCombatFactor(state, u) * quality;
 }
 
 /** Hittar alla pågående strider utifrån enheternas lägen och vägar. */

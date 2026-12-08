@@ -1,0 +1,692 @@
+#!/usr/bin/env python3
+"""
+Stridsordning (order of battle) för scenariot "World 1939" (1 september 1939).
+
+En enhet = en division. Brigader (kavalleribrigader, bergsbrigader, gränstrupper) blir egna,
+mindre enheter med lägre styrka. Kinesiska divisioner har reducerad styrka (4 000–5 000 man
+mot en europeisk divisions 12 000–17 000).
+
+Varje grupp anges med en ankarpunkt (lon, lat). Enheterna placeras i de närmaste provinserna
+som nationen kontrollerar (eller som en värdnation med militär passage kontrollerar), högst
+MAX_PER_PROVINCE per provins, utspritt över gruppens närmaste provinser.
+
+Källor: se packages/data/scenarios/world_1939/SOURCES.md.
+
+Kör:  python3 tools/scenarios/world_1939_oob.py
+Skriver units, wars, militaryAccess, aiHold och flodhamnar i scenario.json (indent=1, som originalet).
+"""
+import json
+import math
+import os
+import sys
+
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
+SCEN = os.path.join(ROOT, "packages/data/scenarios/world_1939/scenario.json")
+PROV = os.path.join(ROOT, "packages/data/maps/world/provinces.json")
+MAX_PER_PROVINCE = 3
+MAX_DIST_KM = 600
+
+
+def ordinal(n):
+    if 10 <= n % 100 <= 20:
+        suf = "th"
+    else:
+        suf = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suf}"
+
+
+def fr(n):
+    return "1re" if n == 1 else f"{n}e"
+
+
+# Grupp: (nation, lon, lat, [(namn, typ, styrka)], värd eller None)
+GROUPS = []
+
+
+def g(tag, lon, lat, units, host=None):
+    GROUPS.append((tag, lon, lat, units, host))
+
+
+def U(names, typ="infantry", strength=100):
+    return [(n, typ, strength) for n in names]
+
+
+# ---------------------------------------------------------------- Tyskland (GER)
+def de_id(ns, strength=100):
+    return U([f"{n}. Infanterie-Division" for n in ns], "infantry", strength)
+
+
+def de_pz(ns):
+    return U([f"{n}. Panzer-Division" for n in ns], "armor")
+
+
+def de_mot(ns):
+    return U([f"{n}. Infanterie-Division (mot.)" for n in ns], "motorized")
+
+
+def de_lt(ns):
+    return U([f"{n}. Leichte Division" for n in ns], "motorized")
+
+
+def de_geb(ns):
+    return U([f"{n}. Gebirgs-Division" for n in ns], "mountain")
+
+
+# Heeresgruppe Nord – 4. Armee (Pommern)
+g("GER", 17.0, 53.7, de_id([3, 32, 50]) + de_mot([2, 20]) + de_pz([3]) + de_id([23, 218]))
+g("GER", 16.7, 53.15, U(["Brigade Netze"], "infantry", 40) + de_id([73, 206, 208]))
+# Heeresgruppe Nord – 3. Armee (Ostpreußen)
+g("GER", 20.5, 53.6, de_id([11, 61, 21, 228, 1, 12, 217]) + U(["Panzer-Division Kempf"], "armor")
+  + de_pz([10]) + U(["1. Kavallerie-Brigade"], "cavalry", 50)
+  + U(["Brigade Lötzen", "Brigade Goldap"], "infantry", 40))
+g("GER", 19.4, 54.15, U(["Brigade Eberhardt"], "infantry", 40))
+# Heeresgruppe Süd – 8. Armee (Schlesien)
+g("GER", 17.6, 51.3, de_id([10, 17, 24, 30]) + U(["Leibstandarte SS Adolf Hitler"], "motorized", 35))
+# Heeresgruppe Süd – 10. Armee (Oberschlesien)
+g("GER", 18.3, 50.9, de_pz([1, 4]) + de_lt([1, 2, 3]) + de_mot([13, 29]) + de_id([14, 31, 18, 19, 4, 46]))
+# Heeresgruppe Süd – 14. Armee (Oberschlesien/Mähren och Slowakei)
+g("GER", 18.5, 50.0, de_id([8, 28, 239, 7, 44, 45]) + de_pz([5]) + de_geb([1, 2]))
+g("GER", 19.4, 49.15, de_pz([2]) + de_lt([4]) + de_geb([3]), host="SLK")
+# Reserv Heeresgruppe Süd
+g("GER", 17.0, 51.0, de_id([27, 62, 68, 213, 221]))
+# Heeresgruppe C (väst)
+g("GER", 7.0, 49.35, de_id([9, 15, 33, 34, 36, 52, 71, 75, 79, 246]))  # 1. Armee, Saarpfalz
+g("GER", 8.0, 48.3, de_id([5, 25, 35, 78, 212, 215, 260, 262]))  # 7. Armee, Oberrhein
+g("GER", 6.6, 50.5, de_id([16, 26, 69, 86, 87, 211, 214, 227]))  # 5. Armee, Eifel
+g("GER", 6.8, 51.5, de_id([216, 225, 253, 254]))  # Armeeabteilung A, Niederrhein
+# OKH-reserv i inlandet
+g("GER", 10.0, 51.5, de_id([22, 93, 95, 223, 231, 251, 263, 267, 268, 269]))
+
+# ---------------------------------------------------------------- Polen (POL)
+
+
+def pl_dp(ns, typ="infantry"):
+    return U([f"{n} Dywizja Piechoty" for n in ns], typ)
+
+
+def pl_leg(ns):
+    return U([f"{n} Dywizja Piechoty Legionów" for n in ns])
+
+
+def pl_bk(names):
+    return U([f"{n} Brygada Kawalerii" for n in names], "cavalry", 50)
+
+
+g("POL", 20.5, 53.0, pl_dp([8, 20]) + pl_bk(["Mazowiecka", "Nowogródzka"]))  # Armia Modlin
+g("POL", 18.2, 53.4, pl_dp([4, 9, 15, 16, 27]) + pl_bk(["Pomorska"]))  # Armia Pomorze
+g("POL", 17.2, 52.4, pl_dp([14, 17, 25, 26]) + pl_bk(["Wielkopolska", "Podolska"]))  # Armia Poznań
+g("POL", 18.8, 51.5, pl_leg([2]) + pl_dp([10, 28, 30]) + pl_bk(["Wołyńska", "Kresowa"]))  # Armia Łódź
+g("POL", 19.6, 50.1, pl_dp([6, 7, 23, 55]) + pl_dp([21], "mountain") + pl_bk(["Krakowska"])
+  + U(["10 Brygada Kawalerii (zmot.)"], "motorized", 50) + U(["1 Brygada Górska"], "mountain", 50))  # Armia Kraków
+g("POL", 21.5, 49.6, pl_dp([22], "mountain") + pl_dp([38])
+  + U(["2 Brygada Górska", "3 Brygada Górska"], "mountain", 50))  # Armia Karpaty
+g("POL", 20.0, 51.3, pl_leg([3]) + pl_dp([12, 13, 19, 29, 36, 39]) + pl_bk(["Wileńska"]))  # Armia Prusy
+g("POL", 22.0, 53.2, pl_dp([18, 33]) + pl_bk(["Podlaska", "Suwalska"]))  # SGO Narew
+g("POL", 21.4, 52.6, pl_leg([1]) + pl_dp([35, 41]))  # Grupa Wyszków
+g("POL", 21.0, 52.2, pl_dp([44, 45]) + U(["Warszawska Brygada Pancerno-Motorowa"], "motorized", 50))
+g("POL", 23.0, 49.8, pl_dp([5, 11, 24]))  # Lwów/Przemyśl
+g("POL", 25.5, 53.5, U(["Korpus Ochrony Pogranicza (Wilno)"], "infantry", 50))
+g("POL", 26.0, 51.6, U(["Korpus Ochrony Pogranicza (Polesie)"], "infantry", 50))
+g("POL", 25.8, 49.5, U(["Korpus Ochrony Pogranicza (Podole)"], "infantry", 50))
+
+# ---------------------------------------------------------------- Sovjetunionen (SOV)
+USED_SOV = set()
+
+
+def su_rd(ns, strength=100):
+    USED_SOV.update(ns)
+    return U([f"{ordinal(n)} Rifle Division" for n in ns], "infantry", strength)
+
+
+def su_cd(ns):
+    return U([f"{ordinal(n)} Cavalry Division" for n in ns], "cavalry")
+
+
+# Vitryska militärdistriktet (sedan Vitryska fronten)
+g("SOV", 27.2, 53.8, su_rd([2, 4, 5, 8, 27, 33, 50, 52, 55, 100, 139, 143, 145])
+  + su_cd([4, 6, 7, 11, 24, 36]) + U(["15th Tank Corps"], "armor"))
+# Kievs särskilda militärdistrikt (sedan Ukrainska fronten)
+g("SOV", 27.5, 50.0, su_rd([44, 45, 60, 72, 81, 87, 96, 97, 99])
+  + su_cd([3, 5, 14, 16, 32, 34]) + U(["25th Tank Corps"], "armor"))
+# Leningrads militärdistrikt
+g("SOV", 30.0, 60.0, su_rd([24, 43, 49, 70, 90, 123, 142]))
+g("SOV", 34.3, 61.8, su_rd([18, 168]))
+g("SOV", 32.4, 67.2, su_rd([54, 104]))
+g("SOV", 33.0, 68.9, su_rd([14]))
+# 1:a armégruppen i Mongoliet (Chalchin Gol)
+g("SOV", 117.5, 47.8, U(["36th Motorized Rifle Division"], "motorized") + su_rd([57, 82])
+  + U(["6th Tank Brigade", "11th Tank Brigade"], "armor", 50), host="MON")
+# Fjärran Östern: 1:a och 2:a Röda fanans armé, Transbajkal
+g("SOV", 132.0, 43.8, su_rd([22, 26, 32, 39, 40, 59, 105]))
+g("SOV", 135.0, 48.5, su_rd([3, 12, 34, 66, 69, 78]))
+g("SOV", 127.5, 50.3, su_rd([102, 35]))
+g("SOV", 113.5, 52.0, su_rd([65, 93, 94]) + su_cd([8, 15]))
+# Inre militärdistrikt (numreringen är representativ, se SOURCES.md)
+INTERIOR = [
+    (37.6, 55.7, 6), (35.9, 56.9, 4), (36.2, 50.0, 5), (36.1, 52.9, 4), (39.7, 47.2, 3),
+    (43.5, 43.5, 2), (44.8, 41.7, 3), (49.9, 40.4, 2), (44.5, 40.2, 1), (69.2, 41.3, 2),
+    (58.4, 37.9, 2), (50.1, 53.2, 4), (60.6, 56.8, 3), (82.9, 55.0, 3), (30.5, 50.4, 4),
+    (30.0, 47.2, 6), (31.0, 54.8, 4),
+]
+_pool = [n for n in range(1, 200) if n not in USED_SOV and n not in (36, 57, 82, 102)]
+for lon, lat, k in INTERIOR:
+    ns, _pool = _pool[:k], _pool[k:]
+    g("SOV", lon, lat, su_rd(ns))
+g("SOV", 40.0, 46.0, su_cd([10, 12]))  # Nordkaukasus
+g("SOV", 69.0, 40.5, su_cd([18, 19, 20, 21]))  # Centralasien (bergskavalleri)
+
+# ---------------------------------------------------------------- Frankrike (FRA)
+
+
+def fr_di(ns, strength=100):
+    return U([f"{fr(n)} Division d'Infanterie" for n in ns], "infantry", strength)
+
+
+def fr_dim(ns):
+    return U([f"{fr(n)} Division d'Infanterie Motorisée" for n in ns], "motorized")
+
+
+def fr_dlm(ns):
+    return U([f"{fr(n)} Division Légère Mécanique" for n in ns], "armor")
+
+
+def fr_dlc(ns):
+    return U([f"{fr(n)} Division Légère de Cavalerie" for n in ns], "cavalry")
+
+
+def fr_dina(ns):
+    return U([f"{fr(n)} Division d'Infanterie Nord-Africaine" for n in ns])
+
+
+def fr_dic(ns):
+    return U([f"{fr(n)} Division d'Infanterie Coloniale" for n in ns])
+
+
+def fr_dia(ns, typ="infantry"):
+    return U([f"{fr(n)} Division d'Infanterie Alpine" for n in ns], typ)
+
+
+def fr_dafr(ns, strength=100):
+    return U([f"{fr(n)} Division d'Infanterie d'Afrique" for n in ns], "infantry", strength)
+
+
+g("FRA", 3.0, 50.6, fr_dim([1, 9, 25]) + fr_dlm([1, 2]) + fr_di([21, 60, 68]))  # Flandern
+g("FRA", 3.8, 50.3, fr_dim([5, 12, 15]) + fr_di([4, 43]) + fr_dlc([1, 4]) + fr_dina([1, 2]))
+g("FRA", 4.8, 49.7, fr_di([18, 22, 53, 55, 61, 71]) + fr_dlc([2, 3, 5]) + fr_dic([3]))  # Ardennerna
+g("FRA", 6.3, 49.15, fr_dim([3]) + fr_di([2, 11, 20, 26, 42, 47, 51, 56, 58]) + fr_dina([4]))  # Lorraine
+g("FRA", 7.5, 48.4, fr_di([13, 16, 23, 24, 44, 45, 52, 54, 62, 63, 67, 70]))  # Alsace
+g("FRA", 6.6, 45.0, fr_dia([27, 28, 30, 64], "mountain"))  # Alperna
+g("FRA", 7.0, 43.9, fr_dia([65, 66], "mountain"))
+g("FRA", 2.4, 48.9, fr_dic([1, 2]) + fr_di([41, 57, 87]))  # Reserv
+g("FRA", 10.4, 33.6, fr_dafr([81, 82, 83, 88]))  # Tunisien (Mareth)
+g("FRA", 3.0, 36.7, fr_dafr([84, 85]) + U(["Division d'Oran", "Division de Constantine"]))
+g("FRA", -6.0, 34.0, U(["Division de Casablanca", "Division de Fès", "Division de Meknès", "Division de Marrakech"]))
+g("FRA", 36.3, 33.5, fr_dafr([86]) + fr_di([191, 192], 70))  # Levanten
+g("FRA", 105.8, 21.0, U(["Division du Tonkin"], "infantry", 60))
+g("FRA", 106.7, 10.8, U(["Division de Cochinchine-Cambodge"], "infantry", 60))
+g("FRA", -17.4, 14.7, U(["Troupes de l'AOF"], "infantry", 50))
+g("FRA", 43.1, 11.6, U(["Troupes de la Côte française des Somalis"], "infantry", 30))
+
+# ---------------------------------------------------------------- Storbritannien (ENG) och dominions
+
+
+def uk_div(ns, strength=100):
+    return U([f"{ordinal(n)} Infantry Division" for n in ns], "infantry", strength)
+
+
+g("ENG", -1.0, 51.25, uk_div([1, 2, 3, 4, 5]) + U(["1st Armoured Division"], "armor"))  # Aldershot/Salisbury
+g("ENG", -0.5, 51.6, uk_div([12, 18, 44]) + U(["1st London Division", "2nd London Division"]))
+g("ENG", -3.5, 50.8, uk_div([43, 45]))
+g("ENG", -4.0, 56.0, uk_div([15, 51, 52]))
+g("ENG", -1.6, 54.6, uk_div([23, 50]))
+g("ENG", -2.3, 53.5, uk_div([42, 55, 66]))
+g("ENG", -1.4, 53.4, uk_div([46, 49]))
+g("ENG", -1.9, 52.5, uk_div([48, 61]))
+g("ENG", -3.2, 51.6, uk_div([38, 53]))
+g("ENG", 27.2, 31.3, U(["Mobile Division (Egypt)"], "armor", 70)
+  + U(["4th Indian Infantry Division"], "infantry", 70), host="EGY")
+g("ENG", 35.2, 31.8, uk_div([7, 8], 70))  # Palestina
+g("ENG", 32.5, 15.6, U(["Sudan Defence Force"], "infantry", 40))
+g("ENG", 36.8, -1.3, U(["King's African Rifles"], "infantry", 40))
+g("ENG", 14.5, 35.9, U(["Malta Garrison"], "infantry", 30))
+g("ENG", 103.8, 1.4, U(["Malaya Command"], "infantry", 60))
+g("ENG", 114.2, 22.3, U(["Hong Kong Garrison"], "infantry", 40))
+g("ENG", 96.2, 16.8, U(["Burma Rifles"], "infantry", 40))
+g("ENG", 71.5, 34.0, U(["Peshawar District", "Kohat District", "Waziristan District"], "infantry", 60))
+g("ENG", 73.0, 33.6, U(["Rawalpindi District"], "infantry", 60))
+g("ENG", 67.0, 30.2, U(["Quetta District"], "infantry", 60))
+g("ENG", 74.3, 31.5, U(["Lahore District"], "infantry", 60))
+g("ENG", 77.2, 28.6, U(["Meerut District"], "infantry", 60))
+g("ENG", 78.5, 17.4, U(["Deccan District"], "infantry", 50))
+
+g("CAN", -79.4, 43.7, U(["1st Canadian Infantry Division", "2nd Canadian Infantry Division"], "infantry", 60))
+g("AST", 151.2, -33.9, U(["1st Division (Militia)", "2nd Division (Militia)", "1st Cavalry Division (Militia)"], "infantry", 50))
+g("AST", 145.0, -37.8, U(["3rd Division (Militia)", "4th Division (Militia)"], "infantry", 50))
+g("AST", 153.0, -27.5, U(["5th Division (Militia)"], "infantry", 50))
+g("NZL", 174.8, -41.3, U(["New Zealand Territorial Force"], "infantry", 50))
+g("SAF", 28.2, -25.7, U(["Union Defence Force"], "infantry", 60))
+g("IRE", -6.3, 53.35, U(["Irish Army"], "infantry", 50))
+
+# ---------------------------------------------------------------- USA
+
+
+g("USA", -74.0, 40.6, U(["1st Infantry Division"], "infantry", 70))
+g("USA", -98.5, 29.4, U(["2nd Infantry Division"], "infantry", 70))
+g("USA", -122.5, 47.1, U(["3rd Infantry Division"], "infantry", 60))
+g("USA", -106.4, 31.8, U(["1st Cavalry Division"], "cavalry", 70))
+g("USA", -96.8, 39.1, U(["2nd Cavalry Division"], "cavalry", 50))
+g("USA", -85.9, 37.9, U(["7th Cavalry Brigade (Mechanized)"], "armor", 40))
+g("USA", -158.0, 21.4, U(["Hawaiian Division"], "infantry", 80))
+g("USA", 121.0, 14.6, U(["Philippine Division"], "infantry", 60), host="PHI")
+g("USA", -79.5, 9.0, U(["Panama Canal Department"], "infantry", 40), host="PAN")
+g("PHI", 120.6, 15.5, U(["1st Regular Division"], "infantry", 40))
+
+# ---------------------------------------------------------------- Italien (ITA)
+
+
+def it(names, typ="infantry", strength=100):
+    return U([f"Divisione {n}" for n in names], typ, strength)
+
+
+g("ITA", 7.3, 45.0, it(["Superga", "Sforzesca", "Ravenna", "Livorno", "Assietta", "Cacciatori delle Alpi", "Forlì"]))
+g("ITA", 7.6, 44.3, it(["Cosseria", "Cuneo", "Modena", "Cremona", "Legnano", "Cagliari"]))
+g("ITA", 7.3, 45.4, it(["alpina Taurinense", "alpina Tridentina", "alpina Cuneense", "alpina Pusteria"], "mountain"))
+g("ITA", 10.5, 45.2, it(["motorizzata Trento", "motorizzata Trieste"], "motorized")
+  + it(["corazzata Ariete", "corazzata Littorio"], "armor")
+  + it(["celere Eugenio di Savoia", "celere Emanuele Filiberto Testa di Ferro",
+        "celere Principe Amedeo Duca d'Aosta"], "cavalry")
+  + it(["Pasubio", "Piave", "Torino"]))
+g("ITA", 13.7, 45.8, it(["Sassari", "Re", "Isonzo", "Bergamo", "Lombardia", "Friuli", "Messina", "Brennero"]))
+g("ITA", 19.9, 41.0, it(["Ferrara", "Arezzo", "Venezia"]) + it(["corazzata Centauro"], "armor")
+  + it(["alpina Julia"], "mountain"))  # Albanien
+g("ITA", 12.5, 32.6, it(["Pavia", "Bologna", "Brescia", "Savona", "Sabratha", "Sirte"])
+  + it(["CC.NN. 23 Marzo", "CC.NN. 28 Ottobre"]) + it(["libica 1", "libica 2"], "infantry", 70))  # Tripolitanien
+g("ITA", 22.0, 32.3, it(["Marmarica", "Cirene", "Catanzaro", "CC.NN. 3 Gennaio"]))  # Cyrenaica
+g("ITA", 38.7, 9.0, it(["Granatieri di Savoia", "Cacciatori d'Africa"], "infantry", 80))  # Etiopien
+g("ITA", 38.9, 15.3, U(["1a Divisione Eritrea", "2a Divisione Eritrea"], "infantry", 60))
+g("ITA", 45.3, 2.0, U(["Comando Truppe Somalia"], "infantry", 50))
+g("ITA", 28.0, 36.3, it(["Regina"], "infantry", 70))  # Dodekanesos
+g("ITA", 14.0, 37.5, it(["Aosta", "Napoli"]))
+g("ITA", 9.0, 39.6, it(["Sabauda", "Calabria"]))
+g("ITA", 16.0, 40.6, it(["Piemonte", "Bari", "Taro", "Parma", "Siena"]))
+g("ITA", 12.5, 42.4, it(["Lupi di Toscana", "Po", "Pinerolo", "Marche", "Acqui", "Puglie", "Firenze", "Casale"]))
+
+# ---------------------------------------------------------------- Japan (JAP)
+
+
+def jp(ns, strength=100):
+    return U([f"{ordinal(n)} Division" for n in ns], "infantry", strength)
+
+
+g("JAP", 139.7, 35.7, U(["Imperial Guards Division"]))
+g("JAP", 127.0, 37.5, jp([20]))
+g("JAP", 129.4, 41.8, jp([19]))
+g("JAP", 121.5, 25.0, U(["Taiwan Mixed Brigade"], "infantry", 40))
+# Kwantungarmén i Manchukuo
+g("JAP", 118.6, 47.9, jp([23, 7]), host="MAN")
+g("JAP", 131.0, 44.5, jp([8, 11, 12]), host="MAN")
+g("JAP", 127.5, 49.5, jp([1, 4]), host="MAN")
+g("JAP", 125.3, 43.9, jp([2, 10, 14]), host="MAN")
+# Nordkinesiska områdesarmén
+g("JAP", 114.9, 40.8, jp([26]) + U(["4th Cavalry Brigade"], "cavalry", 50))
+g("JAP", 116.6, 39.5, jp([27, 110]))
+g("JAP", 112.5, 37.6, jp([36, 37, 41, 108, 109]))
+g("JAP", 117.0, 36.5, jp([32, 5, 114]))
+g("JAP", 116.0, 34.5, jp([21, 35]))
+# Oberoende blandade brigader (garnisoner längs järnvägar och i städer)
+def imb(ns):
+    return U([f"{ordinal(n)} Independent Mixed Brigade" for n in ns], "infantry", 50)
+
+
+g("JAP", 116.0, 39.0, imb([1, 2, 8]))
+g("JAP", 112.8, 37.2, imb([3, 4, 9]))
+g("JAP", 117.5, 36.0, imb([5, 6, 10]))
+g("JAP", 114.8, 36.5, imb([7, 15]))
+g("JAP", 118.5, 32.2, imb([11, 12, 13]))
+g("JAP", 116.0, 29.8, imb([14, 17]))
+# 11:e armén (Wuhan)
+g("JAP", 114.0, 30.6, jp([3, 6, 9, 13, 16, 33, 34, 101, 106]))
+# 13:e armén (Shanghai–Nanjing)
+g("JAP", 120.0, 31.3, jp([15, 17, 22, 116]))
+# 21:a armén (Kanton)
+g("JAP", 113.4, 23.2, jp([18, 38, 104]))
+
+# ---------------------------------------------------------------- Kina (CHI)
+# NRA-divisioner hade 4 000–5 000 man: styrka 50. Numreringen är representativ.
+_cn_pool = [n for n in range(1, 200) if n not in (115, 120, 129)]
+CN_ZONES = [
+    (112.5, 34.6, 12),  # 1:a krigszonen, Henan
+    (108.9, 34.4, 8),   # 2:a krigszonen, Shaanxi
+    (110.8, 35.3, 6),   # 2:a krigszonen, södra Shanxi
+    (118.0, 28.8, 15),  # 3:e krigszonen, Zhejiang/Jiangxi
+    (113.6, 24.8, 8),   # 4:e krigszonen, Guangdong
+    (109.5, 24.0, 4),   # 4:e krigszonen, Guangxi
+    (112.2, 32.0, 18),  # 5:e krigszonen, norra Hubei
+    (103.8, 36.1, 4),   # 8:e krigszonen, Gansu
+    (113.0, 28.3, 25),  # 9:e krigszonen, Hunan (Changsha)
+    (106.5, 29.6, 6),   # Sichuan
+    (102.7, 25.0, 5),   # Yunnan
+    (106.7, 26.6, 4),   # Guizhou
+]
+for lon, lat, k in CN_ZONES:
+    ns, _cn_pool = _cn_pool[:k], _cn_pool[k:]
+    g("CHI", lon, lat, jp(ns, 50))
+g("CHI", 109.5, 36.6, U(["115th Division (8th Route Army)", "120th Division (8th Route Army)",
+                         "129th Division (8th Route Army)"], "infantry", 50))
+g("CHI", 118.3, 30.0, U(["New Fourth Army"], "infantry", 40))
+g("CHI", 112.9, 27.8, U(["200th Division"], "motorized", 60))
+g("CHI", 106.3, 38.5, U(["Ningxia Cavalry Division"], "cavalry", 50))
+g("CHI", 101.8, 36.6, U(["Qinghai Cavalry Division"], "cavalry", 50))
+g("SIK", 87.6, 43.8, U(["Sinkiang Provincial Army"], "infantry", 40) + U(["Sinkiang Cavalry"], "cavalry", 40))
+g("SIK", 76.0, 39.5, U(["Kashgar Garrison"], "infantry", 30))
+g("TIB", 91.1, 29.65, U(["Tibetan Army"], "infantry", 30))
+
+# ---------------------------------------------------------------- Europas mindre länder
+g("SLK", 20.0, 49.1, U([f"{n}. pešia divízia" for n in (1, 2, 3)], "infantry", 70)
+  + U(["Rýchla skupina Kalinčiak"], "motorized", 40))
+g("ROM", 28.6, 47.0, U([f"Divizia {n} Infanterie" for n in (11, 12, 13, 14, 15, 21)])
+  + U([f"Divizia {n} Cavalerie" for n in (1, 2, 3)], "cavalry"))
+g("ROM", 23.6, 46.8, U([f"Divizia {n} Infanterie" for n in (6, 7, 16, 17, 18, 19, 20, 8)]))
+g("ROM", 26.1, 44.5, U(["Divizia 1 Gardă"] + [f"Divizia {n} Infanterie" for n in (1, 2, 3)]))
+g("ROM", 28.6, 44.2, U([f"Divizia {n} Infanterie" for n in (9, 10)]))
+g("ROM", 25.9, 47.6, U([f"Divizia {n} Infanterie" for n in (4, 5)]))
+g("ROM", 25.0, 45.7, U([f"Brigada {n} Mixtă Munte" for n in (1, 2, 3, 4)], "mountain", 50))
+HU = [f"{n}. gyalogdandár" for n in range(1, 22)]
+g("HUN", 19.0, 47.5, U(HU[:6]) + U(["1. lovasdandár", "2. lovasdandár"], "cavalry", 50)
+  + U(["1. gépkocsizó dandár", "2. gépkocsizó dandár"], "motorized", 50))
+g("HUN", 20.8, 48.2, U(HU[6:11]))
+g("HUN", 22.7, 48.4, U(HU[11:15]))
+g("HUN", 19.5, 46.3, U(HU[15:18]))
+g("HUN", 17.5, 47.3, U(HU[18:21]))
+g("YUG", 20.5, 44.8, U(["Dunavska divizija", "Šumadijska divizija", "Drinska divizija"])
+  + U(["1. konjička divizija"], "cavalry"))
+g("YUG", 16.0, 45.8, U(["Savska divizija", "Osječka divizija"]) + U(["2. konjička divizija"], "cavalry"))
+g("YUG", 14.6, 46.1, U(["Dravska divizija", "Triglavska divizija"], "mountain"))
+g("YUG", 18.4, 43.9, U(["Bosanska divizija", "Vrbaska divizija"]))
+g("YUG", 21.4, 42.0, U(["Vardarska divizija", "Bregalnička divizija", "Kosovska divizija"]))
+g("YUG", 21.9, 43.3, U(["Moravska divizija", "Timočka divizija"]) + U(["3. konjička divizija"], "cavalry"))
+g("YUG", 19.8, 45.3, U(["Potiska divizija"]))
+g("YUG", 18.9, 42.4, U(["Zetska divizija", "Jadranska divizija"], "mountain"))
+g("BUL", 23.3, 42.7, U(["1-va Sofiyska Diviziya", "7-ma Rilska Diviziya"]) + U(["1-va Konna Diviziya"], "cavalry", 70))
+g("BUL", 24.8, 42.1, U(["2-ra Trakiyska Diviziya", "8-ma Tundzhanska Diviziya"]))
+g("BUL", 27.0, 43.2, U(["4-ta Preslavska Diviziya", "3-ta Balkanska Diviziya"]))
+g("BUL", 25.9, 43.8, U(["5-ta Dunavska Diviziya", "9-ta Plevenska Diviziya", "6-ta Bdinska Diviziya"]))
+g("GRE", 20.9, 39.7, U([f"{n}. Merarchia Pezikou" for n in (1, 8)]))
+g("GRE", 22.9, 40.7, U([f"{n}. Merarchia Pezikou" for n in (2, 3, 10, 11, 12)]) + U(["Merarchia Ippikou"], "cavalry"))
+g("GRE", 25.4, 41.1, U([f"{n}. Merarchia Pezikou" for n in (6, 7, 14)]))
+g("GRE", 23.7, 38.0, U([f"{n}. Merarchia Pezikou" for n in (4, 9, 13)]))
+g("GRE", 24.9, 35.3, U(["5. Merarchia Pezikou"]))
+g("TUR", 26.7, 41.7, U([f"{n}. Piyade Tümeni" for n in (1, 2, 4, 5, 8, 22)])
+  + U(["1. Süvari Tümeni", "2. Süvari Tümeni"], "cavalry"))
+g("TUR", 29.0, 41.0, U([f"{n}. Piyade Tümeni" for n in (61, 62)]))
+g("TUR", 32.9, 39.9, U([f"{n}. Piyade Tümeni" for n in (3, 15, 17)]))
+g("TUR", 27.1, 38.4, U([f"{n}. Piyade Tümeni" for n in (23, 41, 57)]))
+g("TUR", 41.5, 40.2, U([f"{n}. Piyade Tümeni" for n in (9, 11, 12, 25, 29, 39)]) + U(["14. Süvari Tümeni"], "cavalry"))
+g("TUR", 36.2, 36.8, U([f"{n}. Piyade Tümeni" for n in (6, 20)]))
+# Finland: fredsorganisationens tre divisioner plus fältarmén från mobiliseringen (YH) i oktober 1939,
+# som annars inte hinner komma till före vinterkriget (spelet har ännu ingen mobilisering).
+g("FIN", 28.7, 60.7, U([f"{n}. Divisioona" for n in (2, 4, 5, 10, 11)], "infantry", 70))
+g("FIN", 29.5, 61.5, U([f"{n}. Divisioona" for n in (6, 7, 8)], "infantry", 70))
+g("FIN", 30.5, 62.5, U(["9. Divisioona", "12. Divisioona", "13. Divisioona"], "infantry", 60))
+g("FIN", 24.9, 60.2, U(["1. Divisioona", "3. Divisioona"], "infantry", 70) + U(["Ratsuväkiprikaati"], "cavalry", 50))
+g("SWE", 13.5, 55.9, U(["I. arméfördelningen"], "infantry", 70))
+g("SWE", 13.85, 58.4, U(["III. arméfördelningen"], "infantry", 70))
+g("SWE", 18.06, 59.33, U(["IV. arméfördelningen"], "infantry", 70))
+g("SWE", 14.6, 63.2, U(["II. arméfördelningen"], "infantry", 70))
+g("SWE", 21.7, 65.8, U(["Övre Norrlands trupper"], "infantry", 50))
+g("SWE", 18.3, 57.6, U(["Gotlands trupper"], "infantry", 30))
+g("NOR", 10.75, 59.9, U(["1. divisjon", "2. divisjon"], "infantry", 50))
+g("NOR", 8.0, 58.15, U(["3. divisjon"], "infantry", 50))
+g("NOR", 5.3, 60.4, U(["4. divisjon"], "infantry", 50))
+g("NOR", 10.4, 63.4, U(["5. divisjon"], "infantry", 50))
+g("NOR", 17.0, 68.8, U(["6. divisjon"], "infantry", 50))
+g("DEN", 12.3, 55.6, U(["Sjællandske Division"], "infantry", 60))
+g("DEN", 9.9, 56.2, U(["Jyske Division"], "infantry", 60))
+g("BEL", 4.4, 51.2, U([f"{fr(n)} Division d'Infanterie" for n in (1, 4, 9, 11, 13, 15)]))
+g("BEL", 5.57, 50.63, U([f"{fr(n)} Division d'Infanterie" for n in (2, 3, 7, 8)]))
+g("BEL", 4.35, 50.85, U([f"{fr(n)} Division d'Infanterie" for n in (5, 6, 10, 12)]))
+g("BEL", 3.7, 51.05, U([f"{fr(n)} Division d'Infanterie" for n in (14, 16, 17, 18)]))
+g("BEL", 5.6, 50.0, U(["1re Division de Chasseurs Ardennais", "2e Division de Chasseurs Ardennais"])
+  + U(["1re Division de Cavalerie", "2e Division de Cavalerie"], "cavalry"))
+g("HOL", 5.6, 52.0, U([f"{n}e Divisie" for n in (1, 2, 3, 4)]))
+g("HOL", 4.6, 52.1, U([f"{n}e Divisie" for n in (5, 6, 7, 8)]))
+g("HOL", 5.8, 51.5, U(["Peeldivisie"], "infantry", 50) + U(["Lichte Divisie"], "cavalry"))
+g("HOL", 106.8, -6.5, U(["1e Divisie KNIL", "2e Divisie KNIL"], "infantry", 50))
+g("HOL", 112.7, -7.3, U(["3e Divisie KNIL"], "infantry", 50))
+SWI_DIV = [f"{n}. Division" for n in range(1, 10)]
+g("SWI", 7.45, 46.95, U(SWI_DIV[0:3]))
+g("SWI", 8.55, 47.37, U(SWI_DIV[3:6]))
+g("SWI", 7.6, 47.5, U(SWI_DIV[6:8]))
+g("SWI", 8.95, 46.0, U([SWI_DIV[8]], "mountain"))
+g("SWI", 9.5, 46.85, U([f"Gebirgsbrigade {n}" for n in (10, 11, 12)], "mountain", 50)
+  + U([f"Leichte Brigade {n}" for n in (1, 2, 3)], "cavalry", 40))
+g("EST", 24.75, 59.4, U(["1. Diviis", "3. Diviis"], "infantry", 50))
+g("EST", 26.7, 58.4, U(["2. Diviis"], "infantry", 50))
+g("LAT", 21.0, 56.5, U(["Kurzemes divīzija"], "infantry", 50))
+g("LAT", 25.4, 57.5, U(["Vidzemes divīzija"], "infantry", 50))
+g("LAT", 26.5, 55.9, U(["Latgales divīzija"], "infantry", 50))
+g("LAT", 23.7, 56.65, U(["Zemgales divīzija"], "infantry", 50))
+g("LIT", 23.9, 54.9, U(["1-oji pėstininkų divizija", "2-oji pėstininkų divizija"], "infantry", 60))
+g("LIT", 23.3, 55.9, U(["3-ioji pėstininkų divizija"], "infantry", 60))
+g("SPA", -3.7, 40.4, U([f"División {n}" for n in (11, 12, 13)]))
+g("SPA", -6.0, 37.4, U([f"División {n}" for n in (21, 22, 23)]))
+g("SPA", -0.4, 39.5, U([f"División {n}" for n in (31, 32, 33)]))
+g("SPA", 2.0, 41.6, U([f"División {n}" for n in (41, 42, 43)]))
+g("SPA", -0.9, 41.65, U([f"División {n}" for n in (51, 52, 53)]))
+g("SPA", -3.7, 42.35, U([f"División {n}" for n in (61, 62, 63)]))
+g("SPA", -4.7, 41.65, U([f"División {n}" for n in (71, 72, 73)]) + U(["División de Caballería"], "cavalry"))
+g("SPA", -8.4, 43.0, U([f"División {n}" for n in (81, 82, 83)]))
+g("SPA", -5.4, 35.5, U(["Ejército de África (Ceuta)", "Ejército de África (Melilla)"]))
+g("POR", -9.1, 38.8, U(["1.ª Divisão", "3.ª Divisão"], "infantry", 50))
+g("POR", -8.6, 41.15, U(["2.ª Divisão", "4.ª Divisão"], "infantry", 50))
+
+# ---------------------------------------------------------------- Asien och Mellanöstern i övrigt
+g("MAN", 125.3, 43.9, U(["Manchukuo Imperial Army (Hsinking)"], "infantry", 40))
+g("MAN", 123.4, 41.8, U(["Manchukuo Imperial Army (Mukden)"], "infantry", 40))
+g("MAN", 126.6, 45.8, U(["Manchukuo Imperial Army (Harbin)"], "infantry", 40))
+g("MAN", 123.9, 47.3, U(["Manchukuo Imperial Army (Tsitsihar)"], "infantry", 40) + U(["Hsingan Cavalry"], "cavalry", 40))
+g("MAN", 118.9, 41.0, U(["Manchukuo Imperial Army (Jehol)"], "infantry", 40))
+g("MON", 115.0, 47.5, U([f"{n}th Cavalry Division (MPRA)" for n in (5, 6, 8)], "cavalry", 40))
+g("MON", 106.9, 47.9, U(["7th Cavalry Division (MPRA)"], "cavalry", 40))
+g("IRQ", 44.4, 33.3, U(["1st Division", "3rd Division"], "infantry", 50))
+g("IRQ", 44.4, 35.5, U(["2nd Division"], "infantry", 50))
+g("IRQ", 47.8, 30.5, U(["4th Division"], "infantry", 50))
+g("PER", 51.4, 35.7, U(["1st Division", "2nd Division"], "infantry", 40))
+for i, (lon, lat) in enumerate([(46.3, 38.1), (59.6, 36.3), (47.1, 34.3), (52.5, 29.6), (51.7, 32.7), (48.7, 31.3), (49.6, 37.3)]):
+    g("PER", lon, lat, U([f"{ordinal(i + 3)} Division"], "infantry", 40))
+g("EGY", 31.2, 30.05, U(["Egyptian Army"], "infantry", 40))
+g("SAU", 46.7, 24.7, U(["Saudi Army"], "infantry", 30))
+g("YEM", 44.2, 15.35, U(["Yemeni Army"], "infantry", 30))
+g("AFG", 69.2, 34.5, U(["Kabul Central Corps"], "infantry", 40))
+g("AFG", 62.2, 34.3, U(["Herat Division"], "infantry", 30))
+g("NEP", 85.3, 27.7, U(["Nepalese Army"], "infantry", 40))
+g("SIA", 100.5, 13.75, U(["1st Division", "2nd Division"], "infantry", 50))
+g("SIA", 102.1, 14.97, U(["3rd Division"], "infantry", 50))
+g("SIA", 99.0, 18.8, U(["4th Division"], "infantry", 50))
+g("SIA", 100.5, 7.0, U(["5th Division"], "infantry", 50))
+
+# ---------------------------------------------------------------- Latinamerika
+g("BRA", -43.2, -22.9, U(["1ª Divisão de Infantaria", "2ª Divisão de Infantaria"], "infantry", 50))
+g("BRA", -51.2, -30.0, U(["3ª Divisão de Infantaria"], "infantry", 50) + U(["1ª Divisão de Cavalaria"], "cavalry", 50))
+g("BRA", -46.6, -23.5, U(["4ª Divisão de Infantaria"], "infantry", 50))
+g("ARG", -58.4, -34.6, U(["1.ª División de Ejército", "2.ª División de Ejército"], "infantry", 50))
+g("ARG", -60.7, -32.9, U(["3.ª División de Ejército"], "infantry", 50))
+g("ARG", -64.2, -31.4, U(["4.ª División de Ejército"], "infantry", 50))
+g("ARG", -65.4, -24.8, U(["5.ª División de Ejército"], "infantry", 50))
+g("CHL", -70.65, -33.45, U(["2.ª División"], "infantry", 50))
+g("CHL", -70.65, -33.0, U(["1.ª División"], "infantry", 50))
+g("CHL", -73.05, -36.8, U(["3.ª División"], "infantry", 50))
+g("PRU", -77.0, -12.05, U(["1.ª División Ligera", "2.ª División Ligera"], "infantry", 40))
+g("BOL", -68.15, -16.5, U(["Ejército de Bolivia"], "infantry", 40))
+g("PAR", -57.6, -25.3, U(["Ejército Paraguayo"], "infantry", 40))
+g("COL", -74.1, 4.6, U(["Ejército de Colombia"], "infantry", 30))
+g("VEN", -66.9, 10.5, U(["Ejército de Venezuela"], "infantry", 30))
+g("ECU", -78.5, -0.2, U(["Ejército del Ecuador"], "infantry", 30))
+g("URU", -56.2, -34.9, U(["Ejército del Uruguay"], "infantry", 30))
+g("MEX", -99.1, 19.4, U(["Ejército Mexicano (Centro)"], "infantry", 40))
+g("MEX", -106.1, 28.6, U(["Ejército Mexicano (Norte)"], "infantry", 40))
+g("CUB", -82.4, 23.1, U(["Ejército de Cuba"], "infantry", 30))
+
+# Flodhamnar längs Yangtze (japanska flottans flodeskader försörjde Wuhan uppför floden).
+YANGTZE_PORTS = ["zhenjiang", "nanking", "maanshan", "tongling", "anqing", "jiujiang", "huangshi", "hankow", "yueyang"]
+WARS = [["GER", "POL"], ["CHI", "JAP"]]
+# Industri (IC) 1939: ungefärliga nivåer för stormakterna och de krigförande, i proportion till
+# industriproduktionen 1938–39. Kolonier (provinser som inte hänger ihop med huvudstaden över land)
+# räknas med COLONIAL_WEIGHT. Övriga nationer behåller IC ur städernas storlek, med samma kolonivikt.
+IC_TARGET = {
+    "GER": 165, "ENG": 135, "FRA": 95, "SOV": 175, "USA": 260, "ITA": 65, "JAP": 95, "POL": 25,
+    "CHI": 45, "CAN": 25, "AST": 15, "HOL": 25, "BEL": 20, "SWE": 25, "HUN": 14, "ROM": 14, "SPA": 18,
+    "MAN": 12, "TUR": 14, "BRA": 14, "ARG": 12, "SAF": 10, "YUG": 10, "SWI": 12, "MEX": 8, "PER": 6,
+    "EGY": 6, "POR": 6, "SIA": 4, "CHL": 4, "IRQ": 3, "VEN": 3, "COL": 3, "PHI": 3, "PRU": 3, "SAU": 2,
+    "CUB": 2, "AFG": 1,
+}
+COLONIAL_WEIGHT = 0.3
+
+# Truppkvalitet (faktor på stridskraften) tills forskning och doktriner finns. Speglar ledning,
+# eldkraft och taktik 1939–40: tysk taktisk överlägsenhet, Röda arméns problem efter utrensningarna,
+# Kinas lätt beväpnade divisioner.
+QUALITY = {
+    "CHI": 0.5, "SIK": 0.5, "TIB": 0.5, "MAN": 0.6, "SOV": 0.75, "ITA": 0.75, "HOL": 0.7, "BEL": 0.75,
+    "FRA": 0.8, "POL": 0.85, "FIN": 1.1,
+}
+# Historisk AI-återhållsamhet. Låtsaskriget: varken Tyskland eller de allierade anfaller i väst
+# förrän Fall Gelb (event). Kina försvarar sig (vinteroffensiven 1939–40 styrs av events).
+AI_HOLD = [
+    {"nation": "CHI", "against": "JAP", "firm": True},
+    {"nation": "ENG", "against": "GER"},
+    {"nation": "FRA", "against": "GER"},
+    {"nation": "GER", "against": "ENG"},
+    {"nation": "GER", "against": "FRA"},
+]
+ACCESS = sorted({(t, h) for t, _, _, _, h in GROUPS if h} | {("JAP", "MAN"), ("SOV", "MON")})
+
+
+def industry_for(city_pop, infra):
+    # Samma formel som industryFor i packages/data/src/index.ts.
+    base = 4 if city_pop >= 1_000_000 else 2.5 if city_pop >= 500_000 else 1.5 if city_pop >= 200_000 else 0.8 if city_pop >= 50_000 else 0.3
+    return round(base * (0.5 + infra) * 100) / 100
+
+
+def calibrate_industry(scen, provs, controller):
+    setup = scen["provinces"]
+    nations = {n["tag"]: n for n in scen["nations"]}
+    by_id = {p["id"]: p for p in provs}
+
+    def owner(p):
+        return setup.get(p["id"], {}).get("owner") or p["owner1939"]
+
+    # Kärnland: provinser som hänger ihop med huvudstaden över land (via samma ägare).
+    core = set()
+    for tag, n in nations.items():
+        cap = n.get("capital")
+        if not cap or cap not in by_id:
+            continue
+        stack = [cap]
+        core.add(cap)
+        while stack:
+            cur = stack.pop()
+            for nb in by_id[cur]["neighbors"]:
+                if nb in by_id and nb not in core and owner(by_id[nb]) == tag:
+                    core.add(nb)
+                    stack.append(nb)
+    raw = {}
+    for p in provs:
+        o = owner(p)
+        infra = setup.get(p["id"], {}).get("infra", nations.get(o, {}).get("infra", 0.5))
+        w = 1 if p["id"] in core else COLONIAL_WEIGHT
+        raw[p["id"]] = industry_for(p.get("cityPop", 0), infra) * w
+    totals = {}
+    for p in provs:
+        totals[owner(p)] = totals.get(owner(p), 0) + raw[p["id"]]
+    for p in provs:
+        o = owner(p)
+        scale = IC_TARGET[o] / totals[o] if o in IC_TARGET and totals.get(o) else 1
+        ic = round(raw[p["id"]] * scale, 2)
+        entry = setup.get(p["id"], {})
+        default = industry_for(p.get("cityPop", 0), entry.get("infra", nations.get(o, {}).get("infra", 0.5)))
+        if abs(ic - default) > 0.005:
+            setup.setdefault(p["id"], {})["industry"] = ic
+        elif "industry" in entry:
+            del entry["industry"]
+
+
+def main():
+    scen = json.load(open(SCEN))
+    provs = [p for p in json.load(open(PROV))["provinces"] if p["kind"] == "land"]
+    setup = scen.get("provinces", {})
+
+    def controller(p):
+        s = setup.get(p["id"], {})
+        return s.get("controller") or s.get("owner") or p["owner1939"]
+
+    def dist_km(p, lon, lat):
+        dx = (p["lon"] - lon + 540) % 360 - 180
+        return 111.2 * math.hypot(dx * math.cos(math.radians((p["lat"] + lat) / 2)), p["lat"] - lat)
+
+    by_ctrl = {}
+    for p in provs:
+        by_ctrl.setdefault(controller(p), []).append(p)
+    occupancy = {}
+    units = []
+    problems = []
+    for tag, lon, lat, us, host in GROUPS:
+        cand = sorted(by_ctrl.get(host or tag, []), key=lambda p: (dist_km(p, lon, lat), p["id"]))
+        cand = [p for p in cand if occupancy.get(p["id"], 0) < MAX_PER_PROVINCE]
+        if not cand:
+            problems.append(f"{tag}: inga provinser nära {lon},{lat}")
+            continue
+        spread = max(1, math.ceil(len(us) / 2))
+        slots = cand[:spread]
+        if dist_km(slots[0], lon, lat) > MAX_DIST_KM:
+            problems.append(f"{tag} ({us[0][0]}): närmaste provins {slots[0]['id']} ligger "
+                            f"{dist_km(slots[0], lon, lat):.0f} km bort")
+        i = 0
+        for name, typ, strength in us:
+            # Nästa lediga plats bland gruppens provinser (utökas vid behov).
+            while True:
+                if i >= len(slots):
+                    extra = [p for p in cand if p not in slots and occupancy.get(p["id"], 0) < MAX_PER_PROVINCE]
+                    slots += extra[:1]
+                    i = len(slots) - 1 if extra else 0
+                pid = slots[i % len(slots)]["id"]
+                i += 1
+                if occupancy.get(pid, 0) < MAX_PER_PROVINCE:
+                    break
+            occupancy[pid] = occupancy.get(pid, 0) + 1
+            u = {"owner": tag, "name": name, "type": typ, "location": pid}
+            if strength != 100:
+                u["strength"] = strength
+            units.append(u)
+
+    names = {}
+    for u in units:
+        k = (u["owner"], u["name"])
+        names[k] = names.get(k, 0) + 1
+    problems += [f"Dubblettnamn: {o} {n}" for (o, n), c in names.items() if c > 1]
+
+    calibrate_industry(scen, provs, controller)
+    for pid in YANGTZE_PORTS:
+        scen["provinces"].setdefault(pid, {})["port"] = True
+    scen["units"] = units
+    scen["wars"] = sorted([sorted(w) for w in WARS])
+    scen["militaryAccess"] = [list(a) for a in ACCESS]
+    scen["aiHold"] = AI_HOLD
+    for n in scen["nations"]:
+        if n["tag"] in QUALITY:
+            n["quality"] = QUALITY[n["tag"]]
+        else:
+            n.pop("quality", None)
+    with open(SCEN, "w") as f:
+        json.dump(scen, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+
+    count = {}
+    for u in units:
+        count[u["owner"]] = count.get(u["owner"], 0) + 1
+    print(f"{len(units)} enheter:", ", ".join(f"{t} {c}" for t, c in sorted(count.items(), key=lambda x: -x[1])))
+    for p in problems:
+        print("VARNING:", p, file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

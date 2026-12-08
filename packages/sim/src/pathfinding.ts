@@ -1,4 +1,4 @@
-import { canEnter, isHostile } from "./diplomacy.js";
+import { canEnter, hasAccess, isHostile } from "./diplomacy.js";
 import type { GameState, Province, ProvinceId, Terrain, Unit } from "./state.js";
 
 /** Hur mycket långsammare man tar sig fram i terrängen (1 = slätt). */
@@ -118,7 +118,7 @@ export function findPath(
       const n = state.provinces[nId];
       if (!n || !canEnter(state, unit.owner, n)) continue;
       // Endast eget land på vägen (målet får ändå vara fientligt).
-      if (opts.friendlyOnly && nId !== to && n.controller !== unit.owner) continue;
+      if (opts.friendlyOnly && nId !== to && n.controller !== unit.owner && !hasAccess(state, unit.owner, n.controller)) continue;
       const step = moveHours(state, type.speed, cur, n) + (isHostile(state, unit.owner, n) ? HOSTILE_PENALTY : 0);
       const tentative = g.get(current)! + step;
       if (tentative < (g.get(nId) ?? Infinity)) {

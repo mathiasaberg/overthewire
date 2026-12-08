@@ -47,13 +47,23 @@ export function step(state: GameState): SimEvent[] {
   state.tick += 1;
 
   // 0. Försörjning räknas om, sedan ger AI:n order till nationer utan spelare.
-  computeSupply(state); // billigt (BFS över några hundra provinser per nation)
+  computeSupply(state); // räknas bara om när territorium, krig eller nationer ändrats
   runAI(state);
 
   // 1. Strider.
   resolveBattles(state, events);
 
   // 2. Rörelse. Sorterad iteration för determinism.
+  // Vilka nationer har enheter i varje provins (uppdateras när enheter flyttar).
+  const occupants = new Map<ProvinceId, Map<NationTag, number>>();
+  const addOccupant = (pid: ProvinceId, tag: NationTag, d: number) => {
+    let m = occupants.get(pid);
+    if (!m) occupants.set(pid, (m = new Map()));
+    const n = (m.get(tag) ?? 0) + d;
+    if (n > 0) m.set(tag, n);
+    else m.delete(tag);
+  };
+  for (const u of Object.values(state.units)) addOccupant(u.location, u.owner, 1);
   for (const id of Object.keys(state.units).sort()) {
     const unit = state.units[id];
     if (!unit) continue;
@@ -68,14 +78,15 @@ export function step(state: GameState): SimEvent[] {
       continue;
     }
     // Står det fiender i målprovinsen väntar vi – striden avgörs i steg 1 nästa timme.
-    const blocked = Object.values(state.units).some(
-      (o) => o.location === next && atWar(state, unit.owner, o.owner),
-    );
+    const here = occupants.get(next);
+    const blocked = !!here && [...here.keys()].some((o) => atWar(state, unit.owner, o));
     if (blocked) continue;
 
     unit.progress += 1;
     if (unit.progress < (stepHours(state, unit, from, target) ?? 1)) continue;
 
+    addOccupant(unit.location, unit.owner, -1);
+    addOccupant(next, unit.owner, 1);
     unit.location = next;
     unit.path.shift();
     unit.progress = 0;
@@ -84,6 +95,10 @@ export function step(state: GameState): SimEvent[] {
       const previous = target.controller;
       target.controller = unit.owner;
       events.push({ type: "provinceCaptured", province: next, by: unit.owner, from: previous });
+      // Den som förlorar eget land släpper (icke-fast) återhållsamhet mot angriparen.
+      if (target.owner === previous && state.aiHold?.length) {
+        state.aiHold = state.aiHold.filter((h) => h.firm || !(h.nation === previous && h.against === unit.owner));
+      }
     }
   }
 

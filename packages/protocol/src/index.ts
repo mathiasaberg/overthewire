@@ -47,7 +47,10 @@ export interface StatePatch {
   wars?: [NationTag, NationTag][];
   pendingEvents?: PendingEvent[];
   capitulated?: NationTag[];
+  /** Försörjning för de nationer som ändrats sedan förra patchen. */
   supply?: Record<NationTag, Record<ProvinceId, number>>;
+  /** Alla nationer som har försörjning just nu (övriga tas bort), skickas med `supply`. */
+  supplyNations?: NationTag[];
   peaceOffers?: PeaceOffer[];
   economy?: Record<NationTag, NationEconomy>;
   /** Skickas tillsammans med wars. */
@@ -98,7 +101,15 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   }
   if (patch.pendingEvents) next.pendingEvents = patch.pendingEvents;
   if (patch.capitulated) next.capitulated = patch.capitulated;
-  if (patch.supply) next.supply = patch.supply;
+  // Bara nationer vars försörjning ändrats skickas; övriga behålls.
+  if (patch.supply) {
+    next.supply = { ...state.supply };
+    for (const [tag, levels] of Object.entries(patch.supply)) next.supply[tag] = levels;
+    if (patch.supplyNations) {
+      const keep = new Set(patch.supplyNations);
+      for (const tag of Object.keys(next.supply)) if (!keep.has(tag)) delete next.supply[tag];
+    }
+  }
   if (patch.battles) next.battles = patch.battles;
   if (patch.wars) next.wars = patch.wars;
   if (patch.warStart) next.warStart = patch.warStart;

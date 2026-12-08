@@ -9,6 +9,8 @@ import {
   step,
   warScore,
   industryOf,
+  power,
+  deployLocation,
   type GameState,
   type SimEvent,
   type Unit,
@@ -104,6 +106,20 @@ describe("diplomati och vägar", () => {
     expect(findPath(s, u, "y")).toEqual(["b", "x", "y"]);
     expect(findPath(s, u, "n")).toBeNull();
     expect(applyOrder(s, "GER", { type: "declareWar", target: "POL" }).ok).toBe(false);
+  });
+
+  it("militär passage: gästen får gå in och försörjas i värdlandet, men inte efter krig", () => {
+    const s = makeState();
+    s.nations.POL!.capital = "y";
+    s.access = [["POL", "SWE"]];
+    const u = addUnit(s, "p1", "POL", "y");
+    expect(findPath(s, u, "n")).toEqual(["x", "n"]);
+    run(s, 1);
+    expect(s.supply.POL!.n).toBe(1);
+    applyOrder(s, "SWE", { type: "declareWar", target: "POL" });
+    run(s, 1);
+    // I krig gäller passagen inte längre; n är då fientligt (anfall), inte försörjt.
+    expect(s.supply.POL!.n).toBeUndefined();
   });
 
   it("avvisar order för annans enhet", () => {
@@ -479,6 +495,28 @@ describe("AI", () => {
     expect(s.provinces.b!.controller).toBe("POL");
   });
 
+  it("historisk återhållsamhet: inga anfall mot fienden förrän den tar eget land eller ett event häver den", () => {
+    const s = makeState();
+    s.humanNations = ["GER"];
+    s.settings.historicalAI = true;
+    s.aiHold = [{ nation: "POL", against: "GER" }];
+    addUnit(s, "p1", "POL", "x");
+    addUnit(s, "p2", "POL", "x");
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    run(s, 24 * 3);
+    expect(s.provinces.b!.controller).toBe("GER"); // b är tom men polackerna håller sig
+    // Tyskland tar polskt land (det tomma y) → återhållsamheten släpper (den är inte "firm").
+    delete s.units.p1;
+    delete s.units.p2;
+    s.provinces.y!.neighbors.push("c");
+    s.provinces.c!.neighbors.push("y");
+    addUnit(s, "g1", "GER", "c");
+    applyOrder(s, "GER", { type: "move", unitId: "g1", target: "y" });
+    run(s, 24 * 2);
+    expect(s.provinces.y!.controller).toBe("GER");
+    expect(s.aiHold).toEqual([]);
+  });
+
   it("anfaller inte en starkare försvarare", () => {
     const s = makeState();
     s.humanNations = ["GER"];
@@ -647,6 +685,45 @@ describe("försörjning över havet", () => {
     s.provinces.y!.coastal = true;
     run(s, 1);
     expect(s.supply.GER!.y).toBe(0.85); // kust → sjöförsörjning
+  });
+});
+
+describe("försörjning över havet för ockuperat land", () => {
+  it("ockuperad kustprovins eller flodhamn som inte nås över land får hamnförsörjning", () => {
+    const s = makeState();
+    s.nations.GER!.capital = "a";
+    s.provinces.a!.coastal = true; // Tyskland har kust
+    // y är polsk men tyskockuperad, avskild från Tyskland av polska x.
+    s.provinces.y!.controller = "GER";
+    addUnit(s, "g1", "GER", "y");
+    run(s, 1);
+    expect(s.supply.GER!.y).toBe(0);
+    s.provinces.y!.port = true;
+    run(s, 1);
+    expect(s.supply.GER!.y).toBe(0.7);
+  });
+});
+
+describe("kvalitet och insättning", () => {
+  it("truppkvalitet skalar stridskraften", () => {
+    const s = makeState();
+    const g = addUnit(s, "g1", "GER", "a");
+    const before = power(s, g, "attack");
+    s.nations.GER!.quality = 0.5;
+    expect(power(s, g, "attack")).toBeCloseTo(before * 0.5);
+  });
+
+  it("nya enheter sätts in närmast fronten när huvudstaden inte når den över land", () => {
+    const s = makeState();
+    // Tysk ö "i" med huvudstaden; a–c på fastlandet gränsar till Polen.
+    s.provinces.i = { id: "i", name: "i", owner: "GER", controller: "GER", terrain: "plains", infra: 1, neighbors: [], x: 0, y: 200, coastal: true };
+    s.provinces.a!.coastal = true;
+    s.nations.GER!.capital = "i";
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    run(s, 1);
+    expect(deployLocation(s, "GER")).toBe("b"); // gränsar till polska x
+    s.nations.GER!.capital = "a";
+    expect(deployLocation(s, "GER")).toBe("a"); // huvudstaden når fronten
   });
 });
 

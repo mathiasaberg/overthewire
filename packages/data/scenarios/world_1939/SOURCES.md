@@ -1,0 +1,52 @@
+# World 1939 – källor och avvägningar
+
+Startdatum 1 september 1939. Stridsordningen genereras av `tools/scenarios/world_1939_oob.py`
+(kör den igen efter ändringar; den skriver `units`, `wars` och `militaryAccess` i `scenario.json`).
+
+## Principer
+
+- En enhet = en division. Brigader (kavalleri-, berg-, gräns- och motoriserade brigader) är egna
+  enheter med lägre styrka (40–50).
+- Kinesiska divisioner har styrka 50 (4 000–5 000 man mot europeiska 12 000–17 000).
+- Mindre länders arméer och kolonialgarnisoner har reducerad styrka efter storlek och mobiliseringsgrad.
+- Militär passage (`militaryAccess`, [gäst, värd]) låter trupper stå i och försörjas genom ett annat lands
+  område: tyska XVIII. Armeekorps i Slovakien, Kwantungarmén i Manchukuo, sovjetiska 1:a armégruppen
+  i Mongoliet, brittiska styrkor i Egypten, amerikanska i Filippinerna och Panamakanalzonen.
+- Slovakiens fältarmé Bernolák står vid den polska gränsen men är inte i krig från start: med tre
+  divisioner blev den ett lätt byte för den polska AI:n, vilket gav orimliga utfall.
+- Finland har från start även fältarmén från mobiliseringen i oktober 1939 (YH), eftersom spelet
+  ännu saknar mobilisering och vinterkriget annars blir för kort.
+- Japanska oberoende blandade brigader (garnisoner längs järnvägar och i städer) är med, och Yangtze
+  upp till Wuhan har flodhamnar, eftersom den japanska flottan försörjde Wuhan uppför floden.
+
+## Övriga avvägningar (tills forskning, arbetskraft och flotta finns)
+
+- **Industri** per nation kalibrerad mot industriproduktionen 1938–39 (generatorns `IC_TARGET`).
+  Kolonier räknas med 30 %.
+- **Truppkvalitet** (`QUALITY`): Kina 0,5, Manchukuo 0,6, Sovjet och Italien 0,75, Nederländerna 0,7,
+  Belgien 0,75, Frankrike 0,8, Polen 0,85, Finland 1,1. Speglar ledning, eldkraft och taktik 1939–40.
+- **Historisk AI-återhållsamhet** (`aiHold`): låtsaskriget i väst fram till Fall Gelb, och Kinas
+  defensiva strategi utom under vinteroffensiven.
+
+## Källor
+
+- Wikipedia: *German order of battle for the invasion of Poland*; *Polish army order of battle in 1939*;
+  *Soviet order of battle for invasion of Poland in 1939*.
+- ww2-weapons.com: arméöversikter för Tyskland, Frankrike, Japan och Italien 1939–40.
+- Encyclopaedia Britannica: *World War II – Forces and resources of the European combatants, 1939*.
+- G. F. Nafziger, *French Order of Battle in WWII* (översikt av mobiliseringen i september 1939).
+
+## Exakthet
+
+| Del | Grad |
+| --- | --- |
+| Tyskland mot Polen (HG Nord/Süd) | Divisionsnummer och arméer enligt källorna. |
+| Tyskland väst (HG C) och OKH-reserv | Rätt storlek; fördelningen på arméer är ungefärlig. |
+| Polen | Arméer och divisioner enligt källorna; KOP förenklat till tre enheter. |
+| Sovjet, invasionsstyrkorna mot Polen | Divisionsnummer enligt källorna. |
+| Sovjet, inre och fjärran östliga distrikt | Rätt storlek per region; numreringen är representativ. |
+| Frankrike | Typer och antal enligt källorna; placering per armé ungefärlig. |
+| Italien | Divisionsnamn historiska; placering efter läget sommaren 1939. |
+| Japan | Divisionsnummer och områdesarméer i stort enligt läget hösten 1939. |
+| Kina | Antal per krigszon ungefärligt; numreringen är representativ. |
+| Övriga länder | Fredsorganisation eller mobiliseringsläge 1939 i förenklad form. |

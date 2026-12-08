@@ -16,6 +16,7 @@
  * Kostnader är i "IC-dagar": en division som kostar 450 tar 450 IC under en dag, eller
  * 15 IC per dag i 30 dagar.
  */
+import { hasAccess, isHostile } from "./diplomacy.js";
 import type { GameState, NationEconomy, NationTag, Province, ProvinceId, Unit, UnitTypeId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -53,6 +54,21 @@ export function industryOf(state: GameState, tag: NationTag): { total: number; o
     else occupied += ic * OCCUPIED_IC_SHARE;
   }
   return { total: owned + occupied, owned, occupied };
+}
+
+/** IC för alla nationer i ett svep (samma värden som industryOf). */
+export function industryAll(state: GameState): Map<NationTag, number> {
+  const owned = new Map<NationTag, number>();
+  const occupied = new Map<NationTag, number>();
+  for (const id of Object.keys(state.provinces).sort()) {
+    const p = state.provinces[id]!;
+    const ic = p.industry ?? 0.5;
+    if (p.owner === p.controller) owned.set(p.controller, (owned.get(p.controller) ?? 0) + ic);
+    else occupied.set(p.controller, (occupied.get(p.controller) ?? 0) + ic * OCCUPIED_IC_SHARE);
+  }
+  const total = new Map<NationTag, number>();
+  for (const t of new Set([...owned.keys(), ...occupied.keys()])) total.set(t, (owned.get(t) ?? 0) + (occupied.get(t) ?? 0));
+  return total;
 }
 
 /** Kostnad (IC-dagar) och minsta byggtid för en enhetstyp. */
@@ -97,19 +113,27 @@ export function reinforceRate(state: GameState, unit: Unit, supply: number): num
 
 /** Körs en gång per speldag. */
 export function runEconomy(state: GameState, events: SimEvent[]) {
+  const icOf = industryAll(state);
+  const unitsOf = new Map<NationTag, Unit[]>();
+  for (const id of Object.keys(state.units).sort()) {
+    const u = state.units[id]!;
+    const list = unitsOf.get(u.owner);
+    if (list) list.push(u);
+    else unitsOf.set(u.owner, [u]);
+  }
   for (const tag of Object.keys(state.nations).sort()) {
     if (state.capitulated.includes(tag)) {
       if (state.economy?.[tag]) delete state.economy[tag];
       continue;
     }
     const econ = economyOf(state, tag);
-    const ic = industryOf(state, tag).total;
+    const ic = icOf.get(tag) ?? 0;
     econ.ic = round1(ic);
 
     // 1. Påfyllning: vad behövs i morgon för försörjda enheter som saknar styrka?
     let need = 0;
-    for (const u of Object.values(state.units)) {
-      if (u.owner !== tag || u.strength >= 100) continue;
+    for (const u of unitsOf.get(tag) ?? []) {
+      if (u.strength >= 100) continue;
       const s = state.supply?.[tag]?.[u.location] ?? 0;
       if (s < 0.75) continue;
       const points = Math.min(100 - u.strength, REINFORCE_PER_HOUR * s * 24);
@@ -172,11 +196,52 @@ function createUnit(state: GameState, tag: NationTag, typeId: UnitTypeId, locati
   return unit;
 }
 
-/** Huvudstaden om den är egen och försörjd, annars närmaste egna, väl försörjda provins. */
+/**
+ * Antal steg från varje provins nationen kan röra sig i (egen eller med passage) till närmaste
+ * front, dvs. en sådan provins som gränsar till fiendeland.
+ */
+function frontDistances(state: GameState, tag: NationTag): Map<ProvinceId, number> {
+  const passable = (p: Province | undefined) => !!p && (p.controller === tag || hasAccess(state, tag, p.controller));
+  const dist = new Map<ProvinceId, number>();
+  const queue: ProvinceId[] = [];
+  for (const id of Object.keys(state.provinces).sort()) {
+    const p = state.provinces[id]!;
+    if (passable(p) && p.neighbors.some((n) => state.provinces[n] && isHostile(state, tag, state.provinces[n]!))) {
+      dist.set(id, 0);
+      queue.push(id);
+    }
+  }
+  for (let i = 0; i < queue.length; i++) {
+    const cur = queue[i]!;
+    for (const n of state.provinces[cur]!.neighbors) {
+      if (dist.has(n) || !passable(state.provinces[n])) continue;
+      dist.set(n, dist.get(cur)! + 1);
+      queue.push(n);
+    }
+  }
+  return dist;
+}
+
+/**
+ * Huvudstaden om den är egen, försörjd och når en front över land (eller om det inte finns
+ * någon front). Annars den egna, väl försörjda provins som ligger närmast en front – så att t.ex.
+ * Japan sätter in nya divisioner i Korea i stället för på öarna. Sista utväg: närmaste egna,
+ * väl försörjda provins från huvudstaden.
+ */
 export function deployLocation(state: GameState, tag: NationTag): ProvinceId | null {
   const supply = state.supply?.[tag] ?? {};
   const ok = (p: Province) => p.controller === tag && p.owner === tag && (supply[p.id] ?? 0) >= 0.85;
   const capital = state.nations[tag]?.capital;
+  const toFront = frontDistances(state, tag);
+  if (toFront.size > 0 && !(capital && state.provinces[capital] && ok(state.provinces[capital]!) && toFront.has(capital))) {
+    let best: ProvinceId | null = null;
+    for (const id of Object.keys(state.provinces).sort()) {
+      const d = toFront.get(id);
+      if (d === undefined || !ok(state.provinces[id]!)) continue;
+      if (best === null || d < toFront.get(best)!) best = id;
+    }
+    if (best) return best;
+  }
   const start = capital && state.provinces[capital] ? capital : Object.keys(state.provinces).sort().find((id) => state.provinces[id]!.owner === tag);
   if (!start) return null;
   const seen = new Set([start]);

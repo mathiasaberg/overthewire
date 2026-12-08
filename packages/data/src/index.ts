@@ -94,6 +94,12 @@ export function checkScenario({ scenario, events, map, unitTypes }: LoadedScenar
   for (const [a, b] of scenario.wars) {
     if (!tags.has(a) || !tags.has(b) || a === b) errors.push(`Ogiltigt krig: ${a}–${b}`);
   }
+  for (const { nation: n, against: e } of scenario.aiHold) {
+    if (!tags.has(n) || !tags.has(e) || n === e) errors.push(`Ogiltig AI-återhållsamhet: ${n}→${e}`);
+  }
+  for (const [g, h] of scenario.militaryAccess) {
+    if (!tags.has(g) || !tags.has(h) || g === h) errors.push(`Ogiltig militär passage: ${g}→${h}`);
+  }
   for (const u of scenario.units) {
     if (!typeIds.has(u.type)) errors.push(`Enhet ${u.name}: okänd enhetstyp ${u.type}`);
     if (!tags.has(u.owner)) errors.push(`Enhet ${u.name}: okänd ägare ${u.owner}`);
@@ -142,7 +148,8 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
       neighbors: [...p.neighbors],
       rivers: [...p.riverNeighbors],
       coastal: p.coastal,
-      industry: industryFor(p.cityPop, setup.infra ?? nations[owner]?.infra ?? 0.5),
+      ...(setup.port ? { port: true } : {}),
+      industry: setup.industry ?? industryFor(p.cityPop, setup.infra ?? nations[owner]?.infra ?? 0.5),
       x: p.x,
       y: p.y,
       ...(p.lon !== undefined && p.lat !== undefined ? { lon: p.lon, lat: p.lat } : {}),
@@ -170,12 +177,14 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
     capitulated: [],
     peaceOffers: [],
     warStart: {},
+    access: scenario.militaryAccess.map(([g, h]) => [g, h] as [string, string]),
+    aiHold: scenario.aiHold.map((h) => ({ ...h })),
     peaceCooldowns: {},
     settings: { historicalAI: scenario.historicalAI },
     supply: {},
     economy: {},
     provinces,
-    nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable, capital: n.capital }])),
+    nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable, capital: n.capital, ...(n.quality !== undefined ? { quality: n.quality } : {}) }])),
     units,
     nextUnitSeq: scenario.units.length + 1,
   };

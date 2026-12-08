@@ -6,15 +6,18 @@
  *    Är huvudstaden förlorad räknas allt eget land som hemland, men med sänkt nivå.
  *  - Egna områden som är avskilda från huvudstaden men har kust (t.ex. Ostpreussen 1939)
  *    försörjs över havet, med något lägre nivå.
+ *  - Ockuperade kustprovinser och flodhamnar (och kust hos länder med passage) fungerar som hamnar med
+ *    ännu något lägre nivå, om nationen själv har kust.
  *  - Från hemlandet sprids försörjning genom provinser nationen kontrollerar (även ockuperat
  *    land). Nivån sjunker med antal steg från hemlandet – långa framstötar tappar fart.
- *  - Provinser som inte går att nå från hemlandet (inringade) får 0.
+ *  - Provinser som inte går att nå från hemlandet eller havet (inringade) får 0.
  *
  * Effekter (i tick.ts och combat.ts):
  *  - organisation återhämtas i takt med försörjningen; utan försörjning sjunker den,
  *  - styrka fylls bara på med god försörjning och minskar utan försörjning,
  *  - stridskraften sjunker med dålig försörjning.
  */
+import { hasAccess } from "./diplomacy.js";
 import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
 
 /** Nivå som funktion av antal steg från hemlandet. */
@@ -23,32 +26,88 @@ const FAR_LEVEL = 0.3;
 /** Tak för försörjningen om huvudstaden är förlorad. */
 const NO_CAPITAL_CAP = 0.6;
 
+/**
+ * Senast beräknade indata per nation, så att en nations försörjning bara räknas om när
+ * dess territorium, huvudstad, krig eller passage ändrats.
+ */
+const supplySigs = new WeakMap<GameState, Map<NationTag, string>>();
+/** Provinsmängden är fast under ett parti: sorterade id:n cachas. */
+const sortedIdsCache = new WeakMap<Record<ProvinceId, unknown>, ProvinceId[]>();
+
 export function computeSupply(state: GameState) {
   const nations = new Set<NationTag>(state.humanNations);
   for (const u of Object.values(state.units)) nations.add(u.owner);
+  const tags = [...nations].filter((t) => !state.capitulated.includes(t)).sort();
+
+  let ids = sortedIdsCache.get(state.provinces);
+  if (!ids || ids.length !== Object.keys(state.provinces).length) {
+    ids = Object.keys(state.provinces).sort();
+    sortedIdsCache.set(state.provinces, ids);
+  }
+  // Provinser grupperade per kontrollant (i id-ordning), plus en kontrollsumma per kontrollant
+  // över dess provinser (index, ägd/ockuperad, kust) – billigare än att jämföra listor.
+  const byController = new Map<NationTag, ProvinceId[]>();
+  const hashA = new Map<NationTag, number>();
+  const hashB = new Map<NationTag, number>();
+  for (let i = 0; i < ids.length; i++) {
+    const pid = ids[i]!;
+    const p = state.provinces[pid]!;
+    const c = p.controller;
+    const list = byController.get(c);
+    if (list) list.push(pid);
+    else byController.set(c, [pid]);
+    const v = i * 4 + (p.owner === c ? 1 : 0) + (p.coastal || p.port ? 2 : 0);
+    hashA.set(c, (Math.imul(hashA.get(c) ?? 17, 31) + v) | 0);
+    hashB.set(c, (Math.imul(hashB.get(c) ?? 7, 1000003) ^ v) | 0);
+  }
+  const territorySig = (tag: NationTag) =>
+    `${byController.get(tag)?.length ?? 0}:${hashA.get(tag) ?? 0}:${hashB.get(tag) ?? 0}`;
+
+  let sigs = supplySigs.get(state);
+  if (!sigs || state.supply === undefined) supplySigs.set(state, (sigs = new Map()));
   const result: Record<NationTag, Record<ProvinceId, number>> = {};
-  for (const tag of [...nations].sort()) {
-    if (state.capitulated.includes(tag)) continue;
-    result[tag] = nationSupply(state, tag);
+  for (const tag of tags) {
+    const hosts = (state.access ?? []).filter(([g, h]) => g === tag && hasAccess(state, g, h)).map(([, h]) => h).sort();
+    const wars = state.wars.filter(([a, b]) => a === tag || b === tag).map((w) => w.join("-")).join(",");
+    const sig =
+      (state.nations[tag]?.capital ?? "") + "|" + wars + "|" + territorySig(tag) + "|" + hosts.map((h) => h + ":" + territorySig(h)).join("|");
+    const prev = state.supply?.[tag];
+    if (prev && sigs.get(tag) === sig) {
+      result[tag] = prev;
+      continue;
+    }
+    sigs.set(tag, sig);
+    result[tag] = nationSupply(state, tag, byController);
   }
   state.supply = result;
 }
 
-function nationSupply(state: GameState, tag: NationTag): Record<ProvinceId, number> {
+function nationSupply(
+  state: GameState,
+  tag: NationTag,
+  byController: Map<NationTag, ProvinceId[]>,
+): Record<ProvinceId, number> {
   const provinces = state.provinces;
+  const mine = byController.get(tag) ?? [];
   const controlled = (pid: ProvinceId) => provinces[pid]?.controller === tag;
+  // Provinser hos länder som gett militär passage: försörjning sprids genom dem.
+  const hosts = [
+    ...new Set((state.access ?? []).filter(([g, h]) => g === tag && hasAccess(state, g, h)).map(([, h]) => h)),
+  ].sort();
+  const hostSet = new Set(hosts);
+  const passable = (pid: ProvinceId) => controlled(pid) || (hostSet.size > 0 && hostSet.has(provinces[pid]!.controller));
   const isHome = (pid: ProvinceId) => controlled(pid) && provinces[pid]!.owner === tag;
   const capital = state.nations[tag]?.capital;
   const capitalHeld = !!capital && isHome(capital);
+  const homeIds = mine.filter(isHome);
 
   // 1. Hemland.
   const home = new Set<ProvinceId>();
   if (capitalHeld) {
     const queue = [capital!];
     home.add(capital!);
-    while (queue.length) {
-      const cur = queue.shift()!;
-      for (const n of provinces[cur]!.neighbors) {
+    for (let qi = 0; qi < queue.length; qi++) {
+      for (const n of provinces[queue[qi]!]!.neighbors) {
         if (!home.has(n) && isHome(n)) {
           home.add(n);
           queue.push(n);
@@ -56,7 +115,7 @@ function nationSupply(state: GameState, tag: NationTag): Record<ProvinceId, numb
       }
     }
   } else {
-    for (const pid of Object.keys(provinces).sort()) if (isHome(pid)) home.add(pid);
+    for (const pid of homeIds) home.add(pid);
   }
   const cap = capital && !capitalHeld ? NO_CAPITAL_CAP : 1;
 
@@ -64,26 +123,27 @@ function nationSupply(state: GameState, tag: NationTag): Record<ProvinceId, numb
   const seaSupplied = new Set<ProvinceId>();
   if (capitalHeld) {
     const seen = new Set<ProvinceId>(home);
-    for (const start of Object.keys(provinces).sort()) {
-      if (seen.has(start) || !isHome(start)) continue;
-      const comp: ProvinceId[] = [];
-      const q = [start];
+    for (const start of homeIds) {
+      if (seen.has(start)) continue;
+      const comp: ProvinceId[] = [start];
       seen.add(start);
-      while (q.length) {
-        const cur = q.shift()!;
-        comp.push(cur);
-        for (const n of provinces[cur]!.neighbors) {
+      for (let qi = 0; qi < comp.length; qi++) {
+        for (const n of provinces[comp[qi]!]!.neighbors) {
           if (!seen.has(n) && isHome(n)) {
             seen.add(n);
-            q.push(n);
+            comp.push(n);
           }
         }
       }
-      if (comp.some((pid) => provinces[pid]!.coastal)) for (const pid of comp) seaSupplied.add(pid);
+      if (comp.some((pid) => provinces[pid]!.coastal || provinces[pid]!.port)) for (const pid of comp) seaSupplied.add(pid);
     }
   }
 
   // 2. Spridning genom kontrollerade provinser (bredden först, i ordning efter avstånd).
+  //    Sjöförsörjning läggs in när BFS:en når motsvarande avstånd, så att närmaste källa vinner:
+  //    - avskilda egna kustområden (t.ex. Ostpreussen) som om de låg 3 steg bort,
+  //    - hamnar: ockuperade kustprovinser och kust hos länder med passage, 4 steg bort,
+  //      om nationen själv har kust (förenkling tills flottor finns, t.ex. Japan i Kina).
   const hops = new Map<ProvinceId, number>();
   const queue: ProvinceId[] = [];
   for (const pid of [...home].sort()) {
@@ -91,32 +151,38 @@ function nationSupply(state: GameState, tag: NationTag): Record<ProvinceId, numb
     queue.push(pid);
   }
   const SEA_HOPS = 3;
-  const seaSeeds = [...seaSupplied].sort();
-  let seaAdded = seaSeeds.length === 0;
-  while (queue.length || !seaAdded) {
-    // Lägg till sjöförsörjda områden när BFS:en når deras avstånd (så att närmaste källa vinner).
-    if (!seaAdded && (queue.length === 0 || hops.get(queue[0]!)! >= SEA_HOPS)) {
-      for (const pid of seaSeeds) {
+  const seeds: { hop: number; ids: ProvinceId[] }[] = [];
+  if (seaSupplied.size > 0) seeds.push({ hop: SEA_HOPS, ids: [...seaSupplied].sort() });
+  if (capitalHeld && homeIds.some((pid) => provinces[pid]!.coastal || provinces[pid]!.port)) {
+    const ports = [...mine, ...hosts.flatMap((h) => byController.get(h) ?? [])]
+      .filter((pid) => (provinces[pid]!.coastal || provinces[pid]!.port) && !home.has(pid))
+      .sort();
+    if (ports.length > 0) seeds.push({ hop: SEA_HOPS + 1, ids: ports });
+  }
+  let qi = 0;
+  while (qi < queue.length || seeds.length > 0) {
+    if (seeds.length > 0 && (qi >= queue.length || hops.get(queue[qi]!)! >= seeds[0]!.hop)) {
+      const { hop, ids } = seeds.shift()!;
+      for (const pid of ids) {
         if (!hops.has(pid)) {
-          hops.set(pid, SEA_HOPS);
+          hops.set(pid, hop);
           queue.push(pid);
         }
       }
-      seaAdded = true;
       continue;
     }
-    const cur = queue.shift()!;
+    const cur = queue[qi++]!;
     const d = hops.get(cur)!;
     for (const n of provinces[cur]!.neighbors) {
-      if (hops.has(n) || !controlled(n)) continue;
+      if (hops.has(n) || !passable(n)) continue;
       hops.set(n, d + 1);
       queue.push(n);
     }
   }
 
   const levels: Record<ProvinceId, number> = {};
-  for (const pid of Object.keys(provinces).sort()) {
-    if (!controlled(pid)) continue;
+  const all = hosts.length ? [...mine, ...hosts.flatMap((h) => byController.get(h) ?? [])].sort() : mine;
+  for (const pid of all) {
     const d = hops.get(pid);
     const level = d === undefined ? 0 : (LEVEL_BY_HOPS[d] ?? FAR_LEVEL);
     levels[pid] = Math.round(Math.min(level, cap) * 100) / 100;

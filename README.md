@@ -23,7 +23,7 @@ Kräver Node 22 och pnpm 10 (`corepack enable`).
 
 ```sh
 pnpm install
-pnpm dev            # startar server (ws://localhost:8787) och klient (http://localhost:5173)
+pnpm dev            # startar server (ws://localhost:8787) och klient (http://localhost:5173), scenario World 1939
 pnpm test           # tester + datavalidering
 pnpm typecheck
 ```
@@ -54,10 +54,13 @@ Utzoomat krymper counters, och långt ut slås närliggande staplar från samma 
 Nationer utan mänsklig spelare styrs av en enkel AI (`packages/sim/src/ai.ts`). Den tänker var 6:e speltimme:
 
 1. Avbryter anfall där organisationen är slut.
-2. Anfaller fientliga grannprovinser där den har minst 1,4 gånger försvarets styrka, och tar tomma provinser med snabba enheter.
-3. Flyttar övriga enheter till de mest hotade frontprovinserna.
+2. Anfaller fientliga grannprovinser där den har minst 1,15 gånger försvarets styrka, och tar tomma provinser med snabba enheter. En del av försvaret (50 % av hotet) lämnas kvar i provinsen man anfaller från.
+3. Flyttar övriga enheter till de mest hotade frontprovinserna. Gränser mot neutrala grannar med trupper räknas som ett svagare hot (50 %), så att AI:n inte blottar dem.
 
-"Historisk AI" (på som standard) gör att AI-nationer alltid väljer det historiska alternativet i events.
+"Historisk AI" (på som standard) gör att AI-nationer alltid väljer det historiska alternativet i events, och att de håller igen där historien gjorde det (`aiHold` i scenariot):
+
+- **Låtsaskriget:** Tyskland och de allierade anfaller inte varandra förrän eventet Fall Gelb (10 maj 1940). Den som förlorar eget land släpper återhållsamheten direkt.
+- **Kina** försvarar sig, utom under vinteroffensiven december 1939 – mars 1940 (events).
 
 ## Kartan
 
@@ -73,6 +76,8 @@ Inspirerad av HoI2 men förenklad (`packages/sim/src/supply.ts`):
 
 - **Hemland** = egna provinser som hänger ihop med huvudstaden. Från hemlandet sprids försörjning genom provinser man kontrollerar, även ockuperat land.
 - Egna kustområden som är avskilda från huvudstaden, som Ostpreussen 1939, försörjs över havet (85 %).
+- **Hamnar:** ockuperade kustprovinser och flodhamnar (Yangtze upp till Wuhan) försörjs över havet med 70 %, om nationen själv har kust. Det gäller tills flottor finns.
+- **Militär passage** (`militaryAccess` i scenariot) låter trupper stå i och försörjas genom ett annat lands område, till exempel Kwantungarmén i Manchukuo.
 - Nivån sjunker med avståndet: full de första två stegen in i ockuperat land, sedan 85 %, 70 %, 55 %, 40 % och lägst 30 %. Är huvudstaden förlorad är taket 60 %.
 - **Inringade** enheter (ingen väg till hemlandet) har ingen försörjning. De tappar organisation och ungefär 2 % styrka per dag, och förintas till slut.
 - Dålig försörjning ger långsammare återhämtning, ingen påfyllning (under 75 %) och lägre stridskraft (ner till 50 %).
@@ -80,7 +85,18 @@ Inspirerad av HoI2 men förenklad (`packages/sim/src/supply.ts`):
 
 ## Världskartan
 
-`SCENARIO=world_1939 pnpm dev` startar världskartan, ett provisoriskt scenario utan arméer, för att titta på kartan. Den fullständiga datan för 1939 kommer i ett senare steg.
+`pnpm dev` startar scenariot **World 1939** (1 september 1939). Testscenariot på Östersjökartan startas med `SCENARIO=fall_weiss_1939 pnpm dev`.
+
+### Scenariot World 1939
+
+- **Gränser** enligt läget 1 september 1939, med den japanska ockupationen i Kina, Manchukuo och Mengjiang.
+- **Stridsordning:** cirka 1 000 divisioner för 58 nationer. En enhet är en division; brigader är egna enheter med lägre styrka. Genereras av `tools/scenarios/world_1939_oob.py`. Källor och exakthet per land finns i `packages/data/scenarios/world_1939/SOURCES.md`.
+- **Industri** kalibrerad mot industriproduktionen 1938–39: USA 260, Sovjet 175, Tyskland 165, Storbritannien 135, Japan 95, Frankrike 95, Italien 65. Kolonier räknas med 30 %.
+- **Truppkvalitet** (faktor på stridskraften, tills forskning finns): Kina 0,5, Sovjet och Italien 0,75, Frankrike 0,8, Finland 1,1.
+- **Events:** Danzig, Storbritanniens, Frankrikes och dominionernas krigsförklaringar, den sovjetiska invasionen av Polen, Vilnius, vinterkriget, Baltikum, Fall Gelb, Italiens krigsinträde och den kinesiska vinteroffensiven.
+- **Prestanda:** cirka 90 ms per speldag på servern (4 ms per tick), alltså långt under tiden för högsta hastigheten. `pnpm --filter @otw/data bench world_1939 120` kör scenariot med bara AI och skriver ut tid per dag och utfallet.
+
+Utfall med bara AI (ett körningsexempel): Polen kapitulerar i slutet av september, Finland i januari, Baltikum annekteras i juni 1940 och Japan håller ungefär sina områden i Kina. I väst blir det ställningskrig efter Fall Gelb – AI:n kan inte planera en inringning som 1940.
 
 - **Format:** Millers cylindriska projektion, 12 288 × 5 575 pixlar (cirka 2 km per pixel i Europa). Kartan går runt i öst–väst.
 - **Fyra täthetsnivåer** (målstorlek per provins):
@@ -142,10 +158,10 @@ Klicka på ett land i listan "At war with" i toppfältet för att förhandla fre
 
 Öppna med knappen **Production** i nederkanten eller tangenten **P**. Knappen visar din industrikapacitet (IC). En orange prick betyder att industri står oanvänd.
 
-- **Industrikapacitet:** varje provins har IC efter storleken på sin största ort: 0,3 utan stad, upp till 4 för en miljonstad. Värdet multipliceras med (0,5 + infrastruktur), så utvecklade länder får mer ut av sina städer. Ockuperade provinser ger ockupanten 30 %. Vid start har Tyskland cirka 128 IC, Polen 39 och Sovjet (den del som finns på kartan) 35.
+- **Industrikapacitet:** varje provins har IC efter storleken på sin största ort: 0,3 utan stad, upp till 4 för en miljonstad. Värdet multipliceras med (0,5 + infrastruktur), så utvecklade länder får mer ut av sina städer. Ett scenario kan ange IC per provins (`industry`), som World 1939 gör. Ockuperade provinser ger ockupanten 30 %.
 - **Varje dag går IC först till påfyllning av förluster**, men högst hälften. Räcker det inte fylls enheterna på långsammare, vilket panelen visar. Påfyllningen kostar 1 % av divisionens pris per styrkepoäng.
 - **Resten går till kön**, uppifrån och ned. Varje beställning tar emot högst pris ÷ byggtid IC per dag, så flera divisioner byggs parallellt när IC räcker. Beställningar kan flyttas först (↑) eller avbrytas (✕). Investerad IC går förlorad vid avbrott.
-- **Färdiga divisioner** sätts in i huvudstaden, eller närmaste egna provins med god försörjning, med 30 % organisation.
+- **Färdiga divisioner** sätts in i huvudstaden, eller närmaste egna provins med god försörjning, med 30 % organisation. Når huvudstaden ingen front över land (till exempel Japan) sätts de in i den egna provins som ligger närmast fronten, som Korea.
 - **AI:n** bygger bara i krig, och bara tills den har ungefär 20 % fler divisioner än fienderna tillsammans (högst en division per 2 IC).
 
 | Typ | Pris (IC-dagar) | Minsta byggtid |
@@ -208,4 +224,4 @@ Kartdata: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
 
 ## Status
 
-Fas 0: Grundstrukturen och kartpipelinen är klara. Testkartan täcker Östersjöområdet med 268 provinser, och scenariot är Fall Weiss 1939.
+Fas 1: Världskartan (3 229 provinser) och scenariot World 1939 med stridsordning, industri och events är klara. Testkartan på Östersjöområdet (268 provinser, Fall Weiss 1939) finns kvar för tester.

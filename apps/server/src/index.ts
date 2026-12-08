@@ -7,7 +7,7 @@ import { Match, type Connection } from "./match.js";
 import { readSave, SAVE_DIR } from "./saves.js";
 
 const PORT = Number(process.env.PORT ?? 8787);
-const SCENARIO = process.env.SCENARIO ?? "fall_weiss_1939";
+const SCENARIO = process.env.SCENARIO ?? "world_1939";
 /** Starta från en sparfil: LOAD=apps/server/saves/autosave.json pnpm dev */
 const LOAD = process.env.LOAD;
 

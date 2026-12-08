@@ -14,7 +14,7 @@
  * Kapitulation (capitulation.ts) är annektering genom erövring: landet delas mellan
  * ockupanterna längs fronterna.
  */
-import { atWar } from "./diplomacy.js";
+import { atWar, canEnter } from "./diplomacy.js";
 import type { GameState, NationTag, PeaceOffer, Province, ProvinceId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 import { HOURS_PER_DAY } from "./time.js";
@@ -271,7 +271,7 @@ export function afterTerritoryChange(state: GameState) {
   for (const id of Object.keys(state.units).sort()) {
     const u = state.units[id]!;
     const loc = state.provinces[u.location];
-    if (!loc || loc.controller === u.owner || atWar(state, u.owner, loc.controller)) continue;
+    if (!loc || canEnter(state, u.owner, loc)) continue; // eget, fientligt eller med passage
     const home = nearest(state, u.location, (p) => p.controller === u.owner);
     if (!home) {
       delete state.units[id];

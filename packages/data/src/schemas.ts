@@ -55,6 +55,10 @@ export const ProvinceSetupSchema = z.object({
   terrain: terrain.optional(),
   infra: z.number().min(0).max(1).optional(),
   name: z.string().min(1).optional(),
+  /** Industrikapacitet (IC). Utan värde räknas den fram ur städernas storlek och infrastrukturen. */
+  industry: z.number().min(0).optional(),
+  /** Flodhamn som kan ta emot sjöförsörjning trots att provinsen saknar kust (t.ex. Yangtze till Wuhan). */
+  port: z.boolean().optional(),
 });
 
 export const NationSchema = z.object({
@@ -67,6 +71,8 @@ export const NationSchema = z.object({
   playable: z.boolean().default(false),
   /** Huvudstad (provins-id). Krävs för att nationen ska kunna kapitulera. */
   capital: provinceId.optional(),
+  /** Truppernas kvalitet som faktor på stridskraften (standard 1). */
+  quality: z.number().min(0.2).max(2).optional(),
 });
 
 export const UnitTypeSchema = z.object({
@@ -106,6 +112,12 @@ export const ScenarioSchema = z.object({
   historicalAI: z.boolean().default(true),
   /** Krig som pågår vid start, som par av nationstaggar. */
   wars: z.array(z.tuple([tag, tag])).default([]),
+  /** Militär passage vid start, som par [gäst, värd]. */
+  militaryAccess: z.array(z.tuple([tag, tag])).default([]),
+  /** Historisk AI-återhållsamhet vid start (se AIHold i @otw/sim). */
+  aiHold: z
+    .array(z.object({ nation: tag, against: tag, firm: z.boolean().optional() }).strict())
+    .default([]),
 });
 
 export type UnitTypeData = z.infer<typeof UnitTypeSchema>;
@@ -143,6 +155,8 @@ export const EffectSchema = z.union([
   z.object({ transfer_province: z.object({ province: provinceId, to: tag }) }).strict(),
   z.object({ annex: z.object({ nation: tag, by: tag }) }).strict(),
   z.object({ fire_event: z.string() }).strict(),
+  z.object({ allow_offensive: z.object({ nation: tag, against: tag }) }).strict(),
+  z.object({ hold_offensive: z.object({ nation: tag, against: tag, firm: z.boolean().optional() }) }).strict(),
 ]);
 
 export const EventSchema = z.object({

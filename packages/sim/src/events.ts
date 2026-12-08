@@ -51,6 +51,13 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
     }
   } else if ("annex" in e) {
     annexNation(state, e.annex.nation, e.annex.by, events);
+  } else if ("allow_offensive" in e) {
+    const { nation: n, against } = e.allow_offensive;
+    state.aiHold = (state.aiHold ?? []).filter((h) => !(h.nation === n && h.against === against));
+  } else if ("hold_offensive" in e) {
+    const { nation: n, against, firm } = e.hold_offensive;
+    state.aiHold = (state.aiHold ?? []).filter((h) => !(h.nation === n && h.against === against));
+    state.aiHold.push({ nation: n, against, ...(firm ? { firm: true } : {}) });
   } else if ("fire_event" in e) {
     const def = state.events.find((d) => d.id === e.fire_event);
     if (def) for (const n of def.fire_for) fireEvent(state, def, n, events);

@@ -26,6 +26,8 @@ export interface Province {
   neighbors: ProvinceId[];
   /** Har kust (används för försörjning över havet). */
   coastal?: boolean;
+  /** Flodhamn: tar emot sjöförsörjning som en kustprovins. */
+  port?: boolean;
   /** Grannar på andra sidan en stor flod (anfall över floden försvagas). */
   rivers?: ProvinceId[];
   /** Industrikapacitet (IC) för ägaren. */
@@ -47,6 +49,22 @@ export interface Nation {
   playable?: boolean;
   /** Huvudstad. Faller den (och tillräckligt mycket mer) kapitulerar nationen. */
   capital?: ProvinceId;
+  /**
+   * Truppernas kvalitet (ledning, eldkraft, utbildning) som faktor på stridskraften, standard 1.
+   * T.ex. Kina 1939: lätt beväpnade divisioner utan artilleri. Ersätts senare av forskning.
+   */
+  quality?: number;
+}
+
+/**
+ * AI:n för `nation` anfaller inte provinser som `against` kontrollerar, t.ex. "låtsaskriget" i väst
+ * 1939–40 eller Kinas defensiva strategi. Hävs med event (allow_offensive), och – om den inte är
+ * `firm` – automatiskt när `against` erövrar en provins som `nation` äger.
+ */
+export interface AIHold {
+  nation: NationTag;
+  against: NationTag;
+  firm?: boolean;
 }
 
 /** Symbol som klienten ritar på countern (NATO-liknande). */
@@ -112,7 +130,11 @@ export type Effect =
   | { declare_war: { attacker: NationTag; defender: NationTag } }
   | { transfer_province: { province: ProvinceId; to: NationTag } }
   | { annex: { nation: NationTag; by: NationTag } }
-  | { fire_event: string };
+  | { fire_event: string }
+  /** Häver AI-återhållsamheten (aiHold) för `nation` mot `against`. */
+  | { allow_offensive: { nation: NationTag; against: NationTag } }
+  /** Lägger till AI-återhållsamhet (aiHold). */
+  | { hold_offensive: { nation: NationTag; against: NationTag; firm?: boolean } };
 
 export interface EventOption {
   id: string;
@@ -204,6 +226,13 @@ export interface GameState {
   wars: [NationTag, NationTag][];
   /** "A-B" (sorterat) → tick då kriget började. */
   warStart: Record<string, number>;
+  /**
+   * Militär passage som par [gäst, värd]: gästen får gå in i och försörjas genom
+   * provinser som värden kontrollerar (t.ex. Kwantungarmén i Manchukuo). Statisk i scenariot.
+   */
+  access?: [NationTag, NationTag][];
+  /** Historisk AI-återhållsamhet (gäller bara med historisk AI), se AIHold. */
+  aiHold?: AIHold[];
   /** Pågående strider, per provins. */
   battles: Record<ProvinceId, Battle>;
   /** Alla events i scenariot (statiskt). */
