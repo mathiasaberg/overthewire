@@ -413,3 +413,13 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .warnote { font-size: 0.8em; opacity: 0.8; max-width: 260px; }
 .allylabel { font-size: 0.85em; font-weight: 600; color: #3f6fb5; }
 .peacefaction { display: flex; gap: 6px; align-items: flex-start; font-size: 0.9em; margin: 8px 0 2px; }
+
+.agreements { margin: 0; padding-left: 18px; font-size: 0.9em; }
+.agreements li { margin: 2px 0; }
+.diplotable button.dname { background: none; border: 0; padding: 0; min-height: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.diplotable button.dname:hover { text-decoration: underline; }
+.diplotable .dmarks { font-size: 0.85em; opacity: 0.65; }
+.diplotable tr.open td { background: rgba(43, 42, 36, 0.06); }
+.diplotable tr.ddetail td { text-align: left; white-space: normal; background: rgba(43, 42, 36, 0.06); padding: 4px 8px 8px; }
+.relations { font-size: 0.95em; display: grid; gap: 3px; }
+.relbuttons { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }

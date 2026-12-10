@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Battle, DiploRequest, Faction, GameState, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
+import type { Battle, DiploRequest, Faction, GameState, Pact, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
 
 /** Meddelanden klient → server. Allt som kommer in valideras med Zod på servern. */
 export const ClientMessageSchema = z.discriminatedUnion("type", [
@@ -36,6 +36,12 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("inviteFaction"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("leaveFaction") }),
       z.object({ type: z.literal("respondDiplo"), requestId: z.string().max(60), accept: z.boolean() }),
+      z.object({ type: z.literal("requestAccess"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("revokeAccess"), guest: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("proposePact"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("cancelPact"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("guarantee"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("revokeGuarantee"), target: z.string().regex(/^[A-Z]{3}$/) }),
     ]),
   }),
   z.object({ type: z.literal("setSpeed"), speed: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]) }),
@@ -86,6 +92,9 @@ export interface DiplomacyPatch {
   neutrality: Record<NationTag, number>;
   casusBelli: [NationTag, NationTag][];
   diploRequests: DiploRequest[];
+  pacts: Pact[];
+  guarantees: [NationTag, NationTag][];
+  access: [NationTag, NationTag][];
 }
 
 export function diplomacyOf(state: GameState): DiplomacyPatch {
@@ -94,6 +103,9 @@ export function diplomacyOf(state: GameState): DiplomacyPatch {
     neutrality: state.neutrality ?? {},
     casusBelli: state.casusBelli ?? [],
     diploRequests: state.diploRequests ?? [],
+    pacts: state.pacts ?? [],
+    guarantees: state.guarantees ?? [],
+    access: state.access ?? [],
   };
 }
 
@@ -156,6 +168,9 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
     next.neutrality = patch.diplomacy.neutrality;
     next.casusBelli = patch.diplomacy.casusBelli;
     next.diploRequests = patch.diplomacy.diploRequests;
+    next.pacts = patch.diplomacy.pacts;
+    next.guarantees = patch.diplomacy.guarantees;
+    next.access = patch.diplomacy.access;
   }
   return next;
 }

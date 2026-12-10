@@ -627,6 +627,10 @@ NEUTRALITY = {
     "EST": 70, "LAT": 70, "LIT": 70,
 }
 DEFAULT_NEUTRALITY = 70
+# Molotov–Ribbentrop-pakten (23 augusti 1939). Bryts av Barbarossa (event).
+PACTS = [["GER", "SOV"]]
+# Brittiska och franska garantier från april 1939 (Polens ersätts av fraktionen Allies).
+GUARANTEES = [["ENG", "GRE"], ["ENG", "ROM"], ["FRA", "GRE"], ["FRA", "ROM"]]
 # Lutning mot en fraktion: styr AI:ns svar när en ledare bjuder in.
 LEAN = {
     "ITA": "axis", "JAP": "axis", "MAN": "axis", "SLK": "axis", "HUN": "axis", "ROM": "axis", "BUL": "axis",
@@ -776,6 +780,8 @@ def main():
     scen["aiHold"] = AI_HOLD
     scen["navalPowers"] = NAVAL_POWERS
     scen["factions"] = FACTIONS
+    scen["pacts"] = PACTS
+    scen["guarantees"] = GUARANTEES
     for n in scen["nations"]:
         t = n["tag"]
         n["neutrality"] = NEUTRALITY.get(t, DEFAULT_NEUTRALITY)

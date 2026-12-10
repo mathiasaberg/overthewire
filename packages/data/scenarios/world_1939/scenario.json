@@ -15911,5 +15911,29 @@
    ],
    "color": "#b33a3a"
   }
+ ],
+ "pacts": [
+  [
+   "GER",
+   "SOV"
+  ]
+ ],
+ "guarantees": [
+  [
+   "ENG",
+   "GRE"
+  ],
+  [
+   "ENG",
+   "ROM"
+  ],
+  [
+   "FRA",
+   "GRE"
+  ],
+  [
+   "FRA",
+   "ROM"
+  ]
  ]
 }

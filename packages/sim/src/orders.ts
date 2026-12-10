@@ -1,4 +1,17 @@
-import { declareWar, inviteToFaction, leaveFaction, requestJoin, respondDiplo, warBlocker } from "./factions.js";
+import {
+  cancelPact,
+  declareWar,
+  giveGuarantee,
+  inviteToFaction,
+  leaveFaction,
+  proposePact,
+  requestAccess,
+  requestJoin,
+  respondDiplo,
+  revokeAccess,
+  revokeGuarantee,
+  warBlocker,
+} from "./factions.js";
 import { chooseEventOption } from "./events.js";
 import { findPath } from "./pathfinding.js";
 import { proposePeace, respondPeace } from "./peace.js";
@@ -25,7 +38,13 @@ export type Order =
   | { type: "joinFaction"; faction: string }
   | { type: "inviteFaction"; target: NationTag }
   | { type: "leaveFaction" }
-  | { type: "respondDiplo"; requestId: string; accept: boolean };
+  | { type: "respondDiplo"; requestId: string; accept: boolean }
+  | { type: "requestAccess"; target: NationTag }
+  | { type: "revokeAccess"; guest: NationTag }
+  | { type: "proposePact"; target: NationTag }
+  | { type: "cancelPact"; target: NationTag }
+  | { type: "guarantee"; target: NationTag }
+  | { type: "revokeGuarantee"; target: NationTag };
 
 export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reason: string };
 
@@ -82,6 +101,29 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
     const events: SimEvent[] = [];
     declareWar(state, issuer, order.target, events);
     return { ok: true, events };
+  }
+  if (
+    order.type === "requestAccess" ||
+    order.type === "revokeAccess" ||
+    order.type === "proposePact" ||
+    order.type === "cancelPact" ||
+    order.type === "guarantee" ||
+    order.type === "revokeGuarantee"
+  ) {
+    const events: SimEvent[] = [];
+    const err =
+      order.type === "requestAccess"
+        ? requestAccess(state, issuer, order.target, events)
+        : order.type === "revokeAccess"
+          ? revokeAccess(state, issuer, order.guest, events)
+          : order.type === "proposePact"
+            ? proposePact(state, issuer, order.target, events)
+            : order.type === "cancelPact"
+              ? cancelPact(state, issuer, order.target, events)
+              : order.type === "guarantee"
+                ? giveGuarantee(state, issuer, order.target, events)
+                : revokeGuarantee(state, issuer, order.target, events);
+    return err ? { ok: false, reason: err } : { ok: true, events };
   }
   if (order.type === "joinFaction" || order.type === "inviteFaction" || order.type === "leaveFaction" || order.type === "respondDiplo") {
     const events: SimEvent[] = [];

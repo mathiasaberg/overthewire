@@ -107,8 +107,27 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
         return entry(`${nation(r.to)} ${e.accepted ? "answered our call to war" : "refused our call to war"} against ${nation(r.enemy!)}`, e.accepted ? "good" : "bad");
       if (r.kind === "join" && r.from === you && !e.accepted) return entry(`Our request to join was refused`, "bad");
       if (r.kind === "invite" && r.from === you && !e.accepted) return entry(`${nation(r.to)} declined our invitation`, "bad");
+      if (r.kind === "access" && r.from === you)
+        return entry(`${nation(r.to)} ${e.accepted ? "granted" : "refused"} us military access`, e.accepted ? "good" : "bad");
+      if (r.kind === "pact" && (r.from === you || r.to === you)) {
+        const other = r.from === you ? r.to : r.from;
+        return e.accepted ? entry(`Non-aggression pact signed with ${nation(other)}`, "good") : r.from === you ? entry(`${nation(other)} declined a pact`, "bad") : null;
+      }
       return null;
     }
+    case "pactCancelled":
+      return e.by === you || e.other === you
+        ? entry(`${nation(e.by)} cancelled the non-aggression pact with ${nation(e.other)} (ends in 30 days)`, e.other === you ? "bad" : "info")
+        : entry(`${nation(e.by)} cancelled its pact with ${nation(e.other)}`, "info");
+    case "pactEnded":
+      return entry(`The pact between ${nation(e.a)} and ${nation(e.b)} has ended`, e.a === you || e.b === you ? "bad" : "info");
+    case "guaranteeChanged":
+      return entry(
+        e.given ? `${nation(e.guarantor)} guarantees the independence of ${nation(e.target)}` : `${nation(e.guarantor)} no longer guarantees ${nation(e.target)}`,
+        "info",
+      );
+    case "accessRevoked":
+      return e.guest === you || e.host === you ? entry(`${nation(e.host)} revoked military access for ${nation(e.guest)}`, e.guest === you ? "bad" : "info") : null;
     case "unitDeployed":
       return e.owner === you ? entry(`New division: ${e.name} in ${province(e.province)}`, "good") : null;
     case "battleStarted": {

@@ -136,15 +136,26 @@ export interface Faction {
   color: string;
 }
 
+/** Icke-angreppspakt mellan a och b (a < b). Uppsagd pakt upphör vid `endsTick`. */
+export interface Pact {
+  a: NationTag;
+  b: NationTag;
+  endsTick?: number;
+}
+
 /**
  * En förfrågan som en nation ska svara på:
  *  - `call`: kallelse till krig mot `enemy` från en fraktionskamrat (`defensive` om kamraten anfallits),
  *  - `join`: `from` vill gå med i fraktionen; ledaren (`to`) svarar,
- *  - `invite`: ledaren (`from`) bjuder in `to` till fraktionen.
+ *  - `invite`: ledaren (`from`) bjuder in `to` till fraktionen,
+ *  - `access`: `from` ber om militär passage hos `to`,
+ *  - `pact`: `from` föreslår en icke-angreppspakt.
+ * En kallelse med `guarantee` kommer från en garanti, inte en fraktion (`faction` är då tom).
  */
 export interface DiploRequest {
   id: string;
-  kind: "call" | "join" | "invite";
+  kind: "call" | "join" | "invite" | "access" | "pact";
+  guarantee?: boolean;
   from: NationTag;
   to: NationTag;
   faction: string;
@@ -192,7 +203,14 @@ export type Effect =
   /** Ändrar neutraliteten (negativt = mindre neutral). */
   | { add_neutrality: { nation: NationTag; amount: number } }
   /** Ger `nation` en krigsorsak mot `against`. */
-  | { casus_belli: { nation: NationTag; against: NationTag } };
+  | { casus_belli: { nation: NationTag; against: NationTag } }
+  | { non_aggression_pact: { a: NationTag; b: NationTag } }
+  /** Säger upp pakten direkt (utan 30 dagars uppsägning). */
+  | { end_pact: { a: NationTag; b: NationTag } }
+  | { guarantee: { guarantor: NationTag; target: NationTag } }
+  | { end_guarantee: { guarantor: NationTag; target: NationTag } }
+  | { grant_access: { guest: NationTag; host: NationTag } }
+  | { revoke_access: { guest: NationTag; host: NationTag } };
 
 export interface EventOption {
   id: string;
@@ -344,7 +362,8 @@ export interface GameState {
   warStart: Record<string, number>;
   /**
    * Militär passage som par [gäst, värd]: gästen får gå in i och försörjas genom
-   * provinser som värden kontrollerar (t.ex. Kwantungarmén i Manchukuo). Statisk i scenariot.
+   * provinser som värden kontrollerar (t.ex. Kwantungarmén i Manchukuo). Från scenariot,
+   * förfrågningar och events; värden kan dra tillbaka den.
    */
   access?: [NationTag, NationTag][];
   /** Historisk AI-återhållsamhet (gäller bara med historisk AI), se AIHold. */
@@ -357,6 +376,10 @@ export interface GameState {
   lean?: Record<NationTag, string>;
   /** Krigsorsaker från events: [innehavare, mål]. Tillåter krigsförklaring trots hög neutralitet. */
   casusBelli?: [NationTag, NationTag][];
+  /** Icke-angreppspakter (se factions.ts). */
+  pacts?: Pact[];
+  /** Garantier av självständighet: [garantimakt, garanterad]. */
+  guarantees?: [NationTag, NationTag][];
   /** Diplomatiska förfrågningar som väntar på svar från en människa. */
   diploRequests?: DiploRequest[];
   nextDiplo?: number;

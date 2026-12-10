@@ -135,6 +135,9 @@ export function checkScenario({ scenario, events, map, unitTypes }: LoadedScenar
       inFaction.set(m, f.id);
     }
   }
+  for (const [a, b] of [...scenario.pacts, ...scenario.guarantees]) {
+    if (!tags.has(a) || !tags.has(b) || a === b) errors.push(`Ogiltig pakt eller garanti: ${a}–${b}`);
+  }
   for (const n of scenario.nations) {
     if (n.lean && !factionIds.has(n.lean)) errors.push(`${n.tag}: lutar åt okänd fraktion ${n.lean}`);
   }
@@ -230,6 +233,8 @@ export function createInitialState({ scenario, map, unitTypes, events, resources
           neutrality: Object.fromEntries(scenario.nations.map((n) => [n.tag, n.neutrality ?? DEFAULT_NEUTRALITY])),
           lean: Object.fromEntries(scenario.nations.flatMap((n) => (n.lean ? [[n.tag, n.lean]] : []))),
           casusBelli: [],
+          pacts: scenario.pacts.map(([a, b]) => (a < b ? { a, b } : { a: b, b: a })),
+          guarantees: scenario.guarantees.map(([g, t]) => [g, t] as [string, string]),
           diploRequests: [],
           nextDiplo: 1,
         }

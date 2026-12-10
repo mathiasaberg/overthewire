@@ -155,6 +155,10 @@ export const ScenarioSchema = z.object({
       }).strict(),
     )
     .default([]),
+  /** Icke-angreppspakter vid start, som par av nationstaggar. */
+  pacts: z.array(z.tuple([tag, tag])).default([]),
+  /** Garantier vid start: [garantimakt, garanterad]. */
+  guarantees: z.array(z.tuple([tag, tag])).default([]),
   /** Historisk AI-återhållsamhet vid start (se AIHold i @otw/sim). */
   aiHold: z
     .array(z.object({ nation: tag, against: tag, firm: z.boolean().optional() }).strict())
@@ -228,6 +232,12 @@ export const EffectSchema = z.union([
   z.object({ set_neutrality: z.object({ nation: tag, value: z.number().min(0).max(100) }) }).strict(),
   z.object({ add_neutrality: z.object({ nation: tag, amount: z.number() }) }).strict(),
   z.object({ casus_belli: z.object({ nation: tag, against: tag }) }).strict(),
+  z.object({ non_aggression_pact: z.object({ a: tag, b: tag }) }).strict(),
+  z.object({ end_pact: z.object({ a: tag, b: tag }) }).strict(),
+  z.object({ guarantee: z.object({ guarantor: tag, target: tag }) }).strict(),
+  z.object({ end_guarantee: z.object({ guarantor: tag, target: tag }) }).strict(),
+  z.object({ grant_access: z.object({ guest: tag, host: tag }) }).strict(),
+  z.object({ revoke_access: z.object({ guest: tag, host: tag }) }).strict(),
 ]);
 
 export const EventSchema = z.object({

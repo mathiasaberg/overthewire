@@ -9,7 +9,7 @@
  *   enligt `ai_weight` (oftast det historiska).
  */
 import { atWar } from "./diplomacy.js";
-import { addMember, declareWar, factionOf, neutralityOf, removeMember, setNeutrality } from "./factions.js";
+import { addMember, declareWar, factionOf, hasGuarantee, neutralityOf, pactBetween, removeMember, setNeutrality } from "./factions.js";
 import { afterTerritoryChange, annexNation } from "./peace.js";
 import { nextRandom } from "./rng.js";
 import type { Condition, Effect, EventDef, GameState, NationTag, PendingEvent } from "./state.js";
@@ -76,6 +76,25 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
   } else if ("casus_belli" in e) {
     const { nation: n, against } = e.casus_belli;
     if (!state.casusBelli?.some(([a, b]) => a === n && b === against)) (state.casusBelli ??= []).push([n, against]);
+  } else if ("non_aggression_pact" in e) {
+    const { a, b } = e.non_aggression_pact;
+    if (a !== b && !pactBetween(state, a, b)) (state.pacts ??= []).push(a < b ? { a, b } : { a: b, b: a });
+  } else if ("end_pact" in e) {
+    const { a, b } = e.end_pact;
+    if (state.pacts) state.pacts = state.pacts.filter((p) => !((p.a === a && p.b === b) || (p.a === b && p.b === a)));
+  } else if ("guarantee" in e) {
+    const { guarantor, target } = e.guarantee;
+    if (!hasGuarantee(state, guarantor, target)) (state.guarantees ??= []).push([guarantor, target]);
+  } else if ("end_guarantee" in e) {
+    const { guarantor, target } = e.end_guarantee;
+    if (state.guarantees) state.guarantees = state.guarantees.filter(([g, t]) => !(g === guarantor && t === target));
+  } else if ("grant_access" in e) {
+    const { guest, host } = e.grant_access;
+    if (guest !== host && !state.access?.some(([g, h]) => g === guest && h === host)) (state.access ??= []).push([guest, host]);
+  } else if ("revoke_access" in e) {
+    const { guest, host } = e.revoke_access;
+    if (state.access) state.access = state.access.filter(([g, h]) => !(g === guest && h === host));
+    afterTerritoryChange(state);
   } else if ("fire_event" in e) {
     const def = state.events.find((d) => d.id === e.fire_event);
     if (def) for (const n of def.fire_for) fireEvent(state, def, n, events);

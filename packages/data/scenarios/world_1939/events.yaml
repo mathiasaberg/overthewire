@@ -877,3 +877,29 @@
       ai_weight: 15
       effects:
         - set_flag: germany_usa_decided
+
+- id: soviet_japanese_neutrality_pact
+  title: The Soviet–Japanese Neutrality Pact
+  description: >
+    Matsuoka and Molotov sign a pact of neutrality in Moscow. Japan can turn south,
+    and the Soviet Union can face west.
+  fire_for: [JAP]
+  trigger:
+    all:
+      - date_after: 1941-04-13
+      - not: { at_war: { a: JAP, b: SOV } }
+      - not: { flag: soviet_japanese_pact_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: sign
+      text: "Sign the pact"
+      historical: true
+      ai_weight: 90
+      effects:
+        - non_aggression_pact: { a: JAP, b: SOV }
+        - set_flag: soviet_japanese_pact_decided
+    - id: decline
+      text: "Keep the northern option open"
+      ai_weight: 10
+      effects:
+        - set_flag: soviet_japanese_pact_decided

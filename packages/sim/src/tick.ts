@@ -39,6 +39,10 @@ export type SimEvent =
   | { type: "diploAnswered"; request: DiploRequest; accepted: boolean }
   | { type: "factionJoined"; nation: NationTag; faction: string }
   | { type: "factionLeft"; nation: NationTag; faction: string; reason: "left" | "separatePeace" }
+  | { type: "pactCancelled"; by: NationTag; other: NationTag; endsTick: number }
+  | { type: "pactEnded"; a: NationTag; b: NationTag }
+  | { type: "guaranteeChanged"; guarantor: NationTag; target: NationTag; given: boolean }
+  | { type: "accessRevoked"; guest: NationTag; host: NationTag }
   | { type: "newDay"; tick: number };
 
 /** Organisation som återhämtas per timme utanför strid, vid full försörjning. */

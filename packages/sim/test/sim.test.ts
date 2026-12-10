@@ -995,3 +995,68 @@ describe("fraktioner och neutralitet", () => {
     expect(s.factions[0]!.members).toEqual(["GER"]);
   });
 });
+
+describe("passage, pakter och garantier", () => {
+  it("passage begärs och dras tillbaka; gästens trupper går hem", () => {
+    const s = makeState();
+    s.factions = [{ id: "axis", name: "Axis", leader: "GER", members: ["GER"], color: "#555555" }];
+    s.neutrality = { GER: 10, POL: 40, SWE: 80 };
+    s.lean = { POL: "axis" };
+    s.humanNations = ["GER"];
+    expect(applyOrder(s, "GER", { type: "requestAccess", target: "POL" }).ok).toBe(true);
+    expect(s.access).toEqual([["GER", "POL"]]);
+    // SWE lutar inte åt Axis och säger nej.
+    applyOrder(s, "GER", { type: "requestAccess", target: "SWE" });
+    expect(s.access).toEqual([["GER", "POL"]]);
+    const u = addUnit(s, "g1", "GER", "x");
+    expect(applyOrder(s, "POL", { type: "revokeAccess", guest: "GER" }).ok).toBe(true);
+    expect(s.access).toEqual([]);
+    expect(s.provinces[u.location]!.owner).toBe("GER");
+  });
+
+  it("en pakt hindrar krig; uppsägningen tar 30 dagar", () => {
+    const s = makeState();
+    s.neutrality = { GER: 10, POL: 40, SWE: 80 };
+    s.pacts = [{ a: "GER", b: "POL" }];
+    expect(applyOrder(s, "GER", { type: "declareWar", target: "POL" }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "cancelPact", target: "POL" }).ok).toBe(true);
+    expect(s.neutrality.SWE).toBe(77); // grannen till Polen blir mindre neutral
+    run(s, 29 * 24);
+    expect(applyOrder(s, "GER", { type: "declareWar", target: "POL" }).ok).toBe(false);
+    run(s, 24);
+    expect(s.pacts).toEqual([]);
+    expect(applyOrder(s, "GER", { type: "declareWar", target: "POL" }).ok).toBe(true);
+  });
+
+  it("garantimakten kallas in när den garanterade anfalls, och garantin upphör om den går med i en fraktion", () => {
+    const s = makeState();
+    s.neutrality = { GER: 10, POL: 40, SWE: 50 };
+    s.humanNations = ["GER", "POL"];
+    expect(applyOrder(s, "SWE", { type: "guarantee", target: "POL" }).ok).toBe(true);
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    expect(atWar(s, "GER", "SWE")).toBe(true);
+
+    const t = makeState();
+    t.neutrality = { GER: 10, POL: 40, SWE: 50 };
+    t.guarantees = [["SWE", "POL"]];
+    t.factions = [{ id: "axis", name: "Axis", leader: "GER", members: ["GER", "POL"], color: "#555555" }];
+    run(t, 1);
+    expect(t.guarantees).toEqual([]);
+  });
+});
+
+describe("passage i krig", () => {
+  it("en AI-värd släpper inte in en krigförande gäst förrän den själv är nära kriget", () => {
+    const s = makeState();
+    s.factions = [{ id: "axis", name: "Axis", leader: "GER", members: ["GER"], color: "#555555" }];
+    s.neutrality = { GER: 10, POL: 40, SWE: 80 };
+    s.lean = { POL: "axis" };
+    s.humanNations = ["GER"];
+    s.wars = [["GER", "SWE"]];
+    applyOrder(s, "GER", { type: "requestAccess", target: "POL" });
+    expect(s.access ?? []).toEqual([]);
+    s.neutrality.POL = 25;
+    applyOrder(s, "GER", { type: "requestAccess", target: "POL" });
+    expect(s.access).toEqual([["GER", "POL"]]);
+  });
+});
