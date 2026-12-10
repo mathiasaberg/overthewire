@@ -1115,15 +1115,7 @@ function drawOverlay(
 
   // Provins- och havsnamn när man zoomat in tillräckligt.
   if (nz >= 0.55) {
-    ctx.font = `italic ${Math.round(Math.min(14, 9 + nz * 2))}px Georgia, serif`;
-    ctx.textAlign = "center";
-    for (const p of map.meta.provinces) {
-      const s = toScreen(p.x, p.y);
-      if (!visible(s)) continue;
-      const sea = p.kind === "sea";
-      ctx.fillStyle = sea ? "rgba(220, 232, 238, 0.7)" : "rgba(40, 34, 24, 0.75)";
-      ctx.fillText(state.provinces[p.id]?.name ?? p.name, s.x, sea ? s.y : s.y + COUNTER_H / 2 + 14);
-    }
+    drawProvinceNames(ctx, map, state, cam.zoom, toScreen, visible, at, !clusterMode);
   } else if (map.wrapX && nz >= 0.25) {
     // Havsnamn syns lite längre ut på världskartan.
     ctx.font = "italic 12px Georgia, serif";
@@ -1401,4 +1393,107 @@ function arrowHead(
   ctx.lineTo(b.x - size * Math.cos(ang + 0.45), b.y - size * Math.sin(ang + 0.45));
   ctx.closePath();
   ctx.fill();
+}
+
+/** Textstorlek för provinsnamn i skärmpixlar: under MIN visas inget, över MAX växer det inte. */
+const NAME_MIN_PX = 12;
+const NAME_MAX_PX = 20;
+
+/**
+ * Provins- och havsnamn inom provinsen. Varje provins har förberäknade band (från kartans
+ * `derive`) där en rektangel ryms helt inom provinsen. Texten görs så stor bandet tillåter
+ * (12–20 px) och flyttas längs bandet, eller till nästa band, för att inte hamna under counters.
+ */
+function drawProvinceNames(
+  ctx: CanvasRenderingContext2D,
+  map: LoadedMap,
+  state: GameState,
+  zoom: number,
+  toScreen: (x: number, y: number) => { x: number; y: number },
+  visible: (s: { x: number; y: number }, m?: number) => boolean,
+  at: (pid: string) => { x: number; y: number },
+  avoidCounters: boolean,
+) {
+  // Counters ritas centrerade på provinsens stad; samla deras rektanglar på skärmen.
+  type Rect = { x0: number; y0: number; x1: number; y1: number };
+  const blocked: Rect[] = [];
+  if (avoidCounters) {
+    const perProvince = new Map<string, number>();
+    for (const s of buildStacks(state)) perProvince.set(s.province, (perProvince.get(s.province) ?? 0) + 1);
+    for (const [pid, n] of perProvince) {
+      const c = at(pid);
+      if (!visible(c, 150)) continue;
+      const half = (n * (COUNTER_W + 4) - 4) / 2 + 3;
+      // Plus stapelbrickan ovanför och lite luft runt om.
+      blocked.push({ x0: c.x - half, x1: c.x + half + 6, y0: c.y - COUNTER_H / 2 - 12, y1: c.y + COUNTER_H / 2 + 5 });
+    }
+  }
+  const hits = (r: Rect) => blocked.some((b) => r.x0 < b.x1 && r.x1 > b.x0 && r.y0 < b.y1 && r.y1 > b.y0);
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const p of map.meta.provinces) {
+    const boxes = p.label ?? [[p.x, p.y, 0, 0]];
+    const first = toScreen(boxes[0]![0]!, boxes[0]![1]!);
+    if (!visible(first, 200)) continue;
+    const sea = p.kind === "sea";
+    const name = state.provinces[p.id]?.name ?? p.name;
+    ctx.font = "italic 100px Georgia, serif";
+    const w100 = ctx.measureText(name).width;
+
+    let fallback: { x: number; y: number; size: number } | null = null;
+    const bands: { c: { x: number; y: number }; bandW: number; fit: number }[] = [];
+    for (const [bx, by, hw, hh] of boxes) {
+      const c = toScreen(bx!, by!);
+      // Utan band (äldre kartor): fast storlek under counter-platsen.
+      if (!hw || !hh) {
+        fallback ??= { x: c.x, y: sea ? c.y : c.y + COUNTER_H / 2 + 12, size: 12 };
+        continue;
+      }
+      const bandW = 2 * hw * zoom, bandH = 2 * hh * zoom;
+      const fit = Math.min(NAME_MAX_PX + (sea ? 2 : 0), bandH * 1.15, (0.95 * bandW * 100) / w100);
+      if (fit < NAME_MIN_PX) continue;
+      fallback ??= { x: c.x, y: c.y, size: fit };
+      bands.push({ c, bandW, fit });
+    }
+    // Plats i ett band med given storlek, utan att hamna under counters (flyttas längs bandet).
+    const inBand = (band: (typeof bands)[number], size: number) => {
+      const tw = (w100 * size) / 100;
+      const slack = Math.max(0, (band.bandW - tw) / 2);
+      for (const dx of [0, -slack, slack, -slack / 2, slack / 2]) {
+        const r = { x0: band.c.x + dx - tw / 2, x1: band.c.x + dx + tw / 2, y0: band.c.y - size / 2, y1: band.c.y + size / 2 };
+        if (!hits(r)) return { x: band.c.x + dx, y: band.c.y, size };
+      }
+      return null;
+    };
+    // Direkt under eller över provinsens counters, om texten där ligger inom provinsen.
+    const byCounters = (size: number) => {
+      const home = state.provinces[p.id];
+      if (!avoidCounters || !home) return null;
+      const cs = at(p.id);
+      const tw = (w100 * size) / 100;
+      const inside = (sx: number, sy: number) => provinceAt(map, home.x + (sx - cs.x) / zoom, home.y + (sy - cs.y) / zoom) === p.id;
+      for (const y of [cs.y + COUNTER_H / 2 + 5 + size / 2, cs.y - COUNTER_H / 2 - 12 - size / 2]) {
+        const r = { x0: cs.x - tw / 2, x1: cs.x + tw / 2, y0: y - size / 2, y1: y + size / 2 };
+        if (!hits(r) && [r.x0, cs.x, r.x1].every((x) => inside(x, r.y0) && inside(x, r.y1))) return { x: cs.x, y, size };
+      }
+      return null;
+    };
+    // 1) full storlek i något band, 2) vid counters, 3) mindre text i banden.
+    let best: { x: number; y: number; size: number } | null = null;
+    for (const band of bands) if ((best = inBand(band, band.fit))) break;
+    if (!best && fallback) best = byCounters(Math.max(NAME_MIN_PX, Math.min(fallback.size, 14)));
+    if (!best) {
+      for (const band of bands) {
+        if ((best = inBand(band, Math.max(NAME_MIN_PX, band.fit * 0.8)))) break;
+        if ((best = inBand(band, NAME_MIN_PX))) break;
+      }
+    }
+    const pick = best ?? fallback;
+    if (!pick) continue;
+    ctx.font = `italic ${Math.round(pick.size)}px Georgia, serif`;
+    ctx.fillStyle = sea ? "rgba(220, 232, 238, 0.75)" : "rgba(40, 34, 24, 0.78)";
+    ctx.fillText(name, pick.x, pick.y);
+  }
+  ctx.textBaseline = "alphabetic";
 }

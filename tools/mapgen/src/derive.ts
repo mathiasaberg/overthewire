@@ -50,6 +50,11 @@ export interface ProvinceRecord {
   tier: string;
   riverNeighbors: string[];
   source?: string[];
+  /**
+   * Platser för provinsnamnet, bäst först: [mitt x, mitt y, halv bredd, halv höjd] i kartpixlar.
+   * Rektangeln ligger helt inom provinsen. Klienten väljer den första där texten får plats.
+   */
+  label?: number[][];
 }
 
 interface TileInfo {
@@ -419,6 +424,8 @@ export class MapWorkspace {
     }
     for (const p of live) p.riverNeighbors.sort();
 
+    this.computeLabels(live, max);
+
     // Varningar: storlek, namn och enklaver.
     const names = new Map<string, number>();
     for (const p of live) names.set(p.name, (names.get(p.name) ?? 0) + 1);
@@ -436,6 +443,90 @@ export class MapWorkspace {
 
     if (write) this.write();
     return warnings;
+  }
+
+  /**
+   * Namnplatser: för varje provins de horisontella band där namnet får störst text.
+   * Ett avståndsfält (schackbrädesavstånd till annan provins) ger för varje tröskel t de
+   * sammanhängande radavsnitt där en kvadrat med halva sidan t ryms; ett avsnitt med längd L
+   * ger en rektangel L × 2t inom provinsen. Texthöjden som ryms är min(2t, L / textlängd).
+   */
+  private computeLabels(live: ProvinceRecord[], max: number) {
+    const { W, H, index } = this;
+    const D = new Uint16Array(W * H);
+    const BIG = 65000;
+    // Framåt- och bakåtpass (8-grannskap) ger exakt schackbrädesavstånd; kartkanten räknas som gräns.
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const a = index[i]!;
+        if (!a || x === 0 || y === 0 || x === W - 1 || y === H - 1) {
+          D[i] = a ? 1 : 0;
+          continue;
+        }
+        if (index[i - 1] !== a || index[i - W] !== a || index[i - W - 1] !== a || index[i - W + 1] !== a || index[i + 1] !== a || index[i + W] !== a || index[i + W - 1] !== a || index[i + W + 1] !== a) {
+          D[i] = 1;
+          continue;
+        }
+        D[i] = Math.min(BIG, D[i - 1]! + 1, D[i - W]! + 1, D[i - W - 1]! + 1, D[i - W + 1]! + 1);
+      }
+    }
+    for (let y = H - 2; y > 0; y--) {
+      for (let x = W - 2; x > 0; x--) {
+        const i = y * W + x;
+        if (D[i]! <= 1) continue;
+        const v = Math.min(D[i + 1]! + 1, D[i + W]! + 1, D[i + W + 1]! + 1, D[i + W - 1]! + 1);
+        if (v < D[i]!) D[i] = v;
+      }
+    }
+    const dmax = new Uint16Array(max + 1);
+    for (let i = 0; i < W * H; i++) {
+      const a = index[i]!;
+      if (a && D[i]! > dmax[a]!) dmax[a] = D[i]!;
+    }
+    for (const p of live) {
+      const a = p.index;
+      const [x0, y0, x1, y1] = p.bbox;
+      if (x1 - x0 > W / 2) {
+        p.label = [[p.x, p.y, 0, 0]]; // över datumlinjen: bara mittpunkten
+        continue;
+      }
+      // Textlängd i texthöjder (kursiv serif ≈ 0,5 em per tecken).
+      const len = 0.5 * Math.max(3, p.name.length) + 0.4;
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, span = Math.max(1, x1 - x0, y1 - y0);
+      const top = dmax[a]!;
+      const ts = [...new Set([1, 0.8, 0.6, 0.45, 0.32].map((f) => Math.max(1, Math.round(top * f))))];
+      const cands: { x: number; y: number; hw: number; hh: number; score: number }[] = [];
+      for (let y = y0; y <= y1; y++) {
+        for (const t of ts) {
+          let run = -1;
+          for (let x = x0; x <= x1 + 1; x++) {
+            const inside = x <= x1 && index[y * W + x] === a && D[y * W + x]! >= t;
+            if (inside && run < 0) run = x;
+            if (!inside && run >= 0) {
+              const L = x - run;
+              const h = Math.min(2 * t - 1, L / len);
+              if (h >= 2) {
+                const mx = (run + x - 1) / 2;
+                const off = Math.hypot(mx - cx, y - cy) / span;
+                cands.push({ x: mx, y, hw: L / 2, hh: t - 0.5, score: h * (1 - 0.3 * off) });
+              }
+              run = -1;
+            }
+          }
+        }
+      }
+      cands.sort((u, v) => v.score - u.score || u.y - v.y || u.x - v.x);
+      // De tre bästa som inte överlappar varandra.
+      const chosen: typeof cands = [];
+      for (const c of cands) {
+        if (chosen.some((o) => Math.abs(o.y - c.y) < o.hh + c.hh && Math.abs(o.x - c.x) < o.hw + c.hw)) continue;
+        chosen.push(c);
+        if (chosen.length === 3) break;
+      }
+      const r = (v: number) => Math.round(v * 10) / 10;
+      p.label = chosen.length ? chosen.map((c) => [r(c.x), c.y, r(c.hw), r(c.hh)]) : [[p.x, p.y, 0, 0]];
+    }
   }
 
   /**

@@ -47,6 +47,8 @@ export interface MapProvince {
   tier?: string;
   neighbors?: string[];
   seaNeighbors?: string[];
+  /** Platser för namnet, bäst först: [mitt x, mitt y, halv bredd, halv höjd] i kartpixlar (inom provinsen). */
+  label?: number[][];
 }
 
 export interface RiverLine {
