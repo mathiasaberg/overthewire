@@ -1,4 +1,23 @@
-import { buildCost, deployLocation, industryOf, MAX_REINFORCE_SHARE, type GameState, type NationTag, type Order } from "@otw/sim";
+import {
+  buildCost,
+  deployLocation,
+  industryOf,
+  lawOf,
+  manpowerCost,
+  MAX_REINFORCE_SHARE,
+  MOBILIZATION,
+  MOBILIZATION_LAWS,
+  type GameState,
+  type NationTag,
+  type Order,
+} from "@otw/sim";
+
+/** Arbetskraft i tusental, som "1,234k" eller "2.1M". */
+export function formatManpower(k: number): string {
+  if (k >= 10000) return `${(k / 1000).toFixed(1)}M`;
+  if (k >= 10) return `${Math.floor(k).toLocaleString("en-US")}k`;
+  return `${Math.floor(k * 10) / 10}k`;
+}
 import { SymbolIcon } from "./map/MapCanvas.js";
 
 /** Produktion: industrikapacitet, hur den fördelas, kön och vad man kan bygga. */
@@ -24,6 +43,9 @@ export function ProductionPanel({
   const where = deployLocation(state, you);
   const types = Object.values(state.unitTypes).sort((a, b) => buildCost(state, a.id).cost - buildCost(state, b.id).cost);
   const queue = econ?.queue ?? [];
+  const manpower = econ?.manpower ?? 0;
+  const law = lawOf(state, you);
+  const atWar = state.wars.some(([a, b]) => a === you || b === you);
 
   return (
     <div className="prodpanel" role="dialog" aria-label="Production">
@@ -37,6 +59,7 @@ export function ProductionPanel({
         <span className="icsub">
           {Math.round(industry.owned)} from our provinces
           {industry.occupied > 0.05 && ` + ${Math.round(industry.occupied * 10) / 10} from occupied land`}
+          {MOBILIZATION[law].icFactor !== 1 && `, ×${MOBILIZATION[law].icFactor} for mobilization`}
         </span>
       </div>
       <div className="icbar" title="How industry was used yesterday">
@@ -57,10 +80,42 @@ export function ProductionPanel({
       </div>
       {econ && econ.reinforceFunding < 0.999 && (
         <p className="prodnote warn">
-          Losses exceed what industry can replace: reinforcement runs at {Math.round(econ.reinforceFunding * 100)}% speed
-          (at most {MAX_REINFORCE_SHARE * 100}% of industry goes to reinforcement).
+          {(econ.manpowerFunding ?? 1) <= econ.reinforceFunding + 1e-6
+            ? `Not enough manpower to replace losses: reinforcement runs at ${Math.round(econ.reinforceFunding * 100)}% speed.`
+            : `Losses exceed what industry can replace: reinforcement runs at ${Math.round(econ.reinforceFunding * 100)}% speed (at most ${MAX_REINFORCE_SHARE * 100}% of industry goes to reinforcement).`}
         </p>
       )}
+
+      <h3>Manpower</h3>
+      <div className="icline">
+        <strong>{formatManpower(manpower)}</strong>
+        <span className="icsub">
+          +{formatManpower(econ?.manpowerGrowth ?? 0)} men per day from our population
+        </span>
+      </div>
+      <div className="lawpick" role="radiogroup" aria-label="Mobilization">
+        {MOBILIZATION_LAWS.map((l) => {
+          const info = MOBILIZATION[l];
+          const blocked = !!info.warOnly && !atWar;
+          return (
+            <button
+              key={l}
+              role="radio"
+              aria-checked={l === law}
+              className={l === law ? "on" : ""}
+              disabled={blocked}
+              title={`${(info.rate * 100).toFixed(2).replace(/0$/, "")}% of the population per year · industry ×${info.icFactor}${blocked ? " · only at war" : ""}`}
+              onClick={() => l !== law && onOrder({ type: "setMobilization", law: l })}
+            >
+              {info.name}
+            </button>
+          );
+        })}
+      </div>
+      <p className="prodnote">
+        Higher mobilization brings more recruits but takes workers from the factories. Colonies contribute a small share,
+        occupied land none.
+      </p>
 
       <h3>Queue</h3>
       {queue.length === 0 ? (
@@ -83,7 +138,7 @@ export function ProductionPanel({
                 <button title="Move to top" disabled={i === 0} onClick={() => onOrder({ type: "prioritizeProduction", itemId: q.id })}>
                   ↑
                 </button>
-                <button title="Cancel (progress is lost)" onClick={() => onOrder({ type: "cancelProduction", itemId: q.id })}>
+                <button title="Cancel (industry already spent is lost, manpower returns)" onClick={() => onOrder({ type: "cancelProduction", itemId: q.id })}>
                   ✕
                 </button>
               </li>
@@ -96,15 +151,21 @@ export function ProductionPanel({
       <ul className="prodtypes">
         {types.map((t) => {
           const { cost, days } = buildCost(state, t.id);
+          const mp = manpowerCost(state, t.id);
+          const short = (n: number) => (manpower < mp * n ? `Not enough manpower (${mp * n}k needed)` : undefined);
           return (
             <li key={t.id}>
               <SymbolIcon symbol={t.symbol} color={color} />
               <span className="qname">{t.name}</span>
-              <span className="tcost" title="Cost in IC-days · shortest build time">
-                {cost} IC·d · min {days} d
+              <span className="tcost" title="Cost in IC-days · manpower · shortest build time">
+                {cost} IC·d · {mp}k men · min {days} d
               </span>
-              <button onClick={() => onOrder({ type: "queueProduction", unitType: t.id, count: 1 })}>+1</button>
-              <button onClick={() => onOrder({ type: "queueProduction", unitType: t.id, count: 5 })}>+5</button>
+              <button disabled={!!short(1)} title={short(1)} onClick={() => onOrder({ type: "queueProduction", unitType: t.id, count: 1 })}>
+                +1
+              </button>
+              <button disabled={!!short(5)} title={short(5)} onClick={() => onOrder({ type: "queueProduction", unitType: t.id, count: 5 })}>
+                +5
+              </button>
             </li>
           );
         })}

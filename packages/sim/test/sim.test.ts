@@ -9,6 +9,7 @@ import {
   step,
   warScore,
   industryOf,
+  economyOf,
   power,
   deployLocation,
   type GameState,
@@ -430,8 +431,48 @@ describe("produktion", () => {
     const s = makeState();
     for (const p of Object.values(s.provinces)) p.industry = 10; // GER 30 IC, POL 20 IC
     s.nations.GER!.capital = "a";
+    for (const t of ["GER", "POL"]) economyOf(s, t).manpower = 1000;
     return s;
   }
+
+  it("arbetskraft: rekryter efter befolkning och lag, divisioner kostar arbetskraft", () => {
+    const s = eco();
+    for (const p of Object.values(s.provinces)) p.population = 0;
+    s.provinces.a!.population = 36500; // 36,5 miljoner
+    s.provinces.b!.population = 36500;
+    s.provinces.b!.colonial = true; // räknas med 10 %
+    const econ = economyOf(s, "GER");
+    econ.manpower = 20;
+    econ.mobilization = "limited"; // 0,6 % per år
+    run(s, 24);
+    // (36 500 + 3 650) × 0,006 / 365 = 0,66 tusen per dag
+    expect(econ.manpowerGrowth).toBeCloseTo(0.66, 2);
+    expect(applyOrder(s, "GER", { type: "queueProduction", unitType: "infantry", count: 1 }).ok).toBe(true);
+    expect(econ.manpower).toBeCloseTo(20.66 - 12, 1);
+    expect(applyOrder(s, "GER", { type: "queueProduction", unitType: "infantry", count: 1 }).ok).toBe(false);
+    // Avbrott ger tillbaka arbetskraften.
+    applyOrder(s, "GER", { type: "cancelProduction", itemId: econ.queue[0]!.id });
+    expect(econ.manpower).toBeCloseTo(20.66, 1);
+    // Total mobilisering kräver krig och sänker IC.
+    expect(applyOrder(s, "GER", { type: "setMobilization", law: "total" }).ok).toBe(false);
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    expect(applyOrder(s, "GER", { type: "setMobilization", law: "total" }).ok).toBe(true);
+    run(s, 24);
+    expect(econ.ic).toBeCloseTo(30 * 0.85, 1);
+    expect(econ.manpowerGrowth).toBeCloseTo((40150 * 0.022) / 365, 2);
+  });
+
+  it("påfyllning begränsas av arbetskraften", () => {
+    const s = eco();
+    for (const p of Object.values(s.provinces)) p.population = 0;
+    for (let i = 1; i <= 4; i++) addUnit(s, `g${i}`, "GER", "a").strength = 50;
+    const econ = economyOf(s, "GER");
+    econ.manpower = 0.1;
+    run(s, 24);
+    // Behov: 4 × 1,2 poäng × 12/100 = 0,58 tusen; poolen räcker till ~17 %.
+    expect(econ.manpowerFunding).toBeCloseTo(0.1 / 0.576, 1);
+    expect(econ.manpower).toBeCloseTo(0, 3);
+  });
 
   it("IC räknas på egna provinser, ockuperade ger 30 %", () => {
     const s = eco();

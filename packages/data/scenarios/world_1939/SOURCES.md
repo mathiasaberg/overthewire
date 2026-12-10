@@ -19,6 +19,15 @@ Startdatum 1 september 1939. Stridsordningen genereras av `tools/scenarios/world
 - Japanska oberoende blandade brigader (garnisoner längs järnvägar och i städer) är med, och Yangtze
   upp till Wuhan har flodhamnar, eftersom den japanska flottan försörjde Wuhan uppför floden.
 
+## Befolkning och arbetskraft
+
+- Befolkning per land: Wikipedia, *List of countries by population in 1939*. Imperiernas siffror
+  är delade i kärnland och kolonier (uppskattning). Japans siffra i listan innehåller ockuperade
+  Kina och Manchukuo; här räknas bara Japan, Korea, Taiwan och Söderhavsmandatet. Kina har
+  fria Kina plus de ockuperade områdena (som Kina äger men inte rekryterar från).
+- Uppskattade (saknas i listan som egna länder): Filippinerna, Manchukuo, Sinkiang, Tibet, Tannu Tuva.
+- Mobiliseringslagar och startpooler är egna avvägningar (generatorns `MOBILIZATION` och `MANPOWER`).
+
 ## Övriga avvägningar (tills forskning, arbetskraft och flotta finns)
 
 - **Industri** per nation kalibrerad mot industriproduktionen 1938–39 (generatorns `IC_TARGET`).

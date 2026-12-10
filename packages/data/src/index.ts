@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
-import { addWar, computeSupply, economyOf, industryOf, type GameState, type Province, type Unit } from "@otw/sim";
+import { addWar, computeSupply, economyOf, industryOf, manpowerGrowthAll, MOBILIZATION, type GameState, type Province, type Unit } from "@otw/sim";
 import {
   EventSchema,
   MapSchema,
@@ -150,11 +150,13 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
       coastal: p.coastal,
       ...(setup.port ? { port: true } : {}),
       industry: setup.industry ?? industryFor(p.cityPop, setup.infra ?? nations[owner]?.infra ?? 0.5),
+      ...(setup.colonial ? { colonial: true } : {}),
       x: p.x,
       y: p.y,
       ...(p.lon !== undefined && p.lat !== undefined ? { lon: p.lon, lat: p.lat } : {}),
     };
   }
+  distributePopulation(provinces, map, scenario);
   const types = Object.fromEntries(unitTypes.map((t) => [t.id, t]));
   const units: Record<string, Unit> = {};
   scenario.units.forEach((u, i) => {
@@ -191,9 +193,72 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
   for (const [a, b] of scenario.wars) addWar(state, a, b);
   computeSupply(state);
   // Industrin syns direkt i startläget (annars först efter första speldagen).
+  // Mobilisering och arbetskraft vid start.
+  for (const n of scenario.nations) economyOf(state, n.tag).mobilization = n.mobilization;
+  const growth = manpowerGrowthAll(state);
+  for (const n of scenario.nations) {
+    const econ = economyOf(state, n.tag);
+    econ.manpowerGrowth = Math.round((growth.get(n.tag) ?? 0) * 100) / 100;
+    econ.manpower = n.manpower ?? Math.round((growth.get(n.tag) ?? 0) * START_POOL_DAYS);
+  }
   for (const tag of Object.keys(state.nations).sort()) {
     const econ = economyOf(state, tag);
-    econ.ic = econ.unused = Math.round(industryOf(state, tag).total * 10) / 10;
+    const factor = MOBILIZATION[econ.mobilization ?? "limited"].icFactor;
+    econ.ic = econ.unused = Math.round(industryOf(state, tag).total * factor * 10) / 10;
   }
   return state;
+}
+
+/** Arbetskraftspool vid start för nationer utan eget värde: så här många dagars rekryter. */
+const START_POOL_DAYS = 180;
+
+/**
+ * Landsbygdens befolkningstäthet per terräng (invånare per km²), för att fördela en nations
+ * befolkning på provinserna tillsammans med städernas storlek.
+ */
+const RURAL_DENSITY: Record<string, number> = {
+  plains: 30,
+  urban: 30,
+  forest: 10,
+  hills: 18,
+  mountain: 6,
+  marsh: 4,
+  desert: 0.5,
+  jungle: 5,
+};
+
+/**
+ * Fördelar varje nations befolkning (scenariots `population`, i tusental) på dess provinser,
+ * efter städernas storlek plus landsbygd efter yta och terräng. Har nationen `colonialPopulation`
+ * fördelas den på kolonierna och `population` på kärnlandet. Nationer utan siffra får en
+ * uppskattning direkt ur städer och landsbygd.
+ */
+function distributePopulation(provinces: Record<string, Province>, map: MapData, scenario: ScenarioData) {
+  const meta = new Map(map.provinces.map((p) => [p.id, p]));
+  const weight = (p: Province) => {
+    const m = meta.get(p.id)!;
+    return (m.cityPop ?? 0) / 1000 + ((m.areaKm2 ?? 0) * (RURAL_DENSITY[p.terrain] ?? 10)) / 1000;
+  };
+  const byOwner = new Map<string, Province[]>();
+  for (const id of Object.keys(provinces).sort()) {
+    const p = provinces[id]!;
+    (byOwner.get(p.owner) ?? byOwner.set(p.owner, []).get(p.owner)!).push(p);
+  }
+  const spread = (list: Province[], total: number) => {
+    const sum = list.reduce((s, p) => s + weight(p), 0);
+    for (const p of list) p.population = Math.round((sum > 0 ? (total * weight(p)) / sum : total / list.length) * 10) / 10;
+  };
+  const nations = new Map(scenario.nations.map((n) => [n.tag, n]));
+  for (const [tag, list] of byOwner) {
+    const n = nations.get(tag);
+    if (n?.population === undefined) {
+      for (const p of list) p.population = Math.round(weight(p) * 10) / 10;
+    } else if (n.colonialPopulation !== undefined) {
+      const core = list.filter((p) => !p.colonial), colonies = list.filter((p) => p.colonial);
+      spread(core.length ? core : list, n.population);
+      if (colonies.length) spread(colonies, n.colonialPopulation);
+    } else {
+      spread(list, n.population);
+    }
+  }
 }

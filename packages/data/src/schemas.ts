@@ -55,6 +55,8 @@ export const ProvinceSetupSchema = z.object({
   terrain: terrain.optional(),
   infra: z.number().min(0).max(1).optional(),
   name: z.string().min(1).optional(),
+  /** Koloni: provinsens befolkning räknas med en liten andel för rekrytering. */
+  colonial: z.boolean().optional(),
   /** Industrikapacitet (IC). Utan värde räknas den fram ur städernas storlek och infrastrukturen. */
   industry: z.number().min(0).optional(),
   /** Flodhamn som kan ta emot sjöförsörjning trots att provinsen saknar kust (t.ex. Yangtze till Wuhan). */
@@ -73,6 +75,14 @@ export const NationSchema = z.object({
   capital: provinceId.optional(),
   /** Truppernas kvalitet som faktor på stridskraften (standard 1). */
   quality: z.number().min(0.2).max(2).optional(),
+  /** Befolkning i tusental: kärnlandet, eller hela landet om colonialPopulation saknas. */
+  population: z.number().min(0).optional(),
+  /** Befolkning i kolonierna, i tusental. */
+  colonialPopulation: z.number().min(0).optional(),
+  /** Arbetskraftspool vid start, i tusental. Standard: ett halvårs rekryter. */
+  manpower: z.number().min(0).optional(),
+  /** Mobiliseringslag vid start. */
+  mobilization: z.enum(["volunteer", "limited", "extensive", "total"]).default("limited"),
 });
 
 export const UnitTypeSchema = z.object({
@@ -87,6 +97,8 @@ export const UnitTypeSchema = z.object({
   cost: z.number().positive(),
   /** Kortaste byggtid i dagar. */
   buildDays: z.number().positive(),
+  /** Arbetskraft för en ny division, i tusental man. */
+  manpower: z.number().positive().default(12),
 });
 
 export const UnitSchema = z.object({
@@ -157,6 +169,7 @@ export const EffectSchema = z.union([
   z.object({ fire_event: z.string() }).strict(),
   z.object({ allow_offensive: z.object({ nation: tag, against: tag }) }).strict(),
   z.object({ hold_offensive: z.object({ nation: tag, against: tag, firm: z.boolean().optional() }) }).strict(),
+  z.object({ set_mobilization: z.object({ nation: tag, law: z.enum(["volunteer", "limited", "extensive", "total"]) }) }).strict(),
 ]);
 
 export const EventSchema = z.object({

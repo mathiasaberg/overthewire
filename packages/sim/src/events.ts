@@ -54,6 +54,9 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
   } else if ("allow_offensive" in e) {
     const { nation: n, against } = e.allow_offensive;
     state.aiHold = (state.aiHold ?? []).filter((h) => !(h.nation === n && h.against === against));
+  } else if ("set_mobilization" in e) {
+    const econ = state.economy?.[e.set_mobilization.nation];
+    if (econ) econ.mobilization = e.set_mobilization.law;
   } else if ("hold_offensive" in e) {
     const { nation: n, against, firm } = e.hold_offensive;
     state.aiHold = (state.aiHold ?? []).filter((h) => !(h.nation === n && h.against === against));

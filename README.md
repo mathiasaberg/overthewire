@@ -173,6 +173,25 @@ Klicka på ett land i listan "At war with" i toppfältet för att förhandla fre
 | Motoriserat | 650 | 40 dagar |
 | Pansar | 900 | 50 dagar |
 
+## Arbetskraft
+
+Arbetskraften (manpower, i tusental man) visas i produktionspanelen och på knappen Production.
+
+- **Befolkning:** varje nation har sin folkmängd 1939 i scenariot. Den fördelas på provinserna efter städernas storlek och landsbygd efter yta och terräng. Imperier har separata siffror för kärnland och kolonier.
+- **Rekryter varje dag:** befolkning × mobiliseringsgrad ÷ 365, från egna provinser man kontrollerar. Kolonier ger 10 %, ockuperat land inget. Kolonier är provinser som saknar landförbindelse med huvudstaden och ligger mer än 800 km bort.
+- **Mobilisering** väljs i panelen:
+
+  | Lag | Rekryter per år | Industri |
+  |---|---|---|
+  | Volunteer army | 0,25 % av befolkningen | ×1,05 |
+  | Limited conscription | 0,6 % | ×1 |
+  | Extensive conscription | 1,2 % | ×0,95 |
+  | Total mobilization (bara i krig) | 2,2 % | ×0,85 |
+
+- **Kostnader:** en ny division betalar arbetskraft när den läggs i kön (infanteri, bergs och motoriserat 12k, pansar 10k, kavalleri 8k). Avbryts den kommer arbetskraften tillbaka. Påfyllning kostar typens arbetskraft per förlorad styrkeprocent; räcker poolen inte går påfyllningen långsammare.
+- **AI:n** sparar en månads rekryter till påfyllning innan den beställer nya divisioner.
+- **World 1939:** Tyskland, Sovjet, Frankrike, Polen, Japan, Finland och Schweiz börjar med omfattande värnplikt, USA och dominionerna med frivillig armé. Events: Storbritanniens National Service Act (vid krigsutbrottet) och USA:s första fredstida värnplikt (september 1940).
+
 ## Spara och ladda
 
 - Servern autosparar var 30:e speldag och när den stängs av (Ctrl+C) till `apps/server/saves/autosave.json`.

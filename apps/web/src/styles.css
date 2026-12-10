@@ -295,6 +295,7 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 /* --- Produktion ----------------------------------------------------------- */
 .prodbtn { display: inline-flex; align-items: center; gap: 6px; position: relative; }
 .prodbtn .ic { opacity: 0.75; font-size: 0.9em; }
+.prodbtn .ic.mp::before { content: "·"; margin-right: 6px; }
 .prodbtn .idle { width: 8px; height: 8px; border-radius: 50%; background: #d9822b; box-shadow: 0 0 0 2px rgba(217, 130, 43, 0.3); }
 .prodpanel {
   position: absolute; z-index: 3; left: 12px; bottom: 12px; width: min(440px, calc(100% - 24px));
@@ -328,11 +329,19 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .qeta { width: 74px; text-align: right; font-size: 0.85em; opacity: 0.75; flex: none; }
 .tcost { font-size: 0.82em; opacity: 0.7; white-space: nowrap; }
 .prodqueue button, .prodtypes button { min-height: 0; min-width: 0; padding: 2px 7px; font-size: 0.9em; flex: none; }
-.prodqueue button:disabled { opacity: 0.35; }
+.prodqueue button:disabled, .prodtypes button:disabled { opacity: 0.35; }
+.lawpick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 8px 0 2px; }
+.lawpick button {
+  min-height: 0; padding: 5px 4px; font-size: 0.8em; line-height: 1.15; border: 1px solid rgba(43, 42, 36, 0.35);
+  background: rgba(255, 255, 255, 0.35); border-radius: 3px; cursor: pointer; color: var(--ink);
+}
+.lawpick button.on { background: var(--ink); color: #efe6cf; border-color: var(--ink); }
+.lawpick button:disabled { opacity: 0.4; cursor: default; }
 @media (max-width: 480px) {
   .prodbtn .ic { display: none; }
   .qbar { width: 50px; }
   .tcost { display: none; }
+  .lawpick { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* --- Provinseditor -------------------------------------------------------- */

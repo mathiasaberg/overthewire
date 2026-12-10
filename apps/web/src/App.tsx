@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { dateAt, formatDate, type Order, type Speed } from "@otw/sim";
 import { EventDialog } from "./EventDialog.js";
 import { IncomingPeace, PeaceDialog } from "./PeaceDialog.js";
-import { ProductionPanel } from "./ProductionPanel.js";
+import { formatManpower, ProductionPanel } from "./ProductionPanel.js";
 import { MapCanvas } from "./map/MapCanvas.js";
 import { useGame, type LogEntry } from "./useGame.js";
 
@@ -144,6 +144,7 @@ export function App() {
         ))}
         <button className={`prodbtn ${prodOpen ? "active" : ""}`} onClick={() => setProdOpen((o) => !o)} title="Production (P)">
           Production <span className="ic">{state.economy?.[you.nation]?.ic ?? "–"} IC</span>
+          <span className="ic mp" title="Manpower">{formatManpower(state.economy?.[you.nation]?.manpower ?? 0)}</span>
           {(state.economy?.[you.nation]?.unused ?? 0) > 0.5 && <span className="idle" title="Industry is standing idle" />}
         </button>
         <button className="save" onClick={() => game.send({ type: "save" })} title="Save game">

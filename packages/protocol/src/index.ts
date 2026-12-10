@@ -21,6 +21,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("queueProduction"), unitType: z.string().max(40), count: z.number().int().min(1).max(10) }),
       z.object({ type: z.literal("cancelProduction"), itemId: z.string().max(60) }),
       z.object({ type: z.literal("prioritizeProduction"), itemId: z.string().max(60) }),
+      z.object({ type: z.literal("setMobilization"), law: z.enum(["volunteer", "limited", "extensive", "total"]) }),
     ]),
   }),
   z.object({ type: z.literal("setSpeed"), speed: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]) }),

@@ -12,3 +12,4 @@ export * from "./supply.js";
 export * from "./ai.js";
 export * from "./orders.js";
 export * from "./tick.js";
+export * from "./manpower.js";

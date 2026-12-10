@@ -32,6 +32,10 @@ export interface Province {
   rivers?: ProvinceId[];
   /** Industrikapacitet (IC) för ägaren. */
   industry?: number;
+  /** Befolkning i tusental (ger arbetskraft till ägaren). */
+  population?: number;
+  /** Koloni: befolkningen räknas med en liten andel för rekrytering. */
+  colonial?: boolean;
   /** Kartposition (provinsens mittpunkt) i kartpixlar. */
   x: number;
   y: number;
@@ -86,6 +90,8 @@ export interface UnitType {
   cost?: number;
   /** Kortaste byggtid i dagar (begränsar hur mycket IC en beställning tar emot per dag). */
   buildDays?: number;
+  /** Arbetskraft för en ny division, i tusental man. */
+  manpower?: number;
 }
 
 export interface Unit {
@@ -134,7 +140,9 @@ export type Effect =
   /** Häver AI-återhållsamheten (aiHold) för `nation` mot `against`. */
   | { allow_offensive: { nation: NationTag; against: NationTag } }
   /** Lägger till AI-återhållsamhet (aiHold). */
-  | { hold_offensive: { nation: NationTag; against: NationTag; firm?: boolean } };
+  | { hold_offensive: { nation: NationTag; against: NationTag; firm?: boolean } }
+  /** Byter mobiliseringslag (se manpower.ts). */
+  | { set_mobilization: { nation: NationTag; law: MobilizationLaw } };
 
 export interface EventOption {
   id: string;
@@ -190,8 +198,18 @@ export interface ProductionItem {
 }
 
 /** En nations ekonomi (räknas om en gång per speldag). */
+/** Mobiliseringslag: hur stor del av befolkningen som blir rekryter. Se manpower.ts. */
+export type MobilizationLaw = "volunteer" | "limited" | "extensive" | "total";
+
 export interface NationEconomy {
   queue: ProductionItem[];
+  /** Arbetskraftspool i tusental man. */
+  manpower?: number;
+  /** Rekryter per dag (tusental) senaste dagen. */
+  manpowerGrowth?: number;
+  mobilization?: MobilizationLaw;
+  /** Andel av påfyllningen som arbetskraften räckte till senaste dagen (0–1). */
+  manpowerFunding?: number;
   /** Total industrikapacitet. */
   ic: number;
   /** IC som gick till påfyllning, produktion respektive inte användes senaste dagen. */

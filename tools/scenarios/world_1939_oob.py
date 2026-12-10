@@ -532,6 +532,7 @@ YANGTZE_PORTS = ["zhenjiang", "nanking", "maanshan", "tongling", "anqing", "jiuj
 WARS = [["GER", "POL"], ["CHI", "JAP"]]
 # Industri (IC) 1939: ungefärliga nivåer för stormakterna och de krigförande, i proportion till
 # industriproduktionen 1938–39. Kolonier (provinser som inte hänger ihop med huvudstaden över land)
+# (provinser som inte hänger ihop med huvudstaden och ligger mer än COLONY_MIN_KM bort)
 # räknas med COLONIAL_WEIGHT. Övriga nationer behåller IC ur städernas storlek, med samma kolonivikt.
 IC_TARGET = {
     "GER": 165, "ENG": 135, "FRA": 95, "SOV": 175, "USA": 260, "ITA": 65, "JAP": 95, "POL": 25,
@@ -541,6 +542,49 @@ IC_TARGET = {
     "CUB": 2, "AFG": 1,
 }
 COLONIAL_WEIGHT = 0.3
+
+# Befolkning 1939 i tusental (Wikipedia, "List of countries by population in 1939"; uppskattning
+# där landet saknas i listan). För imperier delas siffran i kärnland och kolonier; listans
+# siffra för Japan innehåller ockuperade Kina och Manchukuo, som här är egna nationer.
+POPULATION = {
+    "GER": 86755, "SOV": 170919, "POL": 34849, "BRA": 40289, "ROM": 19934, "MEX": 19320,
+    "TUR": 17370, "EGY": 16492, "YUG": 15490, "SIA": 15023, "PER": 14340, "ARG": 13948, "CAN": 11267,
+    "SAF": 10644, "HUN": 9129, "COL": 8896, "AST": 8260, "GRE": 7222, "AFG": 6970, "PRU": 6572,
+    "BUL": 6458, "SWE": 6341, "NEP": 6087, "CHL": 4914, "CUB": 4235, "SWI": 4210, "DEN": 3840,
+    "FIN": 3700, "IRQ": 3698, "VEN": 3628, "IRE": 2960, "NOR": 2945, "YEM": 2775, "HAI": 2707,
+    "SAU": 2670, "BOL": 2659, "SLK": 2655, "LIT": 2575, "ECU": 2412, "GUA": 2150, "LAT": 1995,
+    "URU": 1953, "NZL": 1707, "DOM": 1634, "SAL": 1460, "EST": 1134, "HON": 1097, "PAR": 932,
+    "MON": 819, "NIC": 806, "LIB": 780, "COS": 623, "PAN": 605, "BHU": 470, "DAN": 408, "OMA": 386,
+    "LUX": 295, "ICL": 119,
+    # Uppskattningar (saknas i listan som egna länder)
+    "PHI": 16000, "MAN": 43000, "SIK": 4000, "TIB": 1000, "TAN": 80,
+    # Kina: fria Kina 267,6 miljoner plus ockuperade områden (cirka 163 miljoner) som Kina äger
+    # men inte kontrollerar och därför inte rekryterar från.
+    "CHI": 430000,
+}
+# Imperier: (kärnland, kolonier) i tusental.
+POPULATION_SPLIT = {
+    "ENG": (47760, 490414), "FRA": (41500, 70024), "JAP": (72000, 28800), "USA": (131000, 2500),
+    "HOL": (8780, 69586), "ITA": (44300, 13297), "BEL": (8400, 14091), "POR": (7700, 10895),
+    "SPA": (25800, 1023),
+}
+# Mobiliseringslag 1 september 1939 (standard: begränsad värnplikt).
+MOBILIZATION = {
+    "GER": "extensive", "SOV": "extensive", "FRA": "extensive", "POL": "extensive", "JAP": "extensive",
+    "FIN": "extensive", "SWI": "extensive",
+    "USA": "volunteer", "CAN": "volunteer", "AST": "volunteer", "NZL": "volunteer", "SAF": "volunteer",
+    "IRE": "volunteer",
+}
+# Arbetskraftspool vid start (tusental); övriga får ett halvårs rekryter.
+MANPOWER = {
+    "GER": 1200, "SOV": 3000, "FRA": 900, "ENG": 300, "ITA": 700, "JAP": 800, "USA": 150, "POL": 400,
+    "CHI": 1500,
+}
+# Kolonier: provinser som inte hänger ihop med huvudstaden över land och ligger längre bort än så.
+COLONY_MIN_KM = 800
+# Kärnland som räknas så trots att det saknar landförbindelse: (lon0, lon1, lat0, lat1).
+# Japans huvudöar (Hokkaido, Kyushu och Shikoku hänger inte ihop med Honshu på kartan).
+CORE_BOX = {"JAP": (129.5, 146.0, 30.0, 45.6)}
 
 # Truppkvalitet (faktor på stridskraften) tills forskning och doktriner finns. Speglar ledning,
 # eldkraft och taktik 1939–40: tysk taktisk överlägsenhet, Röda arméns problem efter utrensningarna,
@@ -567,6 +611,44 @@ def industry_for(city_pop, infra):
     return round(base * (0.5 + infra) * 100) / 100
 
 
+def mark_colonies(scen, provs):
+    """Sätter colonial: true på provinser som inte hänger ihop med huvudstaden och ligger långt bort."""
+    setup = scen["provinces"]
+    by_id = {p["id"]: p for p in provs}
+
+    def owner(p):
+        return setup.get(p["id"], {}).get("owner") or p["owner1939"]
+
+    def km(a, b):
+        dlon = math.radians(((a["lon"] - b["lon"] + 540) % 360) - 180)
+        la, lb = math.radians(a["lat"]), math.radians(b["lat"])
+        return 6371 * math.acos(min(1, math.sin(la) * math.sin(lb) + math.cos(la) * math.cos(lb) * math.cos(dlon)))
+
+    for entry in setup.values():
+        entry.pop("colonial", None)
+    for n in scen["nations"]:
+        cap = n.get("capital")
+        if not cap or cap not in by_id:
+            continue
+        tag = n["tag"]
+        core = {cap}
+        stack = [cap]
+        while stack:
+            cur = stack.pop()
+            for nb in by_id[cur]["neighbors"]:
+                if nb in by_id and nb not in core and owner(by_id[nb]) == tag:
+                    core.add(nb)
+                    stack.append(nb)
+        box = CORE_BOX.get(tag)
+        for p in provs:
+            if box and box[0] <= p["lon"] <= box[1] and box[2] <= p["lat"] <= box[3]:
+                continue
+            if owner(p) == tag and p["id"] not in core and km(p, by_id[cap]) > COLONY_MIN_KM:
+                setup.setdefault(p["id"], {})["colonial"] = True
+    for pid in [k for k, v in setup.items() if not v]:
+        del setup[pid]
+
+
 def calibrate_industry(scen, provs, controller):
     setup = scen["provinces"]
     nations = {n["tag"]: n for n in scen["nations"]}
@@ -575,20 +657,8 @@ def calibrate_industry(scen, provs, controller):
     def owner(p):
         return setup.get(p["id"], {}).get("owner") or p["owner1939"]
 
-    # Kärnland: provinser som hänger ihop med huvudstaden över land (via samma ägare).
-    core = set()
-    for tag, n in nations.items():
-        cap = n.get("capital")
-        if not cap or cap not in by_id:
-            continue
-        stack = [cap]
-        core.add(cap)
-        while stack:
-            cur = stack.pop()
-            for nb in by_id[cur]["neighbors"]:
-                if nb in by_id and nb not in core and owner(by_id[nb]) == tag:
-                    core.add(nb)
-                    stack.append(nb)
+    # Kärnland: allt som inte är koloni (se mark_colonies).
+    core = {p["id"] for p in provs if not setup.get(p["id"], {}).get("colonial")}
     raw = {}
     for p in provs:
         o = owner(p)
@@ -664,6 +734,7 @@ def main():
         names[k] = names.get(k, 0) + 1
     problems += [f"Dubblettnamn: {o} {n}" for (o, n), c in names.items() if c > 1]
 
+    mark_colonies(scen, provs)
     calibrate_industry(scen, provs, controller)
     for pid in YANGTZE_PORTS:
         scen["provinces"].setdefault(pid, {})["port"] = True
@@ -671,6 +742,18 @@ def main():
     scen["wars"] = sorted([sorted(w) for w in WARS])
     scen["militaryAccess"] = [list(a) for a in ACCESS]
     scen["aiHold"] = AI_HOLD
+    for n in scen["nations"]:
+        t = n["tag"]
+        for k in ("population", "colonialPopulation", "manpower", "mobilization"):
+            n.pop(k, None)
+        if t in POPULATION_SPLIT:
+            n["population"], n["colonialPopulation"] = POPULATION_SPLIT[t]
+        elif t in POPULATION:
+            n["population"] = POPULATION[t]
+        if t in MANPOWER:
+            n["manpower"] = MANPOWER[t]
+        if t in MOBILIZATION:
+            n["mobilization"] = MOBILIZATION[t]
     for n in scen["nations"]:
         if n["tag"] in QUALITY:
             n["quality"] = QUALITY[n["tag"]]

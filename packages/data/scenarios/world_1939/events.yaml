@@ -374,3 +374,53 @@
       text: "Press on regardless"
       ai_weight: 20
       effects: []
+
+- id: british_national_service
+  title: The National Service Act
+  description: >
+    On the day war is declared, Parliament passes the National Service (Armed
+    Forces) Act: all men between 18 and 41 are liable for call-up.
+  fire_for: [ENG]
+  trigger:
+    all:
+      - at_war: { a: ENG, b: GER }
+      - not: { flag: british_national_service_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: conscription
+      text: "Call up the nation"
+      historical: true
+      ai_weight: 95
+      effects:
+        - set_mobilization: { nation: ENG, law: extensive }
+        - set_flag: british_national_service_decided
+    - id: volunteers
+      text: "Keep the present system"
+      ai_weight: 5
+      effects:
+        - set_flag: british_national_service_decided
+
+- id: us_selective_service
+  title: The Selective Training and Service Act
+  description: >
+    As the war in Europe spreads, Congress passes the first peacetime draft in
+    American history.
+  fire_for: [USA]
+  trigger:
+    all:
+      - date_after: 1940-09-16
+      - not: { flag: us_selective_service_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: draft
+      text: "Sign the draft into law"
+      historical: true
+      ai_weight: 90
+      effects:
+        - set_mobilization: { nation: USA, law: limited }
+        - set_flag: us_selective_service_decided
+    - id: no_draft
+      text: "America stays out of Europe's war"
+      ai_weight: 10
+      effects:
+        - set_flag: us_selective_service_decided

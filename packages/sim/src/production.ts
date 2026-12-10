@@ -13,10 +13,14 @@
  * - AI-nationer i krig bygger tills armén är något större än fiendernas (högst en division
  *   per 2 IC); i fred bygger de inget.
  *
+ * Arbetskraft (se manpower.ts): nya divisioner betalar arbetskraft när de läggs i kön, och
+ * påfyllning kostar arbetskraft per förlorad styrkeprocent. Mobiliseringslagen påverkar IC.
+ *
  * Kostnader är i "IC-dagar": en division som kostar 450 tar 450 IC under en dag, eller
  * 15 IC per dag i 30 dagar.
  */
 import { hasAccess, isHostile } from "./diplomacy.js";
+import { lawOf, manpowerCost, manpowerGrowthAll, MOBILIZATION } from "./manpower.js";
 import type { GameState, NationEconomy, NationTag, Province, ProvinceId, Unit, UnitTypeId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -36,7 +40,20 @@ const ARMS_RACE = 1.2;
 export const MAX_QUEUE = 30;
 
 export function emptyEconomy(): NationEconomy {
-  return { queue: [], ic: 0, reinforce: 0, production: 0, unused: 0, reinforceFunding: 1, nextItem: 1, built: {} };
+  return {
+    queue: [],
+    manpower: 0,
+    manpowerGrowth: 0,
+    mobilization: "limited",
+    manpowerFunding: 1,
+    ic: 0,
+    reinforce: 0,
+    production: 0,
+    unused: 0,
+    reinforceFunding: 1,
+    nextItem: 1,
+    built: {},
+  };
 }
 
 export function economyOf(state: GameState, tag: NationTag): NationEconomy {
@@ -83,6 +100,14 @@ export function queueProduction(state: GameState, tag: NationTag, type: UnitType
   const econ = economyOf(state, tag);
   const n = Math.max(1, Math.min(10, Math.floor(count)));
   if (econ.queue.length + n > MAX_QUEUE) return `The production queue is full (max ${MAX_QUEUE})`;
+  const mp = manpowerCost(state, type);
+  const pool = econ.manpower ?? 0;
+  if (pool < mp * n) {
+    return n === 1 || pool < mp
+      ? `Not enough manpower (${Math.floor(pool)}k available, ${mp}k needed)`
+      : `Not enough manpower for ${n} divisions (${Math.floor(pool)}k available, ${mp * n}k needed)`;
+  }
+  econ.manpower = pool - mp * n;
   for (let i = 0; i < n; i++) econ.queue.push({ id: `${tag}-p${econ.nextItem++}`, type, progress: 0, daily: 0 });
   return null;
 }
@@ -91,7 +116,9 @@ export function cancelProduction(state: GameState, tag: NationTag, itemId: strin
   const econ = economyOf(state, tag);
   const i = econ.queue.findIndex((q) => q.id === itemId);
   if (i < 0) return "That order is no longer in the queue";
-  econ.queue.splice(i, 1);
+  const [item] = econ.queue.splice(i, 1);
+  // Arbetskraften återgår till poolen; investerad IC går förlorad.
+  econ.manpower = (econ.manpower ?? 0) + manpowerCost(state, item!.type);
   return null;
 }
 
@@ -114,6 +141,7 @@ export function reinforceRate(state: GameState, unit: Unit, supply: number): num
 /** Körs en gång per speldag. */
 export function runEconomy(state: GameState, events: SimEvent[]) {
   const icOf = industryAll(state);
+  const growthOf = manpowerGrowthAll(state);
   const unitsOf = new Map<NationTag, Unit[]>();
   for (const id of Object.keys(state.units).sort()) {
     const u = state.units[id]!;
@@ -127,20 +155,36 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       continue;
     }
     const econ = economyOf(state, tag);
-    const ic = icOf.get(tag) ?? 0;
+    const ic = (icOf.get(tag) ?? 0) * MOBILIZATION[lawOf(state, tag)].icFactor;
     econ.ic = round1(ic);
 
+    // Total mobilisering gäller bara i krig.
+    if (econ.mobilization && MOBILIZATION[econ.mobilization].warOnly && !state.wars.some(([a, b]) => a === tag || b === tag)) {
+      econ.mobilization = "extensive";
+    }
+
+    // 0. Nya rekryter.
+    const growth = growthOf.get(tag) ?? 0;
+    econ.manpowerGrowth = Math.round(growth * 100) / 100;
+    econ.manpower = (econ.manpower ?? 0) + growth;
+
     // 1. Påfyllning: vad behövs i morgon för försörjda enheter som saknar styrka?
-    let need = 0;
+    //    Kostar IC (högst hälften) och arbetskraft; det som räcker minst styr takten.
+    let need = 0, needMp = 0;
     for (const u of unitsOf.get(tag) ?? []) {
       if (u.strength >= 100) continue;
       const s = state.supply?.[tag]?.[u.location] ?? 0;
       if (s < 0.75) continue;
       const points = Math.min(100 - u.strength, REINFORCE_PER_HOUR * s * 24);
       need += points * buildCost(state, u.type).cost * REINFORCE_COST_PER_POINT;
+      needMp += (points / 100) * manpowerCost(state, u.type);
     }
-    const toReinforce = Math.min(need, ic * MAX_REINFORCE_SHARE);
-    econ.reinforceFunding = need > 0 ? toReinforce / need : 1;
+    const icFunding = need > 0 ? Math.min(1, (ic * MAX_REINFORCE_SHARE) / need) : 1;
+    const mpFunding = needMp > 0 ? Math.min(1, econ.manpower / needMp) : 1;
+    econ.manpowerFunding = round2(mpFunding);
+    econ.reinforceFunding = Math.min(icFunding, mpFunding);
+    const toReinforce = need * econ.reinforceFunding;
+    econ.manpower = Math.max(0, econ.manpower - needMp * econ.reinforceFunding);
     econ.reinforce = round1(toReinforce);
 
     // 2. AI fyller på kön.
@@ -289,9 +333,14 @@ function planAIProduction(state: GameState, tag: NationTag, available: number) {
     const { cost, days } = buildCost(state, q.type);
     return s + Math.min(cost / days, cost - q.progress);
   }, 0);
+  // Spara arbetskraft till påfyllning: bygg bara på det som överstiger en månads rekryter.
+  const reserve = (econ.manpowerGrowth ?? 0) * 30;
   while (capacity() < available && econ.queue.length < MAX_QUEUE / 2 && own < target) {
-    own++;
     const type = cycle[(econ.nextItem - 1) % cycle.length]!;
+    const mp = manpowerCost(state, type);
+    if ((econ.manpower ?? 0) - mp < reserve) break;
+    own++;
+    econ.manpower = (econ.manpower ?? 0) - mp;
     econ.queue.push({ id: `${tag}-p${econ.nextItem++}`, type, progress: 0, daily: 0 });
   }
 }
@@ -299,6 +348,10 @@ function planAIProduction(state: GameState, tag: NationTag, available: number) {
 function ordinal(n: number): string {
   const s = n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
   return `${n}${s}`;
+}
+
+function round2(x: number): number {
+  return Math.round(x * 100) / 100;
 }
 
 function round1(x: number): number {

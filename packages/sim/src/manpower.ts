@@ -1,0 +1,71 @@
+/**
+ * Arbetskraft (manpower), i tusental man.
+ *
+ * - Varje provins har en befolkning. Egna, kontrollerade provinser ger rekryter varje dag:
+ *   befolkning × mobiliseringsgrad per år ÷ 365. Kolonier ger 10 %, ockuperat land inget.
+ * - Mobiliseringen är en lag som spelaren väljer. Högre mobilisering ger fler rekryter men
+ *   tar folk från industrin (lägre IC). Total mobilisering kräver krig.
+ * - En ny division kostar arbetskraft när den läggs i kön (återbetalas om den avbryts).
+ *   Påfyllning kostar typens arbetskraft per förlorad styrkeprocent.
+ * - Är poolen tom fylls inget på och inget nytt kan beställas.
+ */
+import type { GameState, MobilizationLaw, NationTag, UnitTypeId } from "./state.js";
+
+export interface MobilizationInfo {
+  /** Namn som visas för spelaren (engelska). */
+  name: string;
+  /** Andel av befolkningen som blir rekryter per år. */
+  rate: number;
+  /** Faktor på industrikapaciteten. */
+  icFactor: number;
+  /** Kräver att nationen är i krig. */
+  warOnly?: boolean;
+}
+
+export const MOBILIZATION: Record<MobilizationLaw, MobilizationInfo> = {
+  volunteer: { name: "Volunteer army", rate: 0.0025, icFactor: 1.05 },
+  limited: { name: "Limited conscription", rate: 0.006, icFactor: 1 },
+  extensive: { name: "Extensive conscription", rate: 0.012, icFactor: 0.95 },
+  total: { name: "Total mobilization", rate: 0.022, icFactor: 0.85, warOnly: true },
+};
+export const MOBILIZATION_LAWS: MobilizationLaw[] = ["volunteer", "limited", "extensive", "total"];
+
+/** Andel av en kolonis befolkning som räknas för rekrytering. */
+export const COLONIAL_SHARE = 0.1;
+/** Arbetskraft för en division om enhetstypen inte anger något (tusental). */
+const DEFAULT_MANPOWER = 12;
+
+export function lawOf(state: GameState, tag: NationTag): MobilizationLaw {
+  return state.economy?.[tag]?.mobilization ?? "limited";
+}
+
+/** Arbetskraft (tusental) för en ny division av typen. */
+export function manpowerCost(state: GameState, type: UnitTypeId): number {
+  return state.unitTypes[type]?.manpower ?? DEFAULT_MANPOWER;
+}
+
+/** Rekryter per dag (tusental) för alla nationer, med nuvarande mobilisering. */
+export function manpowerGrowthAll(state: GameState): Map<NationTag, number> {
+  const base = new Map<NationTag, number>();
+  for (const id of Object.keys(state.provinces).sort()) {
+    const p = state.provinces[id]!;
+    if (!p.population || p.owner !== p.controller) continue;
+    const pop = p.population * (p.colonial ? COLONIAL_SHARE : 1);
+    base.set(p.owner, (base.get(p.owner) ?? 0) + pop);
+  }
+  const out = new Map<NationTag, number>();
+  for (const [tag, pop] of base) out.set(tag, (pop * MOBILIZATION[lawOf(state, tag)].rate) / 365);
+  return out;
+}
+
+/** Byter mobiliseringslag. Returnerar ett felmeddelande (engelska) eller null. */
+export function setMobilization(state: GameState, tag: NationTag, law: MobilizationLaw): string | null {
+  const info = MOBILIZATION[law];
+  if (!info) return "Unknown mobilization law";
+  if (info.warOnly && !state.wars.some(([a, b]) => a === tag || b === tag)) return `${info.name} requires being at war`;
+  state.economy ??= {};
+  const econ = state.economy[tag];
+  if (!econ) return "Your nation has no economy";
+  econ.mobilization = law;
+  return null;
+}
