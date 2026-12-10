@@ -10,6 +10,7 @@ import {
   warScore,
   industryOf,
   economyOf,
+  supplyAt,
   power,
   deployLocation,
   type GameState,
@@ -509,18 +510,36 @@ describe("produktion", () => {
     expect(applyOrder(s, "POL", { type: "cancelProduction", itemId: second!.id }).ok).toBe(false);
   });
 
-  it("påfyllning kostar IC och tar högst hälften", () => {
+  it("förnödenheter: IC fyller lagret, trupperna förbrukar, påfyllning tar av lagret", () => {
     const s = eco();
     for (let i = 0; i < 6; i++) addUnit(s, `g${i}`, "GER", "a").strength = 50;
     s.supply = { GER: { a: 1, b: 1, c: 1 } };
+    const econ = economyOf(s, "GER");
+    econ.supplies = 0;
+    econ.supplyTargetDays = 0;
     run(s, 24);
-    // Behov: 6 enheter × 1,2 poäng × 1 IC = 7,2 IC < 15 → fullt finansierat.
-    expect(s.economy.GER!.reinforce).toBeCloseTo(7.2, 1);
-    expect(s.economy.GER!.reinforceFunding).toBe(1);
-    for (let i = 6; i < 20; i++) addUnit(s, `g${i}`, "GER", "a").strength = 50;
+    // Förbrukning: 6 × 0,4 × 50 % = 1,2. Påfyllning: 6 enheter × 1,2 poäng × 1 = 7,2.
+    expect(econ.supplyUsed).toBeCloseTo(1.2, 1);
+    expect(econ.reinforce).toBeCloseTo(7.2, 1);
+    expect(econ.supplyProduced).toBeCloseTo(8.4, 1);
+    expect(econ.production).toBe(0);
+    expect(econ.unused).toBeCloseTo(30 - 8.4, 1);
+    expect(econ.reinforceFunding).toBe(1);
+    expect(econ.supplyFactor).toBe(1);
+
+    // Lagermål: 30 dagar → en tiondel av det som saknas tillverkas extra per dag.
+    applyOrder(s, "GER", { type: "setSupplyTarget", days: 30 });
     run(s, 24);
-    expect(s.economy.GER!.reinforce).toBe(15);
-    expect(s.economy.GER!.reinforceFunding).toBeLessThan(1);
+    expect(econ.supplies).toBeGreaterThan(5);
+
+    // Utan IC tar lagret slut: trupperna får en del, påfyllningen stannar.
+    for (const p of Object.values(s.provinces)) p.industry = 0;
+    econ.supplies = 0.6;
+    run(s, 24);
+    expect(econ.supplyFactor).toBeCloseTo(0.5, 1);
+    expect(econ.reinforceFunding).toBe(0);
+    // Försörjningen som når fram: 25 % + 75 % × lagrets andel.
+    expect(supplyAt(s, s.units.g0!)).toBeCloseTo(0.25 + 0.75 * 0.5, 1);
   });
 });
 

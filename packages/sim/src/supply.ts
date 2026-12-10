@@ -192,8 +192,16 @@ function nationSupply(
 
 /** Försörjningsnivå 0–1 där enheten står (0 om den står på mark nationen inte kontrollerar). */
 export function supplyAt(state: GameState, unit: Unit): number {
-  return state.supply?.[unit.owner]?.[unit.location] ?? 0;
+  const level = state.supply?.[unit.owner]?.[unit.location] ?? 0;
+  if (level <= 0) return 0;
+  // Räcker inte nationens förnödenhetslager når bara en del fram (lägst 25 %: enheterna
+  // lever på det de har och det som finns på plats).
+  const f = state.economy?.[unit.owner]?.supplyFactor ?? 1;
+  return f >= 1 ? level : Math.round(level * (STOCKOUT_FLOOR + (1 - STOCKOUT_FLOOR) * f) * 100) / 100;
 }
+
+/** Försörjning (andel) som når fram när nationens lager är helt tomt. */
+export const STOCKOUT_FLOOR = 0.25;
 
 /** Stridskraftsfaktor av försörjning: full försörjning 1, ingen försörjning 0,5. */
 export function supplyCombatFactor(state: GameState, unit: Unit): number {

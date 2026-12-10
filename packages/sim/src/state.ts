@@ -92,6 +92,8 @@ export interface UnitType {
   buildDays?: number;
   /** Arbetskraft för en ny division, i tusental man. */
   manpower?: number;
+  /** Förnödenheter per dag vid full styrka (dubbelt i strid). */
+  supplyUse?: number;
 }
 
 export interface Unit {
@@ -210,9 +212,21 @@ export interface NationEconomy {
   mobilization?: MobilizationLaw;
   /** Andel av påfyllningen som arbetskraften räckte till senaste dagen (0–1). */
   manpowerFunding?: number;
+  /** Förnödenhetslager (1 IC under en dag tillverkar 1 förnödenhet). */
+  supplies?: number;
+  /** Lagermål i dagars förbrukning; IC går till förnödenheter tills målet nås. */
+  supplyTargetDays?: number;
+  /** Tillverkade, förbrukade (trupper) och till påfyllning använda förnödenheter senaste dagen. */
+  supplyProduced?: number;
+  supplyUsed?: number;
+  /** Andel av truppernas behov som lagret räckte till senaste dagen (0–1). */
+  supplyFactor?: number;
   /** Total industrikapacitet. */
   ic: number;
-  /** IC som gick till påfyllning, produktion respektive inte användes senaste dagen. */
+  /**
+   * Senaste dagen: förnödenheter som gick till påfyllning (reinforce), och IC som gick till
+   * produktion respektive inte användes. IC till förnödenheter är `supplyProduced`.
+   */
   reinforce: number;
   production: number;
   unused: number;

@@ -43,6 +43,13 @@ const count: Record<string, number> = {};
 for (const u of Object.values(state.units)) count[u.owner] = (count[u.owner] ?? 0) + 1;
 console.log("Enheter:", ["GER", "POL", "SOV", "FRA", "ENG", "JAP", "CHI"].map((t) => `${t} ${count[t] ?? 0}`).join(", "));
 console.log(
+  "Förnödenheter:",
+  ["GER", "SOV", "FRA", "ENG", "ITA", "JAP", "CHI"].map((t) => {
+    const e = state.economy[t];
+    return e ? `${t} lager ${Math.round(e.supplies ?? 0)}, IC ${e.supplyProduced}/${e.ic}, andel ${Math.round((e.supplyFactor ?? 1) * 100)} %` : `${t} –`;
+  }).join("; "),
+);
+console.log(
   "Arbetskraft (tusental):",
   ["GER", "SOV", "FRA", "ENG", "ITA", "JAP", "CHI"].map((t) => {
     const e = state.economy[t];

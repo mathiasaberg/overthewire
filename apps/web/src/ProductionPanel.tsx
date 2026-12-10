@@ -4,7 +4,7 @@ import {
   industryOf,
   lawOf,
   manpowerCost,
-  MAX_REINFORCE_SHARE,
+  SUPPLY_TARGETS,
   MOBILIZATION,
   MOBILIZATION_LAWS,
   type GameState,
@@ -36,7 +36,7 @@ export function ProductionPanel({
   const color = state.nations[you]?.color ?? "#777";
   const industry = industryOf(state, you);
   const ic = econ?.ic ?? Math.round(industry.total * 10) / 10;
-  const reinforce = econ?.reinforce ?? 0;
+  const supplyIc = econ?.supplyProduced ?? 0;
   const production = econ?.production ?? 0;
   const unused = econ?.unused ?? ic;
   const pct = (x: number) => `${ic > 0 ? (100 * x) / ic : 0}%`;
@@ -46,6 +46,10 @@ export function ProductionPanel({
   const manpower = econ?.manpower ?? 0;
   const law = lawOf(state, you);
   const atWar = state.wars.some(([a, b]) => a === you || b === you);
+  const stock = econ?.supplies ?? 0;
+  const used = econ?.supplyUsed ?? 0;
+  const dailyUse = used + (econ?.reinforce ?? 0);
+  const targetDays = econ?.supplyTargetDays ?? 30;
 
   return (
     <div className="prodpanel" role="dialog" aria-label="Production">
@@ -63,13 +67,13 @@ export function ProductionPanel({
         </span>
       </div>
       <div className="icbar" title="How industry was used yesterday">
-        <div className="seg reinforce" style={{ width: pct(reinforce) }} />
+        <div className="seg supplies" style={{ width: pct(supplyIc) }} />
         <div className="seg production" style={{ width: pct(production) }} />
         <div className="seg unused" style={{ width: pct(unused) }} />
       </div>
       <div className="iclegend">
         <span>
-          <i className="reinforce" /> Reinforcement {reinforce}
+          <i className="supplies" /> Supplies {supplyIc}
         </span>
         <span>
           <i className="production" /> Production {production}
@@ -78,11 +82,44 @@ export function ProductionPanel({
           <i className="unused" /> Unused {unused}
         </span>
       </div>
+
+      <h3>Supplies</h3>
+      <div className="icline">
+        <strong>{Math.floor(stock).toLocaleString("en-US")}</strong>
+        <span className="icsub">
+          in stock · troops used {used}
+          {(econ?.reinforce ?? 0) > 0 && ` + ${econ?.reinforce} for reinforcement`} yesterday
+          {dailyUse > 0 && ` · ${Math.floor(stock / dailyUse)} days left`}
+        </span>
+      </div>
+      <div className="lawpick five" role="radiogroup" aria-label="Supply stockpile target">
+        {SUPPLY_TARGETS.map((d) => (
+          <button
+            key={d}
+            role="radio"
+            aria-checked={d === targetDays}
+            className={d === targetDays ? "on" : ""}
+            title={d === 0 ? "Produce only what is used each day" : `Build up a stockpile of ${d} days of use`}
+            onClick={() => d !== targetDays && onOrder({ type: "setSupplyTarget", days: d })}
+          >
+            {d === 0 ? "No stock" : `${d} days`}
+          </button>
+        ))}
+      </div>
+      <p className="prodnote">
+        Industry makes supplies first (what the troops use, plus a tenth of what is missing to the stockpile target);
+        the rest goes to production. Reinforcement takes supplies and manpower.
+      </p>
+      {econ && (econ.supplyFactor ?? 1) < 0.999 && (
+        <p className="prodnote warn">
+          Supplies have run out: the troops receive only {Math.round((econ.supplyFactor ?? 0) * 100)}% of what they need.
+        </p>
+      )}
       {econ && econ.reinforceFunding < 0.999 && (
         <p className="prodnote warn">
           {(econ.manpowerFunding ?? 1) <= econ.reinforceFunding + 1e-6
             ? `Not enough manpower to replace losses: reinforcement runs at ${Math.round(econ.reinforceFunding * 100)}% speed.`
-            : `Losses exceed what industry can replace: reinforcement runs at ${Math.round(econ.reinforceFunding * 100)}% speed (at most ${MAX_REINFORCE_SHARE * 100}% of industry goes to reinforcement).`}
+            : `Not enough supplies to replace losses: reinforcement runs at ${Math.round(econ.reinforceFunding * 100)}% speed.`}
         </p>
       )}
 

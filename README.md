@@ -160,7 +160,7 @@ Klicka på ett land i listan "At war with" i toppfältet för att förhandla fre
 Öppna med knappen **Production** i nederkanten eller tangenten **P**. Knappen visar din industrikapacitet (IC). En orange prick betyder att industri står oanvänd.
 
 - **Industrikapacitet:** varje provins har IC efter storleken på sin största ort: 0,3 utan stad, upp till 4 för en miljonstad. Värdet multipliceras med (0,5 + infrastruktur), så utvecklade länder får mer ut av sina städer. Ett scenario kan ange IC per provins (`industry`), som World 1939 gör. Ockuperade provinser ger ockupanten 30 %.
-- **Varje dag går IC först till påfyllning av förluster**, men högst hälften. Räcker det inte fylls enheterna på långsammare, vilket panelen visar. Påfyllningen kostar 1 % av divisionens pris per styrkepoäng.
+- **Varje dag går IC först till förnödenheter:** det trupperna och påfyllningen förbrukar, plus en tiondel av det som saknas till lagermålet (0, 15, 30, 60 eller 90 dagars förbrukning, valt i panelen; standard 30). 1 IC under en dag blir 1 förnödenhet.
 - **Resten går till kön**, uppifrån och ned. Varje beställning tar emot högst pris ÷ byggtid IC per dag, så flera divisioner byggs parallellt när IC räcker. Beställningar kan flyttas först (↑) eller avbrytas (✕). Investerad IC går förlorad vid avbrott.
 - **Färdiga divisioner** sätts in i huvudstaden, eller närmaste egna provins med god försörjning, med 30 % organisation. Når huvudstaden ingen front över land (till exempel Japan) sätts de in i den egna provins som ligger närmast fronten, som Korea.
 - **AI:n** bygger bara i krig, och bara tills den har ungefär 20 % fler divisioner än fienderna tillsammans (högst en division per 2 IC).
@@ -172,6 +172,13 @@ Klicka på ett land i listan "At war with" i toppfältet för att förhandla fre
 | Bergsinfanteri | 520 | 35 dagar |
 | Motoriserat | 650 | 40 dagar |
 | Pansar | 900 | 50 dagar |
+
+## Förnödenheter
+
+- **Lager:** varje nation har ett förnödenhetslager som IC fyller på (se Produktion). Vid start räcker det till 30 dagars förbrukning.
+- **Förbrukning per division och dag vid full styrka:** kavalleri 0,3, infanteri 0,4, bergs 0,45, motoriserat 0,6, pansar 0,8. Dubbelt i strid. Enheter förbrukar bara den andel som når fram genom försörjningsnätet.
+- **Brist:** räcker lagret inte får alla enheter samma andel av sitt behov. Försörjningen som når fram blir då nätets nivå × (25 % + 75 % × andelen), så tomma lager ger lägre stridskraft och långsammare återhämtning men nöter inte ned enheterna som en inringning.
+- **Påfyllning** kostar förnödenheter (1 % av divisionens pris per styrkepoäng) och arbetskraft, och tas ur det som blir över när trupperna fått sitt.
 
 ## Arbetskraft
 

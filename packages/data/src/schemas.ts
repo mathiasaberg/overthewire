@@ -99,6 +99,8 @@ export const UnitTypeSchema = z.object({
   buildDays: z.number().positive(),
   /** Arbetskraft för en ny division, i tusental man. */
   manpower: z.number().positive().default(12),
+  /** Förnödenheter per dag vid full styrka (dubbelt i strid). */
+  supplyUse: z.number().min(0).default(0.4),
 });
 
 export const UnitSchema = z.object({

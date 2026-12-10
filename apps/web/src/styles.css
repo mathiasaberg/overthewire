@@ -314,7 +314,7 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .icsub { font-size: 0.85em; opacity: 0.7; }
 .icbar { display: flex; height: 12px; margin: 8px 0 4px; border-radius: 3px; overflow: hidden; background: rgba(43, 42, 36, 0.12); }
 .icbar .seg, .iclegend i { background: #999; }
-.icbar .reinforce, .iclegend i.reinforce { background: #c0803a; }
+.icbar .supplies, .iclegend i.supplies { background: #c0803a; }
 .icbar .production, .iclegend i.production { background: #4f7396; }
 .icbar .unused, .iclegend i.unused { background: rgba(43, 42, 36, 0.25); }
 .iclegend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85em; }
@@ -335,6 +335,7 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
   min-height: 0; padding: 5px 4px; font-size: 0.8em; line-height: 1.15; border: 1px solid rgba(43, 42, 36, 0.35);
   background: rgba(255, 255, 255, 0.35); border-radius: 3px; cursor: pointer; color: var(--ink);
 }
+.lawpick.five { grid-template-columns: repeat(5, 1fr); }
 .lawpick button.on { background: var(--ink); color: #efe6cf; border-color: var(--ink); }
 .lawpick button:disabled { opacity: 0.4; cursor: default; }
 @media (max-width: 480px) {

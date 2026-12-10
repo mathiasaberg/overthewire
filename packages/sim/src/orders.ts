@@ -2,7 +2,7 @@ import { addWar } from "./diplomacy.js";
 import { chooseEventOption } from "./events.js";
 import { findPath } from "./pathfinding.js";
 import { proposePeace, respondPeace } from "./peace.js";
-import { cancelProduction, prioritizeProduction, queueProduction } from "./production.js";
+import { cancelProduction, prioritizeProduction, queueProduction, setSupplyTarget } from "./production.js";
 import { setMobilization } from "./manpower.js";
 import type { GameState, MobilizationLaw, NationTag, ProvinceId, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
@@ -17,7 +17,8 @@ export type Order =
   | { type: "queueProduction"; unitType: string; count: number }
   | { type: "cancelProduction"; itemId: string }
   | { type: "prioritizeProduction"; itemId: string }
-  | { type: "setMobilization"; law: MobilizationLaw };
+  | { type: "setMobilization"; law: MobilizationLaw }
+  | { type: "setSupplyTarget"; days: number };
 
 export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reason: string };
 
@@ -50,6 +51,10 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
         : order.type === "cancelProduction"
           ? cancelProduction(state, issuer, order.itemId)
           : prioritizeProduction(state, issuer, order.itemId);
+    return err ? { ok: false, reason: err } : { ok: true };
+  }
+  if (order.type === "setSupplyTarget") {
+    const err = setSupplyTarget(state, issuer, order.days);
     return err ? { ok: false, reason: err } : { ok: true };
   }
   if (order.type === "setMobilization") {

@@ -4,10 +4,13 @@
  * - Varje provins har en industrikapacitet (IC). Ägaren som också kontrollerar provinsen
  *   får hela kapaciteten; en ockupant får 30 %.
  * - En gång per speldag fördelas nationens IC:
- *     1. Påfyllning av förluster (styrka) i försörjda enheter – högst halva kapaciteten.
- *        Räcker det inte fylls enheterna på långsammare.
+ *     1. Förnödenheter till ett nationellt lager: dagens förbrukning plus en tiondel av det
+ *        som saknas till lagermålet (dagar av förbrukning, valt av spelaren).
  *     2. Resten går till produktionskön, uppifrån och ned. Varje beställning tar emot högst
  *        `cost / buildDays` IC per dag, så flera divisioner byggs parallellt när IC räcker.
+ * - Trupperna förbrukar förnödenheter ur lagret efter typ och styrka, dubbelt i strid, och
+ *   bara den andel som når fram (försörjningsnätet). Räcker lagret inte får alla mindre.
+ * - Påfyllning av förluster kostar förnödenheter och arbetskraft, efter att trupperna fått sitt.
  * - Färdiga divisioner sätts in i huvudstaden (eller närmaste egna provins med god försörjning),
  *   med låg organisation som byggs upp under några dagar.
  * - AI-nationer i krig bygger tills armén är något större än fiendernas (högst en division
@@ -26,11 +29,17 @@ import type { SimEvent } from "./tick.js";
 
 /** Andel av en ockuperad provins IC som ockupanten får. */
 export const OCCUPIED_IC_SHARE = 0.3;
-/** Högsta andel av IC som går till påfyllning. */
-export const MAX_REINFORCE_SHARE = 0.5;
+/** Standardmål för förnödenhetslagret, i dagars förbrukning. */
+export const DEFAULT_SUPPLY_DAYS = 30;
+/** Valbara lagermål (dagar). */
+export const SUPPLY_TARGETS = [0, 15, 30, 60, 90];
+/** Lagret fylls mot målet med så här stor andel av skillnaden per dag. */
+const SUPPLY_FILL_RATE = 0.1;
+/** Förnödenheter per dag och division om enhetstypen inte anger något. */
+const DEFAULT_SUPPLY_USE = 0.4;
 /** Påfyllning per timme vid full försörjning och full finansiering (styrkepoäng). */
 export const REINFORCE_PER_HOUR = 0.05;
-/** Kostnad för påfyllning per styrkepoäng, som andel av divisionens pris. */
+/** Kostnad för påfyllning (förnödenheter) per styrkepoäng, som andel av divisionens pris. */
 const REINFORCE_COST_PER_POINT = 0.01;
 /** Organisation (andel av max) när en ny division sätts in. */
 const NEW_UNIT_ORG = 0.3;
@@ -46,6 +55,11 @@ export function emptyEconomy(): NationEconomy {
     manpowerGrowth: 0,
     mobilization: "limited",
     manpowerFunding: 1,
+    supplies: 0,
+    supplyTargetDays: DEFAULT_SUPPLY_DAYS,
+    supplyProduced: 0,
+    supplyUsed: 0,
+    supplyFactor: 1,
     ic: 0,
     reinforce: 0,
     production: 0,
@@ -92,6 +106,18 @@ export function industryAll(state: GameState): Map<NationTag, number> {
 export function buildCost(state: GameState, type: UnitTypeId): { cost: number; days: number } {
   const t = state.unitTypes[type];
   return { cost: t?.cost ?? 500, days: t?.buildDays ?? 30 };
+}
+
+/** Förnödenheter per dag för en division av typen vid full styrka. */
+export function supplyUseOf(state: GameState, type: UnitTypeId): number {
+  return state.unitTypes[type]?.supplyUse ?? DEFAULT_SUPPLY_USE;
+}
+
+/** Byter lagermål för förnödenheter. Returnerar ett felmeddelande (engelska) eller null. */
+export function setSupplyTarget(state: GameState, tag: NationTag, days: number): string | null {
+  if (!SUPPLY_TARGETS.includes(days)) return "Unknown supply target";
+  economyOf(state, tag).supplyTargetDays = days;
+  return null;
 }
 
 /** Lägg beställningar i kön. Returnerar ett felmeddelande (engelska) eller null. */
@@ -142,6 +168,8 @@ export function reinforceRate(state: GameState, unit: Unit, supply: number): num
 export function runEconomy(state: GameState, events: SimEvent[]) {
   const icOf = industryAll(state);
   const growthOf = manpowerGrowthAll(state);
+  const fighting = new Set<string>();
+  for (const b of Object.values(state.battles)) for (const id of [...b.attackers, ...b.defenders]) fighting.add(id);
   const unitsOf = new Map<NationTag, Unit[]>();
   for (const id of Object.keys(state.units).sort()) {
     const u = state.units[id]!;
@@ -168,30 +196,45 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     econ.manpowerGrowth = Math.round(growth * 100) / 100;
     econ.manpower = (econ.manpower ?? 0) + growth;
 
-    // 1. Påfyllning: vad behövs i morgon för försörjda enheter som saknar styrka?
-    //    Kostar IC (högst hälften) och arbetskraft; det som räcker minst styr takten.
-    let need = 0, needMp = 0;
+    // 1. Truppernas förbrukning (det som når fram) och påfyllningens behov.
+    let use = 0, need = 0, needMp = 0;
+    const tagSupply = state.supply?.[tag] ?? {};
     for (const u of unitsOf.get(tag) ?? []) {
-      if (u.strength >= 100) continue;
-      const s = state.supply?.[tag]?.[u.location] ?? 0;
-      if (s < 0.75) continue;
-      const points = Math.min(100 - u.strength, REINFORCE_PER_HOUR * s * 24);
+      const level = tagSupply[u.location] ?? 0;
+      use += supplyUseOf(state, u.type) * (u.strength / 100) * level * (fighting.has(u.id) ? 2 : 1);
+      if (u.strength >= 100 || level < 0.75) continue;
+      const points = Math.min(100 - u.strength, REINFORCE_PER_HOUR * level * 24);
       need += points * buildCost(state, u.type).cost * REINFORCE_COST_PER_POINT;
       needMp += (points / 100) * manpowerCost(state, u.type);
     }
-    const icFunding = need > 0 ? Math.min(1, (ic * MAX_REINFORCE_SHARE) / need) : 1;
+
+    // 2. IC till förnödenheter: förbrukning och påfyllning, plus en del av det som fattas till målet.
+    const stock = econ.supplies ?? 0;
+    const target = (econ.supplyTargetDays ?? DEFAULT_SUPPLY_DAYS) * (use + need);
+    const produce = Math.min(ic, Math.max(0, use + need + (target - stock) * SUPPLY_FILL_RATE));
+    econ.supplies = stock + produce;
+    econ.supplyProduced = round1(produce);
+
+    // 3. Trupperna får sitt först; räcker lagret inte får alla en lika stor andel.
+    const factor = use > 0 ? Math.min(1, econ.supplies / use) : 1;
+    econ.supplies -= use * factor;
+    econ.supplyFactor = round2(factor);
+    econ.supplyUsed = round1(use * factor);
+
+    // 4. Påfyllning ur det som blir över, begränsad av förnödenheter och arbetskraft.
+    const supplyFunding = need > 0 ? Math.min(1, econ.supplies / need) : 1;
     const mpFunding = needMp > 0 ? Math.min(1, econ.manpower / needMp) : 1;
     econ.manpowerFunding = round2(mpFunding);
-    econ.reinforceFunding = Math.min(icFunding, mpFunding);
-    const toReinforce = need * econ.reinforceFunding;
+    econ.reinforceFunding = Math.min(supplyFunding, mpFunding);
+    econ.supplies = Math.max(0, econ.supplies - need * econ.reinforceFunding);
     econ.manpower = Math.max(0, econ.manpower - needMp * econ.reinforceFunding);
-    econ.reinforce = round1(toReinforce);
+    econ.reinforce = round1(need * econ.reinforceFunding);
 
-    // 2. AI fyller på kön.
-    let left = ic - toReinforce;
+    // 5. AI fyller på kön.
+    let left = ic - produce;
     if (!state.humanNations.includes(tag)) planAIProduction(state, tag, left);
 
-    // 3. Produktion, uppifrån och ned.
+    // 6. Produktion, uppifrån och ned.
     let spent = 0;
     for (const item of econ.queue) {
       const { cost, days } = buildCost(state, item.type);
@@ -204,7 +247,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     econ.production = round1(spent);
     econ.unused = round1(Math.max(0, left));
 
-    // 4. Färdiga divisioner sätts in.
+    // 7. Färdiga divisioner sätts in.
     for (const item of [...econ.queue]) {
       if (item.progress < buildCost(state, item.type).cost - 1e-6) continue;
       const where = deployLocation(state, tag);

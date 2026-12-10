@@ -2,7 +2,19 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
-import { addWar, computeSupply, economyOf, industryOf, manpowerGrowthAll, MOBILIZATION, type GameState, type Province, type Unit } from "@otw/sim";
+import {
+  addWar,
+  computeSupply,
+  DEFAULT_SUPPLY_DAYS,
+  economyOf,
+  industryOf,
+  manpowerGrowthAll,
+  MOBILIZATION,
+  supplyUseOf,
+  type GameState,
+  type Province,
+  type Unit,
+} from "@otw/sim";
 import {
   EventSchema,
   MapSchema,
@@ -200,6 +212,16 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
     const econ = economyOf(state, n.tag);
     econ.manpowerGrowth = Math.round((growth.get(n.tag) ?? 0) * 100) / 100;
     econ.manpower = n.manpower ?? Math.round((growth.get(n.tag) ?? 0) * START_POOL_DAYS);
+  }
+  // Förnödenhetslager vid start: lagermålet i dagars förbrukning.
+  const use = new Map<string, number>();
+  for (const u of Object.values(state.units)) {
+    const level = state.supply[u.owner]?.[u.location] ?? 0;
+    use.set(u.owner, (use.get(u.owner) ?? 0) + supplyUseOf(state, u.type) * (u.strength / 100) * level);
+  }
+  for (const tag of Object.keys(state.nations).sort()) {
+    const econ = economyOf(state, tag);
+    econ.supplies = Math.round((use.get(tag) ?? 0) * (econ.supplyTargetDays ?? DEFAULT_SUPPLY_DAYS));
   }
   for (const tag of Object.keys(state.nations).sort()) {
     const econ = economyOf(state, tag);
