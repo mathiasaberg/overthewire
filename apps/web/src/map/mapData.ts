@@ -47,7 +47,7 @@ export interface MapProvince {
   tier?: string;
   neighbors?: string[];
   seaNeighbors?: string[];
-  /** Platser för namnet, bäst först: [mitt x, mitt y, halv bredd, halv höjd] i kartpixlar (inom provinsen). */
+  /** Plats för namnet: [[mitt x, mitt y, halv bredd, halv höjd]] i kartpixlar, inom provinsen och fritt från counters. */
   label?: number[][];
 }
 

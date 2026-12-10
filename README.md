@@ -68,7 +68,7 @@ Nationer utan mänsklig spelare styrs av en enkel AI (`packages/sim/src/ai.ts`).
 - **Urban terräng** (städer över en miljon invånare) ritas som ett kvartersmönster som är tätast i stadskärnan och glesnar utåt.
 - Terrängens färgton tonas ner när man zoomar ut, så att länderna behåller sin politiska färg.
 - **Krigsgränser** ritas som streckade röda linjer mellan alla två länder som är i krig med varandra. Gränslinjerna plockas ut som vektorer ur provinskartan när den laddas.
-- **Provinsnamn** visas när man zoomat in och hålls inom provinsen. Kartans `derive` räknar fram upp till tre band per provins där en rektangel ryms helt inom gränsen (via ett avståndsfält). Texten blir så stor bandet tillåter, 12–20 px, och flyttas längs bandet, till nästa band eller under counters för att inte döljas av dem.
+- **Provinsnamn** visas när man zoomat in och hålls inom provinsen. Kartans `derive` väljer per provins ett band där en rektangel ryms helt inom gränsen (via ett avståndsfält) och som går fritt från counters på provinsens stad redan vid den zoom där namnen börjar synas. Platsen är fast på kartan, så namnen ligger still när man zoomar; bara storleken (12–20 px) följer zoomen.
 - **Landsnamn** ligger i bakgrunden med glesa versaler längs landets huvudriktning, i en lätt båge. De räknas om när kontrollen över provinser ändras, och krymps, flyttas eller vrids så att de håller sig inom det egna landet (hav under texten är okej).
 
 ## Försörjning

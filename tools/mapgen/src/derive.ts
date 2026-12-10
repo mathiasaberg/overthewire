@@ -51,8 +51,8 @@ export interface ProvinceRecord {
   riverNeighbors: string[];
   source?: string[];
   /**
-   * Platser för provinsnamnet, bäst först: [mitt x, mitt y, halv bredd, halv höjd] i kartpixlar.
-   * Rektangeln ligger helt inom provinsen. Klienten väljer den första där texten får plats.
+   * Plats för provinsnamnet: [[mitt x, mitt y, halv bredd, halv höjd]] i kartpixlar. Rektangeln
+   * ligger helt inom provinsen och undviker counters på provinsens stad.
    */
   label?: number[][];
 }
@@ -90,6 +90,13 @@ export interface Warning {
   x: number;
   y: number;
 }
+
+/** Counters runt provinsens stad, i skärmpixlar (en stapel, se counters.ts och MapCanvas.tsx). */
+const COUNTER_HALF_W = 22 + 6;
+const COUNTER_UP = 13 + 12; // plus stapelbrickan
+const COUNTER_DOWN = 13 + 5;
+/** Minsta textstorlek för provinsnamn i klienten (px). */
+const NAME_MIN_PX = 12;
 
 export class MapWorkspace {
   readonly dir: string;
@@ -446,13 +453,18 @@ export class MapWorkspace {
   }
 
   /**
-   * Namnplatser: för varje provins de horisontella band där namnet får störst text.
+   * Namnplats: för varje provins det horisontella band där namnet får störst text, fritt från
+   * counters (se nedan).
    * Ett avståndsfält (schackbrädesavstånd till annan provins) ger för varje tröskel t de
    * sammanhängande radavsnitt där en kvadrat med halva sidan t ryms; ett avsnitt med längd L
    * ger en rektangel L × 2t inom provinsen. Texthöjden som ryms är min(2t, L / textlängd).
    */
   private computeLabels(live: ProvinceRecord[], max: number) {
     const { W, H, index } = this;
+    // Lägsta zoom (skärmpixlar per kartpixel) där klienten visar provinsnamn: nz 0,55, där
+    // nz = zoom × 0,75 / kmPerPixel (se zoomScale i MapCanvas.tsx).
+    const kmPerPixel = (this.meta as { kmPerPixel?: number }).kmPerPixel ?? 2;
+    const zMin = (0.55 * kmPerPixel) / 0.75;
     const D = new Uint16Array(W * H);
     const BIG = 65000;
     // Framåt- och bakåtpass (8-grannskap) ger exakt schackbrädesavstånd; kartkanten räknas som gräns.
@@ -496,36 +508,63 @@ export class MapWorkspace {
       const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, span = Math.max(1, x1 - x0, y1 - y0);
       const top = dmax[a]!;
       const ts = [...new Set([1, 0.8, 0.6, 0.45, 0.32].map((f) => Math.max(1, Math.round(top * f))))];
-      const cands: { x: number; y: number; hw: number; hh: number; score: number }[] = [];
-      for (let y = y0; y <= y1; y++) {
-        for (const t of ts) {
-          let run = -1;
-          for (let x = x0; x <= x1 + 1; x++) {
-            const inside = x <= x1 && index[y * W + x] === a && D[y * W + x]! >= t;
-            if (inside && run < 0) run = x;
-            if (!inside && run >= 0) {
-              const L = x - run;
-              const h = Math.min(2 * t - 1, L / len);
-              if (h >= 2) {
-                const mx = (run + x - 1) / 2;
-                const off = Math.hypot(mx - cx, y - cy) / span;
-                cands.push({ x: mx, y, hw: L / 2, hh: t - 0.5, score: h * (1 - 0.3 * off) });
+      type Cand = { x: number; y: number; hw: number; hh: number; h: number; score: number };
+      // Bästa band som inte når in i rektangeln ex (där counters står), eller utan hinder.
+      const search = (ex: { x0: number; x1: number; y0: number; y1: number } | null): Cand | null => {
+        let best: Cand | null = null;
+        for (let y = y0; y <= y1; y++) {
+          for (const t of ts) {
+            // Raden plus/minus t vertikalt: korsar bandet hindrets höjd blockeras dess bredd.
+            const rowBlocked = !!ex && y + t > ex.y0 && y - t < ex.y1;
+            let run = -1;
+            for (let x = x0; x <= x1 + 1; x++) {
+              const inside =
+                x <= x1 && index[y * W + x] === a && D[y * W + x]! >= t && !(rowBlocked && x >= ex!.x0 && x <= ex!.x1);
+              if (inside && run < 0) run = x;
+              if (!inside && run >= 0) {
+                const L = x - run;
+                const h = Math.min(2 * t - 1, L / len);
+                if (h >= 2) {
+                  const mx = (run + x - 1) / 2;
+                  const off = Math.hypot(mx - cx, y - cy) / span;
+                  const score = h * (1 - 0.3 * off);
+                  if (!best || score > best.score) best = { x: mx, y, hw: L / 2, hh: t - 0.5, h, score };
+                }
+                run = -1;
               }
-              run = -1;
             }
           }
         }
+        return best;
+      };
+      // Platsen ska vara densamma på alla zoomnivåer, så den väljs här och inte i klienten.
+      // Counters har fast storlek på skärmen och står på provinsens stad (x, y). Vid zoom z
+      // täcker de en rektangel som är 1/z kartpixlar stor. Välj bandet som går fritt från
+      // counters vid lägsta möjliga zoom där namnet ändå blir läsbart; vid större zoom krymper
+      // counters på kartan och hamnar ännu längre från namnet.
+      let chosen: Cand | null = null;
+      let last: Cand | null = null;
+      if (p.kind === "land") {
+        for (const k of [1, 1.6, 2.5, 4, 6]) {
+          const z = k * zMin;
+          const ex = {
+            x0: p.x - COUNTER_HALF_W / z,
+            x1: p.x + COUNTER_HALF_W / z,
+            y0: p.y - COUNTER_UP / z,
+            y1: p.y + COUNTER_DOWN / z,
+          };
+          const c = search(ex);
+          if (c) last = c;
+          if (c && c.h * z * 1.15 >= NAME_MIN_PX) {
+            chosen = c;
+            break;
+          }
+        }
       }
-      cands.sort((u, v) => v.score - u.score || u.y - v.y || u.x - v.x);
-      // De tre bästa som inte överlappar varandra.
-      const chosen: typeof cands = [];
-      for (const c of cands) {
-        if (chosen.some((o) => Math.abs(o.y - c.y) < o.hh + c.hh && Math.abs(o.x - c.x) < o.hw + c.hw)) continue;
-        chosen.push(c);
-        if (chosen.length === 3) break;
-      }
+      // Hellre ett namn som syns först när man zoomat in än ett som hamnar under counters.
+      chosen ??= last ?? search(null);
       const r = (v: number) => Math.round(v * 10) / 10;
-      p.label = chosen.length ? chosen.map((c) => [r(c.x), c.y, r(c.hw), r(c.hh)]) : [[p.x, p.y, 0, 0]];
+      p.label = chosen ? [[r(chosen.x), chosen.y, r(chosen.hw), r(chosen.hh)]] : [[p.x, p.y, 0, 0]];
     }
   }
 
