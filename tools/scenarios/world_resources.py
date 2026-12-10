@@ -11,7 +11,8 @@ koordinat och ungefärlig årsproduktion i slutet av 1930-talet:
 - strategiska material i en egen poängskala (ungefär betydelsen för krigsindustrin).
 
 Varje källa slås upp i kartrastret (provinsen under koordinaten, eller närmaste land för
-kustkällor) och läggs där när scenariot laddas. Värdena räknas här om till
+kustkällor). Stora fält (RADIUS_KM) fördelas på de provinser de täcker. Dessutom får varje
+landprovins en liten grundnivå av kol och malm efter terräng (småproducenter, BASELINE_SHARE). Värdena räknas här om till
 spelets enheter per dag, så att världens produktion blir ungefär 15 % större än världens
 förbrukning vid start (industrin förbrukar per IC och dag: kol 1, malm 0,5, strategiska 0,1).
 Olja räknas 1:1 (1 miljon ton per år = 1 enhet per dag); den förbrukas av motoriserade
@@ -47,10 +48,10 @@ COAL = [
     ("Durham and Northumberland", -1.6, 54.8, 50), ("Scottish coalfields", -3.9, 55.9, 30),
     ("Lancashire coalfield", -2.5, 53.6, 15), ("Nottinghamshire coalfield", -1.2, 53.1, 40),
     ("Ruhr", 7.2, 51.5, 128), ("Saar", 7.0, 49.3, 14), ("Aachen coalfield", 6.1, 50.8, 7),
-    ("Upper Silesia (German)", 18.9, 50.3, 26), ("Waldenburg", 16.3, 50.8, 5), ("Zwickau", 12.5, 50.7, 3),
+    ("Upper Silesia (German)", 18.68, 50.33, 26), ("Waldenburg", 16.3, 50.8, 5), ("Zwickau", 12.5, 50.7, 3),
     ("Central German lignite", 12.0, 51.3, 45), ("Lusatian lignite", 14.0, 51.5, 20),
     ("Rhenish lignite", 6.6, 50.9, 15), ("Ostrava", 18.3, 49.8, 10), ("North Bohemian lignite", 13.6, 50.5, 10),
-    ("Dąbrowa Basin", 19.1, 50.3, 36), ("Karviná", 18.5, 49.85, 6),
+    ("Dąbrowa Basin", 19.1, 50.3, 36), ("Karviná", 18.75, 49.85, 6),
     ("Nord-Pas-de-Calais", 2.8, 50.4, 28), ("Lorraine coalfield", 6.7, 49.1, 7),
     ("Saint-Étienne", 4.4, 45.4, 5), ("Blanzy", 4.4, 46.7, 5),
     ("Hainaut and Liège", 4.4, 50.4, 18), ("Campine", 5.4, 51.0, 7), ("Dutch Limburg", 5.95, 50.9, 13),
@@ -189,24 +190,101 @@ class Raster:
         return None
 
 
+# Utbredning (km) för stora fält som sträcker sig över flera provinser. Mängden fördelas på
+# provinserna (samma ägare som fältets mittpunkt) efter hur stor del av fältet de täcker.
+RADIUS_KM = {
+    "Pennsylvania coalfields": 130, "West Virginia coalfields": 120, "Kentucky coalfields": 90,
+    "Illinois coalfields": 110, "Ruhr": 40, "Upper Silesia (German)": 25, "Central German lignite": 50,
+    "Lusatian lignite": 35, "Dąbrowa Basin": 25, "Nord-Pas-de-Calais": 45, "Hainaut and Liège": 50,
+    "Yorkshire coalfield": 35, "Durham and Northumberland": 35, "Scottish coalfields": 45,
+    "Nottinghamshire coalfield": 35, "South Wales coalfield": 35, "Donbass": 130, "Kuzbass": 120,
+    "Chikuho": 25, "Jharia and Raniganj": 70, "Witbank": 60,
+    "Lorraine minette": 30, "Kiruna and Gällivare": 60, "Krivoi Rog": 35, "Mesabi Range": 70,
+    "Michigan and Wisconsin iron": 100, "Magnitogorsk": 40, "Northamptonshire iron": 40,
+    "East Texas oilfield": 60, "Permian Basin": 160, "Texas Gulf Coast": 120, "Oklahoma oilfields": 160,
+    "Los Angeles Basin": 40, "Louisiana oilfields": 120, "Kansas oilfields": 120, "Baku": 35,
+    "Lake Maracaibo": 80, "Masjed Soleyman": 80, "Palembang": 120, "Ploiești": 35,
+    "Malayan rubber": 180, "Sumatran rubber": 150, "Javanese rubber": 250, "Cochinchina rubber": 120,
+    "Kinta Valley tin": 50, "Bolivian tin": 150, "Copperbelt": 120, "Katanga copper": 120,
+    "Sudbury nickel": 40, "Chiatura manganese": 25, "Nikopol manganese": 30,
+}
+# Småproducenter: en grundnivå per landprovins efter terräng (relativa vikter), som får
+# BASELINE_SHARE av världens produktion av kol respektive malm.
+BASELINE_SHARE = 0.08
+BASELINE_WEIGHT = {
+    "coal": {"hills": 1.0, "mountain": 0.5, "plains": 0.4, "forest": 0.4, "urban": 0.4, "marsh": 0.1},
+    "ore": {"mountain": 1.0, "hills": 0.8, "forest": 0.3, "plains": 0.15, "urban": 0.15},
+}
+
+
+def spread(raster, lon, lat, radius_km):
+    """Andel per provins för ett fält med utbredning radius_km (bara fältets egen ägare)."""
+    centre = raster.province(lon, lat)
+    if not radius_km or not centre:
+        return {centre: 1.0} if centre else {}
+    owner = raster.by_id[centre]["owner1939"]
+    x0 = (lon + 180) / 360 * raster.W
+    y0 = raster.R * (raster.y_top - raster.miller(lat))
+    # Kartpixlar per km i öst–väst vid latituden; Millers skala i nord–syd är nära densamma.
+    px_per_km = raster.W / (40075 * math.cos(math.radians(lat)))
+    r = max(2.0, radius_km * px_per_km)
+    step = max(1, int(r / 12))
+    hits = {}
+    for dy in range(-int(r), int(r) + 1, step):
+        for dx in range(-int(r), int(r) + 1, step):
+            if dx * dx + dy * dy > r * r:
+                continue
+            p = raster.by_index.get(raster.index_at(int(x0 + dx), int(y0 + dy)))
+            if p and p["kind"] == "land" and p["owner1939"] == owner:
+                hits[p["id"]] = hits.get(p["id"], 0) + 1
+    total = sum(hits.values())
+    if not total:
+        return {centre: 1.0}
+    # Små snuttar (under 5 %) slås ihop med mittprovinsen.
+    shares = {k: v / total for k, v in hits.items() if v / total >= 0.05}
+    rest = 1 - sum(shares.values())
+    shares[centre] = shares.get(centre, 0) + rest
+    return shares
+
+
 def main():
     raster = Raster()
+    raster.by_id = {p["id"]: p for p in raster.meta["provinces"]}
+    land = [p for p in raster.meta["provinces"] if p["kind"] == "land"]
     scale = {}
+    base_total = {}
     for res, rows in (("coal", COAL), ("ore", ORE), ("rare", RARE)):
         total = sum(r[3] for r in rows)
-        scale[res] = SURPLUS * WORLD_IC * PER_IC[res] / total
+        world = SURPLUS * WORLD_IC * PER_IC[res]
+        named = world * (1 - BASELINE_SHARE) if res in BASELINE_WEIGHT else world
+        base_total[res] = world - named
+        scale[res] = named / total
     scale["oil"] = 1.0
     sources = []
     for res, rows in (("coal", COAL), ("ore", ORE), ("oil", OIL), ("rare", RARE)):
         for name, lon, lat, amount in rows:
-            sources.append({
-                "name": name, "lon": lon, "lat": lat, "province": raster.province(lon, lat),
-                "resource": res, "amount": round(amount * scale[res], 2),
-            })
+            for pid, share in sorted(spread(raster, lon, lat, RADIUS_KM.get(name, 0)).items()):
+                sources.append({
+                    "name": name, "lon": lon, "lat": lat, "province": pid,
+                    "resource": res, "amount": round(amount * scale[res] * share, 2),
+                })
+    # Småproducenter.
+    for res, weights in BASELINE_WEIGHT.items():
+        wsum = sum(weights.get(p["terrain"], 0) for p in land)
+        for p in sorted(land, key=lambda q: q["id"]):
+            w = weights.get(p["terrain"], 0)
+            if not w:
+                continue
+            amount = round(base_total[res] * w / wsum, 3)
+            if amount > 0:
+                sources.append({"name": "Local mines", "lon": p["lon"], "lat": p["lat"], "province": p["id"], "resource": res, "amount": amount})
     with open(OUT, "w") as f:
-        json.dump({"note": "Råvarukällor (enheter per dag). Genereras av tools/scenarios/world_resources.py.", "sources": sources}, f, indent=1, ensure_ascii=False)
-        f.write("\n")
-    print(len(sources), "källor; skalor", {k: round(v, 3) for k, v in scale.items()})
+        # En källa per rad: läsbart i diffar utan att filen blir onödigt stor.
+        f.write('{"note": "Råvarukällor (enheter per dag). Genereras av tools/scenarios/world_resources.py.",\n "sources": [\n')
+        f.write(",\n".join("  " + json.dumps(s, ensure_ascii=False) for s in sources))
+        f.write("\n ]\n}\n")
+    named = sum(1 for s in sources if s["name"] != "Local mines")
+    print(len(sources), "poster,", named, "från namngivna källor; skalor", {k: round(v, 3) for k, v in scale.items()})
 
 
 if __name__ == "__main__":
