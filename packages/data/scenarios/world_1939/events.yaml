@@ -903,3 +903,43 @@
       ai_weight: 10
       effects:
         - set_flag: soviet_japanese_pact_decided
+
+- id: buna_huls
+  title: Buna Rubber from Hüls
+  description: >
+    A second synthetic rubber plant at Hüls in the Ruhr comes on line, turning coal
+    into the rubber Germany can no longer import.
+  fire_for: [GER]
+  trigger:
+    all:
+      - date_after: 1940-08-01
+      - not: { flag: buna_huls_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: expand
+      text: "Expand Buna production"
+      historical: true
+      ai_weight: 100
+      effects:
+        - add_synthetic_rare: { nation: GER, amount: 1 }
+        - set_flag: buna_huls_decided
+
+- id: ersatz_programme_1941
+  title: The Ersatz Programme
+  description: >
+    Shortages of tungsten, nickel and chrome force new alloys, recycling drives and
+    more synthetic rubber.
+  fire_for: [GER]
+  trigger:
+    all:
+      - date_after: 1941-04-01
+      - not: { flag: ersatz_1941_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: expand
+      text: "Substitute and recycle"
+      historical: true
+      ai_weight: 100
+      effects:
+        - add_synthetic_rare: { nation: GER, amount: 1.5 }
+        - set_flag: ersatz_1941_decided

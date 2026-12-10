@@ -206,11 +206,13 @@ Klicka på ett land i listan "At war with" i toppfältet för att förhandla fre
 - **Källor:** cirka 220 handplacerade källor med ungefärlig produktion 1937–38 (`packages/data/maps/world/resources.json`, genereras av `tools/scenarios/world_resources.py`). Stora fält (Ruhr, Donbass, Appalacherna, Lorraine, Texas med flera) fördelas på de provinser de täcker. Kol, malm och strategiska material skalas så att världen producerar ungefär 15 % mer än industrin förbrukar vid start; olja räknas 1 miljon ton per år = 1 enhet per dag.
 - **Småproducenter:** varje landprovins har en liten grundnivå av kol och malm efter terräng (kuperat och berg mest), sammanlagt 8 % av världens produktion.
 - **Produktion** går till kontrollantens lager om provinsen har förbindelse med hemlandet (samma nät som försörjningen). Ockupanter får hälften.
-- **Industrin** förbrukar per IC och dag kol 1, malm 0,5 och strategiska material 0,1. Räcker lagret inte sjunker IC efter den knappaste råvaran, ned till 25 %.
+- **Industrin** förbrukar per IC och dag kol 1, malm 0,5 och strategiska material 0,1. Räcker lagret inte sjunker IC efter den råvara som begränsar mest: utan kol eller malm ned till 25 %, utan strategiska material ned till 60 % (ersättningsmaterial, snålare legeringar).
+- **Syntetiska material:** Tyskland gör Buna-gummi och andra ersättningsmaterial av överskottskol (5 kol → 1 strategiskt material) när lagret räcker kortare än 90 dagar. Kapaciteten byggs ut med events 1940 (Hüls) och 1941 (ersättningsprogrammet).
+- **Lagertak:** lagret rymmer högst två års förbrukning (minst 60 dagars egen produktion); överskottet går förlorat.
 - **Olja** förbrukas av motoriserade förband (0,5 per dag) och pansar (1 per dag), dubbelt på marsch och i strid. Vid brist blir de långsammare (ned till halva farten) och får sämre försörjning. Tyskland, Japan och Storbritannien har **syntetbränsle** som omvandlar överskottskol (3 kol → 1 olja) när oljelagret är lågt; två tyska events bygger ut kapaciteten 1940 och 1941.
 - **Handel:** ett avtal är en mängd per dag från en exportör till en importör, som betalar med industrivaror (pris per enhet: kol 0,05 IC, malm 0,08, olja 0,3, strategiska 0,4). Sjöhandel är stängd för den som är i krig med en sjömakt (Storbritannien, Frankrike, Italien, Japan, USA) – då går bara handel över land, genom provinser som ingen av parternas fiender håller. Krig mellan parterna bryter avtalet.
-- **AI:n** säljer det den har över (efter 60 dagars lager) och köper det den saknar, en gång i veckan. En spelare köper från eller säljer till AI-nationer i panelen; handel mellan spelare kommer senare.
-- **Startlager:** 180 dagars förbrukning (olja 90 dagar).
+- **AI:n** säljer det den har över (efter 60 dagars lager) och köper det den saknar, en gång i veckan. Den med kortast lager köper först, och den som själv importerar en råvara säljer den inte vidare. Köp som inte längre behövs sägs upp. En spelare köper från eller säljer till AI-nationer i panelen; handel mellan spelare kommer senare.
+- **Startlager:** 180 dagars förbrukning (olja 90 dagar). Scenariot kan ange andra värden (`stockDays`); Tyskland börjar med ett års strategiska material.
 
 ## Arbetskraft
 

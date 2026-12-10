@@ -195,6 +195,8 @@ export type Effect =
   | { set_mobilization: { nation: NationTag; law: MobilizationLaw } }
   /** Ökar kapaciteten för syntetbränsle (olja per dag). */
   | { add_synthetic_oil: { nation: NationTag; amount: number } }
+  /** Ökar kapaciteten för syntetiska strategiska material (per dag). */
+  | { add_synthetic_rare: { nation: NationTag; amount: number } }
   /** Nationen går med i fraktionen (lämnar ev. sin gamla), utan neutralitetskrav. */
   | { join_faction: { nation: NationTag; faction: string } }
   | { leave_faction: { nation: NationTag } }
@@ -320,6 +322,9 @@ export interface NationEconomy {
   oilFactor?: number;
   /** Kapacitet för syntetbränsle (olja per dag) och vad som tillverkades senaste dagen. */
   syntheticOil?: number;
+  /** Kapacitet för syntetiska strategiska material (Buna m.m.) per dag, och senaste dagens tillverkning. */
+  syntheticRare?: number;
+  synthRareProduced?: number;
   synthProduced?: number;
   /** IC före råvarubrist (efter mobilisering). */
   icBase?: number;

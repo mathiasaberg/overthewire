@@ -83,6 +83,13 @@ export const NationSchema = z.object({
   manpower: z.number().min(0).optional(),
   /** Kapacitet för syntetbränsle vid start (olja per dag). */
   syntheticOil: z.number().min(0).optional(),
+  /** Kapacitet för syntetiska strategiska material (Buna m.m.) vid start, per dag. */
+  syntheticRare: z.number().min(0).optional(),
+  /** Råvarulager vid start i dagars förbrukning (i stället för 180, olja 90), t.ex. Tysklands förråd. */
+  stockDays: z
+    .object({ coal: z.number().min(0), ore: z.number().min(0), oil: z.number().min(0), rare: z.number().min(0) })
+    .partial()
+    .optional(),
   /** Råvarulager vid start. Utan värde: 180 dagars förbrukning (olja: 90 dagar). */
   stock: z
     .object({ coal: z.number().min(0), ore: z.number().min(0), oil: z.number().min(0), rare: z.number().min(0) })
@@ -227,6 +234,7 @@ export const EffectSchema = z.union([
   z.object({ hold_offensive: z.object({ nation: tag, against: tag, firm: z.boolean().optional() }) }).strict(),
   z.object({ set_mobilization: z.object({ nation: tag, law: z.enum(["volunteer", "limited", "extensive", "total"]) }) }).strict(),
   z.object({ add_synthetic_oil: z.object({ nation: tag, amount: z.number() }) }).strict(),
+  z.object({ add_synthetic_rare: z.object({ nation: tag, amount: z.number() }) }).strict(),
   z.object({ join_faction: z.object({ nation: tag, faction: z.string() }) }).strict(),
   z.object({ leave_faction: z.object({ nation: tag }) }).strict(),
   z.object({ set_neutrality: z.object({ nation: tag, value: z.number().min(0).max(100) }) }).strict(),

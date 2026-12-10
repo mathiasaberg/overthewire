@@ -559,12 +559,29 @@ describe("råvaror", () => {
     expect(econ.industryFactor).toBeCloseTo(0.25 + 0.75 * (2 / 3), 2);
     expect(econ.ic).toBeCloseTo(30 * econ.industryFactor!, 1);
     expect(econ.stock!.ore).toBeCloseTo(0, 5);
-    expect(econ.stock!.coal).toBeCloseTo(30 - 20, 5);
+    // Industrin går på 75 % och förbrukar kol därefter; malmen tar slut.
+    expect(econ.stock!.coal).toBeCloseTo(30 - 22.5, 5);
     // Ockuperad källa ger hälften; utan förbindelse med hemlandet inget.
     s.provinces.x!.resources = { ore: 10 };
     s.provinces.x!.controller = "GER";
     run(s, 24);
     expect(econ.resProduced!.ore).toBeCloseTo(15, 5);
+  });
+
+  it("brist på strategiska material sänker IC mindre (ersättning), syntetmaterial av kol, lagret har tak", () => {
+    const s = makeState();
+    for (const p of Object.values(s.provinces)) p.industry = 10; // GER 30 IC
+    s.nations.GER!.capital = "a";
+    s.provinces.a!.resources = { coal: 100, ore: 15 };
+    const econ = economyOf(s, "GER");
+    econ.stock = { coal: 1e6, ore: 1e6, oil: 0, rare: 0 };
+    run(s, 24);
+    expect(econ.industryFactor).toBeCloseTo(0.6, 2);
+    expect(econ.stock!.coal).toBeCloseTo(30 * 730, 0); // tak: två års förbrukning
+    econ.syntheticRare = 1.5;
+    run(s, 24);
+    expect(econ.synthRareProduced).toBeCloseTo(1.5, 5);
+    expect(econ.industryFactor).toBeCloseTo(0.6 + 0.4 * (1.5 / 3), 2);
   });
 
   it("olja: pansar förbrukar, brist gör dem långsammare och svagare; syntetbränsle av kol", () => {

@@ -39,7 +39,10 @@ export function ownNeed(state: GameState, tag: NationTag, r: Resource): number {
 /** Daglig balans för en råvara: produktion + import − export − egen förbrukning. */
 export function resourceBalance(state: GameState, tag: NationTag, r: Resource): number {
   const econ = state.economy?.[tag];
-  let b = (econ?.resProduced?.[r] ?? 0) + (r === "oil" ? (econ?.synthProduced ?? 0) : 0) - ownNeed(state, tag, r);
+  let b =
+    (econ?.resProduced?.[r] ?? 0) +
+    (r === "oil" ? (econ?.synthProduced ?? 0) : r === "rare" ? (econ?.synthRareProduced ?? 0) : 0) -
+    ownNeed(state, tag, r);
   for (const t of state.trades ?? []) {
     if (t.resource !== r) continue;
     if (t.importer === tag) b += t.amount;
@@ -48,11 +51,15 @@ export function resourceBalance(state: GameState, tag: NationTag, r: Resource): 
   return b;
 }
 
-/** Hur mycket av råvaran nationen kan sälja per dag utan att tära på sitt eget behov. */
+/**
+ * Hur mycket av råvaran nationen kan sälja per dag utan att tära på sitt eget behov.
+ * Den som själv importerar råvaran säljer den inte vidare.
+ */
 export function exportable(state: GameState, tag: NationTag, r: Resource): number {
   const stock = state.economy?.[tag]?.stock?.[r] ?? 0;
   const need = ownNeed(state, tag, r);
   if (stock < need * EXPORT_RESERVE_DAYS) return 0;
+  if (state.trades?.some((t) => t.importer === tag && t.resource === r)) return 0;
   return Math.max(0, resourceBalance(state, tag, r));
 }
 
@@ -249,13 +256,20 @@ export function runAITrade(state: GameState, events: SimEvent[]) {
     .filter((t) => !state.capitulated.includes(t) && state.economy?.[t])
     .sort();
   const ctx = routeContext(state);
-  for (const tag of tags) {
-    if (state.humanNations.includes(tag)) continue;
-    for (const r of RESOURCES) {
+  // Per råvara köper den med kortast lager först, så att ingen stormakt tar allt bara för att
+  // den kommer först i alfabetet.
+  const daysOf = (tag: NationTag, r: Resource) => {
+    const need = ownNeed(state, tag, r);
+    return need > 0 ? (state.economy[tag]!.stock?.[r] ?? 0) / need : Infinity;
+  };
+  for (const r of RESOURCES) {
+    const buyers = tags
+      .filter((t) => !state.humanNations.includes(t) && ownNeed(state, t, r) > 0)
+      .map((t) => ({ t, d: daysOf(t, r) }))
+      .sort((a, b) => a.d - b.d || (a.t < b.t ? -1 : 1));
+    for (const { t: tag } of buyers) {
       const need = ownNeed(state, tag, r);
-      if (need <= 0) continue;
-      const stock = state.economy[tag]!.stock?.[r] ?? 0;
-      const days = stock / need;
+      const days = daysOf(tag, r);
       // Säg upp onödiga köp.
       if (days > CANCEL_ABOVE_DAYS) {
         for (const t of (state.trades ?? []).filter((x) => x.importer === tag && x.resource === r)) {
@@ -263,6 +277,17 @@ export function runAITrade(state: GameState, events: SimEvent[]) {
           events.push({ type: "tradeEnded", trade: t, reason: "cancelled" });
         }
         continue;
+      }
+      // Säg upp köp som inte längre behövs (egen produktion räcker och lagret är gott).
+      if (days >= IMPORT_BELOW_DAYS) {
+        let balance = resourceBalance(state, tag, r);
+        const imports = (state.trades ?? []).filter((x) => x.importer === tag && x.resource === r).sort((a, b) => a.amount - b.amount || (a.id < b.id ? -1 : 1));
+        for (const t of imports) {
+          if (balance - t.amount < 0) break;
+          balance -= t.amount;
+          state.trades = state.trades!.filter((x) => x !== t);
+          events.push({ type: "tradeEnded", trade: t, reason: "cancelled" });
+        }
       }
       let missing = -resourceBalance(state, tag, r);
       if (days < IMPORT_BELOW_DAYS) missing += need * 0.1; // bygg upp lagret lite

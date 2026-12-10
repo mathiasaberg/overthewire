@@ -627,6 +627,11 @@ NEUTRALITY = {
     "EST": 70, "LAT": 70, "LIT": 70,
 }
 DEFAULT_NEUTRALITY = 70
+# Syntetiska strategiska material (Buna-gummi i Schkopau från 1939; utbyggnad via events).
+SYNTHETIC_RARE = {"GER": 1}
+# Förråd vid krigsutbrottet i dagars förbrukning (standard 180, olja 90). Tyskland hade byggt upp
+# lager av legeringsmetaller och gummi inför kriget.
+STOCK_DAYS = {"GER": {"rare": 360}}
 # Molotov–Ribbentrop-pakten (23 augusti 1939). Bryts av Barbarossa (event).
 PACTS = [["GER", "SOV"]]
 # Brittiska och franska garantier från april 1939 (Polens ersätts av fraktionen Allies).
@@ -789,7 +794,7 @@ def main():
             n["lean"] = LEAN[t]
         else:
             n.pop("lean", None)
-        for k in ("population", "colonialPopulation", "manpower", "mobilization", "syntheticOil"):
+        for k in ("population", "colonialPopulation", "manpower", "mobilization", "syntheticOil", "syntheticRare", "stockDays"):
             n.pop(k, None)
         if t in POPULATION_SPLIT:
             n["population"], n["colonialPopulation"] = POPULATION_SPLIT[t]
@@ -801,6 +806,10 @@ def main():
             n["mobilization"] = MOBILIZATION[t]
         if t in SYNTHETIC_OIL:
             n["syntheticOil"] = SYNTHETIC_OIL[t]
+        if t in SYNTHETIC_RARE:
+            n["syntheticRare"] = SYNTHETIC_RARE[t]
+        if t in STOCK_DAYS:
+            n["stockDays"] = STOCK_DAYS[t]
     for n in scen["nations"]:
         if n["tag"] in QUALITY:
             n["quality"] = QUALITY[n["tag"]]

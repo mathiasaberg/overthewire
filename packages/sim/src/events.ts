@@ -58,6 +58,9 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
   } else if ("add_synthetic_oil" in e) {
     const econ = state.economy?.[e.add_synthetic_oil.nation];
     if (econ) econ.syntheticOil = (econ.syntheticOil ?? 0) + e.add_synthetic_oil.amount;
+  } else if ("add_synthetic_rare" in e) {
+    const econ = state.economy?.[e.add_synthetic_rare.nation];
+    if (econ) econ.syntheticRare = (econ.syntheticRare ?? 0) + e.add_synthetic_rare.amount;
   } else if ("set_mobilization" in e) {
     const econ = state.economy?.[e.set_mobilization.nation];
     if (econ) econ.mobilization = e.set_mobilization.law;

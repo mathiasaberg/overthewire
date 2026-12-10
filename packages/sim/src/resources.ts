@@ -24,8 +24,23 @@ export const RESOURCE_NAMES: Record<Resource, string> = {
 export const INDUSTRY_USE: Record<Exclude<Resource, "oil">, number> = { coal: 1, ore: 0.5, rare: 0.1 };
 /** Andel av en ockuperad provins råvaror som ockupanten får. */
 export const OCCUPIED_RESOURCE_SHARE = 0.5;
-/** Användbar andel av IC när en råvara är helt slut. */
+/** Användbar andel av IC när en råvara är helt slut (lägsta värdet av INDUSTRY_FLOORS). */
 export const INDUSTRY_FLOOR = 0.25;
+/**
+ * Användbar andel av IC per råvara när den är helt slut. Strategiska material går delvis att
+ * ersätta (snålare legeringar, återvinning, ersatz), så brist på dem slår hårdare mot kvaliteten
+ * än mot mängden: industrin går då på 60 %, inte 25 %.
+ */
+export const INDUSTRY_FLOORS: Record<Exclude<Resource, "oil">, number> = { coal: 0.25, ore: 0.25, rare: 0.6 };
+/**
+ * Lagret rymmer högst så här många dagars förbrukning (överskottet går förlorat), men minst
+ * 60 dagars egen produktion så att exportörer har något att sälja.
+ */
+export const STOCK_CAP_DAYS = 730;
+/** Kol per enhet syntetiska strategiska material (Buna-gummi och andra ersättningsmaterial). */
+export const SYNTH_COAL_PER_RARE = 5;
+/** Syntetiska material tillverkas när lagret räcker kortare än så här många dagar. */
+const SYNTH_RARE_TARGET_DAYS = 90;
 /** Kol per enhet syntetisk olja. */
 export const SYNTH_COAL_PER_OIL = 3;
 /** Syntetbränsle tillverkas när oljelagret räcker kortare än så här många dagar. */
@@ -96,25 +111,43 @@ export function runResources(
   }
   econ.synthProduced = round2(synth);
 
-  // Industrin: den knappaste råvaran styr.
-  let f = 1;
+  // Syntetiska strategiska material av överskottskol.
+  let synthRare = 0;
+  const rareCap = econ.syntheticRare ?? 0;
+  if (rareCap > 0 && stock.rare! < ic * INDUSTRY_USE.rare * SYNTH_RARE_TARGET_DAYS) {
+    const spare = stock.coal! - coalNeed * SYNTH_COAL_RESERVE_DAYS;
+    synthRare = Math.max(0, Math.min(rareCap, spare / SYNTH_COAL_PER_RARE));
+    stock.coal! -= synthRare * SYNTH_COAL_PER_RARE;
+    stock.rare! += synthRare;
+  }
+  econ.synthRareProduced = round2(synthRare);
+
+  // Industrin: den råvara som begränsar mest styr, med olika golv (se INDUSTRY_FLOORS).
   const need: Record<string, number> = {};
+  const share: Record<string, number> = {};
+  let factor = 1;
   for (const r of ["coal", "ore", "rare"] as const) {
     need[r] = ic * INDUSTRY_USE[r];
-    if (need[r] > 0) f = Math.min(f, stock[r]! / need[r]);
+    share[r] = need[r]! > 0 ? Math.max(0, Math.min(1, stock[r]! / need[r]!)) : 1;
+    factor = Math.min(factor, INDUSTRY_FLOORS[r] + (1 - INDUSTRY_FLOORS[r]) * share[r]!);
   }
-  f = Math.max(0, Math.min(1, f));
   const used: Record<Resource, number> = { coal: 0, ore: 0, oil: 0, rare: 0 };
   for (const r of ["coal", "ore", "rare"] as const) {
-    used[r] = need[r]! * f;
+    // Industrin går på `factor`; den knappa råvaran förbrukas så långt den räcker.
+    used[r] = need[r]! * Math.min(factor, share[r]!);
     stock[r] = Math.max(0, stock[r]! - used[r]);
+    // Tak för lagret (överskottet går förlorat); den som exporterar behåller minst 60 dagars produktion.
+    const cap = Math.max(need[r]! * STOCK_CAP_DAYS, prod[r] * 60);
+    if (cap > 0 && stock[r]! > cap) stock[r] = cap;
   }
-  econ.industryFactor = round2(INDUSTRY_FLOOR + (1 - INDUSTRY_FLOOR) * f);
+  econ.industryFactor = round2(factor);
 
   // Förbandens olja.
   const of = oilNeed > 0 ? Math.min(1, stock.oil! / oilNeed) : 1;
   used.oil = oilNeed * of;
   stock.oil = Math.max(0, stock.oil! - used.oil);
+  const oilCap = Math.max(oilNeed * STOCK_CAP_DAYS, prod.oil * 60);
+  if (oilCap > 0 && stock.oil > oilCap) stock.oil = oilCap;
   econ.oilFactor = round2(of);
   econ.resUsed = Object.fromEntries(RESOURCES.map((r) => [r, round2(used[r])])) as Record<Resource, number>;
   econ.oilNeed = round2(oilNeed);

@@ -266,7 +266,11 @@
    "population": 86755,
    "manpower": 1200,
    "mobilization": "extensive",
-   "syntheticOil": 2.2
+   "syntheticOil": 2.2,
+   "syntheticRare": 1,
+   "stockDays": {
+    "rare": 360
+   }
   },
   {
    "tag": "GRE",

@@ -129,7 +129,7 @@ RARE = [
     ("Nsuta manganese", -1.97, 5.28, 3), ("Postmasburg manganese", 23.1, -28.3, 2), ("Minas Gerais manganese", -43.9, -20.4, 1.5),
     # bauxit
     ("Var bauxite", 6.1, 43.4, 3), ("Bakony bauxite", 17.9, 47.2, 2), ("Dalmatian bauxite", 16.4, 43.5, 1.5),
-    ("Istrian bauxite", 13.9, 45.1, 1), ("British Guiana bauxite", -58.2, 6.0, 2), ("Surinam bauxite", -55.2, 5.6, 1.5),
+    ("Istrian bauxite", 13.9, 45.1, 2), ("Gargano bauxite", 15.9, 41.8, 0.5), ("British Guiana bauxite", -58.2, 6.0, 2), ("Surinam bauxite", -55.2, 5.6, 1.5),
     ("Tikhvin bauxite", 33.6, 59.6, 1), ("Urals bauxite", 60.1, 60.0, 0.5), ("Greek bauxite", 22.6, 38.5, 0.5),
     ("Bintan bauxite", 104.5, 1.0, 1), ("Arkansas bauxite", -92.6, 34.6, 1),
     # molybden och koppar
@@ -137,6 +137,8 @@ RARE = [
     ("Copperbelt", 28.2, -12.8, 3), ("Katanga copper", 27.5, -11.7, 3), ("Arizona copper", -110.9, 32.4, 3),
     ("Noranda copper", -79.0, 48.2, 1), ("Bor copper", 22.1, 44.1, 1), ("Balkhash copper", 75.0, 46.8, 1),
     ("Ashio copper", 139.45, 36.6, 1), ("Rio Tinto", -6.6, 37.7, 1),
+    ("Mansfeld copper", 11.55, 51.55, 1.5), ("Outokumpu copper", 29.0, 62.7, 1),
+    ("Knaben molybdenum", 6.9, 58.7, 0.5), ("Bulqizë chrome", 20.3, 41.5, 0.5),
 ]
 
 

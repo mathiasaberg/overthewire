@@ -68,6 +68,7 @@ export function TradePanel({
         <p className="prodnote warn">
           Industry runs at {Math.round((econ.industryFactor ?? 1) * 100)}%: not enough{" "}
           {short.map((r) => RESOURCE_NAMES[r].toLowerCase()).join(" and ") || "raw materials"}.
+          {short.length === 1 && short[0] === "rare" && " Substitutes keep at least 60% of industry running without strategic materials."}
         </p>
       )}
       {econ && (econ.oilFactor ?? 1) < 0.999 && (
@@ -88,7 +89,8 @@ export function TradePanel({
         </thead>
         <tbody>
           {RESOURCES.map((r) => {
-            const made = (econ?.resProduced?.[r] ?? 0) + (r === "oil" ? (econ?.synthProduced ?? 0) : 0);
+            const synth = r === "oil" ? (econ?.synthProduced ?? 0) : r === "rare" ? (econ?.synthRareProduced ?? 0) : 0;
+            const made = (econ?.resProduced?.[r] ?? 0) + synth;
             const used = econ?.resUsed?.[r] ?? 0;
             let net = 0;
             for (const t of trades) {
@@ -106,7 +108,7 @@ export function TradePanel({
                 </th>
                 <td>
                   {fmt(made)}
-                  {r === "oil" && (econ?.synthProduced ?? 0) > 0 && <span className="icsub"> (synth. {fmt(econ!.synthProduced!)})</span>}
+                  {synth > 0 && <span className="icsub"> (synth. {fmt(synth)})</span>}
                 </td>
                 <td>{fmt(used)}</td>
                 <td className={net < 0 ? "neg" : net > 0 ? "pos" : ""}>{net === 0 ? "–" : (net > 0 ? "+" : "") + fmt(net)}</td>

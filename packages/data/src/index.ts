@@ -284,16 +284,18 @@ export function createInitialState({ scenario, map, unitTypes, events, resources
   for (const n of scenario.nations) {
     const econ = economyOf(state, n.tag);
     const ic = econ.ic;
+    const days = n.stockDays ?? {};
     econ.stock = {
-      coal: Math.round(ic * INDUSTRY_USE.coal * START_STOCK_DAYS),
-      ore: Math.round(ic * INDUSTRY_USE.ore * START_STOCK_DAYS),
-      rare: Math.round(ic * INDUSTRY_USE.rare * START_STOCK_DAYS),
-      oil: Math.round((oilNeed.get(n.tag) ?? 0) * START_OIL_DAYS),
+      coal: Math.round(ic * INDUSTRY_USE.coal * (days.coal ?? START_STOCK_DAYS)),
+      ore: Math.round(ic * INDUSTRY_USE.ore * (days.ore ?? START_STOCK_DAYS)),
+      rare: Math.round(ic * INDUSTRY_USE.rare * (days.rare ?? START_STOCK_DAYS)),
+      oil: Math.round((oilNeed.get(n.tag) ?? 0) * (days.oil ?? START_OIL_DAYS)),
       ...n.stock,
     };
     econ.industryFactor = 1;
     econ.oilFactor = 1;
     if (n.syntheticOil) econ.syntheticOil = n.syntheticOil;
+    if (n.syntheticRare) econ.syntheticRare = n.syntheticRare;
   }
   return state;
 }
