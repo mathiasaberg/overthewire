@@ -40,7 +40,7 @@
       historical: true
       ai_weight: 95
       effects:
-        - declare_war: { attacker: SOV, defender: POL }
+        - declare_war: { attacker: SOV, defender: POL, no_calls: true }
         - set_flag: soviet_poland_decided
     - id: wait
       text: "Wait – let Germany bear the cost"
@@ -258,7 +258,7 @@
       historical: true
       ai_weight: 90
       effects:
-        - declare_war: { attacker: SOV, defender: FIN }
+        - declare_war: { attacker: SOV, defender: FIN, no_calls: true }
         - set_flag: winter_war_decided
     - id: negotiate
       text: "Keep negotiating"
@@ -287,6 +287,9 @@
         - declare_war: { attacker: GER, defender: BEL }
         - declare_war: { attacker: GER, defender: HOL }
         - declare_war: { attacker: GER, defender: LUX }
+        - join_faction: { nation: BEL, faction: allies }
+        - join_faction: { nation: HOL, faction: allies }
+        - join_faction: { nation: LUX, faction: allies }
         - allow_offensive: { nation: GER, against: FRA }
         - allow_offensive: { nation: GER, against: ENG }
         - allow_offensive: { nation: FRA, against: GER }
@@ -316,6 +319,7 @@
       historical: true
       ai_weight: 85
       effects:
+        - join_faction: { nation: ITA, faction: axis }
         - declare_war: { attacker: ITA, defender: FRA }
         - declare_war: { attacker: ITA, defender: ENG }
         - set_flag: italy_war_decided
@@ -463,3 +467,413 @@
       effects:
         - add_synthetic_oil: { nation: GER, amount: 1 }
         - set_flag: german_synthetic_fuel_1941_decided
+
+# --- Fraktioner och krigsinträde 1940–41 ---------------------------------------
+
+- id: weserubung
+  title: Operation Weserübung
+  description: >
+    To secure the iron ore route from Narvik, Germany will occupy Denmark and
+    Norway before the Allies can.
+  fire_for: [GER]
+  trigger:
+    all:
+      - date_after: 1940-04-09
+      - at_war: { a: GER, b: ENG }
+      - not: { flag: weserubung_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: attack
+      text: "Strike north"
+      historical: true
+      ai_weight: 90
+      effects:
+        - declare_war: { attacker: GER, defender: DEN }
+        - declare_war: { attacker: GER, defender: NOR }
+        - join_faction: { nation: NOR, faction: allies }
+        - set_flag: weserubung_decided
+    - id: wait
+      text: "Respect Scandinavian neutrality"
+      ai_weight: 10
+      effects:
+        - set_flag: weserubung_decided
+
+- id: tripartite_pact
+  title: The Tripartite Pact
+  description: >
+    In Berlin, Germany, Italy and Japan agree to assist one another if attacked
+    by a power not yet in the war – a warning aimed at the United States.
+  fire_for: [JAP]
+  trigger:
+    all:
+      - date_after: 1940-09-27
+      - not: { flag: tripartite_pact_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: sign
+      text: "Sign the pact"
+      historical: true
+      ai_weight: 90
+      effects:
+        - join_faction: { nation: JAP, faction: axis }
+        - set_flag: tripartite_pact_decided
+    - id: decline
+      text: "Keep a free hand in Asia"
+      ai_weight: 10
+      effects:
+        - set_flag: tripartite_pact_decided
+
+- id: hungary_joins_axis
+  title: Hungary Joins the Axis
+  description: >
+    Rewarded with northern Transylvania, Budapest signs the Tripartite Pact.
+  fire_for: [HUN]
+  trigger:
+    all:
+      - date_after: 1940-11-20
+      - not: { flag: hungary_axis_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: sign
+      text: "Sign the Tripartite Pact"
+      historical: true
+      ai_weight: 90
+      effects:
+        - join_faction: { nation: HUN, faction: axis }
+        - set_flag: hungary_axis_decided
+    - id: decline
+      text: "Stay out of the blocs"
+      ai_weight: 10
+      effects:
+        - set_flag: hungary_axis_decided
+
+- id: romania_joins_axis
+  title: Romania Joins the Axis
+  description: >
+    Stripped of Bessarabia and Transylvania, Antonescu's Romania seeks German
+    protection – and German troops arrive to guard the oil fields.
+  fire_for: [ROM]
+  trigger:
+    all:
+      - date_after: 1940-11-23
+      - not: { flag: romania_axis_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: sign
+      text: "Sign the Tripartite Pact"
+      historical: true
+      ai_weight: 90
+      effects:
+        - join_faction: { nation: ROM, faction: axis }
+        - set_flag: romania_axis_decided
+    - id: decline
+      text: "Remain neutral"
+      ai_weight: 10
+      effects:
+        - set_flag: romania_axis_decided
+
+- id: slovakia_joins_axis
+  title: Slovakia Joins the Axis
+  description: >
+    Bratislava follows Budapest and Bucharest into the Tripartite Pact.
+  fire_for: [SLK]
+  trigger:
+    all:
+      - date_after: 1940-11-24
+      - not: { flag: slovakia_axis_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: sign
+      text: "Sign the Tripartite Pact"
+      historical: true
+      ai_weight: 95
+      effects:
+        - join_faction: { nation: SLK, faction: axis }
+        - set_flag: slovakia_axis_decided
+    - id: decline
+      text: "Remain outside"
+      ai_weight: 5
+      effects:
+        - set_flag: slovakia_axis_decided
+
+- id: bulgaria_joins_axis
+  title: Bulgaria Joins the Axis
+  description: >
+    With German divisions waiting on the Danube, Sofia signs the Tripartite Pact
+    and opens the road to Greece.
+  fire_for: [BUL]
+  trigger:
+    all:
+      - date_after: 1941-03-01
+      - not: { flag: bulgaria_axis_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: sign
+      text: "Sign the Tripartite Pact"
+      historical: true
+      ai_weight: 85
+      effects:
+        - join_faction: { nation: BUL, faction: axis }
+        - set_flag: bulgaria_axis_decided
+    - id: decline
+      text: "Remain neutral"
+      ai_weight: 15
+      effects:
+        - set_flag: bulgaria_axis_decided
+
+- id: lend_lease
+  title: Lend-Lease
+  description: >
+    Congress passes the Lend-Lease Act. America becomes the "arsenal of democracy"
+    in all but name.
+  fire_for: [USA]
+  trigger:
+    all:
+      - date_after: 1941-03-11
+      - at_war: { a: ENG, b: GER }
+      - not: { flag: lend_lease_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: pass
+      text: "Sign the Act"
+      historical: true
+      ai_weight: 90
+      effects:
+        - add_neutrality: { nation: USA, amount: -20 }
+        - set_flag: lend_lease_decided
+    - id: isolation
+      text: "Keep America out of it"
+      ai_weight: 10
+      effects:
+        - set_flag: lend_lease_decided
+
+- id: barbarossa
+  title: Operation Barbarossa
+  description: >
+    Three million men stand ready from the Baltic to the Black Sea. The pact with
+    Moscow was only ever a pause.
+  fire_for: [GER]
+  trigger:
+    all:
+      - date_after: 1941-06-22
+      - not: { at_war: { a: GER, b: SOV } }
+      - not: { flag: barbarossa_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: attack
+      text: "Launch Barbarossa"
+      historical: true
+      ai_weight: 90
+      effects:
+        - declare_war: { attacker: GER, defender: SOV, no_calls: true }
+        - set_flag: barbarossa_decided
+    - id: wait
+      text: "Finish the war in the West first"
+      ai_weight: 10
+      effects:
+        - set_flag: barbarossa_decided
+
+- id: italy_joins_barbarossa
+  title: Italy Against the Soviet Union
+  description: >
+    Mussolini insists that Italy take part in the crusade in the East and
+    prepares an expeditionary corps.
+  fire_for: [ITA]
+  trigger:
+    all:
+      - at_war: { a: GER, b: SOV }
+      - in_faction: { nation: ITA, faction: axis }
+      - not: { at_war: { a: ITA, b: SOV } }
+  mean_time_to_happen_days: 1
+  options:
+    - id: war
+      text: "Declare war on the Soviet Union"
+      historical: true
+      ai_weight: 85
+      effects:
+        - declare_war: { attacker: ITA, defender: SOV, no_calls: true }
+    - id: stay_out
+      text: "Italy's war is in the Mediterranean"
+      ai_weight: 15
+      effects: []
+
+- id: romania_joins_barbarossa
+  title: Romania Marches East
+  description: >
+    Antonescu orders the army across the Prut to take back Bessarabia.
+  fire_for: [ROM]
+  trigger:
+    all:
+      - at_war: { a: GER, b: SOV }
+      - in_faction: { nation: ROM, faction: axis }
+      - not: { at_war: { a: ROM, b: SOV } }
+  mean_time_to_happen_days: 1
+  options:
+    - id: war
+      text: "Cross the Prut"
+      historical: true
+      ai_weight: 90
+      effects:
+        - declare_war: { attacker: ROM, defender: SOV, no_calls: true }
+    - id: stay_out
+      text: "Guard the oil fields"
+      ai_weight: 10
+      effects: []
+
+- id: hungary_joins_barbarossa
+  title: The Bombing of Kassa
+  description: >
+    Unidentified aircraft bomb Kassa. Budapest blames the Soviet Union and
+    declares war.
+  fire_for: [HUN]
+  trigger:
+    all:
+      - date_after: 1941-06-27
+      - at_war: { a: GER, b: SOV }
+      - in_faction: { nation: HUN, faction: axis }
+      - not: { at_war: { a: HUN, b: SOV } }
+  mean_time_to_happen_days: 0
+  options:
+    - id: war
+      text: "Declare war on the Soviet Union"
+      historical: true
+      ai_weight: 85
+      effects:
+        - declare_war: { attacker: HUN, defender: SOV, no_calls: true }
+    - id: stay_out
+      text: "Stay out"
+      ai_weight: 15
+      effects: []
+
+- id: slovakia_joins_barbarossa
+  title: Slovakia Joins the Campaign
+  description: >
+    Bratislava sends a mobile brigade and two divisions east alongside the Wehrmacht.
+  fire_for: [SLK]
+  trigger:
+    all:
+      - at_war: { a: GER, b: SOV }
+      - in_faction: { nation: SLK, faction: axis }
+      - not: { at_war: { a: SLK, b: SOV } }
+  mean_time_to_happen_days: 1
+  options:
+    - id: war
+      text: "Declare war on the Soviet Union"
+      historical: true
+      ai_weight: 90
+      effects:
+        - declare_war: { attacker: SLK, defender: SOV, no_calls: true }
+    - id: stay_out
+      text: "Stay out"
+      ai_weight: 10
+      effects: []
+
+- id: continuation_war
+  title: The Continuation War
+  description: >
+    Soviet bombers strike Finnish cities. Helsinki declares that Finland is once
+    again at war – to win back what was lost in 1940.
+  fire_for: [FIN]
+  trigger:
+    all:
+      - date_after: 1941-06-25
+      - at_war: { a: GER, b: SOV }
+      - not: { at_war: { a: FIN, b: SOV } }
+      - not: { flag: continuation_war_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: war
+      text: "Take back Karelia"
+      historical: true
+      ai_weight: 85
+      effects:
+        - declare_war: { attacker: FIN, defender: SOV, no_calls: true }
+        - set_flag: continuation_war_decided
+    - id: stay_out
+      text: "Remain neutral"
+      ai_weight: 15
+      effects:
+        - set_flag: continuation_war_decided
+
+- id: pearl_harbor
+  title: Pearl Harbor
+  description: >
+    The oil embargo leaves Japan months of fuel. The fleet sails for Hawaii while
+    the army strikes Malaya and the Philippines.
+  fire_for: [JAP]
+  trigger:
+    all:
+      - date_after: 1941-12-07
+      - not: { at_war: { a: JAP, b: USA } }
+      - not: { flag: pearl_harbor_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: attack
+      text: "Climb Mount Niitaka"
+      historical: true
+      ai_weight: 85
+      effects:
+        - declare_war: { attacker: JAP, defender: USA }
+        - declare_war: { attacker: JAP, defender: ENG }
+        - set_flag: pearl_harbor_decided
+    - id: negotiate
+      text: "Keep negotiating with Washington"
+      ai_weight: 15
+      effects:
+        - set_flag: pearl_harbor_decided
+
+- id: usa_joins_allies
+  title: A Date Which Will Live in Infamy
+  description: >
+    America is at war. Washington and London agree to coordinate the war effort
+    as allies.
+  fire_for: [USA]
+  trigger:
+    all:
+      - any:
+          - at_war: { a: USA, b: JAP }
+          - at_war: { a: USA, b: GER }
+      - not: { in_faction: { nation: USA, faction: allies } }
+      - not: { flag: usa_allies_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: join
+      text: "Join the Allies"
+      historical: true
+      ai_weight: 95
+      effects:
+        - set_neutrality: { nation: USA, value: 0 }
+        - join_faction: { nation: USA, faction: allies }
+        - set_flag: usa_allies_decided
+    - id: alone
+      text: "Fight our own war"
+      ai_weight: 5
+      effects:
+        - set_neutrality: { nation: USA, value: 0 }
+        - set_flag: usa_allies_decided
+
+- id: germany_declares_war_on_usa
+  title: War with America
+  description: >
+    Bound by no treaty to do so, Hitler decides to declare war on the United States.
+  fire_for: [GER]
+  trigger:
+    all:
+      - date_after: 1941-12-11
+      - at_war: { a: JAP, b: USA }
+      - not: { at_war: { a: GER, b: USA } }
+      - not: { flag: germany_usa_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: declare
+      text: "Declare war on the United States"
+      historical: true
+      ai_weight: 85
+      effects:
+        - declare_war: { attacker: GER, defender: USA }
+        - set_flag: germany_usa_decided
+    - id: wait
+      text: "Let Japan fight America alone"
+      ai_weight: 15
+      effects:
+        - set_flag: germany_usa_decided

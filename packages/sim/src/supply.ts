@@ -17,7 +17,7 @@
  *  - styrka fylls bara på med god försörjning och minskar utan försörjning,
  *  - stridskraften sjunker med dålig försörjning.
  */
-import { hasAccess } from "./diplomacy.js";
+import { accessHosts } from "./diplomacy.js";
 import { oilEffect } from "./resources.js";
 import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
 
@@ -69,7 +69,7 @@ export function computeSupply(state: GameState) {
   if (!sigs || state.supply === undefined) supplySigs.set(state, (sigs = new Map()));
   const result: Record<NationTag, Record<ProvinceId, number>> = {};
   for (const tag of tags) {
-    const hosts = (state.access ?? []).filter(([g, h]) => g === tag && hasAccess(state, g, h)).map(([, h]) => h).sort();
+    const hosts = accessHosts(state, tag);
     const wars = state.wars.filter(([a, b]) => a === tag || b === tag).map((w) => w.join("-")).join(",");
     const sig =
       (state.nations[tag]?.capital ?? "") + "|" + wars + "|" + territorySig(tag) + "|" + hosts.map((h) => h + ":" + territorySig(h)).join("|");
@@ -93,9 +93,7 @@ function nationSupply(
   const mine = byController.get(tag) ?? [];
   const controlled = (pid: ProvinceId) => provinces[pid]?.controller === tag;
   // Provinser hos länder som gett militär passage: försörjning sprids genom dem.
-  const hosts = [
-    ...new Set((state.access ?? []).filter(([g, h]) => g === tag && hasAccess(state, g, h)).map(([, h]) => h)),
-  ].sort();
+  const hosts = accessHosts(state, tag);
   const hostSet = new Set(hosts);
   const passable = (pid: ProvinceId) => controlled(pid) || (hostSet.size > 0 && hostSet.has(provinces[pid]!.controller));
   const isHome = (pid: ProvinceId) => controlled(pid) && provinces[pid]!.owner === tag;

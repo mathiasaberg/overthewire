@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Battle, GameState, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
+import type { Battle, DiploRequest, Faction, GameState, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
 
 /** Meddelanden klient → server. Allt som kommer in valideras med Zod på servern. */
 export const ClientMessageSchema = z.discriminatedUnion("type", [
@@ -16,6 +16,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
         target: z.string().regex(/^[A-Z]{3}$/),
         demands: z.array(z.string().max(64)).max(2000),
         concessions: z.array(z.string().max(64)).max(2000),
+        forFaction: z.boolean().optional(),
       }),
       z.object({ type: z.literal("respondPeace"), offerId: z.string().max(100), accept: z.boolean() }),
       z.object({ type: z.literal("queueProduction"), unitType: z.string().max(40), count: z.number().int().min(1).max(10) }),
@@ -31,6 +32,10 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
         buy: z.boolean(),
       }),
       z.object({ type: z.literal("cancelTrade"), tradeId: z.string().max(40) }),
+      z.object({ type: z.literal("joinFaction"), faction: z.string().max(40) }),
+      z.object({ type: z.literal("inviteFaction"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("leaveFaction") }),
+      z.object({ type: z.literal("respondDiplo"), requestId: z.string().max(60), accept: z.boolean() }),
     ]),
   }),
   z.object({ type: z.literal("setSpeed"), speed: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]) }),
@@ -70,8 +75,26 @@ export interface StatePatch {
   nations?: Record<NationTag, Nation>;
   /** Provinser vars ägare ändrats (t.ex. genom events). */
   owners?: { id: ProvinceId; owner: NationTag }[];
+  /** Fraktioner, neutralitet, krigsorsaker och diplomatiska förfrågningar (skickas tillsammans). */
+  diplomacy?: DiplomacyPatch;
   /** Händelser för notiser och logg. */
   events: SimEvent[];
+}
+
+export interface DiplomacyPatch {
+  factions: Faction[];
+  neutrality: Record<NationTag, number>;
+  casusBelli: [NationTag, NationTag][];
+  diploRequests: DiploRequest[];
+}
+
+export function diplomacyOf(state: GameState): DiplomacyPatch {
+  return {
+    factions: state.factions ?? [],
+    neutrality: state.neutrality ?? {},
+    casusBelli: state.casusBelli ?? [],
+    diploRequests: state.diploRequests ?? [],
+  };
 }
 
 /** Meddelanden server → klient. */
@@ -128,5 +151,11 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   if (patch.trades) next.trades = patch.trades;
   if (patch.economy) next.economy = patch.economy;
   if (patch.nations) next.nations = patch.nations;
+  if (patch.diplomacy) {
+    next.factions = patch.diplomacy.factions;
+    next.neutrality = patch.diplomacy.neutrality;
+    next.casusBelli = patch.diplomacy.casusBelli;
+    next.diploRequests = patch.diplomacy.diploRequests;
+  }
   return next;
 }

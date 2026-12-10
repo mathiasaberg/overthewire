@@ -125,6 +125,36 @@ export interface Battle {
   startedTick: number;
 }
 
+// --- Fraktioner och diplomati ------------------------------------------------
+
+export interface Faction {
+  id: string;
+  name: string;
+  leader: NationTag;
+  /** Medlemmar inklusive ledaren, sorterade. */
+  members: NationTag[];
+  color: string;
+}
+
+/**
+ * En förfrågan som en nation ska svara på:
+ *  - `call`: kallelse till krig mot `enemy` från en fraktionskamrat (`defensive` om kamraten anfallits),
+ *  - `join`: `from` vill gå med i fraktionen; ledaren (`to`) svarar,
+ *  - `invite`: ledaren (`from`) bjuder in `to` till fraktionen.
+ */
+export interface DiploRequest {
+  id: string;
+  kind: "call" | "join" | "invite";
+  from: NationTag;
+  to: NationTag;
+  faction: string;
+  enemy?: NationTag;
+  defensive?: boolean;
+  createdTick: number;
+  /** Obesvarad efter denna tick = avböjd. */
+  expiresTick: number;
+}
+
 // --- Events -----------------------------------------------------------------
 
 export type Condition =
@@ -135,11 +165,14 @@ export type Condition =
   | { flag: string }
   | { controls: { nation: NationTag; province: ProvinceId } }
   | { at_war: { a: NationTag; b: NationTag } }
-  | { event_fired: string };
+  | { event_fired: string }
+  | { in_faction: { nation: NationTag; faction: string } }
+  /** Neutraliteten är högst `max`. */
+  | { neutrality_below: { nation: NationTag; max: number } };
 
 export type Effect =
   | { set_flag: string }
-  | { declare_war: { attacker: NationTag; defender: NationTag } }
+  | { declare_war: { attacker: NationTag; defender: NationTag; no_calls?: boolean } }
   | { transfer_province: { province: ProvinceId; to: NationTag } }
   | { annex: { nation: NationTag; by: NationTag } }
   | { fire_event: string }
@@ -150,7 +183,16 @@ export type Effect =
   /** Byter mobiliseringslag (se manpower.ts). */
   | { set_mobilization: { nation: NationTag; law: MobilizationLaw } }
   /** Ökar kapaciteten för syntetbränsle (olja per dag). */
-  | { add_synthetic_oil: { nation: NationTag; amount: number } };
+  | { add_synthetic_oil: { nation: NationTag; amount: number } }
+  /** Nationen går med i fraktionen (lämnar ev. sin gamla), utan neutralitetskrav. */
+  | { join_faction: { nation: NationTag; faction: string } }
+  | { leave_faction: { nation: NationTag } }
+  /** Sätter neutraliteten (0–100). */
+  | { set_neutrality: { nation: NationTag; value: number } }
+  /** Ändrar neutraliteten (negativt = mindre neutral). */
+  | { add_neutrality: { nation: NationTag; amount: number } }
+  /** Ger `nation` en krigsorsak mot `against`. */
+  | { casus_belli: { nation: NationTag; against: NationTag } };
 
 export interface EventOption {
   id: string;
@@ -190,6 +232,8 @@ export interface PeaceOffer {
   demands: ProvinceId[];
   /** Provinser som `from` äger och lämnar över till `to`. */
   concessions: ProvinceId[];
+  /** Ledaren sluter fred för hela fraktionen (alla medlemmar i krig med `to`). */
+  forFaction?: boolean;
   createdTick: number;
   /** Obesvarat efter denna tick = avböjt. */
   expiresTick: number;
@@ -305,6 +349,17 @@ export interface GameState {
   access?: [NationTag, NationTag][];
   /** Historisk AI-återhållsamhet (gäller bara med historisk AI), se AIHold. */
   aiHold?: AIHold[];
+  /** Fraktioner (Axis, Allies, Comintern …), se factions.ts. */
+  factions?: Faction[];
+  /** Neutralitet 0–100 per nation; styr krigsförklaringar och fraktionsmedlemskap. */
+  neutrality?: Record<NationTag, number>;
+  /** Fraktion som en nation lutar åt (styr AI:ns svar på inbjudningar). */
+  lean?: Record<NationTag, string>;
+  /** Krigsorsaker från events: [innehavare, mål]. Tillåter krigsförklaring trots hög neutralitet. */
+  casusBelli?: [NationTag, NationTag][];
+  /** Diplomatiska förfrågningar som väntar på svar från en människa. */
+  diploRequests?: DiploRequest[];
+  nextDiplo?: number;
   /** Pågående strider, per provins. */
   battles: Record<ProvinceId, Battle>;
   /** Alla events i scenariot (statiskt). */

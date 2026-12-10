@@ -90,6 +90,25 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       const involved = e.from === you || e.to === you;
       return entry(`Peace between ${nation(e.from)} and ${nation(e.to)} (${terms})`, involved ? "good" : "info");
     }
+    case "factionJoined": {
+      const f = state.factions?.find((x) => x.id === e.faction)?.name ?? e.faction;
+      return entry(`${nation(e.nation)} joined the ${f}`, e.nation === you ? "good" : "info");
+    }
+    case "factionLeft": {
+      const f = prev.factions?.find((x) => x.id === e.faction)?.name ?? e.faction;
+      return entry(
+        `${nation(e.nation)} left the ${f}${e.reason === "separatePeace" ? " after a separate peace" : ""}`,
+        e.nation === you ? "bad" : "info",
+      );
+    }
+    case "diploAnswered": {
+      const r = e.request;
+      if (r.kind === "call" && r.from === you)
+        return entry(`${nation(r.to)} ${e.accepted ? "answered our call to war" : "refused our call to war"} against ${nation(r.enemy!)}`, e.accepted ? "good" : "bad");
+      if (r.kind === "join" && r.from === you && !e.accepted) return entry(`Our request to join was refused`, "bad");
+      if (r.kind === "invite" && r.from === you && !e.accepted) return entry(`${nation(r.to)} declined our invitation`, "bad");
+      return null;
+    }
     case "unitDeployed":
       return e.owner === you ? entry(`New division: ${e.name} in ${province(e.province)}`, "good") : null;
     case "battleStarted": {

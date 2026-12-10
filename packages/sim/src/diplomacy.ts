@@ -20,9 +20,32 @@ export function addWar(state: GameState, a: NationTag, b: NationTag): boolean {
   return true;
 }
 
-/** Har `guest` militär passage genom `host`s område? (Upphör om de är i krig.) */
+/** Är a och b i samma fraktion? (Samma som allied i factions.ts, här för att undvika cirkelberoende.) */
+function sameFaction(state: GameState, a: NationTag, b: NationTag): boolean {
+  if (!state.factions) return false;
+  for (const f of state.factions) if (f.members.includes(a)) return f.members.includes(b);
+  return false;
+}
+
+/**
+ * Har `guest` militär passage genom `host`s område? Ja med avtal (scenariots `access`) eller
+ * om de är i samma fraktion. Upphör om de är i krig.
+ */
 export function hasAccess(state: GameState, guest: NationTag, host: NationTag): boolean {
-  return !!state.access?.some(([g, h]) => g === guest && h === host) && !atWar(state, guest, host);
+  if (guest === host) return false;
+  return (
+    (sameFaction(state, guest, host) || !!state.access?.some(([g, h]) => g === guest && h === host)) &&
+    !atWar(state, guest, host)
+  );
+}
+
+/** Länder där `tag` har passage (avtal eller fraktion), sorterade. */
+export function accessHosts(state: GameState, tag: NationTag): NationTag[] {
+  const out = new Set<NationTag>();
+  for (const [g, h] of state.access ?? []) if (g === tag) out.add(h);
+  for (const f of state.factions ?? []) if (f.members.includes(tag)) for (const m of f.members) out.add(m);
+  out.delete(tag);
+  return [...out].filter((h) => !state.capitulated.includes(h) && hasAccess(state, tag, h)).sort();
 }
 
 /**

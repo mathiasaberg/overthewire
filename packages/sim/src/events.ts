@@ -8,7 +8,8 @@
  * - AI:n väljer det historiska alternativet om "Historisk AI" är på, annars slumpat
  *   enligt `ai_weight` (oftast det historiska).
  */
-import { addWar, atWar } from "./diplomacy.js";
+import { atWar } from "./diplomacy.js";
+import { addMember, declareWar, factionOf, neutralityOf, removeMember, setNeutrality } from "./factions.js";
 import { afterTerritoryChange, annexNation } from "./peace.js";
 import { nextRandom } from "./rng.js";
 import type { Condition, Effect, EventDef, GameState, NationTag, PendingEvent } from "./state.js";
@@ -29,6 +30,8 @@ export function checkCondition(state: GameState, c: Condition, startDate: string
   if ("controls" in c) return state.provinces[c.controls.province]?.controller === c.controls.nation;
   if ("at_war" in c) return atWar(state, c.at_war.a, c.at_war.b);
   if ("event_fired" in c) return Object.keys(state.firedEvents).some((k) => k.startsWith(`${c.event_fired}:`));
+  if ("in_faction" in c) return factionOf(state, c.in_faction.nation)?.id === c.in_faction.faction;
+  if ("neutrality_below" in c) return neutralityOf(state, c.neutrality_below.nation) <= c.neutrality_below.max;
   return false;
 }
 
@@ -36,10 +39,8 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
   if ("set_flag" in e) {
     state.flags[e.set_flag] = true;
   } else if ("declare_war" in e) {
-    const { attacker, defender } = e.declare_war;
-    if (!state.capitulated.includes(attacker) && !state.capitulated.includes(defender) && addWar(state, attacker, defender)) {
-      events.push({ type: "warDeclared", attacker, defender });
-    }
+    // Utan neutralitetskrav, men med kallelser till fraktionskamrater.
+    declareWar(state, e.declare_war.attacker, e.declare_war.defender, events, !!e.declare_war.no_calls);
   } else if ("transfer_province" in e) {
     const p = state.provinces[e.transfer_province.province];
     if (p) {
@@ -64,6 +65,17 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
     const { nation: n, against, firm } = e.hold_offensive;
     state.aiHold = (state.aiHold ?? []).filter((h) => !(h.nation === n && h.against === against));
     state.aiHold.push({ nation: n, against, ...(firm ? { firm: true } : {}) });
+  } else if ("join_faction" in e) {
+    addMember(state, e.join_faction.nation, e.join_faction.faction, events);
+  } else if ("leave_faction" in e) {
+    removeMember(state, e.leave_faction.nation, events, "left");
+  } else if ("set_neutrality" in e) {
+    setNeutrality(state, e.set_neutrality.nation, e.set_neutrality.value);
+  } else if ("add_neutrality" in e) {
+    setNeutrality(state, e.add_neutrality.nation, neutralityOf(state, e.add_neutrality.nation) + e.add_neutrality.amount);
+  } else if ("casus_belli" in e) {
+    const { nation: n, against } = e.casus_belli;
+    if (!state.casusBelli?.some(([a, b]) => a === n && b === against)) (state.casusBelli ??= []).push([n, against]);
   } else if ("fire_event" in e) {
     const def = state.events.find((d) => d.id === e.fire_event);
     if (def) for (const n of def.fire_for) fireEvent(state, def, n, events);

@@ -42,6 +42,8 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 | Panorera / zooma | Dra, piltangenter/WASD / hjul, +/− | Dra / nyp |
 | Paus / hastighet | Blanksteg / 1–5 | Knapparna nere |
 | Kartläge (politisk/försörjning) | V eller knapparna nere till vänster | Knapparna nere till vänster |
+| Kartläge råvaror / fraktioner | R / G | Knapparna nere till vänster |
+| Paneler: produktion, handel, diplomati | P, T, N | Knapparna nere |
 
 Med enheter valda visar muspekaren väg, restid och om det blir anfall innan man klickar.
 
@@ -141,6 +143,18 @@ Panelen visar **varningar**, och ett klick på en varning flyttar kartan dit. Ed
 
 Provinsindex är stabila: en ny provins får nästa lediga index, och bara ändrade tiles skrivs om. Ändringarna hamnar direkt i `packages/data/maps/world/`. Granska dem med `git diff` och ångra med `git checkout packages/data/maps/world`. `pnpm --filter @otw/mapgen derive world` räknar om kartan utan ändringar, till exempel efter en handredigering av `provinces.json`.
 
+## Fraktioner och diplomati
+
+Panelen **Diplomacy** (N) visar neutralitet, fraktioner och alla nationer. Kartläget **Factions** (G) färgar länderna efter fraktion.
+
+- **Fraktioner:** Allies, Axis och Comintern, med en ledare var. Medlemmar har militär passage och delar försörjningsnät hos varandra. En allierads provins som befrias återgår till ägaren.
+- **Neutralitet 0–100:** krigsförklaring kräver 40 eller lägre, eller en krigsorsak (`casus_belli`) från ett event. Att gå med i en fraktion kräver 60 eller lägre. Neutraliteten sjunker när andra förklarar krig (−3 för offrets grannar och allierade, −0,5 för övriga) och när nationer annekteras (−5 / −1), och genom events. Events förklarar krig utan neutralitetskrav.
+- **Kallelser:** förklarar någon krig mot en medlem kallas de andra medlemmarna till försvar. Förklarar ledaren krig kallas medlemmarna till anfall. AI säger alltid ja till försvar, och ja till anfall om neutraliteten är högst 50. En spelare får en dialog och har 14 dagar på sig. Den som går in i ett krig på kallelse utlöser inga nya kallelser, och events kan stänga av kallelser (`no_calls`, t.ex. Sovjets anfall på Polen).
+- **Medlemskap:** be om att få gå med (ledaren svarar; en AI-ledare säger ja), eller bli inbjuden av ledaren (AI säger ja om den lutar åt fraktionen). Man lämnar bara i fred, och ledaren kan inte lämna.
+- **Separatfred:** en medlem som sluter fred medan andra medlemmar fortsätter kriget lämnar fraktionen. Ledaren kan sluta fred för hela fraktionen: övriga medlemmar i krig med motparten får vitfred.
+- **1939:** Allies (Storbritannien, Frankrike, Polen, dominionerna), Axis (Tyskland), Comintern (Sovjet, Mongoliet). Events: Belgien, Nederländerna, Luxemburg och Norge går med i Allies när de anfalls; Italien i Axis när det går in i kriget i juni 1940; Japan med Tremaktspakten i september 1940; Ungern, Rumänien, Slovakien och Bulgarien 1940–41. Därefter Barbarossa, Fortsättningskriget, Lend-Lease, Pearl Harbor, USA i Allies och Tysklands krigsförklaring mot USA.
+- **Effekter och villkor i events:** `join_faction`, `leave_faction`, `set_neutrality`, `add_neutrality`, `casus_belli`, `declare_war` med `no_calls`; villkoren `in_faction` och `neutrality_below`.
+
 ## Fred och annektering
 
 Klicka på ett land i listan "At war with" i toppfältet för att förhandla fred.
@@ -150,6 +164,7 @@ Klicka på ett land i listan "At war with" i toppfältet för att förhandla fre
 - **Snabbval:** White peace, Keep what we hold, Annex och Cede what they hold.
 - **Priset** för ett förslag är kravens värde i krigspoäng minus eftergifternas. Krav på land du inte håller kostar dubbelt.
 - **AI:n** godtar ett förslag om priset inte överstiger din krigspoäng. Under krigets första 30 dagar förhandlar AI:n inte alls, om inte någon av parterna leder med minst 50. Dialogen visar i förväg om AI:n kommer att säga ja.
+- **Fraktioner:** se ovan (separatfred och fred för hela fraktionen).
 - **En mänsklig motpart** får förslaget i en dialog och har 14 speldagar på sig att svara. Efter ett avslag måste du vänta 7 dagar innan du föreslår fred till samma land igen.
 - **Kapitulation är annektering genom erövring.** Landet delas mellan ockupanterna längs fronterna, och varje ockupant blir ägare till det den håller.
 - **Events** kan annektera ett land i fredstid med effekten `annex: { nation, by }`. Scenariot innehåller två sådana: Vilnius lämnas till Litauen (oktober 1939) och Sovjet annekterar Baltikum (juni 1940).

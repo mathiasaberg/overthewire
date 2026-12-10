@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import {
+  atWar,
+  factionOf,
   HOURS_PER_DAY,
   judgePeace,
   warScore,
@@ -106,8 +108,22 @@ export function PeaceDialog({
   const cooldown = state.peaceCooldowns[`${you}>${target}`];
   const waitDays = cooldown !== undefined && cooldown > state.tick ? Math.ceil((cooldown - state.tick) / HOURS_PER_DAY) : 0;
 
+  // Fraktionsledaren kan sluta fred för alla medlemmar i krig med motparten; en annan medlem
+  // som sluter separatfred lämnar fraktionen.
+  const faction = factionOf(state, you);
+  const comrades = faction ? faction.members.filter((m) => m !== you && atWar(state, m, target)) : [];
+  const [forFaction, setForFaction] = useState(false);
+  const isLeader = faction?.leader === you && comrades.length > 0;
+  const separate = !!faction && faction.leader !== you && comrades.length > 0;
+
   const propose = () => {
-    onOrder({ type: "proposePeace", target, demands: terms.demands, concessions: terms.concessions });
+    onOrder({
+      type: "proposePeace",
+      target,
+      demands: terms.demands,
+      concessions: terms.concessions,
+      ...(isLeader && forFaction ? { forFaction: true } : {}),
+    });
     onClose();
   };
 
@@ -187,6 +203,18 @@ export function PeaceDialog({
                 : `${them} will refuse. Demand less or offer more.`}
         </div>
       </div>
+
+      {isLeader && (
+        <label className="peacefaction">
+          <input type="checkbox" checked={forFaction} onChange={(e) => setForFaction(e.target.checked)} />
+          Peace for the whole {faction!.name}: {comrades.map((m) => state.nations[m]?.name ?? m).join(", ")} also make white peace with {them}
+        </label>
+      )}
+      {separate && (
+        <p className="prodnote warn">
+          A separate peace while {comrades.map((m) => state.nations[m]?.name ?? m).join(", ")} fight on means leaving the {faction!.name}.
+        </p>
+      )}
 
       <div className="peaceactions">
         <button onClick={onClose}>Cancel</button>

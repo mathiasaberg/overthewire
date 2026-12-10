@@ -88,6 +88,10 @@ export const NationSchema = z.object({
     .object({ coal: z.number().min(0), ore: z.number().min(0), oil: z.number().min(0), rare: z.number().min(0) })
     .partial()
     .optional(),
+  /** Neutralitet 0–100 vid start (se factions.ts i @otw/sim). Standard 60 om scenariot har fraktioner. */
+  neutrality: z.number().min(0).max(100).optional(),
+  /** Fraktion (id) som nationen lutar åt; styr AI:ns svar på inbjudningar. */
+  lean: z.string().optional(),
   /** Mobiliseringslag vid start. */
   mobilization: z.enum(["volunteer", "limited", "extensive", "total"]).default("limited"),
 });
@@ -139,6 +143,18 @@ export const ScenarioSchema = z.object({
   militaryAccess: z.array(z.tuple([tag, tag])).default([]),
   /** Sjömakter: den som är i krig med en av dem har ingen sjöhandel (blockad). */
   navalPowers: z.array(tag).default([]),
+  /** Fraktioner vid start. */
+  factions: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9_]+$/),
+        name: z.string().min(1),
+        leader: tag,
+        members: z.array(tag).min(1),
+        color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+      }).strict(),
+    )
+    .default([]),
   /** Historisk AI-återhållsamhet vid start (se AIHold i @otw/sim). */
   aiHold: z
     .array(z.object({ nation: tag, against: tag, firm: z.boolean().optional() }).strict())
@@ -177,7 +193,9 @@ export type Condition =
   | { flag: string }
   | { controls: { nation: string; province: string } }
   | { at_war: { a: string; b: string } }
-  | { event_fired: string };
+  | { event_fired: string }
+  | { in_faction: { nation: string; faction: string } }
+  | { neutrality_below: { nation: string; max: number } };
 
 export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
   z.union([
@@ -189,12 +207,15 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
     z.object({ controls: z.object({ nation: tag, province: provinceId }) }).strict(),
     z.object({ at_war: z.object({ a: tag, b: tag }) }).strict(),
     z.object({ event_fired: z.string() }).strict(),
+    z.object({ in_faction: z.object({ nation: tag, faction: z.string() }) }).strict(),
+    z.object({ neutrality_below: z.object({ nation: tag, max: z.number() }) }).strict(),
   ]),
 );
 
 export const EffectSchema = z.union([
   z.object({ set_flag: z.string() }).strict(),
-  z.object({ declare_war: z.object({ attacker: tag, defender: tag }) }).strict(),
+  /** no_calls: fraktionskamrater kallas inte in (t.ex. Sovjets anfall på Polen 1939). */
+  z.object({ declare_war: z.object({ attacker: tag, defender: tag, no_calls: z.boolean().optional() }) }).strict(),
   z.object({ transfer_province: z.object({ province: provinceId, to: tag }) }).strict(),
   z.object({ annex: z.object({ nation: tag, by: tag }) }).strict(),
   z.object({ fire_event: z.string() }).strict(),
@@ -202,6 +223,11 @@ export const EffectSchema = z.union([
   z.object({ hold_offensive: z.object({ nation: tag, against: tag, firm: z.boolean().optional() }) }).strict(),
   z.object({ set_mobilization: z.object({ nation: tag, law: z.enum(["volunteer", "limited", "extensive", "total"]) }) }).strict(),
   z.object({ add_synthetic_oil: z.object({ nation: tag, amount: z.number() }) }).strict(),
+  z.object({ join_faction: z.object({ nation: tag, faction: z.string() }) }).strict(),
+  z.object({ leave_faction: z.object({ nation: tag }) }).strict(),
+  z.object({ set_neutrality: z.object({ nation: tag, value: z.number().min(0).max(100) }) }).strict(),
+  z.object({ add_neutrality: z.object({ nation: tag, amount: z.number() }) }).strict(),
+  z.object({ casus_belli: z.object({ nation: tag, against: tag }) }).strict(),
 ]);
 
 export const EventSchema = z.object({

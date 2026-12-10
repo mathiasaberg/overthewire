@@ -15,6 +15,7 @@
  * ockupanterna längs fronterna.
  */
 import { atWar, canEnter } from "./diplomacy.js";
+import { factionOf, onNationEliminated, removeMember } from "./factions.js";
 import type { GameState, NationTag, PeaceOffer, Province, ProvinceId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 import { HOURS_PER_DAY } from "./time.js";
@@ -53,6 +54,8 @@ export interface PeaceTerms {
   to: NationTag;
   demands: ProvinceId[];
   concessions: ProvinceId[];
+  /** Bara fraktionsledaren: freden gäller alla medlemmar som är i krig med `to`. */
+  forFaction?: boolean;
 }
 
 /**
@@ -127,6 +130,7 @@ export function validatePeace(state: GameState, t: PeaceTerms): string | null {
   }
   for (const id of t.demands) if (state.provinces[id]?.owner !== t.to) return `${state.provinces[id]?.name ?? id} is not theirs to give`;
   for (const id of t.concessions) if (state.provinces[id]?.owner !== t.from) return `${state.provinces[id]?.name ?? id} is not yours to give`;
+  if (t.forFaction && factionOf(state, t.from)?.leader !== t.from) return "Only a faction leader can make peace for the faction";
   return null;
 }
 
@@ -148,6 +152,7 @@ export function proposePeace(state: GameState, t: PeaceTerms, events: SimEvent[]
     to: t.to,
     demands: [...t.demands].sort(),
     concessions: [...t.concessions].sort(),
+    ...(t.forFaction ? { forFaction: true } : {}),
     createdTick: state.tick,
     expiresTick: state.tick + PEACE_OFFER_HOURS,
   };
@@ -204,7 +209,16 @@ export function processPeace(state: GameState, events: SimEvent[]) {
 }
 
 /** Verkställer freden: land byter ägare, resten lämnas tillbaka, kriget upphör. */
-export function signPeace(state: GameState, t: PeaceTerms, events: SimEvent[]) {
+export function signPeace(state: GameState, t: PeaceTerms, events: SimEvent[], withFaction = false) {
+  // Fred för hela fraktionen: övriga medlemmar i krig med motparten får vitfred först.
+  if (t.forFaction) {
+    const f = factionOf(state, t.from);
+    if (f && f.leader === t.from) {
+      for (const m of [...f.members].sort()) {
+        if (m !== t.from && atWar(state, m, t.to)) signPeace(state, { from: m, to: t.to, demands: [], concessions: [] }, events, true);
+      }
+    }
+  }
   const transfer = (id: ProvinceId, to: NationTag) => {
     const p = state.provinces[id];
     if (!p) return;
@@ -223,6 +237,13 @@ export function signPeace(state: GameState, t: PeaceTerms, events: SimEvent[]) {
   delete state.warStart[`${a}-${b}`];
   state.peaceOffers = state.peaceOffers.filter((o) => !((o.from === a && o.to === b) || (o.from === b && o.to === a)));
   events.push({ type: "peaceSigned", from: t.from, to: t.to, gained: t.demands.length, lost: t.concessions.length });
+
+  // Separatfred: en medlem (inte ledaren) som sluter fred medan andra medlemmar fortsätter kriget
+  // lämnar fraktionen.
+  for (const [x, y] of withFaction ? [] : ([[t.from, t.to], [t.to, t.from]] as const)) {
+    const f = factionOf(state, x);
+    if (f && f.leader !== x && f.members.some((m) => m !== x && atWar(state, m, y))) removeMember(state, x, events, "separatePeace");
+  }
 
   for (const tag of [t.from, t.to]) {
     const other = tag === t.from ? t.to : t.from;
@@ -259,6 +280,7 @@ export function eliminateNation(state: GameState, tag: NationTag, by: NationTag 
   state.pendingEvents = state.pendingEvents.filter((p) => p.nation !== tag);
   state.peaceOffers = state.peaceOffers.filter((o) => o.from !== tag && o.to !== tag);
   state.capitulated.push(tag);
+  onNationEliminated(state, tag, by);
   if (!silent) events.push({ type: "nationAnnexed", nation: tag, by });
 }
 

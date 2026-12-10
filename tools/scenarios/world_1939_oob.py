@@ -608,6 +608,32 @@ AI_HOLD = [
     {"nation": "GER", "against": "ENG"},
     {"nation": "GER", "against": "FRA"},
 ]
+# Fraktioner 1 september 1939. Italien (Stålpakten maj 1939) var "icke-krigförande" och går med i
+# Axis när det går in i kriget i juni 1940 (event); Japan med Tremaktspakten i september 1940.
+FACTIONS = [
+    {"id": "allies", "name": "Allies", "leader": "ENG", "members": ["AST", "CAN", "ENG", "FRA", "NZL", "POL", "SAF"], "color": "#3f6fb5"},
+    {"id": "axis", "name": "Axis", "leader": "GER", "members": ["GER"], "color": "#5a5a5a"},
+    {"id": "comintern", "name": "Comintern", "leader": "SOV", "members": ["MON", "SOV"], "color": "#b33a3a"},
+]
+# Neutralitet 0–100 (krigsförklaring kräver ≤ 40, fraktion ≤ 60). Ungefärlig opinion och politik
+# 1939. Kanada och Sydafrika över 50: de tackar nej till Storbritanniens kallelse och går in i
+# kriget på sina historiska datum (events). Övriga nationer: 70.
+NEUTRALITY = {
+    "GER": 10, "ITA": 30, "JAP": 30, "MAN": 30, "SLK": 45, "POL": 20, "CHI": 20, "SOV": 40, "MON": 30,
+    "ENG": 40, "FRA": 40, "AST": 45, "NZL": 45, "CAN": 55, "SAF": 55,
+    "USA": 90, "SWE": 85, "SWI": 95, "IRE": 95, "POR": 80, "SPA": 65, "TUR": 75,
+    "ROM": 60, "HUN": 50, "BUL": 60, "YUG": 70, "GRE": 70, "FIN": 70,
+    "NOR": 85, "DEN": 85, "BEL": 80, "HOL": 85, "LUX": 90, "ICL": 95,
+    "EST": 70, "LAT": 70, "LIT": 70,
+}
+DEFAULT_NEUTRALITY = 70
+# Lutning mot en fraktion: styr AI:ns svar när en ledare bjuder in.
+LEAN = {
+    "ITA": "axis", "JAP": "axis", "MAN": "axis", "SLK": "axis", "HUN": "axis", "ROM": "axis", "BUL": "axis",
+    "SPA": "axis",
+    "USA": "allies", "CHI": "allies", "BEL": "allies", "HOL": "allies", "NOR": "allies", "DEN": "allies",
+    "GRE": "allies", "YUG": "allies", "EGY": "allies", "IRQ": "allies",
+}
 ACCESS = sorted({(t, h) for t, _, _, _, h in GROUPS if h} | {("JAP", "MAN"), ("SOV", "MON")})
 
 
@@ -749,8 +775,14 @@ def main():
     scen["militaryAccess"] = [list(a) for a in ACCESS]
     scen["aiHold"] = AI_HOLD
     scen["navalPowers"] = NAVAL_POWERS
+    scen["factions"] = FACTIONS
     for n in scen["nations"]:
         t = n["tag"]
+        n["neutrality"] = NEUTRALITY.get(t, DEFAULT_NEUTRALITY)
+        if t in LEAN:
+            n["lean"] = LEAN[t]
+        else:
+            n.pop("lean", None)
         for k in ("population", "colonialPopulation", "manpower", "mobilization", "syntheticOil"):
             n.pop(k, None)
         if t in POPULATION_SPLIT:

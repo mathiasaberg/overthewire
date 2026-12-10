@@ -897,3 +897,101 @@ describe("robusthet", () => {
     expect(s.units.p1).toBeUndefined();
   });
 });
+
+describe("fraktioner och neutralitet", () => {
+  /** POL och SWE i "Allies" (SWE leder); GER utanför. */
+  function allies(s: GameState, leader = "SWE") {
+    s.factions = [{ id: "allies", name: "Allies", leader, members: ["POL", "SWE"], color: "#3355aa" }];
+    s.neutrality = { GER: 10, POL: 40, SWE: 40 };
+  }
+
+  it("hög neutralitet hindrar krigsförklaring; en krigsorsak tillåter den", () => {
+    const s = makeState();
+    s.neutrality = { GER: 70, POL: 40, SWE: 80 };
+    const r = applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    expect(r.ok).toBe(false);
+    s.casusBelli = [["GER", "POL"]];
+    expect(applyOrder(s, "GER", { type: "declareWar", target: "POL" }).ok).toBe(true);
+    // Krigsorsaken förbrukas; omvärlden blir mindre neutral, grannen mest.
+    expect(s.casusBelli).toEqual([]);
+    expect(s.neutrality.SWE).toBe(77);
+  });
+
+  it("anfall på en medlem kallar in fraktionen: AI svarar ja, en människa får frågan", () => {
+    const s = makeState();
+    allies(s);
+    s.humanNations = ["GER", "POL"]; // SWE är AI
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    expect(atWar(s, "GER", "SWE")).toBe(true);
+
+    const t = makeState();
+    allies(t);
+    applyOrder(t, "GER", { type: "declareWar", target: "POL" });
+    expect(atWar(t, "GER", "SWE")).toBe(false);
+    const req = t.diploRequests![0]!;
+    expect(req).toMatchObject({ kind: "call", to: "SWE", enemy: "GER", defensive: true });
+    expect(applyOrder(t, "POL", { type: "respondDiplo", requestId: req.id, accept: true }).ok).toBe(false);
+    expect(applyOrder(t, "SWE", { type: "respondDiplo", requestId: req.id, accept: true }).ok).toBe(true);
+    expect(atWar(t, "GER", "SWE")).toBe(true);
+  });
+
+  it("medlemmar har passage och försörjning hos varandra", () => {
+    const s = makeState();
+    allies(s);
+    s.nations.SWE!.capital = "n";
+    const u = addUnit(s, "s1", "SWE", "n");
+    expect(findPath(s, u, "y")).toEqual(["x", "y"]);
+    run(s, 1);
+    expect(s.supply.SWE!.x).toBeGreaterThan(0);
+  });
+
+  it("befriat land hos en allierad återgår till ägaren", () => {
+    const s = makeState();
+    allies(s);
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    applyOrder(s, "SWE", { type: "respondDiplo", requestId: s.diploRequests![0]!.id, accept: true });
+    s.provinces.x!.controller = "GER";
+    addUnit(s, "s1", "SWE", "n");
+    applyOrder(s, "SWE", { type: "move", unitId: "s1", target: "x" });
+    run(s, 48);
+    expect(s.provinces.x!.controller).toBe("POL");
+  });
+
+  it("separatfred: medlemmen lämnar fraktionen; ledaren kan sluta fred för alla", () => {
+    const s = makeState();
+    allies(s);
+    s.humanNations = ["GER"];
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    expect(atWar(s, "GER", "SWE")).toBe(true);
+    s.provinces.x!.controller = "GER";
+    s.tick += 40 * 24; // kriget är inte längre "ungt"
+    // GER föreslår vitfred med POL; POL (AI) ligger efter och godtar.
+    applyOrder(s, "GER", { type: "proposePeace", target: "POL", demands: [], concessions: [] });
+    expect(atWar(s, "GER", "POL")).toBe(false);
+    expect(s.factions![0]!.members).toEqual(["SWE"]);
+
+    const t = makeState();
+    allies(t);
+    t.humanNations = ["SWE"];
+    applyOrder(t, "GER", { type: "declareWar", target: "POL" });
+    applyOrder(t, "SWE", { type: "respondDiplo", requestId: t.diploRequests![0]!.id, accept: true });
+    t.tick += 40 * 24;
+    const r = applyOrder(t, "SWE", { type: "proposePeace", target: "GER", demands: [], concessions: [], forFaction: true });
+    expect(r.ok).toBe(true);
+    expect(t.wars).toEqual([]);
+    expect(t.factions![0]!.members).toEqual(["POL", "SWE"]);
+    expect(applyOrder(t, "POL", { type: "proposePeace", target: "GER", demands: [], concessions: [], forFaction: true }).ok).toBe(false);
+  });
+
+  it("att gå med kräver låg neutralitet; en AI-ledare godtar", () => {
+    const s = makeState();
+    s.factions = [{ id: "axis", name: "Axis", leader: "GER", members: ["GER"], color: "#555555" }];
+    s.neutrality = { GER: 10, POL: 40, SWE: 80 };
+    s.humanNations = ["SWE", "POL"];
+    expect(applyOrder(s, "SWE", { type: "joinFaction", faction: "axis" }).ok).toBe(false);
+    expect(applyOrder(s, "POL", { type: "joinFaction", faction: "axis" }).ok).toBe(true);
+    expect(s.factions[0]!.members).toEqual(["GER", "POL"]);
+    expect(applyOrder(s, "POL", { type: "leaveFaction" }).ok).toBe(true);
+    expect(s.factions[0]!.members).toEqual(["GER"]);
+  });
+});

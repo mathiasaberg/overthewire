@@ -1,4 +1,4 @@
-import { addWar } from "./diplomacy.js";
+import { declareWar, inviteToFaction, leaveFaction, requestJoin, respondDiplo, warBlocker } from "./factions.js";
 import { chooseEventOption } from "./events.js";
 import { findPath } from "./pathfinding.js";
 import { proposePeace, respondPeace } from "./peace.js";
@@ -13,7 +13,7 @@ export type Order =
   | { type: "halt"; unitId: UnitId }
   | { type: "declareWar"; target: NationTag }
   | { type: "eventChoice"; key: string; option: string }
-  | { type: "proposePeace"; target: NationTag; demands: ProvinceId[]; concessions: ProvinceId[] }
+  | { type: "proposePeace"; target: NationTag; demands: ProvinceId[]; concessions: ProvinceId[]; forFaction?: boolean }
   | { type: "respondPeace"; offerId: string; accept: boolean }
   | { type: "queueProduction"; unitType: string; count: number }
   | { type: "cancelProduction"; itemId: string }
@@ -21,7 +21,11 @@ export type Order =
   | { type: "setMobilization"; law: MobilizationLaw }
   | { type: "setSupplyTarget"; days: number }
   | { type: "proposeTrade"; partner: NationTag; resource: Resource; amount: number; buy: boolean }
-  | { type: "cancelTrade"; tradeId: string };
+  | { type: "cancelTrade"; tradeId: string }
+  | { type: "joinFaction"; faction: string }
+  | { type: "inviteFaction"; target: NationTag }
+  | { type: "leaveFaction" }
+  | { type: "respondDiplo"; requestId: string; accept: boolean };
 
 export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reason: string };
 
@@ -39,7 +43,7 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
   }
   if (order.type === "proposePeace") {
     const events: SimEvent[] = [];
-    const err = proposePeace(state, { from: issuer, to: order.target, demands: order.demands, concessions: order.concessions }, events);
+    const err = proposePeace(state, { from: issuer, to: order.target, demands: order.demands, concessions: order.concessions, ...(order.forFaction ? { forFaction: true } : {}) }, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
   }
   if (order.type === "respondPeace") {
@@ -73,11 +77,23 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
     return err ? { ok: false, reason: err } : { ok: true };
   }
   if (order.type === "declareWar") {
-    if (order.target === issuer) return { ok: false, reason: "You cannot declare war on yourself" };
-    if (state.capitulated.includes(order.target)) return { ok: false, reason: "That nation has capitulated" };
-    if (!state.nations[order.target]) return { ok: false, reason: "Unknown nation" };
-    if (!addWar(state, issuer, order.target)) return { ok: false, reason: "Already at war" };
-    return { ok: true, events: [{ type: "warDeclared", attacker: issuer, defender: order.target }] };
+    const err = warBlocker(state, issuer, order.target);
+    if (err) return { ok: false, reason: err };
+    const events: SimEvent[] = [];
+    declareWar(state, issuer, order.target, events);
+    return { ok: true, events };
+  }
+  if (order.type === "joinFaction" || order.type === "inviteFaction" || order.type === "leaveFaction" || order.type === "respondDiplo") {
+    const events: SimEvent[] = [];
+    const err =
+      order.type === "joinFaction"
+        ? requestJoin(state, issuer, order.faction, events)
+        : order.type === "inviteFaction"
+          ? inviteToFaction(state, issuer, order.target, events)
+          : order.type === "leaveFaction"
+            ? leaveFaction(state, issuer, events)
+            : respondDiplo(state, issuer, order.requestId, order.accept, events);
+    return err ? { ok: false, reason: err } : { ok: true, events };
   }
 
   const unit = state.units[order.unitId];

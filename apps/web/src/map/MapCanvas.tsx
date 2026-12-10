@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  allied,
   atWar,
   findPath,
   isHostile,
@@ -13,7 +14,9 @@ import {
   type ProvinceId,
   type Resource,
   type UnitId,
+  warBlocker,
 } from "@otw/sim";
+import { warNote } from "../DiplomacyPanel.js";
 import { buildStacks, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
 import { formatHours, stackActivity, supplyText, unitStatus } from "../status.js";
@@ -21,7 +24,7 @@ import { buildBorders, warBorderPath } from "./borders.js";
 import { computeCountryLabels, drawCities, drawCountryLabels, type CountryLabel } from "./labels.js";
 import { MapRenderer, type Camera } from "./renderer.js";
 
-export type MapMode = "political" | "supply" | "resources";
+export type MapMode = "political" | "supply" | "resources" | "diplomacy";
 
 interface Props {
   mapId: string;
@@ -80,6 +83,9 @@ function clampCamera(map: LoadedMap, cam: Camera, w: number, h: number) {
 }
 
 /** Färg för försörjningsnivå 0–1: rött → gult → grönt. */
+/** Nationer utanför fraktionerna i kartläget Factions. */
+const NEUTRAL_COLOR = "#c9c2ad";
+
 function supplyColor(level: number): string {
   const lerp = (a: number, b: number, t: number) => Math.round(a + (b - a) * t);
   const [r, g, b] =
@@ -406,6 +412,8 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
     if (!r) return;
     const mySupply = state.supply?.[you] ?? {};
     const nationIndex = new Map(Object.keys(state.nations).sort().map((t, i) => [t, i + 1]));
+    const factionColor = new Map<string, string>();
+    for (const f of state.factions ?? []) for (const m of f.members) factionColor.set(m, f.color);
     r.setProvinceColors((id) => {
       const p = state.provinces[id];
       if (!p) return undefined;
@@ -413,10 +421,11 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         if (p.controller !== you) return atWar(state, you, p.controller) ? "#8a8274" : "#aaa592";
         return supplyColor(mySupply[id] ?? 0);
       }
+      if (mapMode === "diplomacy") return factionColor.get(p.controller) ?? NEUTRAL_COLOR;
       return state.nations[p.controller]?.color;
     }, (id) => nationIndex.get(state.provinces[id]?.controller ?? "") ?? 0, highlight !== undefined ? highlight : selectedProvince, (id) => state.provinces[id]?.terrain === "urban");
     requestDraw();
-  }, [map, state.provinces, state.nations, state.supply, state.wars, selectedProvince, highlight, mapMode, you, requestDraw]);
+  }, [map, state.provinces, state.nations, state.supply, state.wars, state.factions, selectedProvince, highlight, mapMode, you, requestDraw]);
 
   useEffect(requestDraw, [state.units, state.battles, selected, preview, countryLabels, warBorders, requestDraw]);
 
@@ -687,6 +696,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       } else if (k === "m" && latest.current.selected.length > 0) setMoveMode((m) => !m);
       else if (k === "v") setMapMode((m) => (m === "political" ? "supply" : "political"));
       else if (k === "r") setMapMode((m) => (m === "resources" ? "political" : "resources"));
+      else if (k === "g") setMapMode((m) => (m === "diplomacy" ? "political" : "diplomacy"));
       else if (k === "h") latest.current.selected.forEach((id) => onOrder({ type: "halt", unitId: id }));
       else if (k === "arrowleft" || k === "a") cam.cx -= pan;
       else if (k === "arrowright" || k === "d") cam.cx += pan;
@@ -772,6 +782,9 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
             <button className={mapMode === "resources" ? "active" : ""} onClick={() => setMapMode("resources")} title="Resources map (R)">
               Resources
             </button>
+            <button className={mapMode === "diplomacy" ? "active" : ""} onClick={() => setMapMode("diplomacy")} title="Factions map (G)">
+              Factions
+            </button>
           </div>
           {coarse && (
             <button className={areaMode ? "active" : ""} onClick={() => setAreaMode((a) => !a)}>
@@ -787,6 +800,18 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
               <ResourceIcon resource={r} /> {RESOURCE_NAMES[r]}
             </span>
           ))}
+        </div>
+      )}
+      {mapMode === "diplomacy" && !moveMode && (
+        <div className="supplylegend reslegendbar">
+          {(state.factions ?? []).map((f) => (
+            <span key={f.id} className="reslegend">
+              <span style={{ background: f.color }} /> {f.name}
+            </span>
+          ))}
+          <span className="reslegend">
+            <span style={{ background: NEUTRAL_COLOR }} /> Not aligned
+          </span>
         </div>
       )}
       {mapMode === "supply" && !moveMode && (
@@ -867,19 +892,28 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
                 ` · river towards ${province.rivers!.map((r) => state.provinces[r]?.name ?? r).join(", ")}`}
             </span>
             <div className="infobuttons">
+              {province.controller !== you && allied(state, you, province.controller) && <span className="allylabel">Ally</span>}
               {province.controller !== you &&
                 !atWar(state, you, province.controller) &&
+                !allied(state, you, province.controller) &&
                 !state.capitulated.includes(province.controller) &&
-                (confirmWar ? (
-                  <button
-                    className="danger"
-                    onClick={() => {
-                      onOrder({ type: "declareWar", target: province.controller });
-                      setConfirmWar(false);
-                    }}
-                  >
-                    Confirm: declare war on {state.nations[province.controller]?.name}
+                (warBlocker(state, you, province.controller) ? (
+                  <button disabled title={warBlocker(state, you, province.controller)!}>
+                    Declare war…
                   </button>
+                ) : confirmWar ? (
+                  <>
+                    <button
+                      className="danger"
+                      onClick={() => {
+                        onOrder({ type: "declareWar", target: province.controller });
+                        setConfirmWar(false);
+                      }}
+                    >
+                      Confirm: declare war on {state.nations[province.controller]?.name}
+                    </button>
+                    {warNote(state, you, province.controller) && <span className="warnote">{warNote(state, you, province.controller)}</span>}
+                  </>
                 ) : (
                   <button onClick={() => setConfirmWar(true)}>Declare war…</button>
                 ))}

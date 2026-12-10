@@ -1,5 +1,5 @@
 import { applyOrder, SPEED_MS_PER_TICK, step, type GameState, type SimEvent, type Speed, type Unit } from "@otw/sim";
-import type { ClientMessage, PlayerInfo, ServerMessage, StatePatch } from "@otw/protocol";
+import { diplomacyOf, type ClientMessage, type PlayerInfo, type ServerMessage, type StatePatch } from "@otw/protocol";
 import { saveName, writeSave } from "./saves.js";
 
 /** Autosave var 30:e speldag. */
@@ -47,6 +47,7 @@ export class Match {
   private sentTrades = "";
   private sentEconomy = "";
   private sentNations = "";
+  private sentDiplomacy = "";
   private sentSupply = new Map<string, Record<string, number>>();
   private sentTick = -1;
 
@@ -160,6 +161,7 @@ export class Match {
     this.sentTrades = JSON.stringify(this.state.trades ?? []);
     this.sentEconomy = JSON.stringify(this.state.economy);
     this.sentNations = JSON.stringify(this.state.nations);
+    this.sentDiplomacy = JSON.stringify(diplomacyOf(this.state));
     this.sentSupply = new Map(Object.entries(this.state.supply ?? {}));
     this.sentTick = this.state.tick;
   }
@@ -232,6 +234,12 @@ export class Match {
       patch.nations = this.state.nations;
       this.sentNations = nations;
     }
+    const diplomacy = diplomacyOf(this.state);
+    const diplomacyJson = JSON.stringify(diplomacy);
+    if (diplomacyJson !== this.sentDiplomacy) {
+      patch.diplomacy = diplomacy;
+      this.sentDiplomacy = diplomacyJson;
+    }
     // computeSupply återanvänder objektet för nationer som inte ändrats, så identitet räcker.
     const supplyNow = this.state.supply ?? {};
     const supplyTags = Object.keys(supplyNow).sort();
@@ -257,6 +265,7 @@ export class Match {
       patch.trades !== undefined ||
       patch.economy !== undefined ||
       patch.nations !== undefined ||
+      patch.diplomacy !== undefined ||
       patch.units.length > 0 ||
       patch.removedUnits.length > 0 ||
       patch.provinces.length > 0 ||

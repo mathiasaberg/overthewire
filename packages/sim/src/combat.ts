@@ -8,7 +8,7 @@
  * - Försvarare med slut på organisation retirerar till en egen grannprovins. Finns ingen
  *   sådan är de inringade och förintas. Anfallare med slut på organisation avbryter anfallet.
  */
-import { atWar } from "./diplomacy.js";
+import { atWar, hasAccess } from "./diplomacy.js";
 import { nextRandom } from "./rng.js";
 import { supplyCombatFactor } from "./supply.js";
 import type { Battle, GameState, ProvinceId, Terrain, Unit, UnitId } from "./state.js";
@@ -98,7 +98,7 @@ function retreatTarget(state: GameState, unit: Unit, battles: Record<ProvinceId,
     .sort()
     .filter((pid) => {
       const p = state.provinces[pid];
-      return p && p.controller === unit.owner && !hostileAt(pid);
+      return p && (p.controller === unit.owner || hasAccess(state, unit.owner, p.controller)) && !hostileAt(pid);
     });
   if (candidates.length === 0) return null;
   const calm = candidates.filter((pid) => !battles[pid]);

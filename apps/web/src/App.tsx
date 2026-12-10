@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { dateAt, formatDate, type Order, type Speed } from "@otw/sim";
+import { DiplomacyPanel, IncomingDiplo } from "./DiplomacyPanel.js";
 import { EventDialog } from "./EventDialog.js";
 import { IncomingPeace, PeaceDialog } from "./PeaceDialog.js";
 import { formatManpower, ProductionPanel } from "./ProductionPanel.js";
@@ -12,9 +13,10 @@ export function App() {
   const [name, setName] = useState("");
   const [joining, setJoining] = useState<string | null>(null);
   const [peaceWith, setPeaceWith] = useState<string | null>(null);
-  const [panel, setPanel] = useState<"production" | "trade" | null>(null);
+  const [panel, setPanel] = useState<"production" | "trade" | "diplomacy" | null>(null);
   const prodOpen = panel === "production";
   const tradeOpen = panel === "trade";
+  const diploOpen = panel === "diplomacy";
   const { state, you, send } = game;
   const onOrder = useCallback((order: Order) => send({ type: "order", order }), [send]);
 
@@ -33,6 +35,8 @@ export function App() {
         setPanel((o) => (o === "production" ? null : "production"));
       } else if (e.key === "t" || e.key === "T") {
         setPanel((o) => (o === "trade" ? null : "trade"));
+      } else if (e.key === "n" || e.key === "N") {
+        setPanel((o) => (o === "diplomacy" ? null : "diplomacy"));
       } else if (["1", "2", "3", "4", "5"].includes(e.key)) {
         send({ type: "setSpeed", speed: Number(e.key) as Speed });
       }
@@ -121,7 +125,11 @@ export function App() {
         <EventLog entries={game.log} tick={state.tick} startDate={state.startDate} />
         <EventDialog state={state} you={you.nation} onOrder={onOrder} />
         {!hasEvent && <IncomingPeace state={state} you={you.nation} onOrder={onOrder} />}
+        {!hasEvent && !state.peaceOffers.some((o) => o.to === you.nation) && (
+          <IncomingDiplo state={state} you={you.nation} onOrder={onOrder} />
+        )}
         {prodOpen && <ProductionPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
+        {diploOpen && <DiplomacyPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
         {tradeOpen && <TradePanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
         {peaceWith && enemies.includes(peaceWith) && (
           <PeaceDialog key={peaceWith} state={state} you={you.nation} target={peaceWith} onOrder={onOrder} onClose={() => setPeaceWith(null)} />
@@ -158,6 +166,10 @@ export function App() {
           {((state.economy?.[you.nation]?.industryFactor ?? 1) < 0.999 || (state.economy?.[you.nation]?.oilFactor ?? 1) < 0.999) && (
             <span className="idle short" title="Short of raw materials" />
           )}
+        </button>
+        <button className={`prodbtn ${diploOpen ? "active" : ""}`} onClick={() => setPanel((o) => (o === "diplomacy" ? null : "diplomacy"))} title="Diplomacy (N)">
+          Diplomacy
+          {(state.diploRequests ?? []).some((r) => r.to === you.nation) && <span className="idle short" title="A request is waiting for your answer" />}
         </button>
         <button className="save" onClick={() => game.send({ type: "save" })} title="Save game">
           Save

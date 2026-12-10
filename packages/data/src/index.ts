@@ -5,6 +5,7 @@ import { parse as parseYaml } from "yaml";
 import {
   addWar,
   computeSupply,
+  DEFAULT_NEUTRALITY,
   DEFAULT_SUPPLY_DAYS,
   economyOf,
   INDUSTRY_USE,
@@ -124,6 +125,19 @@ export function checkScenario({ scenario, events, map, unitTypes }: LoadedScenar
   for (const { nation: n, against: e } of scenario.aiHold) {
     if (!tags.has(n) || !tags.has(e) || n === e) errors.push(`Ogiltig AI-återhållsamhet: ${n}→${e}`);
   }
+  const factionIds = new Set(scenario.factions.map((f) => f.id));
+  const inFaction = new Map<string, string>();
+  for (const f of scenario.factions) {
+    if (!f.members.includes(f.leader)) errors.push(`${f.id}: ledaren ${f.leader} är inte medlem`);
+    for (const m of f.members) {
+      if (!tags.has(m)) errors.push(`${f.id}: okänd medlem ${m}`);
+      if (inFaction.has(m)) errors.push(`${m} är med i både ${inFaction.get(m)} och ${f.id}`);
+      inFaction.set(m, f.id);
+    }
+  }
+  for (const n of scenario.nations) {
+    if (n.lean && !factionIds.has(n.lean)) errors.push(`${n.tag}: lutar åt okänd fraktion ${n.lean}`);
+  }
   for (const [g, h] of scenario.militaryAccess) {
     if (!tags.has(g) || !tags.has(h) || g === h) errors.push(`Ogiltig militär passage: ${g}→${h}`);
   }
@@ -210,6 +224,16 @@ export function createInitialState({ scenario, map, unitTypes, events, resources
     access: scenario.militaryAccess.map(([g, h]) => [g, h] as [string, string]),
     aiHold: scenario.aiHold.map((h) => ({ ...h })),
     navalPowers: [...scenario.navalPowers],
+    ...(scenario.factions.length > 0
+      ? {
+          factions: scenario.factions.map((f) => ({ ...f, members: [...f.members].sort() })),
+          neutrality: Object.fromEntries(scenario.nations.map((n) => [n.tag, n.neutrality ?? DEFAULT_NEUTRALITY])),
+          lean: Object.fromEntries(scenario.nations.flatMap((n) => (n.lean ? [[n.tag, n.lean]] : []))),
+          casusBelli: [],
+          diploRequests: [],
+          nextDiplo: 1,
+        }
+      : {}),
     trades: [],
     nextTrade: 1,
     peaceCooldowns: {},

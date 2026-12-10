@@ -5,8 +5,9 @@ import { processEvents } from "./events.js";
 import { processPeace } from "./peace.js";
 import { reinforceRate, runEconomy } from "./production.js";
 import { atWar, canEnter, isHostile } from "./diplomacy.js";
+import { allied, processDiplo } from "./factions.js";
 import { stepHours } from "./pathfinding.js";
-import type { GameState, NationTag, ProvinceId, Trade, UnitId } from "./state.js";
+import type { DiploRequest, GameState, NationTag, ProvinceId, Trade, UnitId } from "./state.js";
 import { HOURS_PER_DAY } from "./time.js";
 import { computeSupply, supplyAt } from "./supply.js";
 
@@ -34,6 +35,10 @@ export type SimEvent =
   | { type: "peaceSigned"; from: NationTag; to: NationTag; gained: number; lost: number }
   | { type: "nationAnnexed"; nation: NationTag; by: NationTag | null }
   | { type: "unitDeployed"; unitId: UnitId; owner: NationTag; name: string; province: ProvinceId }
+  | { type: "diploRequest"; request: DiploRequest }
+  | { type: "diploAnswered"; request: DiploRequest; accepted: boolean }
+  | { type: "factionJoined"; nation: NationTag; faction: string }
+  | { type: "factionLeft"; nation: NationTag; faction: string; reason: "left" | "separatePeace" }
   | { type: "newDay"; tick: number };
 
 /** Organisation som återhämtas per timme utanför strid, vid full försörjning. */
@@ -95,7 +100,12 @@ export function step(state: GameState): SimEvent[] {
     events.push({ type: "unitMoved", unitId: id, from: from.id, to: next });
     if (isHostile(state, unit.owner, target)) {
       const previous = target.controller;
-      target.controller = unit.owner;
+      // En allierads land som befrias återgår till ägaren.
+      const owner = target.owner;
+      target.controller =
+        owner !== unit.owner && !state.capitulated.includes(owner) && allied(state, owner, unit.owner)
+          ? owner
+          : unit.owner;
       events.push({ type: "provinceCaptured", province: next, by: unit.owner, from: previous });
       // Den som förlorar eget land släpper (icke-fast) återhållsamhet mot angriparen.
       if (target.owner === previous && state.aiHold?.length) {
@@ -128,6 +138,7 @@ export function step(state: GameState): SimEvent[] {
   const newDay = state.tick % HOURS_PER_DAY === 0;
   processEvents(state, events, newDay);
   processPeace(state, events);
+  processDiplo(state, events);
   if (newDay) {
     checkCapitulations(state, events);
     runEconomy(state, events);

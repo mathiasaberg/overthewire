@@ -387,3 +387,29 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .prodpanel input.tradeamt { width: 58px; min-height: 0; height: 24px; padding: 1px 4px; border-width: 1px; font: inherit; font-size: 0.9em; box-sizing: border-box; }
 .prodbtn .idle.short { background: #b83a2a; box-shadow: 0 0 0 2px rgba(184, 58, 42, 0.3); }
 .lawpick.five button:last-child { font-weight: 600; }
+
+/* Diplomati */
+.diplopanel { width: min(520px, calc(100% - 24px)); }
+.diplome > div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; }
+.dlabel { font-size: 0.85em; opacity: 0.7; min-width: 70px; }
+.neutbar { position: relative; display: inline-block; width: 140px; height: 10px; border-radius: 3px; background: rgba(43, 42, 36, 0.12); overflow: hidden; }
+.neutbar .neutfill { position: absolute; left: 0; top: 0; bottom: 0; background: #8a7f5f; }
+.neutbar .neutmark { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: 0.6; }
+.fchip { display: inline-block; width: 11px; height: 11px; border: 1px solid #1d1b16; border-radius: 2px; vertical-align: -1px; }
+.factions { display: grid; gap: 6px; }
+.faction { border: 1px solid rgba(43, 42, 36, 0.25); border-radius: 3px; padding: 6px 8px; }
+.faction .fhead { display: flex; align-items: center; gap: 6px; }
+.faction .fhead button { margin-left: auto; }
+.fmembers { font-size: 0.85em; margin-top: 3px; display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.fmembers .leader { font-weight: 600; }
+.prodpanel button.small, .infobuttons button.small { font-size: 0.85em; padding: 2px 8px; min-height: 0; }
+.dfilter { width: 100%; box-sizing: border-box; margin: 2px 0 4px; padding: 4px 6px; font: inherit; border: 1px solid rgba(43, 42, 36, 0.4); background: #f7f0dc; }
+.diplotable td:first-child, .diplotable th:first-child { text-align: left; }
+.diplotable td.dactions { display: flex; gap: 4px; justify-content: flex-end; }
+.diplotable tr.atwar td:first-child { color: #8b2a1f; }
+.diplotable .muted, .diplopanel .muted { opacity: 0.5; }
+.diplotable .warlabel { color: #8b2a1f; font-weight: 600; font-size: 0.9em; }
+.diplotable .human { color: #2f6b3f; }
+.warnote { font-size: 0.8em; opacity: 0.8; max-width: 260px; }
+.allylabel { font-size: 0.85em; font-weight: 600; color: #3f6fb5; }
+.peacefaction { display: flex; gap: 6px; align-items: flex-start; font-size: 0.9em; margin: 8px 0 2px; }
