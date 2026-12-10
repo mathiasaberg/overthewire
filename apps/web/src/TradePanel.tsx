@@ -1,0 +1,211 @@
+import { useMemo, useState } from "react";
+import {
+  exportable,
+  MIN_TRADE,
+  ownNeed,
+  RESOURCE_NAMES,
+  RESOURCES,
+  resourceBalance,
+  tradeRoute,
+  TRADE_PRICE,
+  type GameState,
+  type NationTag,
+  type Order,
+  type Resource,
+} from "@otw/sim";
+import { ResourceIcon } from "./map/MapCanvas.js";
+
+const fmt = (v: number) => (Math.abs(v) >= 10 ? String(Math.round(v)) : String(Math.round(v * 10) / 10));
+
+/** Råvaror: produktion, förbrukning, lager och handelsavtal. */
+export function TradePanel({
+  state,
+  you,
+  onOrder,
+  onClose,
+}: {
+  state: GameState;
+  you: NationTag;
+  onOrder: (o: Order) => void;
+  onClose: () => void;
+}) {
+  const econ = state.economy?.[you];
+  const [resource, setResource] = useState<Resource>("ore");
+  const [buy, setBuy] = useState(true);
+  const [amounts, setAmounts] = useState<Record<string, string>>({});
+  const trades = state.trades ?? [];
+  const day = Math.floor(state.tick / 24);
+
+  // Möjliga partner för vald råvara (räknas om en gång per speldag).
+  const partners = useMemo(() => {
+    const out: { tag: NationTag; name: string; amount: number; route: string }[] = [];
+    for (const tag of Object.keys(state.nations).sort()) {
+      if (tag === you || state.capitulated.includes(tag) || state.humanNations.includes(tag)) continue;
+      const amount = buy
+        ? exportable(state, tag, resource)
+        : Math.max(0, -resourceBalance(state, tag, resource));
+      if (amount < MIN_TRADE) continue;
+      const route = buy ? tradeRoute(state, tag, you) : tradeRoute(state, you, tag);
+      if (!route) continue;
+      out.push({ tag, name: state.nations[tag]!.name, amount, route });
+    }
+    return out.sort((a, b) => b.amount - a.amount).slice(0, 12);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day, resource, buy, you, trades.length]);
+
+  const short = (["coal", "ore", "rare"] as const).filter((r) => {
+    const need = ownNeed(state, you, r);
+    return need > 0 && (econ?.stock?.[r] ?? 0) < need;
+  });
+
+  return (
+    <div className="prodpanel" role="dialog" aria-label="Resources and trade">
+      <button className="closex" onClick={onClose} aria-label="Close">
+        ×
+      </button>
+      <h2>Resources &amp; trade</h2>
+      {econ && (econ.industryFactor ?? 1) < 0.999 && (
+        <p className="prodnote warn">
+          Industry runs at {Math.round((econ.industryFactor ?? 1) * 100)}%: not enough{" "}
+          {short.map((r) => RESOURCE_NAMES[r].toLowerCase()).join(" and ") || "raw materials"}.
+        </p>
+      )}
+      {econ && (econ.oilFactor ?? 1) < 0.999 && (
+        <p className="prodnote warn">
+          Oil is short: motorized and armored divisions get {Math.round((econ.oilFactor ?? 1) * 100)}% of their fuel and
+          move and fight worse.
+        </p>
+      )}
+      <table className="restable">
+        <thead>
+          <tr>
+            <th />
+            <th title="Produced per day in our provinces (and occupied land at half)">Made</th>
+            <th title="Used per day: industry, or fuel for motorized and armored divisions">Used</th>
+            <th title="Imports minus exports per day">Trade</th>
+            <th>Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          {RESOURCES.map((r) => {
+            const made = (econ?.resProduced?.[r] ?? 0) + (r === "oil" ? (econ?.synthProduced ?? 0) : 0);
+            const used = econ?.resUsed?.[r] ?? 0;
+            let net = 0;
+            for (const t of trades) {
+              if (t.resource !== r) continue;
+              if (t.importer === you) net += t.delivered ?? t.amount;
+              if (t.exporter === you) net -= t.delivered ?? t.amount;
+            }
+            const stock = econ?.stock?.[r] ?? 0;
+            const need = ownNeed(state, you, r);
+            const days = need > 0 ? stock / need : Infinity;
+            return (
+              <tr key={r}>
+                <th>
+                  <ResourceIcon resource={r} /> {RESOURCE_NAMES[r]}
+                </th>
+                <td>
+                  {fmt(made)}
+                  {r === "oil" && (econ?.synthProduced ?? 0) > 0 && <span className="icsub"> (synth. {fmt(econ!.synthProduced!)})</span>}
+                </td>
+                <td>{fmt(used)}</td>
+                <td className={net < 0 ? "neg" : net > 0 ? "pos" : ""}>{net === 0 ? "–" : (net > 0 ? "+" : "") + fmt(net)}</td>
+                <td className={days < 30 ? "warn" : ""}>
+                  {Math.floor(stock).toLocaleString("en-US")}
+                  {Number.isFinite(days) && <span className="icsub"> · {days > 999 ? "999+" : Math.floor(days)} d</span>}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="prodnote">
+        Industry uses per IC and day: 1 coal, 0.5 iron ore, 0.1 strategic materials. Oil fuels motorized and armored
+        divisions. Resources come from provinces connected to the homeland.
+      </p>
+
+      <h3>Trade agreements</h3>
+      {trades.filter((t) => t.importer === you || t.exporter === you).length === 0 ? (
+        <p className="prodnote">No trade agreements.</p>
+      ) : (
+        <ul className="prodqueue">
+          {trades
+            .filter((t) => t.importer === you || t.exporter === you)
+            .map((t) => {
+              const imp = t.importer === you;
+              const other = imp ? t.exporter : t.importer;
+              return (
+                <li key={t.id}>
+                  <ResourceIcon resource={t.resource} />
+                  <span className="qname">
+                    {imp ? "Buy" : "Sell"} {fmt(t.amount)} {RESOURCE_NAMES[t.resource].toLowerCase()} {imp ? "from" : "to"}{" "}
+                    {state.nations[other]?.name ?? other}
+                  </span>
+                  <span className="tcost" title={imp ? "We pay in industrial goods" : "They pay in industrial goods"}>
+                    {imp ? "−" : "+"}
+                    {t.price} IC
+                  </span>
+                  <button title="Cancel agreement" onClick={() => onOrder({ type: "cancelTrade", tradeId: t.id })}>
+                    ✕
+                  </button>
+                </li>
+              );
+            })}
+        </ul>
+      )}
+
+      <h3>New agreement</h3>
+      <div className="lawpick five">
+        {RESOURCES.map((r) => (
+          <button key={r} className={r === resource ? "on" : ""} onClick={() => setResource(r)}>
+            {RESOURCE_NAMES[r].replace("Strategic materials", "Strategic")}
+          </button>
+        ))}
+        <button className={buy ? "on" : ""} onClick={() => setBuy((b) => !b)} title="Switch between buying and selling">
+          {buy ? "Buying" : "Selling"}
+        </button>
+      </div>
+      {partners.length === 0 ? (
+        <p className="prodnote">
+          {buy ? "Nobody we can reach has" : "Nobody we can reach needs"} {RESOURCE_NAMES[resource].toLowerCase()}
+          {buy ? " to spare." : "."}
+        </p>
+      ) : (
+        <ul className="prodtypes">
+          {partners.map((p) => {
+            const value = amounts[p.tag] ?? fmt(p.amount);
+            const n = Number(value);
+            return (
+              <li key={p.tag}>
+                <span className="qname">
+                  {p.name} <span className="icsub">· {buy ? "sells" : "needs"} up to {fmt(p.amount)}/d · by {p.route}</span>
+                </span>
+                <input
+                  className="tradeamt"
+                  type="number"
+                  min={MIN_TRADE}
+                  step="0.5"
+                  value={value}
+                  onChange={(e) => setAmounts((a) => ({ ...a, [p.tag]: e.target.value }))}
+                  aria-label="Amount per day"
+                />
+                <span className="tcost">{Number.isFinite(n) ? Math.round(n * TRADE_PRICE[resource] * 100) / 100 : "–"} IC/d</span>
+                <button
+                  disabled={!(n >= MIN_TRADE)}
+                  onClick={() => onOrder({ type: "proposeTrade", partner: p.tag, resource, amount: n, buy })}
+                >
+                  {buy ? "Buy" : "Sell"}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="prodnote">
+        The buyer pays in industrial goods (IC per day). Trade goes by sea unless one side is at war with a naval power
+        (blockade); then only overland, through land not held by either side&apos;s enemies. War between the partners ends
+        the agreement.
+      </p>
+    </div>
+  );
+}

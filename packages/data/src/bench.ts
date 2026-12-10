@@ -50,6 +50,18 @@ console.log(
   }).join("; "),
 );
 console.log(
+  "Råvaror (IC-faktor, olja):",
+  ["GER", "SOV", "FRA", "ENG", "ITA", "JAP", "USA", "CHI"].map((t) => {
+    const e = state.economy[t];
+    return e ? `${t} ${Math.round((e.industryFactor ?? 1) * 100)} %/${Math.round((e.oilFactor ?? 1) * 100)} % (${Object.entries(e.stock ?? {}).map(([r, v]) => `${r} ${Math.round(v ?? 0)}`).join(" ")})` : `${t} –`;
+  }).join("; "),
+);
+const trades = state.trades ?? [];
+console.log(`Handel: ${trades.length} avtal`);
+for (const t of trades.filter((x) => ["GER", "ITA", "JAP", "ENG", "FRA", "USA"].includes(x.importer))) {
+  console.log(`  ${t.exporter} → ${t.importer} ${t.amount} ${t.resource}/d för ${t.price} IC`);
+}
+console.log(
   "Arbetskraft (tusental):",
   ["GER", "SOV", "FRA", "ENG", "ITA", "JAP", "CHI"].map((t) => {
     const e = state.economy[t];

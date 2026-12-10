@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Battle, GameState, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
+import type { Battle, GameState, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
 
 /** Meddelanden klient → server. Allt som kommer in valideras med Zod på servern. */
 export const ClientMessageSchema = z.discriminatedUnion("type", [
@@ -23,6 +23,14 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("prioritizeProduction"), itemId: z.string().max(60) }),
       z.object({ type: z.literal("setMobilization"), law: z.enum(["volunteer", "limited", "extensive", "total"]) }),
       z.object({ type: z.literal("setSupplyTarget"), days: z.number().int().min(0).max(365) }),
+      z.object({
+        type: z.literal("proposeTrade"),
+        partner: z.string().max(8),
+        resource: z.enum(["coal", "ore", "oil", "rare"]),
+        amount: z.number().positive().max(10000),
+        buy: z.boolean(),
+      }),
+      z.object({ type: z.literal("cancelTrade"), tradeId: z.string().max(40) }),
     ]),
   }),
   z.object({ type: z.literal("setSpeed"), speed: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]) }),
@@ -54,6 +62,7 @@ export interface StatePatch {
   /** Alla nationer som har försörjning just nu (övriga tas bort), skickas med `supply`. */
   supplyNations?: NationTag[];
   peaceOffers?: PeaceOffer[];
+  trades?: Trade[];
   economy?: Record<NationTag, NationEconomy>;
   /** Skickas tillsammans med wars. */
   warStart?: Record<string, number>;
@@ -116,6 +125,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   if (patch.wars) next.wars = patch.wars;
   if (patch.warStart) next.warStart = patch.warStart;
   if (patch.peaceOffers) next.peaceOffers = patch.peaceOffers;
+  if (patch.trades) next.trades = patch.trades;
   if (patch.economy) next.economy = patch.economy;
   if (patch.nations) next.nations = patch.nations;
   return next;

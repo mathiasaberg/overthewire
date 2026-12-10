@@ -7,6 +7,8 @@ import {
   computeSupply,
   DEFAULT_SUPPLY_DAYS,
   economyOf,
+  INDUSTRY_USE,
+  oilUseOf,
   industryOf,
   manpowerGrowthAll,
   MOBILIZATION,
@@ -20,6 +22,8 @@ import {
   MapSchema,
   ScenarioSchema,
   UnitTypeSchema,
+  ResourceSourcesSchema,
+  type ResourceSourcesData,
   type UnitTypeData,
   type EventData,
   type MapData,
@@ -52,6 +56,17 @@ export interface LoadedScenario {
   events: EventData[];
   map: MapData;
   unitTypes: UnitTypeData[];
+  /** Råvarukällor för kartan (tom om kartan saknar resources.json). */
+  resources: ResourceSourcesData["sources"];
+}
+
+export function loadResources(mapId: string): ResourceSourcesData["sources"] {
+  try {
+    return ResourceSourcesSchema.parse(JSON.parse(readFileSync(join(MAPS_ROOT, mapId, "resources.json"), "utf8"))).sources;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw err;
+  }
 }
 
 export function loadScenario(id: string): LoadedScenario {
@@ -64,7 +79,7 @@ export function loadScenario(id: string): LoadedScenario {
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
   }
-  return { scenario, events, map: loadMap(scenario.map), unitTypes: loadUnitTypes() };
+  return { scenario, events, map: loadMap(scenario.map), unitTypes: loadUnitTypes(), resources: loadResources(scenario.map) };
 }
 
 /** Semantiska kontroller som Zod inte kan göra: referenser, symmetri osv. */
@@ -143,7 +158,7 @@ export function industryFor(cityPop: number, infra: number): number {
 }
 
 /** Skapar ett startläge för simuleringen från karta + scenario. */
-export function createInitialState({ scenario, map, unitTypes, events }: LoadedScenario): GameState {
+export function createInitialState({ scenario, map, unitTypes, events, resources }: LoadedScenario): GameState {
   const nations = Object.fromEntries(scenario.nations.map((n) => [n.tag, n]));
   const provinces: Record<string, Province> = {};
   for (const p of map.provinces) {
@@ -169,6 +184,7 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
     };
   }
   distributePopulation(provinces, map, scenario);
+  placeResources(provinces, map, resources ?? []);
   const types = Object.fromEntries(unitTypes.map((t) => [t.id, t]));
   const units: Record<string, Unit> = {};
   scenario.units.forEach((u, i) => {
@@ -193,6 +209,9 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
     warStart: {},
     access: scenario.militaryAccess.map(([g, h]) => [g, h] as [string, string]),
     aiHold: scenario.aiHold.map((h) => ({ ...h })),
+    navalPowers: [...scenario.navalPowers],
+    trades: [],
+    nextTrade: 1,
     peaceCooldowns: {},
     settings: { historicalAI: scenario.historicalAI },
     supply: {},
@@ -226,10 +245,56 @@ export function createInitialState({ scenario, map, unitTypes, events }: LoadedS
   for (const tag of Object.keys(state.nations).sort()) {
     const econ = economyOf(state, tag);
     const factor = MOBILIZATION[econ.mobilization ?? "limited"].icFactor;
-    econ.ic = econ.unused = Math.round(industryOf(state, tag).total * factor * 10) / 10;
+    econ.ic = econ.unused = econ.icBase = Math.round(industryOf(state, tag).total * factor * 10) / 10;
+  }
+  // Råvarulager vid start och syntetbränsle.
+  const oilNeed = new Map<string, number>();
+  for (const u of Object.values(state.units)) {
+    oilNeed.set(u.owner, (oilNeed.get(u.owner) ?? 0) + oilUseOf(state, u, state.supply[u.owner]?.[u.location] ?? 0, false));
+  }
+  for (const n of scenario.nations) {
+    const econ = economyOf(state, n.tag);
+    const ic = econ.ic;
+    econ.stock = {
+      coal: Math.round(ic * INDUSTRY_USE.coal * START_STOCK_DAYS),
+      ore: Math.round(ic * INDUSTRY_USE.ore * START_STOCK_DAYS),
+      rare: Math.round(ic * INDUSTRY_USE.rare * START_STOCK_DAYS),
+      oil: Math.round((oilNeed.get(n.tag) ?? 0) * START_OIL_DAYS),
+      ...n.stock,
+    };
+    econ.industryFactor = 1;
+    econ.oilFactor = 1;
+    if (n.syntheticOil) econ.syntheticOil = n.syntheticOil;
   }
   return state;
 }
+
+/** Lägger varje råvarukälla på närmaste landprovins (efter longitud och latitud). */
+function placeResources(provinces: Record<string, Province>, map: MapData, sources: ResourceSourcesData["sources"]) {
+  const land = map.provinces.filter((p) => p.kind !== "sea" && p.lon !== undefined && p.lat !== undefined && provinces[p.id]);
+  for (const s of sources) {
+    let best: string | null = s.province && provinces[s.province] ? s.province : null;
+    let bd = Infinity;
+    const c = Math.cos((s.lat * Math.PI) / 180);
+    for (const p of best ? [] : land) {
+      const dx = ((((p.lon! - s.lon + 540) % 360) - 180) * c);
+      const dy = p.lat! - s.lat;
+      const d = dx * dx + dy * dy;
+      if (d < bd) {
+        bd = d;
+        best = p.id;
+      }
+    }
+    if (!best) continue;
+    const prov = provinces[best]!;
+    prov.resources ??= {};
+    prov.resources[s.resource] = Math.round(((prov.resources[s.resource] ?? 0) + s.amount) * 100) / 100;
+  }
+}
+
+/** Råvarulager vid start för nationer utan eget värde, i dagars förbrukning. */
+const START_STOCK_DAYS = 180;
+const START_OIL_DAYS = 90;
 
 /** Arbetskraftspool vid start för nationer utan eget värde: så här många dagars rekryter. */
 const START_POOL_DAYS = 180;

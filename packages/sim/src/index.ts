@@ -13,3 +13,5 @@ export * from "./ai.js";
 export * from "./orders.js";
 export * from "./tick.js";
 export * from "./manpower.js";
+export * from "./resources.js";
+export * from "./trade.js";

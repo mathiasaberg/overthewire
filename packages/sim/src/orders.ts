@@ -4,7 +4,8 @@ import { findPath } from "./pathfinding.js";
 import { proposePeace, respondPeace } from "./peace.js";
 import { cancelProduction, prioritizeProduction, queueProduction, setSupplyTarget } from "./production.js";
 import { setMobilization } from "./manpower.js";
-import type { GameState, MobilizationLaw, NationTag, ProvinceId, UnitId } from "./state.js";
+import { cancelTrade, proposeTrade } from "./trade.js";
+import type { GameState, MobilizationLaw, NationTag, ProvinceId, Resource, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
 export type Order =
@@ -18,7 +19,9 @@ export type Order =
   | { type: "cancelProduction"; itemId: string }
   | { type: "prioritizeProduction"; itemId: string }
   | { type: "setMobilization"; law: MobilizationLaw }
-  | { type: "setSupplyTarget"; days: number };
+  | { type: "setSupplyTarget"; days: number }
+  | { type: "proposeTrade"; partner: NationTag; resource: Resource; amount: number; buy: boolean }
+  | { type: "cancelTrade"; tradeId: string };
 
 export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reason: string };
 
@@ -52,6 +55,14 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
           ? cancelProduction(state, issuer, order.itemId)
           : prioritizeProduction(state, issuer, order.itemId);
     return err ? { ok: false, reason: err } : { ok: true };
+  }
+  if (order.type === "proposeTrade" || order.type === "cancelTrade") {
+    const events: SimEvent[] = [];
+    const err =
+      order.type === "proposeTrade"
+        ? proposeTrade(state, issuer, order.partner, order.resource, order.amount, order.buy, events)
+        : cancelTrade(state, issuer, order.tradeId, events);
+    return err ? { ok: false, reason: err } : { ok: true, events };
   }
   if (order.type === "setSupplyTarget") {
     const err = setSupplyTarget(state, issuer, order.days);

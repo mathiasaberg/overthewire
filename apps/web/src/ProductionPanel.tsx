@@ -12,6 +12,17 @@ import {
   type Order,
 } from "@otw/sim";
 
+/** IC från handel per dag (positivt för export, negativt för import). */
+function tradeIc(state: GameState, you: NationTag): number {
+  let v = 0;
+  for (const t of state.trades ?? []) {
+    const paid = t.amount > 0 ? (t.price * (t.delivered ?? t.amount)) / t.amount : 0;
+    if (t.importer === you) v -= paid;
+    if (t.exporter === you) v += paid;
+  }
+  return v;
+}
+
 /** Arbetskraft i tusental, som "1,234k" eller "2.1M". */
 export function formatManpower(k: number): string {
   if (k >= 10000) return `${(k / 1000).toFixed(1)}M`;
@@ -64,6 +75,8 @@ export function ProductionPanel({
           {Math.round(industry.owned)} from our provinces
           {industry.occupied > 0.05 && ` + ${Math.round(industry.occupied * 10) / 10} from occupied land`}
           {MOBILIZATION[law].icFactor !== 1 && `, ×${MOBILIZATION[law].icFactor} for mobilization`}
+          {econ && (econ.industryFactor ?? 1) < 0.999 && `, ×${Math.round((econ.industryFactor ?? 1) * 100) / 100} for raw material shortage`}
+          {econ && econ.icBase !== undefined && Math.abs(tradeIc(state, you)) >= 0.05 && `, ${tradeIc(state, you) > 0 ? "+" : ""}${Math.round(tradeIc(state, you) * 10) / 10} from trade`}
         </span>
       </div>
       <div className="icbar" title="How industry was used yesterday">

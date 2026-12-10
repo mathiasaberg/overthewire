@@ -1,4 +1,5 @@
 import { canEnter, hasAccess, isHostile } from "./diplomacy.js";
+import { oilEffect } from "./resources.js";
 import type { GameState, Province, ProvinceId, Terrain, Unit } from "./state.js";
 
 /** Hur mycket långsammare man tar sig fram i terrängen (1 = slätt). */
@@ -49,7 +50,8 @@ export const HOSTILE_MOVE_FACTOR = 1.5;
 export function stepHours(state: GameState, unit: Unit, from: Province, to: Province): number | null {
   const type = state.unitTypes[unit.type];
   if (!type) return null;
-  const base = moveHours(state, type.speed, from, to);
+  // Utan olja går motoriserade förband och pansar långsammare (ned till halva farten).
+  const base = moveHours(state, type.speed * oilEffect(state, unit, 0.5), from, to);
   return isHostile(state, unit.owner, to) ? Math.ceil(base * HOSTILE_MOVE_FACTOR) : base;
 }
 

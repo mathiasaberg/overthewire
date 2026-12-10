@@ -1,5 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { atWar, findPath, isHostile, nextStepHours, stepHours, supplyAt, type GameState, type Order, type ProvinceId, type UnitId } from "@otw/sim";
+import {
+  atWar,
+  findPath,
+  isHostile,
+  nextStepHours,
+  RESOURCE_NAMES,
+  RESOURCES,
+  stepHours,
+  supplyAt,
+  type GameState,
+  type Order,
+  type ProvinceId,
+  type Resource,
+  type UnitId,
+} from "@otw/sim";
 import { buildStacks, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
 import { formatHours, stackActivity, supplyText, unitStatus } from "../status.js";
@@ -7,7 +21,7 @@ import { buildBorders, warBorderPath } from "./borders.js";
 import { computeCountryLabels, drawCities, drawCountryLabels, type CountryLabel } from "./labels.js";
 import { MapRenderer, type Camera } from "./renderer.js";
 
-export type MapMode = "political" | "supply";
+export type MapMode = "political" | "supply" | "resources";
 
 interface Props {
   mapId: string;
@@ -249,8 +263,8 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
     [map, borders, state.provinces, state.wars],
   );
 
-  const latest = useRef({ state, you, selected, moveMode, preview, areaMode, coarse, countryLabels, warBorders });
-  latest.current = { state, you, selected, moveMode, preview, areaMode, coarse, countryLabels, warBorders };
+  const latest = useRef({ state, you, selected, moveMode, preview, areaMode, coarse, countryLabels, warBorders, mapMode });
+  latest.current = { state, you, selected, moveMode, preview, areaMode, coarse, countryLabels, warBorders, mapMode };
 
   // Rensa bort valda enheter som inte längre finns (förintade).
   useEffect(() => {
@@ -672,6 +686,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         setSelectedProvince(null);
       } else if (k === "m" && latest.current.selected.length > 0) setMoveMode((m) => !m);
       else if (k === "v") setMapMode((m) => (m === "political" ? "supply" : "political"));
+      else if (k === "r") setMapMode((m) => (m === "resources" ? "political" : "resources"));
       else if (k === "h") latest.current.selected.forEach((id) => onOrder({ type: "halt", unitId: id }));
       else if (k === "arrowleft" || k === "a") cam.cx -= pan;
       else if (k === "arrowright" || k === "d") cam.cx += pan;
@@ -754,12 +769,24 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
             <button className={mapMode === "supply" ? "active" : ""} onClick={() => setMapMode("supply")} title="Supply map (V)">
               Supply
             </button>
+            <button className={mapMode === "resources" ? "active" : ""} onClick={() => setMapMode("resources")} title="Resources map (R)">
+              Resources
+            </button>
           </div>
           {coarse && (
             <button className={areaMode ? "active" : ""} onClick={() => setAreaMode((a) => !a)}>
               Area select
             </button>
           )}
+        </div>
+      )}
+      {mapMode === "resources" && !moveMode && (
+        <div className="supplylegend reslegendbar">
+          {RESOURCES.map((r) => (
+            <span key={r} className="reslegend">
+              <ResourceIcon resource={r} /> {RESOURCE_NAMES[r]}
+            </span>
+          ))}
         </div>
       )}
       {mapMode === "supply" && !moveMode && (
@@ -1031,6 +1058,7 @@ function drawOverlay(
     warBorders,
     anim,
     now,
+    mapMode,
   }: {
     state: GameState;
     you: string;
@@ -1038,6 +1066,7 @@ function drawOverlay(
     preview: MovePreview | null;
     countryLabels: CountryLabel[];
     warBorders: Path2D | null;
+    mapMode: MapMode;
     anim: RouteAnim | null;
     now: number;
   },
@@ -1220,7 +1249,8 @@ function drawOverlay(
   // slås närliggande staplar från samma nation ihop till grupper (klick zoomar in).
   const scale = Math.max(0.55, Math.min(1, nz / 0.55));
   const CW = COUNTER_W * scale, CH = COUNTER_H * scale;
-  const stacks = buildStacks(state);
+  // Råvarukartan visar bara råvarorna, inga counters.
+  const stacks = mapMode === "resources" ? [] : buildStacks(state);
   const inBattle = new Set(Object.values(state.battles).flatMap((b) => [...b.attackers, ...b.defenders]));
   const hits: Hit[] = [];
 
@@ -1335,6 +1365,9 @@ function drawOverlay(
     if (visible(c)) drawBattleMarker(ctx, c.x, c.y - COUNTER_H / 2 - 16);
   }
 
+  // Råvarukartan: ikoner och mängder på provinser med råvarukällor.
+  if (mapMode === "resources") drawResources(ctx, map, state, toScreen, visible, nz);
+
   hitsRef.current = hits;
 }
 
@@ -1435,4 +1468,103 @@ function drawProvinceNames(
     ctx.fillText(name, c.x, y);
   }
   ctx.textBaseline = "alphabetic";
+}
+
+/** Färg och form per råvara (kartan, panelerna och teckenförklaringen). */
+const RESOURCE_STYLE: Record<Resource, { color: string; shape: "square" | "triangle" | "drop" | "diamond" }> = {
+  coal: { color: "#2b2a26", shape: "square" },
+  ore: { color: "#9b4a22", shape: "triangle" },
+  oil: { color: "#1f3f5e", shape: "drop" },
+  rare: { color: "#2f7a4f", shape: "diamond" },
+};
+
+function resourcePath(ctx: CanvasRenderingContext2D | Path2D, r: Resource, x: number, y: number, s: number) {
+  const shape = RESOURCE_STYLE[r].shape;
+  if (shape === "square") {
+    ctx.rect(x - s, y - s, 2 * s, 2 * s);
+  } else if (shape === "triangle") {
+    ctx.moveTo(x, y - s * 1.15);
+    ctx.lineTo(x + s * 1.15, y + s);
+    ctx.lineTo(x - s * 1.15, y + s);
+    ctx.closePath();
+  } else if (shape === "diamond") {
+    ctx.moveTo(x, y - s * 1.25);
+    ctx.lineTo(x + s * 1.1, y);
+    ctx.lineTo(x, y + s * 1.25);
+    ctx.lineTo(x - s * 1.1, y);
+    ctx.closePath();
+  } else {
+    ctx.moveTo(x, y - s * 1.3);
+    ctx.quadraticCurveTo(x + s * 1.1, y, x + s * 0.9, y + s * 0.45);
+    ctx.arc(x, y + s * 0.45, s * 0.9, 0, Math.PI);
+    ctx.quadraticCurveTo(x - s * 1.1, y, x, y - s * 1.3);
+    ctx.closePath();
+  }
+}
+
+/** Liten råvaruikon för paneler och teckenförklaringar. */
+export function ResourceIcon({ resource, size = 12 }: { resource: Resource; size?: number }) {
+  const s = size / 2 - 1.5;
+  const c = size / 2;
+  const st = RESOURCE_STYLE[resource];
+  let d = "";
+  if (st.shape === "square") d = `M${c - s},${c - s}h${2 * s}v${2 * s}h${-2 * s}z`;
+  else if (st.shape === "triangle") d = `M${c},${c - s * 1.15}L${c + s * 1.15},${c + s}L${c - s * 1.15},${c + s}z`;
+  else if (st.shape === "diamond") d = `M${c},${c - s * 1.25}L${c + s * 1.1},${c}L${c},${c + s * 1.25}L${c - s * 1.1},${c}z`;
+  else d = `M${c},${c - s * 1.3}Q${c + s * 1.1},${c} ${c + s * 0.9},${c + s * 0.45}A${s * 0.9},${s * 0.9} 0 0 1 ${c - s * 0.9},${c + s * 0.45}Q${c - s * 1.1},${c} ${c},${c - s * 1.3}z`;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" style={{ verticalAlign: "-1px" }}>
+      <path d={d} fill={st.color} stroke="#efe6cf" strokeWidth="1" />
+    </svg>
+  );
+}
+
+/** Råvaruikoner med mängd (per dag) på varje provins som har källor. */
+function drawResources(
+  ctx: CanvasRenderingContext2D,
+  map: LoadedMap,
+  state: GameState,
+  toScreen: (x: number, y: number) => { x: number; y: number },
+  visible: (s: { x: number; y: number }, m?: number) => boolean,
+  nz: number,
+) {
+  const meta = new Map(map.meta.provinces.map((p) => [p.id, p]));
+  const s = nz < 0.35 ? 3.5 : 5;
+  ctx.font = "bold 10px system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  for (const p of Object.values(state.provinces)) {
+    if (!p.resources) continue;
+    const m = meta.get(p.id);
+    const [lx, ly] = m?.label?.[0] ?? [p.x, p.y];
+    const c = toScreen(lx!, ly!);
+    if (!visible(c)) continue;
+    const list = RESOURCES.filter((r) => (p.resources![r] ?? 0) >= 0.05);
+    const items = list.map((r) => ({ r, text: nz >= 0.35 ? fmtAmount(p.resources![r]!) : "" }));
+    const widths = items.map((it) => 2 * s + 3 + (it.text ? ctx.measureText(it.text).width + 6 : 2));
+    let x = c.x - widths.reduce((a, b) => a + b, 0) / 2;
+    const y = c.y + (nz >= 0.55 ? 16 : 0);
+    for (let i = 0; i < items.length; i++) {
+      const { r, text } = items[i]!;
+      const bw = widths[i]!;
+      ctx.fillStyle = "rgba(239, 230, 207, 0.9)";
+      ctx.beginPath();
+      ctx.roundRect(x, y - s - 3, bw - 2, 2 * s + 6, 3);
+      ctx.fill();
+      ctx.beginPath();
+      resourcePath(ctx, r, x + s + 3, y, s);
+      ctx.fillStyle = RESOURCE_STYLE[r].color;
+      ctx.fill();
+      if (text) {
+        ctx.fillStyle = "#2b2a26";
+        ctx.fillText(text, x + 2 * s + 6, y + 0.5);
+      }
+      x += bw;
+    }
+  }
+  ctx.textBaseline = "alphabetic";
+}
+
+function fmtAmount(v: number): string {
+  return v >= 10 ? String(Math.round(v)) : String(Math.round(v * 10) / 10);
 }

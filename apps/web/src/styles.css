@@ -375,3 +375,15 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 }
 .edwarnings button:hover { background: rgba(43, 42, 36, 0.08); }
 .edfoot { opacity: 0.6; font-size: 0.8em; margin-top: 12px; }
+
+.reslegendbar span.reslegend { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; width: auto; height: auto; border: 0; }
+.restable { width: 100%; border-collapse: collapse; font-size: 0.88em; margin: 4px 0; }
+.restable th, .restable td { padding: 3px 4px; text-align: right; white-space: nowrap; }
+.restable thead th { font-weight: 600; opacity: 0.7; font-size: 0.9em; }
+.restable tbody th { text-align: left; font-weight: 500; }
+.restable tbody tr + tr { border-top: 1px solid rgba(43, 42, 36, 0.12); }
+.restable .pos { color: #2f6b3f; }
+.restable .neg { color: #9b4a12; }
+.prodpanel input.tradeamt { width: 58px; min-height: 0; height: 24px; padding: 1px 4px; border-width: 1px; font: inherit; font-size: 0.9em; box-sizing: border-box; }
+.prodbtn .idle.short { background: #b83a2a; box-shadow: 0 0 0 2px rgba(184, 58, 42, 0.3); }
+.lawpick.five button:last-child { font-weight: 600; }

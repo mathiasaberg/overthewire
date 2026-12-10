@@ -580,11 +580,17 @@ MANPOWER = {
     "GER": 1200, "SOV": 3000, "FRA": 900, "ENG": 300, "ITA": 700, "JAP": 800, "USA": 150, "POL": 400,
     "CHI": 1500,
 }
+# Kapacitet för syntetbränsle 1939 (olja per dag, 1 = 1 miljon ton per år): de tyska
+# hydrerverken (Leuna, Pölitz m.fl.), lite i Japan och Storbritannien (Billingham).
+SYNTHETIC_OIL = {"GER": 2.2, "JAP": 0.2, "ENG": 0.15}
 # Kolonier: provinser som inte hänger ihop med huvudstaden över land och ligger längre bort än så.
 COLONY_MIN_KM = 800
 # Kärnland som räknas så trots att det saknar landförbindelse: (lon0, lon1, lat0, lat1).
 # Japans huvudöar (Hokkaido, Kyushu och Shikoku hänger inte ihop med Honshu på kartan).
 CORE_BOX = {"JAP": (129.5, 146.0, 30.0, 45.6)}
+
+# Sjömakter: den som är i krig med en av dem är blockerad (ingen sjöhandel) tills flottan finns.
+NAVAL_POWERS = ["ENG", "FRA", "ITA", "JAP", "USA"]
 
 # Truppkvalitet (faktor på stridskraften) tills forskning och doktriner finns. Speglar ledning,
 # eldkraft och taktik 1939–40: tysk taktisk överlägsenhet, Röda arméns problem efter utrensningarna,
@@ -742,9 +748,10 @@ def main():
     scen["wars"] = sorted([sorted(w) for w in WARS])
     scen["militaryAccess"] = [list(a) for a in ACCESS]
     scen["aiHold"] = AI_HOLD
+    scen["navalPowers"] = NAVAL_POWERS
     for n in scen["nations"]:
         t = n["tag"]
-        for k in ("population", "colonialPopulation", "manpower", "mobilization"):
+        for k in ("population", "colonialPopulation", "manpower", "mobilization", "syntheticOil"):
             n.pop(k, None)
         if t in POPULATION_SPLIT:
             n["population"], n["colonialPopulation"] = POPULATION_SPLIT[t]
@@ -754,6 +761,8 @@ def main():
             n["manpower"] = MANPOWER[t]
         if t in MOBILIZATION:
             n["mobilization"] = MOBILIZATION[t]
+        if t in SYNTHETIC_OIL:
+            n["syntheticOil"] = SYNTHETIC_OIL[t]
     for n in scen["nations"]:
         if n["tag"] in QUALITY:
             n["quality"] = QUALITY[n["tag"]]

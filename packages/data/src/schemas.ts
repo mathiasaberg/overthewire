@@ -81,6 +81,13 @@ export const NationSchema = z.object({
   colonialPopulation: z.number().min(0).optional(),
   /** Arbetskraftspool vid start, i tusental. Standard: ett halvårs rekryter. */
   manpower: z.number().min(0).optional(),
+  /** Kapacitet för syntetbränsle vid start (olja per dag). */
+  syntheticOil: z.number().min(0).optional(),
+  /** Råvarulager vid start. Utan värde: 180 dagars förbrukning (olja: 90 dagar). */
+  stock: z
+    .object({ coal: z.number().min(0), ore: z.number().min(0), oil: z.number().min(0), rare: z.number().min(0) })
+    .partial()
+    .optional(),
   /** Mobiliseringslag vid start. */
   mobilization: z.enum(["volunteer", "limited", "extensive", "total"]).default("limited"),
 });
@@ -101,6 +108,8 @@ export const UnitTypeSchema = z.object({
   manpower: z.number().positive().default(12),
   /** Förnödenheter per dag vid full styrka (dubbelt i strid). */
   supplyUse: z.number().min(0).default(0.4),
+  /** Olja per dag vid full styrka (dubbelt i strid eller på marsch). */
+  oilUse: z.number().min(0).default(0),
 });
 
 export const UnitSchema = z.object({
@@ -128,6 +137,8 @@ export const ScenarioSchema = z.object({
   wars: z.array(z.tuple([tag, tag])).default([]),
   /** Militär passage vid start, som par [gäst, värd]. */
   militaryAccess: z.array(z.tuple([tag, tag])).default([]),
+  /** Sjömakter: den som är i krig med en av dem har ingen sjöhandel (blockad). */
+  navalPowers: z.array(tag).default([]),
   /** Historisk AI-återhållsamhet vid start (se AIHold i @otw/sim). */
   aiHold: z
     .array(z.object({ nation: tag, against: tag, firm: z.boolean().optional() }).strict())
@@ -137,6 +148,24 @@ export const ScenarioSchema = z.object({
 export type UnitTypeData = z.infer<typeof UnitTypeSchema>;
 
 export type MapData = z.infer<typeof MapSchema>;
+
+/** Råvarukällor för en karta (maps/<id>/resources.json). */
+export const ResourceSourcesSchema = z.object({
+  note: z.string().optional(),
+  sources: z.array(
+    z.object({
+      name: z.string().min(1),
+      lon: z.number(),
+      lat: z.number(),
+      /** Provinsen under koordinaten (slås upp i kartrastret av generatorn). */
+      province: z.string().nullable().optional(),
+      resource: z.enum(["coal", "ore", "oil", "rare"]),
+      /** Enheter per dag. */
+      amount: z.number().min(0),
+    }),
+  ),
+});
+export type ResourceSourcesData = z.infer<typeof ResourceSourcesSchema>;
 
 // ---- Events --------------------------------------------------------------
 
@@ -172,6 +201,7 @@ export const EffectSchema = z.union([
   z.object({ allow_offensive: z.object({ nation: tag, against: tag }) }).strict(),
   z.object({ hold_offensive: z.object({ nation: tag, against: tag, firm: z.boolean().optional() }) }).strict(),
   z.object({ set_mobilization: z.object({ nation: tag, law: z.enum(["volunteer", "limited", "extensive", "total"]) }) }).strict(),
+  z.object({ add_synthetic_oil: z.object({ nation: tag, amount: z.number() }) }).strict(),
 ]);
 
 export const EventSchema = z.object({

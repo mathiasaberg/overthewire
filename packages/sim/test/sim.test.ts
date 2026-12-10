@@ -10,6 +10,9 @@ import {
   warScore,
   industryOf,
   economyOf,
+  TRADE_PRICE,
+  tradeRoute,
+  stepHours,
   supplyAt,
   power,
   deployLocation,
@@ -540,6 +543,97 @@ describe("produktion", () => {
     expect(econ.reinforceFunding).toBe(0);
     // Försörjningen som når fram: 25 % + 75 % × lagrets andel.
     expect(supplyAt(s, s.units.g0!)).toBeCloseTo(0.25 + 0.75 * 0.5, 1);
+  });
+});
+
+describe("råvaror", () => {
+  it("produktion, industrins förbrukning och brist som sänker IC", () => {
+    const s = makeState();
+    for (const p of Object.values(s.provinces)) p.industry = 10; // GER 30 IC
+    s.nations.GER!.capital = "a";
+    s.provinces.a!.resources = { coal: 30, ore: 10, rare: 3 };
+    const econ = economyOf(s, "GER");
+    econ.stock = { coal: 0, ore: 0, oil: 0, rare: 0 };
+    run(s, 24);
+    // Behov: kol 30, malm 15, strategiska 3 → malmen räcker till 10/15 = 2/3.
+    expect(econ.industryFactor).toBeCloseTo(0.25 + 0.75 * (2 / 3), 2);
+    expect(econ.ic).toBeCloseTo(30 * econ.industryFactor!, 1);
+    expect(econ.stock!.ore).toBeCloseTo(0, 5);
+    expect(econ.stock!.coal).toBeCloseTo(30 - 20, 5);
+    // Ockuperad källa ger hälften; utan förbindelse med hemlandet inget.
+    s.provinces.x!.resources = { ore: 10 };
+    s.provinces.x!.controller = "GER";
+    run(s, 24);
+    expect(econ.resProduced!.ore).toBeCloseTo(15, 5);
+  });
+
+  it("olja: pansar förbrukar, brist gör dem långsammare och svagare; syntetbränsle av kol", () => {
+    const s = makeState();
+    s.nations.GER!.capital = "a";
+    s.supply = { GER: { a: 1, b: 1, c: 1 } };
+    const t = addUnit(s, "g1", "GER", "a");
+    t.type = "armor";
+    s.unitTypes.armor = { ...s.unitTypes.infantry!, id: "armor", oilUse: 1 };
+    const econ = economyOf(s, "GER");
+    econ.stock = { coal: 1e6, ore: 1e6, oil: 0.5, rare: 1e6 };
+    const before = stepHours(s, t, s.provinces.a!, s.provinces.b!)!;
+    run(s, 24);
+    expect(econ.oilFactor).toBeCloseTo(0.5, 2);
+    expect(stepHours(s, t, s.provinces.a!, s.provinces.b!)!).toBeGreaterThan(before);
+    expect(supplyAt(s, t)).toBeCloseTo(0.4 + 0.6 * 0.5, 2);
+    econ.syntheticOil = 2;
+    run(s, 24);
+    expect(econ.synthProduced).toBe(2);
+    expect(econ.oilFactor).toBe(1);
+  });
+});
+
+describe("handel", () => {
+  function tradeState() {
+    const s = makeState();
+    s.humanNations = ["GER", "POL"]; // Sverige är AI
+    for (const p of Object.values(s.provinces)) p.industry = 10; // GER 30, SWE 10 IC
+    s.nations.GER!.capital = "a";
+    s.nations.SWE!.capital = "n";
+    s.provinces.n!.resources = { ore: 40 };
+    s.provinces.a!.resources = { coal: 100, rare: 10 };
+    for (const t of ["GER", "POL", "SWE"]) economyOf(s, t).stock = { coal: 0, ore: 0, oil: 0, rare: 0 };
+    economyOf(s, "SWE").stock = { coal: 5000, ore: 5000, oil: 0, rare: 5000 };
+    run(s, 24); // en dag så att produktion och behov är kända
+    return s;
+  }
+
+  it("köp från AI med överskott, leverans och betalning; krig bryter avtalet", () => {
+    const s = tradeState();
+    const ger = economyOf(s, "GER");
+    expect(ger.industryFactor).toBeCloseTo(0.25, 2); // ingen malm
+    // Sverige: 40 malm − 5 eget behov = 35 över.
+    expect(applyOrder(s, "GER", { type: "proposeTrade", partner: "SWE", resource: "ore", amount: 50, buy: true }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "proposeTrade", partner: "SWE", resource: "ore", amount: 20, buy: true }).ok).toBe(true);
+    run(s, 24);
+    const t = s.trades![0]!;
+    expect(t.delivered).toBe(20);
+    expect(t.price).toBeCloseTo(20 * TRADE_PRICE.ore, 5);
+    // GER: 30 IC − 1,6 i betalning; behöver 14,2 malm och har 20 → full industri.
+    expect(ger.industryFactor).toBe(1);
+    expect(ger.ic).toBeCloseTo(30 - 1.6, 1);
+    expect(economyOf(s, "SWE").ic).toBeCloseTo(10 + 1.6, 1);
+    applyOrder(s, "GER", { type: "declareWar", target: "SWE" });
+    run(s, 24);
+    expect(s.trades).toEqual([]);
+  });
+
+  it("blockad: i krig med en sjömakt bara handel över land", () => {
+    const s = tradeState();
+    s.navalPowers = ["POL"];
+    s.provinces.a!.coastal = true;
+    s.provinces.n!.coastal = true;
+    expect(tradeRoute(s, "GER", "SWE")).toBe("sea");
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    // Landvägen till Sverige går genom polska x – stängd.
+    expect(tradeRoute(s, "GER", "SWE")).toBe(null);
+    s.provinces.x!.controller = "GER";
+    expect(tradeRoute(s, "GER", "SWE")).toBe("land");
   });
 });
 

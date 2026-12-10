@@ -1,0 +1,1749 @@
+{
+ "note": "Råvarukällor (enheter per dag). Genereras av tools/scenarios/world_resources.py.",
+ "sources": [
+  {
+   "name": "Pennsylvania coalfields",
+   "lon": -79.5,
+   "lat": 40.6,
+   "province": "cleveland",
+   "resource": "coal",
+   "amount": 148.2
+  },
+  {
+   "name": "West Virginia coalfields",
+   "lon": -81.0,
+   "lat": 38.5,
+   "province": "huntington",
+   "resource": "coal",
+   "amount": 148.2
+  },
+  {
+   "name": "Kentucky coalfields",
+   "lon": -83.5,
+   "lat": 37.2,
+   "province": "lexington",
+   "resource": "coal",
+   "amount": 60.63
+  },
+  {
+   "name": "Illinois coalfields",
+   "lon": -89.3,
+   "lat": 38.0,
+   "province": "evansville",
+   "resource": "coal",
+   "amount": 60.63
+  },
+  {
+   "name": "Alabama coalfields",
+   "lon": -87.0,
+   "lat": 33.5,
+   "province": "birmingham",
+   "resource": "coal",
+   "amount": 16.17
+  },
+  {
+   "name": "Colorado and Utah coal",
+   "lon": -108.0,
+   "lat": 39.5,
+   "province": "vernal",
+   "resource": "coal",
+   "amount": 16.17
+  },
+  {
+   "name": "Wyoming coal",
+   "lon": -107.0,
+   "lat": 41.6,
+   "province": "casper",
+   "resource": "coal",
+   "amount": 8.08
+  },
+  {
+   "name": "South Wales coalfield",
+   "lon": -3.4,
+   "lat": 51.7,
+   "province": "cardiff",
+   "resource": "coal",
+   "amount": 47.15
+  },
+  {
+   "name": "Yorkshire coalfield",
+   "lon": -1.5,
+   "lat": 53.6,
+   "province": "leeds",
+   "resource": "coal",
+   "amount": 60.63
+  },
+  {
+   "name": "Durham and Northumberland",
+   "lon": -1.6,
+   "lat": 54.8,
+   "province": "newcastle",
+   "resource": "coal",
+   "amount": 67.36
+  },
+  {
+   "name": "Scottish coalfields",
+   "lon": -3.9,
+   "lat": 55.9,
+   "province": "edinburgh",
+   "resource": "coal",
+   "amount": 40.42
+  },
+  {
+   "name": "Lancashire coalfield",
+   "lon": -2.5,
+   "lat": 53.6,
+   "province": "manchester",
+   "resource": "coal",
+   "amount": 20.21
+  },
+  {
+   "name": "Nottinghamshire coalfield",
+   "lon": -1.2,
+   "lat": 53.1,
+   "province": "leeds",
+   "resource": "coal",
+   "amount": 53.89
+  },
+  {
+   "name": "Ruhr",
+   "lon": 7.2,
+   "lat": 51.5,
+   "province": "wuppertal",
+   "resource": "coal",
+   "amount": 172.45
+  },
+  {
+   "name": "Saar",
+   "lon": 7.0,
+   "lat": 49.3,
+   "province": "saarbrucken",
+   "resource": "coal",
+   "amount": 18.86
+  },
+  {
+   "name": "Aachen coalfield",
+   "lon": 6.1,
+   "lat": 50.8,
+   "province": "dusseldorf",
+   "resource": "coal",
+   "amount": 9.43
+  },
+  {
+   "name": "Upper Silesia (German)",
+   "lon": 18.9,
+   "lat": 50.3,
+   "province": "katowice",
+   "resource": "coal",
+   "amount": 35.03
+  },
+  {
+   "name": "Waldenburg",
+   "lon": 16.3,
+   "lat": 50.8,
+   "province": "lower_silesian_ii",
+   "resource": "coal",
+   "amount": 6.74
+  },
+  {
+   "name": "Zwickau",
+   "lon": 12.5,
+   "lat": 50.7,
+   "province": "leipzig",
+   "resource": "coal",
+   "amount": 4.04
+  },
+  {
+   "name": "Central German lignite",
+   "lon": 12.0,
+   "lat": 51.3,
+   "province": "jena",
+   "resource": "coal",
+   "amount": 60.63
+  },
+  {
+   "name": "Lusatian lignite",
+   "lon": 14.0,
+   "lat": 51.5,
+   "province": "brandenburg_ii",
+   "resource": "coal",
+   "amount": 26.94
+  },
+  {
+   "name": "Rhenish lignite",
+   "lon": 6.6,
+   "lat": 50.9,
+   "province": "dusseldorf",
+   "resource": "coal",
+   "amount": 20.21
+  },
+  {
+   "name": "Ostrava",
+   "lon": 18.3,
+   "lat": 49.8,
+   "province": "ostrava",
+   "resource": "coal",
+   "amount": 13.47
+  },
+  {
+   "name": "North Bohemian lignite",
+   "lon": 13.6,
+   "lat": 50.5,
+   "province": "dresden",
+   "resource": "coal",
+   "amount": 13.47
+  },
+  {
+   "name": "Dąbrowa Basin",
+   "lon": 19.1,
+   "lat": 50.3,
+   "province": "katowice",
+   "resource": "coal",
+   "amount": 48.5
+  },
+  {
+   "name": "Karviná",
+   "lon": 18.5,
+   "lat": 49.85,
+   "province": "ostrava",
+   "resource": "coal",
+   "amount": 8.08
+  },
+  {
+   "name": "Nord-Pas-de-Calais",
+   "lon": 2.8,
+   "lat": 50.4,
+   "province": "lille",
+   "resource": "coal",
+   "amount": 37.72
+  },
+  {
+   "name": "Lorraine coalfield",
+   "lon": 6.7,
+   "lat": 49.1,
+   "province": "moselle",
+   "resource": "coal",
+   "amount": 9.43
+  },
+  {
+   "name": "Saint-Étienne",
+   "lon": 4.4,
+   "lat": 45.4,
+   "province": "saint_etienne",
+   "resource": "coal",
+   "amount": 6.74
+  },
+  {
+   "name": "Blanzy",
+   "lon": 4.4,
+   "lat": 46.7,
+   "province": "saone_et_loire",
+   "resource": "coal",
+   "amount": 6.74
+  },
+  {
+   "name": "Hainaut and Liège",
+   "lon": 4.4,
+   "lat": 50.4,
+   "province": "charleroi",
+   "resource": "coal",
+   "amount": 24.25
+  },
+  {
+   "name": "Campine",
+   "lon": 5.4,
+   "lat": 51.0,
+   "province": "hasselt",
+   "resource": "coal",
+   "amount": 9.43
+  },
+  {
+   "name": "Dutch Limburg",
+   "lon": 5.95,
+   "lat": 50.9,
+   "province": "eindhoven",
+   "resource": "coal",
+   "amount": 17.51
+  },
+  {
+   "name": "Donbass",
+   "lon": 38.0,
+   "lat": 48.0,
+   "province": "stalino",
+   "resource": "coal",
+   "amount": 107.78
+  },
+  {
+   "name": "Kuzbass",
+   "lon": 86.5,
+   "lat": 54.0,
+   "province": "novokuznetsk",
+   "resource": "coal",
+   "amount": 26.94
+  },
+  {
+   "name": "Karaganda",
+   "lon": 73.1,
+   "lat": 49.8,
+   "province": "qaraghandy",
+   "resource": "coal",
+   "amount": 8.08
+  },
+  {
+   "name": "Moscow lignite",
+   "lon": 37.6,
+   "lat": 54.0,
+   "province": "tula",
+   "resource": "coal",
+   "amount": 12.13
+  },
+  {
+   "name": "Urals coal",
+   "lon": 61.4,
+   "lat": 55.1,
+   "province": "chelyabinsk",
+   "resource": "coal",
+   "amount": 10.78
+  },
+  {
+   "name": "Chikuho",
+   "lon": 130.7,
+   "lat": 33.6,
+   "province": "fukuoka",
+   "resource": "coal",
+   "amount": 40.42
+  },
+  {
+   "name": "Ishikari",
+   "lon": 141.9,
+   "lat": 43.2,
+   "province": "hokkaido_ii",
+   "resource": "coal",
+   "amount": 20.21
+  },
+  {
+   "name": "Joban",
+   "lon": 140.8,
+   "lat": 37.0,
+   "province": "iwaki",
+   "resource": "coal",
+   "amount": 5.39
+  },
+  {
+   "name": "Fushun",
+   "lon": 123.9,
+   "lat": 41.9,
+   "province": "shenyeng",
+   "resource": "coal",
+   "amount": 13.47
+  },
+  {
+   "name": "Benxi",
+   "lon": 123.8,
+   "lat": 41.3,
+   "province": "shenyeng",
+   "resource": "coal",
+   "amount": 4.04
+  },
+  {
+   "name": "Kailuan",
+   "lon": 118.2,
+   "lat": 39.6,
+   "province": "tientsin",
+   "resource": "coal",
+   "amount": 8.08
+  },
+  {
+   "name": "Datong",
+   "lon": 113.3,
+   "lat": 40.1,
+   "province": "datong",
+   "resource": "coal",
+   "amount": 2.69
+  },
+  {
+   "name": "Jiaozuo",
+   "lon": 113.2,
+   "lat": 35.2,
+   "province": "jiaozuo",
+   "resource": "coal",
+   "amount": 2.69
+  },
+  {
+   "name": "Pingxiang",
+   "lon": 113.8,
+   "lat": 27.6,
+   "province": "yichun",
+   "resource": "coal",
+   "amount": 1.35
+  },
+  {
+   "name": "Sichuan coal",
+   "lon": 106.5,
+   "lat": 29.6,
+   "province": "chungking",
+   "resource": "coal",
+   "amount": 2.69
+  },
+  {
+   "name": "Pyongyang anthracite",
+   "lon": 125.8,
+   "lat": 39.0,
+   "province": "heijo",
+   "resource": "coal",
+   "amount": 4.04
+  },
+  {
+   "name": "Hon Gai",
+   "lon": 107.1,
+   "lat": 20.95,
+   "province": "hanoi",
+   "resource": "coal",
+   "amount": 3.37
+  },
+  {
+   "name": "Jharia and Raniganj",
+   "lon": 86.4,
+   "lat": 23.7,
+   "province": "dhanbad",
+   "resource": "coal",
+   "amount": 33.68
+  },
+  {
+   "name": "Witbank",
+   "lon": 29.2,
+   "lat": -25.9,
+   "province": "mbombela",
+   "resource": "coal",
+   "amount": 17.51
+  },
+  {
+   "name": "Natal coal",
+   "lon": 30.2,
+   "lat": -28.0,
+   "province": "durban",
+   "resource": "coal",
+   "amount": 4.04
+  },
+  {
+   "name": "Wankie",
+   "lon": 26.5,
+   "lat": -18.4,
+   "province": "francistown",
+   "resource": "coal",
+   "amount": 1.35
+  },
+  {
+   "name": "Newcastle (NSW)",
+   "lon": 151.7,
+   "lat": -32.9,
+   "province": "sydney",
+   "resource": "coal",
+   "amount": 13.47
+  },
+  {
+   "name": "Ipswich",
+   "lon": 152.7,
+   "lat": -27.6,
+   "province": "brisbane",
+   "resource": "coal",
+   "amount": 2.02
+  },
+  {
+   "name": "Nova Scotia coal",
+   "lon": -60.2,
+   "lat": 46.1,
+   "province": "halifax",
+   "resource": "coal",
+   "amount": 8.08
+  },
+  {
+   "name": "Alberta coal",
+   "lon": -113.5,
+   "lat": 53.5,
+   "province": "edmonton",
+   "resource": "coal",
+   "amount": 6.74
+  },
+  {
+   "name": "Asturias",
+   "lon": -5.8,
+   "lat": 43.3,
+   "province": "gijon",
+   "resource": "coal",
+   "amount": 8.08
+  },
+  {
+   "name": "Pécs",
+   "lon": 18.2,
+   "lat": 46.1,
+   "province": "pecs",
+   "resource": "coal",
+   "amount": 4.04
+  },
+  {
+   "name": "Zonguldak",
+   "lon": 31.8,
+   "lat": 41.45,
+   "province": "zonguldak",
+   "resource": "coal",
+   "amount": 3.37
+  },
+  {
+   "name": "West Coast coal (NZ)",
+   "lon": 171.2,
+   "lat": -42.4,
+   "province": "christchurch",
+   "resource": "coal",
+   "amount": 3.37
+  },
+  {
+   "name": "Lota",
+   "lon": -73.2,
+   "lat": -37.1,
+   "province": "concepcion",
+   "resource": "coal",
+   "amount": 2.69
+  },
+  {
+   "name": "Sulcis",
+   "lon": 8.6,
+   "lat": 39.2,
+   "province": "cagliari",
+   "resource": "coal",
+   "amount": 2.02
+  },
+  {
+   "name": "Arsa",
+   "lon": 14.1,
+   "lat": 45.1,
+   "province": "trieste",
+   "resource": "coal",
+   "amount": 1.35
+  },
+  {
+   "name": "Jiu Valley",
+   "lon": 23.3,
+   "lat": 45.4,
+   "province": "sibiu",
+   "resource": "coal",
+   "amount": 2.69
+  },
+  {
+   "name": "Pernik",
+   "lon": 23.0,
+   "lat": 42.6,
+   "province": "sofia",
+   "resource": "coal",
+   "amount": 2.69
+  },
+  {
+   "name": "Coahuila coal",
+   "lon": -101.4,
+   "lat": 27.9,
+   "province": "nuevo_laredo",
+   "resource": "coal",
+   "amount": 1.35
+  },
+  {
+   "name": "Serbian lignite",
+   "lon": 21.0,
+   "lat": 44.3,
+   "province": "belgrade",
+   "resource": "coal",
+   "amount": 2.69
+  },
+  {
+   "name": "Lorraine minette",
+   "lon": 5.9,
+   "lat": 49.3,
+   "province": "metz",
+   "resource": "ore",
+   "amount": 136.18
+  },
+  {
+   "name": "Normandy iron",
+   "lon": -0.4,
+   "lat": 49.0,
+   "province": "caen",
+   "resource": "ore",
+   "amount": 8.25
+  },
+  {
+   "name": "Ouenza",
+   "lon": 8.1,
+   "lat": 35.9,
+   "province": "souk_ahras",
+   "resource": "ore",
+   "amount": 10.32
+  },
+  {
+   "name": "Tunisian iron",
+   "lon": 8.8,
+   "lat": 35.4,
+   "province": "qasserine",
+   "resource": "ore",
+   "amount": 4.13
+  },
+  {
+   "name": "Luxembourg minette",
+   "lon": 6.0,
+   "lat": 49.5,
+   "province": "luxembourg",
+   "resource": "ore",
+   "amount": 20.63
+  },
+  {
+   "name": "Salzgitter",
+   "lon": 10.4,
+   "lat": 52.1,
+   "province": "braunschweig",
+   "resource": "ore",
+   "amount": 12.38
+  },
+  {
+   "name": "Siegerland",
+   "lon": 8.0,
+   "lat": 50.85,
+   "province": "nordrhein_westfalen",
+   "resource": "ore",
+   "amount": 8.25
+  },
+  {
+   "name": "Lahn-Dill",
+   "lon": 8.3,
+   "lat": 50.6,
+   "province": "nordrhein_westfalen",
+   "resource": "ore",
+   "amount": 4.13
+  },
+  {
+   "name": "Erzberg",
+   "lon": 14.9,
+   "lat": 47.5,
+   "province": "steiermark",
+   "resource": "ore",
+   "amount": 10.73
+  },
+  {
+   "name": "Nučice",
+   "lon": 14.1,
+   "lat": 50.0,
+   "province": "pizen",
+   "resource": "ore",
+   "amount": 4.13
+  },
+  {
+   "name": "Kiruna and Gällivare",
+   "lon": 20.2,
+   "lat": 67.85,
+   "province": "lulea",
+   "resource": "ore",
+   "amount": 45.39
+  },
+  {
+   "name": "Bergslagen",
+   "lon": 14.9,
+   "lat": 60.1,
+   "province": "borlange",
+   "resource": "ore",
+   "amount": 12.38
+  },
+  {
+   "name": "Kirkenes",
+   "lon": 30.0,
+   "lat": 69.7,
+   "province": "alta",
+   "resource": "ore",
+   "amount": 5.78
+  },
+  {
+   "name": "Cleveland iron",
+   "lon": -1.1,
+   "lat": 54.55,
+   "province": "middlesbrough",
+   "resource": "ore",
+   "amount": 12.38
+  },
+  {
+   "name": "Northamptonshire iron",
+   "lon": -0.7,
+   "lat": 52.6,
+   "province": "peterborough",
+   "resource": "ore",
+   "amount": 33.01
+  },
+  {
+   "name": "Cumberland iron",
+   "lon": -3.4,
+   "lat": 54.5,
+   "province": "carlisle",
+   "resource": "ore",
+   "amount": 4.13
+  },
+  {
+   "name": "Bilbao",
+   "lon": -2.9,
+   "lat": 43.3,
+   "province": "bilbao",
+   "resource": "ore",
+   "amount": 12.38
+  },
+  {
+   "name": "Almería iron",
+   "lon": -1.9,
+   "lat": 37.5,
+   "province": "lorca",
+   "resource": "ore",
+   "amount": 6.19
+  },
+  {
+   "name": "Rif mines",
+   "lon": -2.9,
+   "lat": 35.2,
+   "province": "melilla",
+   "resource": "ore",
+   "amount": 4.13
+  },
+  {
+   "name": "Krivoi Rog",
+   "lon": 33.4,
+   "lat": 47.9,
+   "province": "kryvyy_rih",
+   "resource": "ore",
+   "amount": 70.16
+  },
+  {
+   "name": "Magnitogorsk",
+   "lon": 59.0,
+   "lat": 53.4,
+   "province": "chelyabinsk",
+   "resource": "ore",
+   "amount": 33.01
+  },
+  {
+   "name": "Kerch iron",
+   "lon": 36.5,
+   "lat": 45.35,
+   "province": "kerch",
+   "resource": "ore",
+   "amount": 6.19
+  },
+  {
+   "name": "Lipetsk iron",
+   "lon": 39.6,
+   "lat": 52.6,
+   "province": "lipetsk",
+   "resource": "ore",
+   "amount": 4.13
+  },
+  {
+   "name": "Mesabi Range",
+   "lon": -92.6,
+   "lat": 47.5,
+   "province": "superior",
+   "resource": "ore",
+   "amount": 226.97
+  },
+  {
+   "name": "Michigan and Wisconsin iron",
+   "lon": -88.0,
+   "lat": 46.5,
+   "province": "sault_ste_marie",
+   "resource": "ore",
+   "amount": 41.27
+  },
+  {
+   "name": "Birmingham iron",
+   "lon": -86.8,
+   "lat": 33.5,
+   "province": "birmingham",
+   "resource": "ore",
+   "amount": 24.76
+  },
+  {
+   "name": "Wabana",
+   "lon": -53.0,
+   "lat": 47.6,
+   "province": "st_john_s",
+   "resource": "ore",
+   "amount": 6.6
+  },
+  {
+   "name": "Singhbhum",
+   "lon": 85.7,
+   "lat": 22.3,
+   "province": "asansol",
+   "resource": "ore",
+   "amount": 11.14
+  },
+  {
+   "name": "Trengganu iron",
+   "lon": 103.1,
+   "lat": 5.3,
+   "province": "kuala_lumpur",
+   "resource": "ore",
+   "amount": 6.6
+  },
+  {
+   "name": "Camarines iron",
+   "lon": 122.6,
+   "lat": 14.3,
+   "province": "naga",
+   "resource": "ore",
+   "amount": 4.95
+  },
+  {
+   "name": "Daye",
+   "lon": 114.97,
+   "lat": 30.1,
+   "province": "hubei_v",
+   "resource": "ore",
+   "amount": 4.13
+  },
+  {
+   "name": "Anshan",
+   "lon": 122.9,
+   "lat": 41.1,
+   "province": "anshan",
+   "resource": "ore",
+   "amount": 10.32
+  },
+  {
+   "name": "Musan",
+   "lon": 129.2,
+   "lat": 42.2,
+   "province": "chongjin",
+   "resource": "ore",
+   "amount": 4.13
+  },
+  {
+   "name": "Hwanghae iron",
+   "lon": 125.5,
+   "lat": 38.5,
+   "province": "nampo",
+   "resource": "ore",
+   "amount": 4.13
+  },
+  {
+   "name": "Kamaishi",
+   "lon": 141.9,
+   "lat": 39.3,
+   "province": "morioka",
+   "resource": "ore",
+   "amount": 2.06
+  },
+  {
+   "name": "Iron Knob",
+   "lon": 137.15,
+   "lat": -32.7,
+   "province": "whyalla",
+   "resource": "ore",
+   "amount": 9.9
+  },
+  {
+   "name": "El Tofo",
+   "lon": -71.2,
+   "lat": -29.4,
+   "province": "santiago",
+   "resource": "ore",
+   "amount": 6.6
+  },
+  {
+   "name": "Itabira",
+   "lon": -43.2,
+   "lat": -19.6,
+   "province": "vitoria",
+   "resource": "ore",
+   "amount": 1.65
+  },
+  {
+   "name": "Ljubija",
+   "lon": 16.6,
+   "lat": 44.9,
+   "province": "prijedor",
+   "resource": "ore",
+   "amount": 2.48
+  },
+  {
+   "name": "Częstochowa iron",
+   "lon": 19.1,
+   "lat": 50.8,
+   "province": "lodz_ii",
+   "resource": "ore",
+   "amount": 3.3
+  },
+  {
+   "name": "Elba",
+   "lon": 10.3,
+   "lat": 42.8,
+   "province": "siena",
+   "resource": "ore",
+   "amount": 4.13
+  },
+  {
+   "name": "Thabazimbi",
+   "lon": 27.4,
+   "lat": -24.6,
+   "province": "johannesburg",
+   "resource": "ore",
+   "amount": 2.06
+  },
+  {
+   "name": "Hunedoara",
+   "lon": 22.9,
+   "lat": 45.75,
+   "province": "deva",
+   "resource": "ore",
+   "amount": 0.83
+  },
+  {
+   "name": "East Texas oilfield",
+   "lon": -94.9,
+   "lat": 32.3,
+   "province": "dallas",
+   "resource": "oil",
+   "amount": 30.0
+  },
+  {
+   "name": "Permian Basin",
+   "lon": -102.4,
+   "lat": 31.9,
+   "province": "odessa",
+   "resource": "oil",
+   "amount": 25.0
+  },
+  {
+   "name": "Texas Gulf Coast",
+   "lon": -95.3,
+   "lat": 29.8,
+   "province": "houston",
+   "resource": "oil",
+   "amount": 18.0
+  },
+  {
+   "name": "Oklahoma oilfields",
+   "lon": -96.9,
+   "lat": 35.8,
+   "province": "tulsa",
+   "resource": "oil",
+   "amount": 25.0
+  },
+  {
+   "name": "Los Angeles Basin",
+   "lon": -118.2,
+   "lat": 34.0,
+   "province": "los_angeles",
+   "resource": "oil",
+   "amount": 30.0
+  },
+  {
+   "name": "Kern County oil",
+   "lon": -119.0,
+   "lat": 35.4,
+   "province": "fresno",
+   "resource": "oil",
+   "amount": 10.0
+  },
+  {
+   "name": "Louisiana oilfields",
+   "lon": -92.5,
+   "lat": 30.3,
+   "province": "lafayette",
+   "resource": "oil",
+   "amount": 12.0
+  },
+  {
+   "name": "Kansas oilfields",
+   "lon": -98.0,
+   "lat": 38.0,
+   "province": "wichita",
+   "resource": "oil",
+   "amount": 8.0
+  },
+  {
+   "name": "Illinois oil",
+   "lon": -88.4,
+   "lat": 38.7,
+   "province": "evansville",
+   "resource": "oil",
+   "amount": 3.0
+  },
+  {
+   "name": "Baku",
+   "lon": 49.9,
+   "lat": 40.4,
+   "province": "baku",
+   "resource": "oil",
+   "amount": 22.0
+  },
+  {
+   "name": "Grozny",
+   "lon": 45.7,
+   "lat": 43.3,
+   "province": "grozny",
+   "resource": "oil",
+   "amount": 2.8
+  },
+  {
+   "name": "Maikop",
+   "lon": 40.1,
+   "lat": 44.6,
+   "province": "krasnodar",
+   "resource": "oil",
+   "amount": 2.3
+  },
+  {
+   "name": "Emba",
+   "lon": 53.5,
+   "lat": 47.2,
+   "province": "qulsary",
+   "resource": "oil",
+   "amount": 0.5
+  },
+  {
+   "name": "Ishimbay",
+   "lon": 56.0,
+   "lat": 53.45,
+   "province": "sterlitamak",
+   "resource": "oil",
+   "amount": 1.0
+  },
+  {
+   "name": "Okha",
+   "lon": 142.8,
+   "lat": 53.5,
+   "province": "okha",
+   "resource": "oil",
+   "amount": 0.3
+  },
+  {
+   "name": "Lake Maracaibo",
+   "lon": -71.6,
+   "lat": 10.6,
+   "province": "maracaibo",
+   "resource": "oil",
+   "amount": 25.0
+  },
+  {
+   "name": "Eastern Venezuela oil",
+   "lon": -64.2,
+   "lat": 9.0,
+   "province": "ciudad_guayana",
+   "resource": "oil",
+   "amount": 3.0
+  },
+  {
+   "name": "Masjed Soleyman",
+   "lon": 49.3,
+   "lat": 31.9,
+   "province": "masjed_soleyman",
+   "resource": "oil",
+   "amount": 10.4
+  },
+  {
+   "name": "Kirkuk",
+   "lon": 44.4,
+   "lat": 35.5,
+   "province": "kirkuk",
+   "resource": "oil",
+   "amount": 4.3
+  },
+  {
+   "name": "Bahrain oil",
+   "lon": 50.55,
+   "lat": 26.05,
+   "province": "doha",
+   "resource": "oil",
+   "amount": 1.1
+  },
+  {
+   "name": "Dhahran",
+   "lon": 50.1,
+   "lat": 26.3,
+   "province": "dammam",
+   "resource": "oil",
+   "amount": 0.1
+  },
+  {
+   "name": "Palembang",
+   "lon": 104.75,
+   "lat": -2.99,
+   "province": "palembang",
+   "resource": "oil",
+   "amount": 3.5
+  },
+  {
+   "name": "Balikpapan",
+   "lon": 116.8,
+   "lat": -1.25,
+   "province": "samarinda",
+   "resource": "oil",
+   "amount": 2.2
+  },
+  {
+   "name": "Pangkalan Brandan",
+   "lon": 98.3,
+   "lat": 4.0,
+   "province": "medan",
+   "resource": "oil",
+   "amount": 1.0
+  },
+  {
+   "name": "Cepu",
+   "lon": 111.6,
+   "lat": -7.15,
+   "province": "surabaya",
+   "resource": "oil",
+   "amount": 0.7
+  },
+  {
+   "name": "Ploiești",
+   "lon": 26.0,
+   "lat": 44.95,
+   "province": "ploiesti",
+   "resource": "oil",
+   "amount": 6.6
+  },
+  {
+   "name": "Borysław",
+   "lon": 23.4,
+   "lat": 49.3,
+   "province": "drohobycz",
+   "resource": "oil",
+   "amount": 0.5
+  },
+  {
+   "name": "Nienhagen",
+   "lon": 10.1,
+   "lat": 52.55,
+   "province": "braunschweig",
+   "resource": "oil",
+   "amount": 0.5
+  },
+  {
+   "name": "Zistersdorf",
+   "lon": 16.8,
+   "lat": 48.5,
+   "province": "jihomoravsky",
+   "resource": "oil",
+   "amount": 0.1
+  },
+  {
+   "name": "Devoli",
+   "lon": 19.95,
+   "lat": 40.7,
+   "province": "tirana",
+   "resource": "oil",
+   "amount": 0.13
+  },
+  {
+   "name": "Poza Rica and Tampico",
+   "lon": -97.6,
+   "lat": 21.8,
+   "province": "mexico_city",
+   "resource": "oil",
+   "amount": 5.5
+  },
+  {
+   "name": "Barrancabermeja",
+   "lon": -73.85,
+   "lat": 7.07,
+   "province": "bogota",
+   "resource": "oil",
+   "amount": 3.0
+  },
+  {
+   "name": "Trinidad oil",
+   "lon": -61.5,
+   "lat": 10.3,
+   "province": "bridgetown",
+   "resource": "oil",
+   "amount": 2.6
+  },
+  {
+   "name": "Comodoro Rivadavia",
+   "lon": -67.5,
+   "lat": -45.86,
+   "province": "trelew",
+   "resource": "oil",
+   "amount": 2.4
+  },
+  {
+   "name": "Talara",
+   "lon": -81.27,
+   "lat": -4.58,
+   "province": "trujillo",
+   "resource": "oil",
+   "amount": 2.1
+  },
+  {
+   "name": "Santa Elena",
+   "lon": -80.85,
+   "lat": -2.2,
+   "province": "guayaquil",
+   "resource": "oil",
+   "amount": 0.3
+  },
+  {
+   "name": "Yenangyaung",
+   "lon": 94.87,
+   "lat": 20.47,
+   "province": "naypyidaw",
+   "resource": "oil",
+   "amount": 1.1
+  },
+  {
+   "name": "Digboi",
+   "lon": 95.6,
+   "lat": 27.4,
+   "province": "dibrugarh",
+   "resource": "oil",
+   "amount": 0.3
+  },
+  {
+   "name": "Miri",
+   "lon": 114.0,
+   "lat": 4.4,
+   "province": "bandar_seri_begawan",
+   "resource": "oil",
+   "amount": 0.9
+  },
+  {
+   "name": "Akita and Niigata oil",
+   "lon": 139.9,
+   "lat": 39.7,
+   "province": "akita",
+   "resource": "oil",
+   "amount": 0.37
+  },
+  {
+   "name": "Fushun shale oil",
+   "lon": 123.9,
+   "lat": 41.85,
+   "province": "shenyeng",
+   "resource": "oil",
+   "amount": 0.2
+  },
+  {
+   "name": "Ras Gharib",
+   "lon": 33.0,
+   "lat": 28.35,
+   "province": "al_bahr_al_ahmar",
+   "resource": "oil",
+   "amount": 0.2
+  },
+  {
+   "name": "Turner Valley",
+   "lon": -114.3,
+   "lat": 50.7,
+   "province": "calgary",
+   "resource": "oil",
+   "amount": 0.9
+  },
+  {
+   "name": "Kohtla-Järve shale oil",
+   "lon": 27.3,
+   "lat": 59.4,
+   "province": "narva",
+   "resource": "oil",
+   "amount": 0.15
+  },
+  {
+   "name": "Pechelbronn",
+   "lon": 7.9,
+   "lat": 48.9,
+   "province": "strasbourg",
+   "resource": "oil",
+   "amount": 0.1
+  },
+  {
+   "name": "Malayan rubber",
+   "lon": 101.7,
+   "lat": 3.1,
+   "province": "kuala_lumpur",
+   "resource": "rare",
+   "amount": 25.46
+  },
+  {
+   "name": "Sumatran rubber",
+   "lon": 99.0,
+   "lat": 3.0,
+   "province": "medan",
+   "resource": "rare",
+   "amount": 10.18
+  },
+  {
+   "name": "Javanese rubber",
+   "lon": 107.6,
+   "lat": -6.9,
+   "province": "batavia",
+   "resource": "rare",
+   "amount": 8.49
+  },
+  {
+   "name": "Ceylon rubber",
+   "lon": 80.6,
+   "lat": 7.3,
+   "province": "colombo",
+   "resource": "rare",
+   "amount": 4.24
+  },
+  {
+   "name": "Cochinchina rubber",
+   "lon": 106.6,
+   "lat": 11.5,
+   "province": "saigon",
+   "resource": "rare",
+   "amount": 4.24
+  },
+  {
+   "name": "Siamese rubber",
+   "lon": 100.5,
+   "lat": 7.5,
+   "province": "hat_yai",
+   "resource": "rare",
+   "amount": 3.39
+  },
+  {
+   "name": "Firestone plantations",
+   "lon": -10.3,
+   "lat": 6.3,
+   "province": "monrovia",
+   "resource": "rare",
+   "amount": 1.27
+  },
+  {
+   "name": "Amazon rubber",
+   "lon": -60.0,
+   "lat": -3.1,
+   "province": "manaus",
+   "resource": "rare",
+   "amount": 0.85
+  },
+  {
+   "name": "Kinta Valley tin",
+   "lon": 101.1,
+   "lat": 4.6,
+   "province": "george_town",
+   "resource": "rare",
+   "amount": 6.79
+  },
+  {
+   "name": "Bolivian tin",
+   "lon": -66.0,
+   "lat": -18.5,
+   "province": "sucre",
+   "resource": "rare",
+   "amount": 5.09
+  },
+  {
+   "name": "Bangka tin",
+   "lon": 106.1,
+   "lat": -2.1,
+   "province": "pangkalpinang",
+   "resource": "rare",
+   "amount": 3.39
+  },
+  {
+   "name": "Jos Plateau tin",
+   "lon": 8.9,
+   "lat": 9.9,
+   "province": "abuja",
+   "resource": "rare",
+   "amount": 1.7
+  },
+  {
+   "name": "Katanga tin",
+   "lon": 27.5,
+   "lat": -5.0,
+   "province": "kongolo",
+   "resource": "rare",
+   "amount": 1.7
+  },
+  {
+   "name": "Gejiu tin",
+   "lon": 103.2,
+   "lat": 23.4,
+   "province": "mengzi",
+   "resource": "rare",
+   "amount": 1.7
+  },
+  {
+   "name": "Jiangxi tungsten",
+   "lon": 114.4,
+   "lat": 25.4,
+   "province": "shaoguan",
+   "resource": "rare",
+   "amount": 4.24
+  },
+  {
+   "name": "Mawchi tungsten",
+   "lon": 97.3,
+   "lat": 18.8,
+   "province": "bago",
+   "resource": "rare",
+   "amount": 1.27
+  },
+  {
+   "name": "Panasqueira",
+   "lon": -7.75,
+   "lat": 40.15,
+   "province": "castelo_branco",
+   "resource": "rare",
+   "amount": 1.27
+  },
+  {
+   "name": "Galician tungsten",
+   "lon": -8.0,
+   "lat": 42.5,
+   "province": "vigo",
+   "resource": "rare",
+   "amount": 0.42
+  },
+  {
+   "name": "Nevada tungsten",
+   "lon": -117.0,
+   "lat": 40.0,
+   "province": "elko",
+   "resource": "rare",
+   "amount": 0.85
+  },
+  {
+   "name": "Sangdong",
+   "lon": 128.8,
+   "lat": 37.1,
+   "province": "andong",
+   "resource": "rare",
+   "amount": 0.85
+  },
+  {
+   "name": "Guleman chrome",
+   "lon": 39.3,
+   "lat": 38.4,
+   "province": "elazig",
+   "resource": "rare",
+   "amount": 3.39
+  },
+  {
+   "name": "Fethiye chrome",
+   "lon": 29.1,
+   "lat": 36.6,
+   "province": "denizli_ii",
+   "resource": "rare",
+   "amount": 1.7
+  },
+  {
+   "name": "Urals chrome",
+   "lon": 58.3,
+   "lat": 50.3,
+   "province": "aqtobe",
+   "resource": "rare",
+   "amount": 3.39
+  },
+  {
+   "name": "Rustenburg chrome",
+   "lon": 27.2,
+   "lat": -25.7,
+   "province": "johannesburg",
+   "resource": "rare",
+   "amount": 2.55
+  },
+  {
+   "name": "Selukwe chrome",
+   "lon": 30.0,
+   "lat": -19.6,
+   "province": "chitungwiza",
+   "resource": "rare",
+   "amount": 2.55
+  },
+  {
+   "name": "Masinloc chrome",
+   "lon": 120.0,
+   "lat": 15.5,
+   "province": "manila",
+   "resource": "rare",
+   "amount": 1.27
+  },
+  {
+   "name": "Macedonian chrome",
+   "lon": 21.2,
+   "lat": 42.1,
+   "province": "skopje",
+   "resource": "rare",
+   "amount": 0.85
+  },
+  {
+   "name": "Greek chrome",
+   "lon": 22.0,
+   "lat": 40.3,
+   "province": "katerini",
+   "resource": "rare",
+   "amount": 0.85
+  },
+  {
+   "name": "Cuban chrome",
+   "lon": -77.0,
+   "lat": 20.5,
+   "province": "santiago_de_cuba",
+   "resource": "rare",
+   "amount": 0.42
+  },
+  {
+   "name": "Sudbury nickel",
+   "lon": -81.0,
+   "lat": 46.5,
+   "province": "sudbury",
+   "resource": "rare",
+   "amount": 10.18
+  },
+  {
+   "name": "Petsamo nickel",
+   "lon": 29.5,
+   "lat": 69.3,
+   "province": "lapland",
+   "resource": "rare",
+   "amount": 1.7
+  },
+  {
+   "name": "Monchegorsk nickel",
+   "lon": 32.9,
+   "lat": 67.9,
+   "province": "murmansk",
+   "resource": "rare",
+   "amount": 1.7
+  },
+  {
+   "name": "Norilsk nickel",
+   "lon": 88.2,
+   "lat": 69.35,
+   "province": "norilsk",
+   "resource": "rare",
+   "amount": 0.85
+  },
+  {
+   "name": "New Caledonian nickel",
+   "lon": 165.8,
+   "lat": -21.3,
+   "province": "noumea",
+   "resource": "rare",
+   "amount": 3.39
+  },
+  {
+   "name": "Chiatura manganese",
+   "lon": 43.3,
+   "lat": 42.3,
+   "province": "tskhinvali",
+   "resource": "rare",
+   "amount": 5.09
+  },
+  {
+   "name": "Nikopol manganese",
+   "lon": 34.4,
+   "lat": 47.6,
+   "province": "zaporozhye",
+   "resource": "rare",
+   "amount": 3.39
+  },
+  {
+   "name": "Central Indian manganese",
+   "lon": 79.3,
+   "lat": 21.8,
+   "province": "nagpur",
+   "resource": "rare",
+   "amount": 3.39
+  },
+  {
+   "name": "Nsuta manganese",
+   "lon": -1.97,
+   "lat": 5.28,
+   "province": "accra",
+   "resource": "rare",
+   "amount": 2.55
+  },
+  {
+   "name": "Postmasburg manganese",
+   "lon": 23.1,
+   "lat": -28.3,
+   "province": "kuruman",
+   "resource": "rare",
+   "amount": 1.7
+  },
+  {
+   "name": "Minas Gerais manganese",
+   "lon": -43.9,
+   "lat": -20.4,
+   "province": "sao_paulo",
+   "resource": "rare",
+   "amount": 1.27
+  },
+  {
+   "name": "Var bauxite",
+   "lon": 6.1,
+   "lat": 43.4,
+   "province": "marseille",
+   "resource": "rare",
+   "amount": 2.55
+  },
+  {
+   "name": "Bakony bauxite",
+   "lon": 17.9,
+   "lat": 47.2,
+   "province": "szekesfehervar",
+   "resource": "rare",
+   "amount": 1.7
+  },
+  {
+   "name": "Dalmatian bauxite",
+   "lon": 16.4,
+   "lat": 43.5,
+   "province": "split",
+   "resource": "rare",
+   "amount": 1.27
+  },
+  {
+   "name": "Istrian bauxite",
+   "lon": 13.9,
+   "lat": 45.1,
+   "province": "trieste",
+   "resource": "rare",
+   "amount": 0.85
+  },
+  {
+   "name": "British Guiana bauxite",
+   "lon": -58.2,
+   "lat": 6.0,
+   "province": "georgetown",
+   "resource": "rare",
+   "amount": 1.7
+  },
+  {
+   "name": "Surinam bauxite",
+   "lon": -55.2,
+   "lat": 5.6,
+   "province": "paramaribo",
+   "resource": "rare",
+   "amount": 1.27
+  },
+  {
+   "name": "Tikhvin bauxite",
+   "lon": 33.6,
+   "lat": 59.6,
+   "province": "tikhvin",
+   "resource": "rare",
+   "amount": 0.85
+  },
+  {
+   "name": "Urals bauxite",
+   "lon": 60.1,
+   "lat": 60.0,
+   "province": "nizhny_tagil",
+   "resource": "rare",
+   "amount": 0.42
+  },
+  {
+   "name": "Greek bauxite",
+   "lon": 22.6,
+   "lat": 38.5,
+   "province": "lamia",
+   "resource": "rare",
+   "amount": 0.42
+  },
+  {
+   "name": "Bintan bauxite",
+   "lon": 104.5,
+   "lat": 1.0,
+   "province": "riau",
+   "resource": "rare",
+   "amount": 0.85
+  },
+  {
+   "name": "Arkansas bauxite",
+   "lon": -92.6,
+   "lat": 34.6,
+   "province": "little_rock",
+   "resource": "rare",
+   "amount": 0.85
+  },
+  {
+   "name": "Climax molybdenum",
+   "lon": -106.2,
+   "lat": 39.4,
+   "province": "denver",
+   "resource": "rare",
+   "amount": 2.55
+  },
+  {
+   "name": "Chuquicamata copper",
+   "lon": -68.9,
+   "lat": -22.3,
+   "province": "santiago",
+   "resource": "rare",
+   "amount": 2.55
+  },
+  {
+   "name": "Copperbelt",
+   "lon": 28.2,
+   "lat": -12.8,
+   "province": "lusaka",
+   "resource": "rare",
+   "amount": 2.55
+  },
+  {
+   "name": "Katanga copper",
+   "lon": 27.5,
+   "lat": -11.7,
+   "province": "elisabethville",
+   "resource": "rare",
+   "amount": 2.55
+  },
+  {
+   "name": "Arizona copper",
+   "lon": -110.9,
+   "lat": 32.4,
+   "province": "tucson",
+   "resource": "rare",
+   "amount": 2.55
+  },
+  {
+   "name": "Noranda copper",
+   "lon": -79.0,
+   "lat": 48.2,
+   "province": "timmins",
+   "resource": "rare",
+   "amount": 0.85
+  },
+  {
+   "name": "Bor copper",
+   "lon": 22.1,
+   "lat": 44.1,
+   "province": "borski",
+   "resource": "rare",
+   "amount": 0.85
+  },
+  {
+   "name": "Balkhash copper",
+   "lon": 75.0,
+   "lat": 46.8,
+   "province": "qaraghandy",
+   "resource": "rare",
+   "amount": 0.85
+  },
+  {
+   "name": "Ashio copper",
+   "lon": 139.45,
+   "lat": 36.6,
+   "province": "maebashi",
+   "resource": "rare",
+   "amount": 0.85
+  },
+  {
+   "name": "Rio Tinto",
+   "lon": -6.6,
+   "lat": 37.7,
+   "province": "huelva",
+   "resource": "rare",
+   "amount": 0.85
+  }
+ ]
+}

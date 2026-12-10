@@ -1,0 +1,285 @@
+/**
+ * Enkel handel med råvaror.
+ *
+ * - Ett handelsavtal är en mängd av en råvara per dag från en exportör till en importör.
+ *   Importören betalar med industrivaror: ett pris i IC per dag, som exportören får.
+ * - En leverans kräver en handelsväg: över land (genom provinser som ingen av parternas
+ *   fiender kontrollerar) eller över havet. Sjövägen är stängd för en nation som är i krig
+ *   med en sjömakt (blockad) – tills flottan finns är det så blockaden modelleras.
+ * - Avtalet bryts om parterna hamnar i krig med varandra eller handelsvägen försvinner.
+ * - AI-nationer säljer det de har över och köper det de saknar, en gång i veckan.
+ *   En spelare föreslår köp eller försäljning till en AI-nation, som svarar direkt.
+ */
+import { atWar } from "./diplomacy.js";
+import { INDUSTRY_USE, RESOURCES, RESOURCE_NAMES } from "./resources.js";
+import type { GameState, NationTag, Resource, Trade } from "./state.js";
+import type { SimEvent } from "./tick.js";
+
+/** Pris i IC per enhet och dag. */
+export const TRADE_PRICE: Record<Resource, number> = { coal: 0.05, ore: 0.08, oil: 0.3, rare: 0.4 };
+/** AI-exportörer behåller så här många dagars förbrukning i lager innan de säljer. */
+const EXPORT_RESERVE_DAYS = 60;
+/** AI-importörer köper när lagret räcker kortare än så här... */
+const IMPORT_BELOW_DAYS = 120;
+/** ...och säger upp köp när lagret räcker längre än så här. */
+const CANCEL_ABOVE_DAYS = 365;
+/** Minsta avtal (enheter per dag). */
+export const MIN_TRADE = 0.5;
+/** Hur ofta AI:n ser över sin handel (timmar). */
+const AI_TRADE_INTERVAL = 24 * 7;
+
+/** Nationens egen förbrukning av en råvara per dag (industri, eller olja till förband). */
+export function ownNeed(state: GameState, tag: NationTag, r: Resource): number {
+  const econ = state.economy?.[tag];
+  if (!econ) return 0;
+  if (r === "oil") return econ.oilNeed ?? 0;
+  return (econ.icBase ?? econ.ic ?? 0) * INDUSTRY_USE[r];
+}
+
+/** Daglig balans för en råvara: produktion + import − export − egen förbrukning. */
+export function resourceBalance(state: GameState, tag: NationTag, r: Resource): number {
+  const econ = state.economy?.[tag];
+  let b = (econ?.resProduced?.[r] ?? 0) + (r === "oil" ? (econ?.synthProduced ?? 0) : 0) - ownNeed(state, tag, r);
+  for (const t of state.trades ?? []) {
+    if (t.resource !== r) continue;
+    if (t.importer === tag) b += t.amount;
+    if (t.exporter === tag) b -= t.amount;
+  }
+  return b;
+}
+
+/** Hur mycket av råvaran nationen kan sälja per dag utan att tära på sitt eget behov. */
+export function exportable(state: GameState, tag: NationTag, r: Resource): number {
+  const stock = state.economy?.[tag]?.stock?.[r] ?? 0;
+  const need = ownNeed(state, tag, r);
+  if (stock < need * EXPORT_RESERVE_DAYS) return 0;
+  return Math.max(0, resourceBalance(state, tag, r));
+}
+
+/** Land-sammanhängande områden (grannar och sund), cachade per provinsmängd. */
+const landComponents = new WeakMap<GameState["provinces"], Map<string, number>>();
+
+function componentOf(state: GameState): Map<string, number> {
+  let comp = landComponents.get(state.provinces);
+  if (comp) return comp;
+  comp = new Map();
+  let n = 0;
+  for (const id of Object.keys(state.provinces).sort()) {
+    if (comp.has(id)) continue;
+    const stack = [id];
+    comp.set(id, n);
+    while (stack.length) {
+      const cur = stack.pop()!;
+      for (const nb of state.provinces[cur]!.neighbors) {
+        if (!comp.has(nb) && state.provinces[nb]) {
+          comp.set(nb, n);
+          stack.push(nb);
+        }
+      }
+    }
+    n++;
+  }
+  landComponents.set(state.provinces, comp);
+  return comp;
+}
+
+/** Är nationen avskuren från sjöhandel (i krig med en sjömakt)? */
+export function blockaded(state: GameState, tag: NationTag): boolean {
+  return (state.navalPowers ?? []).some((p) => p !== tag && atWar(state, tag, p));
+}
+
+/** Förberäknat per anrop: varje nations provinser, kust och landområden. */
+interface RouteContext {
+  provincesOf: Map<NationTag, string[]>;
+  coastal: Set<NationTag>;
+  comps: Map<NationTag, Set<number>>;
+}
+
+function routeContext(state: GameState): RouteContext {
+  const comp = componentOf(state);
+  const provincesOf = new Map<NationTag, string[]>();
+  const coastal = new Set<NationTag>();
+  const comps = new Map<NationTag, Set<number>>();
+  for (const id of Object.keys(state.provinces).sort()) {
+    const p = state.provinces[id]!;
+    (provincesOf.get(p.controller) ?? provincesOf.set(p.controller, []).get(p.controller)!).push(id);
+    if (p.coastal) coastal.add(p.controller);
+    (comps.get(p.controller) ?? comps.set(p.controller, new Set()).get(p.controller)!).add(comp.get(id)!);
+  }
+  return { provincesOf, coastal, comps };
+}
+
+/**
+ * Finns en handelsväg mellan två nationer? Över havet om ingen av dem är blockerad, annars
+ * över land genom provinser som ingen av parternas fiender kontrollerar.
+ */
+export function tradeRoute(state: GameState, a: NationTag, b: NationTag, ctx: RouteContext = routeContext(state)): "sea" | "land" | null {
+  if (atWar(state, a, b)) return null;
+  // Sjöväg: båda har kust och ingen av dem är blockerad.
+  if (!blockaded(state, a) && !blockaded(state, b) && ctx.coastal.has(a) && ctx.coastal.has(b)) return "sea";
+  // Snabbt nej: inget gemensamt landområde alls.
+  const ca = ctx.comps.get(a), cb = ctx.comps.get(b);
+  if (!ca || !cb || ![...ca].some((c) => cb.has(c))) return null;
+  // Landväg: BFS från a:s provinser genom provinser vars kontrollant inte är i krig med a eller b.
+  const okCache = new Map<NationTag, boolean>();
+  const ok = (c: NationTag) => {
+    let v = okCache.get(c);
+    if (v === undefined) okCache.set(c, (v = c === a || c === b || (!atWar(state, a, c) && !atWar(state, b, c))));
+    return v;
+  };
+  const queue = [...(ctx.provincesOf.get(a) ?? [])];
+  const seen = new Set<string>(queue);
+  for (let i = 0; i < queue.length; i++) {
+    const p = state.provinces[queue[i]!]!;
+    if (p.controller === b) return "land";
+    for (const nb of p.neighbors) {
+      const q = state.provinces[nb];
+      if (!q || seen.has(nb) || !ok(q.controller)) continue;
+      seen.add(nb);
+      queue.push(nb);
+    }
+  }
+  return null;
+}
+
+/** Föreslå ett avtal. Returnerar ett felmeddelande (engelska) eller null. */
+export function proposeTrade(
+  state: GameState,
+  from: NationTag,
+  partner: NationTag,
+  resource: Resource,
+  amount: number,
+  buy: boolean,
+  events: SimEvent[],
+): string | null {
+  if (!RESOURCES.includes(resource)) return "Unknown resource";
+  if (partner === from || !state.nations[partner]) return "Unknown trade partner";
+  if (state.capitulated.includes(partner)) return "That nation has capitulated";
+  if (!(amount >= MIN_TRADE)) return `The smallest trade is ${MIN_TRADE} per day`;
+  if (state.humanNations.includes(partner)) return "Trade with other players is not possible yet";
+  const exporter = buy ? partner : from, importer = buy ? from : partner;
+  if (!tradeRoute(state, exporter, importer)) return "There is no trade route (war or blockade)";
+  const name = state.nations[partner]!.name;
+  if (buy) {
+    const spare = exportable(state, partner, resource);
+    if (spare < amount - 1e-6) {
+      return spare >= MIN_TRADE
+        ? `${name} can sell at most ${Math.floor(spare * 10) / 10} ${RESOURCE_NAMES[resource].toLowerCase()} per day`
+        : `${name} has no ${RESOURCE_NAMES[resource].toLowerCase()} to spare`;
+    }
+  } else {
+    // AI:n köper bara det den saknar.
+    const want = -resourceBalance(state, partner, resource);
+    const days = (state.economy?.[partner]?.stock?.[resource] ?? 0) / Math.max(1e-6, ownNeed(state, partner, resource));
+    if (want < amount - 1e-6 && days > IMPORT_BELOW_DAYS) return `${name} does not need ${RESOURCE_NAMES[resource].toLowerCase()}`;
+    if (amount > Math.max(want, 0) + ownNeed(state, partner, resource) * 0.5) {
+      return `${name} would buy at most ${Math.floor(Math.max(want, MIN_TRADE) * 10) / 10} per day`;
+    }
+  }
+  addTrade(state, exporter, importer, resource, amount, events);
+  return null;
+}
+
+function addTrade(state: GameState, exporter: NationTag, importer: NationTag, resource: Resource, amount: number, events: SimEvent[]) {
+  state.trades ??= [];
+  state.nextTrade ??= 1;
+  const t: Trade = {
+    id: `t${state.nextTrade++}`,
+    exporter,
+    importer,
+    resource,
+    amount: Math.round(amount * 10) / 10,
+    price: Math.round(amount * TRADE_PRICE[resource] * 100) / 100,
+    since: state.tick,
+  };
+  state.trades.push(t);
+  events.push({ type: "tradeSigned", trade: t });
+}
+
+/** Säg upp ett avtal (någon av parterna). */
+export function cancelTrade(state: GameState, tag: NationTag, id: string, events: SimEvent[]): string | null {
+  const t = state.trades?.find((x) => x.id === id);
+  if (!t || (t.exporter !== tag && t.importer !== tag)) return "That trade no longer exists";
+  state.trades = state.trades!.filter((x) => x !== t);
+  events.push({ type: "tradeEnded", trade: t, reason: "cancelled" });
+  return null;
+}
+
+/**
+ * Dagliga leveranser, före råvaruberäkningen. Bryter avtal utan handelsväg. Returnerar
+ * IC-förändringen per nation (betalningar).
+ */
+export function runTrade(state: GameState, events: SimEvent[]): Map<NationTag, number> {
+  const icDelta = new Map<NationTag, number>();
+  if (!state.trades?.length) return icDelta;
+  const routes = new Map<string, boolean>();
+  const ctx = routeContext(state);
+  for (const t of [...state.trades]) {
+    const key = `${t.exporter}>${t.importer}`;
+    if (!routes.has(key)) {
+      routes.set(
+        key,
+        !state.capitulated.includes(t.exporter) && !state.capitulated.includes(t.importer) && !!tradeRoute(state, t.exporter, t.importer, ctx),
+      );
+    }
+    if (!routes.get(key)) {
+      state.trades = state.trades.filter((x) => x !== t);
+      events.push({ type: "tradeEnded", trade: t, reason: atWar(state, t.exporter, t.importer) ? "war" : "route" });
+      continue;
+    }
+    const from = state.economy?.[t.exporter]?.stock;
+    const to = state.economy?.[t.importer];
+    if (!from || !to) continue;
+    const delivered = Math.min(t.amount, from[t.resource] ?? 0);
+    from[t.resource] = (from[t.resource] ?? 0) - delivered;
+    to.stock ??= {};
+    to.stock[t.resource] = (to.stock[t.resource] ?? 0) + delivered;
+    t.delivered = Math.round(delivered * 100) / 100;
+    const pay = t.amount > 0 ? (t.price * delivered) / t.amount : 0;
+    icDelta.set(t.importer, (icDelta.get(t.importer) ?? 0) - pay);
+    icDelta.set(t.exporter, (icDelta.get(t.exporter) ?? 0) + pay);
+  }
+  return icDelta;
+}
+
+/** AI-nationernas handel: köp det som saknas, säg upp det som inte behövs. */
+export function runAITrade(state: GameState, events: SimEvent[]) {
+  if (state.tick % AI_TRADE_INTERVAL !== 0 || !state.economy) return;
+  const tags = Object.keys(state.nations)
+    .filter((t) => !state.capitulated.includes(t) && state.economy?.[t])
+    .sort();
+  const ctx = routeContext(state);
+  for (const tag of tags) {
+    if (state.humanNations.includes(tag)) continue;
+    for (const r of RESOURCES) {
+      const need = ownNeed(state, tag, r);
+      if (need <= 0) continue;
+      const stock = state.economy[tag]!.stock?.[r] ?? 0;
+      const days = stock / need;
+      // Säg upp onödiga köp.
+      if (days > CANCEL_ABOVE_DAYS) {
+        for (const t of (state.trades ?? []).filter((x) => x.importer === tag && x.resource === r)) {
+          state.trades = state.trades!.filter((x) => x !== t);
+          events.push({ type: "tradeEnded", trade: t, reason: "cancelled" });
+        }
+        continue;
+      }
+      let missing = -resourceBalance(state, tag, r);
+      if (days < IMPORT_BELOW_DAYS) missing += need * 0.1; // bygg upp lagret lite
+      if (missing < MIN_TRADE) continue;
+      // Köp av den som har mest över (och en handelsväg).
+      const sellers = tags
+        .filter((s) => s !== tag && !state.humanNations.includes(s))
+        .map((s) => ({ s, spare: exportable(state, s, r) }))
+        .filter((x) => x.spare >= MIN_TRADE)
+        .sort((x, y) => y.spare - x.spare || (x.s < y.s ? -1 : 1));
+      for (const { s, spare } of sellers) {
+        if (missing < MIN_TRADE) break;
+        if (!tradeRoute(state, s, tag, ctx)) continue;
+        const amount = Math.min(missing, spare);
+        addTrade(state, s, tag, r, amount, events);
+        missing -= amount;
+      }
+    }
+  }
+}

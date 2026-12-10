@@ -3,6 +3,7 @@ import { dateAt, formatDate, type Order, type Speed } from "@otw/sim";
 import { EventDialog } from "./EventDialog.js";
 import { IncomingPeace, PeaceDialog } from "./PeaceDialog.js";
 import { formatManpower, ProductionPanel } from "./ProductionPanel.js";
+import { TradePanel } from "./TradePanel.js";
 import { MapCanvas } from "./map/MapCanvas.js";
 import { useGame, type LogEntry } from "./useGame.js";
 
@@ -11,7 +12,9 @@ export function App() {
   const [name, setName] = useState("");
   const [joining, setJoining] = useState<string | null>(null);
   const [peaceWith, setPeaceWith] = useState<string | null>(null);
-  const [prodOpen, setProdOpen] = useState(false);
+  const [panel, setPanel] = useState<"production" | "trade" | null>(null);
+  const prodOpen = panel === "production";
+  const tradeOpen = panel === "trade";
   const { state, you, send } = game;
   const onOrder = useCallback((order: Order) => send({ type: "order", order }), [send]);
 
@@ -27,7 +30,9 @@ export function App() {
         e.preventDefault();
         send({ type: "setPaused", paused: !pausedRef.current });
       } else if (e.key === "p" || e.key === "P") {
-        setProdOpen((o) => !o);
+        setPanel((o) => (o === "production" ? null : "production"));
+      } else if (e.key === "t" || e.key === "T") {
+        setPanel((o) => (o === "trade" ? null : "trade"));
       } else if (["1", "2", "3", "4", "5"].includes(e.key)) {
         send({ type: "setSpeed", speed: Number(e.key) as Speed });
       }
@@ -116,7 +121,8 @@ export function App() {
         <EventLog entries={game.log} tick={state.tick} startDate={state.startDate} />
         <EventDialog state={state} you={you.nation} onOrder={onOrder} />
         {!hasEvent && <IncomingPeace state={state} you={you.nation} onOrder={onOrder} />}
-        {prodOpen && <ProductionPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setProdOpen(false)} />}
+        {prodOpen && <ProductionPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
+        {tradeOpen && <TradePanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
         {peaceWith && enemies.includes(peaceWith) && (
           <PeaceDialog key={peaceWith} state={state} you={you.nation} target={peaceWith} onOrder={onOrder} onClose={() => setPeaceWith(null)} />
         )}
@@ -142,10 +148,16 @@ export function App() {
             {s}
           </button>
         ))}
-        <button className={`prodbtn ${prodOpen ? "active" : ""}`} onClick={() => setProdOpen((o) => !o)} title="Production (P)">
+        <button className={`prodbtn ${prodOpen ? "active" : ""}`} onClick={() => setPanel((o) => (o === "production" ? null : "production"))} title="Production (P)">
           Production <span className="ic">{state.economy?.[you.nation]?.ic ?? "–"} IC</span>
           <span className="ic mp" title="Manpower">{formatManpower(state.economy?.[you.nation]?.manpower ?? 0)}</span>
           {(state.economy?.[you.nation]?.unused ?? 0) > 0.5 && <span className="idle" title="Industry is standing idle" />}
+        </button>
+        <button className={`prodbtn ${tradeOpen ? "active" : ""}`} onClick={() => setPanel((o) => (o === "trade" ? null : "trade"))} title="Resources and trade (T)">
+          Trade
+          {((state.economy?.[you.nation]?.industryFactor ?? 1) < 0.999 || (state.economy?.[you.nation]?.oilFactor ?? 1) < 0.999) && (
+            <span className="idle short" title="Short of raw materials" />
+          )}
         </button>
         <button className="save" onClick={() => game.send({ type: "save" })} title="Save game">
           Save

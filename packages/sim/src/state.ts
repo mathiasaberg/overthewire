@@ -32,6 +32,8 @@ export interface Province {
   rivers?: ProvinceId[];
   /** Industrikapacitet (IC) för ägaren. */
   industry?: number;
+  /** Råvaruproduktion per dag (se resources.ts). */
+  resources?: Partial<Record<Resource, number>>;
   /** Befolkning i tusental (ger arbetskraft till ägaren). */
   population?: number;
   /** Koloni: befolkningen räknas med en liten andel för rekrytering. */
@@ -94,6 +96,8 @@ export interface UnitType {
   manpower?: number;
   /** Förnödenheter per dag vid full styrka (dubbelt i strid). */
   supplyUse?: number;
+  /** Olja per dag vid full styrka (dubbelt i strid eller på marsch). */
+  oilUse?: number;
 }
 
 export interface Unit {
@@ -144,7 +148,9 @@ export type Effect =
   /** Lägger till AI-återhållsamhet (aiHold). */
   | { hold_offensive: { nation: NationTag; against: NationTag; firm?: boolean } }
   /** Byter mobiliseringslag (se manpower.ts). */
-  | { set_mobilization: { nation: NationTag; law: MobilizationLaw } };
+  | { set_mobilization: { nation: NationTag; law: MobilizationLaw } }
+  /** Ökar kapaciteten för syntetbränsle (olja per dag). */
+  | { add_synthetic_oil: { nation: NationTag; amount: number } };
 
 export interface EventOption {
   id: string;
@@ -200,6 +206,25 @@ export interface ProductionItem {
 }
 
 /** En nations ekonomi (räknas om en gång per speldag). */
+/** Råvaror: kol (energi), malm (metall), olja och strategiska material. Se resources.ts. */
+export type Resource = "coal" | "ore" | "oil" | "rare";
+
+/** Handelsavtal: en råvara per dag från exportör till importör, betalt i IC per dag. */
+export interface Trade {
+  id: string;
+  exporter: NationTag;
+  importer: NationTag;
+  resource: Resource;
+  /** Enheter per dag. */
+  amount: number;
+  /** IC per dag som importören betalar. */
+  price: number;
+  /** Tick då avtalet slöts. */
+  since: number;
+  /** Levererat senaste dagen. */
+  delivered?: number;
+}
+
 /** Mobiliseringslag: hur stor del av befolkningen som blir rekryter. Se manpower.ts. */
 export type MobilizationLaw = "volunteer" | "limited" | "extensive" | "total";
 
@@ -221,6 +246,21 @@ export interface NationEconomy {
   supplyUsed?: number;
   /** Andel av truppernas behov som lagret räckte till senaste dagen (0–1). */
   supplyFactor?: number;
+  /** Råvarulager, produktion och förbrukning senaste dagen. */
+  stock?: Partial<Record<Resource, number>>;
+  resProduced?: Record<Resource, number>;
+  resUsed?: Record<Resource, number>;
+  /** Oljebehov senaste dagen. */
+  oilNeed?: number;
+  /** Användbar andel av IC efter råvarutillgången (0,25–1). */
+  industryFactor?: number;
+  /** Andel av förbandens oljebehov som lagret räckte till (0–1). */
+  oilFactor?: number;
+  /** Kapacitet för syntetbränsle (olja per dag) och vad som tillverkades senaste dagen. */
+  syntheticOil?: number;
+  synthProduced?: number;
+  /** IC före råvarubrist (efter mobilisering). */
+  icBase?: number;
   /** Total industrikapacitet. */
   ic: number;
   /**
@@ -282,6 +322,11 @@ export interface GameState {
   peaceOffers: PeaceOffer[];
   /** "FRÅN>TILL" → tick då FRÅN får föreslå fred till TILL igen (efter ett avslag). */
   peaceCooldowns: Record<string, number>;
+  /** Handelsavtal (se trade.ts). */
+  trades?: Trade[];
+  nextTrade?: number;
+  /** Sjömakter: den som är i krig med en av dem har ingen sjöhandel (blockad). */
+  navalPowers?: NationTag[];
   /** Försörjningsnivå 0–1 per nation och kontrollerad provins (räknas om varje timme). */
   supply: Record<NationTag, Record<ProvinceId, number>>;
   /** Ekonomi och produktion per nation. */

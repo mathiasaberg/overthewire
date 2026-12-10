@@ -191,7 +191,8 @@
    "capital": "london",
    "population": 47760,
    "colonialPopulation": 490414,
-   "manpower": 300
+   "manpower": 300,
+   "syntheticOil": 0.15
   },
   {
    "tag": "EST",
@@ -235,7 +236,8 @@
    "capital": "berlin",
    "population": 86755,
    "manpower": 1200,
-   "mobilization": "extensive"
+   "mobilization": "extensive",
+   "syntheticOil": 2.2
   },
   {
    "tag": "GRE",
@@ -343,7 +345,8 @@
    "population": 72000,
    "colonialPopulation": 28800,
    "manpower": 800,
-   "mobilization": "extensive"
+   "mobilization": "extensive",
+   "syntheticOil": 0.2
   },
   {
    "tag": "LAT",
@@ -15774,5 +15777,12 @@
    "nation": "GER",
    "against": "FRA"
   }
+ ],
+ "navalPowers": [
+  "ENG",
+  "FRA",
+  "ITA",
+  "JAP",
+  "USA"
  ]
 }

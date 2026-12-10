@@ -6,7 +6,7 @@ import { processPeace } from "./peace.js";
 import { reinforceRate, runEconomy } from "./production.js";
 import { atWar, canEnter, isHostile } from "./diplomacy.js";
 import { stepHours } from "./pathfinding.js";
-import type { GameState, NationTag, ProvinceId, UnitId } from "./state.js";
+import type { GameState, NationTag, ProvinceId, Trade, UnitId } from "./state.js";
 import { HOURS_PER_DAY } from "./time.js";
 import { computeSupply, supplyAt } from "./supply.js";
 
@@ -21,6 +21,8 @@ export type SimEvent =
   | { type: "battleEnded"; province: ProvinceId; winner: "attackers" | "defenders" }
   | { type: "unitRetreated"; unitId: UnitId; from: ProvinceId; to: ProvinceId }
   | { type: "unitDestroyed"; unitId: UnitId; owner: NationTag; name: string; province: ProvinceId; encircled?: boolean }
+  | { type: "tradeSigned"; trade: Trade }
+  | { type: "tradeEnded"; trade: Trade; reason: "cancelled" | "war" | "route" }
   | { type: "attackStalled"; unitId: UnitId; province: ProvinceId }
   | { type: "warDeclared"; attacker: NationTag; defender: NationTag }
   | { type: "eventFired"; key: string; eventId: string; nation: NationTag }

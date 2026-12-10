@@ -180,6 +180,19 @@ Klicka på ett land i listan "At war with" i toppfältet för att förhandla fre
 - **Brist:** räcker lagret inte får alla enheter samma andel av sitt behov. Försörjningen som når fram blir då nätets nivå × (25 % + 75 % × andelen), så tomma lager ger lägre stridskraft och långsammare återhämtning men nöter inte ned enheterna som en inringning.
 - **Påfyllning** kostar förnödenheter (1 % av divisionens pris per styrkepoäng) och arbetskraft, och tas ur det som blir över när trupperna fått sitt.
 
+## Råvaror och handel
+
+Öppna med knappen **Trade** i nederkanten eller tangenten **T**. Kartläget **Resources** (knapp eller R) visar råvarukällorna.
+
+- **Fyra råvaror:** kol (energi), järnmalm, olja och strategiska material (gummi, tenn, volfram, krom, nickel, mangan, bauxit, molybden, koppar).
+- **Källor:** cirka 220 handplacerade källor med ungefärlig produktion 1937–38 (`packages/data/maps/world/resources.json`, genereras av `tools/scenarios/world_resources.py`). Kol, malm och strategiska material skalas så att världen producerar ungefär 15 % mer än industrin förbrukar vid start; olja räknas 1 miljon ton per år = 1 enhet per dag.
+- **Produktion** går till kontrollantens lager om provinsen har förbindelse med hemlandet (samma nät som försörjningen). Ockupanter får hälften.
+- **Industrin** förbrukar per IC och dag kol 1, malm 0,5 och strategiska material 0,1. Räcker lagret inte sjunker IC efter den knappaste råvaran, ned till 25 %.
+- **Olja** förbrukas av motoriserade förband (0,5 per dag) och pansar (1 per dag), dubbelt på marsch och i strid. Vid brist blir de långsammare (ned till halva farten) och får sämre försörjning. Tyskland, Japan och Storbritannien har **syntetbränsle** som omvandlar överskottskol (3 kol → 1 olja) när oljelagret är lågt; två tyska events bygger ut kapaciteten 1940 och 1941.
+- **Handel:** ett avtal är en mängd per dag från en exportör till en importör, som betalar med industrivaror (pris per enhet: kol 0,05 IC, malm 0,08, olja 0,3, strategiska 0,4). Sjöhandel är stängd för den som är i krig med en sjömakt (Storbritannien, Frankrike, Italien, Japan, USA) – då går bara handel över land, genom provinser som ingen av parternas fiender håller. Krig mellan parterna bryter avtalet.
+- **AI:n** säljer det den har över (efter 60 dagars lager) och köper det den saknar, en gång i veckan. En spelare köper från eller säljer till AI-nationer i panelen; handel mellan spelare kommer senare.
+- **Startlager:** 180 dagars förbrukning (olja 90 dagar).
+
 ## Arbetskraft
 
 Arbetskraften (manpower, i tusental man) visas i produktionspanelen och på knappen Production.

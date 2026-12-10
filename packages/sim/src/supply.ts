@@ -18,6 +18,7 @@
  *  - stridskraften sjunker med dålig försörjning.
  */
 import { hasAccess } from "./diplomacy.js";
+import { oilEffect } from "./resources.js";
 import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
 
 /** Nivå som funktion av antal steg från hemlandet. */
@@ -35,7 +36,8 @@ const supplySigs = new WeakMap<GameState, Map<NationTag, string>>();
 const sortedIdsCache = new WeakMap<Record<ProvinceId, unknown>, ProvinceId[]>();
 
 export function computeSupply(state: GameState) {
-  const nations = new Set<NationTag>(state.humanNations);
+  // Alla nationer (även utan enheter): försörjningsnätet avgör också råvarornas förbindelse.
+  const nations = new Set<NationTag>([...state.humanNations, ...Object.keys(state.nations)]);
   for (const u of Object.values(state.units)) nations.add(u.owner);
   const tags = [...nations].filter((t) => !state.capitulated.includes(t)).sort();
 
@@ -197,9 +199,14 @@ export function supplyAt(state: GameState, unit: Unit): number {
   // Räcker inte nationens förnödenhetslager når bara en del fram (lägst 25 %: enheterna
   // lever på det de har och det som finns på plats).
   const f = state.economy?.[unit.owner]?.supplyFactor ?? 1;
-  return f >= 1 ? level : Math.round(level * (STOCKOUT_FLOOR + (1 - STOCKOUT_FLOOR) * f) * 100) / 100;
+  const s = f >= 1 ? level : level * (STOCKOUT_FLOOR + (1 - STOCKOUT_FLOOR) * f);
+  // Motoriserade förband och pansar utan olja.
+  const oil = oilEffect(state, unit, OIL_SUPPLY_FLOOR);
+  return s === level && oil === 1 ? level : Math.round(s * oil * 100) / 100;
 }
 
+/** Faktor på försörjningen för oljeberoende förband när oljan är helt slut. */
+export const OIL_SUPPLY_FLOOR = 0.4;
 /** Försörjning (andel) som når fram när nationens lager är helt tomt. */
 export const STOCKOUT_FLOOR = 0.25;
 

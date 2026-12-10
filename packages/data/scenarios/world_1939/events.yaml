@@ -424,3 +424,42 @@
       ai_weight: 10
       effects:
         - set_flag: us_selective_service_decided
+
+- id: german_synthetic_fuel_1940
+  title: The Hydrogenation Plants Expand
+  description: >
+    New hydrogenation plants come on line under the Four Year Plan, turning
+    German coal into aviation spirit and motor fuel.
+  fire_for: [GER]
+  trigger:
+    all:
+      - date_after: 1940-06-01
+      - not: { flag: german_synthetic_fuel_1940_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: expand
+      text: "Expand synthetic fuel production"
+      historical: true
+      ai_weight: 100
+      effects:
+        - add_synthetic_oil: { nation: GER, amount: 1 }
+        - set_flag: german_synthetic_fuel_1940_decided
+
+- id: german_synthetic_fuel_1941
+  title: Synthetic Fuel for the Long War
+  description: >
+    Further hydrogenation plants at Brüx and Blechhammer begin production.
+  fire_for: [GER]
+  trigger:
+    all:
+      - date_after: 1941-06-01
+      - not: { flag: german_synthetic_fuel_1941_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: expand
+      text: "Expand synthetic fuel production"
+      historical: true
+      ai_weight: 100
+      effects:
+        - add_synthetic_oil: { nation: GER, amount: 1 }
+        - set_flag: german_synthetic_fuel_1941_decided

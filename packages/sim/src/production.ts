@@ -24,6 +24,8 @@
  */
 import { hasAccess, isHostile } from "./diplomacy.js";
 import { lawOf, manpowerCost, manpowerGrowthAll, MOBILIZATION } from "./manpower.js";
+import { oilUseOf, resourceProductionAll, runResources } from "./resources.js";
+import { runAITrade, runTrade } from "./trade.js";
 import type { GameState, NationEconomy, NationTag, Province, ProvinceId, Unit, UnitTypeId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -168,6 +170,10 @@ export function reinforceRate(state: GameState, unit: Unit, supply: number): num
 export function runEconomy(state: GameState, events: SimEvent[]) {
   const icOf = industryAll(state);
   const growthOf = manpowerGrowthAll(state);
+  const resOf = resourceProductionAll(state);
+  // Handel: leveranser in i lagren och betalning i IC.
+  const tradeIc = runTrade(state, events);
+  runAITrade(state, events);
   const fighting = new Set<string>();
   for (const b of Object.values(state.battles)) for (const id of [...b.attackers, ...b.defenders]) fighting.add(id);
   const unitsOf = new Map<NationTag, Unit[]>();
@@ -183,7 +189,16 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       continue;
     }
     const econ = economyOf(state, tag);
-    const ic = (icOf.get(tag) ?? 0) * MOBILIZATION[lawOf(state, tag)].icFactor;
+    const icBase = Math.max(0, (icOf.get(tag) ?? 0) * MOBILIZATION[lawOf(state, tag)].icFactor + (tradeIc.get(tag) ?? 0));
+    econ.icBase = round1(icBase);
+
+    // Råvaror: produktion, förbrukning och den IC som råvarorna räcker till.
+    let oilNeed = 0;
+    for (const u of unitsOf.get(tag) ?? []) {
+      const level = state.supply?.[tag]?.[u.location] ?? 0;
+      oilNeed += oilUseOf(state, u, level, fighting.has(u.id) || u.path.length > 0);
+    }
+    const ic = runResources(state, econ, icBase, resOf.get(tag), oilNeed);
     econ.ic = round1(ic);
 
     // Total mobilisering gäller bara i krig.
