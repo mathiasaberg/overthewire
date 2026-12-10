@@ -1077,3 +1077,39 @@ describe("passage i krig", () => {
     expect(s.access).toEqual([["GER", "POL"]]);
   });
 });
+
+describe("AI i fraktionskrig", () => {
+  it("en AI utan egen front skickar trupper till den allierades hotade front", () => {
+    const s = makeState();
+    s.factions = [{ id: "allies", name: "Allies", leader: "POL", members: ["POL", "SWE"], color: "#3355aa" }];
+    s.nations.SWE!.capital = "n";
+    s.nations.POL!.capital = "y";
+    s.humanNations = ["GER", "POL"];
+    s.wars = [["GER", "POL"], ["GER", "SWE"]];
+    for (const id of ["g1", "g2"]) addUnit(s, id, "GER", "b");
+    const sw = addUnit(s, "s1", "SWE", "n");
+    run(s, 24);
+    expect(sw.location).toBe("x");
+  });
+});
+
+describe("AI föreslår fred", () => {
+  it("vinnaren kräver det den håller när kriget pågått i 60 dagar och den leder stort", () => {
+    const s = makeState();
+    s.provinces.n!.owner = "POL";
+    s.provinces.x!.terrain = "urban";
+    s.nations.POL!.capital = "y";
+    s.nations.GER!.capital = "a";
+    s.humanNations = [];
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    s.provinces.x!.controller = "GER";
+    s.provinces.n!.controller = "GER";
+    run(s, 50 * 24);
+    expect(atWar(s, "GER", "POL")).toBe(true); // för tidigt
+    run(s, 21 * 24);
+    expect(atWar(s, "GER", "POL")).toBe(false);
+    expect(s.provinces.x!.owner).toBe("GER");
+    expect(s.provinces.n!.owner).toBe("GER");
+    expect(s.provinces.y!.owner).toBe("POL");
+  });
+});

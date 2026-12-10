@@ -208,6 +208,55 @@ export function processPeace(state: GameState, events: SimEvent[]) {
   }
 }
 
+/** AI:n ser över sina krig så här ofta (timmar). */
+const AI_PEACE_INTERVAL = 7 * HOURS_PER_DAY;
+/** Efter ett eget förslag väntar AI:n så här länge innan den föreslår fred till samma land igen. */
+const AI_PEACE_RETRY_HOURS = 30 * HOURS_PER_DAY;
+/** Kriget måste ha pågått så här länge innan AI:n själv föreslår fred. */
+const AI_PEACE_MIN_DAYS = 60;
+/** Krigspoäng som får AI:n att föreslå fred: som vinnare (behåll det vi håller) eller förlorare. */
+const AI_PEACE_WIN_SCORE = 50;
+const AI_PEACE_LOSE_SCORE = -50;
+
+/**
+ * AI-nationer föreslår fred själva, en gång i veckan:
+ *  - den som leder med minst 50 kräver det den håller av motståndarens land,
+ *  - den som ligger efter med minst 50 erbjuder det motståndaren redan håller.
+ * Kriget måste ha pågått minst 60 dagar. En fraktionsledare sluter fred för hela fraktionen.
+ * Motparten (AI) godtar om villkoren håller enligt judgePeace; en människa får frågan.
+ */
+export function runAIPeace(state: GameState, events: SimEvent[]) {
+  if (state.tick % AI_PEACE_INTERVAL !== 0 || state.wars.length === 0) return;
+  for (const [a, b] of [...state.wars]) {
+    for (const [from, to] of [[a, b], [b, a]] as const) {
+      if (state.humanNations.includes(from) || state.capitulated.includes(from) || state.capitulated.includes(to)) continue;
+      if (!atWar(state, from, to) || warDays(state, from, to) < AI_PEACE_MIN_DAYS) continue;
+      const key = `${from}>${to}`;
+      if (state.peaceCooldowns[key] !== undefined && state.tick < state.peaceCooldowns[key]!) continue;
+      if (state.peaceOffers.some((o) => (o.from === from && o.to === to) || (o.from === to && o.to === from))) continue;
+      const score = warScore(state, from, to);
+      let demands: ProvinceId[] = [];
+      let concessions: ProvinceId[] = [];
+      if (score >= AI_PEACE_WIN_SCORE) {
+        demands = Object.keys(state.provinces).filter((id) => state.provinces[id]!.owner === to && state.provinces[id]!.controller === from).sort();
+      } else if (score <= AI_PEACE_LOSE_SCORE) {
+        concessions = Object.keys(state.provinces).filter((id) => state.provinces[id]!.owner === from && state.provinces[id]!.controller === to).sort();
+      } else {
+        continue;
+      }
+      // Kräver vi allt de äger blir det annektering; det låter vi kapitulationen sköta.
+      if (demands.length > 0 && !Object.values(state.provinces).some((p) => p.owner === to && !demands.includes(p.id))) continue;
+      // Den som skulle förlora allt den äger förhandlar inte bort sig själv.
+      if (concessions.length > 0 && !Object.values(state.provinces).some((p) => p.owner === from && !concessions.includes(p.id))) continue;
+      const f = factionOf(state, from);
+      const forFaction = f?.leader === from && f.members.some((m) => m !== from && atWar(state, m, to));
+      proposePeace(state, { from, to, demands, concessions, ...(forFaction ? { forFaction: true } : {}) }, events);
+      // Vänta innan nästa förslag (även om motparten svarade ja är kriget då slut).
+      if (atWar(state, from, to)) state.peaceCooldowns[key] = Math.max(state.peaceCooldowns[key] ?? 0, state.tick + AI_PEACE_RETRY_HOURS);
+    }
+  }
+}
+
 /** Verkställer freden: land byter ägare, resten lämnas tillbaka, kriget upphör. */
 export function signPeace(state: GameState, t: PeaceTerms, events: SimEvent[], withFaction = false) {
   // Fred för hela fraktionen: övriga medlemmar i krig med motparten får vitfred först.

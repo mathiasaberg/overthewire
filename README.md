@@ -59,6 +59,10 @@ Nationer utan mänsklig spelare styrs av en enkel AI (`packages/sim/src/ai.ts`).
 2. Anfaller fientliga grannprovinser där den har minst 1,15 gånger försvarets styrka, och tar tomma provinser med snabba enheter. En del av försvaret (50 % av hotet) lämnas kvar i provinsen man anfaller från.
 3. Flyttar övriga enheter till de mest hotade frontprovinserna. Gränser mot neutrala grannar med trupper räknas som ett svagare hot (50 %), så att AI:n inte blottar dem.
 
+**Fraktionskrig:** allierades frontprovinser mot gemensamma fiender räknas också, med halva vikten mot de egna, och AI:n kan anfalla från allierat land. En nation utan egen front skickar då sina reserver till den allierade fronten (t.ex. Italien och Ungern till östfronten 1941).
+
+**Fred:** en gång i veckan ser AI:n över sina krig. Efter minst 60 dagar föreslår den som leder med 50 krigspoäng eller mer fred där den behåller det den håller, och den som ligger efter lika mycket erbjuder det motståndaren håller. En fraktionsledare sluter fred för hela fraktionen. Efter ett förslag väntar AI:n 30 dagar innan den försöker igen med samma land. Ingen förhandlar bort hela sitt land; det sköter kapitulationen.
+
 "Historisk AI" (på som standard) gör att AI-nationer alltid väljer det historiska alternativet i events, och att de håller igen där historien gjorde det (`aiHold` i scenariot):
 
 - **Låtsaskriget:** Tyskland och de allierade anfaller inte varandra förrän eventet Fall Gelb (10 maj 1940). Den som förlorar eget land släpper återhållsamheten direkt.

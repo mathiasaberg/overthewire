@@ -2,7 +2,7 @@ import { runAI } from "./ai.js";
 import { checkCapitulations } from "./capitulation.js";
 import { inBattle, resolveBattles } from "./combat.js";
 import { processEvents } from "./events.js";
-import { processPeace } from "./peace.js";
+import { processPeace, runAIPeace } from "./peace.js";
 import { reinforceRate, runEconomy } from "./production.js";
 import { atWar, canEnter, isHostile } from "./diplomacy.js";
 import { allied, processDiplo } from "./factions.js";
@@ -145,6 +145,7 @@ export function step(state: GameState): SimEvent[] {
   processDiplo(state, events);
   if (newDay) {
     checkCapitulations(state, events);
+    runAIPeace(state, events);
     runEconomy(state, events);
     events.push({ type: "newDay", tick: state.tick });
   }

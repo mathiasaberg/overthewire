@@ -10,6 +10,10 @@
  *  3. Försvar: flytta resterande enheter till den frontprovins som är mest hotad
  *     (fientlig anfallskraft intill minus eget försvar), med avdrag för avstånd.
  *
+ * Fraktionskrig: allierades frontprovinser (mot gemensamma fiender) räknas också, med lägre vikt
+ * än de egna, och enheter kan anfalla från allierat land. En nation utan egen front (t.ex. Italien
+ * mot Sovjet) skickar då trupper till den allierade fronten.
+ *
  * Försörjning: avskurna enheter försöker först bryta sig ut mot närmaste försörjda provins,
  * och tomma provinser tas bara när den egna försörjningen är god (annars konsoliderar AI:n).
  *
@@ -17,6 +21,7 @@
  */
 import { crossesRiver, power, RIVER_ATTACK_FACTOR } from "./combat.js";
 import { atWar, hasAccess, isHostile } from "./diplomacy.js";
+import { allied } from "./factions.js";
 import { distanceKm, findPath } from "./pathfinding.js";
 import { supplyAt } from "./supply.js";
 import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
@@ -38,6 +43,8 @@ const PULL_BACK_SUPPLY = 0.25;
 const NEUTRAL_THREAT = 0.5;
 /** Andel av hotet mot en frontprovins som måste stå kvar som försvar när andra enheter anfaller. */
 const GARRISON_SHARE = 0.5;
+/** Hur mycket en allierads hotade frontprovins väger jämfört med en egen. */
+const ALLY_FRONT_WEIGHT = 0.5;
 
 export function runAI(state: GameState) {
   if (state.tick % AI_INTERVAL !== 0) return;
@@ -133,11 +140,20 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
 
   // Frontprovinser: egna provinser med fientliga grannar.
   const own = shared.byController.get(tag) ?? [];
-  const front = own.filter((pid) => state.provinces[pid]!.neighbors.some((n) => isHostile(state, tag, state.provinces[n]!)));
+  const borders = (pid: ProvinceId) => state.provinces[pid]!.neighbors.some((n) => isHostile(state, tag, state.provinces[n]!));
+  const front = own.filter(borders);
+  // Allierades frontprovinser mot våra fiender (bara allierade vi har passage hos, dvs. inte i krig med).
+  const allies = (state.factions ?? [])
+    .flatMap((f) => (f.members.includes(tag) ? f.members : []))
+    .filter((m) => m !== tag && !state.capitulated.includes(m) && hasAccess(state, tag, m))
+    .sort();
+  const allyFront = allies.flatMap((m) => (shared.byController.get(m) ?? []).filter(borders)).sort();
+  const isAllyFront = new Set(allyFront);
+  const friendly = (owner: NationTag) => owner === tag || allied(state, owner, tag);
 
   // Hot mot varje frontprovins = fientlig anfallskraft i grannprovinserna.
   const threat = new Map<ProvinceId, number>();
-  for (const pid of front) {
+  for (const pid of [...front, ...allyFront]) {
     let t = 0;
     for (const n of state.provinces[pid]!.neighbors) for (const e of enemyUnitsAt(n)) t += power(state, e, "attack");
     threat.set(pid, t);
@@ -156,7 +172,7 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
     if (!threat.has(pid)) watch.push(pid);
     threat.set(pid, (threat.get(pid) ?? 0) + t * NEUTRAL_THREAT);
   }
-  const guarded = [...front, ...watch].sort();
+  const guarded = [...front, ...watch, ...allyFront].sort();
 
   // 2. Anfall.
   const targets = new Set<ProvinceId>();
@@ -164,7 +180,7 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
   const held = state.settings.historicalAI
     ? new Set((state.aiHold ?? []).filter((h) => h.nation === tag).map((h) => h.against))
     : new Set<NationTag>();
-  for (const pid of front) {
+  for (const pid of [...front, ...allyFront]) {
     for (const n of state.provinces[pid]!.neighbors) {
       const np = state.provinces[n]!;
       if (!isHostile(state, tag, np)) continue;
@@ -190,7 +206,10 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
     const def = defenseOf(target);
     // Lediga, stridsdugliga enheter i grannprovinserna, starkast först.
     const candidates = state.provinces[target]!.neighbors
-      .filter((n) => state.provinces[n]?.controller === tag)
+      .filter((n) => {
+        const c = state.provinces[n]?.controller;
+        return c === tag || (!!c && isAllyFront.has(n));
+      })
       .flatMap((n) => unitsAt.get(n) ?? [])
       .filter((u) => u.owner === tag && idle.has(u.id) && orgRatio(state, u) >= READY_ORG && supplyAt(state, u) >= ATTACK_MIN_SUPPLY)
       .sort((a, b) => power(state, b, "attack") - power(state, a, "attack") || a.id.localeCompare(b.id));
@@ -243,19 +262,28 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
       defense.set(dest, (defense.get(dest) ?? 0) + power(state, u, "defense"));
     }
   }
+  // Allierades egna förband försvarar också sina frontprovinser.
+  for (const pid of allyFront) {
+    for (const u of unitsAt.get(pid) ?? []) {
+      if (u.owner !== tag && friendly(u.owner)) defense.set(pid, (defense.get(pid) ?? 0) + power(state, u, "defense"));
+    }
+  }
+  // Avstånd i steg genom eget och allierat land, per startprovins (enheter i samma provins delar).
+  const distCache = new Map<ProvinceId, Map<ProvinceId, number>>();
   for (const id of [...idle].sort()) {
     const u = state.units[id]!;
     // Står enheten redan i en frontprovins som behöver den, stannar den.
     const hereNeed = (threat.get(u.location) ?? 0) - (defense.get(u.location) ?? 0) + power(state, u, "defense");
     if (threat.has(u.location) && hereNeed > 0) continue;
 
-    const dist = hopDistances(state, tag, u.location);
+    let dist = distCache.get(u.location);
+    if (!dist) distCache.set(u.location, (dist = hopDistances(state, tag, u.location)));
     let best: ProvinceId | null = null;
     let bestScore = 0;
     for (const pid of guarded) {
       const d = dist.get(pid);
       if (d === undefined || pid === u.location) continue;
-      const need = (threat.get(pid) ?? 0) - (defense.get(pid) ?? 0);
+      const need = ((threat.get(pid) ?? 0) - (defense.get(pid) ?? 0)) * (isAllyFront.has(pid) ? ALLY_FRONT_WEIGHT : 1);
       // Utan hot alls: dra ändå mot fronten (svagt), så att reserver inte blir kvar i baklandet.
       const score = (need > 0 ? need : threat.size > 0 && !threat.has(u.location) ? 0.1 : 0) / (1 + d);
       if (score > bestScore) {
