@@ -8,6 +8,7 @@ import {
   statsOf,
   supplyAt,
   TERRAIN_DEFENSE,
+  victoryPointsOf,
   warBlocker,
   type GameState,
   type NationTag,
@@ -297,9 +298,9 @@ export function ProvincePanel({
               {r1(ic)} IC{occupied && <span className="dim"> ({r1(ic * OCCUPIED_IC_SHARE)} used)</span>}
             </dd>
           </div>
-          <div title="Victory points: capitals and key cities">
+          <div title="Victory points: weigh in war score, peace terms and capitulation (the province is worth 1 + its victory points)">
             <dt>Victory points</dt>
-            <dd>{p.victoryPoints ?? 0}</dd>
+            <dd>{victoryPointsOf(state, p)}</dd>
           </div>
           <div title="Population gives manpower to the owner">
             <dt>Population</dt>

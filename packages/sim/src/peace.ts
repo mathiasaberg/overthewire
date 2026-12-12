@@ -2,7 +2,8 @@
  * Fred och annektering.
  *
  * - Krigspoäng (−100…100) mäter hur det går i ett krig: hur stor del av motståndarens land
- *   (viktat efter värde) man ockuperar, minus hur stor del av det egna landet motståndaren håller.
+ *   (viktat efter provinsvärde, se provinceValue) man ockuperar, minus hur stor del av det egna
+ *   landet motståndaren håller. Segerpoängen gör huvudstäder och viktiga städer avgörande.
  * - Ett fredsförslag består av krav (provinser motståndaren äger som ska bli ens egna) och
  *   eftergifter (egna provinser som lämnas över). Allt annat ockuperat land mellan parterna
  *   lämnas tillbaka. Inga krav och inga eftergifter = vitfred.
@@ -25,13 +26,26 @@ export const PEACE_OFFER_HOURS = 14 * HOURS_PER_DAY;
 /** Efter ett avslag dröjer det så här länge innan samma nation kan föreslå fred igen. */
 export const PEACE_COOLDOWN_HOURS = 7 * HOURS_PER_DAY;
 
-/** En provins värde vid fredsförhandling: huvudstäder och storstäder väger tyngre. */
-export function provinceValue(state: GameState, p: Province): number {
-  const isCapital = state.nations[p.owner]?.capital === p.id;
-  return 1 + (isCapital ? 2 : 0) + (p.terrain === "urban" ? 1 : 0);
+/** Värdet av en provins utan segerpoäng: kärnland räknas fullt, kolonier till en fjärdedel. */
+export const COLONY_VALUE = 0.25;
+/** Segerpoäng för en huvudstad som saknar egna i datat (äldre scenarier, eller en ny huvudstad). */
+export const CAPITAL_FALLBACK_VP = 2;
+
+/** Provinsens segerpoäng (victory points). */
+export function victoryPointsOf(state: GameState, p: Province): number {
+  return p.victoryPoints ?? (state.nations[p.owner]?.capital === p.id ? CAPITAL_FALLBACK_VP : 0);
 }
 
-function ownedValue(state: GameState, tag: NationTag): number {
+/**
+ * En provins värde i krigspoäng, fredspris och kapitulation: 1 för kärnland (0,25 för kolonier)
+ * plus segerpoängen. Huvudstäder och viktiga städer väger alltså tungt.
+ */
+export function provinceValue(state: GameState, p: Province): number {
+  return (p.colonial ? COLONY_VALUE : 1) + victoryPointsOf(state, p);
+}
+
+/** Summan av provinsvärdet för allt nationen äger. */
+export function ownedValue(state: GameState, tag: NationTag): number {
   let v = 0;
   for (const p of Object.values(state.provinces)) if (p.owner === tag) v += provinceValue(state, p);
   return v;

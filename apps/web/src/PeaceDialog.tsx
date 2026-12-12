@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import {
   atWar,
+  capitulationStatus,
+  provinceValue,
+  victoryPointsOf,
   factionOf,
   HOURS_PER_DAY,
   judgePeace,
@@ -19,6 +22,31 @@ function ScoreBar({ score }: { score: number }) {
     <div className="scorebar" title={`War score ${score > 0 ? "+" : ""}${score}`}>
       <div className={`fill ${score >= 0 ? "pos" : "neg"}`} style={{ left: `${left}%`, width: `${Math.abs(score) / 2}%` }} />
       <div className="mid" />
+    </div>
+  );
+}
+
+/** Hur mycket av sitt land (efter värde) en nation håller, och var kapitulationen går. */
+function Strength({ state, tag, label }: { state: GameState; tag: NationTag; label: string }) {
+  const st = capitulationStatus(state, tag);
+  const pct = Math.round(st.share * 100);
+  const limit = Math.round(st.threshold * 100);
+  return (
+    <div
+      className={`strength ${st.share < st.threshold + 0.1 ? "danger" : ""}`}
+      title={
+        st.capitalLost
+          ? `Capital lost: surrenders below ${limit} % of its land by value`
+          : `Surrenders below ${Math.round(st.threshold * 100)} % of its land by value, or below 35 % once the capital falls`
+      }
+    >
+      <span>
+        {label}: {pct} % of own land held{st.capitalLost && " · capital lost"}
+      </span>
+      <span className="sbar">
+        <span style={{ width: `${pct}%` }} />
+        <span className="slimit" style={{ left: `${limit}%` }} />
+      </span>
     </div>
   );
 }
@@ -46,11 +74,16 @@ function ProvinceList({
             <label>
               <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />
               <span className="pname">{p.name}</span>
-              {state.nations[p.owner]?.capital === p.id ? (
-                <span className="pval" title="Capital – worth 3">★</span>
-              ) : p.terrain === "urban" ? (
-                <span className="pval" title="City – worth 2">◆</span>
-              ) : null}
+              {state.nations[p.owner]?.capital === p.id && (
+                <span className="pval" title="Capital">
+                  ★
+                </span>
+              )}
+              {victoryPointsOf(state, p) > 0 && (
+                <span className="pval" title={`${victoryPointsOf(state, p)} victory points – worth ${provinceValue(state, p)}`}>
+                  {victoryPointsOf(state, p)} VP
+                </span>
+              )}
               {tag && <span className="ptag">{tag}</span>}
             </label>
           </li>
@@ -77,7 +110,9 @@ export function PeaceDialog({
   const them = state.nations[target]?.name ?? target;
   const score = warScore(state, you, target);
   const sortHeld = (holder: NationTag) => (a: Province, b: Province) =>
-    Number(b.controller === holder) - Number(a.controller === holder) || a.name.localeCompare(b.name);
+    Number(b.controller === holder) - Number(a.controller === holder) ||
+    provinceValue(state, b) - provinceValue(state, a) ||
+    a.name.localeCompare(b.name);
   const theirs = useMemo(
     () => Object.values(state.provinces).filter((p) => p.owner === target).sort(sortHeld(you)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -142,6 +177,11 @@ export function PeaceDialog({
           {score > 0 ? "+" : ""}
           {score}
         </strong>
+      </div>
+
+      <div className="peacestrength">
+        <Strength state={state} tag={you} label="We" />
+        <Strength state={state} tag={target} label={them} />
       </div>
 
       <div className="peacepresets">
@@ -222,7 +262,7 @@ export function PeaceDialog({
           {pending ? "Offer pending…" : waitDays > 0 ? `Refused – wait ${waitDays} d` : "Propose peace"}
         </button>
       </div>
-      <p className="eventfoot">Provinces held by the demanding side cost half as much as land it has not taken. ★ capital, ◆ city.</p>
+      <p className="eventfoot">Provinces are worth 1 (colonies ¼) plus their victory points. Land held by the demanding side costs half as much as land it has not taken.</p>
     </div>
   );
 }

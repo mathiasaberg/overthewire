@@ -54,7 +54,7 @@ Med enheter valda visar muspekaren väg, restid och om det blir anfall innan man
 - **En division:** styrka, organisation, erfarenhet, nedgrävning och försörjning som mätare, de viktigaste stridsvärdena och stridsberedskapen. ⓘ öppnar alla värden.
 - **Flera divisioner:** sammanlagd mjuk och hård attack och försvar, långsammaste hastigheten och medelvärden, plus listan att välja ur.
 - **Provins:** ägare och ockupant, terräng (med försvarsfaktor), infrastruktur, IC, segerpoäng, befolkning, försörjning, hamn, råvaror per dag, floder, pågående strid och alla divisioner där. Härifrån förklaras krig.
-- **Segerpoäng (victory points)** finns på huvudstäderna (30 för stormakterna, annars 5) och ett hundratal viktiga städer. De visas än så länge bara; kopplingen till kapitulation och fred kommer senare.
+- **Segerpoäng (victory points)** finns på huvudstäderna (30 för stormakterna, annars 5) och ett hundratal viktiga städer. De styr krigspoäng, fredspris och kapitulation (se Fred och annektering).
 
 Varje counter har en statusikon: blå pil = på väg, röd = anfaller, grön sköld = försvarar, orange bakåtpil = har retirerat, z = omorganiserar. Egna förflyttningar ritas som pilar med ankomsttid vid målet. När du ger en marschorder växer pilen fram längs rutten till målet. Hovra över en counter (desktop) eller välj den för att se vad varje enhet gör.
 
@@ -126,7 +126,7 @@ Inspirerad av HoI2 men förenklad (`packages/sim/src/supply.ts`):
 - **Events:** Danzig, Storbritanniens, Frankrikes och dominionernas krigsförklaringar, den sovjetiska invasionen av Polen, Vilnius, vinterkriget, Baltikum, Fall Gelb, Italiens krigsinträde och den kinesiska vinteroffensiven.
 - **Prestanda:** cirka 90 ms per speldag på servern (4 ms per tick), alltså långt under tiden för högsta hastigheten. `pnpm --filter @otw/data bench world_1939 120` kör scenariot med bara AI och skriver ut tid per dag och utfallet.
 
-Utfall med bara AI (ett körningsexempel): Polen kapitulerar i slutet av september, Finland i januari, Baltikum annekteras i juni 1940 och Japan håller ungefär sina områden i Kina. I väst blir det ställningskrig efter Fall Gelb – AI:n kan inte planera en inringning som 1940.
+Utfall med bara AI (ett körningsexempel): Polen kapitulerar 1 oktober, Finland i januari, Baltikum annekteras i juni 1940 och Japan håller ungefär sina områden i Kina. Efter Fall Gelb kapitulerar Luxemburg och Belgien, och i oktober 1940 sluter Frankrike separatfred och lämnar 48 provinser till Tyskland.
 
 - **Format:** Millers cylindriska projektion, 12 288 × 5 575 pixlar (cirka 2 km per pixel i Europa). Kartan går runt i öst–väst.
 - **Fyra täthetsnivåer** (målstorlek per provins):
@@ -201,14 +201,16 @@ Panelen **Diplomacy** (N) visar neutralitet, fraktioner och alla nationer. Kartl
 
 Klicka på ett land i listan "At war with" i toppfältet för att förhandla fred.
 
-- **Krigspoäng** (−100 till +100) är den andel av motståndarens land du ockuperar, minus den andel av ditt land de håller. Andelen viktas efter provinsernas värde: en provins är värd 1, en storstad 2 och en huvudstad 3.
+- **Provinsvärde:** 1 för kärnland och ¼ för kolonier, plus provinsens segerpoäng. Berlin är alltså värt 31, och en huvudstad utan segerpoäng i datat räknas som 2. Fredsdialogen visar segerpoängen (VP) vid varje provins och sorterar efter värde.
+- **Krigspoäng** (−100 till +100) är den andel av motståndarens land du ockuperar, minus den andel av ditt land de håller. Andelen viktas efter provinsvärdet, så huvudstäder och viktiga städer avgör.
 - **Ett förslag** består av krav (provinser motståndaren äger) och eftergifter (egna provinser). Allt annat ockuperat land mellan er lämnas tillbaka, och trupper på främmande mark flyttas hem. Inga krav och inga eftergifter blir vitfred. Den som kräver allt motståndaren äger annekterar landet.
 - **Snabbval:** White peace, Keep what we hold, Annex och Cede what they hold.
 - **Priset** för ett förslag är kravens värde i krigspoäng minus eftergifternas. Krav på land du inte håller kostar dubbelt.
 - **AI:n** godtar ett förslag om priset inte överstiger din krigspoäng. Under krigets första 30 dagar förhandlar AI:n inte alls, om inte någon av parterna leder med minst 50. Dialogen visar i förväg om AI:n kommer att säga ja.
 - **Fraktioner:** se ovan (separatfred och fred för hela fraktionen).
 - **En mänsklig motpart** får förslaget i en dialog och har 14 speldagar på sig att svara. Efter ett avslag måste du vänta 7 dagar innan du föreslår fred till samma land igen.
-- **Kapitulation är annektering genom erövring.** Landet delas mellan ockupanterna längs fronterna, och varje ockupant blir ägare till det den håller.
+- **Kapitulation** sker när en nation i krig håller mindre än 35 % av sitt lands värde och huvudstaden har fallit, eller mindre än 15 % även med huvudstaden kvar (sammanbrott). Fredsdialogen visar hur mycket båda sidor håller och var gränsen går.
+- **Kapitulation är annektering genom erövring.** Landet delas mellan ockupanterna längs fronterna, och varje ockupant blir ägare till det den håller. Det som ingen ockupant når går till den som håller mest värde.
 - **Events** kan annektera ett land i fredstid med effekten `annex: { nation, by }`. Scenariot innehåller två sådana: Vilnius lämnas till Litauen (oktober 1939) och Sovjet annekterar Baltikum (juni 1940).
 - **Ny huvudstad:** om en nation förlorar sin huvudstad i en fred får den en ny, den närmaste egna provinsen.
 

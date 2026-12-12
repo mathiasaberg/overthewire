@@ -231,7 +231,13 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 }
 .peacelist li label { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; font-size: 0.92em; }
 .peacelist .pname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.peacelist .pval { color: #8a6a12; }
+.peacelist .pval { color: #8a6a12; font-size: 0.85em; margin-left: 4px; white-space: nowrap; }
+.peacestrength { display: grid; gap: 4px; margin-bottom: 10px; font-size: 0.9em; }
+.peacestrength .strength { display: grid; grid-template-columns: 1fr 120px; align-items: center; gap: 8px; }
+.peacestrength .strength.danger span:first-child { color: #9b2c1c; font-weight: 600; }
+.peacestrength .sbar { position: relative; height: 8px; background: rgba(43, 42, 36, 0.15); border-radius: 3px; }
+.peacestrength .sbar > span:first-child { position: absolute; left: 0; top: 0; bottom: 0; background: #5f8a4f; border-radius: 3px; }
+.peacestrength .slimit { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #9b2c1c; }
 .peacelist .ptag { font-size: 0.8em; opacity: 0.65; white-space: nowrap; }
 .peaceempty { opacity: 0.6; font-style: italic; }
 .peacesummary { margin-top: 12px; display: grid; gap: 4px; font-size: 0.95em; }

@@ -10,6 +10,8 @@ import {
   nextRandom,
   step,
   warScore,
+  provinceValue,
+  capitulationStatus,
   industryOf,
   economyOf,
   TRADE_PRICE,
@@ -806,6 +808,7 @@ describe("försörjning", () => {
   it("inringad enhet utan försörjning nöts ned och fylls inte på", () => {
     const s = makeState();
     s.nations.POL!.capital = "y";
+    s.provinces.x!.victoryPoints = 3; // x väger mer än huvudstaden, så Polen kapitulerar inte
     addUnit(s, "p1", "POL", "x");
     // x är polsk men avskuren: y (huvudstaden) är tyskockuperad.
     s.provinces.y!.controller = "GER";
@@ -1095,11 +1098,63 @@ describe("AI i fraktionskrig", () => {
   });
 });
 
+describe("segerpoäng", () => {
+  it("provinsvärde: 1 för kärnland, 0,25 för kolonier, plus segerpoäng; huvudstad utan poäng räknas som 2", () => {
+    const s = makeState();
+    s.nations.POL!.capital = "y";
+    expect(provinceValue(s, s.provinces.x!)).toBe(1);
+    expect(provinceValue(s, s.provinces.y!)).toBe(3);
+    s.provinces.y!.victoryPoints = 10;
+    expect(provinceValue(s, s.provinces.y!)).toBe(11);
+    s.provinces.x!.colonial = true;
+    expect(provinceValue(s, s.provinces.x!)).toBe(0.25);
+  });
+
+  it("krigspoängen styrs av segerpoängen: en storstad väger mer än många provinser", () => {
+    const s = makeState();
+    s.nations.POL!.capital = "y";
+    s.provinces.y!.victoryPoints = 18; // POL: x 1 + y 19 = 20
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    s.provinces.x!.controller = "GER";
+    expect(warScore(s, "GER", "POL")).toBe(5);
+    s.provinces.x!.controller = "POL";
+    s.provinces.y!.controller = "GER";
+    expect(warScore(s, "GER", "POL")).toBe(95);
+  });
+
+  it("kapitulation räknas på värde: förlorad huvudstad och under 35 %", () => {
+    const s = makeState();
+    s.nations.POL!.capital = "y";
+    s.provinces.n!.owner = s.provinces.n!.controller = "POL";
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    // Huvudstaden y (3) faller; x (1) och n (1) kvar = 40 % → ingen kapitulation.
+    s.provinces.y!.controller = "GER";
+    expect(capitulationStatus(s, "POL").share).toBeCloseTo(0.4);
+    run(s, 25); // kapitulation prövas en gång per dag
+    expect(s.capitulated).toEqual([]);
+    // Med segerpoäng i y blir det polska kvarvarande landet för litet.
+    s.provinces.y!.victoryPoints = 5; // y 5, x 1, n 1 → 2/7 = 29 %
+    run(s, 25); // kapitulation prövas en gång per dag
+    expect(s.capitulated).toEqual(["POL"]);
+  });
+
+  it("sammanbrott: under 15 % kapitulerar man även med huvudstaden kvar", () => {
+    const s = makeState();
+    s.nations.POL!.capital = "y";
+    s.provinces.x!.victoryPoints = 30;
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    s.provinces.x!.controller = "GER"; // y (3) av 34 = 9 %
+    expect(capitulationStatus(s, "POL").capitalLost).toBe(false);
+    run(s, 25); // kapitulation prövas en gång per dag
+    expect(s.capitulated).toEqual(["POL"]);
+  });
+});
+
 describe("AI föreslår fred", () => {
   it("vinnaren kräver det den håller när kriget pågått i 60 dagar och den leder stort", () => {
     const s = makeState();
     s.provinces.n!.owner = "POL";
-    s.provinces.x!.terrain = "urban";
+    s.provinces.x!.victoryPoints = 1;
     s.nations.POL!.capital = "y";
     s.nations.GER!.capital = "a";
     s.humanNations = [];

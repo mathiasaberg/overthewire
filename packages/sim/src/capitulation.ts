@@ -1,6 +1,8 @@
 /**
- * Kapitulation. En nation ger upp när huvudstaden är ockuperad och den kontrollerar
- * mindre än en viss andel (35 %) av sina egna provinser.
+ * Kapitulation. Nationens styrka mäts i provinsvärde (1 per kärnprovins, 0,25 per koloni,
+ * plus segerpoäng, se provinceValue). En nation ger upp när
+ * - huvudstaden är ockuperad och den kontrollerar mindre än 35 % av värdet av sitt land, eller
+ * - den kontrollerar mindre än 15 % av värdet även om huvudstaden står kvar (sammanbrott).
  *
  * Kapitulation är annektering genom erövring:
  * - Provinser som fortfarande kontrolleras av nationen tas över av den fiende som står
@@ -10,35 +12,58 @@
  * - Nationen upphör: krigen med den tar slut och dess enheter upplöses.
  */
 import { atWar } from "./diplomacy.js";
-import { afterTerritoryChange, eliminateNation } from "./peace.js";
+import { afterTerritoryChange, eliminateNation, provinceValue } from "./peace.js";
 import type { GameState, NationTag } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
-/** Under denna andel kontrollerade egna provinser (med fallen huvudstad) kapitulerar man. */
+/** Under denna andel av provinsvärdet (med fallen huvudstad) kapitulerar man. */
 export const CAPITULATION_THRESHOLD = 0.35;
+/** Under denna andel kapitulerar man även med huvudstaden kvar. */
+export const COLLAPSE_THRESHOLD = 0.15;
+
+export interface CapitulationStatus {
+  /** Värdet av det egna landet som nationen själv kontrollerar. */
+  held: number;
+  /** Värdet av allt nationen äger. */
+  owned: number;
+  /** held / owned (1 om nationen inte äger något). */
+  share: number;
+  capitalLost: boolean;
+  /** Andelen nationen kapitulerar under just nu. */
+  threshold: number;
+}
+
+/** Hur nära kapitulation en nation är. */
+export function capitulationStatus(state: GameState, tag: NationTag): CapitulationStatus {
+  let held = 0, owned = 0;
+  for (const p of Object.values(state.provinces)) {
+    if (p.owner !== tag) continue;
+    const v = provinceValue(state, p);
+    owned += v;
+    if (p.controller === tag) held += v;
+  }
+  const cap = state.nations[tag]?.capital;
+  const capitalLost = !!cap && state.provinces[cap]?.controller !== tag;
+  return { held, owned, share: owned > 0 ? held / owned : 1, capitalLost, threshold: capitalLost ? CAPITULATION_THRESHOLD : COLLAPSE_THRESHOLD };
+}
 
 export function checkCapitulations(state: GameState, events: SimEvent[]) {
   for (const tag of Object.keys(state.nations).sort()) {
     const nation = state.nations[tag]!;
     if (!nation.capital || state.capitulated.includes(tag)) continue;
-    const capital = state.provinces[nation.capital];
-    if (!capital || capital.controller === tag) continue;
     if (!state.wars.some(([a, b]) => a === tag || b === tag)) continue;
-
-    const owned = Object.values(state.provinces).filter((p) => p.owner === tag);
-    const held = owned.filter((p) => p.controller === tag);
-    if (owned.length === 0 || held.length / owned.length >= CAPITULATION_THRESHOLD) continue;
-
+    const st = capitulationStatus(state, tag);
+    if (st.owned === 0 || st.share >= st.threshold) continue;
     capitulate(state, tag, events);
   }
 }
 
 function capitulate(state: GameState, tag: NationTag, events: SimEvent[]) {
-  // Vem håller mest av nationens land?
+  // Vem håller mest av nationens land (efter värde, så den som tagit huvudstaden väger tungt)?
   const occupiers = new Map<NationTag, number>();
   for (const p of Object.values(state.provinces)) {
     if (p.owner === tag && p.controller !== tag && atWar(state, tag, p.controller)) {
-      occupiers.set(p.controller, (occupiers.get(p.controller) ?? 0) + 1);
+      occupiers.set(p.controller, (occupiers.get(p.controller) ?? 0) + provinceValue(state, p));
     }
   }
   const main = [...occupiers.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
