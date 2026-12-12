@@ -1,5 +1,6 @@
 import { runAI } from "./ai.js";
 import { checkCapitulations } from "./capitulation.js";
+import { leaderOrgRecovery, maintainArmies, runAIArmies } from "./leaders.js";
 import { brigadeOf, ENTRENCH_DAYS, inBattle, resolveBattles } from "./combat.js";
 import { processEvents } from "./events.js";
 import { processPeace, runAIPeace } from "./peace.js";
@@ -63,6 +64,7 @@ export function step(state: GameState): SimEvent[] {
   // 0. Försörjning räknas om, sedan ger AI:n order till nationer utan spelare.
   computeSupply(state); // räknas bara om när territorium, krig eller nationer ändrats
   runAI(state);
+  runAIArmies(state);
 
   // 1. Strider.
   resolveBattles(state, events);
@@ -143,7 +145,7 @@ export function step(state: GameState): SimEvent[] {
       unit.entrench = Math.min(1, (unit.entrench ?? 0) + speed / (ENTRENCH_DAYS * HOURS_PER_DAY));
     }
     if (inBattle(state, id)) continue;
-    unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s * type.morale);
+    unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s * type.morale * leaderOrgRecovery(state, unit));
     const before = unit.strength;
     unit.strength = Math.min(100, unit.strength + reinforceRate(state, unit, s));
     // Påfyllning späder ut erfarenheten.
@@ -156,6 +158,7 @@ export function step(state: GameState): SimEvent[] {
   processPeace(state, events);
   processDiplo(state, events);
   if (newDay) {
+    maintainArmies(state);
     checkCapitulations(state, events);
     runAIPeace(state, events);
     runEconomy(state, events);

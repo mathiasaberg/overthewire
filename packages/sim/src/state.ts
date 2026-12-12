@@ -477,6 +477,33 @@ export interface GameSettings {
   historicalAI: boolean;
 }
 
+/** Egenskaper hos en general (se leaders.ts). */
+export type LeaderTrait = "panzer_leader" | "offensive_doctrine" | "defensive_doctrine" | "mountaineer" | "organiser";
+
+/** En general. Statisk data från leaders.yaml; uppdraget ligger på armén (Army.leader). */
+export interface Leader {
+  id: string;
+  nation: NationTag;
+  name: string;
+  /** 1 = kårchef, 2 = armébefälhavare, 3 = armégruppsbefälhavare (styr befälsgränsen). */
+  rank: 1 | 2 | 3;
+  /** Skicklighet 1–5. */
+  skill: number;
+  traits: LeaderTrait[];
+  /** Tillgänglig från detta datum (ISO), t.ex. när generalen fick ett högre befäl. */
+  from?: string;
+}
+
+/** En armé eller kampgrupp: namngiven grupp divisioner, ev. med en general. */
+export interface Army {
+  id: string;
+  owner: NationTag;
+  name: string;
+  leader?: string;
+  /** Divisionerna (förstörda tas bort en gång per dag). */
+  units: UnitId[];
+}
+
 export interface GameState {
   /** Antal spelade timmar sedan scenariots start. 1 tick = 1 timme. */
   tick: number;
@@ -549,4 +576,9 @@ export interface GameState {
   economy: Record<NationTag, NationEconomy>;
   settings: GameSettings;
   nextUnitSeq: number;
+  /** Generaler (statiskt, från leaders.yaml). */
+  leaders?: Record<string, Leader>;
+  /** Arméer och kampgrupper (se leaders.ts). */
+  armies?: Record<string, Army>;
+  nextArmy?: number;
 }

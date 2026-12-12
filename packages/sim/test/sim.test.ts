@@ -10,6 +10,8 @@ import {
   nextRandom,
   step,
   warScore,
+  armyOf,
+  commandFactor,
   provinceValue,
   capitulationStatus,
   industryOf,
@@ -1304,5 +1306,88 @@ describe("stridsmodell", () => {
     const built = Object.values(s.units).find((x) => x.id !== "g1")!;
     expect(built.brigade).toBe("artillery");
     expect(statsOf(s, built).softAttack).toBe(6);
+  });
+});
+
+describe("arméer och generaler", () => {
+  function withLeaders() {
+    const s = makeState();
+    s.leaders = {
+      guderian: { id: "guderian", nation: "GER", name: "Heinz Guderian", rank: 1, skill: 4, traits: ["offensive_doctrine"] },
+      model: { id: "model", nation: "GER", name: "Walter Model", rank: 2, skill: 2, traits: ["defensive_doctrine"], from: "1941-06-22" },
+      rydz: { id: "rydz", nation: "POL", name: "Edward Rydz-Śmigły", rank: 3, skill: 1, traits: [] },
+    };
+    s.armies = {};
+    return s;
+  }
+  const battle = (s: GameState, a: string[], d: string[]) => battleReport(s, { province: "x", attackers: a, defenders: d, startedTick: 0 });
+
+  it("arméer skapas, byggs om och upplöses; en division hör till en armé", () => {
+    const s = withLeaders();
+    for (const id of ["g1", "g2", "g3"]) addUnit(s, id, "GER", "b");
+    addUnit(s, "p1", "POL", "x");
+    expect(applyOrder(s, "GER", { type: "createArmy", name: "  Panzergruppe  1 ", unitIds: ["g1", "g2"] }).ok).toBe(true);
+    const id = Object.keys(s.armies!)[0]!;
+    expect(s.armies![id]!.name).toBe("Panzergruppe 1");
+    expect(applyOrder(s, "GER", { type: "createArmy", name: "X", unitIds: ["p1"] }).ok).toBe(false); // inte vår
+    expect(applyOrder(s, "GER", { type: "createArmy", name: "2. Armee", unitIds: ["g2", "g3"] }).ok).toBe(true);
+    expect(s.armies![id]!.units).toEqual(["g1"]); // g2 flyttade
+    expect(armyOf(s, "g2")?.name).toBe("2. Armee");
+    applyOrder(s, "GER", { type: "removeFromArmy", unitIds: ["g1"] });
+    expect(armyOf(s, "g1")).toBeUndefined();
+    expect(applyOrder(s, "GER", { type: "disbandArmy", armyId: id }).ok).toBe(true);
+    expect(Object.keys(s.armies!)).toHaveLength(1);
+  });
+
+  it("generaler: bara egna och tillgängliga, och en general leder en armé åt gången", () => {
+    const s = withLeaders();
+    addUnit(s, "g1", "GER", "b");
+    addUnit(s, "g2", "GER", "b");
+    applyOrder(s, "GER", { type: "createArmy", name: "A", unitIds: ["g1"] });
+    applyOrder(s, "GER", { type: "createArmy", name: "B", unitIds: ["g2"] });
+    const [a, b] = Object.keys(s.armies!);
+    expect(applyOrder(s, "GER", { type: "setArmyLeader", armyId: a!, leaderId: "rydz" }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "setArmyLeader", armyId: a!, leaderId: "model" }).ok).toBe(false); // först 1941
+    expect(applyOrder(s, "GER", { type: "setArmyLeader", armyId: a!, leaderId: "guderian" }).ok).toBe(true);
+    expect(applyOrder(s, "GER", { type: "setArmyLeader", armyId: b!, leaderId: "guderian" }).ok).toBe(true);
+    expect(s.armies![a!]!.leader).toBeUndefined();
+    expect(s.armies![b!]!.leader).toBe("guderian");
+  });
+
+  it("skicklighet och egenskaper ger bonus, som späds ut över befälsgränsen", () => {
+    const s = withLeaders();
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    for (const id of ["g1", "g2", "g3", "g4"]) addUnit(s, id, "GER", "b");
+    addUnit(s, "p1", "POL", "x");
+    const before = battle(s, ["g1"], ["p1"]).attackers.units[0]!;
+    applyOrder(s, "GER", { type: "createArmy", name: "A", unitIds: ["g1", "g2", "g3", "g4"] });
+    const id = Object.keys(s.armies!)[0]!;
+    applyOrder(s, "GER", { type: "setArmyLeader", armyId: id, leaderId: "guderian" });
+    const led = battle(s, ["g1"], ["p1"]).attackers.units[0]!;
+    // Skicklighet 4 (+20 %) och offensiv doktrin (+10 %) när han anfaller; skydd +20 %.
+    expect(led.fire / before.fire).toBeCloseTo(1.3);
+    expect(led.protection / before.protection).toBeCloseTo(1.2);
+    // Åtta divisioner med en kårchef (gräns 4): halva bonusen.
+    for (const u of ["g5", "g6", "g7", "g8"]) addUnit(s, u, "GER", "b");
+    applyOrder(s, "GER", { type: "addToArmy", armyId: id, unitIds: ["g5", "g6", "g7", "g8"] });
+    expect(commandFactor(s, s.armies![id]!)).toBe(0.5);
+    expect(battle(s, ["g1"], ["p1"]).attackers.units[0]!.fire / before.fire).toBeCloseTo(1.15);
+  });
+
+  it("förstörda divisioner försvinner ur arméerna och AI:n organiserar sina egna", () => {
+    const s = withLeaders();
+    s.humanNations = ["GER"];
+    for (const id of ["p1", "p2"]) addUnit(s, id, "POL", "y");
+    addUnit(s, "g1", "GER", "b");
+    applyOrder(s, "GER", { type: "createArmy", name: "A", unitIds: ["g1"] });
+    delete s.units.g1;
+    run(s, 24);
+    expect(Object.values(s.armies!).find((a) => a.owner === "GER")!.units).toEqual([]);
+    // AI-Polen fick en armé vid start (tick 0 ligger på månadsintervallet) eller får den inom en månad.
+    run(s, 30 * 24);
+    const pol = Object.values(s.armies!).filter((a) => a.owner === "POL");
+    expect(pol).toHaveLength(1);
+    expect(pol[0]!.leader).toBe("rydz");
+    expect(pol[0]!.units.sort()).toEqual(["p1", "p2"]);
   });
 });

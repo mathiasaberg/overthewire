@@ -153,6 +153,20 @@ export const TechnologySchema = z
   .strict();
 export type TechnologyData = z.infer<typeof TechnologySchema>;
 
+/** En general (leaders.yaml). Skicklighet och egenskaper är egna bedömningar. */
+export const LeaderSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9_]+$/),
+    nation: z.string().regex(/^[A-Z]{3}$/),
+    name: z.string().min(1),
+    rank: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    skill: z.number().int().min(1).max(5),
+    traits: z.array(z.enum(["panzer_leader", "offensive_doctrine", "defensive_doctrine", "mountaineer", "organiser"])).max(3).default([]),
+    from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  })
+  .strict();
+export type LeaderData = z.infer<typeof LeaderSchema>;
+
 export const UnitTypeSchema = z.object({
   id: z.string().regex(/^[a-z0-9_]+$/),
   name: z.string().min(1),

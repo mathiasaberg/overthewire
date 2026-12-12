@@ -45,6 +45,7 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 | Kartläge råvaror / fraktioner | R / G | Knapparna nere till vänster |
 | Paneler: produktion, handel, forskning, diplomati | P, T, F, N, eller menyraden överst | Menyraden överst |
 | Divisionens stridsvärden | I (eller ⓘ på enheten) | ⓘ på enheten |
+| Arméer och generaler | O, eller Armies i menyraden; Army-väljaren i sidopanelen | Samma |
 | Välj en division ur stapeln | Klick i sidopanelens lista (shift = lägg till/ta bort) | Tryck i listan (lägger till/tar bort) |
 | Bläddra i stapeln | Klicka på en vald stapel igen (hela stapeln → en division i taget → hela stapeln), Tab / Shift+Tab | – |
 
@@ -200,6 +201,15 @@ Panelen **Diplomacy** (N) visar neutralitet, fraktioner och alla nationer. Kartl
 - **Icke-angreppspakter:** hindrar krigsförklaring åt båda håll. Uppsägning tar 30 dagar och gör omvärlden mindre neutral (−3 för motpartens grannar, −1 för övriga). AI säger ja om den inte lutar åt en fraktion som är i krig med förslagsställaren. 1939: Molotov–Ribbentrop (bryts av Barbarossa); 1941: den sovjetisk-japanska neutralitetspakten (event).
 - **Garantier:** ensidiga och kräver neutralitet 60 eller lägre. Anfalls den garanterade kallas garantimakten in till försvar. Garantin upphör om den garanterade går med i en fraktion. 1939: Storbritanniens och Frankrikes garantier till Grekland och Rumänien.
 - **Effekter och villkor i events:** `non_aggression_pact`, `end_pact`, `guarantee`, `end_guarantee`, `grant_access`, `revoke_access`, `join_faction`, `leave_faction`, `set_neutrality`, `add_neutrality`, `casus_belli`, `declare_war` med `no_calls`; villkoren `in_faction` och `neutrality_below`.
+
+## Arméer och generaler
+
+- **Arméer (kampgrupper)** är namngivna grupper av divisioner. Välj divisioner och välj "+ New army" eller en befintlig armé i Army-väljaren i sidopanelen, eller använd fönstret **Armies** (O). Där byter man namn (klicka på namnet), sätter general, väljer arméns divisioner på kartan och upplöser arméer.
+- **Generaler:** 148 historiska generaler för 19 nationer (`packages/data/leaders.yaml`) med grad, skicklighet 1–5 och egenskaper. Vissa blir tillgängliga senare (t.ex. Rommel februari 1940, Model juni 1941, Eisenhower juni 1942).
+- **Bonus:** +5 % eld och skydd per skicklighetsnivå för arméns divisioner. Egenskaper ger +10 % i sitt läge: *Panzer leader* (pansar och motoriserat), *Offensive doctrine* (anfall), *Defensive doctrine* (försvar), *Mountaineer* (kuperat, berg, skog och djungel), *Organiser* (organisationen återhämtar sig 25 % snabbare).
+- **Befälsgräns:** kårchef 4, armébefälhavare 12 och armégruppsbefälhavare 36 divisioner. Har armén fler späds bonusen ut (gräns ÷ antal).
+- **AI-nationer** delar varje månad upp sina divisioner väst–öst mellan sina skickligaste generaler.
+- Enhetskortet och enhetsvyn visar armé, general och bonus; stridsvyn visar generalerna på båda sidor.
 
 ## Fred och annektering
 

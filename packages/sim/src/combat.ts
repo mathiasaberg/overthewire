@@ -12,6 +12,7 @@
  * - Försvarare med slut på organisation retirerar till en egen grannprovins. Finns ingen
  *   sådan är de inringade och förintas. Anfallare med slut på organisation avbryter anfallet.
  */
+import { leaderFire, leaderProtection } from "./leaders.js";
 import { atWar, hasAccess } from "./diplomacy.js";
 import { nextRandom } from "./rng.js";
 import { supplyCombatFactor } from "./supply.js";
@@ -199,8 +200,8 @@ export function battleReport(state: GameState, b: Battle): BattleReport {
       const t = statsOf(state, u);
       return {
         id: u.id,
-        fire: fireAt(state, u, targetSoftness) * riverFactor,
-        protection: attacking ? t.toughness : t.defense * entrenchFactor(u),
+        fire: fireAt(state, u, targetSoftness) * riverFactor * leaderFire(state, u, attacking, province.terrain),
+        protection: (attacking ? t.toughness : t.defense * entrenchFactor(u)) * leaderProtection(state, u, attacking),
         damage: 0,
         crossesRiver: river,
       };

@@ -1,0 +1,233 @@
+import { useState } from "react";
+import {
+  availableLeaders,
+  COMMAND_LIMIT,
+  commandFactor,
+  leaderArmy,
+  leaderAvailable,
+  liveUnits,
+  RANK_NAMES,
+  SKILL_BONUS,
+  TRAIT_INFO,
+  type Army,
+  type GameState,
+  type Leader,
+  type NationTag,
+  type Order,
+  type UnitId,
+} from "@otw/sim";
+
+/*
+ * Fönstret Armies (O): nationens arméer och kampgrupper med general, storlek och bonus, och
+ * listan över generaler. Divisioner läggs i arméer här (från det som är valt på kartan) eller
+ * med Army-väljaren i sidopanelen.
+ */
+
+const RANK_SHORT: Record<Leader["rank"], string> = { 1: "Corps", 2: "Army", 3: "Army group" };
+
+function Stars({ n }: { n: number }) {
+  return (
+    <span className="stars" title={`Skill ${n} of 5`}>
+      {"★".repeat(n)}
+      <span className="dim">{"★".repeat(5 - n)}</span>
+    </span>
+  );
+}
+
+function traitsText(l: Leader) {
+  return l.traits.map((t) => TRAIT_INFO[t].name).join(", ");
+}
+
+function ArmyRow({
+  state,
+  you,
+  army,
+  selection,
+  leaders,
+  onOrder,
+  onSelect,
+}: {
+  state: GameState;
+  you: NationTag;
+  army: Army;
+  selection: UnitId[];
+  leaders: Leader[];
+  onOrder: (o: Order) => void;
+  onSelect: (ids: UnitId[]) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(army.name);
+  const units = liveUnits(state, army);
+  const leader = army.leader ? state.leaders?.[army.leader] : undefined;
+  const factor = commandFactor(state, army);
+  const ownSel = selection.filter((id) => state.units[id]?.owner === you && !army.units.includes(id));
+  const commit = () => {
+    setEditing(false);
+    if (name.trim() && name.trim() !== army.name) onOrder({ type: "renameArmy", armyId: army.id, name });
+    else setName(army.name);
+  };
+  return (
+    <li className="armyrow">
+      <div className="armyhead">
+        {editing ? (
+          <input
+            className="armyname"
+            value={name}
+            autoFocus
+            maxLength={40}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commit();
+              if (e.key === "Escape") (setName(army.name), setEditing(false));
+            }}
+          />
+        ) : (
+          <button className="armytitle" onClick={() => setEditing(true)} title="Rename">
+            {army.name} <span className="dim">✎</span>
+          </button>
+        )}
+        <span className="armysize" title={leader ? `${leader.name} leads up to ${COMMAND_LIMIT[leader.rank]} divisions at full effect` : undefined}>
+          {units.length} div{leader && ` / ${COMMAND_LIMIT[leader.rank]}`}
+        </span>
+      </div>
+      <div className="armyleader">
+        <select
+          value={army.leader ?? ""}
+          onChange={(e) => onOrder({ type: "setArmyLeader", armyId: army.id, leaderId: e.target.value || null })}
+          aria-label={`General for ${army.name}`}
+        >
+          <option value="">No general</option>
+          {leaders.map((l) => {
+            const busy = leaderArmy(state, l.id);
+            return (
+              <option key={l.id} value={l.id}>
+                {l.name} – {RANK_SHORT[l.rank]}, {"★".repeat(l.skill)}
+                {busy && busy.id !== army.id ? ` (leads ${busy.name})` : ""}
+              </option>
+            );
+          })}
+        </select>
+        {leader && (
+          <span className={`armybonus ${factor < 1 ? "warn" : ""}`} title={factor < 1 ? "Too many divisions: the bonus is spread thin" : "Fire and protection for the army's divisions"}>
+            +{Math.round(SKILL_BONUS * leader.skill * factor * 100)}%{factor < 1 && ` (${Math.round(factor * 100)}% effect)`}
+          </span>
+        )}
+      </div>
+      {leader && leader.traits.length > 0 && <div className="armytraits">{leader.traits.map((t) => TRAIT_INFO[t].name).join(" · ")}</div>}
+      <div className="armyactions">
+        <button className="small" onClick={() => onSelect(units.map((u) => u.id))} disabled={units.length === 0}>
+          Select on map
+        </button>
+        <button className="small" onClick={() => onOrder({ type: "addToArmy", armyId: army.id, unitIds: ownSel })} disabled={ownSel.length === 0}>
+          Add selected{ownSel.length > 0 && ` (${ownSel.length})`}
+        </button>
+        <button className="small" onClick={() => onOrder({ type: "disbandArmy", armyId: army.id })}>
+          Disband
+        </button>
+      </div>
+    </li>
+  );
+}
+
+export function ArmiesPanel({
+  state,
+  you,
+  selection,
+  onOrder,
+  onSelect,
+  onClose,
+}: {
+  state: GameState;
+  you: NationTag;
+  selection: UnitId[];
+  onOrder: (o: Order) => void;
+  onSelect: (ids: UnitId[]) => void;
+  onClose: () => void;
+}) {
+  const armies = Object.values(state.armies ?? {})
+    .filter((a) => a.owner === you)
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const leaders = availableLeaders(state, you);
+  const all = Object.values(state.leaders ?? {})
+    .filter((l) => l.nation === you)
+    .sort((a, b) => b.rank - a.rank || b.skill - a.skill || a.name.localeCompare(b.name));
+  const inArmy = new Set(armies.flatMap((a) => a.units));
+  const loose = Object.values(state.units).filter((u) => u.owner === you && !inArmy.has(u.id));
+  const ownSel = selection.filter((id) => state.units[id]?.owner === you);
+  const newArmy = () => {
+    const used = new Set(armies.map((a) => a.name));
+    let n = armies.length + 1;
+    while (used.has(`Army ${n}`)) n++;
+    onOrder({ type: "createArmy", name: `Army ${n}`, unitIds: ownSel });
+  };
+
+  return (
+    <div className="prodpanel armiespanel" role="dialog" aria-label="Armies">
+      <button className="closex" onClick={onClose} aria-label="Close">
+        ×
+      </button>
+      <h2>Armies</h2>
+      <p className="prodnote">
+        A general gives his army +{Math.round(SKILL_BONUS * 100)}% fire and protection per skill level, plus his traits. Corps commanders lead{" "}
+        {COMMAND_LIMIT[1]} divisions at full effect, army commanders {COMMAND_LIMIT[2]} and army group commanders {COMMAND_LIMIT[3]}; beyond that the
+        bonus is spread thin.
+      </p>
+      <div className="armytop">
+        <button className="primary" onClick={newArmy} disabled={ownSel.length === 0} title="Select divisions on the map first">
+          New army from selection{ownSel.length > 0 && ` (${ownSel.length})`}
+        </button>
+        {loose.length > 0 && (
+          <button onClick={() => onSelect(loose.map((u) => u.id))} title="Select the divisions that are not in an army">
+            {loose.length} without army
+          </button>
+        )}
+      </div>
+
+      {armies.length === 0 ? (
+        <p className="prodnote">No armies yet. Select divisions on the map and create one here, or pick "+ New army" in the side panel.</p>
+      ) : (
+        <ul className="armylist">
+          {armies.map((a) => (
+            <ArmyRow key={a.id} state={state} you={you} army={a} selection={selection} leaders={leaders} onOrder={onOrder} onSelect={onSelect} />
+          ))}
+        </ul>
+      )}
+
+      <h3>Generals</h3>
+      {all.length === 0 ? (
+        <p className="prodnote">Your nation has no named generals.</p>
+      ) : (
+        <table className="restable generals">
+          <thead>
+            <tr>
+              <th>General</th>
+              <th>Rank</th>
+              <th>Skill</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {all.map((l) => {
+              const army = leaderArmy(state, l.id);
+              const ready = leaderAvailable(state, l);
+              return (
+                <tr key={l.id} className={ready ? "" : "dimrow"}>
+                  <td title={traitsText(l) ? l.traits.map((t) => `${TRAIT_INFO[t].name}: ${TRAIT_INFO[t].text}`).join("\n") : undefined}>
+                    {l.name}
+                    {l.traits.length > 0 && <div className="gtraits">{traitsText(l)}</div>}
+                  </td>
+                  <td title={RANK_NAMES[l.rank]}>{RANK_SHORT[l.rank]}</td>
+                  <td>
+                    <Stars n={l.skill} />
+                  </td>
+                  <td>{army ? army.name : ready ? "Available" : `From ${l.from}`}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Battle, DiploRequest, Faction, GameState, NationResearch, Pact, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
+import type { Army, Battle, DiploRequest, Faction, GameState, NationResearch, Pact, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
 
 /** Meddelanden klient → server. Allt som kommer in valideras med Zod på servern. */
 export const ClientMessageSchema = z.discriminatedUnion("type", [
@@ -51,6 +51,12 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("cancelPact"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("guarantee"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("revokeGuarantee"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("createArmy"), name: z.string().max(60), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
+      z.object({ type: z.literal("renameArmy"), armyId: z.string().max(20), name: z.string().max(60) }),
+      z.object({ type: z.literal("disbandArmy"), armyId: z.string().max(20) }),
+      z.object({ type: z.literal("addToArmy"), armyId: z.string().max(20), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
+      z.object({ type: z.literal("removeFromArmy"), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
+      z.object({ type: z.literal("setArmyLeader"), armyId: z.string().max(20), leaderId: z.string().max(40).nullable() }),
     ]),
   }),
   z.object({ type: z.literal("setSpeed"), speed: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]) }),
@@ -94,6 +100,8 @@ export interface StatePatch {
   research?: Record<NationTag, NationResearch>;
   /** Fraktioner, neutralitet, krigsorsaker och diplomatiska förfrågningar (skickas tillsammans). */
   diplomacy?: DiplomacyPatch;
+  /** Alla arméer (skickas när något ändrats). */
+  armies?: Record<string, Army>;
   /** Händelser för notiser och logg. */
   events: SimEvent[];
 }
@@ -175,6 +183,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   if (patch.economy) next.economy = patch.economy;
   if (patch.nations) next.nations = patch.nations;
   if (patch.research) next.research = patch.research;
+  if (patch.armies) next.armies = patch.armies;
   if (patch.diplomacy) {
     next.factions = patch.diplomacy.factions;
     next.neutrality = patch.diplomacy.neutrality;

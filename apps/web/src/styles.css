@@ -581,4 +581,35 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
   .mainarea:has(.sidepanel) .eventlog { left: 308px; }
   .mapwrap:has(.sidepanel) .maptools, .mapwrap:has(.sidepanel) .supplylegend { left: 308px; }
   .mapwrap:has(.sidepanel) .unitview, .mapwrap:has(.sidepanel) .battleview { left: 312px; right: auto; }
+  .mainarea:has(.sidepanel) > .prodpanel { left: 312px; width: min(520px, calc(100% - 324px)); }
 }
+
+/* --- Arméer och generaler -------------------------------------------------- */
+.armiespanel { width: min(520px, calc(100% - 24px)); }
+.armytop { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.armytop button { min-height: 36px; }
+.armytop .primary { background: #c9a227; border-color: #8a6d12; font-weight: bold; }
+.armylist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.armyrow { border: 1px solid rgba(43, 42, 36, 0.3); border-radius: 4px; padding: 6px 8px; background: rgba(255, 255, 255, 0.35); display: grid; gap: 4px; }
+.armyhead { display: flex; align-items: center; gap: 8px; }
+.armytitle { min-height: 0; min-width: 0; padding: 0; border: 0; background: transparent; font-weight: bold; font-size: 1.05em; text-align: left; cursor: text; }
+.armytitle .dim { opacity: 0.4; font-weight: normal; font-size: 0.85em; }
+.armyname { min-height: 0; height: 28px; font-weight: bold; flex: 1 1 auto; }
+.armysize { margin-left: auto; font-size: 0.85em; opacity: 0.75; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.armyleader { display: flex; align-items: center; gap: 8px; }
+.armyleader select { flex: 1 1 auto; min-width: 0; min-height: 32px; font: inherit; font-size: 0.9em; }
+.armybonus { font-weight: 600; color: #2f6b2a; white-space: nowrap; font-size: 0.9em; }
+.armybonus.warn { color: #9b5a12; }
+.armytraits { font-size: 0.8em; opacity: 0.75; }
+.armyactions { display: flex; flex-wrap: wrap; gap: 6px; }
+.generals td { vertical-align: top; }
+.generals td:first-child, .generals th:first-child { text-align: left; }
+.generals .gtraits { font-size: 0.8em; opacity: 0.65; }
+.generals .dimrow { opacity: 0.5; }
+.stars { color: #b8860b; letter-spacing: -1px; white-space: nowrap; }
+.stars .dim { color: rgba(43, 42, 36, 0.2); }
+.armypicker { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 6px 8px 0; font-size: 0.9em; }
+.armypicker span { opacity: 0.75; }
+.armypicker select { flex: 1 1 auto; min-width: 0; min-height: 32px; font: inherit; }
+.bgeneral { color: #8a6a12; }
+.prodnote .warn { color: #9b5a12; }

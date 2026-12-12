@@ -38,6 +38,10 @@ interface Props {
   onMapLoaded?: (map: LoadedMap) => void;
   /** Markerad provins (styr markeringen i stället för spelets provinsval), t.ex. i editorn. */
   highlight?: string | null;
+  /** Anropas när valet av enheter ändras (t.ex. för Armies-fönstret). */
+  onSelectionChange?: (ids: UnitId[]) => void;
+  /** Välj dessa enheter (och visa den första); n ändras för varje ny begäran. */
+  selectRequest?: { ids: UnitId[]; n: number } | null;
 }
 
 /** Det editorn får tillgång till i sina anrop. */
@@ -196,7 +200,7 @@ const isCoarsePointer = () => typeof window !== "undefined" && window.matchMedia
  *   tryck på enhet = välj, tryck på provins = avmarkera, knappen Move och sedan målet = flytta,
  *   långt tryck på en provins = flytta dit. Ett finger panorerar, två zoomar.
  */
-export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMapLoaded, highlight }: Props) {
+export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMapLoaded, highlight, onSelectionChange, selectRequest }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const glRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
@@ -433,6 +437,20 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
     requestDraw();
   }, [map, state.provinces, state.nations, state.supply, state.wars, state.factions, selectedProvince, highlight, mapMode, you, requestDraw]);
 
+  useEffect(() => onSelectionChange?.(selected), [selected, onSelectionChange]);
+  useEffect(() => {
+    if (!selectRequest) return;
+    const ids = selectRequest.ids.filter((id) => latest.current.state.units[id]?.owner === latest.current.you);
+    setSelected(ids);
+    setSelectedProvince(null);
+    const first = ids.length ? latest.current.state.provinces[latest.current.state.units[ids[0]!]!.location] : undefined;
+    if (first) {
+      camRef.current.cx = first.x;
+      camRef.current.cy = first.y;
+      requestDraw();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectRequest]);
   useEffect(() => {
     if (selected.length !== 1) return;
     const u = state.units[selected[0]!];
@@ -889,6 +907,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           onMove={() => setMoveMode(true)}
           onHalt={() => selUnits.forEach((u) => onOrder({ type: "halt", unitId: u.id }))}
           onDeselect={() => setSelected([])}
+          onOrder={onOrder}
         />
       )}
 

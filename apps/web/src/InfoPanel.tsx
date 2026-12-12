@@ -1,5 +1,6 @@
 import {
   allied,
+  armyOf,
   atWar,
   condition,
   OCCUPIED_IC_SHARE,
@@ -20,7 +21,7 @@ import { useState } from "react";
 import { warNote } from "./DiplomacyPanel.js";
 import { ResourceIcon, SymbolIcon, TERRAIN_NAMES } from "./map/MapCanvas.js";
 import { supplyText, unitStatus } from "./status.js";
-import { Meter } from "./UnitView.js";
+import { CommandLine, Meter } from "./UnitView.js";
 import { stackOrder } from "./map/counters.js";
 
 /*
@@ -74,6 +75,7 @@ function UnitCard({ state, you, unit, onDetails }: { state: GameState; you: Nati
           {own && supplyText(state, unit) && <span className={supply <= 0 ? "nosupply" : "lowsupply"}> · {supplyText(state, unit)}</span>}
         </div>
       )}
+      {own && <CommandLine state={state} unit={unit} />}
       <div className="unitmeters">
         <Meter label="Strength" value={unit.strength / 100} text={`${Math.round(unit.strength)}%`} />
         <Meter label="Organisation" value={unit.org / t.maxOrg} text={`${Math.round(unit.org)}/${Math.round(t.maxOrg)}`} />
@@ -90,6 +92,43 @@ function UnitCard({ state, you, unit, onDetails }: { state: GameState; you: Nati
         ))}
       </dl>
     </div>
+  );
+}
+
+/** Välj armé för de valda divisionerna: ingen, en befintlig eller en ny. */
+function ArmyPicker({ state, you, units, onOrder }: { state: GameState; you: NationTag; units: Unit[]; onOrder: (o: Order) => void }) {
+  const own = units.filter((u) => u.owner === you);
+  if (own.length === 0) return null;
+  const armies = Object.values(state.armies ?? {})
+    .filter((a) => a.owner === you)
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const ids = new Set(own.map((u) => armyOf(state, u.id)?.id ?? ""));
+  const value = ids.size === 1 ? [...ids][0]! : "__mixed";
+  const unitIds = own.map((u) => u.id);
+  const change = (v: string) => {
+    if (v === "__new") {
+      const used = new Set(armies.map((a) => a.name));
+      let n = armies.length + 1;
+      while (used.has(`Army ${n}`)) n++;
+      onOrder({ type: "createArmy", name: `Army ${n}`, unitIds });
+    } else if (v === "") onOrder({ type: "removeFromArmy", unitIds });
+    else if (v !== "__mixed") onOrder({ type: "addToArmy", armyId: v, unitIds });
+  };
+  return (
+    <label className="armypicker" title="Group divisions into armies and give them a general in the Armies window (O)">
+      <span>Army</span>
+      <select value={value} onChange={(e) => change(e.target.value)}>
+        {value === "__mixed" && <option value="__mixed">Several armies</option>}
+        <option value="">No army</option>
+        {armies.map((a) => (
+          <option key={a.id} value={a.id}>
+            {a.name}
+            {a.leader && state.leaders?.[a.leader] ? ` – ${state.leaders[a.leader]!.name}` : ""}
+          </option>
+        ))}
+        <option value="__new">+ New army</option>
+      </select>
+    </label>
   );
 }
 
@@ -155,6 +194,7 @@ export function UnitPanel({
   onMove,
   onHalt,
   onDeselect,
+  onOrder,
 }: {
   state: GameState;
   you: NationTag;
@@ -169,6 +209,7 @@ export function UnitPanel({
   onMove: () => void;
   onHalt: () => void;
   onDeselect: () => void;
+  onOrder: (o: Order) => void;
 }) {
   const units = selected.flatMap((id) => state.units[id] ?? []);
   const locations = [...new Set(units.map((u) => u.location))];
@@ -198,6 +239,7 @@ export function UnitPanel({
           Halt
         </button>
       </div>
+      <ArmyPicker state={state} you={you} units={units} onOrder={onOrder} />
       {/* Fälld panel (bara på smal skärm) döljer innehållet med CSS. */}
       <div className="sidebody">
         {/* Listan ligger överst och i samma ordning hela tiden, så att den inte flyttar sig medan

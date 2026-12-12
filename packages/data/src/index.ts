@@ -26,10 +26,12 @@ import {
   UnitTypeSchema,
   ResourceSourcesSchema,
   TechnologySchema,
+  LeaderSchema,
   BrigadeTypeSchema,
   type BrigadeTypeData,
   type ResourceSourcesData,
   type TechnologyData,
+  type LeaderData,
   type UnitTypeData,
   type EventData,
   type MapData,
@@ -75,12 +77,23 @@ export function loadTechnologies(): TechnologyData[] {
   }
 }
 
+export function loadLeaders(): LeaderData[] {
+  try {
+    return LeaderSchema.array().parse(parseYaml(readFileSync(join(ROOT, "leaders.yaml"), "utf8")) ?? []);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw err;
+  }
+}
+
 export interface LoadedScenario {
   scenario: ScenarioData;
   /** Teknikträdet (gemensamt för alla scenarier). */
   technologies?: TechnologyData[];
   /** Brigadtyper (gemensamma för alla scenarier). */
   brigadeTypes?: BrigadeTypeData[];
+  /** Generaler (gemensamma; bara de vars nation finns i scenariot används). */
+  leaders?: LeaderData[];
   events: EventData[];
   map: MapData;
   unitTypes: UnitTypeData[];
@@ -115,12 +128,18 @@ export function loadScenario(id: string): LoadedScenario {
     resources: loadResources(scenario.map),
     technologies: loadTechnologies(),
     brigadeTypes: loadBrigadeTypes(),
+    leaders: loadLeaders(),
   };
 }
 
 /** Semantiska kontroller som Zod inte kan göra: referenser, symmetri osv. */
-export function checkScenario({ scenario, events, map, unitTypes, technologies = [], brigadeTypes = [] }: LoadedScenario): string[] {
+export function checkScenario({ scenario, events, map, unitTypes, technologies = [], brigadeTypes = [], leaders = [] }: LoadedScenario): string[] {
   const errors: string[] = [];
+  const leaderIds = new Set<string>();
+  for (const l of leaders) {
+    if (leaderIds.has(l.id)) errors.push(`general ${l.id}: id finns redan`);
+    leaderIds.add(l.id);
+  }
   const brigadeIds = new Set(brigadeTypes.map((b) => b.id));
   const techIds = new Set(technologies.map((t) => t.id));
   for (const t of unitTypes) {
@@ -244,7 +263,7 @@ export function industryFor(cityPop: number, infra: number): number {
 }
 
 /** Skapar ett startläge för simuleringen från karta + scenario. */
-export function createInitialState({ scenario, map, unitTypes, events, resources, technologies = [], brigadeTypes = [] }: LoadedScenario): GameState {
+export function createInitialState({ scenario, map, unitTypes, events, resources, technologies = [], brigadeTypes = [], leaders = [] }: LoadedScenario): GameState {
   const nations = Object.fromEntries(scenario.nations.map((n) => [n.tag, n]));
   const provinces: Record<string, Province> = {};
   for (const p of map.provinces) {
@@ -287,6 +306,9 @@ export function createInitialState({ scenario, map, unitTypes, events, resources
     kmPerPixel: map.kmPerPixel,
     unitTypes: types,
     ...(brigadeTypes.length > 0 ? { brigadeTypes: Object.fromEntries(brigadeTypes.map((b) => [b.id, { ...b }])) } : {}),
+    ...(leaders.some((l) => nations[l.nation])
+      ? { leaders: Object.fromEntries(leaders.filter((l) => nations[l.nation]).map((l) => [l.id, { ...l, traits: [...l.traits] }])), armies: {} }
+      : {}),
     ...(technologies.length > 0
       ? {
           technologies: Object.fromEntries(technologies.map((t) => [t.id, { ...t, requires: [...t.requires] }])),

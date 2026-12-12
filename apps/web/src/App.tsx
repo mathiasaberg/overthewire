@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { dateAt, researchSlots, type Order, type Speed } from "@otw/sim";
+import { dateAt, researchSlots, type Order, type Speed, type UnitId } from "@otw/sim";
+import { ArmiesPanel } from "./ArmiesPanel.js";
 import { DiplomacyPanel, IncomingDiplo } from "./DiplomacyPanel.js";
 import { ResearchPanel } from "./ResearchPanel.js";
 import { EventDialog } from "./EventDialog.js";
@@ -14,7 +15,11 @@ export function App() {
   const [name, setName] = useState("");
   const [joining, setJoining] = useState<string | null>(null);
   const [peaceWith, setPeaceWith] = useState<string | null>(null);
-  const [panel, setPanel] = useState<"production" | "trade" | "diplomacy" | "research" | null>(null);
+  const [panel, setPanel] = useState<"production" | "trade" | "diplomacy" | "research" | "armies" | null>(null);
+  // Valet på kartan (för Armies-fönstret) och begäran om att välja divisioner därifrån.
+  const [selection, setSelection] = useState<UnitId[]>([]);
+  const [selectRequest, setSelectRequest] = useState<{ ids: UnitId[]; n: number } | null>(null);
+  const armiesOpen = panel === "armies";
   const prodOpen = panel === "production";
   const tradeOpen = panel === "trade";
   const diploOpen = panel === "diplomacy";
@@ -40,6 +45,8 @@ export function App() {
         setPanel((o) => (o === "trade" ? null : "trade"));
       } else if (e.key === "f" || e.key === "F") {
         setPanel((o) => (o === "research" ? null : "research"));
+      } else if (e.key === "o" || e.key === "O") {
+        setPanel((o) => (o === "armies" ? null : "armies"));
       } else if (e.key === "n" || e.key === "N") {
         setPanel((o) => (o === "diplomacy" ? null : "diplomacy"));
       } else if (["1", "2", "3", "4", "5"].includes(e.key)) {
@@ -132,6 +139,9 @@ export function App() {
             Diplomacy
             {(state.diploRequests ?? []).some((r) => r.to === you.nation) && <span className="idle short" title="A request is waiting for your answer" />}
           </MenuItem>
+          <MenuItem active={armiesOpen} onClick={() => togglePanel("armies")} title="Armies and generals (O)">
+            Armies
+          </MenuItem>
           <MenuItem active={false} onClick={() => game.send({ type: "save" })} title="Save the game">
             Save
           </MenuItem>
@@ -151,7 +161,16 @@ export function App() {
       </header>
 
       <div className="mainarea">
-        {game.mapId && <MapCanvas mapId={game.mapId} state={state} you={you.nation} onOrder={onOrder} />}
+        {game.mapId && (
+          <MapCanvas
+            mapId={game.mapId}
+            state={state}
+            you={you.nation}
+            onOrder={onOrder}
+            onSelectionChange={setSelection}
+            selectRequest={selectRequest}
+          />
+        )}
         <EventLog entries={game.log} tick={state.tick} startDate={state.startDate} />
         <EventDialog state={state} you={you.nation} onOrder={onOrder} />
         {!hasEvent && <IncomingPeace state={state} you={you.nation} onOrder={onOrder} />}
@@ -159,6 +178,16 @@ export function App() {
         {prodOpen && <ProductionPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
         {researchOpen && <ResearchPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
         {diploOpen && <DiplomacyPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
+        {armiesOpen && (
+          <ArmiesPanel
+            state={state}
+            you={you.nation}
+            selection={selection}
+            onOrder={onOrder}
+            onSelect={(ids) => setSelectRequest((r) => ({ ids, n: (r?.n ?? 0) + 1 }))}
+            onClose={() => setPanel(null)}
+          />
+        )}
         {tradeOpen && <TradePanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
         {peaceWith && enemies.includes(peaceWith) && (
           <PeaceDialog key={peaceWith} state={state} you={you.nation} target={peaceWith} onOrder={onOrder} onClose={() => setPeaceWith(null)} />

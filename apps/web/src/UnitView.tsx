@@ -17,6 +17,15 @@ import {
   type Unit,
   type UnitId,
   type UnitType,
+  armyOf,
+  commandOf,
+  COMMAND_LIMIT,
+  leaderFire,
+  liveUnits,
+  RANK_NAMES,
+  SKILL_BONUS,
+  TRAIT_INFO,
+  type Leader,
 } from "@otw/sim";
 import { SymbolIcon } from "./map/MapCanvas.js";
 import { unitStatus } from "./status.js";
@@ -144,8 +153,12 @@ export function UnitView({
         Combat readiness {pct(cond)}: strength {pct(u.strength / 100)} × organisation {pct(0.4 + 0.6 * (u.org / total.maxOrg))}
         {own && ` × supply ${pct(0.5 + 0.5 * supply)}`}
         {quality !== 1 && ` × troop quality ${pct(quality)}`}
-        {(u.experience ?? 0) > 0 && ` × experience ${pct(1 + (EXPERIENCE_MAX_BONUS * (u.experience ?? 0)) / 100)}`}.
+        {(u.experience ?? 0) > 0 && ` × experience ${pct(1 + (EXPERIENCE_MAX_BONUS * (u.experience ?? 0)) / 100)}`}
+        {commandOf(state, u) && ` × general ${pct(leaderFire(state, u, false, "plains"))} (more when attacking or in his terrain)`}.
       </p>
+
+      <h3>Command</h3>
+      <CommandLine state={state} unit={u} />
 
       <h3>Brigade</h3>
       {brigade ? (
@@ -192,6 +205,49 @@ export function Meter({ label, value, text }: { label: string; value: number; te
       </span>
       <span className="mtext">{text}</span>
     </div>
+  );
+}
+
+/** Generalerna som leder divisionerna i listan, med antal. */
+function generalsOf(state: GameState, ids: string[]) {
+  const by = new Map<string, { leader: Leader; count: number }>();
+  for (const id of ids) {
+    const u = state.units[id];
+    const c = u ? commandOf(state, u) : null;
+    if (!c) continue;
+    const e = by.get(c.leader.id) ?? { leader: c.leader, count: 0 };
+    e.count++;
+    by.set(c.leader.id, e);
+  }
+  return [...by.values()];
+}
+
+/** "Army commander, skill 4: Offensive doctrine, Panzer leader" */
+export function leaderSummary(l: Leader): string {
+  const traits = l.traits.map((t) => TRAIT_INFO[t].name).join(", ");
+  return `${RANK_NAMES[l.rank]}, skill ${l.skill}${traits ? `: ${traits}` : ""} – leads up to ${COMMAND_LIMIT[l.rank]} divisions at full effect`;
+}
+
+/** Arméns och generalens rad i enhetsvyn och sidopanelen. */
+export function CommandLine({ state, unit }: { state: GameState; unit: Unit }) {
+  const army = armyOf(state, unit.id);
+  if (!army || army.owner !== unit.owner) return <p className="prodnote">Not part of an army.</p>;
+  const c = commandOf(state, unit);
+  return (
+    <p className="prodnote">
+      <strong>{army.name}</strong>
+      {c ? (
+        <>
+          {" "}
+          under <span title={leaderSummary(c.leader)}>{c.leader.name}</span> (skill {c.leader.skill}
+          {c.leader.traits.length > 0 && `, ${c.leader.traits.map((t) => TRAIT_INFO[t].name.toLowerCase()).join(", ")}`}) · fire and protection +
+          {Math.round(SKILL_BONUS * c.leader.skill * c.factor * 100)}%
+          {c.factor < 1 && <span className="warn"> – {liveUnits(state, army).length} divisions is over his limit of {COMMAND_LIMIT[c.leader.rank]}</span>}
+        </>
+      ) : (
+        " · no general"
+      )}
+    </p>
   );
 }
 
@@ -251,6 +307,11 @@ export function BattleView({
           {s.combinedArms && <span title="Armour and infantry together">combined arms +10%</span>}
           <span title="Share of soft targets (decides soft vs hard attack against them)">softness {pct(s.softness)}</span>
           {attacking && s.units.some((x) => x.crossesRiver) && <span>river crossing</span>}
+          {generalsOf(state, s.units.map((x) => x.id)).map((g) => (
+            <span key={g.leader.id} className="bgeneral" title={leaderSummary(g.leader)}>
+              ★ {g.leader.name} ({g.count} div)
+            </span>
+          ))}
         </div>
         <table className="restable btable">
           <thead>

@@ -1,3 +1,4 @@
+import { addToArmy, createArmy, disbandArmy, removeFromArmy, renameArmy, setArmyLeader } from "./leaders.js";
 import {
   cancelPact,
   declareWar,
@@ -49,7 +50,13 @@ export type Order =
   | { type: "proposePact"; target: NationTag }
   | { type: "cancelPact"; target: NationTag }
   | { type: "guarantee"; target: NationTag }
-  | { type: "revokeGuarantee"; target: NationTag };
+  | { type: "revokeGuarantee"; target: NationTag }
+  | { type: "createArmy"; name: string; unitIds: UnitId[] }
+  | { type: "renameArmy"; armyId: string; name: string }
+  | { type: "disbandArmy"; armyId: string }
+  | { type: "addToArmy"; armyId: string; unitIds: UnitId[] }
+  | { type: "removeFromArmy"; unitIds: UnitId[] }
+  | { type: "setArmyLeader"; armyId: string; leaderId: string | null };
 
 export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reason: string };
 
@@ -74,6 +81,28 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
     const events: SimEvent[] = [];
     const err = respondPeace(state, issuer, order.offerId, order.accept, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
+  }
+  if (
+    order.type === "createArmy" ||
+    order.type === "renameArmy" ||
+    order.type === "disbandArmy" ||
+    order.type === "addToArmy" ||
+    order.type === "removeFromArmy" ||
+    order.type === "setArmyLeader"
+  ) {
+    const err =
+      order.type === "createArmy"
+        ? createArmy(state, issuer, order.name, order.unitIds)
+        : order.type === "renameArmy"
+          ? renameArmy(state, issuer, order.armyId, order.name)
+          : order.type === "disbandArmy"
+            ? disbandArmy(state, issuer, order.armyId)
+            : order.type === "addToArmy"
+              ? addToArmy(state, issuer, order.armyId, order.unitIds)
+              : order.type === "removeFromArmy"
+                ? removeFromArmy(state, issuer, order.unitIds)
+                : setArmyLeader(state, issuer, order.armyId, order.leaderId);
+    return err ? { ok: false, reason: err } : { ok: true, events: [] };
   }
   if (order.type === "queueBrigade") {
     const err = queueBrigade(state, issuer, order.brigade, order.unitId);

@@ -49,6 +49,7 @@ export class Match {
   private sentNations = "";
   private sentDiplomacy = "";
   private sentResearch = "";
+  private sentArmies = "";
   private sentSupply = new Map<string, Record<string, number>>();
   private sentTick = -1;
 
@@ -164,6 +165,7 @@ export class Match {
     this.sentNations = JSON.stringify(this.state.nations);
     this.sentDiplomacy = JSON.stringify(diplomacyOf(this.state));
     this.sentResearch = JSON.stringify(this.state.research ?? {});
+    this.sentArmies = JSON.stringify(this.state.armies ?? {});
     this.sentSupply = new Map(Object.entries(this.state.supply ?? {}));
     this.sentTick = this.state.tick;
   }
@@ -241,6 +243,11 @@ export class Match {
       patch.research = this.state.research ?? {};
       this.sentResearch = researchJson;
     }
+    const armiesJson = JSON.stringify(this.state.armies ?? {});
+    if (armiesJson !== this.sentArmies) {
+      patch.armies = this.state.armies ?? {};
+      this.sentArmies = armiesJson;
+    }
     const diplomacy = diplomacyOf(this.state);
     const diplomacyJson = JSON.stringify(diplomacy);
     if (diplomacyJson !== this.sentDiplomacy) {
@@ -274,6 +281,7 @@ export class Match {
       patch.nations !== undefined ||
       patch.diplomacy !== undefined ||
       patch.research !== undefined ||
+      patch.armies !== undefined ||
       patch.units.length > 0 ||
       patch.removedUnits.length > 0 ||
       patch.provinces.length > 0 ||
