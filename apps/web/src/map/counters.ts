@@ -44,6 +44,23 @@ export function buildStacks(state: GameState): Stack[] {
   return [...map.values()];
 }
 
+/**
+ * Ordnar stapeln: `top` (den division spelaren valt att ha överst) först, sedan efter typ och id.
+ * Utan `top` blir det standardordningen. Sorterar på plats och returnerar stapeln.
+ */
+export function orderStack(state: GameState, stack: Stack, top?: string): Stack {
+  const symbolOf = (u: Unit) => state.unitTypes[u.type]?.symbol ?? "infantry";
+  stack.units.sort(
+    (a, b) => Number(b.id === top) - Number(a.id === top) || SYMBOL_PRIORITY[symbolOf(a)] - SYMBOL_PRIORITY[symbolOf(b)] || a.id.localeCompare(b.id),
+  );
+  return stack;
+}
+
+/** Standardordningen i en stapel (utan vald överst), som id:n. */
+export function stackOrder(state: GameState, units: Unit[]): string[] {
+  return orderStack(state, { province: "", owner: "", units: [...units] }).units.map((u) => u.id);
+}
+
 /** Ritar NATO-symbolen i en ruta (x, y, w, h). */
 export function drawSymbol(ctx: CanvasRenderingContext2D, symbol: UnitSymbol, x: number, y: number, w: number, h: number) {
   ctx.save();
@@ -159,22 +176,29 @@ export function drawCounter(ctx: CanvasRenderingContext2D, state: GameState, sta
   ctx.save();
   ctx.translate(ox, oy);
   ctx.scale(style.scale, style.scale);
-  const x = 0, y = 0;
+  const x = 0,
+    y = 0;
   const top = stack.units[0]!;
   const type = state.unitTypes[top.type];
   const strength = stack.units.reduce((s, u) => s + u.strength, 0);
-  const orgRatio =
-    stack.units.reduce((s, u) => s + u.org / (state.unitTypes[u.type]?.maxOrg ?? 1), 0) / stack.units.length;
+  const orgRatio = stack.units.reduce((s, u) => s + u.org / (state.unitTypes[u.type]?.maxOrg ?? 1), 0) / stack.units.length;
 
-  // Grupp: en extra "bricka" bakom antyder att flera provinser är sammanslagna.
-  if (style.provinces > 1) {
-    ctx.fillStyle = "rgba(0,0,0,0.35)";
-    ctx.fillRect(x + 5, y - 4, COUNTER_W, COUNTER_H);
+  // Stapeleffekt: en eller två brickor bakom när det finns flera divisioner (eller när flera
+  // provinser är sammanslagna i utzoomat läge), förskjutna snett uppåt höger.
+  const layers = Math.min(2, Math.max(stack.units.length, style.provinces) - 1);
+  for (let i = layers; i >= 1; i--) {
+    const dx = 3 * i,
+      dy = -3 * i;
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    ctx.fillRect(x + dx + 2, y + dy + 2, COUNTER_W, COUNTER_H);
     ctx.fillStyle = style.color;
-    ctx.fillRect(x + 3, y - 2, COUNTER_W, COUNTER_H);
+    ctx.fillRect(x + dx, y + dy, COUNTER_W, COUNTER_H);
+    // Lite mörkare ju längre bak, så att kanterna syns.
+    ctx.fillStyle = `rgba(0,0,0,${0.12 * i})`;
+    ctx.fillRect(x + dx, y + dy, COUNTER_W, COUNTER_H);
     ctx.strokeStyle = "#1d1b16";
     ctx.lineWidth = 1;
-    ctx.strokeRect(x + 3, y - 2, COUNTER_W, COUNTER_H);
+    ctx.strokeRect(x + dx, y + dy, COUNTER_W, COUNTER_H);
   }
 
   // Skugga + bricka.
@@ -211,7 +235,8 @@ export function drawCounter(ctx: CanvasRenderingContext2D, state: GameState, sta
 
   // Antal enheter i stapeln.
   if (stack.units.length > 1) {
-    const bx = x + COUNTER_W - 6, by = y - 6;
+    const bx = x + COUNTER_W - 6,
+      by = y - 6;
     ctx.fillStyle = "#1d1b16";
     ctx.beginPath();
     ctx.arc(bx, by, 8, 0, Math.PI * 2);

@@ -46,6 +46,7 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 | Paneler: produktion, handel, forskning, diplomati | P, T, F, N, eller menyraden överst | Menyraden överst |
 | Divisionens stridsvärden | I (eller ⓘ på enheten) | ⓘ på enheten |
 | Välj en division ur stapeln | Klick i sidopanelens lista (shift = lägg till/ta bort) | Tryck i listan (lägger till/tar bort) |
+| Bläddra i stapeln | Klicka på en vald stapel igen (hela stapeln → en division i taget → hela stapeln), Tab / Shift+Tab | – |
 
 Med enheter valda visar muspekaren väg, restid och om det blir anfall innan man klickar.
 
@@ -54,6 +55,7 @@ Med enheter valda visar muspekaren väg, restid och om det blir anfall innan man
 **Sidopanelen** (som i HoI2) öppnas längs vänsterkanten när man väljer enheter eller en provins; på en smal skärm är den ett fällbart blad längst ner.
 
 - **En division:** styrka, organisation, erfarenhet, nedgrävning och försörjning som mätare, de viktigaste stridsvärdena och stridsberedskapen. ⓘ öppnar alla värden.
+- **Listan** över divisionerna i provinsen ligger överst i samma ordning hela tiden, så att man kan klicka och shift-klicka utan att den flyttar sig. Den division man väljer ensam läggs överst i stapeln på kartan och syns på countern. Staplar med flera divisioner ritas med en eller två brickor bakom.
 - **Flera divisioner:** sammanlagd mjuk och hård attack och försvar, långsammaste hastigheten och medelvärden, plus listan att välja ur.
 - **Provins:** ägare och ockupant, terräng (med försvarsfaktor), infrastruktur, IC, segerpoäng, befolkning, försörjning, hamn, råvaror per dag, floder, pågående strid och alla divisioner där. Härifrån förklaras krig.
 - **Segerpoäng (victory points)** finns på huvudstäderna (30 för stormakterna, annars 5) och ett hundratal viktiga städer. De styr krigspoäng, fredspris och kapitulation (se Fred och annektering).

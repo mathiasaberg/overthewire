@@ -21,6 +21,7 @@ import { warNote } from "./DiplomacyPanel.js";
 import { ResourceIcon, SymbolIcon, TERRAIN_NAMES } from "./map/MapCanvas.js";
 import { supplyText, unitStatus } from "./status.js";
 import { Meter } from "./UnitView.js";
+import { stackOrder } from "./map/counters.js";
 
 /*
  * Sidopanelen till vänster (som i HoI2): visar de valda divisionerna eller den valda provinsen.
@@ -173,7 +174,6 @@ export function UnitPanel({
   const locations = [...new Set(units.map((u) => u.location))];
   const nearby = Object.values(state.units).filter((u) => u.owner === you && locations.includes(u.location));
   const single = units.length === 1 ? units[0]! : undefined;
-  const others = single ? nearby.filter((u) => u.id !== single.id) : nearby;
   const where = locations.length === 1 ? state.provinces[locations[0]!]?.name : `${locations.length} provinces`;
 
   return (
@@ -200,17 +200,36 @@ export function UnitPanel({
       </div>
       {/* Fälld panel (bara på smal skärm) döljer innehållet med CSS. */}
       <div className="sidebody">
-        {single ? <UnitCard state={state} you={you} unit={single} onDetails={onDetails} /> : <GroupSummary state={state} units={units} />}
-        {others.length > 0 && (
+        {/* Listan ligger överst och i samma ordning hela tiden, så att den inte flyttar sig medan
+            man klickar och shift-klickar i den. Detaljerna kommer under. */}
+        {nearby.length > 1 && (
           <>
-            <h4>{single ? "Also here" : "Divisions"}</h4>
-            <UnitChips state={state} you={you} units={others} selected={selected} onToggle={(id, additive) => (additive || coarse ? onToggle(id) : onSelectOnly(id))} onDetails={onDetails} />
+            <h4>Divisions here · {units.length} selected</h4>
+            <UnitChips
+              state={state}
+              you={you}
+              units={stackSorted(state, nearby)}
+              selected={selected}
+              onToggle={(id, additive) => (additive || coarse ? onToggle(id) : onSelectOnly(id))}
+              onDetails={onDetails}
+            />
+          </>
+        )}
+        {single ? (
+          <>
+            {nearby.length > 1 && <h4>Selected division</h4>}
+            <UnitCard state={state} you={you} unit={single} onDetails={onDetails} />
+          </>
+        ) : (
+          <>
+            <h4>Selected divisions</h4>
+            <GroupSummary state={state} units={units} />
           </>
         )}
         <p className="sidehint">
           {coarse
             ? "Tap more units to add them · Move, then the destination – or long-press a province"
-            : "Right-click a province to move or attack · Click a division in the list to pick it, Shift+click to add · I for details"}
+            : "Right-click a province to move or attack · Click a division to pick it, Shift+click to add · Click the stack again or Tab to cycle · I for details"}
         </p>
       </div>
     </aside>
@@ -355,7 +374,10 @@ export function ProvincePanel({
             <UnitChips
               state={state}
               you={you}
-              units={here.filter((u) => u.owner === o)}
+              units={stackSorted(
+                state,
+                here.filter((u) => u.owner === o),
+              )}
               selected={[]}
               onDetails={onDetails}
               onToggle={o === you ? onSelectUnit : undefined}
@@ -399,6 +421,18 @@ function fmtAmount(v: number): string {
   return v >= 10 ? String(Math.round(v)) : v >= 1 ? String(r1(v)) : v.toFixed(2);
 }
 
+/** Divisionerna i stapelordning (provins för provins), så att listan inte hoppar runt. */
+function stackSorted(state: GameState, units: Unit[]): Unit[] {
+  const byId = new Map(units.map((u) => [u.id, u]));
+  const locs = [...new Set(units.map((u) => u.location))].sort();
+  return locs.flatMap((l) =>
+    stackOrder(
+      state,
+      units.filter((u) => u.location === l),
+    ).map((id) => byId.get(id)!),
+  );
+}
+
 function formatPopulation(k: number): string {
   if (k >= 1000) return `${r1(k / 1000)} million`;
   return `${Math.round(k)}k`;
@@ -429,7 +463,12 @@ export function UnitChips({
         const st = unitStatus(state, u);
         return (
           <div className="chipwrap" key={u.id}>
-            <button className={`chip ${selected.includes(u.id) ? "on" : ""}`} disabled={!onToggle} onClick={(e) => onToggle?.(u.id, e.shiftKey || e.ctrlKey || e.metaKey)} title={t?.name}>
+            <button
+              className={`chip ${selected.includes(u.id) ? "on" : ""}`}
+              disabled={!onToggle}
+              onClick={(e) => onToggle?.(u.id, e.shiftKey || e.ctrlKey || e.metaKey)}
+              title={t?.name}
+            >
               <SymbolIcon symbol={t?.symbol ?? "infantry"} color={state.nations[u.owner]?.color ?? "#777"} />
               <span className="chiptext">
                 <span className="chipname">

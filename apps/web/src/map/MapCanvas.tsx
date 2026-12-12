@@ -17,7 +17,7 @@ import {
 } from "@otw/sim";
 import { BattleView, UnitView } from "../UnitView.js";
 import { ProvincePanel, UnitPanel } from "../InfoPanel.js";
-import { buildStacks, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, type Stack } from "./counters.js";
+import { buildStacks, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, orderStack, stackOrder, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
 import { formatHours, stackActivity, supplyText, unitStatus } from "../status.js";
 import { buildBorders, warBorderPath } from "./borders.js";
@@ -272,8 +272,12 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
     [map, borders, state.provinces, state.wars],
   );
 
-  const latest = useRef({ state, you, selected, moveMode, preview, areaMode, coarse, countryLabels, warBorders, mapMode });
-  latest.current = { state, you, selected, moveMode, preview, areaMode, coarse, countryLabels, warBorders, mapMode };
+  // Vilken division som ligger överst i varje stapel ("provins|ägare" → enhet). Sätts när
+  // spelaren väljer en enskild division (klick i stapeln, Tab eller i sidopanelen).
+  const topsRef = useRef<Record<string, UnitId>>({});
+  const tops = topsRef.current;
+  const latest = useRef({ state, you, selected, moveMode, preview, areaMode, coarse, countryLabels, warBorders, mapMode, tops });
+  latest.current = { state, you, selected, moveMode, preview, areaMode, coarse, countryLabels, warBorders, mapMode, tops };
 
   // Rensa bort valda enheter som inte längre finns (förintade).
   useEffect(() => {
@@ -429,6 +433,12 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
     requestDraw();
   }, [map, state.provinces, state.nations, state.supply, state.wars, state.factions, selectedProvince, highlight, mapMode, you, requestDraw]);
 
+  useEffect(() => {
+    if (selected.length !== 1) return;
+    const u = state.units[selected[0]!];
+    if (u) topsRef.current[`${u.location}|${u.owner}`] = u.id;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected]);
   useEffect(requestDraw, [state.units, state.battles, selected, preview, countryLabels, warBorders, requestDraw]);
 
   const orderMove = useCallback(
@@ -530,8 +540,17 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           const all = ids.every((id) => selected.includes(id));
           setSelected(all ? selected.filter((id) => !ids.includes(id)) : [...new Set([...selected, ...ids])]);
         } else {
-          const same = ids.length === selected.length && ids.every((id) => selected.includes(id));
-          setSelected(same ? [] : ids);
+          // Klick på en stapel som redan är vald bläddrar: hela stapeln → första divisionen →
+          // nästa … → hela stapeln igen. Den valda divisionen läggs överst i stapeln.
+          const order = stackOrder(latest.current.state, hit.stack.units);
+          const inStack = selected.filter((id) => ids.includes(id));
+          const onlyThis = selected.length > 0 && inStack.length === selected.length;
+          if (ids.length === 1) setSelected(onlyThis ? [] : ids);
+          else if (onlyThis && inStack.length === ids.length) setSelected([order[0]!]);
+          else if (onlyThis && inStack.length === 1) {
+            const i = order.indexOf(inStack[0]!);
+            setSelected(i >= order.length - 1 ? order : [order[i + 1]!]);
+          } else setSelected(ids);
         }
         setSelectedProvince(null);
         return;
@@ -697,6 +716,19 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         setSelected([]);
         setMoveMode(false);
         setSelectedProvince(null);
+      } else if (k === "tab" && latest.current.selected.length > 0) {
+        // Tab / Shift+Tab: nästa/föregående division i den valda stapeln.
+        const { state: st, selected: sel } = latest.current;
+        const first = st.units[sel[0]!];
+        if (!first || !sel.every((id) => st.units[id]?.location === first.location)) return;
+        const order = stackOrder(
+          st,
+          Object.values(st.units).filter((u) => u.location === first.location && u.owner === first.owner),
+        );
+        if (order.length < 2) return;
+        const i = sel.length === 1 ? order.indexOf(sel[0]!) : e.shiftKey ? 0 : -1;
+        const next = (i + (e.shiftKey ? -1 : 1) + order.length) % order.length;
+        setSelected([order[next]!]);
       } else if (k === "m" && latest.current.selected.length > 0) setMoveMode((m) => !m);
       else if (k === "v") setMapMode((m) => (m === "political" ? "supply" : "political"));
       else if (k === "r") setMapMode((m) => (m === "resources" ? "political" : "resources"));
@@ -1107,6 +1139,7 @@ function drawOverlay(
     anim,
     now,
     mapMode,
+    tops,
   }: {
     state: GameState;
     you: string;
@@ -1117,6 +1150,7 @@ function drawOverlay(
     mapMode: MapMode;
     anim: RouteAnim | null;
     now: number;
+    tops: Record<string, UnitId>;
   },
   hitsRef: { current: Hit[] },
 ) {
@@ -1305,6 +1339,8 @@ function drawOverlay(
   // Platserna räknas i kartkoordinater för en fast zoomnivå (se counterLayout), så att counters
   // ligger stilla när kartan flyttas och inte glider medan man zoomar inom samma nivå.
   const layout = counterLayout(state, stacks, you, nz, cam.zoom, clusterMode, map);
+  // Den division spelaren valt överst ritas överst (staplarna kan komma ur layoutens cache).
+  for (const it of layout) orderStack(state, it.stack, tops[`${it.stack.province}|${it.stack.owner}`]);
   const items: { stack: Stack; provinces: string[]; ax: number; ay: number; wx: number; wy: number; x: number; y: number }[] = [];
   for (const it of layout) {
     const a = toScreen(it.ax, it.ay);
