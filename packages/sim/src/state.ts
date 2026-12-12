@@ -32,6 +32,8 @@ export interface Province {
   rivers?: ProvinceId[];
   /** Industrikapacitet (IC) för ägaren. */
   industry?: number;
+  /** Segerpoäng (victory points): huvudstäder och viktiga städer. Visas i provinspanelen. */
+  victoryPoints?: number;
   /** Råvaruproduktion per dag (se resources.ts). */
   resources?: Partial<Record<Resource, number>>;
   /** Befolkning i tusental (ger arbetskraft till ägaren). */

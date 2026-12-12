@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  allied,
   atWar,
   findPath,
   isHostile,
@@ -14,12 +13,10 @@ import {
   type ProvinceId,
   type Resource,
   type UnitId,
-  statsOf,
   unitTypeOf,
-  warBlocker,
 } from "@otw/sim";
-import { warNote } from "../DiplomacyPanel.js";
 import { BattleView, UnitView } from "../UnitView.js";
+import { ProvincePanel, UnitPanel } from "../InfoPanel.js";
 import { buildStacks, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
 import { formatHours, stackActivity, supplyText, unitStatus } from "../status.js";
@@ -138,13 +135,15 @@ export interface MovePreview {
   river: boolean;
 }
 
-const TERRAIN_NAMES: Record<string, string> = {
+export const TERRAIN_NAMES: Record<string, string> = {
   plains: "Plains",
   forest: "Forest",
   hills: "Hills",
   mountain: "Mountains",
   marsh: "Marsh",
   urban: "Urban",
+  desert: "Desert",
+  jungle: "Jungle",
 };
 
 function computePreview(state: GameState, you: string, ids: UnitId[], target: ProvinceId): MovePreview {
@@ -214,7 +213,6 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   const [mapMode, setMapMode] = useState<MapMode>("political");
   const [detailUnit, setDetailUnit] = useState<UnitId | null>(null);
   const [battleProvince, setBattleProvince] = useState<string | null>(null);
-  const [confirmWar, setConfirmWar] = useState(false);
   const coarse = useMemo(isCoarsePointer, []);
   // Panelen för valda enheter: ihopfälld som standard på mobil, utfälld på desktop. Valet sparas.
   const [panelOpen, setPanelOpenState] = useState<boolean>(() => {
@@ -287,7 +285,6 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   useEffect(() => {
     if (selected.length === 0) setMoveMode(false);
   }, [selected]);
-  useEffect(() => setConfirmWar(false), [selectedProvince]);
 
   // --- Ladda kartan ---------------------------------------------------------
   useEffect(() => {
@@ -755,10 +752,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   // --- Panel ------------------------------------------------------------------
   const selUnits = selected.flatMap((id) => state.units[id] ?? []);
   const province = selectedProvince ? state.provinces[selectedProvince] : undefined;
-  const battle = selectedProvince ? state.battles[selectedProvince] : undefined;
-  const provinceStacks = selectedProvince ? buildStacks(state).filter((s) => s.province === selectedProvince) : [];
   const hoverProvince = hover ? state.provinces[hover] : undefined;
-  const selLocations = [...new Set(selUnits.map((u) => u.location))];
 
   return (
     <div className={`mapwrap ${moveMode ? "movemode" : ""} ${selUnits.length > 0 ? "hasselection" : ""}`} ref={wrapRef}>
@@ -850,129 +844,37 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
 
       {/* I flyttläget döljs panelen helt, så att hela kartan går att trycka på. */}
       {selUnits.length > 0 && !moveMode && (
-        <div className={`infobar ${panelOpen ? "" : "collapsed"}`}>
-          <div className="infohead">
-            <button
-              className="collapse"
-              onClick={() => setPanelOpen(!panelOpen)}
-              aria-label={panelOpen ? "Collapse panel" : "Expand panel"}
-              title={panelOpen ? "Collapse" : "Show units"}
-            >
-              {panelOpen ? "▾" : "▴"}
-            </button>
-            <strong onClick={() => setPanelOpen(!panelOpen)}>
-              {selUnits.length === 1 ? selUnits[0]!.name : `${selUnits.length} units selected`}
-            </strong>
-            {!panelOpen && selUnits.length > 1 && <span className="hint">▴ to list</span>}
-            {panelOpen && (
-              <span className="hint">
-                {coarse
-                  ? "Tap more units to add them · Move, then the destination – or long-press a province"
-                  : "Right-click a province to move or attack · Shift+click to add units"}
-              </span>
-            )}
-            <div className="infobuttons">
-              <button className="primary" onClick={() => setMoveMode(true)} title="Move (M)">
-                Move
-              </button>
-              <button onClick={() => selUnits.forEach((u) => onOrder({ type: "halt", unitId: u.id }))} title="Halt (H)">
-                Halt
-              </button>
-              {selUnits.length === 1 && (
-                <button onClick={() => setDetailUnit(selUnits[0]!.id)} title="Combat values (I)">
-                  Details
-                </button>
-              )}
-              <button onClick={() => setSelected([])} title="Deselect (Esc)" aria-label="Deselect">
-                ✕
-              </button>
-            </div>
-          </div>
-          {panelOpen && (
-            <UnitChips
-              state={state}
-              you={you}
-              units={Object.values(state.units).filter((u) => u.owner === you && selLocations.includes(u.location))}
-              selected={selected}
-              onToggle={(id) => setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]))}
-              onDetails={setDetailUnit}
-            />
-          )}
-        </div>
+        <UnitPanel
+          state={state}
+          you={you}
+          selected={selected}
+          coarse={coarse}
+          open={panelOpen}
+          onOpen={setPanelOpen}
+          onToggle={(id) => setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]))}
+          onSelectOnly={(id) => setSelected([id])}
+          onDetails={setDetailUnit}
+          onMove={() => setMoveMode(true)}
+          onHalt={() => selUnits.forEach((u) => onOrder({ type: "halt", unitId: u.id }))}
+          onDeselect={() => setSelected([])}
+        />
       )}
 
       {selUnits.length === 0 && province && (
-        <div className="infobar">
-          <div className="infohead">
-            <strong>{province.name}</strong>
-            <span>
-              {state.nations[province.owner]?.name}
-              {province.controller !== province.owner && ` · occupied by ${state.nations[province.controller]?.name}`}
-              {" · "}
-              {TERRAIN_NAMES[province.terrain] ?? province.terrain}
-              {" · infrastructure "}
-              {Math.round(province.infra * 100)}%
-              {(province.rivers?.length ?? 0) > 0 &&
-                ` · river towards ${province.rivers!.map((r) => state.provinces[r]?.name ?? r).join(", ")}`}
-            </span>
-            <div className="infobuttons">
-              {province.controller !== you && allied(state, you, province.controller) && <span className="allylabel">Ally</span>}
-              {province.controller !== you &&
-                !atWar(state, you, province.controller) &&
-                !allied(state, you, province.controller) &&
-                !state.capitulated.includes(province.controller) &&
-                (warBlocker(state, you, province.controller) ? (
-                  <button disabled title={warBlocker(state, you, province.controller)!}>
-                    Declare war…
-                  </button>
-                ) : confirmWar ? (
-                  <>
-                    <button
-                      className="danger"
-                      onClick={() => {
-                        onOrder({ type: "declareWar", target: province.controller });
-                        setConfirmWar(false);
-                      }}
-                    >
-                      Confirm: declare war on {state.nations[province.controller]?.name}
-                    </button>
-                    {warNote(state, you, province.controller) && <span className="warnote">{warNote(state, you, province.controller)}</span>}
-                  </>
-                ) : (
-                  <button onClick={() => setConfirmWar(true)}>Declare war…</button>
-                ))}
-              <button onClick={() => setSelectedProvince(null)} aria-label="Close">
-                ✕
-              </button>
-            </div>
-          </div>
-          {battle && (
-            <div className="battleinfo">
-              Battle: {battle.attackers.length} attacking vs {battle.defenders.length} defending{" "}
-              <button className="small" onClick={() => setBattleProvince(battle.province)}>
-                Battle details
-              </button>
-            </div>
-          )}
-          {provinceStacks.map((s) => (
-            <UnitChips
-              key={s.owner}
-              state={state}
-              you={you}
-              units={s.units}
-              selected={[]}
-              onDetails={setDetailUnit}
-              onToggle={
-                s.owner === you
-                  ? (id) => {
-                      setSelected([id]);
-                      setSelectedProvince(null);
-                    }
-                  : undefined
-              }
-            />
-          ))}
-        </div>
+        <ProvincePanel
+          key={province.id}
+          state={state}
+          you={you}
+          provinceId={province.id}
+          onClose={() => setSelectedProvince(null)}
+          onOrder={onOrder}
+          onDetails={setDetailUnit}
+          onBattle={setBattleProvince}
+          onSelectUnit={(id) => {
+            setSelected([id]);
+            setSelectedProvince(null);
+          }}
+        />
       )}
     </div>
   );
@@ -1029,67 +931,6 @@ function TooltipText({ state, you, province, preview }: { state: GameState; you:
               ? `No route to ${p.name}`
               : `${p.name}: ${owner} – not at war`;
   return <strong className={`tip-${preview.kind}`}>{line}</strong>;
-}
-
-function UnitChips({
-  state,
-  you,
-  units,
-  selected,
-  onToggle,
-  onDetails,
-}: {
-  state: GameState;
-  you: string;
-  units: GameState["units"][string][];
-  selected: UnitId[];
-  onToggle?: (id: UnitId) => void;
-  onDetails?: (id: UnitId) => void;
-}) {
-  return (
-    <div className="chips">
-      {units.map((u) => {
-        const t = state.unitTypes[u.type] ? statsOf(state, u) : undefined;
-        const org = t ? u.org / t.maxOrg : 0;
-        const brigade = u.brigade ? state.brigadeTypes?.[u.brigade] : undefined;
-        return (
-          <div className="chipwrap" key={u.id}>
-          <button
-            className={`chip ${selected.includes(u.id) ? "on" : ""}`}
-            disabled={!onToggle}
-            onClick={() => onToggle?.(u.id)}
-            title={t?.name}
-          >
-            <SymbolIcon symbol={t?.symbol ?? "infantry"} color={state.nations[u.owner]?.color ?? "#777"} />
-            <span className="chiptext">
-              <span className="chipname">
-                {u.name}
-                {brigade && <span className="chipbrigade" title={brigade.name}> +{brigade.short}</span>}
-              </span>
-              {(u.owner === you || ["attacking", "defending"].includes(unitStatus(state, u).activity)) && (
-                <span className={`chipstatus st-${unitStatus(state, u).activity}`}>
-                  {unitStatus(state, u).text}
-                  {u.owner === you && supplyText(state, u) && (
-                    <span className={supplyAt(state, u) <= 0 ? "nosupply" : "lowsupply"}> · {supplyText(state, u)}</span>
-                  )}
-                </span>
-              )}
-            </span>
-            <span className="chipstat">{Math.round(u.strength)}%</span>
-            <span className="orgbar">
-              <span style={{ width: `${Math.round(org * 100)}%`, background: org > 0.6 ? "#7fc46a" : org > 0.3 ? "#e0c04a" : "#d0573f" }} />
-            </span>
-          </button>
-          {onDetails && (
-            <button className="chipinfo" onClick={() => onDetails(u.id)} title="Combat values (I)" aria-label={`Details for ${u.name}`}>
-              i
-            </button>
-          )}
-          </div>
-        );
-      })}
-    </div>
-  );
 }
 
 export function SymbolIcon({ symbol, color }: { symbol: Parameters<typeof drawSymbol>[1]; color: string }) {

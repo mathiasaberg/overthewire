@@ -699,6 +699,54 @@ LIGHT_ARMOR_NATIONS = {"ITA", "JAP", "POL", "HUN", "ROM", "CHI", "MAN"}
 ARTILLERY_SHARE = {"GER": 0.2, "FRA": 0.25, "SOV": 0.2, "ENG": 0.2, "USA": 0.2, "ITA": 0.1, "JAP": 0.1, "POL": 0.1}
 
 # Molotov–Ribbentrop-pakten (23 augusti 1939). Bryts av Barbarossa (event).
+# Segerpoäng (victory points), ungefär som i HoI2: stormakternas huvudstäder högst, sedan andra
+# huvudstäder och de viktigaste industri-, hamn- och oljestäderna. Övriga huvudstäder får
+# CAPITAL_VP (MAJOR_CAPITAL_VP för stormakterna) om de inte står i listan.
+MAJOR_CAPITAL_VP = 30
+CAPITAL_VP = 5
+VICTORY_POINTS = {
+    # Storbritannien och samväldet
+    "london": 30, "manchester": 5, "birmingham": 5, "glasgow": 3, "ottawa": 5, "montreal": 3, "toronto": 3,
+    "canberra": 5, "sydney": 3, "melbourne": 3, "auckland": 3, "johannesburg": 5, "cape_town": 3,
+    "delhi": 10, "bombay": 5, "calcutta": 5, "singapore": 10, "cairo": 10, "alexandria": 5, "rangoon": 3,
+    # Frankrike
+    "paris": 30, "lyon": 5, "marseille": 5, "lille": 5, "bordeaux": 3, "hanoi": 3, "saigon": 3,
+    # Tyskland
+    "berlin": 30, "hamburg": 5, "munich": 5, "cologne": 5, "essen": 5, "dresden": 3, "leipzig": 3,
+    "vienna": 10, "prague": 10, "konigsberg": 3, "danzig": 3,
+    # Italien
+    "rome": 20, "milan": 5, "turin": 5, "naples": 3,
+    # Sovjetunionen
+    "moscow": 30, "leningrad": 15, "stalingrad": 10, "kiev": 10, "kharkov": 5, "baku": 10, "minsk": 5,
+    "odessa": 5, "sevastopol": 5, "gorky": 5, "sverdlovsk": 5, "murmansk": 3,
+    # USA
+    "washington_d_c": 30, "new_york": 10, "chicago": 5, "detroit": 5, "los_angeles": 5, "san_francisco": 5,
+    "honolulu": 5, "manila": 10,
+    # Japan, Manchukuo och Kina
+    "tokyo": 30, "osaka": 5, "nagoya": 5, "keijo": 5, "hsinking": 5, "harbin": 3,
+    "chungking": 15, "nanking": 10, "shanghai": 10, "peiping": 10, "canton": 5, "hankow": 5,
+    # Övriga Europa och Mellanöstern
+    "warszawa": 15, "krakow": 3, "lodz": 3, "amsterdam": 10, "brussels": 10, "kobenhavn": 5, "oslo": 5,
+    "stockholm": 5, "helsinki": 5, "budapest": 5, "bucharest": 5, "ploiesti": 5, "sofia": 5, "belgrade": 5,
+    "athens": 5, "madrid": 10, "barcelona": 3, "lisbon": 5, "dublin": 5, "ankara": 5, "istanbul": 5,
+    "tehran": 5, "baghdad": 5, "batavia": 5, "bangkok": 5,
+}
+MAJORS = {"GER", "ENG", "FRA", "ITA", "SOV", "USA", "JAP"}
+
+
+def assign_victory_points(scen, by_id):
+    vp = dict(VICTORY_POINTS)
+    for n in scen["nations"]:
+        cap = n.get("capital")
+        if cap and cap not in vp:
+            vp[cap] = MAJOR_CAPITAL_VP if n["tag"] in MAJORS else CAPITAL_VP
+    for entry in scen["provinces"].values():
+        entry.pop("victoryPoints", None)
+    for pid, v in sorted(vp.items()):
+        assert pid in by_id, f"okänd provins för segerpoäng: {pid}"
+        scen["provinces"].setdefault(pid, {})["victoryPoints"] = v
+
+
 PACTS = [["GER", "SOV"]]
 # Brittiska och franska garantier från april 1939 (Polens ersätts av fraktionen Allies).
 GUARANTEES = [["ENG", "GRE"], ["ENG", "ROM"], ["FRA", "GRE"], ["FRA", "ROM"]]
@@ -859,6 +907,7 @@ def main():
     calibrate_industry(scen, provs, controller)
     for pid in YANGTZE_PORTS:
         scen["provinces"].setdefault(pid, {})["port"] = True
+    assign_victory_points(scen, {p["id"]: p for p in provs})
     scen["units"] = units
     scen["wars"] = sorted([sorted(w) for w in WARS])
     scen["militaryAccess"] = [list(a) for a in ACCESS]

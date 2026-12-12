@@ -61,6 +61,8 @@ export const ProvinceSetupSchema = z.object({
   colonial: z.boolean().optional(),
   /** Industrikapacitet (IC). Utan värde räknas den fram ur städernas storlek och infrastrukturen. */
   industry: z.number().min(0).optional(),
+  /** Segerpoäng (victory points) för huvudstäder och viktiga städer. */
+  victoryPoints: z.number().int().min(0).optional(),
   /** Flodhamn som kan ta emot sjöförsörjning trots att provinsen saknar kust (t.ex. Yangtze till Wuhan). */
   port: z.boolean().optional(),
 });

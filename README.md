@@ -45,8 +45,16 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 | Kartläge råvaror / fraktioner | R / G | Knapparna nere till vänster |
 | Paneler: produktion, handel, forskning, diplomati | P, T, F, N | Knapparna nere |
 | Divisionens stridsvärden | I (eller ⓘ på enheten) | ⓘ på enheten |
+| Välj en division ur stapeln | Klick i sidopanelens lista (shift = lägg till/ta bort) | Tryck i listan (lägger till/tar bort) |
 
 Med enheter valda visar muspekaren väg, restid och om det blir anfall innan man klickar.
+
+**Sidopanelen** (som i HoI2) öppnas längs vänsterkanten när man väljer enheter eller en provins; på en smal skärm är den ett fällbart blad längst ner.
+
+- **En division:** styrka, organisation, erfarenhet, nedgrävning och försörjning som mätare, de viktigaste stridsvärdena och stridsberedskapen. ⓘ öppnar alla värden.
+- **Flera divisioner:** sammanlagd mjuk och hård attack och försvar, långsammaste hastigheten och medelvärden, plus listan att välja ur.
+- **Provins:** ägare och ockupant, terräng (med försvarsfaktor), infrastruktur, IC, segerpoäng, befolkning, försörjning, hamn, råvaror per dag, floder, pågående strid och alla divisioner där. Härifrån förklaras krig.
+- **Segerpoäng (victory points)** finns på huvudstäderna (30 för stormakterna, annars 5) och ett hundratal viktiga städer. De visas än så länge bara; kopplingen till kapitulation och fred kommer senare.
 
 Varje counter har en statusikon: blå pil = på väg, röd = anfaller, grön sköld = försvarar, orange bakåtpil = har retirerat, z = omorganiserar. Egna förflyttningar ritas som pilar med ankomsttid vid målet. När du ger en marschorder växer pilen fram längs rutten till målet. Hovra över en counter (desktop) eller välj den för att se vad varje enhet gör.
 

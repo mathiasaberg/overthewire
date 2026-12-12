@@ -174,9 +174,9 @@
     "inf_mg_1937",
     "inf_rifles_1936"
    ],
+   "experience": 10,
    "population": 430000,
-   "manpower": 1500,
-   "experience": 10
+   "manpower": 1500
   },
   {
    "tag": "CHL",
@@ -469,6 +469,7 @@
     "doctrine": 0.2,
     "secret": 0.1
    },
+   "experience": 10,
    "population": 86755,
    "manpower": 1200,
    "mobilization": "extensive",
@@ -476,8 +477,7 @@
    "syntheticRare": 1,
    "stockDays": {
     "rare": 360
-   },
-   "experience": 10
+   }
   },
   {
    "tag": "GRE",
@@ -659,10 +659,10 @@
    "researchBonus": {
     "infantry": 0.1
    },
+   "experience": 5,
    "population": 44300,
    "colonialPopulation": 13297,
-   "manpower": 700,
-   "experience": 5
+   "manpower": 700
   },
   {
    "tag": "JAP",
@@ -693,12 +693,12 @@
    "researchBonus": {
     "infantry": 0.2
    },
+   "experience": 20,
    "population": 72000,
    "colonialPopulation": 28800,
    "manpower": 800,
    "mobilization": "extensive",
-   "syntheticOil": 0.2,
-   "experience": 20
+   "syntheticOil": 0.2
   },
   {
    "tag": "LAT",
@@ -1164,10 +1164,10 @@
     "artillery": 0.2,
     "armor": 0.1
    },
+   "experience": 5,
    "population": 170919,
    "manpower": 3000,
-   "mobilization": "extensive",
-   "experience": 5
+   "mobilization": "extensive"
   },
   {
    "tag": "SPA",
@@ -1407,7 +1407,8 @@
   },
   "peiping": {
    "controller": "JAP",
-   "industry": 0.37
+   "industry": 0.37,
+   "victoryPoints": 10
   },
   "tientsin": {
    "controller": "JAP",
@@ -1580,7 +1581,8 @@
   "nanking": {
    "controller": "JAP",
    "port": true,
-   "industry": 0.37
+   "industry": 0.37,
+   "victoryPoints": 10
   },
   "zhenjiang": {
    "controller": "JAP",
@@ -1606,7 +1608,8 @@
   },
   "shanghai": {
    "controller": "JAP",
-   "industry": 0.37
+   "industry": 0.37,
+   "victoryPoints": 10
   },
   "suzhou": {
    "controller": "JAP",
@@ -1657,7 +1660,8 @@
   "hankow": {
    "controller": "JAP",
    "port": true,
-   "industry": 0.37
+   "industry": 0.37,
+   "victoryPoints": 5
   },
   "xiaogan": {
    "controller": "JAP",
@@ -1708,7 +1712,8 @@
   },
   "canton": {
    "controller": "JAP",
-   "industry": 0.37
+   "industry": 0.37,
+   "victoryPoints": 5
   },
   "shenzhen": {
    "controller": "JAP",
@@ -2010,7 +2015,8 @@
    "colonial": true
   },
   "amsterdam": {
-   "industry": 2.76
+   "industry": 2.76,
+   "victoryPoints": 10
   },
   "anadyr": {
    "industry": 0.15
@@ -2326,7 +2332,8 @@
    "industry": 0.24
   },
   "baku": {
-   "industry": 2.02
+   "industry": 2.02,
+   "victoryPoints": 10
   },
   "balakovo": {
    "industry": 0.4
@@ -2411,7 +2418,8 @@
    "industry": 0.11
   },
   "barcelona": {
-   "industry": 1.37
+   "industry": 1.37,
+   "victoryPoints": 3
   },
   "bari": {
    "industry": 2.33
@@ -2435,7 +2443,8 @@
   },
   "batavia": {
    "industry": 0.83,
-   "colonial": true
+   "colonial": true,
+   "victoryPoints": 5
   },
   "batna": {
    "industry": 0.32,
@@ -2539,7 +2548,8 @@
    "industry": 1.4
   },
   "berlin": {
-   "industry": 5.31
+   "industry": 5.31,
+   "victoryPoints": 30
   },
   "besancon": {
    "industry": 0.56
@@ -2616,7 +2626,8 @@
    "colonial": true
   },
   "birmingham": {
-   "industry": 4.26
+   "industry": 4.26,
+   "victoryPoints": 5
   },
   "bishop": {
    "industry": 0.32
@@ -2663,7 +2674,8 @@
   },
   "bombay": {
    "industry": 0.86,
-   "colonial": true
+   "colonial": true,
+   "victoryPoints": 5
   },
   "bonaire": {
    "industry": 0.06,
@@ -2681,7 +2693,8 @@
    "industry": 1.0
   },
   "bordeaux": {
-   "industry": 1.74
+   "industry": 1.74,
+   "victoryPoints": 3
   },
   "borisoglebsk": {
    "industry": 0.4
@@ -2800,7 +2813,8 @@
    "industry": 0.4
   },
   "brussels": {
-   "industry": 4.47
+   "industry": 4.47,
+   "victoryPoints": 10
   },
   "bryansk": {
    "industry": 0.15
@@ -2818,10 +2832,12 @@
    "industry": 0.79
   },
   "bucharest": {
-   "industry": 1.56
+   "industry": 1.56,
+   "victoryPoints": 5
   },
   "budapest": {
-   "industry": 3.5
+   "industry": 3.5,
+   "victoryPoints": 5
   },
   "bugrino": {
    "industry": 0.05,
@@ -2883,7 +2899,8 @@
   },
   "calcutta": {
    "industry": 0.86,
-   "colonial": true
+   "colonial": true,
+   "victoryPoints": 5
   },
   "calgary": {
    "industry": 2.07
@@ -2900,7 +2917,8 @@
    "colonial": true
   },
   "canberra": {
-   "industry": 0.54
+   "industry": 0.54,
+   "victoryPoints": 5
   },
   "capenda_camulemba": {
    "industry": 0.07,
@@ -3065,7 +3083,8 @@
    "industry": 0.85
   },
   "chicago": {
-   "industry": 4.26
+   "industry": 4.26,
+   "victoryPoints": 5
   },
   "chicoutimi": {
    "industry": 0.41
@@ -3116,7 +3135,8 @@
    "industry": 0.15
   },
   "chungking": {
-   "industry": 0.37
+   "industry": 0.37,
+   "victoryPoints": 15
   },
   "cincinnati": {
    "industry": 4.26
@@ -3157,7 +3177,8 @@
    "colonial": true
   },
   "cologne": {
-   "industry": 5.31
+   "industry": 5.31,
+   "victoryPoints": 5
   },
   "colombo": {
    "industry": 0.32,
@@ -3299,7 +3320,8 @@
   },
   "delhi": {
    "industry": 0.86,
-   "colonial": true
+   "colonial": true,
+   "victoryPoints": 10
   },
   "dembi_dolo": {
    "industry": 0.08,
@@ -3320,7 +3342,8 @@
    "colonial": true
   },
   "detroit": {
-   "industry": 4.26
+   "industry": 4.26,
+   "victoryPoints": 5
   },
   "deva": {
    "industry": 0.31
@@ -3406,7 +3429,8 @@
    "industry": 0.22
   },
   "dresden": {
-   "industry": 3.32
+   "industry": 3.32,
+   "victoryPoints": 3
   },
   "drobeta_turnu_severin": {
    "industry": 0.31
@@ -3536,7 +3560,8 @@
    "industry": 1.99
   },
   "essen": {
-   "industry": 5.31
+   "industry": 5.31,
+   "victoryPoints": 5
   },
   "eure": {
    "industry": 0.21
@@ -3817,7 +3842,8 @@
    "colonial": true
   },
   "glasgow": {
-   "industry": 2.87
+   "industry": 2.87,
+   "victoryPoints": 3
   },
   "glazov": {
    "industry": 0.4
@@ -3850,7 +3876,8 @@
    "colonial": true
   },
   "gorky": {
-   "industry": 2.02
+   "industry": 2.02,
+   "victoryPoints": 5
   },
   "goteborg": {
    "industry": 3.11
@@ -4041,7 +4068,8 @@
    "industry": 2.41
   },
   "hamburg": {
-   "industry": 5.31
+   "industry": 5.31,
+   "victoryPoints": 5
   },
   "hamgyong_namdo": {
    "industry": 0.09,
@@ -4056,13 +4084,15 @@
   },
   "hanoi": {
    "industry": 0.84,
-   "colonial": true
+   "colonial": true,
+   "victoryPoints": 3
   },
   "hanover": {
    "industry": 3.32
   },
   "harbin": {
-   "industry": 0.65
+   "industry": 0.65,
+   "victoryPoints": 3
   },
   "hargeisa": {
    "industry": 0.32,
@@ -4202,7 +4232,8 @@
   },
   "honolulu": {
    "industry": 0.8,
-   "colonial": true
+   "colonial": true,
+   "victoryPoints": 5
   },
   "hoonah": {
    "industry": 0.1,
@@ -4215,7 +4246,8 @@
    "industry": 4.26
   },
   "hsinking": {
-   "industry": 0.65
+   "industry": 0.65,
+   "victoryPoints": 5
   },
   "huambo": {
    "industry": 0.37,
@@ -4728,7 +4760,8 @@
   },
   "keijo": {
    "industry": 1.16,
-   "colonial": true
+   "colonial": true,
+   "victoryPoints": 5
   },
   "kem": {
    "industry": 0.15
@@ -4769,7 +4802,8 @@
    "industry": 0.15
   },
   "kharkov": {
-   "industry": 2.02
+   "industry": 2.02,
+   "victoryPoints": 5
   },
   "khartoum": {
    "industry": 0.86,
@@ -4801,7 +4835,8 @@
    "industry": 0.79
   },
   "kiev": {
-   "industry": 2.02
+   "industry": 2.02,
+   "victoryPoints": 10
   },
   "kiffa": {
    "industry": 0.17,
@@ -4911,7 +4946,8 @@
    "colonial": true
   },
   "konigsberg": {
-   "industry": 1.99
+   "industry": 1.99,
+   "victoryPoints": 3
   },
   "konotop": {
    "industry": 0.4
@@ -4967,7 +5003,8 @@
    "industry": 0.42
   },
   "krakow": {
-   "industry": 1.32
+   "industry": 1.32,
+   "victoryPoints": 3
   },
   "kramatorsk": {
    "industry": 0.4
@@ -5139,10 +5176,12 @@
    "colonial": true
   },
   "leipzig": {
-   "industry": 3.32
+   "industry": 3.32,
+   "victoryPoints": 3
   },
   "leningrad": {
-   "industry": 2.02
+   "industry": 2.02,
+   "victoryPoints": 15
   },
   "leningrad_ii": {
    "industry": 0.15
@@ -5188,7 +5227,8 @@
    "industry": 2.8
   },
   "lille": {
-   "industry": 2.8
+   "industry": 2.8,
+   "victoryPoints": 5
   },
   "lilongwe": {
    "industry": 0.54,
@@ -5236,7 +5276,8 @@
    "colonial": true
   },
   "lodz": {
-   "industry": 0.16
+   "industry": 0.16,
+   "victoryPoints": 3
   },
   "lodz_ii": {
    "industry": 0.16
@@ -5255,7 +5296,8 @@
    "colonial": true
   },
   "london": {
-   "industry": 2.87
+   "industry": 2.87,
+   "victoryPoints": 30
   },
   "londonderry_derry": {
    "industry": 0.57
@@ -5274,7 +5316,8 @@
    "colonial": true
   },
   "los_angeles": {
-   "industry": 4.26
+   "industry": 4.26,
+   "victoryPoints": 5
   },
   "louangphrabang": {
    "industry": 0.17,
@@ -5368,7 +5411,8 @@
    "industry": 1.06
   },
   "lyon": {
-   "industry": 2.8
+   "industry": 2.8,
+   "victoryPoints": 5
   },
   "m_sila": {
    "industry": 0.06,
@@ -5394,7 +5438,8 @@
    "colonial": true
   },
   "madrid": {
-   "industry": 0.1
+   "industry": 0.1,
+   "victoryPoints": 10
   },
   "madurai": {
    "industry": 0.86,
@@ -5522,7 +5567,8 @@
    "colonial": true
   },
   "manchester": {
-   "industry": 2.87
+   "industry": 2.87,
+   "victoryPoints": 5
   },
   "mandalay": {
    "industry": 0.86,
@@ -5582,7 +5628,8 @@
    "colonial": true
   },
   "marseille": {
-   "industry": 2.8
+   "industry": 2.8,
+   "victoryPoints": 5
   },
   "masbate": {
    "industry": 0.04
@@ -5674,7 +5721,8 @@
    "colonial": true
   },
   "melbourne": {
-   "industry": 1.45
+   "industry": 1.45,
+   "victoryPoints": 3
   },
   "melilla": {
    "industry": 0.27
@@ -5734,7 +5782,8 @@
    "industry": 0.4
   },
   "milan": {
-   "industry": 3.73
+   "industry": 3.73,
+   "victoryPoints": 5
   },
   "miles_city": {
    "industry": 0.32
@@ -5768,7 +5817,8 @@
    "industry": 4.26
   },
   "minsk": {
-   "industry": 0.15
+   "industry": 0.15,
+   "victoryPoints": 5
   },
   "minsk_ii": {
    "industry": 0.15
@@ -5840,7 +5890,8 @@
    "industry": 1.05
   },
   "montreal": {
-   "industry": 2.07
+   "industry": 2.07,
+   "victoryPoints": 3
   },
   "monywa": {
    "industry": 0.32,
@@ -5870,7 +5921,8 @@
    "industry": 0.15
   },
   "moscow": {
-   "industry": 2.02
+   "industry": 2.02,
+   "victoryPoints": 30
   },
   "moselle": {
    "industry": 0.21
@@ -5918,13 +5970,15 @@
    "colonial": true
   },
   "munich": {
-   "industry": 5.31
+   "industry": 5.31,
+   "victoryPoints": 5
   },
   "murcia": {
    "industry": 0.51
   },
   "murmansk": {
-   "industry": 0.75
+   "industry": 0.75,
+   "victoryPoints": 3
   },
   "murmansk_ii": {
    "industry": 0.15
@@ -5969,7 +6023,8 @@
    "industry": 2.41
   },
   "nagoya": {
-   "industry": 3.86
+   "industry": 3.86,
+   "victoryPoints": 5
   },
   "nagpur": {
    "industry": 0.86,
@@ -6024,7 +6079,8 @@
    "industry": 0.37
   },
   "naples": {
-   "industry": 3.73
+   "industry": 3.73,
+   "victoryPoints": 3
   },
   "naryan_mar": {
    "industry": 0.15
@@ -6093,7 +6149,8 @@
    "industry": 0.11
   },
   "new_york": {
-   "industry": 4.26
+   "industry": 4.26,
+   "victoryPoints": 10
   },
   "newcastle": {
    "industry": 1.8
@@ -6391,7 +6448,8 @@
    "industry": 0.4
   },
   "odessa": {
-   "industry": 0.85
+   "industry": 0.85,
+   "victoryPoints": 5
   },
   "odessa_ii": {
    "industry": 0.15
@@ -6517,7 +6575,8 @@
    "industry": 0.75
   },
   "osaka": {
-   "industry": 3.86
+   "industry": 3.86,
+   "victoryPoints": 5
   },
   "oshawa": {
    "industry": 0.78
@@ -6535,7 +6594,8 @@
    "industry": 1.99
   },
   "ottawa": {
-   "industry": 2.07
+   "industry": 2.07,
+   "victoryPoints": 5
   },
   "ouagadougou": {
    "industry": 0.84,
@@ -6651,7 +6711,8 @@
    "industry": 1.06
   },
   "paris": {
-   "industry": 2.8
+   "industry": 2.8,
+   "victoryPoints": 30
   },
   "parkes": {
    "industry": 0.11
@@ -6745,7 +6806,8 @@
    "industry": 1.06
   },
   "ploiesti": {
-   "industry": 0.59
+   "industry": 0.59,
+   "victoryPoints": 5
   },
   "plymouth": {
    "industry": 1.08
@@ -6834,7 +6896,8 @@
    "industry": 1.32
   },
   "prague": {
-   "industry": 5.31
+   "industry": 5.31,
+   "victoryPoints": 10
   },
   "primor_ye": {
    "industry": 0.15
@@ -6997,7 +7060,8 @@
   },
   "rangoon": {
    "industry": 0.86,
-   "colonial": true
+   "colonial": true,
+   "victoryPoints": 3
   },
   "rangpur": {
    "industry": 0.32,
@@ -7098,7 +7162,8 @@
    "industry": 0.11
   },
   "rome": {
-   "industry": 3.73
+   "industry": 3.73,
+   "victoryPoints": 20
   },
   "roseau": {
    "industry": 0.06,
@@ -7187,7 +7252,8 @@
   },
   "saigon": {
    "industry": 0.84,
-   "colonial": true
+   "colonial": true,
+   "victoryPoints": 3
   },
   "saint_etienne": {
    "industry": 1.05
@@ -7270,7 +7336,8 @@
    "industry": 4.26
   },
   "san_francisco": {
-   "industry": 4.26
+   "industry": 4.26,
+   "victoryPoints": 5
   },
   "san_juan": {
    "industry": 1.28,
@@ -7386,7 +7453,8 @@
    "colonial": true
   },
   "sevastopol": {
-   "industry": 0.75
+   "industry": 0.75,
+   "victoryPoints": 5
   },
   "severo_kurilsk": {
    "industry": 0.09,
@@ -7524,7 +7592,8 @@
   },
   "singapore": {
    "industry": 0.86,
-   "colonial": true
+   "colonial": true,
+   "victoryPoints": 10
   },
   "sinuiju": {
    "industry": 0.43,
@@ -7668,7 +7737,8 @@
    "industry": 4.26
   },
   "stalingrad": {
-   "industry": 1.26
+   "industry": 1.26,
+   "victoryPoints": 10
   },
   "stalino": {
    "industry": 1.26
@@ -7705,7 +7775,8 @@
    "industry": 1.99
   },
   "stockholm": {
-   "industry": 4.98
+   "industry": 4.98,
+   "victoryPoints": 5
   },
   "stoke": {
    "industry": 1.08
@@ -7800,7 +7871,8 @@
    "colonial": true
   },
   "sverdlovsk": {
-   "industry": 2.02
+   "industry": 2.02,
+   "victoryPoints": 5
   },
   "svobodnyy": {
    "industry": 0.4
@@ -7809,7 +7881,8 @@
    "industry": 0.16
   },
   "sydney": {
-   "industry": 1.45
+   "industry": 1.45,
+   "victoryPoints": 3
   },
   "syktyvkar": {
    "industry": 0.75
@@ -8018,7 +8091,8 @@
    "industry": 1.45
   },
   "tokyo": {
-   "industry": 3.86
+   "industry": 3.86,
+   "victoryPoints": 30
   },
   "toledo": {
    "industry": 1.6
@@ -8049,7 +8123,8 @@
    "industry": 0.85
   },
   "toronto": {
-   "industry": 2.07
+   "industry": 2.07,
+   "victoryPoints": 3
   },
   "torshavn": {
    "industry": 0.11,
@@ -8143,7 +8218,8 @@
    "colonial": true
   },
   "turin": {
-   "industry": 3.73
+   "industry": 3.73,
+   "victoryPoints": 5
   },
   "turkmenabat": {
    "industry": 0.75
@@ -8294,7 +8370,8 @@
    "colonial": true
   },
   "vienna": {
-   "industry": 5.31
+   "industry": 5.31,
+   "victoryPoints": 10
   },
   "vientiane": {
    "industry": 0.52,
@@ -8488,13 +8565,15 @@
    "colonial": true
   },
   "warszawa": {
-   "industry": 2.11
+   "industry": 2.11,
+   "victoryPoints": 15
   },
   "warwickshire": {
    "industry": 0.22
   },
   "washington_d_c": {
-   "industry": 4.26
+   "industry": 4.26,
+   "victoryPoints": 30
   },
   "waterloo": {
    "industry": 0.85
@@ -8909,7 +8988,8 @@
    "industry": 0.06
   },
   "alexandria": {
-   "industry": 0.84
+   "industry": 0.84,
+   "victoryPoints": 5
   },
   "alta_floresta": {
    "industry": 0.06
@@ -8921,7 +9001,8 @@
    "industry": 0.03
   },
   "ankara": {
-   "industry": 0.67
+   "industry": 0.67,
+   "victoryPoints": 5
   },
   "antalya": {
    "industry": 0.05
@@ -8993,7 +9074,8 @@
    "industry": 0.13
   },
   "baghdad": {
-   "industry": 0.36
+   "industry": 0.36,
+   "victoryPoints": 5
   },
   "baguio": {
    "industry": 0.22
@@ -9014,7 +9096,8 @@
    "industry": 0.14
   },
   "bangkok": {
-   "industry": 1.04
+   "industry": 1.04,
+   "victoryPoints": 5
   },
   "banja_luka": {
    "industry": 0.53
@@ -9032,7 +9115,8 @@
    "industry": 0.15
   },
   "basel": {
-   "industry": 2.36
+   "industry": 2.36,
+   "victoryPoints": 5
   },
   "basra": {
    "industry": 0.22
@@ -9044,7 +9128,8 @@
    "industry": 0.77
   },
   "belgrade": {
-   "industry": 1.41
+   "industry": 1.41,
+   "victoryPoints": 5
   },
   "bijar": {
    "industry": 0.07
@@ -9065,7 +9150,8 @@
    "industry": 0.29
   },
   "bogota": {
-   "industry": 0.72
+   "industry": 0.72,
+   "victoryPoints": 5
   },
   "bolu": {
    "industry": 0.13
@@ -9080,7 +9166,8 @@
    "industry": 0.77
   },
   "buenos_aires": {
-   "industry": 2.22
+   "industry": 2.22,
+   "victoryPoints": 5
   },
   "bur_said": {
    "industry": 0.52
@@ -9098,7 +9185,8 @@
    "industry": 0.15
   },
   "cairo": {
-   "industry": 0.84
+   "industry": 0.84,
+   "victoryPoints": 10
   },
   "cali": {
    "industry": 0.72
@@ -9110,10 +9198,12 @@
    "industry": 0.13
   },
   "cape_town": {
-   "industry": 1.15
+   "industry": 1.15,
+   "victoryPoints": 3
   },
   "caracas": {
-   "industry": 0.7
+   "industry": 0.7,
+   "victoryPoints": 5
   },
   "carnarvon": {
    "industry": 0.09
@@ -9305,7 +9395,8 @@
    "industry": 0.39
   },
   "havana": {
-   "industry": 1.18
+   "industry": 1.18,
+   "victoryPoints": 5
   },
   "herat": {
    "industry": 0.13
@@ -9341,7 +9432,8 @@
    "industry": 0.13
   },
   "istanbul": {
-   "industry": 0.67
+   "industry": 0.67,
+   "victoryPoints": 5
   },
   "itaituba": {
    "industry": 0.15
@@ -9356,7 +9448,8 @@
    "industry": 0.18
   },
   "johannesburg": {
-   "industry": 1.15
+   "industry": 1.15,
+   "victoryPoints": 5
   },
   "k_maras": {
    "industry": 0.05
@@ -9365,7 +9458,8 @@
    "industry": 0.05
   },
   "kabul": {
-   "industry": 0.35
+   "industry": 0.35,
+   "victoryPoints": 5
   },
   "kandahar": {
    "industry": 0.22
@@ -9464,10 +9558,12 @@
    "industry": 0.15
   },
   "lima": {
-   "industry": 1.0
+   "industry": 1.0,
+   "victoryPoints": 5
   },
   "lisbon": {
-   "industry": 1.23
+   "industry": 1.23,
+   "victoryPoints": 5
   },
   "ljubljana": {
    "industry": 0.53
@@ -9497,7 +9593,8 @@
    "industry": 0.77
   },
   "manila": {
-   "industry": 0.58
+   "industry": 0.58,
+   "victoryPoints": 10
   },
   "manisa": {
    "industry": 0.05
@@ -9539,7 +9636,8 @@
    "industry": 0.05
   },
   "mexico_city": {
-   "industry": 0.88
+   "industry": 0.88,
+   "victoryPoints": 5
   },
   "monterrey": {
    "industry": 0.88
@@ -9701,7 +9799,8 @@
    "industry": 0.44
   },
   "riyadh": {
-   "industry": 0.18
+   "industry": 0.18,
+   "victoryPoints": 5
   },
   "rize": {
    "industry": 0.25
@@ -9764,7 +9863,8 @@
    "industry": 0.29
   },
   "santiago": {
-   "industry": 2.16
+   "industry": 2.16,
+   "victoryPoints": 5
   },
   "santiago_de_cuba": {
    "industry": 0.74
@@ -9776,7 +9876,8 @@
    "industry": 0.77
   },
   "sao_paulo": {
-   "industry": 0.77
+   "industry": 0.77,
+   "victoryPoints": 5
   },
   "sarajevo": {
    "industry": 0.88
@@ -9854,7 +9955,8 @@
    "industry": 0.13
   },
   "tehran": {
-   "industry": 0.36
+   "industry": 0.36,
+   "victoryPoints": 5
   },
   "thohoyandou": {
    "industry": 0.43
@@ -9981,6 +10083,111 @@
   },
   "zurich": {
    "industry": 3.78
+  },
+  "asuncion": {
+   "victoryPoints": 5
+  },
+  "athens": {
+   "victoryPoints": 5
+  },
+  "auckland": {
+   "victoryPoints": 3
+  },
+  "bratislava": {
+   "victoryPoints": 5
+  },
+  "cochabamba": {
+   "victoryPoints": 5
+  },
+  "danzig": {
+   "victoryPoints": 3
+  },
+  "dublin": {
+   "victoryPoints": 5
+  },
+  "guatemala_city": {
+   "victoryPoints": 5
+  },
+  "guayaquil": {
+   "victoryPoints": 5
+  },
+  "helsinki": {
+   "victoryPoints": 5
+  },
+  "kathmandu": {
+   "victoryPoints": 5
+  },
+  "kaunas": {
+   "victoryPoints": 5
+  },
+  "kobenhavn": {
+   "victoryPoints": 5
+  },
+  "kyzyl": {
+   "victoryPoints": 5
+  },
+  "lhasa": {
+   "victoryPoints": 5
+  },
+  "luxembourg": {
+   "victoryPoints": 5
+  },
+  "managua": {
+   "victoryPoints": 5
+  },
+  "monrovia": {
+   "victoryPoints": 5
+  },
+  "montevideo": {
+   "victoryPoints": 5
+  },
+  "muscat": {
+   "victoryPoints": 5
+  },
+  "oslo": {
+   "victoryPoints": 5
+  },
+  "panama_city": {
+   "victoryPoints": 5
+  },
+  "port_au_prince": {
+   "victoryPoints": 5
+  },
+  "reykjavik": {
+   "victoryPoints": 5
+  },
+  "riga": {
+   "victoryPoints": 5
+  },
+  "san_jose": {
+   "victoryPoints": 5
+  },
+  "san_salvador": {
+   "victoryPoints": 5
+  },
+  "sanaa": {
+   "victoryPoints": 5
+  },
+  "santo_domingo": {
+   "victoryPoints": 5
+  },
+  "sofia": {
+   "victoryPoints": 5
+  },
+  "tallinn": {
+   "victoryPoints": 5
+  },
+  "tegucigalpa": {
+   "victoryPoints": 5
+  },
+  "thimphu": {
+   "victoryPoints": 5
+  },
+  "tihwa": {
+   "victoryPoints": 5
+  },
+  "ulaanbaatar": {
+   "victoryPoints": 5
   }
  },
  "units": [

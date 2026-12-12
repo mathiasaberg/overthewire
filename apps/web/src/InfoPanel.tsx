@@ -1,0 +1,467 @@
+import {
+  allied,
+  atWar,
+  condition,
+  OCCUPIED_IC_SHARE,
+  RESOURCE_NAMES,
+  RESOURCES,
+  statsOf,
+  supplyAt,
+  TERRAIN_DEFENSE,
+  warBlocker,
+  type GameState,
+  type NationTag,
+  type Order,
+  type Unit,
+  type UnitId,
+} from "@otw/sim";
+import { useState } from "react";
+import { warNote } from "./DiplomacyPanel.js";
+import { ResourceIcon, SymbolIcon, TERRAIN_NAMES } from "./map/MapCanvas.js";
+import { supplyText, unitStatus } from "./status.js";
+import { Meter } from "./UnitView.js";
+
+/*
+ * Sidopanelen till vänster (som i HoI2): visar de valda divisionerna eller den valda provinsen.
+ * På en smal skärm blir den ett fällbart blad längst ner i stället (se .sidepanel i styles.css).
+ */
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
+const pct = (v: number) => `${Math.round(v * 100)}%`;
+
+function Flag({ state, tag }: { state: GameState; tag: NationTag }) {
+  return <span className="sideflag" style={{ background: state.nations[tag]?.color ?? "#777" }} />;
+}
+
+/** Snabbvy för en division: mätare och de viktigaste stridsvärdena. Fördjupning via ⓘ. */
+function UnitCard({ state, you, unit, onDetails }: { state: GameState; you: NationTag; unit: Unit; onDetails: (id: UnitId) => void }) {
+  const t = statsOf(state, unit);
+  const type = state.unitTypes[unit.type];
+  const brigade = unit.brigade ? state.brigadeTypes?.[unit.brigade] : undefined;
+  const own = unit.owner === you;
+  const supply = supplyAt(state, unit);
+  const status = unitStatus(state, unit);
+  const stats: [string, string, string][] = [
+    ["Soft attack", r1(t.softAttack).toString(), "Firepower against soft targets (infantry, cavalry)"],
+    ["Hard attack", r1(t.hardAttack).toString(), "Firepower against hard targets (armour)"],
+    ["Defence", r1(t.defense).toString(), "Reduces losses when defending"],
+    ["Toughness", r1(t.toughness).toString(), "Reduces losses when attacking"],
+    ["Softness", pct(t.softness), "Share of the division that is a soft target"],
+    ["Speed", `${r1(t.speed)} km/h`, "On plains with full infrastructure"],
+    ["Morale", `×${r1(t.morale ?? 1)}`, "How fast organisation recovers"],
+    ["Readiness", pct(condition(state, unit)), "Strength × organisation × supply × quality × experience"],
+  ];
+  return (
+    <div className="unitcard">
+      <div className="unitcardhead">
+        <SymbolIcon symbol={t.symbol} color={state.nations[unit.owner]?.color ?? "#777"} />
+        <div>
+          <div className="ucname">{unit.name}</div>
+          <div className="ucsub">
+            {type?.name ?? unit.type}
+            {brigade && <> · +{brigade.name}</>}
+          </div>
+        </div>
+        <button className="chipinfo big" onClick={() => onDetails(unit.id)} title="All combat values (I)" aria-label={`Details for ${unit.name}`}>
+          i
+        </button>
+      </div>
+      {(own || status.activity === "attacking" || status.activity === "defending") && (
+        <div className={`ucstatus st-${status.activity}`}>
+          {status.text}
+          {own && supplyText(state, unit) && <span className={supply <= 0 ? "nosupply" : "lowsupply"}> · {supplyText(state, unit)}</span>}
+        </div>
+      )}
+      <div className="unitmeters">
+        <Meter label="Strength" value={unit.strength / 100} text={`${Math.round(unit.strength)}%`} />
+        <Meter label="Organisation" value={unit.org / t.maxOrg} text={`${Math.round(unit.org)}/${Math.round(t.maxOrg)}`} />
+        <Meter label="Experience" value={(unit.experience ?? 0) / 100} text={`${Math.round(unit.experience ?? 0)}`} />
+        <Meter label="Entrenchment" value={unit.entrench ?? 0} text={pct(unit.entrench ?? 0)} />
+        {own && <Meter label="Supply" value={supply} text={pct(supply)} />}
+      </div>
+      <dl className="sidestats">
+        {stats.map(([k, v, help]) => (
+          <div key={k} title={help}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+/** Summering för flera divisioner: sammanlagd eldkraft och svagaste länken. */
+function GroupSummary({ state, units }: { state: GameState; units: Unit[] }) {
+  let sa = 0,
+    ha = 0,
+    def = 0,
+    str = 0,
+    org = 0,
+    speed = Infinity;
+  for (const u of units) {
+    const t = statsOf(state, u);
+    const f = u.strength / 100;
+    sa += t.softAttack * f;
+    ha += t.hardAttack * f;
+    def += t.defense * f;
+    str += u.strength;
+    org += u.org / t.maxOrg;
+    speed = Math.min(speed, t.speed);
+  }
+  const n = Math.max(1, units.length);
+  return (
+    <dl className="sidestats">
+      <div title="Sum over the selected divisions, scaled by strength">
+        <dt>Soft attack</dt>
+        <dd>{r1(sa)}</dd>
+      </div>
+      <div title="Sum over the selected divisions, scaled by strength">
+        <dt>Hard attack</dt>
+        <dd>{r1(ha)}</dd>
+      </div>
+      <div title="Sum over the selected divisions, scaled by strength">
+        <dt>Defence</dt>
+        <dd>{r1(def)}</dd>
+      </div>
+      <div title="The slowest division sets the pace">
+        <dt>Speed</dt>
+        <dd>{units.length ? `${r1(speed)} km/h` : "–"}</dd>
+      </div>
+      <div>
+        <dt>Avg strength</dt>
+        <dd>{Math.round(str / n)}%</dd>
+      </div>
+      <div>
+        <dt>Avg org</dt>
+        <dd>{pct(org / n)}</dd>
+      </div>
+    </dl>
+  );
+}
+
+export function UnitPanel({
+  state,
+  you,
+  selected,
+  coarse,
+  open,
+  onOpen,
+  onToggle,
+  onSelectOnly,
+  onDetails,
+  onMove,
+  onHalt,
+  onDeselect,
+}: {
+  state: GameState;
+  you: NationTag;
+  selected: UnitId[];
+  coarse: boolean;
+  open: boolean;
+  onOpen: (open: boolean) => void;
+  onToggle: (id: UnitId) => void;
+  /** Välj bara den här divisionen (vanligt klick i listan, som i HoI2). */
+  onSelectOnly: (id: UnitId) => void;
+  onDetails: (id: UnitId) => void;
+  onMove: () => void;
+  onHalt: () => void;
+  onDeselect: () => void;
+}) {
+  const units = selected.flatMap((id) => state.units[id] ?? []);
+  const locations = [...new Set(units.map((u) => u.location))];
+  const nearby = Object.values(state.units).filter((u) => u.owner === you && locations.includes(u.location));
+  const single = units.length === 1 ? units[0]! : undefined;
+  const others = single ? nearby.filter((u) => u.id !== single.id) : nearby;
+  const where = locations.length === 1 ? state.provinces[locations[0]!]?.name : `${locations.length} provinces`;
+
+  return (
+    <aside className={`sidepanel ${open ? "" : "collapsed"}`} aria-label="Selected units">
+      <div className="sidehead">
+        <button className="collapse" onClick={() => onOpen(!open)} aria-label={open ? "Collapse panel" : "Expand panel"} title={open ? "Collapse" : "Expand"}>
+          {open ? "▾" : "▴"}
+        </button>
+        <div className="sidetitle" onClick={() => onOpen(!open)}>
+          <strong>{single ? single.name : `${units.length} divisions`}</strong>
+          <span>{where}</span>
+        </div>
+        <button onClick={onDeselect} title="Deselect (Esc)" aria-label="Deselect">
+          ✕
+        </button>
+      </div>
+      <div className="sidebuttons">
+        <button className="primary" onClick={onMove} title="Move (M)">
+          Move
+        </button>
+        <button onClick={onHalt} title="Halt (H)">
+          Halt
+        </button>
+      </div>
+      {/* Fälld panel (bara på smal skärm) döljer innehållet med CSS. */}
+      <div className="sidebody">
+        {single ? <UnitCard state={state} you={you} unit={single} onDetails={onDetails} /> : <GroupSummary state={state} units={units} />}
+        {others.length > 0 && (
+          <>
+            <h4>{single ? "Also here" : "Divisions"}</h4>
+            <UnitChips state={state} you={you} units={others} selected={selected} onToggle={(id, additive) => (additive || coarse ? onToggle(id) : onSelectOnly(id))} onDetails={onDetails} />
+          </>
+        )}
+        <p className="sidehint">
+          {coarse
+            ? "Tap more units to add them · Move, then the destination – or long-press a province"
+            : "Right-click a province to move or attack · Click a division in the list to pick it, Shift+click to add · I for details"}
+        </p>
+      </div>
+    </aside>
+  );
+}
+
+export function ProvincePanel({
+  state,
+  you,
+  provinceId,
+  onClose,
+  onOrder,
+  onSelectUnit,
+  onDetails,
+  onBattle,
+}: {
+  state: GameState;
+  you: NationTag;
+  provinceId: string;
+  onClose: () => void;
+  onOrder: (o: Order) => void;
+  onSelectUnit: (id: UnitId) => void;
+  onDetails: (id: UnitId) => void;
+  onBattle: (province: string) => void;
+}) {
+  const [confirmWar, setConfirmWar] = useState(false);
+  const p = state.provinces[provinceId];
+  if (!p) return null;
+  const battle = state.battles[provinceId];
+  const occupied = p.controller !== p.owner;
+  const friendly = p.controller === you || allied(state, you, p.controller);
+  const supply = friendly ? state.supply?.[p.controller]?.[provinceId] : undefined;
+  const ic = p.industry ?? 0.5;
+  const resources = RESOURCES.filter((r) => (p.resources?.[r] ?? 0) > 0);
+  const capitalOf = Object.values(state.nations).find((n) => n.capital === provinceId);
+  const here = Object.values(state.units).filter((u) => u.location === provinceId);
+  const owners = [...new Set(here.map((u) => u.owner))].sort((a, b) => Number(b === you) - Number(a === you));
+  const c = p.controller;
+  const canDeclare = c !== you && !atWar(state, you, c) && !allied(state, you, c) && !state.capitulated.includes(c);
+  const blocker = canDeclare ? warBlocker(state, you, c) : null;
+
+  return (
+    <aside className="sidepanel" aria-label={p.name}>
+      <div className="sidehead">
+        <div className="sidetitle">
+          <strong>
+            {p.name}
+            {capitalOf && (
+              <span className="capitalstar" title={`Capital of ${capitalOf.name}`}>
+                {" "}
+                ★
+              </span>
+            )}
+          </strong>
+          <span>
+            <Flag state={state} tag={p.owner} /> {state.nations[p.owner]?.name ?? p.owner}
+            {occupied && (
+              <>
+                {" · occupied by "}
+                <Flag state={state} tag={c} /> {state.nations[c]?.name ?? c}
+              </>
+            )}
+          </span>
+        </div>
+        <button onClick={onClose} aria-label="Close">
+          ✕
+        </button>
+      </div>
+      <div className="sidebody">
+        <dl className="sidestats">
+          <div title="Terrain multiplies the defender's protection">
+            <dt>Terrain</dt>
+            <dd>
+              {TERRAIN_NAMES[p.terrain] ?? p.terrain}
+              {TERRAIN_DEFENSE[p.terrain] !== 1 && <span className="dim"> ×{TERRAIN_DEFENSE[p.terrain]}</span>}
+            </dd>
+          </div>
+          <div title="Infrastructure speeds up movement and supply">
+            <dt>Infrastructure</dt>
+            <dd>{pct(p.infra)}</dd>
+          </div>
+          <div title={occupied ? `The occupier gets ${pct(OCCUPIED_IC_SHARE)} of it` : "Industrial capacity"}>
+            <dt>Industry</dt>
+            <dd>
+              {r1(ic)} IC{occupied && <span className="dim"> ({r1(ic * OCCUPIED_IC_SHARE)} used)</span>}
+            </dd>
+          </div>
+          <div title="Victory points: capitals and key cities">
+            <dt>Victory points</dt>
+            <dd>{p.victoryPoints ?? 0}</dd>
+          </div>
+          <div title="Population gives manpower to the owner">
+            <dt>Population</dt>
+            <dd>
+              {formatPopulation(p.population ?? 0)}
+              {p.colonial && <span className="dim"> colony</span>}
+            </dd>
+          </div>
+          {supply !== undefined && (
+            <div title="Supply that reaches divisions here">
+              <dt>Supply</dt>
+              <dd className={supply <= 0 ? "nosupply" : supply < 1 ? "lowsupply" : ""}>{pct(supply)}</dd>
+            </div>
+          )}
+          {(p.coastal || p.port) && (
+            <div>
+              <dt>Harbour</dt>
+              <dd>{p.port ? "River port" : "Coast"}</dd>
+            </div>
+          )}
+        </dl>
+        {resources.length > 0 && (
+          <>
+            <h4>Resources per day</h4>
+            <div className="sideres">
+              {resources.map((r) => (
+                <span key={r} title={RESOURCE_NAMES[r]}>
+                  <ResourceIcon resource={r} /> {fmtAmount(p.resources![r]!)} <span className="dim">{RESOURCE_NAMES[r]}</span>
+                </span>
+              ))}
+            </div>
+          </>
+        )}
+        {(p.rivers?.length ?? 0) > 0 && (
+          <p className="sidenote">River towards {p.rivers!.map((r) => state.provinces[r]?.name ?? r).join(", ")} – attacks across it are weakened.</p>
+        )}
+
+        {battle && (
+          <div className="sidebattle">
+            <strong>Battle</strong> {battle.attackers.length} attacking vs {battle.defenders.length} defending
+            <button className="small" onClick={() => onBattle(provinceId)}>
+              Battle details
+            </button>
+          </div>
+        )}
+
+        {owners.map((o) => (
+          <div key={o}>
+            <h4>
+              <Flag state={state} tag={o} /> {o === you ? "Your divisions" : (state.nations[o]?.name ?? o)}
+            </h4>
+            <UnitChips
+              state={state}
+              you={you}
+              units={here.filter((u) => u.owner === o)}
+              selected={[]}
+              onDetails={onDetails}
+              onToggle={o === you ? onSelectUnit : undefined}
+            />
+          </div>
+        ))}
+
+        {c !== you && allied(state, you, c) && <p className="sidenote allylabel">Allied with you</p>}
+        {canDeclare && (
+          <div className="sideactions">
+            {blocker ? (
+              <button disabled title={blocker}>
+                Declare war…
+              </button>
+            ) : confirmWar ? (
+              <>
+                <button
+                  className="danger"
+                  onClick={() => {
+                    onOrder({ type: "declareWar", target: c });
+                    setConfirmWar(false);
+                  }}
+                >
+                  Confirm: declare war on {state.nations[c]?.name}
+                </button>
+                <button onClick={() => setConfirmWar(false)}>Cancel</button>
+                {warNote(state, you, c) && <span className="warnote">{warNote(state, you, c)}</span>}
+              </>
+            ) : (
+              <button onClick={() => setConfirmWar(true)}>Declare war on {state.nations[c]?.name}…</button>
+            )}
+            {blocker && <span className="warnote">{blocker}</span>}
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+function fmtAmount(v: number): string {
+  return v >= 10 ? String(Math.round(v)) : v >= 1 ? String(r1(v)) : v.toFixed(2);
+}
+
+function formatPopulation(k: number): string {
+  if (k >= 1000) return `${r1(k / 1000)} million`;
+  return `${Math.round(k)}k`;
+}
+
+export function UnitChips({
+  state,
+  you,
+  units,
+  selected,
+  onToggle,
+  onDetails,
+}: {
+  state: GameState;
+  you: string;
+  units: Unit[];
+  selected: UnitId[];
+  /** additive: shift/ctrl/cmd hölls ner (lägg till eller ta bort i stället för att välja bara den). */
+  onToggle?: (id: UnitId, additive: boolean) => void;
+  onDetails?: (id: UnitId) => void;
+}) {
+  return (
+    <div className="chips">
+      {units.map((u) => {
+        const t = state.unitTypes[u.type] ? statsOf(state, u) : undefined;
+        const org = t ? u.org / t.maxOrg : 0;
+        const brigade = u.brigade ? state.brigadeTypes?.[u.brigade] : undefined;
+        const st = unitStatus(state, u);
+        return (
+          <div className="chipwrap" key={u.id}>
+            <button className={`chip ${selected.includes(u.id) ? "on" : ""}`} disabled={!onToggle} onClick={(e) => onToggle?.(u.id, e.shiftKey || e.ctrlKey || e.metaKey)} title={t?.name}>
+              <SymbolIcon symbol={t?.symbol ?? "infantry"} color={state.nations[u.owner]?.color ?? "#777"} />
+              <span className="chiptext">
+                <span className="chipname">
+                  {u.name}
+                  {brigade && (
+                    <span className="chipbrigade" title={brigade.name}>
+                      {" "}
+                      +{brigade.short}
+                    </span>
+                  )}
+                </span>
+                {(u.owner === you || st.activity === "attacking" || st.activity === "defending") && (
+                  <span className={`chipstatus st-${st.activity}`}>
+                    {st.text}
+                    {u.owner === you && supplyText(state, u) && (
+                      <span className={supplyAt(state, u) <= 0 ? "nosupply" : "lowsupply"}> · {supplyText(state, u)}</span>
+                    )}
+                  </span>
+                )}
+              </span>
+              <span className="chipstat">{Math.round(u.strength)}%</span>
+              <span className="orgbar">
+                <span style={{ width: `${Math.round(org * 100)}%`, background: org > 0.6 ? "#7fc46a" : org > 0.3 ? "#e0c04a" : "#d0573f" }} />
+              </span>
+            </button>
+            {onDetails && (
+              <button className="chipinfo" onClick={() => onDetails(u.id)} title="Combat values (I)" aria-label={`Details for ${u.name}`}>
+                i
+              </button>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

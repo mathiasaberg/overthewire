@@ -182,7 +182,7 @@ export function UnitView({
   );
 }
 
-function Meter({ label, value, text }: { label: string; value: number; text: string }) {
+export function Meter({ label, value, text }: { label: string; value: number; text: string }) {
   const v = Math.max(0, Math.min(1, value));
   return (
     <div className="meter">
