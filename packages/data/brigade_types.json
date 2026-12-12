@@ -1,0 +1,7 @@
+[
+  { "id": "artillery", "name": "Artillery Brigade", "short": "A", "softAttack": 2, "hardAttack": 0.5, "speedFactor": 0.9, "cost": 150, "buildDays": 20, "manpower": 3, "supplyUse": 0.1 },
+  { "id": "anti_tank", "name": "Anti-Tank Brigade", "short": "AT", "hardAttack": 2, "defense": 0.5, "requires": "art_at_guns_1938", "cost": 150, "buildDays": 20, "manpower": 3, "supplyUse": 0.1 },
+  { "id": "engineers", "name": "Engineer Brigade", "short": "E", "entrenchFactor": 2, "riverFactor": 0.5, "cost": 120, "buildDays": 20, "manpower": 3, "supplyUse": 0.08 },
+  { "id": "rocket_artillery", "name": "Rocket Artillery Brigade", "short": "R", "softAttack": 3, "requires": "art_rockets_1941", "cost": 200, "buildDays": 25, "manpower": 3, "supplyUse": 0.15 },
+  { "id": "sp_artillery", "name": "Self-Propelled Artillery Brigade", "short": "SP", "softAttack": 2, "hardAttack": 1, "requires": "art_self_propelled_1941", "cost": 250, "buildDays": 30, "manpower": 3, "supplyUse": 0.15, "oilUse": 0.2 }
+]

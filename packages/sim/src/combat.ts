@@ -1,17 +1,21 @@
 /**
- * Strid. Avgörs timvis per provins.
+ * Strid. Avgörs timvis per provins (se plan/design-enheter-strid.md).
  *
  * - Anfallare: enheter vars nästa steg är provinsen och som är i krig med någon som står där.
  * - Försvarare: enheter i provinsen som är i krig med någon av anfallarna.
- * - Skada beror på anfall/försvar × styrka × organisation, terräng och lite slump.
- *   Skadan tas mest på organisationen och lite på styrkan.
+ * - Eld: mjuk attack × motståndarnas mjukhet + hård attack × (1 − mjukhet), gånger styrka,
+ *   organisation, försörjning, truppkvalitet och erfarenhet (anfall över stor flod × 0,6).
+ *   Staplingsstraff över 8 divisioner per sida; +10 % för kombinerade vapen.
+ * - Skada: varje enhet får sin andel (efter styrka) av motståndarnas eld, minskad av sitt försvar
+ *   (försvarare, gånger nedgrävning) eller sin tålighet (anfallare): × 1 ÷ (1 + värde ÷ 6).
+ *   Terrängen gör anfallarnas förluster större. Skadan tas mest på organisationen.
  * - Försvarare med slut på organisation retirerar till en egen grannprovins. Finns ingen
  *   sådan är de inringade och förintas. Anfallare med slut på organisation avbryter anfallet.
  */
 import { atWar, hasAccess } from "./diplomacy.js";
 import { nextRandom } from "./rng.js";
 import { supplyCombatFactor } from "./supply.js";
-import { unitTypeOf } from "./research.js";
+import { statsOf } from "./research.js";
 import type { Battle, GameState, ProvinceId, Terrain, Unit, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -31,19 +35,66 @@ export const TERRAIN_DEFENSE: Record<Terrain, number> = {
 /** Anfall över en stor flod: anfallskraften multipliceras med detta. */
 export const RIVER_ATTACK_FACTOR = 0.6;
 
-const ATTACK_K = 0.18; // skada per anfallspoäng och timme
-const DEFENSE_K = 0.13; // skada per försvarspoäng och timme
+/** Skada per eldpoäng och timme, mot försvarare respektive anfallare (före försvar/tålighet). */
+const DAMAGE_TO_DEFENDERS = 0.36;
+const DAMAGE_TO_ATTACKERS = 0.325;
+/** Försvar eller tålighet som halverar skadan. */
+const MITIGATION_REF = 6;
 const ORG_LOSS = 1.0; // organisationsförlust per skadepoäng
 const STR_LOSS = 0.2; // styrkeförlust per skadepoäng
+/** Divisioner per sida som räknas fullt; varje division därutöver räknas så här mycket. */
+export const STACK_LIMIT = 8;
+const STACK_EXTRA = 0.5;
+/** Extra eld för en sida med både pansar och infanteri. */
+export const COMBINED_ARMS_BONUS = 0.1;
+const ARMOR_SOFTNESS = 0.5;
+const INFANTRY_SOFTNESS = 0.8;
+/** Nedgrävning: högsta försvarsbonus och dagar till full nedgrävning. */
+export const ENTRENCH_MAX_BONUS = 0.3;
+export const ENTRENCH_DAYS = 10;
+/** Erfarenhet: eldbonus vid 100 och tillväxt per stridstimme. */
+export const EXPERIENCE_MAX_BONUS = 0.25;
+const EXPERIENCE_PER_HOUR = 0.1;
 
 function sortedIds(record: Record<string, unknown>) {
   return Object.keys(record).sort();
 }
 
-export function power(state: GameState, u: Unit, stat: "attack" | "defense") {
-  const t = unitTypeOf(state, u.owner, u.type);
+/** Stridsduglighet: styrka × organisation × försörjning × truppkvalitet × erfarenhet. */
+export function condition(state: GameState, u: Unit): number {
+  const t = statsOf(state, u);
   const quality = state.nations[u.owner]?.quality ?? 1;
-  return t[stat] * (u.strength / 100) * (0.4 + 0.6 * (u.org / t.maxOrg)) * supplyCombatFactor(state, u) * quality;
+  return (
+    (u.strength / 100) *
+    (0.4 + 0.6 * (u.org / t.maxOrg)) *
+    supplyCombatFactor(state, u) *
+    quality *
+    (1 + (EXPERIENCE_MAX_BONUS * (u.experience ?? 0)) / 100)
+  );
+}
+
+/** Eld mot mål med en viss mjukhet (0–1). */
+export function fireAt(state: GameState, u: Unit, softness: number): number {
+  const t = statsOf(state, u);
+  return (t.softAttack * softness + t.hardAttack * (1 - softness)) * condition(state, u);
+}
+
+export function entrenchFactor(u: Unit): number {
+  return 1 + ENTRENCH_MAX_BONUS * (u.entrench ?? 0);
+}
+
+/** Andel kvar av skadan för ett försvar eller en tålighet. */
+export function mitigation(value: number): number {
+  return 1 / (1 + value / MITIGATION_REF);
+}
+
+/**
+ * Ungefärlig kraft för AI:ns jämförelser: anfall = eld mot mjuka mål, försvar = försvar ×
+ * nedgrävning × stridsduglighet.
+ */
+export function power(state: GameState, u: Unit, stat: "attack" | "defense") {
+  if (stat === "attack") return fireAt(state, u, 1);
+  return statsOf(state, u).defense * entrenchFactor(u) * condition(state, u);
 }
 
 /** Hittar alla pågående strider utifrån enheternas lägen och vägar. */
@@ -79,15 +130,102 @@ export function findBattles(state: GameState): Record<ProvinceId, Battle> {
   return battles;
 }
 
-function distribute(state: GameState, ids: UnitId[], damage: number) {
-  const units = ids.map((id) => state.units[id]!).filter(Boolean);
+function damageUnit(u: Unit, damage: number) {
+  u.org = Math.max(0, u.org - damage * ORG_LOSS);
+  u.strength = Math.max(0, u.strength - damage * STR_LOSS);
+}
+
+export interface UnitInBattle {
+  id: UnitId;
+  /** Enhetens eld efter flod (före stapling och kombinerade vapen). */
+  fire: number;
+  /** Försvar (försvarare, med nedgrävning) eller tålighet (anfallare). */
+  protection: number;
+  /** Förväntad skada per timme (organisation; styrkan tar en femtedel). */
+  damage: number;
+  crossesRiver: boolean;
+}
+
+export interface SideReport {
+  units: UnitInBattle[];
+  /** Mjukhet (snitt viktat efter styrka). */
+  softness: number;
+  /** Eld före stapling och kombinerade vapen. */
+  rawFire: number;
+  stacking: number;
+  combinedArms: boolean;
+  /** Eld efter alla modifierare. */
+  fire: number;
+}
+
+export interface BattleReport {
+  province: ProvinceId;
+  terrain: Terrain;
+  terrainFactor: number;
+  attackers: SideReport;
+  defenders: SideReport;
+}
+
+function softnessOf(state: GameState, units: Unit[]): number {
   const total = units.reduce((s, u) => s + u.strength, 0);
-  if (total <= 0) return;
-  for (const u of units) {
-    const share = damage * (u.strength / total);
-    u.org = Math.max(0, u.org - share * ORG_LOSS);
-    u.strength = Math.max(0, u.strength - share * STR_LOSS);
-  }
+  if (total <= 0) return 1;
+  return units.reduce((s, u) => s + statsOf(state, u).softness * u.strength, 0) / total;
+}
+
+function sideModifiers(state: GameState, units: Unit[]): { stacking: number; combinedArms: boolean } {
+  const n = units.length;
+  const stacking = n <= STACK_LIMIT ? 1 : (STACK_LIMIT + (n - STACK_LIMIT) * STACK_EXTRA) / n;
+  const soft = units.map((u) => statsOf(state, u).softness);
+  const combinedArms = soft.some((x) => x <= ARMOR_SOFTNESS) && soft.some((x) => x >= INFANTRY_SOFTNESS);
+  return { stacking, combinedArms };
+}
+
+/**
+ * Stridens siffror utan slump: eld, modifierare och förväntad skada per enhet och timme.
+ * Används av resolveBattles och av stridsvyn i klienten.
+ */
+export function battleReport(state: GameState, b: Battle): BattleReport {
+  const province = state.provinces[b.province]!;
+  const attackers = b.attackers.map((id) => state.units[id]).filter((u): u is Unit => !!u);
+  const defenders = b.defenders.map((id) => state.units[id]).filter((u): u is Unit => !!u);
+  const terrainFactor = TERRAIN_DEFENSE[province.terrain];
+  const softA = softnessOf(state, attackers);
+  const softD = softnessOf(state, defenders);
+
+  const side = (units: Unit[], targetSoftness: number, attacking: boolean) => {
+    const list = units.map((u) => {
+      const river = attacking && crossesRiver(state, u.location, b.province);
+      const riverFactor = river ? 1 - (1 - RIVER_ATTACK_FACTOR) * (brigadeOf(state, u)?.riverFactor ?? 1) : 1;
+      const t = statsOf(state, u);
+      return {
+        id: u.id,
+        fire: fireAt(state, u, targetSoftness) * riverFactor,
+        protection: attacking ? t.toughness : t.defense * entrenchFactor(u),
+        damage: 0,
+        crossesRiver: river,
+      };
+    });
+    const rawFire = list.reduce((s, x) => s + x.fire, 0);
+    const mods = sideModifiers(state, units);
+    const fire = rawFire * mods.stacking * (mods.combinedArms ? 1 + COMBINED_ARMS_BONUS : 1);
+    return { units: list, softness: attacking ? softA : softD, rawFire, fire, ...mods };
+  };
+  const A = side(attackers, softD, true);
+  const D = side(defenders, softA, false);
+  // Skada: varje enhet får sin andel (efter styrka) av motståndarnas eld.
+  const share = (units: Unit[]) => {
+    const total = units.reduce((s, u) => s + u.strength, 0);
+    return (u: Unit) => (total > 0 ? u.strength / total : 0);
+  };
+  const shD = share(defenders);
+  D.units.forEach((x, i) => (x.damage = A.fire * DAMAGE_TO_DEFENDERS * shD(defenders[i]!) * mitigation(x.protection)));
+  const shA = share(attackers);
+  A.units.forEach((x, i) => (x.damage = D.fire * DAMAGE_TO_ATTACKERS * terrainFactor * shA(attackers[i]!) * mitigation(x.protection)));
+  return { province: b.province, terrain: province.terrain, terrainFactor, attackers: A, defenders: D };
+}
+
+export function brigadeOf(state: GameState, u: Unit) {
+  return u.brigade ? state.brigadeTypes?.[u.brigade] : undefined;
 }
 
 /** Väljer reträttprovins: egen, utan fiender, helst utan pågående strid. */
@@ -133,17 +271,15 @@ export function resolveBattles(state: GameState, events: SimEvent[]) {
       delete battles[pid];
       continue;
     }
-    const ap = b.attackers.reduce((s, id) => {
-      const u = state.units[id]!;
-      return s + power(state, u, "attack") * (crossesRiver(state, u.location, pid) ? RIVER_ATTACK_FACTOR : 1);
-    }, 0);
-    const dp =
-      b.defenders.reduce((s, id) => s + power(state, state.units[id]!, "defense"), 0) *
-      TERRAIN_DEFENSE[province.terrain];
+    const report = battleReport(state, b);
     const r1 = 0.8 + 0.4 * nextRandom(state);
     const r2 = 0.8 + 0.4 * nextRandom(state);
-    distribute(state, b.defenders, ap * ATTACK_K * r1);
-    distribute(state, b.attackers, dp * DEFENSE_K * r2);
+    for (const x of report.defenders.units) damageUnit(state.units[x.id]!, x.damage * r1);
+    for (const x of report.attackers.units) damageUnit(state.units[x.id]!, x.damage * r2);
+    for (const id of [...b.attackers, ...b.defenders]) {
+      const u = state.units[id]!;
+      u.experience = Math.min(100, (u.experience ?? 0) + EXPERIENCE_PER_HOUR);
+    }
 
     // Förintade enheter.
     for (const id of [...b.attackers, ...b.defenders]) {

@@ -9,7 +9,18 @@ export const COUNTER_W = 44;
 export const COUNTER_H = 26;
 
 /** Ordning för vilken enhetstyp som visas överst i en stapel. */
-const SYMBOL_PRIORITY: Record<UnitSymbol, number> = { armor: 0, motorized: 1, mountain: 2, infantry: 3, cavalry: 4 };
+const SYMBOL_PRIORITY: Record<UnitSymbol, number> = {
+  heavy_armor: 0,
+  armor: 1,
+  light_armor: 2,
+  mechanized: 3,
+  motorized: 4,
+  mountain: 5,
+  infantry: 6,
+  cavalry: 7,
+  militia: 8,
+  garrison: 9,
+};
 
 export interface Stack {
   province: string;
@@ -48,9 +59,55 @@ export function drawSymbol(ctx: CanvasRenderingContext2D, symbol: UnitSymbol, x:
     ctx.moveTo(x + w, y);
     ctx.lineTo(x, y + h);
   };
+  const letter = (t: string) => {
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.fillStyle = "#1d1b16";
+    ctx.font = `600 ${Math.max(7, h * 0.42)}px Georgia, serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(t, x + w / 2, y + h / 2 + 0.5);
+  };
+  const track = (rx: number, ry: number) => ctx.ellipse(x + w / 2, y + h / 2, w * rx, h * ry, 0, 0, Math.PI * 2);
   switch (symbol) {
     case "infantry":
       cross();
+      break;
+    case "militia":
+      // Infanterikryss med "M" (milis).
+      cross();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.fillStyle = "#f3ecd8";
+      ctx.fillRect(x + w / 2 - 5, y + h / 2 - 5, 10, 10);
+      letter("M");
+      break;
+    case "garrison":
+      // Infanterikryss med "G" (garnison, stationär).
+      cross();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.fillStyle = "#f3ecd8";
+      ctx.fillRect(x + w / 2 - 5, y + h / 2 - 5, 10, 10);
+      letter("G");
+      break;
+    case "mechanized":
+      // Infanterikryss med bandsymbol (pansrat infanteri).
+      cross();
+      ctx.moveTo(x + w / 2 + w * 0.3, y + h / 2);
+      track(0.3, 0.26);
+      break;
+    case "light_armor":
+      // Bandsymbol med lodrätt streck.
+      track(0.32, 0.28);
+      ctx.moveTo(x + w / 2, y + h / 2 - h * 0.28);
+      ctx.lineTo(x + w / 2, y + h / 2 + h * 0.28);
+      break;
+    case "heavy_armor":
+      // Dubbel bandsymbol.
+      track(0.36, 0.32);
+      ctx.moveTo(x + w / 2 + w * 0.22, y + h / 2);
+      track(0.22, 0.17);
       break;
     case "cavalry":
       ctx.moveTo(x, y + h);

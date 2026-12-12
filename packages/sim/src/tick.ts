@@ -1,13 +1,13 @@
 import { runAI } from "./ai.js";
 import { checkCapitulations } from "./capitulation.js";
-import { inBattle, resolveBattles } from "./combat.js";
+import { brigadeOf, ENTRENCH_DAYS, inBattle, resolveBattles } from "./combat.js";
 import { processEvents } from "./events.js";
 import { processPeace, runAIPeace } from "./peace.js";
 import { reinforceRate, runEconomy } from "./production.js";
 import { atWar, canEnter, isHostile } from "./diplomacy.js";
 import { allied, processDiplo } from "./factions.js";
 import { stepHours } from "./pathfinding.js";
-import { unitTypeOf } from "./research.js";
+import { statsOf } from "./research.js";
 import type { DiploRequest, GameState, NationTag, ProvinceId, Trade, UnitId } from "./state.js";
 import { HOURS_PER_DAY } from "./time.js";
 import { computeSupply, supplyAt } from "./supply.js";
@@ -45,6 +45,7 @@ export type SimEvent =
   | { type: "guaranteeChanged"; guarantor: NationTag; target: NationTag; given: boolean }
   | { type: "accessRevoked"; guest: NationTag; host: NationTag }
   | { type: "techResearched"; nation: NationTag; tech: string }
+  | { type: "brigadeAttached"; unitId: UnitId; owner: NationTag; brigade: string }
   | { type: "newDay"; tick: number };
 
 /** Organisation som återhämtas per timme utanför strid, vid full försörjning. */
@@ -84,7 +85,7 @@ export function step(state: GameState): SimEvent[] {
     if (next === undefined) continue;
     const from = state.provinces[unit.location];
     const target = state.provinces[next];
-    const type = state.unitTypes[unit.type] ? unitTypeOf(state, unit.owner, unit.type) : undefined;
+    const type = state.unitTypes[unit.type] ? statsOf(state, unit) : undefined;
     if (!from || !target || !type || !canEnter(state, unit.owner, target)) {
       unit.path = [];
       unit.progress = 0;
@@ -123,7 +124,7 @@ export function step(state: GameState): SimEvent[] {
   // 3. Försörjning: återhämtning, påfyllning och förslitning.
   for (const id of Object.keys(state.units).sort()) {
     const unit = state.units[id]!;
-    const type = unitTypeOf(state, unit.owner, unit.type);
+    const type = statsOf(state, unit);
     const s = supplyAt(state, unit);
     if (s <= 0) {
       // Utan försörjning: organisation och styrka nöts ned, även i strid.
@@ -135,9 +136,18 @@ export function step(state: GameState): SimEvent[] {
       }
       continue;
     }
+    // Nedgrävning: byggs upp när enheten står still (även i försvar), försvinner när den går.
+    if (unit.path.length > 0) unit.entrench = 0;
+    else if ((unit.entrench ?? 0) < 1) {
+      const speed = brigadeOf(state, unit)?.entrenchFactor ?? 1;
+      unit.entrench = Math.min(1, (unit.entrench ?? 0) + speed / (ENTRENCH_DAYS * HOURS_PER_DAY));
+    }
     if (inBattle(state, id)) continue;
-    unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s);
+    unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s * type.morale);
+    const before = unit.strength;
     unit.strength = Math.min(100, unit.strength + reinforceRate(state, unit, s));
+    // Påfyllning späder ut erfarenheten.
+    if (unit.experience && unit.strength > before) unit.experience *= before / unit.strength;
   }
 
   // 4. Events och kapitulationer.

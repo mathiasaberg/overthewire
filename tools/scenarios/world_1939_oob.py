@@ -691,6 +691,13 @@ def start_techs(tag, nation):
     return sorted(done)
 
 
+# Erfarenhet (0–100) vid start: krigen i Kina och Spanien, Polenfälttåget, Khalkhin Gol.
+EXPERIENCE = {"JAP": 20, "GER": 10, "CHI": 10, "ITA": 5, "SOV": 5}
+# Nationer vars pansar 1939 mest bestod av lätta stridsvagnar.
+LIGHT_ARMOR_NATIONS = {"ITA", "JAP", "POL", "HUN", "ROM", "CHI", "MAN"}
+# Andel infanteri- och bergsdivisioner med artilleribrigad vid start (kårartilleri och liknande).
+ARTILLERY_SHARE = {"GER": 0.2, "FRA": 0.25, "SOV": 0.2, "ENG": 0.2, "USA": 0.2, "ITA": 0.1, "JAP": 0.1, "POL": 0.1}
+
 # Molotov–Ribbentrop-pakten (23 augusti 1939). Bryts av Barbarossa (event).
 PACTS = [["GER", "SOV"]]
 # Brittiska och franska garantier från april 1939 (Polens ersätts av fraktionen Allies).
@@ -834,6 +841,20 @@ def main():
         names[k] = names.get(k, 0) + 1
     problems += [f"Dubblettnamn: {o} {n}" for (o, n), c in names.items() if c > 1]
 
+    # Pansar med mest lätta stridsvagnar 1939 blir lätt pansar.
+    for u in units:
+        if u["type"] == "armor" and u["owner"] in LIGHT_ARMOR_NATIONS:
+            u["type"] = "light_armor"
+    # Artilleribrigader: var n:te infanteri- eller bergsdivision hos stormakterna.
+    seen = {}
+    for u in units:
+        share = ARTILLERY_SHARE.get(u["owner"])
+        if not share or u["type"] not in ("infantry", "mountain"):
+            continue
+        k = seen[u["owner"]] = seen.get(u["owner"], 0) + 1
+        if k % round(1 / share) == 0:
+            u["brigade"] = "artillery"
+
     mark_colonies(scen, provs)
     calibrate_industry(scen, provs, controller)
     for pid in YANGTZE_PORTS:
@@ -870,6 +891,10 @@ def main():
         if t in STOCK_DAYS:
             n["stockDays"] = STOCK_DAYS[t]
         n["techs"] = start_techs(t, n)
+        if t in EXPERIENCE:
+            n["experience"] = EXPERIENCE[t]
+        else:
+            n.pop("experience", None)
         if t in RESEARCH_BONUS:
             n["researchBonus"] = RESEARCH_BONUS[t]
         else:

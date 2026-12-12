@@ -14,7 +14,7 @@ import {
   manpowerGrowthAll,
   MOBILIZATION,
   supplyUseOf,
-  unitTypeOf,
+  statsOf,
   type GameState,
   type Province,
   type Unit,
@@ -26,6 +26,8 @@ import {
   UnitTypeSchema,
   ResourceSourcesSchema,
   TechnologySchema,
+  BrigadeTypeSchema,
+  type BrigadeTypeData,
   type ResourceSourcesData,
   type TechnologyData,
   type UnitTypeData,
@@ -51,6 +53,15 @@ export function loadMap(id: string): MapData {
   return MapSchema.parse(JSON.parse(readFileSync(join(MAPS_ROOT, id, "provinces.json"), "utf8")));
 }
 
+export function loadBrigadeTypes(): BrigadeTypeData[] {
+  try {
+    return BrigadeTypeSchema.array().parse(JSON.parse(readFileSync(join(ROOT, "brigade_types.json"), "utf8")));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw err;
+  }
+}
+
 export function loadUnitTypes(): UnitTypeData[] {
   return UnitTypeSchema.array().parse(JSON.parse(readFileSync(join(ROOT, "unit_types.json"), "utf8")));
 }
@@ -68,6 +79,8 @@ export interface LoadedScenario {
   scenario: ScenarioData;
   /** Teknikträdet (gemensamt för alla scenarier). */
   technologies?: TechnologyData[];
+  /** Brigadtyper (gemensamma för alla scenarier). */
+  brigadeTypes?: BrigadeTypeData[];
   events: EventData[];
   map: MapData;
   unitTypes: UnitTypeData[];
@@ -101,12 +114,25 @@ export function loadScenario(id: string): LoadedScenario {
     unitTypes: loadUnitTypes(),
     resources: loadResources(scenario.map),
     technologies: loadTechnologies(),
+    brigadeTypes: loadBrigadeTypes(),
   };
 }
 
 /** Semantiska kontroller som Zod inte kan göra: referenser, symmetri osv. */
-export function checkScenario({ scenario, events, map, unitTypes, technologies = [] }: LoadedScenario): string[] {
+export function checkScenario({ scenario, events, map, unitTypes, technologies = [], brigadeTypes = [] }: LoadedScenario): string[] {
   const errors: string[] = [];
+  const brigadeIds = new Set(brigadeTypes.map((b) => b.id));
+  const techIds = new Set(technologies.map((t) => t.id));
+  for (const t of unitTypes) {
+    if (t.requires && !techIds.has(t.requires)) errors.push(`${t.id}: okänd teknik ${t.requires}`);
+    for (const b of t.brigades ?? []) if (!brigadeIds.has(b)) errors.push(`${t.id}: okänd brigad ${b}`);
+  }
+  for (const b of brigadeTypes) if (b.requires && !techIds.has(b.requires)) errors.push(`${b.id}: okänd teknik ${b.requires}`);
+  for (const u of scenario.units) {
+    if (u.brigade && !unitTypes.find((t) => t.id === u.type)?.brigades?.includes(u.brigade)) {
+      errors.push(`${u.name}: brigaden ${u.brigade} får inte sitta på ${u.type}`);
+    }
+  }
   // Teknikträdet: unika id, krav som finns och inte är senare än tekniken, kända enhetstyper.
   const techs = new Map(technologies.map((t) => [t.id, t]));
   if (techs.size !== technologies.length) errors.push("Dubbletter bland teknikerna");
@@ -218,7 +244,7 @@ export function industryFor(cityPop: number, infra: number): number {
 }
 
 /** Skapar ett startläge för simuleringen från karta + scenario. */
-export function createInitialState({ scenario, map, unitTypes, events, resources, technologies = [] }: LoadedScenario): GameState {
+export function createInitialState({ scenario, map, unitTypes, events, resources, technologies = [], brigadeTypes = [] }: LoadedScenario): GameState {
   const nations = Object.fromEntries(scenario.nations.map((n) => [n.tag, n]));
   const provinces: Record<string, Province> = {};
   for (const p of map.provinces) {
@@ -247,9 +273,11 @@ export function createInitialState({ scenario, map, unitTypes, events, resources
   placeResources(provinces, map, resources ?? []);
   const types = Object.fromEntries(unitTypes.map((t) => [t.id, t]));
   const units: Record<string, Unit> = {};
+  const experienceOf = new Map(scenario.nations.map((n) => [n.tag, n.experience ?? 0]));
   scenario.units.forEach((u, i) => {
     const id = `u${String(i + 1).padStart(3, "0")}`;
-    units[id] = { id, ...u, org: types[u.type]?.maxOrg ?? 0, path: [], progress: 0 };
+    const exp = experienceOf.get(u.owner) ?? 0;
+    units[id] = { id, ...u, org: types[u.type]?.maxOrg ?? 0, path: [], progress: 0, ...(exp > 0 ? { experience: exp } : {}) };
   });
   const state: GameState = {
     tick: 0,
@@ -257,6 +285,7 @@ export function createInitialState({ scenario, map, unitTypes, events, resources
     rngState: scenario.seed,
     kmPerPixel: map.kmPerPixel,
     unitTypes: types,
+    ...(brigadeTypes.length > 0 ? { brigadeTypes: Object.fromEntries(brigadeTypes.map((b) => [b.id, { ...b }])) } : {}),
     ...(technologies.length > 0
       ? {
           technologies: Object.fromEntries(technologies.map((t) => [t.id, { ...t, requires: [...t.requires] }])),
@@ -352,7 +381,7 @@ export function createInitialState({ scenario, map, unitTypes, events, resources
     if (n.syntheticRare) econ.syntheticRare = n.syntheticRare;
   }
   // Startteknik höjer max-organisationen: enheterna börjar fulla.
-  if (state.research) for (const u of Object.values(state.units)) u.org = unitTypeOf(state, u.owner, u.type).maxOrg;
+  if (state.research) for (const u of Object.values(state.units)) u.org = statsOf(state, u).maxOrg;
   return state;
 }
 

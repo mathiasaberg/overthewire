@@ -26,8 +26,18 @@ import { hasAccess, isHostile } from "./diplomacy.js";
 import { lawOf, manpowerCost, manpowerGrowthAll, MOBILIZATION } from "./manpower.js";
 import { oilUseOf, resourceProductionAll, runResources } from "./resources.js";
 import { runAITrade, runTrade } from "./trade.js";
-import { runResearch, techFactor, unitTypeOf } from "./research.js";
-import type { GameState, NationEconomy, NationTag, Province, ProvinceId, Unit, UnitTypeId } from "./state.js";
+import { runResearch, statsOf, techFactor, unitTypeOf } from "./research.js";
+import type {
+  GameState,
+  NationEconomy,
+  NationTag,
+  ProductionItem,
+  Province,
+  ProvinceId,
+  Unit,
+  UnitId,
+  UnitTypeId,
+} from "./state.js";
 import type { SimEvent } from "./tick.js";
 
 /** Andel av en ockuperad provins IC som ockupanten får. */
@@ -126,13 +136,66 @@ export function setSupplyTarget(state: GameState, tag: NationTag, days: number):
   return null;
 }
 
+/** Kostnad, byggtid och arbetskraft för en beställning (division, division med brigad, eller brigad). */
+export function itemCost(state: GameState, item: Pick<ProductionItem, "type" | "brigade" | "attachTo">, tag: NationTag) {
+  const costFactor = techFactor(state, tag, "buildCost");
+  const timeFactor = techFactor(state, tag, "buildTime");
+  if (item.attachTo) {
+    const b = state.brigadeTypes?.[item.type];
+    return { cost: (b?.cost ?? 150) * costFactor, days: Math.max(1, (b?.buildDays ?? 20) * timeFactor), manpower: b?.manpower ?? 0 };
+  }
+  const d = buildCost(state, item.type, tag);
+  const b = item.brigade ? state.brigadeTypes?.[item.brigade] : undefined;
+  return {
+    cost: d.cost + (b ? b.cost * costFactor : 0),
+    days: Math.max(d.days, b ? b.buildDays * timeFactor : 0),
+    manpower: manpowerCost(state, item.type) + (b?.manpower ?? 0),
+  };
+}
+
+/** Varför nationen inte kan bygga typen (engelska), eller null. */
+export function buildBlocker(state: GameState, tag: NationTag, type: UnitTypeId, brigade?: string): string | null {
+  const t = state.unitTypes[type];
+  if (!t) return "Unknown unit type";
+  const done = state.research?.[tag]?.done ?? [];
+  const needs = (id: string | undefined) => (id && state.technologies?.[id] && !done.includes(id) ? id : null);
+  const missing = needs(t.requires);
+  if (missing) return `Requires ${state.technologies![missing]!.name}`;
+  if (brigade) {
+    const b = state.brigadeTypes?.[brigade];
+    if (!b) return "Unknown brigade";
+    if (!t.brigades?.includes(brigade)) return `${b.name} cannot be attached to ${t.name}`;
+    const m = needs(b.requires);
+    if (m) return `Requires ${state.technologies![m]!.name}`;
+  }
+  return null;
+}
+
+/** Order: en brigad till en befintlig division (sätts på när den är klar). */
+export function queueBrigade(state: GameState, tag: NationTag, brigade: string, unitId: UnitId): string | null {
+  const u = state.units[unitId];
+  if (!u || u.owner !== tag) return "Unknown division";
+  if (u.brigade) return "The division already has a brigade";
+  const err = buildBlocker(state, tag, u.type, brigade);
+  if (err) return err;
+  const econ = economyOf(state, tag);
+  if (econ.queue.some((q) => q.attachTo === unitId)) return "A brigade is already being built for this division";
+  if (econ.queue.length + 1 > MAX_QUEUE) return `The production queue is full (max ${MAX_QUEUE})`;
+  const { manpower } = itemCost(state, { type: brigade, attachTo: unitId }, tag);
+  if ((econ.manpower ?? 0) < manpower) return `Not enough manpower (${Math.floor(econ.manpower ?? 0)}k available, ${manpower}k needed)`;
+  econ.manpower = (econ.manpower ?? 0) - manpower;
+  econ.queue.push({ id: `${tag}-p${econ.nextItem++}`, type: brigade, attachTo: unitId, progress: 0, daily: 0 });
+  return null;
+}
+
 /** Lägg beställningar i kön. Returnerar ett felmeddelande (engelska) eller null. */
-export function queueProduction(state: GameState, tag: NationTag, type: UnitTypeId, count: number): string | null {
-  if (!state.unitTypes[type]) return "Unknown unit type";
+export function queueProduction(state: GameState, tag: NationTag, type: UnitTypeId, count: number, brigade?: string): string | null {
+  const blocked = buildBlocker(state, tag, type, brigade);
+  if (blocked) return blocked;
   const econ = economyOf(state, tag);
   const n = Math.max(1, Math.min(10, Math.floor(count)));
   if (econ.queue.length + n > MAX_QUEUE) return `The production queue is full (max ${MAX_QUEUE})`;
-  const mp = manpowerCost(state, type);
+  const mp = itemCost(state, { type, brigade }, tag).manpower;
   const pool = econ.manpower ?? 0;
   if (pool < mp * n) {
     return n === 1 || pool < mp
@@ -140,7 +203,9 @@ export function queueProduction(state: GameState, tag: NationTag, type: UnitType
       : `Not enough manpower for ${n} divisions (${Math.floor(pool)}k available, ${mp * n}k needed)`;
   }
   econ.manpower = pool - mp * n;
-  for (let i = 0; i < n; i++) econ.queue.push({ id: `${tag}-p${econ.nextItem++}`, type, progress: 0, daily: 0 });
+  for (let i = 0; i < n; i++) {
+    econ.queue.push({ id: `${tag}-p${econ.nextItem++}`, type, ...(brigade ? { brigade } : {}), progress: 0, daily: 0 });
+  }
   return null;
 }
 
@@ -150,7 +215,7 @@ export function cancelProduction(state: GameState, tag: NationTag, itemId: strin
   if (i < 0) return "That order is no longer in the queue";
   const [item] = econ.queue.splice(i, 1);
   // Arbetskraften återgår till poolen; investerad IC går förlorad.
-  econ.manpower = (econ.manpower ?? 0) + manpowerCost(state, item!.type);
+  econ.manpower = (econ.manpower ?? 0) + itemCost(state, item!, tag).manpower;
   return null;
 }
 
@@ -224,10 +289,11 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     const tagSupply = state.supply?.[tag] ?? {};
     for (const u of unitsOf.get(tag) ?? []) {
       const level = tagSupply[u.location] ?? 0;
-      use += supplyUseOf(state, u.type, tag) * (u.strength / 100) * level * (fighting.has(u.id) ? 2 : 1);
+      use += (statsOf(state, u).supplyUse ?? DEFAULT_SUPPLY_USE) * (u.strength / 100) * level * (fighting.has(u.id) ? 2 : 1);
       if (u.strength >= 100 || level < 0.75) continue;
       const points = Math.min(100 - u.strength, REINFORCE_PER_HOUR * level * 24);
-      need += points * buildCost(state, u.type).cost * REINFORCE_COST_PER_POINT * reinforceFactor;
+      const bc = u.brigade ? (state.brigadeTypes?.[u.brigade]?.cost ?? 0) : 0;
+      need += points * (buildCost(state, u.type).cost + bc) * REINFORCE_COST_PER_POINT * reinforceFactor;
       needMp += (points / 100) * manpowerCost(state, u.type) * reinforceFactor;
     }
 
@@ -266,7 +332,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     // 6. Produktion, uppifrån och ned.
     let spent = 0;
     for (const item of econ.queue) {
-      const { cost, days } = buildCost(state, item.type, tag);
+      const { cost, days } = itemCost(state, item, tag);
       const give = Math.max(0, Math.min(cost / days, left, cost - item.progress));
       item.progress += give;
       item.daily = round1(give);
@@ -278,11 +344,22 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
 
     // 7. Färdiga divisioner sätts in.
     for (const item of [...econ.queue]) {
-      if (item.progress < buildCost(state, item.type, tag).cost - 1e-6) continue;
+      if (item.progress < itemCost(state, item, tag).cost - 1e-6) continue;
+      if (item.attachTo) {
+        // Brigad till befintlig division: sätts på om divisionen finns kvar och saknar brigad.
+        econ.queue.splice(econ.queue.indexOf(item), 1);
+        const u = state.units[item.attachTo];
+        if (u && u.owner === tag && !u.brigade) {
+          u.brigade = item.type;
+          events.push({ type: "brigadeAttached", unitId: u.id, owner: tag, brigade: item.type });
+        }
+        continue;
+      }
       const where = deployLocation(state, tag);
       if (!where) break; // ingen plats att sätta in – vänta
       econ.queue.splice(econ.queue.indexOf(item), 1);
       const unit = createUnit(state, tag, item.type, where);
+      if (item.brigade) unit.brigade = item.brigade;
       events.push({ type: "unitDeployed", unitId: unit.id, owner: tag, name: unit.name, province: where });
     }
   }
@@ -395,25 +472,34 @@ function planAIProduction(state: GameState, tag: NationTag, available: number) {
   }
   const target = Math.min(econ.ic / 2, theirs * ARMS_RACE + 2);
   if (own >= target) return;
-  const has = (t: UnitTypeId) => Object.values(state.units).some((u) => u.owner === tag && u.type === t);
+  const has = (...types: UnitTypeId[]) => Object.values(state.units).some((u) => u.owner === tag && types.includes(u.type));
+  const can = (t: UnitTypeId) => !!state.unitTypes[t] && buildBlocker(state, tag, t) === null;
+  // Bästa byggbara typ i en familj (t.ex. tungt pansar före pansar före lätt pansar).
+  const best = (...types: UnitTypeId[]) => types.find(can);
   const cycle: UnitTypeId[] = ["infantry", "infantry", "infantry"];
-  if (has("armor") && state.unitTypes.armor) cycle.push("armor");
-  if (has("motorized") && state.unitTypes.motorized) cycle.push("motorized");
-  if (has("mountain") && state.unitTypes.mountain) cycle.push("mountain");
-  if (!state.unitTypes.infantry) return;
+  const armor = best("heavy_armor", "armor", "light_armor");
+  if (armor && has("armor", "light_armor", "heavy_armor")) cycle.push(armor);
+  const mobile = best("mechanized", "motorized");
+  if (mobile && has("motorized", "mechanized")) cycle.push(mobile);
+  if (has("mountain") && can("mountain")) cycle.push("mountain");
+  if (!can("infantry")) return;
+  // Var tredje infanteridivision får artilleri (eller pansarvärn när fienden har pansar).
+  const enemyArmor = Object.values(state.units).some((u) => enemies.has(u.owner) && (state.unitTypes[u.type]?.softness ?? 1) <= 0.5);
+  const support = [enemyArmor ? "anti_tank" : "artillery", "artillery"].find((b) => buildBlocker(state, tag, "infantry", b) === null);
   const capacity = () => econ.queue.reduce((s, q) => {
-    const { cost, days } = buildCost(state, q.type, tag);
+    const { cost, days } = itemCost(state, q, tag);
     return s + Math.min(cost / days, cost - q.progress);
   }, 0);
   // Spara arbetskraft till påfyllning: bygg bara på det som överstiger en månads rekryter.
   const reserve = (econ.manpowerGrowth ?? 0) * 30;
   while (capacity() < available && econ.queue.length < MAX_QUEUE / 2 && own < target) {
     const type = cycle[(econ.nextItem - 1) % cycle.length]!;
-    const mp = manpowerCost(state, type);
+    const brigade = type === "infantry" && support && econ.nextItem % 3 === 0 ? support : undefined;
+    const mp = itemCost(state, { type, brigade }, tag).manpower;
     if ((econ.manpower ?? 0) - mp < reserve) break;
     own++;
     econ.manpower = (econ.manpower ?? 0) - mp;
-    econ.queue.push({ id: `${tag}-p${econ.nextItem++}`, type, progress: 0, daily: 0 });
+    econ.queue.push({ id: `${tag}-p${econ.nextItem++}`, type, ...(brigade ? { brigade } : {}), progress: 0, daily: 0 });
   }
 }
 

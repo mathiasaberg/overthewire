@@ -44,8 +44,11 @@ export const TECH_AREA_NAMES: Record<TechArea, string> = {
 // --- Modifierare --------------------------------------------------------------
 
 export interface UnitMods {
-  attack: number;
+  softAttack: number;
+  hardAttack: number;
   defense: number;
+  toughness: number;
+  morale: number;
   org: number;
   speed: number;
   supply: number;
@@ -67,7 +70,7 @@ const typeCache = new WeakMap<TechMods, Map<UnitTypeId, UnitType>>();
 const NO_DONE: string[] = [];
 
 function emptyUnitMods(): UnitMods {
-  return { attack: 0, defense: 0, org: 0, speed: 0, supply: 0, oil: 0 };
+  return { softAttack: 0, hardAttack: 0, defense: 0, toughness: 0, morale: 0, org: 0, speed: 0, supply: 0, oil: 0 };
 }
 
 /** Summan av effekterna från nationens färdiga tekniker. */
@@ -84,8 +87,11 @@ export function techMods(state: GameState, tag: NationTag): TechMods {
       if ("units" in e) {
         for (const ut of e.units === "all" ? types : e.units) {
           const u = (m.unit[ut] ??= emptyUnitMods());
-          u.attack += e.attack ?? 0;
+          u.softAttack += (e.attack ?? 0) + (e.soft_attack ?? 0);
+          u.hardAttack += (e.attack ?? 0) + (e.hard_attack ?? 0);
           u.defense += e.defense ?? 0;
+          u.toughness += e.toughness ?? 0;
+          u.morale += e.morale ?? 0;
           u.org += e.org ?? 0;
           u.speed += e.speed ?? 0;
           u.supply += e.supply ?? 0;
@@ -118,8 +124,11 @@ export function unitTypeOf(state: GameState, owner: NationTag, typeId: UnitTypeI
   const t: UnitType = u
     ? {
         ...base,
-        attack: base.attack * pct(u.attack),
+        softAttack: base.softAttack * pct(u.softAttack),
+        hardAttack: base.hardAttack * pct(u.hardAttack),
         defense: base.defense * pct(u.defense),
+        toughness: base.toughness * pct(u.toughness),
+        morale: base.morale * pct(u.morale),
         maxOrg: base.maxOrg + u.org,
         speed: base.speed * pct(u.speed),
         supplyUse: (base.supplyUse ?? 0) * pct(u.supply),
@@ -129,6 +138,36 @@ export function unitTypeOf(state: GameState, owner: NationTag, typeId: UnitTypeI
   cache.set(typeId, t);
   return t;
 }
+
+/**
+ * En divisions värden: typen med nationens tekniker plus brigaden (fasta tillägg till attack,
+ * försvar och tålighet, faktor på farten, egen förbrukning).
+ */
+export function statsOf(state: GameState, u: { owner: NationTag; type: UnitTypeId; brigade?: string }): UnitType {
+  const t = unitTypeOf(state, u.owner, u.type);
+  const b = u.brigade ? state.brigadeTypes?.[u.brigade] : undefined;
+  if (!b) return t;
+  const mods = state.research?.[u.owner]?.done.length ? techMods(state, u.owner) : NO_MODS;
+  let cache = typeCache.get(mods);
+  if (!cache) typeCache.set(mods, (cache = new Map()));
+  const key = `${u.type}+${b.id}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const out: UnitType = {
+    ...t,
+    softAttack: t.softAttack + (b.softAttack ?? 0),
+    hardAttack: t.hardAttack + (b.hardAttack ?? 0),
+    defense: t.defense + (b.defense ?? 0),
+    toughness: t.toughness + (b.toughness ?? 0),
+    speed: t.speed * (b.speedFactor ?? 1),
+    supplyUse: (t.supplyUse ?? 0) + b.supplyUse,
+    oilUse: (t.oilUse ?? 0) + (b.oilUse ?? 0),
+  };
+  cache.set(key, out);
+  return out;
+}
+
+const NO_MODS: TechMods = { unit: {}, industry: 0, resourceUse: 0, manpower: 0, reinforce: 0, buildCost: 0, buildTime: 0 };
 
 /** Faktor (1 + procent ÷ 100) för en nationsmodifierare. */
 export function techFactor(state: GameState, tag: NationTag, key: Exclude<keyof TechMods, "unit">): number {
@@ -344,7 +383,11 @@ export function describeEffect(state: GameState, e: Technology["effects"][number
       e.units === "all" ? "All units" : e.units.map((u) => state.unitTypes[u]?.name.replace(/ Division$/, "") ?? u).join(", ");
     const parts: string[] = [];
     if (e.attack) parts.push(`attack ${sign(e.attack)}%`);
+    if (e.soft_attack) parts.push(`soft attack ${sign(e.soft_attack)}%`);
+    if (e.hard_attack) parts.push(`hard attack ${sign(e.hard_attack)}%`);
     if (e.defense) parts.push(`defence ${sign(e.defense)}%`);
+    if (e.toughness) parts.push(`toughness ${sign(e.toughness)}%`);
+    if (e.morale) parts.push(`morale ${sign(e.morale)}%`);
     if (e.org) parts.push(`organisation ${sign(e.org)}`);
     if (e.speed) parts.push(`speed ${sign(e.speed)}%`);
     if (e.supply) parts.push(`supply use ${sign(e.supply)}%`);

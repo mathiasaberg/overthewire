@@ -11,7 +11,7 @@
  * - Nationer med syntetbränsleverk omvandlar överskottskol till olja (3 kol → 1 olja) när
  *   oljelagret är lågt.
  */
-import { unitTypeOf } from "./research.js";
+import { statsOf } from "./research.js";
 import type { GameState, NationEconomy, NationTag, Resource, Unit } from "./state.js";
 
 export const RESOURCES: Resource[] = ["coal", "ore", "oil", "rare"];
@@ -67,7 +67,7 @@ export function resourceProductionAll(state: GameState): Map<NationTag, Record<R
 
 /** Oljeförbrukning per dag för en enhet (0 för enheter som inte använder olja). */
 export function oilUseOf(state: GameState, unit: Unit, level: number, busy: boolean): number {
-  const use = state.unitTypes[unit.type] ? (unitTypeOf(state, unit.owner, unit.type).oilUse ?? 0) : 0;
+  const use = state.unitTypes[unit.type] ? (statsOf(state, unit).oilUse ?? 0) : 0;
   return use * (unit.strength / 100) * level * (busy ? 2 : 1);
 }
 

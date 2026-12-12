@@ -22,7 +22,7 @@
 import { crossesRiver, power, RIVER_ATTACK_FACTOR } from "./combat.js";
 import { atWar, hasAccess, isHostile } from "./diplomacy.js";
 import { allied } from "./factions.js";
-import { unitTypeOf } from "./research.js";
+import { statsOf } from "./research.js";
 import { distanceKm, findPath } from "./pathfinding.js";
 import { supplyAt } from "./supply.js";
 import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
@@ -95,7 +95,7 @@ function prepare(state: GameState): Shared {
 }
 
 function orgRatio(state: GameState, u: Unit) {
-  return u.org / (state.unitTypes[u.type] ? unitTypeOf(state, u.owner, u.type).maxOrg : 1);
+  return u.org / (state.unitTypes[u.type] ? statsOf(state, u).maxOrg : 1);
 }
 
 function planNation(state: GameState, tag: NationTag, shared: Shared) {
@@ -222,7 +222,7 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
     if (def === 0) {
       // Tom provins: skicka den snabbaste enheten från en provins som inte lämnas tom under hot.
       const pick = [...candidates]
-        .sort((a, b) => unitTypeOf(state, b.owner, b.type).speed - unitTypeOf(state, a.owner, a.type).speed || a.id.localeCompare(b.id))
+        .sort((a, b) => statsOf(state, b).speed - statsOf(state, a).speed || a.id.localeCompare(b.id))
         .find((u) => {
           // Rusa inte längre in om försörjningen redan är tunn.
           if (supplyAt(state, u) < 0.85) return false;

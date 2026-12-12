@@ -16,7 +16,7 @@ import { prioritizeResearch, queueResearch, unqueueResearch } from "./research.j
 import { chooseEventOption } from "./events.js";
 import { findPath } from "./pathfinding.js";
 import { proposePeace, respondPeace } from "./peace.js";
-import { cancelProduction, prioritizeProduction, queueProduction, setSupplyTarget } from "./production.js";
+import { cancelProduction, prioritizeProduction, queueBrigade, queueProduction, setSupplyTarget } from "./production.js";
 import { setMobilization } from "./manpower.js";
 import { cancelTrade, proposeTrade } from "./trade.js";
 import type { GameState, MobilizationLaw, NationTag, ProvinceId, Resource, UnitId } from "./state.js";
@@ -29,7 +29,8 @@ export type Order =
   | { type: "eventChoice"; key: string; option: string }
   | { type: "proposePeace"; target: NationTag; demands: ProvinceId[]; concessions: ProvinceId[]; forFaction?: boolean }
   | { type: "respondPeace"; offerId: string; accept: boolean }
-  | { type: "queueProduction"; unitType: string; count: number }
+  | { type: "queueProduction"; unitType: string; count: number; brigade?: string }
+  | { type: "queueBrigade"; brigade: string; unitId: UnitId }
   | { type: "cancelProduction"; itemId: string }
   | { type: "prioritizeProduction"; itemId: string }
   | { type: "setMobilization"; law: MobilizationLaw }
@@ -74,10 +75,14 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
     const err = respondPeace(state, issuer, order.offerId, order.accept, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
   }
+  if (order.type === "queueBrigade") {
+    const err = queueBrigade(state, issuer, order.brigade, order.unitId);
+    return err ? { ok: false, reason: err } : { ok: true, events: [] };
+  }
   if (order.type === "queueProduction" || order.type === "cancelProduction" || order.type === "prioritizeProduction") {
     const err =
       order.type === "queueProduction"
-        ? queueProduction(state, issuer, order.unitType, order.count)
+        ? queueProduction(state, issuer, order.unitType, order.count, order.brigade)
         : order.type === "cancelProduction"
           ? cancelProduction(state, issuer, order.itemId)
           : prioritizeProduction(state, issuer, order.itemId);

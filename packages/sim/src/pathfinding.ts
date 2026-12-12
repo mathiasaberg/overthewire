@@ -1,6 +1,6 @@
 import { canEnter, hasAccess, isHostile } from "./diplomacy.js";
 import { oilEffect } from "./resources.js";
-import { unitTypeOf } from "./research.js";
+import { statsOf } from "./research.js";
 import type { GameState, Province, ProvinceId, Terrain, Unit } from "./state.js";
 
 /** Hur mycket långsammare man tar sig fram i terrängen (1 = slätt). */
@@ -49,7 +49,7 @@ export const HOSTILE_MOVE_FACTOR = 1.5;
 
 /** Restid för en viss enhet mellan två grannprovinser, med hänsyn till fiendeland. */
 export function stepHours(state: GameState, unit: Unit, from: Province, to: Province): number | null {
-  const type = state.unitTypes[unit.type] ? unitTypeOf(state, unit.owner, unit.type) : undefined;
+  const type = state.unitTypes[unit.type] ? statsOf(state, unit) : undefined;
   if (!type) return null;
   // Utan olja går motoriserade förband och pansar långsammare (ned till halva farten).
   const base = moveHours(state, type.speed * oilEffect(state, unit, 0.5), from, to);
@@ -83,7 +83,7 @@ export function findPath(
   const from = unit.location;
   if (from === to) return [];
   const goal = state.provinces[to];
-  const type = state.unitTypes[unit.type] ? unitTypeOf(state, unit.owner, unit.type) : undefined;
+  const type = state.unitTypes[unit.type] ? statsOf(state, unit) : undefined;
   if (!goal || !state.provinces[from] || !type || !canEnter(state, unit.owner, goal)) return null;
 
   // Tillåten heuristik: fågelvägen i bästa möjliga terräng och infrastruktur.

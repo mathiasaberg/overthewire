@@ -97,6 +97,8 @@ export const NationSchema = z.object({
     .object({ coal: z.number().min(0), ore: z.number().min(0), oil: z.number().min(0), rare: z.number().min(0) })
     .partial()
     .optional(),
+  /** Erfarenhet (0–100) för nationens divisioner vid start. */
+  experience: z.number().min(0).max(100).optional(),
   /** Färdiga tekniker vid start (se technologies.yaml). */
   techs: z.array(z.string()).optional(),
   /** Snabbare forskning per område (0,2 = 20 % snabbare). */
@@ -114,6 +116,10 @@ export const TechEffectSchema = z.union([
     .object({
       units: z.union([z.literal("all"), z.array(z.string()).min(1)]),
       attack: z.number().optional(),
+      soft_attack: z.number().optional(),
+      hard_attack: z.number().optional(),
+      toughness: z.number().optional(),
+      morale: z.number().optional(),
       defense: z.number().optional(),
       org: z.number().optional(),
       speed: z.number().optional(),
@@ -148,11 +154,19 @@ export type TechnologyData = z.infer<typeof TechnologySchema>;
 export const UnitTypeSchema = z.object({
   id: z.string().regex(/^[a-z0-9_]+$/),
   name: z.string().min(1),
-  symbol: z.enum(["infantry", "armor", "motorized", "cavalry", "mountain"]),
+  symbol: z.enum(["infantry", "armor", "motorized", "cavalry", "mountain", "militia", "garrison", "mechanized", "light_armor", "heavy_armor"]),
   speed: z.number().positive(),
-  attack: z.number().min(0),
+  softAttack: z.number().min(0),
+  hardAttack: z.number().min(0),
   defense: z.number().min(0),
+  toughness: z.number().min(0),
+  softness: z.number().min(0).max(1),
   maxOrg: z.number().positive(),
+  morale: z.number().positive().default(1),
+  /** Teknik som krävs för att bygga typen. */
+  requires: z.string().optional(),
+  /** Brigader som får sitta på typen. */
+  brigades: z.array(z.string()).optional(),
   /** Produktionskostnad i IC-dagar. */
   cost: z.number().positive(),
   /** Kortaste byggtid i dagar. */
@@ -165,12 +179,36 @@ export const UnitTypeSchema = z.object({
   oilUse: z.number().min(0).default(0),
 });
 
+export const BrigadeTypeSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9_]+$/),
+    name: z.string().min(1),
+    short: z.string().min(1).max(3),
+    softAttack: z.number().optional(),
+    hardAttack: z.number().optional(),
+    defense: z.number().optional(),
+    toughness: z.number().optional(),
+    speedFactor: z.number().positive().optional(),
+    entrenchFactor: z.number().positive().optional(),
+    riverFactor: z.number().min(0).max(1).optional(),
+    requires: z.string().optional(),
+    cost: z.number().positive(),
+    buildDays: z.number().positive(),
+    manpower: z.number().min(0),
+    supplyUse: z.number().min(0),
+    oilUse: z.number().min(0).optional(),
+  })
+  .strict();
+export type BrigadeTypeData = z.infer<typeof BrigadeTypeSchema>;
+
 export const UnitSchema = z.object({
   owner: tag,
   name: z.string().min(1),
   type: z.string(),
   location: provinceId,
   strength: z.number().min(0).max(100).default(100),
+  /** Brigad som sitter på divisionen vid start. */
+  brigade: z.string().optional(),
 });
 
 export const ScenarioSchema = z.object({

@@ -175,7 +175,8 @@
     "inf_rifles_1936"
    ],
    "population": 430000,
-   "manpower": 1500
+   "manpower": 1500,
+   "experience": 10
   },
   {
    "tag": "CHL",
@@ -475,7 +476,8 @@
    "syntheticRare": 1,
    "stockDays": {
     "rare": 360
-   }
+   },
+   "experience": 10
   },
   {
    "tag": "GRE",
@@ -659,7 +661,8 @@
    },
    "population": 44300,
    "colonialPopulation": 13297,
-   "manpower": 700
+   "manpower": 700,
+   "experience": 5
   },
   {
    "tag": "JAP",
@@ -694,7 +697,8 @@
    "colonialPopulation": 28800,
    "manpower": 800,
    "mobilization": "extensive",
-   "syntheticOil": 0.2
+   "syntheticOil": 0.2,
+   "experience": 20
   },
   {
    "tag": "LAT",
@@ -1162,7 +1166,8 @@
    },
    "population": 170919,
    "manpower": 3000,
-   "mobilization": "extensive"
+   "mobilization": "extensive",
+   "experience": 5
   },
   {
    "tag": "SPA",
@@ -10025,7 +10030,8 @@
    "owner": "GER",
    "name": "218. Infanterie-Division",
    "type": "infantry",
-   "location": "grunberg"
+   "location": "grunberg",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10056,7 +10062,8 @@
    "owner": "GER",
    "name": "11. Infanterie-Division",
    "type": "infantry",
-   "location": "allenstein"
+   "location": "allenstein",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10086,7 +10093,8 @@
    "owner": "GER",
    "name": "12. Infanterie-Division",
    "type": "infantry",
-   "location": "memel"
+   "location": "memel",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10138,7 +10146,8 @@
    "owner": "GER",
    "name": "10. Infanterie-Division",
    "type": "infantry",
-   "location": "breslau"
+   "location": "breslau",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10217,7 +10226,8 @@
    "owner": "GER",
    "name": "31. Infanterie-Division",
    "type": "infantry",
-   "location": "zlin"
+   "location": "zlin",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10247,7 +10257,8 @@
    "owner": "GER",
    "name": "8. Infanterie-Division",
    "type": "infantry",
-   "location": "ostrava"
+   "location": "ostrava",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10277,7 +10288,8 @@
    "owner": "GER",
    "name": "45. Infanterie-Division",
    "type": "infantry",
-   "location": "brno"
+   "location": "brno",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10325,7 +10337,8 @@
    "owner": "GER",
    "name": "62. Infanterie-Division",
    "type": "infantry",
-   "location": "lower_silesian"
+   "location": "lower_silesian",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10355,7 +10368,8 @@
    "owner": "GER",
    "name": "15. Infanterie-Division",
    "type": "infantry",
-   "location": "rheinland_pfalz"
+   "location": "rheinland_pfalz",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10385,7 +10399,8 @@
    "owner": "GER",
    "name": "71. Infanterie-Division",
    "type": "infantry",
-   "location": "freiburg"
+   "location": "freiburg",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10415,7 +10430,8 @@
    "owner": "GER",
    "name": "25. Infanterie-Division",
    "type": "infantry",
-   "location": "stuttgart"
+   "location": "stuttgart",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10445,7 +10461,8 @@
    "owner": "GER",
    "name": "260. Infanterie-Division",
    "type": "infantry",
-   "location": "baden_wurttemberg"
+   "location": "baden_wurttemberg",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10475,7 +10492,8 @@
    "owner": "GER",
    "name": "86. Infanterie-Division",
    "type": "infantry",
-   "location": "wuppertal"
+   "location": "wuppertal",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10505,7 +10523,8 @@
    "owner": "GER",
    "name": "216. Infanterie-Division",
    "type": "infantry",
-   "location": "essen"
+   "location": "essen",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10535,7 +10554,8 @@
    "owner": "GER",
    "name": "93. Infanterie-Division",
    "type": "infantry",
-   "location": "sachsen_anhalt"
+   "location": "sachsen_anhalt",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10565,7 +10585,8 @@
    "owner": "GER",
    "name": "263. Infanterie-Division",
    "type": "infantry",
-   "location": "hanover"
+   "location": "hanover",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
@@ -10664,7 +10685,8 @@
    "owner": "POL",
    "name": "25 Dywizja Piechoty",
    "type": "infantry",
-   "location": "greater_poland_ii"
+   "location": "greater_poland_ii",
+   "brigade": "artillery"
   },
   {
    "owner": "POL",
@@ -10752,7 +10774,8 @@
    "owner": "POL",
    "name": "21 Dywizja Piechoty",
    "type": "mountain",
-   "location": "lodz_iv"
+   "location": "lodz_iv",
+   "brigade": "artillery"
   },
   {
    "owner": "POL",
@@ -10829,7 +10852,8 @@
    "owner": "POL",
    "name": "29 Dywizja Piechoty",
    "type": "infantry",
-   "location": "lodz"
+   "location": "lodz",
+   "brigade": "artillery"
   },
   {
    "owner": "POL",
@@ -10917,7 +10941,8 @@
    "owner": "POL",
    "name": "5 Dywizja Piechoty",
    "type": "infantry",
-   "location": "subcarpathian"
+   "location": "subcarpathian",
+   "brigade": "artillery"
   },
   {
    "owner": "POL",
@@ -10980,7 +11005,8 @@
    "owner": "SOV",
    "name": "27th Rifle Division",
    "type": "infantry",
-   "location": "minsk_iv"
+   "location": "minsk_iv",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11010,7 +11036,8 @@
    "owner": "SOV",
    "name": "100th Rifle Division",
    "type": "infantry",
-   "location": "vitebsk_ii"
+   "location": "vitebsk_ii",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11082,7 +11109,8 @@
    "owner": "SOV",
    "name": "45th Rifle Division",
    "type": "infantry",
-   "location": "khmel_nyts_kyy"
+   "location": "khmel_nyts_kyy",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11112,7 +11140,8 @@
    "owner": "SOV",
    "name": "96th Rifle Division",
    "type": "infantry",
-   "location": "korosten"
+   "location": "korosten",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11184,7 +11213,8 @@
    "owner": "SOV",
    "name": "49th Rifle Division",
    "type": "infantry",
-   "location": "luga"
+   "location": "luga",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11214,7 +11244,8 @@
    "owner": "SOV",
    "name": "18th Rifle Division",
    "type": "infantry",
-   "location": "petrozavodsk"
+   "location": "petrozavodsk",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11250,7 +11281,8 @@
    "owner": "SOV",
    "name": "57th Rifle Division",
    "type": "infantry",
-   "location": "buyant_uhaa"
+   "location": "buyant_uhaa",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11294,7 +11326,8 @@
    "owner": "SOV",
    "name": "39th Rifle Division",
    "type": "infantry",
-   "location": "arsenyev"
+   "location": "arsenyev",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11324,7 +11357,8 @@
    "owner": "SOV",
    "name": "12th Rifle Division",
    "type": "infantry",
-   "location": "primor_ye_iv"
+   "location": "primor_ye_iv",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11354,7 +11388,8 @@
    "owner": "SOV",
    "name": "102nd Rifle Division",
    "type": "infantry",
-   "location": "blagoveshchensk"
+   "location": "blagoveshchensk",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11396,7 +11431,8 @@
    "owner": "SOV",
    "name": "1st Rifle Division",
    "type": "infantry",
-   "location": "moscow"
+   "location": "moscow",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11426,7 +11462,8 @@
    "owner": "SOV",
    "name": "11th Rifle Division",
    "type": "infantry",
-   "location": "obninsk"
+   "location": "obninsk",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11456,7 +11493,8 @@
    "owner": "SOV",
    "name": "19th Rifle Division",
    "type": "infantry",
-   "location": "kharkov"
+   "location": "kharkov",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11486,7 +11524,8 @@
    "owner": "SOV",
    "name": "28th Rifle Division",
    "type": "infantry",
-   "location": "orel"
+   "location": "orel",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11516,7 +11555,8 @@
    "owner": "SOV",
    "name": "38th Rifle Division",
    "type": "infantry",
-   "location": "shakhty"
+   "location": "shakhty",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11546,7 +11586,8 @@
    "owner": "SOV",
    "name": "48th Rifle Division",
    "type": "infantry",
-   "location": "rustavi"
+   "location": "rustavi",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11576,7 +11617,8 @@
    "owner": "SOV",
    "name": "61st Rifle Division",
    "type": "infantry",
-   "location": "tashkent"
+   "location": "tashkent",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11606,7 +11648,8 @@
    "owner": "SOV",
    "name": "68th Rifle Division",
    "type": "infantry",
-   "location": "buzuluk"
+   "location": "buzuluk",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11636,7 +11679,8 @@
    "owner": "SOV",
    "name": "76th Rifle Division",
    "type": "infantry",
-   "location": "chelyabinsk"
+   "location": "chelyabinsk",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11666,7 +11710,8 @@
    "owner": "SOV",
    "name": "84th Rifle Division",
    "type": "infantry",
-   "location": "brovary"
+   "location": "brovary",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11696,7 +11741,8 @@
    "owner": "SOV",
    "name": "91st Rifle Division",
    "type": "infantry",
-   "location": "voznesensk"
+   "location": "voznesensk",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11726,7 +11772,8 @@
    "owner": "SOV",
    "name": "103rd Rifle Division",
    "type": "infantry",
-   "location": "orsha"
+   "location": "orsha",
+   "brigade": "artillery"
   },
   {
    "owner": "SOV",
@@ -11846,7 +11893,8 @@
    "owner": "FRA",
    "name": "4e Division d'Infanterie",
    "type": "infantry",
-   "location": "oise"
+   "location": "oise",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -11882,7 +11930,8 @@
    "owner": "FRA",
    "name": "18e Division d'Infanterie",
    "type": "infantry",
-   "location": "ardennes"
+   "location": "ardennes",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -11906,7 +11955,8 @@
    "owner": "FRA",
    "name": "61e Division d'Infanterie",
    "type": "infantry",
-   "location": "marne"
+   "location": "marne",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -11954,7 +12004,8 @@
    "owner": "FRA",
    "name": "11e Division d'Infanterie",
    "type": "infantry",
-   "location": "nancy"
+   "location": "nancy",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -11978,7 +12029,8 @@
    "owner": "FRA",
    "name": "47e Division d'Infanterie",
    "type": "infantry",
-   "location": "haute_marne_iii"
+   "location": "haute_marne_iii",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -12002,7 +12054,8 @@
    "owner": "FRA",
    "name": "4e Division d'Infanterie Nord-Africaine",
    "type": "infantry",
-   "location": "haute_marne"
+   "location": "haute_marne",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -12026,7 +12079,8 @@
    "owner": "FRA",
    "name": "24e Division d'Infanterie",
    "type": "infantry",
-   "location": "moselle"
+   "location": "moselle",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -12050,7 +12104,8 @@
    "owner": "FRA",
    "name": "54e Division d'Infanterie",
    "type": "infantry",
-   "location": "haute_marne_iii"
+   "location": "haute_marne_iii",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -12074,7 +12129,8 @@
    "owner": "FRA",
    "name": "70e Division d'Infanterie",
    "type": "infantry",
-   "location": "haute_marne"
+   "location": "haute_marne",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -12098,7 +12154,8 @@
    "owner": "FRA",
    "name": "64e Division d'Infanterie Alpine",
    "type": "mountain",
-   "location": "annecy"
+   "location": "annecy",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -12122,7 +12179,8 @@
    "owner": "FRA",
    "name": "2e Division d'Infanterie Coloniale",
    "type": "infantry",
-   "location": "melun"
+   "location": "melun",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -12146,7 +12204,8 @@
    "owner": "FRA",
    "name": "81e Division d'Infanterie d'Afrique",
    "type": "infantry",
-   "location": "gabes"
+   "location": "gabes",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -12170,7 +12229,8 @@
    "owner": "FRA",
    "name": "84e Division d'Infanterie d'Afrique",
    "type": "infantry",
-   "location": "algiers"
+   "location": "algiers",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -12194,7 +12254,8 @@
    "owner": "FRA",
    "name": "Division de Casablanca",
    "type": "infantry",
-   "location": "meknes"
+   "location": "meknes",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -12218,7 +12279,8 @@
    "owner": "FRA",
    "name": "86e Division d'Infanterie d'Afrique",
    "type": "infantry",
-   "location": "damascus"
+   "location": "damascus",
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -12246,7 +12308,8 @@
    "name": "Division de Cochinchine-Cambodge",
    "type": "infantry",
    "location": "saigon",
-   "strength": 60
+   "strength": 60,
+   "brigade": "artillery"
   },
   {
    "owner": "FRA",
@@ -12290,7 +12353,8 @@
    "owner": "ENG",
    "name": "5th Infantry Division",
    "type": "infantry",
-   "location": "wiltshire"
+   "location": "wiltshire",
+   "brigade": "artillery"
   },
   {
    "owner": "ENG",
@@ -12326,7 +12390,8 @@
    "owner": "ENG",
    "name": "2nd London Division",
    "type": "infantry",
-   "location": "brighton"
+   "location": "brighton",
+   "brigade": "artillery"
   },
   {
    "owner": "ENG",
@@ -12356,7 +12421,8 @@
    "owner": "ENG",
    "name": "52nd Infantry Division",
    "type": "infantry",
-   "location": "dundee"
+   "location": "dundee",
+   "brigade": "artillery"
   },
   {
    "owner": "ENG",
@@ -12386,7 +12452,8 @@
    "owner": "ENG",
    "name": "66th Infantry Division",
    "type": "infantry",
-   "location": "stoke"
+   "location": "stoke",
+   "brigade": "artillery"
   },
   {
    "owner": "ENG",
@@ -12416,7 +12483,8 @@
    "owner": "ENG",
    "name": "38th Infantry Division",
    "type": "infantry",
-   "location": "cardiff"
+   "location": "cardiff",
+   "brigade": "artillery"
   },
   {
    "owner": "ENG",
@@ -12457,7 +12525,8 @@
    "name": "Sudan Defence Force",
    "type": "infantry",
    "location": "khartoum",
-   "strength": 40
+   "strength": 40,
+   "brigade": "artillery"
   },
   {
    "owner": "ENG",
@@ -12492,7 +12561,8 @@
    "name": "Burma Rifles",
    "type": "infantry",
    "location": "rangoon",
-   "strength": 40
+   "strength": 40,
+   "brigade": "artillery"
   },
   {
    "owner": "ENG",
@@ -12527,7 +12597,8 @@
    "name": "Quetta District",
    "type": "infantry",
    "location": "quetta",
-   "strength": 60
+   "strength": 60,
+   "brigade": "artillery"
   },
   {
    "owner": "ENG",
@@ -12681,7 +12752,8 @@
    "name": "Philippine Division",
    "type": "infantry",
    "location": "manila",
-   "strength": 60
+   "strength": 60,
+   "brigade": "artillery"
   },
   {
    "owner": "USA",
@@ -12755,7 +12827,8 @@
    "owner": "ITA",
    "name": "Divisione Modena",
    "type": "infantry",
-   "location": "asti"
+   "location": "asti",
+   "brigade": "artillery"
   },
   {
    "owner": "ITA",
@@ -12814,13 +12887,13 @@
   {
    "owner": "ITA",
    "name": "Divisione corazzata Ariete",
-   "type": "armor",
+   "type": "light_armor",
    "location": "bergamo"
   },
   {
    "owner": "ITA",
    "name": "Divisione corazzata Littorio",
-   "type": "armor",
+   "type": "light_armor",
    "location": "brescia"
   },
   {
@@ -12857,7 +12930,8 @@
    "owner": "ITA",
    "name": "Divisione Torino",
    "type": "infantry",
-   "location": "florence"
+   "location": "florence",
+   "brigade": "artillery"
   },
   {
    "owner": "ITA",
@@ -12917,7 +12991,8 @@
    "owner": "ITA",
    "name": "Divisione Arezzo",
    "type": "infantry",
-   "location": "vlore"
+   "location": "vlore",
+   "brigade": "artillery"
   },
   {
    "owner": "ITA",
@@ -12928,7 +13003,7 @@
   {
    "owner": "ITA",
    "name": "Divisione corazzata Centauro",
-   "type": "armor",
+   "type": "light_armor",
    "location": "taranto"
   },
   {
@@ -12983,7 +13058,8 @@
    "owner": "ITA",
    "name": "Divisione CC.NN. 28 Ottobre",
    "type": "infantry",
-   "location": "palermo"
+   "location": "palermo",
+   "brigade": "artillery"
   },
   {
    "owner": "ITA",
@@ -13049,7 +13125,8 @@
    "name": "2a Divisione Eritrea",
    "type": "infantry",
    "location": "mendefera",
-   "strength": 60
+   "strength": 60,
+   "brigade": "artillery"
   },
   {
    "owner": "ITA",
@@ -13111,7 +13188,8 @@
    "owner": "ITA",
    "name": "Divisione Parma",
    "type": "infantry",
-   "location": "foggia"
+   "location": "foggia",
+   "brigade": "artillery"
   },
   {
    "owner": "ITA",
@@ -13226,7 +13304,8 @@
    "owner": "JAP",
    "name": "1st Division",
    "type": "infantry",
-   "location": "bei_an"
+   "location": "bei_an",
+   "brigade": "artillery"
   },
   {
    "owner": "JAP",
@@ -13293,7 +13372,8 @@
    "owner": "JAP",
    "name": "41st Division",
    "type": "infantry",
-   "location": "yangquan"
+   "location": "yangquan",
+   "brigade": "artillery"
   },
   {
    "owner": "JAP",
@@ -13356,7 +13436,8 @@
    "name": "8th Independent Mixed Brigade",
    "type": "infantry",
    "location": "cangzhou",
-   "strength": 50
+   "strength": 50,
+   "brigade": "artillery"
   },
   {
    "owner": "JAP",
@@ -13426,7 +13507,8 @@
    "name": "12th Independent Mixed Brigade",
    "type": "infantry",
    "location": "maanshan",
-   "strength": 50
+   "strength": 50,
+   "brigade": "artillery"
   },
   {
    "owner": "JAP",
@@ -13489,7 +13571,8 @@
    "owner": "JAP",
    "name": "34th Division",
    "type": "infantry",
-   "location": "yueyang"
+   "location": "yueyang",
+   "brigade": "artillery"
   },
   {
    "owner": "JAP",

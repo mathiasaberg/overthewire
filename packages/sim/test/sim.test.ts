@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   applyOrder,
+  battleReport,
+  statsOf,
   atWar,
   dateAt,
   findPath,
@@ -53,7 +55,7 @@ function makeState(): GameState {
       SWE: { tag: "SWE", name: "Sweden", color: "#4466aa" },
     },
     unitTypes: {
-      infantry: { id: "infantry", name: "Infantry Division", symbol: "infantry", speed: 4, attack: 4, defense: 6, maxOrg: 60, cost: 100, buildDays: 10 },
+      infantry: { id: "infantry", name: "Infantry Division", symbol: "infantry", speed: 4, softAttack: 4, hardAttack: 1, defense: 6, toughness: 4, softness: 1, morale: 1, maxOrg: 60, cost: 100, buildDays: 10 },
     },
     units: {},
     wars: [],
@@ -1169,5 +1171,83 @@ describe("forskning", () => {
     s.humanNations = [];
     run(s, 24);
     expect(s.research!.GER!.active).toEqual(["rifles"]); // 45 IC: en plats för AI:n (1 + 45 ÷ 40 = 2 men mg kräver rifles, future för tidigt)
+  });
+});
+
+describe("stridsmodell", () => {
+  function withTypes(s: GameState) {
+    s.unitTypes.armor = {
+      id: "armor", name: "Armored Division", symbol: "armor", speed: 6, softAttack: 8, hardAttack: 8, defense: 4, toughness: 6,
+      softness: 0.2, maxOrg: 60, morale: 1, cost: 900, buildDays: 50, requires: "tanks",
+    };
+    s.unitTypes.infantry!.brigades = ["artillery", "anti_tank"];
+    s.brigadeTypes = {
+      artillery: { id: "artillery", name: "Artillery Brigade", short: "A", softAttack: 2, cost: 150, buildDays: 20, manpower: 3, supplyUse: 0.1 },
+      anti_tank: { id: "anti_tank", name: "Anti-Tank Brigade", short: "AT", hardAttack: 2, cost: 150, buildDays: 20, manpower: 3, supplyUse: 0.1 },
+    };
+    s.technologies = { tanks: { id: "tanks", name: "Medium Tanks", area: "armor", year: 1938, days: 10, requires: [], effects: [{ units: ["armor"], attack: 1 }] } };
+  }
+  const battle = (s: GameState, a: string[], d: string[]) => battleReport(s, { province: "x", attackers: a, defenders: d, startedTick: 0 });
+
+  it("hård och mjuk attack: pansar tar lite skada av infanteri; pansarvärn hjälper", () => {
+    const s = makeState();
+    withTypes(s);
+    s.wars = [["GER", "POL"]];
+    addUnit(s, "g1", "GER", "b");
+    addUnit(s, "t1", "GER", "b").type = "armor";
+    addUnit(s, "p1", "POL", "x");
+    const inf = battle(s, ["g1"], ["p1"]);
+    const tank = battle(s, ["t1"], ["p1"]);
+    // Infanteriet skjuter mjukt mot pansaret (mjukhet 20 %) och gör mindre skada.
+    expect(tank.attackers.units[0]!.damage).toBeLessThan(inf.attackers.units[0]!.damage / 2);
+    // Pansaret gör dubbelt så mycket skada mot infanteri.
+    expect(tank.defenders.units[0]!.damage).toBeCloseTo(inf.defenders.units[0]!.damage * 2, 5);
+    s.units.p1!.brigade = "anti_tank";
+    const at = battle(s, ["t1"], ["p1"]);
+    expect(at.attackers.units[0]!.damage).toBeCloseTo(tank.attackers.units[0]!.damage * 2, 5); // hård attack 1 → 3
+  });
+
+  it("stapling, kombinerade vapen och erfarenhet", () => {
+    const s = makeState();
+    withTypes(s);
+    s.wars = [["GER", "POL"]];
+    const ids: string[] = [];
+    for (let i = 0; i < 10; i++) ids.push(addUnit(s, `g${i}`, "GER", "b").id);
+    addUnit(s, "p1", "POL", "x");
+    const r = battle(s, ids, ["p1"]);
+    expect(r.attackers.stacking).toBeCloseTo((8 + 2 * 0.5) / 10, 5);
+    expect(r.attackers.combinedArms).toBe(false);
+    s.units.g0!.type = "armor";
+    expect(battle(s, ids, ["p1"]).attackers.combinedArms).toBe(true);
+    const fresh = battle(s, ["g1"], ["p1"]).attackers.units[0]!.fire;
+    s.units.g1!.experience = 100;
+    expect(battle(s, ["g1"], ["p1"]).attackers.units[0]!.fire).toBeCloseTo(fresh * 1.25, 5);
+  });
+
+  it("nedgrävning byggs upp när enheten står still och försvinner när den går", () => {
+    const s = makeState();
+    const u = addUnit(s, "g1", "GER", "a");
+    run(s, 5 * 24);
+    expect(u.entrench).toBeCloseTo(0.5, 2);
+    applyOrder(s, "GER", { type: "move", unitId: "g1", target: "b" });
+    run(s, 1);
+    expect(u.entrench).toBe(0);
+  });
+
+  it("brigader: med ny division eller till en befintlig; typer kräver teknik", () => {
+    const s = makeState();
+    withTypes(s);
+    for (const p of Object.values(s.provinces)) if (p.owner === "GER") p.industry = 20;
+    s.nations.GER!.capital = "a";
+    economyOf(s, "GER").manpower = 500;
+    expect(applyOrder(s, "GER", { type: "queueProduction", unitType: "armor", count: 1 }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "queueProduction", unitType: "infantry", count: 1, brigade: "artillery" }).ok).toBe(true);
+    const u = addUnit(s, "g1", "GER", "a");
+    expect(applyOrder(s, "GER", { type: "queueBrigade", brigade: "anti_tank", unitId: "g1" }).ok).toBe(true);
+    run(s, 40 * 24);
+    expect(u.brigade).toBe("anti_tank");
+    const built = Object.values(s.units).find((x) => x.id !== "g1")!;
+    expect(built.brigade).toBe("artillery");
+    expect(statsOf(s, built).softAttack).toBe(6);
   });
 });

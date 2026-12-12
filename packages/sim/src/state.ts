@@ -77,20 +77,43 @@ export interface AIHold {
 }
 
 /** Symbol som klienten ritar på countern (NATO-liknande). */
-export type UnitSymbol = "infantry" | "armor" | "motorized" | "cavalry" | "mountain";
+export type UnitSymbol =
+  | "infantry"
+  | "armor"
+  | "motorized"
+  | "cavalry"
+  | "mountain"
+  | "militia"
+  | "garrison"
+  | "mechanized"
+  | "light_armor"
+  | "heavy_armor";
 
+/**
+ * Divisionstyp. Stridsvärden som i HoI2 (se combat.ts):
+ *  - mjuk/hård attack: eld mot mjuka respektive hårda mål,
+ *  - försvar: minskar skadan när enheten försvarar sig; tålighet: när den anfaller,
+ *  - mjukhet: andel mjukt mål (0–1),
+ *  - moral: faktor på organisationens återhämtning.
+ */
 export interface UnitType {
   id: UnitTypeId;
   name: string;
   symbol: UnitSymbol;
   /** Marschfart i km/h på slätt med full infrastruktur. */
   speed: number;
-  /** Anfallsvärde (skada per timme vid full styrka och organisation). */
-  attack: number;
-  /** Försvarsvärde. */
+  softAttack: number;
+  hardAttack: number;
   defense: number;
+  toughness: number;
+  softness: number;
   /** Maximal organisation. Når en enhet 0 måste den retirera. */
   maxOrg: number;
+  morale: number;
+  /** Teknik som krävs för att bygga typen. */
+  requires?: string;
+  /** Brigader som får sitta på typen. */
+  brigades?: BrigadeTypeId[];
   /** Produktionskostnad i IC-dagar. */
   cost?: number;
   /** Kortaste byggtid i dagar (begränsar hur mycket IC en beställning tar emot per dag). */
@@ -100,6 +123,32 @@ export interface UnitType {
   /** Förnödenheter per dag vid full styrka (dubbelt i strid). */
   supplyUse?: number;
   /** Olja per dag vid full styrka (dubbelt i strid eller på marsch). */
+  oilUse?: number;
+}
+
+export type BrigadeTypeId = string;
+
+/** Brigad som sitter på en division och lägger till sina värden (se combat.ts). */
+export interface BrigadeType {
+  id: BrigadeTypeId;
+  name: string;
+  /** Kort beteckning på countern (t.ex. "A" för artilleri). */
+  short: string;
+  softAttack?: number;
+  hardAttack?: number;
+  defense?: number;
+  toughness?: number;
+  /** Faktor på divisionens fart. */
+  speedFactor?: number;
+  /** Faktor på nedgrävningens hastighet. */
+  entrenchFactor?: number;
+  /** Faktor på flodstraffet (0,5 = halverat). */
+  riverFactor?: number;
+  requires?: string;
+  cost: number;
+  buildDays: number;
+  manpower: number;
+  supplyUse: number;
   oilUse?: number;
 }
 
@@ -119,6 +168,12 @@ export interface Unit {
   progress: number;
   /** Tick då enheten senast retirerade (för att visa status i klienten). */
   retreatedAt?: number;
+  /** Nedgrävning 0–1 (byggs upp när enheten står still). */
+  entrench?: number;
+  /** Erfarenhet 0–100. */
+  experience?: number;
+  /** Brigad som sitter på divisionen. */
+  brigade?: BrigadeTypeId;
 }
 
 export interface Battle {
@@ -152,8 +207,13 @@ export type TechArea = "infantry" | "armor" | "artillery" | "industry" | "doctri
 export type TechEffect =
   | {
       units: UnitTypeId[] | "all";
+      /** Både mjuk och hård attack. */
       attack?: number;
+      soft_attack?: number;
+      hard_attack?: number;
       defense?: number;
+      toughness?: number;
+      morale?: number;
       org?: number;
       speed?: number;
       supply?: number;
@@ -323,7 +383,12 @@ export interface PeaceOffer {
 /** En beställning i produktionskön. */
 export interface ProductionItem {
   id: string;
+  /** Divisionstyp, eller brigadtyp om `attachTo` är satt. */
   type: UnitTypeId;
+  /** Brigad som byggs tillsammans med divisionen. */
+  brigade?: BrigadeTypeId;
+  /** Brigad till en befintlig division: sätts på när den är klar. */
+  attachTo?: UnitId;
   /** Investerad IC (IC-dagar). Klar när den når typens kostnad. */
   progress: number;
   /** IC som gick till beställningen senaste dagen (för tidsuppskattning). */
@@ -421,6 +486,7 @@ export interface GameState {
   provinces: Record<ProvinceId, Province>;
   nations: Record<NationTag, Nation>;
   unitTypes: Record<UnitTypeId, UnitType>;
+  brigadeTypes?: Record<BrigadeTypeId, BrigadeType>;
   /** Teknikträdet (se research.ts). */
   technologies?: Record<string, Technology>;
   /** Forskning per nation. */

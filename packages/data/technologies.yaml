@@ -6,7 +6,7 @@
 # har ungefär +10–20 % av sina tekniker, och 1945 års tekniker ger omkring +50–70 %.
 #
 # Effekter:
-#   { units: [infantry, ...] | all, attack, defense, org, speed, supply, oil }
+#   { units: [infantry, ...] | all, soft_attack, hard_attack, attack (båda), defense, toughness, morale, org, speed, supply, oil }
 #   { industry }  { resource_use }  { manpower }  { reinforce }  { build_cost }  { build_time }
 #   { synthetic_oil }  { synthetic_rare }   (engångs: kapacitet per dag när tekniken blir klar)
 
@@ -18,7 +18,7 @@
   year: 1936
   days: 90
   effects:
-    - { units: [infantry, mountain], attack: 3 }
+    - { units: [infantry, mountain, militia, garrison], soft_attack: 3 }
 
 - id: inf_mg_1937
   name: Light Machine Guns
@@ -27,7 +27,7 @@
   days: 100
   requires: [inf_rifles_1936]
   effects:
-    - { units: [infantry, mountain], attack: 3, defense: 3 }
+    - { units: [infantry, mountain, militia, garrison], soft_attack: 3, defense: 3 }
 
 - id: inf_support_1938
   name: Infantry Support Weapons
@@ -36,7 +36,7 @@
   days: 110
   requires: [inf_mg_1937]
   effects:
-    - { units: [infantry, mountain], attack: 4 }
+    - { units: [infantry, mountain], soft_attack: 4 }
 
 - id: inf_smg_1940
   name: Submachine Guns
@@ -45,7 +45,7 @@
   days: 120
   requires: [inf_support_1938]
   effects:
-    - { units: [infantry, mountain], attack: 5 }
+    - { units: [infantry, mountain], soft_attack: 5 }
 
 - id: inf_at_1941
   name: Infantry Anti-Tank Weapons
@@ -54,7 +54,7 @@
   days: 130
   requires: [inf_smg_1940]
   effects:
-    - { units: [infantry, mountain], defense: 6 }
+    - { units: [infantry, mountain, militia, garrison], hard_attack: 40, defense: 3 }
 
 - id: inf_assault_1943
   name: Assault Rifles
@@ -63,7 +63,7 @@
   days: 150
   requires: [inf_at_1941]
   effects:
-    - { units: [infantry, mountain], attack: 7 }
+    - { units: [infantry, mountain], soft_attack: 7 }
 
 - id: inf_rocket_at_1944
   name: Rocket Anti-Tank Weapons
@@ -72,7 +72,7 @@
   days: 150
   requires: [inf_assault_1943]
   effects:
-    - { units: [infantry, mountain], defense: 8 }
+    - { units: [infantry, mountain, militia, garrison], hard_attack: 50, defense: 4 }
 
 - id: inf_motor_pools_1939
   name: Divisional Motor Pools
@@ -99,7 +99,7 @@
   days: 120
   requires: [mtn_equipment_1938]
   effects:
-    - { units: [mountain], attack: 6, defense: 4 }
+    - { units: [mountain], soft_attack: 6, defense: 4 }
 
 - id: cav_tactics_1936
   name: Modern Cavalry Tactics
@@ -107,7 +107,7 @@
   year: 1936
   days: 70
   effects:
-    - { units: [cavalry], attack: 4, org: 5 }
+    - { units: [cavalry], soft_attack: 4, org: 5 }
 
 - id: cav_mechanised_1940
   name: Mechanised Cavalry
@@ -116,7 +116,7 @@
   days: 110
   requires: [cav_tactics_1936, mot_trucks_1936]
   effects:
-    - { units: [cavalry], attack: 5, defense: 5, speed: 10 }
+    - { units: [cavalry], soft_attack: 5, defense: 5, speed: 10 }
 
 # --- Pansar och motoriserat -----------------------------------------------------
 
@@ -135,7 +135,7 @@
   days: 120
   requires: [mot_trucks_1936]
   effects:
-    - { units: [motorized], attack: 5, defense: 5 }
+    - { units: [motorized, mechanized], soft_attack: 5, defense: 5, toughness: 5 }
 
 - id: mot_mechanised_1942
   name: Mechanised Infantry
@@ -144,7 +144,7 @@
   days: 150
   requires: [mot_halftracks_1939]
   effects:
-    - { units: [motorized], attack: 7, defense: 7, org: 5 }
+    - { units: [motorized, mechanized], attack: 7, defense: 7, org: 5 }
 
 - id: arm_light_1936
   name: Light Tanks
@@ -152,7 +152,7 @@
   year: 1936
   days: 100
   effects:
-    - { units: [armor], attack: 4 }
+    - { units: [light_armor, armor], attack: 4 }
 
 - id: arm_medium_1938
   name: Medium Tanks
@@ -161,7 +161,7 @@
   days: 130
   requires: [arm_light_1936]
   effects:
-    - { units: [armor], attack: 6, defense: 4 }
+    - { units: [armor, heavy_armor], attack: 6, toughness: 4 }
 
 - id: arm_radio_1939
   name: Tank Radios
@@ -170,7 +170,7 @@
   days: 100
   requires: [arm_medium_1938]
   effects:
-    - { units: [armor], attack: 3, org: 5 }
+    - { units: [light_armor, armor, heavy_armor], soft_attack: 3, org: 5 }
 
 - id: arm_reliability_1940
   name: Tank Reliability
@@ -179,7 +179,7 @@
   days: 110
   requires: [arm_medium_1938]
   effects:
-    - { units: [armor, motorized], supply: -8, oil: -8 }
+    - { units: [light_armor, armor, heavy_armor, motorized, mechanized], supply: -8, oil: -8 }
 
 - id: arm_improved_medium_1941
   name: Improved Medium Tanks
@@ -188,7 +188,7 @@
   days: 150
   requires: [arm_medium_1938]
   effects:
-    - { units: [armor], attack: 8, defense: 5 }
+    - { units: [armor], attack: 8, toughness: 5 }
 
 - id: arm_heavy_1942
   name: Heavy Tanks
@@ -197,7 +197,7 @@
   days: 170
   requires: [arm_improved_medium_1941]
   effects:
-    - { units: [armor], attack: 8, defense: 10, speed: -5, oil: 10 }
+    - { units: [heavy_armor], attack: 10, toughness: 8 }
 
 - id: arm_tank_destroyers_1942
   name: Tank Destroyers
@@ -206,7 +206,7 @@
   days: 130
   requires: [arm_improved_medium_1941]
   effects:
-    - { units: [armor, motorized], defense: 6 }
+    - { units: [infantry, motorized, mechanized], hard_attack: 25 }
 
 - id: arm_advanced_medium_1943
   name: Advanced Medium Tanks
@@ -215,7 +215,7 @@
   days: 170
   requires: [arm_improved_medium_1941]
   effects:
-    - { units: [armor], attack: 8, defense: 6, speed: 5 }
+    - { units: [light_armor, armor], attack: 8, toughness: 6, speed: 5 }
 
 - id: arm_mbt_1945
   name: Main Battle Tank Concepts
@@ -224,7 +224,7 @@
   days: 200
   requires: [arm_advanced_medium_1943, arm_heavy_1942]
   effects:
-    - { units: [armor], attack: 10, defense: 8 }
+    - { units: [armor, heavy_armor], attack: 10, toughness: 8 }
 
 # --- Artilleri ----------------------------------------------------------------
 
@@ -234,7 +234,7 @@
   year: 1936
   days: 100
   effects:
-    - { units: [infantry, mountain], attack: 3 }
+    - { units: [infantry, mountain, militia, garrison], soft_attack: 3 }
 
 - id: art_divisional_1938
   name: Divisional Artillery
@@ -243,7 +243,7 @@
   days: 120
   requires: [art_howitzers_1936]
   effects:
-    - { units: [infantry, mountain, motorized], attack: 3, defense: 3 }
+    - { units: [infantry, mountain, motorized, mechanized], soft_attack: 3, defense: 3 }
 
 - id: art_at_guns_1938
   name: Anti-Tank Guns
@@ -252,7 +252,7 @@
   days: 100
   requires: [art_howitzers_1936]
   effects:
-    - { units: [infantry, mountain, motorized], defense: 5 }
+    - { units: [infantry, mountain, motorized, mechanized, garrison], hard_attack: 30, defense: 3 }
 
 - id: art_aa_1939
   name: Anti-Aircraft Guns
@@ -270,7 +270,7 @@
   days: 140
   requires: [art_divisional_1938, arm_medium_1938]
   effects:
-    - { units: [armor, motorized], attack: 6 }
+    - { units: [light_armor, armor, heavy_armor, motorized, mechanized], soft_attack: 6 }
 
 - id: art_rockets_1941
   name: Rocket Artillery
@@ -279,7 +279,7 @@
   days: 130
   requires: [art_divisional_1938]
   effects:
-    - { units: [infantry, mountain, motorized], attack: 5 }
+    - { units: [infantry, mountain, motorized, mechanized], soft_attack: 5 }
 
 - id: art_heavy_at_1942
   name: Heavy Anti-Tank Guns
@@ -288,7 +288,7 @@
   days: 140
   requires: [art_at_guns_1938]
   effects:
-    - { units: [infantry, mountain, motorized], defense: 6 }
+    - { units: [infantry, mountain, motorized, mechanized, garrison], hard_attack: 40, defense: 3 }
 
 - id: art_fire_control_1943
   name: Fire Direction Centres
@@ -297,7 +297,7 @@
   days: 150
   requires: [art_rockets_1941]
   effects:
-    - { units: all, attack: 4 }
+    - { units: all, soft_attack: 4 }
 
 - id: art_proximity_1944
   name: Proximity Fuzes
@@ -306,7 +306,7 @@
   days: 160
   requires: [art_fire_control_1943]
   effects:
-    - { units: all, attack: 2, defense: 4 }
+    - { units: all, soft_attack: 2, defense: 4 }
 
 # --- Industri -----------------------------------------------------------------
 
@@ -446,7 +446,7 @@
   year: 1937
   days: 120
   effects:
-    - { units: all, org: 3 }
+    - { units: all, org: 3, morale: 5 }
 
 - id: doc_mobile_1936
   name: Mobile Warfare
@@ -454,7 +454,7 @@
   year: 1936
   days: 100
   effects:
-    - { units: [armor, motorized], speed: 5, org: 3 }
+    - { units: [light_armor, armor, heavy_armor, motorized, mechanized], speed: 5, org: 3 }
 
 - id: doc_blitzkrieg_1939
   name: Blitzkrieg
@@ -463,7 +463,7 @@
   days: 150
   requires: [doc_mobile_1936, doc_staff_1937]
   effects:
-    - { units: [armor, motorized], attack: 8, org: 5 }
+    - { units: [light_armor, armor, heavy_armor, motorized, mechanized], attack: 8, org: 5 }
 
 - id: doc_combined_arms_1942
   name: Combined Arms
@@ -472,7 +472,7 @@
   days: 160
   requires: [doc_blitzkrieg_1939]
   effects:
-    - { units: [armor, motorized, infantry], attack: 4, org: 3 }
+    - { units: [light_armor, armor, heavy_armor, motorized, mechanized, infantry], attack: 4, org: 3 }
 
 - id: doc_defence_1936
   name: Defence in Depth
@@ -480,7 +480,7 @@
   year: 1936
   days: 100
   effects:
-    - { units: [infantry, mountain], defense: 5 }
+    - { units: [infantry, mountain, militia, garrison], defense: 5 }
 
 - id: doc_superior_firepower_1938
   name: Superior Firepower
@@ -489,7 +489,7 @@
   days: 130
   requires: [doc_defence_1936]
   effects:
-    - { units: [infantry, mountain, motorized], attack: 4, defense: 3 }
+    - { units: [infantry, mountain, motorized, mechanized], soft_attack: 4, defense: 3 }
 
 - id: doc_elastic_defence_1941
   name: Elastic Defence
@@ -498,7 +498,7 @@
   days: 140
   requires: [doc_defence_1936, doc_staff_1937]
   effects:
-    - { units: [infantry, mountain], defense: 6, org: 3 }
+    - { units: [infantry, mountain, militia, garrison], defense: 6, org: 3 }
 
 - id: doc_mass_assault_1938
   name: Mass Assault
@@ -506,7 +506,7 @@
   year: 1938
   days: 110
   effects:
-    - { units: [infantry], attack: 4 }
+    - { units: [infantry, militia], soft_attack: 4, morale: 10 }
     - { manpower: 8 }
 
 - id: doc_deep_battle_1941
@@ -516,7 +516,7 @@
   days: 150
   requires: [doc_mass_assault_1938, doc_mobile_1936]
   effects:
-    - { units: [armor, motorized, infantry], attack: 5, speed: 3 }
+    - { units: [light_armor, armor, heavy_armor, motorized, mechanized, infantry], attack: 5, speed: 3 }
 
 # --- Hemliga vapen ------------------------------------------------------------
 
@@ -544,7 +544,7 @@
   days: 220
   requires: [art_rockets_1941]
   effects:
-    - { units: all, attack: 3 }
+    - { units: all, soft_attack: 3 }
 
 - id: sec_jet_engines_1944
   name: Jet Engines
@@ -553,7 +553,7 @@
   days: 220
   requires: [sec_radar_1940]
   effects:
-    - { units: [armor, motorized], speed: 5 }
+    - { units: [light_armor, armor, heavy_armor, motorized, mechanized], speed: 5 }
 
 - id: sec_nuclear_1945
   name: Nuclear Fission
