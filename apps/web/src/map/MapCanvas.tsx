@@ -1072,6 +1072,139 @@ export function SymbolIcon({ symbol, color }: { symbol: Parameters<typeof drawSy
 // ---------------------------------------------------------------------------
 
 /** Hur mycket större kartpixlarna är än på testkartan (0,75 km/px): 1 där, ~0,36 på världskartan. */
+/** Counterns storlek (andel av full storlek) vid en viss provinszoom. */
+function counterScale(nz: number) {
+  return Math.max(0.55, Math.min(1, nz / 0.55));
+}
+
+/** Zoomnivåer för counter-layouten: provinszoom 0,55 × 1,5^k. */
+const LAYOUT_STEP = 1.5;
+
+interface LaidOut {
+  stack: Stack;
+  provinces: string[];
+  /** Ankare (provinsens eller gruppens mittpunkt) och counterns mitt, i kartkoordinater. */
+  ax: number;
+  ay: number;
+  cx: number;
+  cy: number;
+}
+
+let layoutCache: { key: string; units: unknown; provinces: unknown; out: LaidOut[] } | null = null;
+
+/**
+ * Var counters ska stå, i kartkoordinater. Layouten görs för den närmast lägre zoomnivån
+ * (0,55 × 1,5^k i provinsskala) där counters tar störst plats, så att de inte överlappar inom nivån;
+ * den ändras alltså bara när man zoomar förbi en nivå, inte när kartan flyttas. Alla staplar i
+ * världen räknas (inte bara de synliga), annars skulle platserna bero på utsnittet.
+ */
+function counterLayout(
+  state: GameState,
+  stacks: Stack[],
+  you: string,
+  nz: number,
+  zoom: number,
+  clusterMode: boolean,
+  map: LoadedMap,
+): LaidOut[] {
+  const level = Math.floor(Math.log(nz / 0.55) / Math.log(LAYOUT_STEP) + 1e-9);
+  const lnz = 0.55 * LAYOUT_STEP ** level;
+  const lzoom = zoom * (lnz / nz); // kamerazoom vid nivåns undre gräns
+  const key = `${level}|${clusterMode}|${you}|${stacks.length}`;
+  if (layoutCache && layoutCache.key === key && layoutCache.units === state.units && layoutCache.provinces === state.provinces) {
+    return layoutCache.out;
+  }
+  const scale = counterScale(lnz);
+  const W = (COUNTER_W * scale) / lzoom, H = (COUNTER_H * scale) / lzoom; // counterns storlek i kartkoordinater
+  const gap = (4 * scale) / lzoom;
+  const MW = map.meta.width;
+  const out: LaidOut[] = [];
+
+  if (!clusterMode) {
+    const byProvince = new Map<string, Stack[]>();
+    for (const s of stacks) byProvince.set(s.province, [...(byProvince.get(s.province) ?? []), s]);
+    for (const [pid, list] of [...byProvince].sort(([a], [b]) => a.localeCompare(b))) {
+      const p = state.provinces[pid]!;
+      list.sort((a, b) => (a.owner === you ? -1 : b.owner === you ? 1 : a.owner.localeCompare(b.owner)));
+      list.forEach((stack, i) => {
+        const cx = p.x - ((list.length - 1) * (W + gap)) / 2 + i * (W + gap);
+        out.push({ stack, provinces: [pid], ax: p.x, ay: p.y, cx, cy: p.y });
+      });
+    }
+  } else {
+    // Gruppera per nation i ett rutnät i kartkoordinater (70 px på skärmen vid nivån).
+    const cell = 70 / lzoom;
+    const groups = new Map<string, { units: Stack["units"]; provinces: string[]; owner: string; sx: number; sy: number; n: number }>();
+    for (const s of stacks) {
+      const p = state.provinces[s.province]!;
+      const key = `${s.owner}|${Math.floor(p.x / cell)}|${Math.floor(p.y / cell)}`;
+      const g = groups.get(key) ?? { units: [], provinces: [], owner: s.owner, sx: 0, sy: 0, n: 0 };
+      g.units.push(...s.units);
+      g.provinces.push(s.province);
+      g.sx += p.x;
+      g.sy += p.y;
+      g.n++;
+      groups.set(key, g);
+    }
+    for (const [, g] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
+      const ax = g.sx / g.n, ay = g.sy / g.n;
+      out.push({ stack: { province: g.provinces[0]!, owner: g.owner, units: g.units }, provinces: g.provinces, ax, ay, cx: ax, cy: ay });
+    }
+  }
+
+  // Knuffa isär counters som överlappar (rutnät för grannskap; deterministiskt).
+  const minDx = W + gap, minDy = H + gap + (8 * scale) / lzoom;
+  const dx = (a: LaidOut, b: LaidOut) => {
+    let d = b.cx - a.cx;
+    if (map.wrapX) d -= MW * Math.round(d / MW);
+    return d;
+  };
+  for (let iter = 0; iter < 8; iter++) {
+    let moved = false;
+    const grid = new Map<string, number[]>();
+    const cellOf = (it: LaidOut) => [Math.floor((map.wrapX ? ((it.cx % MW) + MW) % MW : it.cx) / minDx), Math.floor(it.cy / minDy)] as const;
+    out.forEach((it, i) => {
+      const [gx, gy] = cellOf(it);
+      const k = `${gx},${gy}`;
+      const l = grid.get(k);
+      if (l) l.push(i);
+      else grid.set(k, [i]);
+    });
+    const cols = Math.ceil(MW / minDx);
+    for (let i = 0; i < out.length; i++) {
+      const a = out[i]!;
+      const [gx, gy] = cellOf(a);
+      for (let ox = -1; ox <= 1; ox++) {
+        for (let oy = -1; oy <= 1; oy++) {
+          let nx = gx + ox;
+          if (map.wrapX) nx = ((nx % cols) + cols) % cols;
+          for (const j of grid.get(`${nx},${gy + oy}`) ?? []) {
+            if (j <= i) continue;
+            const b = out[j]!;
+            const ddx = dx(a, b);
+            const ovx = minDx - Math.abs(ddx);
+            const ovy = minDy - Math.abs(b.cy - a.cy);
+            if (ovx <= 0 || ovy <= 0) continue;
+            moved = true;
+            if (ovx * 0.6 < ovy) {
+              const d = (ovx / 2) * (ddx >= 0 ? -1 : 1);
+              a.cx += d;
+              b.cx -= d;
+            } else {
+              const d = (ovy / 2) * (a.cy <= b.cy ? -1 : 1);
+              a.cy += d;
+              b.cy -= d;
+            }
+          }
+        }
+      }
+    }
+    if (!moved) break;
+  }
+  layoutCache = { key, units: state.units, provinces: state.provinces, out };
+  return out;
+}
+
 function zoomScale(map: LoadedMap) {
   return 0.75 / map.meta.kmPerPixel;
 }
@@ -1281,73 +1414,24 @@ function drawOverlay(
 
   // Counters. Fast storlek när man är inzoomad; krymper när man zoomar ut, och långt ut
   // slås närliggande staplar från samma nation ihop till grupper (klick zoomar in).
-  const scale = Math.max(0.55, Math.min(1, nz / 0.55));
+  const scale = counterScale(nz);
   const CW = COUNTER_W * scale, CH = COUNTER_H * scale;
   // Råvarukartan visar bara råvarorna, inga counters.
   const stacks = mapMode === "resources" ? [] : buildStacks(state);
   const inBattle = new Set(Object.values(state.battles).flatMap((b) => [...b.attackers, ...b.defenders]));
   const hits: Hit[] = [];
 
-  type Item = { stack: Stack; provinces: string[]; ax: number; ay: number; wx: number; wy: number; x: number; y: number };
-  const items: Item[] = [];
-  if (!clusterMode) {
-    const byProvince = new Map<string, Stack[]>();
-    for (const s of stacks) byProvince.set(s.province, [...(byProvince.get(s.province) ?? []), s]);
-    for (const [pid, list] of [...byProvince].sort(([a], [b]) => a.localeCompare(b))) {
-      const c = at(pid);
-      if (!visible(c, 120)) continue;
-      const p = state.provinces[pid]!;
-      list.sort((a, b) => (a.owner === you ? -1 : b.owner === you ? 1 : a.owner.localeCompare(b.owner)));
-      list.forEach((stack, i) => {
-        const x = c.x - ((list.length - 1) * (CW + 4)) / 2 + i * (CW + 4) - CW / 2;
-        items.push({ stack, provinces: [pid], ax: c.x, ay: c.y, wx: p.x, wy: p.y, x, y: c.y - CH / 2 });
-      });
-    }
-  } else {
-    // Gruppera per nation i ett rutnät i skärmkoordinater.
-    const CELL = 70;
-    const groups = new Map<string, { units: Stack["units"]; provinces: string[]; owner: string; sx: number; sy: number; wx: number; wy: number; n: number }>();
-    for (const s of stacks) {
-      const c = at(s.province);
-      if (!visible(c, 120)) continue;
-      const key = `${s.owner}|${Math.floor(c.x / CELL)}|${Math.floor(c.y / CELL)}`;
-      const p = state.provinces[s.province]!;
-      const g = groups.get(key) ?? { units: [], provinces: [], owner: s.owner, sx: 0, sy: 0, wx: 0, wy: 0, n: 0 };
-      g.units.push(...s.units);
-      g.provinces.push(s.province);
-      g.sx += c.x; g.sy += c.y; g.wx += p.x; g.wy += p.y; g.n++;
-      groups.set(key, g);
-    }
-    for (const [, g] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
-      const ax = g.sx / g.n, ay = g.sy / g.n;
-      const stack: Stack = { province: g.provinces[0]!, owner: g.owner, units: g.units };
-      items.push({ stack, provinces: g.provinces, ax, ay, wx: g.wx / g.n, wy: g.wy / g.n, x: ax - CW / 2, y: ay - CH / 2 });
-    }
-  }
-
-  // Knuffa isär counters som överlappar.
-  const GAP = 4 * scale;
-  for (let iter = 0; iter < 8; iter++) {
-    let moved = false;
-    for (let i = 0; i < items.length; i++) {
-      for (let j = i + 1; j < items.length; j++) {
-        const a = items[i]!, b = items[j]!;
-        const ox = CW + GAP - Math.abs(a.x - b.x);
-        const oy = CH + GAP + 8 * scale - Math.abs(a.y - b.y);
-        if (ox <= 0 || oy <= 0) continue;
-        moved = true;
-        if (ox * 0.6 < oy) {
-          const d = (ox / 2) * (a.x <= b.x ? -1 : 1);
-          a.x += d;
-          b.x -= d;
-        } else {
-          const d = (oy / 2) * (a.y <= b.y ? -1 : 1);
-          a.y += d;
-          b.y -= d;
-        }
-      }
-    }
-    if (!moved) break;
+  // Platserna räknas i kartkoordinater för en fast zoomnivå (se counterLayout), så att counters
+  // ligger stilla när kartan flyttas och inte glider medan man zoomar inom samma nivå.
+  const layout = counterLayout(state, stacks, you, nz, cam.zoom, clusterMode, map);
+  const items: { stack: Stack; provinces: string[]; ax: number; ay: number; wx: number; wy: number; x: number; y: number }[] = [];
+  for (const it of layout) {
+    const a = toScreen(it.ax, it.ay);
+    // Countern ritas relativt sitt ankare (samma kopia av kartan, även vid sömmen).
+    const cx = a.x + (it.cx - it.ax) * cam.zoom;
+    const cy = a.y + (it.cy - it.ay) * cam.zoom;
+    if (!visible({ x: cx, y: cy }, 120) && !visible(a, 120)) continue;
+    items.push({ stack: it.stack, provinces: it.provinces, ax: a.x, ay: a.y, wx: it.ax, wy: it.ay, x: cx - CW / 2, y: cy - CH / 2 });
   }
 
   for (const it of items) {
