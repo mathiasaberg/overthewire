@@ -40,14 +40,16 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 | Avmarkera | Vänsterklick på provins, Esc | Tryck på provins, ✕ |
 | Stoppa | H | Halt |
 | Panorera / zooma | Dra, piltangenter/WASD / hjul, +/− | Dra / nyp |
-| Paus / hastighet | Blanksteg / 1–5 | Knapparna nere |
+| Paus / hastighet | Blanksteg / 1–5, eller klockan uppe till höger (−, +, staplarna) | Klockan uppe till höger (tryck på staplarna för nästa fart) |
 | Kartläge (politisk/försörjning) | V eller knapparna nere till vänster | Knapparna nere till vänster |
 | Kartläge råvaror / fraktioner | R / G | Knapparna nere till vänster |
-| Paneler: produktion, handel, forskning, diplomati | P, T, F, N | Knapparna nere |
+| Paneler: produktion, handel, forskning, diplomati | P, T, F, N, eller menyraden överst | Menyraden överst |
 | Divisionens stridsvärden | I (eller ⓘ på enheten) | ⓘ på enheten |
 | Välj en division ur stapeln | Klick i sidopanelens lista (shift = lägg till/ta bort) | Tryck i listan (lägger till/tar bort) |
 
 Med enheter valda visar muspekaren väg, restid och om det blir anfall innan man klickar.
+
+**Toppraden** har nationen, en menyrad (Production med IC och arbetskraft, Trade, Research, Diplomacy, Save), krigen och klockan med paus, hastighet och datum. Med fler än två motståndare (och alltid på mobil) samlas krigen i menyn "At war (n)", där ett val öppnar fredsdialogen. Panelerna öppnas uppifrån under menyn.
 
 **Sidopanelen** (som i HoI2) öppnas längs vänsterkanten när man väljer enheter eller en provins; på en smal skärm är den ett fällbart blad längst ner.
 
@@ -199,7 +201,7 @@ Panelen **Diplomacy** (N) visar neutralitet, fraktioner och alla nationer. Kartl
 
 ## Fred och annektering
 
-Klicka på ett land i listan "At war with" i toppfältet för att förhandla fred.
+Klicka på ett land under "At war with" (eller i menyn "At war") i toppraden för att förhandla fred.
 
 - **Provinsvärde:** 1 för kärnland och ¼ för kolonier, plus provinsens segerpoäng. Berlin är alltså värt 31, och en huvudstad utan segerpoäng i datat räknas som 2. Fredsdialogen visar segerpoängen (VP) vid varje provins och sorterar efter värde.
 - **Krigspoäng** (−100 till +100) är den andel av motståndarens land du ockuperar, minus den andel av ditt land de håller. Andelen viktas efter provinsvärdet, så huvudstäder och viktiga städer avgör.

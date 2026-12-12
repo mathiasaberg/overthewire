@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { dateAt, formatDate, researchSlots, type Order, type Speed } from "@otw/sim";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { dateAt, researchSlots, type Order, type Speed } from "@otw/sim";
 import { DiplomacyPanel, IncomingDiplo } from "./DiplomacyPanel.js";
 import { ResearchPanel } from "./ResearchPanel.js";
 import { EventDialog } from "./EventDialog.js";
@@ -20,6 +20,7 @@ export function App() {
   const diploOpen = panel === "diplomacy";
   const researchOpen = panel === "research";
   const { state, you, send } = game;
+  const togglePanel = (p: NonNullable<typeof panel>) => setPanel((o) => (o === p ? null : p));
   const onOrder = useCallback((order: Order) => send({ type: "order", order }), [send]);
 
   // Tangentbord: blanksteg = paus, 1–5 = hastighet (som i HoI2).
@@ -93,35 +94,60 @@ export function App() {
         <p className="status">Nations without a player are controlled by the AI.</p>
         {joining && !game.lastError && <p>Joining as {joining}…</p>}
         {game.lastError && <p className="error">{game.lastError}</p>}
-        <p className="status">
-          Server: {game.status === "open" ? "connected" : game.status === "connecting" ? "connecting…" : "disconnected"}
-        </p>
+        <p className="status">Server: {game.status === "open" ? "connected" : game.status === "connecting" ? "connecting…" : "disconnected"}</p>
       </div>
     );
   }
 
-  const date = formatDate(dateAt(state.startDate, state.tick));
-  const enemies = state.wars
-    .filter(([a, b]) => a === you.nation || b === you.nation)
-    .map(([a, b]) => (a === you.nation ? b : a));
+  const enemies = state.wars.filter(([a, b]) => a === you.nation || b === you.nation).map(([a, b]) => (a === you.nation ? b : a));
   const hasEvent = state.pendingEvents.some((p) => p.nation === you.nation);
   return (
     <div className="game">
       <header className="topbar">
-        <span className="flag" style={{ background: state.nations[you.nation]?.color }} />
-        <strong>{state.nations[you.nation]?.name}</strong>
+        <span className="nation">
+          <span className="flag" style={{ background: state.nations[you.nation]?.color }} />
+          <strong>{state.nations[you.nation]?.name}</strong>
+        </span>
+        <nav className="menubar" aria-label="Game menu">
+          <MenuItem active={prodOpen} onClick={() => togglePanel("production")} title="Production (P)">
+            Production <span className="ic">{state.economy?.[you.nation]?.ic ?? "–"} IC</span>
+            <span className="ic mp" title="Manpower">
+              {formatManpower(state.economy?.[you.nation]?.manpower ?? 0)}
+            </span>
+            {(state.economy?.[you.nation]?.unused ?? 0) > 0.5 && <span className="idle" title="Industry is standing idle" />}
+          </MenuItem>
+          <MenuItem active={tradeOpen} onClick={() => togglePanel("trade")} title="Resources and trade (T)">
+            Trade
+            {((state.economy?.[you.nation]?.industryFactor ?? 1) < 0.999 || (state.economy?.[you.nation]?.oilFactor ?? 1) < 0.999) && (
+              <span className="idle short" title="Short of raw materials" />
+            )}
+          </MenuItem>
+          <MenuItem active={researchOpen} onClick={() => togglePanel("research")} title="Research (F)">
+            Research
+            {state.research?.[you.nation] && state.research[you.nation]!.active.length < researchSlots(state, you.nation) && (
+              <span className="idle short" title="A research slot is free" />
+            )}
+          </MenuItem>
+          <MenuItem active={diploOpen} onClick={() => togglePanel("diplomacy")} title="Diplomacy (N)">
+            Diplomacy
+            {(state.diploRequests ?? []).some((r) => r.to === you.nation) && <span className="idle short" title="A request is waiting for your answer" />}
+          </MenuItem>
+          <MenuItem active={false} onClick={() => game.send({ type: "save" })} title="Save the game">
+            Save
+          </MenuItem>
+        </nav>
         {enemies.length > 0 && (
-          <span className="wars">
-            At war with{" "}
-            {enemies.map((t) => (
-              <button key={t} className="warchip" onClick={() => setPeaceWith(t)} title={`Negotiate peace with ${state.nations[t]?.name}`}>
-                {state.nations[t]?.name ?? t}
-              </button>
-            ))}
-          </span>
+          <Wars enemies={enemies} names={(t) => state.nations[t]?.name ?? t} colors={(t) => state.nations[t]?.color ?? "#777"} onPeace={setPeaceWith} />
         )}
-        <span className="date">{date}</span>
-        <span className={`conn conn-${game.status}`} title={`Connection: ${game.status}`} />
+        <Clock
+          date={dateAt(state.startDate, state.tick)}
+          paused={game.paused}
+          pausedBy={game.pausedBy}
+          speed={game.speed as Speed}
+          onPause={() => game.send({ type: "setPaused", paused: !game.paused })}
+          onSpeed={(sp) => game.send({ type: "setSpeed", speed: sp })}
+          connection={game.status}
+        />
       </header>
 
       <div className="mainarea">
@@ -129,9 +155,7 @@ export function App() {
         <EventLog entries={game.log} tick={state.tick} startDate={state.startDate} />
         <EventDialog state={state} you={you.nation} onOrder={onOrder} />
         {!hasEvent && <IncomingPeace state={state} you={you.nation} onOrder={onOrder} />}
-        {!hasEvent && !state.peaceOffers.some((o) => o.to === you.nation) && (
-          <IncomingDiplo state={state} you={you.nation} onOrder={onOrder} />
-        )}
+        {!hasEvent && !state.peaceOffers.some((o) => o.to === you.nation) && <IncomingDiplo state={state} you={you.nation} onOrder={onOrder} />}
         {prodOpen && <ProductionPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
         {researchOpen && <ResearchPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
         {diploOpen && <DiplomacyPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
@@ -139,58 +163,142 @@ export function App() {
         {peaceWith && enemies.includes(peaceWith) && (
           <PeaceDialog key={peaceWith} state={state} you={you.nation} target={peaceWith} onOrder={onOrder} onClose={() => setPeaceWith(null)} />
         )}
-        {state.capitulated.includes(you.nation) && (
-          <div className="capitulated">{state.nations[you.nation]?.name} has capitulated.</div>
-        )}
+        {state.capitulated.includes(you.nation) && <div className="capitulated">{state.nations[you.nation]?.name} has capitulated.</div>}
       </div>
 
-      <footer className="clockbar">
-        <button
-          className="pause"
-          title="Pause / resume (Space)"
-          onClick={() => game.send({ type: "setPaused", paused: !game.paused })}
-        >
-          {game.paused ? "▶︎" : "❚❚"}
-        </button>
-        {([1, 2, 3, 4, 5] as Speed[]).map((s) => (
-          <button
-            key={s}
-            className={game.speed === s ? "active" : ""}
-            onClick={() => game.send({ type: "setSpeed", speed: s })}
-          >
-            {s}
+      {game.lastError && <div className="toast">{game.lastError}</div>}
+    </div>
+  );
+}
+
+/**
+ * Krigen i toppraden. Med högst två motståndare visas de som knappar; annars (och alltid på
+ * smal skärm) som en meny, så att raden inte trycks ihop. Ett val öppnar fredsdialogen.
+ */
+function Wars({
+  enemies,
+  names,
+  colors,
+  onPeace,
+}: {
+  enemies: string[];
+  names: (t: string) => string;
+  colors: (t: string) => string;
+  onPeace: (t: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const sorted = [...enemies].sort((a, b) => names(a).localeCompare(names(b)));
+  return (
+    <span className={`wars ${enemies.length > 2 ? "many" : ""}`}>
+      <span className="warchips">
+        <span className="warlabel">At war with</span>
+        {sorted.map((t) => (
+          <button key={t} className="warchip" onClick={() => onPeace(t)} title={`Negotiate peace with ${names(t)}`}>
+            {names(t)}
           </button>
         ))}
-        <button className={`prodbtn ${prodOpen ? "active" : ""}`} onClick={() => setPanel((o) => (o === "production" ? null : "production"))} title="Production (P)">
-          Production <span className="ic">{state.economy?.[you.nation]?.ic ?? "–"} IC</span>
-          <span className="ic mp" title="Manpower">{formatManpower(state.economy?.[you.nation]?.manpower ?? 0)}</span>
-          {(state.economy?.[you.nation]?.unused ?? 0) > 0.5 && <span className="idle" title="Industry is standing idle" />}
+      </span>
+      <span className="wardrop">
+        <button className="warchip" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          At war ({enemies.length}) ▾
         </button>
-        <button className={`prodbtn ${tradeOpen ? "active" : ""}`} onClick={() => setPanel((o) => (o === "trade" ? null : "trade"))} title="Resources and trade (T)">
-          Trade
-          {((state.economy?.[you.nation]?.industryFactor ?? 1) < 0.999 || (state.economy?.[you.nation]?.oilFactor ?? 1) < 0.999) && (
-            <span className="idle short" title="Short of raw materials" />
-          )}
-        </button>
-        <button className={`prodbtn ${researchOpen ? "active" : ""}`} onClick={() => setPanel((o) => (o === "research" ? null : "research"))} title="Research (F)">
-          Research
-          {state.research?.[you.nation] &&
-            (state.research[you.nation]!.active.length < researchSlots(state, you.nation)) && (
-              <span className="idle short" title="A research slot is free" />
-            )}
-        </button>
-        <button className={`prodbtn ${diploOpen ? "active" : ""}`} onClick={() => setPanel((o) => (o === "diplomacy" ? null : "diplomacy"))} title="Diplomacy (N)">
-          Diplomacy
-          {(state.diploRequests ?? []).some((r) => r.to === you.nation) && <span className="idle short" title="A request is waiting for your answer" />}
-        </button>
-        <button className="save" onClick={() => game.send({ type: "save" })} title="Save game">
-          Save
-        </button>
-        {game.paused && game.pausedBy.length > 0 && (
-          <span className="pausedby">Paused by: {game.pausedBy.join(", ")}</span>
+        {open && (
+          <>
+            <span className="warbackdrop" onClick={() => setOpen(false)} />
+            <span className="warmenu" role="menu">
+              <span className="warmenuhead">Negotiate peace with</span>
+              {sorted.map((t) => (
+                <button
+                  key={t}
+                  role="menuitem"
+                  onClick={() => {
+                    setOpen(false);
+                    onPeace(t);
+                  }}
+                >
+                  <span className="sideflag" style={{ background: colors(t) }} /> {names(t)}
+                </button>
+              ))}
+            </span>
+          </>
         )}
-      </footer>
-      {game.lastError && <div className="toast">{game.lastError}</div>}
+      </span>
+    </span>
+  );
+}
+
+/** En post i menyraden överst (som en vanlig fönstermeny). */
+function MenuItem({ active, onClick, title, children }: { active: boolean; onClick: () => void; title: string; children: ReactNode }) {
+  return (
+    <button className={`menuitem ${active ? "active" : ""}`} onClick={onClick} title={title} aria-pressed={active}>
+      {children}
+    </button>
+  );
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const SPEEDS: Speed[] = [1, 2, 3, 4, 5];
+
+/**
+ * Klockan: paus, hastighet (− och + eller klick på en av de fem staplarna) och datum.
+ * Ersätter den gamla raden med fem hastighetsknappar.
+ */
+function Clock({
+  date,
+  paused,
+  pausedBy,
+  speed,
+  onPause,
+  onSpeed,
+  connection,
+}: {
+  date: ReturnType<typeof dateAt>;
+  paused: boolean;
+  pausedBy: string[];
+  speed: Speed;
+  onPause: () => void;
+  onSpeed: (s: Speed) => void;
+  connection: string;
+}) {
+  const step = (d: number) => onSpeed(Math.max(1, Math.min(5, speed + d)) as Speed);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    <div className={`clock ${paused ? "paused" : ""}`}>
+      <button className="clockpause" onClick={onPause} title="Pause / resume (Space)" aria-label={paused ? "Resume" : "Pause"}>
+        {paused ? "▶\uFE0E" : "❚❚"}
+      </button>
+      <div className="speedctl" title={paused && pausedBy.length ? `Paused by ${pausedBy.join(", ")}` : "Game speed (1–5)"}>
+        <button className="speedstep" onClick={() => step(-1)} disabled={speed <= 1} aria-label="Slower">
+          −
+        </button>
+        {/* Ett klick på rutan stegar 1 → 5 → 1 (bra på mobil där staplarna är små). */}
+        <span className="speedlabel" onClick={() => onSpeed(((speed % 5) + 1) as Speed)}>
+          <span className="speedtext">{paused ? "Paused" : `Speed ${speed}`}</span>
+          <span className="pips">
+            {SPEEDS.map((s) => (
+              <span
+                key={s}
+                className={`pip ${s <= speed ? "on" : ""}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSpeed(s);
+                }}
+                title={`Speed ${s} (${s})`}
+              />
+            ))}
+          </span>
+        </span>
+        <button className="speedstep" onClick={() => step(1)} disabled={speed >= 5} aria-label="Faster">
+          +
+        </button>
+      </div>
+      <span className="date">
+        <span className="day">
+          {date.day} {MONTHS[date.month - 1]} {date.year}
+        </span>{" "}
+        <span className="time">{pad(date.hour)}:00</span>
+      </span>
+      <span className={`conn conn-${connection}`} title={`Connection: ${connection}`} />
     </div>
   );
 }

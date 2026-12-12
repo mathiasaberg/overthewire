@@ -40,10 +40,9 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 .error { color: var(--accent); }
 .status { font-size: 0.85em; opacity: 0.7; }
 
-.game { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); height: 100%; }
+.game { display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); height: 100%; }
 .mainarea { position: relative; min-height: 0; display: grid; }
 .mainarea > .mapwrap { grid-area: 1 / 1; }
-.wars { color: #e8a08f; font-size: 0.9em; margin-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .eventlog {
   position: absolute; top: 8px; left: 8px; max-width: min(360px, calc(100% - 16px));
@@ -58,19 +57,92 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 .logentry.old { opacity: 0.55; }
 .logdate { opacity: 0.6; font-variant-numeric: tabular-nums; }
 .eventlog.open { max-height: 60%; overflow-y: auto; }
-.topbar, .clockbar {
-  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
-  background: var(--ink); color: var(--paper);
+/* --- Toppraden: nation, menyrad, krig, klocka -------------------------- */
+.topbar {
+  display: flex; align-items: center; gap: 6px 14px; padding: 4px 12px; min-height: 46px;
+  background: var(--ink); color: var(--paper); border-bottom: 2px solid #4a463a;
   padding-left: max(12px, env(safe-area-inset-left));
   padding-right: max(12px, env(safe-area-inset-right));
+  padding-top: max(4px, env(safe-area-inset-top));
 }
-.clockbar { padding-bottom: max(8px, env(safe-area-inset-bottom)); flex-wrap: wrap; }
-.topbar .date { margin-left: auto; font-variant-numeric: tabular-nums; }
+.topbar .nation { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .flag { width: 20px; height: 14px; border: 1px solid var(--paper); }
-.conn { width: 10px; height: 10px; border-radius: 50%; background: #c9a227; }
+.menubar { display: flex; align-items: stretch; gap: 2px; }
+.menuitem {
+  display: inline-flex; align-items: center; gap: 6px; position: relative; white-space: nowrap;
+  min-height: 34px; min-width: 0; padding: 0 10px; border: 1px solid transparent; border-radius: 3px;
+  background: transparent; color: var(--paper);
+}
+.menuitem:hover { background: rgba(239, 230, 207, 0.12); border-color: rgba(239, 230, 207, 0.25); }
+.menuitem.active, .menuitem.active:hover { background: #efe6cf; color: var(--ink); border-color: #efe6cf; font-weight: normal; }
+.menuitem .ic { opacity: 0.7; font-size: 0.9em; font-variant-numeric: tabular-nums; }
+.menuitem .ic.mp::before { content: "·"; margin-right: 6px; }
+.menuitem .idle { width: 8px; height: 8px; border-radius: 50%; background: #d9822b; box-shadow: 0 0 0 2px rgba(217, 130, 43, 0.3); }
+.menuitem .idle.short { background: #d4513c; box-shadow: 0 0 0 2px rgba(212, 81, 60, 0.35); }
+.wars { display: inline-flex; align-items: center; min-width: 0; color: #e8a08f; font-size: 0.9em; white-space: nowrap; }
+.warchips { display: inline-flex; align-items: center; gap: 4px; }
+.warchips .warchip { flex-shrink: 0; margin-left: 0; }
+.wardrop { position: relative; display: none; }
+.wars.many .warchips { display: none; }
+.wars.many .wardrop { display: inline-block; }
+.warbackdrop { position: fixed; inset: 0; z-index: 19; }
+.warmenu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 220px; max-height: 60vh; overflow-y: auto;
+  display: flex; flex-direction: column; padding: 4px; background: #efe6cf; color: var(--ink);
+  border: 2px solid var(--ink); border-radius: 4px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); font-size: 1rem;
+}
+.warmenuhead { font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.65; padding: 4px 8px; }
+.warmenu button { display: flex; align-items: center; gap: 8px; min-height: 36px; border: 0; background: transparent; text-align: left; }
+.warmenu button:hover { background: rgba(43, 42, 36, 0.1); }
+.clock { flex-shrink: 0; }
+.clock {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  background: rgba(0, 0, 0, 0.25); border: 1px solid #4a463a; border-radius: 4px; padding: 2px 4px 2px 2px;
+}
+.clock button { min-height: 30px; min-width: 30px; padding: 0; border: 1px solid #5a5546; background: #3a3830; color: var(--paper); border-radius: 3px; }
+.clock button:hover:not(:disabled) { background: #4a4740; }
+.clock button:disabled { opacity: 0.35; }
+.clock .clockpause { width: 34px; font-size: 13px; }
+.clock.paused .clockpause { background: #c9a227; border-color: #c9a227; color: var(--ink); }
+.speedctl { display: inline-flex; align-items: center; gap: 4px; }
+.speedctl .speedstep { font-size: 16px; line-height: 1; }
+.speedlabel { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 62px; cursor: pointer; padding: 2px 4px; }
+.speedtext { font-size: 0.75em; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85; }
+.clock.paused .speedtext { color: #e8c547; opacity: 1; }
+.pips { display: inline-flex; gap: 3px; }
+.pip { width: 9px; height: 7px; background: #55513f; border-radius: 1px; cursor: pointer; }
+.pip.on { background: #e8c547; }
+.clock.paused .pip.on { background: #8d7a3a; }
+.date { font-variant-numeric: tabular-nums; min-width: 9.5em; text-align: right; }
+.date .time { opacity: 0.7; }
+.clock.paused .date { opacity: 0.7; }
+.conn { width: 8px; height: 8px; border-radius: 50%; background: #c9a227; flex-shrink: 0; margin: 0 4px 0 -2px; }
 .conn-open { background: #5f9e4f; }
 .conn-closed { background: #c0392b; }
-.pausedby { font-size: 0.85em; opacity: 0.8; }
+/* Smalare skärm: menyraden går till en egen rad som scrollar i sidled. */
+@media (max-width: 1100px) {
+  .topbar { flex-wrap: wrap; }
+  .menubar { order: 10; flex: 1 0 100%; overflow-x: auto; overscroll-behavior-x: contain; margin: 0 -6px; padding-bottom: 2px; }
+  .menubar > * { flex-shrink: 0; }
+}
+@media (max-width: 440px) { .topbar .nation strong { display: none; } }
+@media (max-width: 560px) {
+  .topbar { gap: 4px 8px; padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  .topbar .nation strong { max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
+  .clock { gap: 6px; }
+  .wars .warchips { display: none; }
+  .wars .wardrop { display: inline-block; }
+  .warmenu { position: fixed; top: 52px; left: 8px; right: 8px; }
+  .speedlabel { min-width: 0; }
+  .speedtext { display: none; }
+  .clock .speedstep { display: none; }
+  .date { min-width: 0; font-size: 0.9em; }
+  .date .time { display: none; }
+  .menuitem { min-height: 38px; padding: 0 8px; }
+  .menuitem .ic.mp { display: none; }
+  .pips { gap: 4px; }
+  .pip { width: 11px; height: 10px; }
+}
 
 .mapwrap { position: relative; overflow: hidden; min-height: 0; background: #52707a; }
 .maplayer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -102,7 +174,7 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 
 .eventdialog {
   position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: min(460px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto;
+  width: min(460px, calc(100% - 24px)); max-height: calc(100% - 16px); overflow-y: auto;
   background: #efe6cf; border: 3px double var(--ink); border-radius: 4px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); padding: 16px 18px;
 }
@@ -115,13 +187,6 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
   position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%);
   background: rgba(139, 46, 31, 0.92); color: #fff; padding: 14px 22px; font-size: 1.3em; border-radius: 4px;
 }
-.clockbar .save { margin-left: auto; }
-@media (max-width: 480px) {
-  /* Knappraden får aldrig göra sidan bredare än skärmen; den scrollar i sidled i stället. */
-  .clockbar { gap: 6px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; }
-  .clockbar > * { flex-shrink: 0; }
-  .clockbar button { min-width: 40px; padding: 0 8px; }
-  .clockbar .pausedby { display: none; }
 }
 
 /* --- Kartstyrning ------------------------------------------------------- */
@@ -254,12 +319,8 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .peacelist li label { min-height: 0; }
 
 /* --- Produktion ----------------------------------------------------------- */
-.prodbtn { display: inline-flex; align-items: center; gap: 6px; position: relative; }
-.prodbtn .ic { opacity: 0.75; font-size: 0.9em; }
-.prodbtn .ic.mp::before { content: "·"; margin-right: 6px; }
-.prodbtn .idle { width: 8px; height: 8px; border-radius: 50%; background: #d9822b; box-shadow: 0 0 0 2px rgba(217, 130, 43, 0.3); }
 .prodpanel {
-  position: absolute; z-index: 3; left: 12px; bottom: 12px; width: min(440px, calc(100% - 24px));
+  position: absolute; z-index: 4; left: 12px; top: 8px; width: min(440px, calc(100% - 24px));
   max-height: calc(100% - 24px); overflow-y: auto;
   background: #efe6cf; border: 3px double var(--ink); border-radius: 4px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); padding: 14px 16px;
@@ -301,7 +362,6 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .lawpick button.on { background: var(--ink); color: #efe6cf; border-color: var(--ink); }
 .lawpick button:disabled { opacity: 0.4; cursor: default; }
 @media (max-width: 480px) {
-  .prodbtn .ic { display: none; }
   .qbar { width: 50px; }
   .tcost { display: none; }
   .lawpick { grid-template-columns: repeat(2, 1fr); }
@@ -347,7 +407,6 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .restable .pos { color: #2f6b3f; }
 .restable .neg { color: #9b4a12; }
 .prodpanel input.tradeamt { width: 58px; min-height: 0; height: 24px; padding: 1px 4px; border-width: 1px; font: inherit; font-size: 0.9em; box-sizing: border-box; }
-.prodbtn .idle.short { background: #b83a2a; box-shadow: 0 0 0 2px rgba(184, 58, 42, 0.3); }
 .lawpick.five button:last-child { font-weight: 600; }
 
 /* Diplomati */
@@ -418,7 +477,7 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 }
 .chipwrap .chipinfo:hover { background: #2b2a24; color: #f3e9d2; }
 .chipbrigade { font-size: 0.85em; opacity: 0.7; }
-.unitview, .battleview { left: auto; right: 12px; top: 56px; bottom: auto; max-height: calc(100% - 140px); width: min(460px, calc(100% - 24px)); }
+.unitview, .battleview { left: auto; right: 12px; top: 8px; bottom: auto; max-height: calc(100% - 70px); width: min(460px, calc(100% - 24px)); }
 .battleview { width: min(560px, calc(100% - 24px)); }
 .unithead { display: flex; align-items: center; gap: 8px; padding-right: 24px; }
 .unitnow { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin: 6px 0; }
@@ -447,7 +506,7 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 /* --- Sidopanelen (som i HoI2): vald enhet eller provins ------------------- */
 /* Smal skärm: ett fällbart blad längst ner. Bred skärm: en fast kolumn längs vänsterkanten. */
 .sidepanel {
-  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3;
+  position: absolute; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 3;
   display: flex; flex-direction: column; max-height: 48%; overflow: hidden;
   background: rgba(239, 230, 207, 0.97); border: 2px solid var(--ink); border-radius: 4px;
   font-size: 14px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
