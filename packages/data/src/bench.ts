@@ -68,3 +68,10 @@ console.log(
     return e ? `${t} ${Math.round(e.manpower ?? 0)} (${e.mobilization}, påfyllning ${Math.round((e.manpowerFunding ?? 1) * 100)} %)` : `${t} –`;
   }).join(", "),
 );
+console.log(
+  "Forskning (färdiga, aktiva, IC):",
+  ["GER", "SOV", "FRA", "ENG", "ITA", "JAP", "USA", "CHI"].map((t) => {
+    const r = state.research?.[t];
+    return r ? `${t} ${r.done.length} (${r.active.length} aktiva, ${r.icSpent ?? 0} IC)` : `${t} –`;
+  }).join(", "),
+);

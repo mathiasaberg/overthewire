@@ -1,5 +1,6 @@
 import {
   buildCost,
+  techFactor,
   deployLocation,
   industryOf,
   lawOf,
@@ -49,10 +50,11 @@ export function ProductionPanel({
   const ic = econ?.ic ?? Math.round(industry.total * 10) / 10;
   const supplyIc = econ?.supplyProduced ?? 0;
   const production = econ?.production ?? 0;
+  const researchIc = state.research?.[you]?.icSpent ?? 0;
   const unused = econ?.unused ?? ic;
   const pct = (x: number) => `${ic > 0 ? (100 * x) / ic : 0}%`;
   const where = deployLocation(state, you);
-  const types = Object.values(state.unitTypes).sort((a, b) => buildCost(state, a.id).cost - buildCost(state, b.id).cost);
+  const types = Object.values(state.unitTypes).sort((a, b) => buildCost(state, a.id, you).cost - buildCost(state, b.id, you).cost);
   const queue = econ?.queue ?? [];
   const manpower = econ?.manpower ?? 0;
   const law = lawOf(state, you);
@@ -75,12 +77,14 @@ export function ProductionPanel({
           {Math.round(industry.owned)} from our provinces
           {industry.occupied > 0.05 && ` + ${Math.round(industry.occupied * 10) / 10} from occupied land`}
           {MOBILIZATION[law].icFactor !== 1 && `, ×${MOBILIZATION[law].icFactor} for mobilization`}
+          {techFactor(state, you, "industry") !== 1 && `, ×${Math.round(techFactor(state, you, "industry") * 100) / 100} from technology`}
           {econ && (econ.industryFactor ?? 1) < 0.999 && `, ×${Math.round((econ.industryFactor ?? 1) * 100) / 100} for raw material shortage`}
           {econ && econ.icBase !== undefined && Math.abs(tradeIc(state, you)) >= 0.05 && `, ${tradeIc(state, you) > 0 ? "+" : ""}${Math.round(tradeIc(state, you) * 10) / 10} from trade`}
         </span>
       </div>
       <div className="icbar" title="How industry was used yesterday">
         <div className="seg supplies" style={{ width: pct(supplyIc) }} />
+        <div className="seg research" style={{ width: pct(researchIc) }} />
         <div className="seg production" style={{ width: pct(production) }} />
         <div className="seg unused" style={{ width: pct(unused) }} />
       </div>
@@ -88,6 +92,11 @@ export function ProductionPanel({
         <span>
           <i className="supplies" /> Supplies {supplyIc}
         </span>
+        {researchIc > 0 && (
+          <span>
+            <i className="research" /> Research {researchIc}
+          </span>
+        )}
         <span>
           <i className="production" /> Production {production}
         </span>
@@ -174,7 +183,7 @@ export function ProductionPanel({
         <ul className="prodqueue">
           {queue.map((q, i) => {
             const t = state.unitTypes[q.type];
-            const { cost } = buildCost(state, q.type);
+            const { cost } = buildCost(state, q.type, you);
             const left = Math.max(0, cost - q.progress);
             const eta = q.progress >= cost - 1e-6 ? "waiting to deploy" : q.daily > 0 ? `~${Math.ceil(left / q.daily)} d` : "not started";
             return (
@@ -200,7 +209,7 @@ export function ProductionPanel({
       <h3>Build</h3>
       <ul className="prodtypes">
         {types.map((t) => {
-          const { cost, days } = buildCost(state, t.id);
+          const { cost, days } = buildCost(state, t.id, you);
           const mp = manpowerCost(state, t.id);
           const short = (n: number) => (manpower < mp * n ? `Not enough manpower (${mp * n}k needed)` : undefined);
           return (

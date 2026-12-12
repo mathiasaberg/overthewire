@@ -14,6 +14,7 @@ import {
   type ProvinceId,
   type Resource,
   type UnitId,
+  unitTypeOf,
   warBlocker,
 } from "@otw/sim";
 import { warNote } from "../DiplomacyPanel.js";
@@ -1019,7 +1020,7 @@ function UnitChips({
   return (
     <div className="chips">
       {units.map((u) => {
-        const t = state.unitTypes[u.type];
+        const t = state.unitTypes[u.type] ? unitTypeOf(state, u.owner, u.type) : undefined;
         const org = t ? u.org / t.maxOrg : 0;
         return (
           <button

@@ -2,7 +2,7 @@
  * Vad en enhet håller på med – härlett ur state. Används för statusikoner,
  * panelen och tooltips. Texterna visas för spelaren och är därför på engelska.
  */
-import { nextStepHours, stepHours, supplyAt, type GameState, type ProvinceId, type Unit } from "@otw/sim";
+import { nextStepHours, stepHours, supplyAt, unitTypeOf, type GameState, type ProvinceId, type Unit } from "@otw/sim";
 
 export type UnitActivity = "attacking" | "defending" | "moving" | "retreated" | "reorganizing" | "idle";
 
@@ -57,7 +57,7 @@ export function unitStatus(state: GameState, u: Unit): UnitStatus {
     const eta = remainingHours(state, u) ?? 0;
     return { activity: "moving", target, eta, text: `Moving to ${name(target)} · ${formatHours(eta)}` };
   }
-  const t = state.unitTypes[u.type];
+  const t = state.unitTypes[u.type] ? unitTypeOf(state, u.owner, u.type) : undefined;
   const org = t ? u.org / t.maxOrg : 1;
   if (u.retreatedAt !== undefined && state.tick - u.retreatedAt < RETREAT_VISIBLE_HOURS) {
     return { activity: "retreated", text: "Retreated – reorganizing" };

@@ -26,6 +26,7 @@ import { hasAccess, isHostile } from "./diplomacy.js";
 import { lawOf, manpowerCost, manpowerGrowthAll, MOBILIZATION } from "./manpower.js";
 import { oilUseOf, resourceProductionAll, runResources } from "./resources.js";
 import { runAITrade, runTrade } from "./trade.js";
+import { runResearch, techFactor, unitTypeOf } from "./research.js";
 import type { GameState, NationEconomy, NationTag, Province, ProvinceId, Unit, UnitTypeId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -104,14 +105,17 @@ export function industryAll(state: GameState): Map<NationTag, number> {
   return total;
 }
 
-/** Kostnad (IC-dagar) och minsta byggtid för en enhetstyp. */
-export function buildCost(state: GameState, type: UnitTypeId): { cost: number; days: number } {
+/** Kostnad (IC-dagar) och minsta byggtid för en enhetstyp, med nationens tekniker om `owner` anges. */
+export function buildCost(state: GameState, type: UnitTypeId, owner?: NationTag): { cost: number; days: number } {
   const t = state.unitTypes[type];
-  return { cost: t?.cost ?? 500, days: t?.buildDays ?? 30 };
+  const cost = t?.cost ?? 500, days = t?.buildDays ?? 30;
+  if (!owner) return { cost, days };
+  return { cost: cost * techFactor(state, owner, "buildCost"), days: Math.max(1, days * techFactor(state, owner, "buildTime")) };
 }
 
 /** Förnödenheter per dag för en division av typen vid full styrka. */
-export function supplyUseOf(state: GameState, type: UnitTypeId): number {
+export function supplyUseOf(state: GameState, type: UnitTypeId, owner?: NationTag): number {
+  if (owner && state.unitTypes[type]) return unitTypeOf(state, owner, type).supplyUse ?? DEFAULT_SUPPLY_USE;
   return state.unitTypes[type]?.supplyUse ?? DEFAULT_SUPPLY_USE;
 }
 
@@ -189,7 +193,10 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       continue;
     }
     const econ = economyOf(state, tag);
-    const icBase = Math.max(0, (icOf.get(tag) ?? 0) * MOBILIZATION[lawOf(state, tag)].icFactor + (tradeIc.get(tag) ?? 0));
+    const icBase = Math.max(
+      0,
+      (icOf.get(tag) ?? 0) * MOBILIZATION[lawOf(state, tag)].icFactor * techFactor(state, tag, "industry") + (tradeIc.get(tag) ?? 0),
+    );
     econ.icBase = round1(icBase);
 
     // Råvaror: produktion, förbrukning och den IC som råvarorna räcker till.
@@ -198,7 +205,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       const level = state.supply?.[tag]?.[u.location] ?? 0;
       oilNeed += oilUseOf(state, u, level, fighting.has(u.id) || u.path.length > 0);
     }
-    const ic = runResources(state, econ, icBase, resOf.get(tag), oilNeed);
+    const ic = runResources(state, econ, icBase, resOf.get(tag), oilNeed, techFactor(state, tag, "resourceUse"));
     econ.ic = round1(ic);
 
     // Total mobilisering gäller bara i krig.
@@ -213,20 +220,27 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
 
     // 1. Truppernas förbrukning (det som når fram) och påfyllningens behov.
     let use = 0, need = 0, needMp = 0;
+    const reinforceFactor = techFactor(state, tag, "reinforce");
     const tagSupply = state.supply?.[tag] ?? {};
     for (const u of unitsOf.get(tag) ?? []) {
       const level = tagSupply[u.location] ?? 0;
-      use += supplyUseOf(state, u.type) * (u.strength / 100) * level * (fighting.has(u.id) ? 2 : 1);
+      use += supplyUseOf(state, u.type, tag) * (u.strength / 100) * level * (fighting.has(u.id) ? 2 : 1);
       if (u.strength >= 100 || level < 0.75) continue;
       const points = Math.min(100 - u.strength, REINFORCE_PER_HOUR * level * 24);
-      need += points * buildCost(state, u.type).cost * REINFORCE_COST_PER_POINT;
-      needMp += (points / 100) * manpowerCost(state, u.type);
+      need += points * buildCost(state, u.type).cost * REINFORCE_COST_PER_POINT * reinforceFactor;
+      needMp += (points / 100) * manpowerCost(state, u.type) * reinforceFactor;
     }
 
     // 2. IC till förnödenheter: förbrukning och påfyllning, plus en del av det som fattas till målet.
+    // Först det trupperna förbrukar och påfyllningen, sedan forskningen, sedan påfyllning av lagret.
     const stock = econ.supplies ?? 0;
     const target = (econ.supplyTargetDays ?? DEFAULT_SUPPLY_DAYS) * (use + need);
-    const produce = Math.min(ic, Math.max(0, use + need + (target - stock) * SUPPLY_FILL_RATE));
+    const wanted = Math.max(0, use + need + (target - stock) * SUPPLY_FILL_RATE);
+    const base = Math.min(ic, use + need, wanted);
+    let rest = runResearch(state, tag, ic - base, events);
+    const fill = Math.min(rest, wanted - base);
+    rest -= fill;
+    const produce = base + fill;
     econ.supplies = stock + produce;
     econ.supplyProduced = round1(produce);
 
@@ -246,13 +260,13 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     econ.reinforce = round1(need * econ.reinforceFunding);
 
     // 5. AI fyller på kön.
-    let left = ic - produce;
+    let left = rest;
     if (!state.humanNations.includes(tag)) planAIProduction(state, tag, left);
 
     // 6. Produktion, uppifrån och ned.
     let spent = 0;
     for (const item of econ.queue) {
-      const { cost, days } = buildCost(state, item.type);
+      const { cost, days } = buildCost(state, item.type, tag);
       const give = Math.max(0, Math.min(cost / days, left, cost - item.progress));
       item.progress += give;
       item.daily = round1(give);
@@ -264,7 +278,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
 
     // 7. Färdiga divisioner sätts in.
     for (const item of [...econ.queue]) {
-      if (item.progress < buildCost(state, item.type).cost - 1e-6) continue;
+      if (item.progress < buildCost(state, item.type, tag).cost - 1e-6) continue;
       const where = deployLocation(state, tag);
       if (!where) break; // ingen plats att sätta in – vänta
       econ.queue.splice(econ.queue.indexOf(item), 1);
@@ -276,7 +290,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
 
 function createUnit(state: GameState, tag: NationTag, typeId: UnitTypeId, location: ProvinceId): Unit {
   const econ = economyOf(state, tag);
-  const type = state.unitTypes[typeId]!;
+  const type = unitTypeOf(state, tag, typeId);
   // Numrering per nation och typ, efter de divisioner av typen som fanns från start.
   if (econ.built[typeId] === undefined) {
     econ.built[typeId] = Object.values(state.units).filter((u) => u.owner === tag && u.type === typeId).length;
@@ -388,7 +402,7 @@ function planAIProduction(state: GameState, tag: NationTag, available: number) {
   if (has("mountain") && state.unitTypes.mountain) cycle.push("mountain");
   if (!state.unitTypes.infantry) return;
   const capacity = () => econ.queue.reduce((s, q) => {
-    const { cost, days } = buildCost(state, q.type);
+    const { cost, days } = buildCost(state, q.type, tag);
     return s + Math.min(cost / days, cost - q.progress);
   }, 0);
   // Spara arbetskraft till påfyllning: bygg bara på det som överstiger en månads rekryter.

@@ -115,6 +115,8 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       }
       return null;
     }
+    case "techResearched":
+      return e.nation === you ? entry(`Research complete: ${state.technologies?.[e.tech]?.name ?? e.tech}`, "good") : null;
     case "pactCancelled":
       return e.by === you || e.other === you
         ? entry(`${nation(e.by)} cancelled the non-aggression pact with ${nation(e.other)} (ends in 30 days)`, e.other === you ? "bad" : "info")

@@ -292,8 +292,12 @@
         - join_faction: { nation: LUX, faction: allies }
         - allow_offensive: { nation: GER, against: FRA }
         - allow_offensive: { nation: GER, against: ENG }
-        - allow_offensive: { nation: FRA, against: GER }
-        - allow_offensive: { nation: ENG, against: GER }
+        # De allierade försvarar sig 1940: de tar tillbaka eget land men går inte in i Tyskland.
+        - hold_offensive: { nation: FRA, against: GER, defensive: true }
+        - hold_offensive: { nation: ENG, against: GER, defensive: true }
+        - hold_offensive: { nation: BEL, against: GER, defensive: true }
+        - hold_offensive: { nation: HOL, against: GER, defensive: true }
+        - hold_offensive: { nation: LUX, against: GER, defensive: true }
         - set_flag: fall_gelb_decided
     - id: wait
       text: "Wait for a better moment"
@@ -943,3 +947,28 @@
       effects:
         - add_synthetic_rare: { nation: GER, amount: 1.5 }
         - set_flag: ersatz_1941_decided
+
+- id: allied_offensive
+  title: The Tide Turns
+  description: >
+    With American divisions arriving and the Axis stretched across three continents,
+    the Allies are ready to carry the war to Germany and Italy.
+  fire_for: [ENG]
+  trigger:
+    all:
+      - date_after: 1942-11-08
+      - at_war: { a: ENG, b: GER }
+      - not: { flag: allied_offensive_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: attack
+      text: "Go over to the offensive"
+      historical: true
+      ai_weight: 100
+      effects:
+        - allow_offensive: { nation: ENG, against: GER }
+        - allow_offensive: { nation: FRA, against: GER }
+        - allow_offensive: { nation: BEL, against: GER }
+        - allow_offensive: { nation: HOL, against: GER }
+        - allow_offensive: { nation: LUX, against: GER }
+        - set_flag: allied_offensive_decided

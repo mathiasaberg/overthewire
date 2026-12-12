@@ -14,6 +14,7 @@ import {
   manpowerGrowthAll,
   MOBILIZATION,
   supplyUseOf,
+  unitTypeOf,
   type GameState,
   type Province,
   type Unit,
@@ -24,7 +25,9 @@ import {
   ScenarioSchema,
   UnitTypeSchema,
   ResourceSourcesSchema,
+  TechnologySchema,
   type ResourceSourcesData,
+  type TechnologyData,
   type UnitTypeData,
   type EventData,
   type MapData,
@@ -52,8 +55,19 @@ export function loadUnitTypes(): UnitTypeData[] {
   return UnitTypeSchema.array().parse(JSON.parse(readFileSync(join(ROOT, "unit_types.json"), "utf8")));
 }
 
+export function loadTechnologies(): TechnologyData[] {
+  try {
+    return TechnologySchema.array().parse(parseYaml(readFileSync(join(ROOT, "technologies.yaml"), "utf8")) ?? []);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw err;
+  }
+}
+
 export interface LoadedScenario {
   scenario: ScenarioData;
+  /** Teknikträdet (gemensamt för alla scenarier). */
+  technologies?: TechnologyData[];
   events: EventData[];
   map: MapData;
   unitTypes: UnitTypeData[];
@@ -80,12 +94,41 @@ export function loadScenario(id: string): LoadedScenario {
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
   }
-  return { scenario, events, map: loadMap(scenario.map), unitTypes: loadUnitTypes(), resources: loadResources(scenario.map) };
+  return {
+    scenario,
+    events,
+    map: loadMap(scenario.map),
+    unitTypes: loadUnitTypes(),
+    resources: loadResources(scenario.map),
+    technologies: loadTechnologies(),
+  };
 }
 
 /** Semantiska kontroller som Zod inte kan göra: referenser, symmetri osv. */
-export function checkScenario({ scenario, events, map, unitTypes }: LoadedScenario): string[] {
+export function checkScenario({ scenario, events, map, unitTypes, technologies = [] }: LoadedScenario): string[] {
   const errors: string[] = [];
+  // Teknikträdet: unika id, krav som finns och inte är senare än tekniken, kända enhetstyper.
+  const techs = new Map(technologies.map((t) => [t.id, t]));
+  if (techs.size !== technologies.length) errors.push("Dubbletter bland teknikerna");
+  const unitIds = new Set(unitTypes.map((t) => t.id));
+  for (const t of technologies) {
+    for (const q of t.requires) {
+      const req = techs.get(q);
+      if (!req) errors.push(`${t.id}: okänt krav ${q}`);
+      else if (req.year > t.year) errors.push(`${t.id}: kravet ${q} är från ett senare år`);
+    }
+    for (const e of t.effects) {
+      if ("units" in e && e.units !== "all") for (const u of e.units) if (!unitIds.has(u)) errors.push(`${t.id}: okänd enhetstyp ${u}`);
+    }
+  }
+  for (const n of scenario.nations) {
+    const have = new Set(n.techs ?? []);
+    for (const id of n.techs ?? []) {
+      const t = techs.get(id);
+      if (!t) errors.push(`${n.tag}: okänd teknik ${id}`);
+      else for (const q of t.requires) if (!have.has(q)) errors.push(`${n.tag}: ${id} kräver ${q}, som saknas vid start`);
+    }
+  }
   const provinces = new Map(map.provinces.map((p) => [p.id, p]));
   const tags = new Set(scenario.nations.map((n) => n.tag));
 
@@ -175,7 +218,7 @@ export function industryFor(cityPop: number, infra: number): number {
 }
 
 /** Skapar ett startläge för simuleringen från karta + scenario. */
-export function createInitialState({ scenario, map, unitTypes, events, resources }: LoadedScenario): GameState {
+export function createInitialState({ scenario, map, unitTypes, events, resources, technologies = [] }: LoadedScenario): GameState {
   const nations = Object.fromEntries(scenario.nations.map((n) => [n.tag, n]));
   const provinces: Record<string, Province> = {};
   for (const p of map.provinces) {
@@ -214,6 +257,17 @@ export function createInitialState({ scenario, map, unitTypes, events, resources
     rngState: scenario.seed,
     kmPerPixel: map.kmPerPixel,
     unitTypes: types,
+    ...(technologies.length > 0
+      ? {
+          technologies: Object.fromEntries(technologies.map((t) => [t.id, { ...t, requires: [...t.requires] }])),
+          research: Object.fromEntries(
+            scenario.nations.map((n) => [
+              n.tag,
+              { done: [...(n.techs ?? [])], active: [], queue: [], progress: {}, ...(n.researchBonus ? { bonus: { ...n.researchBonus } } : {}) },
+            ]),
+          ),
+        }
+      : {}),
     wars: [],
     battles: {},
     events,
@@ -297,6 +351,8 @@ export function createInitialState({ scenario, map, unitTypes, events, resources
     if (n.syntheticOil) econ.syntheticOil = n.syntheticOil;
     if (n.syntheticRare) econ.syntheticRare = n.syntheticRare;
   }
+  // Startteknik höjer max-organisationen: enheterna börjar fulla.
+  if (state.research) for (const u of Object.values(state.units)) u.org = unitTypeOf(state, u.owner, u.type).maxOrg;
   return state;
 }
 

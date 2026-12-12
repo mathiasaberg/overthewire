@@ -65,12 +65,15 @@ export interface Nation {
 /**
  * AI:n för `nation` anfaller inte provinser som `against` kontrollerar, t.ex. "låtsaskriget" i väst
  * 1939–40 eller Kinas defensiva strategi. Hävs med event (allow_offensive), och – om den inte är
- * `firm` – automatiskt när `against` erövrar en provins som `nation` äger.
+ * `firm` – automatiskt när `against` erövrar en provins som `nation` äger. `defensive`: AI:n får
+ * ta tillbaka eget och allierat land men anfaller inte land som `against` äger, och hävs bara av event
+ * (de allierade i väst 1940).
  */
 export interface AIHold {
   nation: NationTag;
   against: NationTag;
   firm?: boolean;
+  defensive?: boolean;
 }
 
 /** Symbol som klienten ritar på countern (NATO-liknande). */
@@ -136,6 +139,64 @@ export interface Faction {
   color: string;
 }
 
+// --- Forskning ---------------------------------------------------------------
+
+export type TechArea = "infantry" | "armor" | "artillery" | "industry" | "doctrine" | "secret";
+
+/**
+ * En teknikeffekt. Procent utom `org` (fast tillägg till max-organisation).
+ *  - enheter: anfall, försvar, organisation, fart, förnödenheter och olja per enhetstyp,
+ *  - industri: IC, råvaruförbrukning, rekrytering, påfyllningens kostnad, divisioners pris och byggtid,
+ *  - engångs: kapacitet för syntetbränsle och syntetiska material när tekniken blir klar.
+ */
+export type TechEffect =
+  | {
+      units: UnitTypeId[] | "all";
+      attack?: number;
+      defense?: number;
+      org?: number;
+      speed?: number;
+      supply?: number;
+      oil?: number;
+    }
+  | { industry: number }
+  | { resource_use: number }
+  | { manpower: number }
+  | { reinforce: number }
+  | { build_cost: number }
+  | { build_time: number }
+  | { synthetic_oil: number }
+  | { synthetic_rare: number };
+
+export interface Technology {
+  id: string;
+  name: string;
+  area: TechArea;
+  /** Historiskt år: före det blir tekniken dyrare, efter billigare. */
+  year: number;
+  /** Grundtid i dagar med en forskningsplats. */
+  days: number;
+  requires: string[];
+  effects: TechEffect[];
+  description?: string;
+}
+
+export interface NationResearch {
+  /** Färdiga tekniker (ny lista vid varje ändring, så att modifierarna kan cachas). */
+  done: string[];
+  /** Tekniker som forskas på just nu (högst antalet platser). */
+  active: string[];
+  /** Väntande tekniker i ordning. */
+  queue: string[];
+  /** Andel klar (0–1) per påbörjad teknik; sparas om den tas bort ur kön. */
+  progress: Record<string, number>;
+  /** Snabbare forskning per område (0,2 = 20 % snabbare). */
+  bonus?: Partial<Record<TechArea, number>>;
+  /** Senaste dagens IC till forskning och finansierad andel. */
+  icSpent?: number;
+  funding?: number;
+}
+
 /** Icke-angreppspakt mellan a och b (a < b). Uppsagd pakt upphör vid `endsTick`. */
 export interface Pact {
   a: NationTag;
@@ -190,7 +251,7 @@ export type Effect =
   /** Häver AI-återhållsamheten (aiHold) för `nation` mot `against`. */
   | { allow_offensive: { nation: NationTag; against: NationTag } }
   /** Lägger till AI-återhållsamhet (aiHold). */
-  | { hold_offensive: { nation: NationTag; against: NationTag; firm?: boolean } }
+  | { hold_offensive: { nation: NationTag; against: NationTag; firm?: boolean; defensive?: boolean } }
   /** Byter mobiliseringslag (se manpower.ts). */
   | { set_mobilization: { nation: NationTag; law: MobilizationLaw } }
   /** Ökar kapaciteten för syntetbränsle (olja per dag). */
@@ -360,6 +421,10 @@ export interface GameState {
   provinces: Record<ProvinceId, Province>;
   nations: Record<NationTag, Nation>;
   unitTypes: Record<UnitTypeId, UnitType>;
+  /** Teknikträdet (se research.ts). */
+  technologies?: Record<string, Technology>;
+  /** Forskning per nation. */
+  research?: Record<NationTag, NationResearch>;
   units: Record<UnitId, Unit>;
   /** Pågående krig som sorterade par [a, b] där a < b. */
   wars: [NationTag, NationTag][];

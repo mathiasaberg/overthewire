@@ -11,6 +11,7 @@
  * - Nationer med syntetbränsleverk omvandlar överskottskol till olja (3 kol → 1 olja) när
  *   oljelagret är lågt.
  */
+import { unitTypeOf } from "./research.js";
 import type { GameState, NationEconomy, NationTag, Resource, Unit } from "./state.js";
 
 export const RESOURCES: Resource[] = ["coal", "ore", "oil", "rare"];
@@ -66,7 +67,7 @@ export function resourceProductionAll(state: GameState): Map<NationTag, Record<R
 
 /** Oljeförbrukning per dag för en enhet (0 för enheter som inte använder olja). */
 export function oilUseOf(state: GameState, unit: Unit, level: number, busy: boolean): number {
-  const use = state.unitTypes[unit.type]?.oilUse ?? 0;
+  const use = state.unitTypes[unit.type] ? (unitTypeOf(state, unit.owner, unit.type).oilUse ?? 0) : 0;
   return use * (unit.strength / 100) * level * (busy ? 2 : 1);
 }
 
@@ -87,6 +88,8 @@ export function runResources(
   ic: number,
   produced: Record<Resource, number> | undefined,
   oilNeed: number,
+  /** Råvaruförbrukning per IC jämfört med grundvärdet (tekniker). */
+  useFactor = 1,
 ): number {
   // Saknas lager (äldre sparfiler, testlägen) börjar nationen med ett halvårs förbrukning.
   const stock = (econ.stock ??= {
@@ -100,7 +103,7 @@ export function runResources(
   econ.resProduced = Object.fromEntries(RESOURCES.map((r) => [r, round2(prod[r])])) as Record<Resource, number>;
 
   // Syntetbränsle av överskottskol.
-  const coalNeed = ic * INDUSTRY_USE.coal;
+  const coalNeed = ic * INDUSTRY_USE.coal * useFactor;
   let synth = 0;
   const capacity = econ.syntheticOil ?? 0;
   if (capacity > 0 && stock.oil! < oilNeed * SYNTH_OIL_TARGET_DAYS) {
@@ -114,7 +117,7 @@ export function runResources(
   // Syntetiska strategiska material av överskottskol.
   let synthRare = 0;
   const rareCap = econ.syntheticRare ?? 0;
-  if (rareCap > 0 && stock.rare! < ic * INDUSTRY_USE.rare * SYNTH_RARE_TARGET_DAYS) {
+  if (rareCap > 0 && stock.rare! < ic * INDUSTRY_USE.rare * useFactor * SYNTH_RARE_TARGET_DAYS) {
     const spare = stock.coal! - coalNeed * SYNTH_COAL_RESERVE_DAYS;
     synthRare = Math.max(0, Math.min(rareCap, spare / SYNTH_COAL_PER_RARE));
     stock.coal! -= synthRare * SYNTH_COAL_PER_RARE;
@@ -127,7 +130,7 @@ export function runResources(
   const share: Record<string, number> = {};
   let factor = 1;
   for (const r of ["coal", "ore", "rare"] as const) {
-    need[r] = ic * INDUSTRY_USE[r];
+    need[r] = ic * INDUSTRY_USE[r] * useFactor;
     share[r] = need[r]! > 0 ? Math.max(0, Math.min(1, stock[r]! / need[r]!)) : 1;
     factor = Math.min(factor, INDUSTRY_FLOORS[r] + (1 - INDUSTRY_FLOORS[r]) * share[r]!);
   }

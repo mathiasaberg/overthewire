@@ -22,6 +22,7 @@
 import { crossesRiver, power, RIVER_ATTACK_FACTOR } from "./combat.js";
 import { atWar, hasAccess, isHostile } from "./diplomacy.js";
 import { allied } from "./factions.js";
+import { unitTypeOf } from "./research.js";
 import { distanceKm, findPath } from "./pathfinding.js";
 import { supplyAt } from "./supply.js";
 import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
@@ -94,7 +95,7 @@ function prepare(state: GameState): Shared {
 }
 
 function orgRatio(state: GameState, u: Unit) {
-  return u.org / (state.unitTypes[u.type]?.maxOrg ?? 1);
+  return u.org / (state.unitTypes[u.type] ? unitTypeOf(state, u.owner, u.type).maxOrg : 1);
 }
 
 function planNation(state: GameState, tag: NationTag, shared: Shared) {
@@ -177,14 +178,16 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
   // 2. Anfall.
   const targets = new Set<ProvinceId>();
   // Historisk återhållsamhet: inga anfall mot fiender i aiHold.
-  const held = state.settings.historicalAI
-    ? new Set((state.aiHold ?? []).filter((h) => h.nation === tag).map((h) => h.against))
-    : new Set<NationTag>();
+  const held = new Map(
+    state.settings.historicalAI ? (state.aiHold ?? []).filter((h) => h.nation === tag).map((h) => [h.against, h] as const) : [],
+  );
   for (const pid of [...front, ...allyFront]) {
     for (const n of state.provinces[pid]!.neighbors) {
       const np = state.provinces[n]!;
       if (!isHostile(state, tag, np)) continue;
-      if (held.has(np.controller)) continue;
+      const hold = held.get(np.controller);
+      // Defensiv återhållsamhet: bara eget eller allierat land tas tillbaka.
+      if (hold && !(hold.defensive && np.owner !== np.controller && friendly(np.owner))) continue;
       targets.add(n);
     }
   }
@@ -219,7 +222,7 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
     if (def === 0) {
       // Tom provins: skicka den snabbaste enheten från en provins som inte lämnas tom under hot.
       const pick = [...candidates]
-        .sort((a, b) => (state.unitTypes[b.type]?.speed ?? 0) - (state.unitTypes[a.type]?.speed ?? 0) || a.id.localeCompare(b.id))
+        .sort((a, b) => unitTypeOf(state, b.owner, b.type).speed - unitTypeOf(state, a.owner, a.type).speed || a.id.localeCompare(b.id))
         .find((u) => {
           // Rusa inte längre in om försörjningen redan är tunn.
           if (supplyAt(state, u) < 0.85) return false;

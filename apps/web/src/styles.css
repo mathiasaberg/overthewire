@@ -316,6 +316,7 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .icbar .seg, .iclegend i { background: #999; }
 .icbar .supplies, .iclegend i.supplies { background: #c0803a; }
 .icbar .production, .iclegend i.production { background: #4f7396; }
+.icbar .research, .iclegend i.research { background: #7a5d93; }
 .icbar .unused, .iclegend i.unused { background: rgba(43, 42, 36, 0.25); }
 .iclegend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85em; }
 .iclegend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
@@ -423,3 +424,25 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .diplotable tr.ddetail td { text-align: left; white-space: normal; background: rgba(43, 42, 36, 0.06); padding: 4px 8px 8px; }
 .relations { font-size: 0.95em; display: grid; gap: 3px; }
 .relbuttons { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+
+/* Forskning */
+.researchpanel { width: min(560px, calc(100% - 24px)); }
+.techname { flex: 1; }
+.techbar { display: inline-block; width: 90px; height: 8px; border-radius: 3px; background: rgba(43, 42, 36, 0.12); overflow: hidden; vertical-align: middle; }
+.techbar span { display: block; height: 100%; background: #7a5d93; }
+.techqueue { padding-left: 20px; }
+.techtabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 6px; }
+.techtabs button { font-size: 0.85em; padding: 3px 8px; min-height: 0; }
+.techtabs button.active { background: #2b2a24; color: #f3e9d2; }
+.techtabs button.active .icsub { color: #d9cfb7; }
+.techlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.tech { border: 1px solid rgba(43, 42, 36, 0.25); border-radius: 3px; padding: 5px 8px; }
+.tech .techhead { display: flex; align-items: center; gap: 6px; }
+.tech .techyear { font-size: 0.85em; opacity: 0.6; }
+.tech .techstate { margin-left: auto; font-size: 0.85em; opacity: 0.8; }
+.tech .techfx { font-size: 0.85em; margin-top: 2px; }
+.tech .techreq { font-size: 0.8em; color: #8b2a1f; margin-top: 2px; }
+.tech.done { background: rgba(79, 115, 150, 0.12); }
+.tech.done .techstate { color: #2f5d86; opacity: 1; }
+.tech.active, .tech.queued { background: rgba(122, 93, 147, 0.12); }
+.tech.locked { opacity: 0.6; }

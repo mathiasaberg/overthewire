@@ -1113,3 +1113,61 @@ describe("AI föreslår fred", () => {
     expect(s.provinces.y!.owner).toBe("POL");
   });
 });
+
+describe("forskning", () => {
+  function withTechs(s: GameState) {
+    for (const p of Object.values(s.provinces)) if (p.owner === "GER") p.industry = 15; // GER 45 IC
+    s.nations.GER!.capital = "a";
+    s.technologies = {
+      rifles: { id: "rifles", name: "Rifles", area: "infantry", year: 1939, days: 10, requires: [], effects: [{ units: ["infantry"], attack: 50, org: 10 }] },
+      mg: { id: "mg", name: "Machine Guns", area: "infantry", year: 1939, days: 10, requires: ["rifles"], effects: [{ units: "all", defense: 20 }] },
+      future: { id: "future", name: "Future", area: "industry", year: 1941, days: 10, requires: [], effects: [{ industry: 10 }, { synthetic_oil: 2 }] },
+    };
+  }
+
+  it("platser kostar IC, tekniken blir klar och gäller enheterna direkt", () => {
+    const s = makeState();
+    withTechs(s);
+    const u = addUnit(s, "g1", "GER", "a");
+    run(s, 1);
+    const before = power(s, u, "attack");
+    expect(applyOrder(s, "GER", { type: "queueResearch", tech: "mg" }).ok).toBe(false); // kräver rifles
+    expect(applyOrder(s, "GER", { type: "queueResearch", tech: "rifles" }).ok).toBe(true);
+    expect(applyOrder(s, "GER", { type: "queueResearch", tech: "mg" }).ok).toBe(true);
+    run(s, 23);
+    const r = s.research!.GER!;
+    expect(r.active).toEqual(["rifles"]); // mg väntar på rifles
+    expect(r.icSpent).toBe(2);
+    run(s, 9 * 24);
+    expect(r.done).toEqual(["rifles"]);
+    // Anfall +50 %; max-organisation 70, så den nuvarande organisationen (60) räknas som 6/7.
+    expect(power(s, u, "attack")).toBeCloseTo(before * 1.5 * (0.4 + 0.6 * (u.org / 70)), 3);
+    expect(r.active).toEqual(["mg"]);
+  });
+
+  it("dyrare före sitt år; borttagen teknik behåller sina framsteg; engångseffekter", () => {
+    const s = makeState();
+    withTechs(s);
+    applyOrder(s, "GER", { type: "queueResearch", tech: "future" });
+    run(s, 24);
+    const r = s.research!.GER!;
+    // 1941 mot hösten 1939: drygt 1,3 år i förväg, ungefär 40 % längre tid.
+    expect(r.progress.future).toBeGreaterThan(0.06);
+    expect(r.progress.future).toBeLessThan(0.08);
+    applyOrder(s, "GER", { type: "unqueueResearch", tech: "future" });
+    expect(r.active).toEqual([]);
+    expect(r.progress.future).toBeGreaterThan(0.06);
+    applyOrder(s, "GER", { type: "queueResearch", tech: "future" });
+    run(s, 14 * 24);
+    expect(r.done).toEqual(["future"]);
+    expect(economyOf(s, "GER").syntheticOil).toBe(2);
+  });
+
+  it("AI fyller sina platser", () => {
+    const s = makeState();
+    withTechs(s);
+    s.humanNations = [];
+    run(s, 24);
+    expect(s.research!.GER!.active).toEqual(["rifles"]); // 45 IC: en plats för AI:n (1 + 45 ÷ 40 = 2 men mg kräver rifles, future för tidigt)
+  });
+});

@@ -12,6 +12,7 @@
  */
 import { atWar } from "./diplomacy.js";
 import { INDUSTRY_USE, RESOURCES, RESOURCE_NAMES } from "./resources.js";
+import { techFactor } from "./research.js";
 import type { GameState, NationTag, Resource, Trade } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -33,7 +34,7 @@ export function ownNeed(state: GameState, tag: NationTag, r: Resource): number {
   const econ = state.economy?.[tag];
   if (!econ) return 0;
   if (r === "oil") return econ.oilNeed ?? 0;
-  return (econ.icBase ?? econ.ic ?? 0) * INDUSTRY_USE[r];
+  return (econ.icBase ?? econ.ic ?? 0) * INDUSTRY_USE[r] * techFactor(state, tag, "resourceUse");
 }
 
 /** Daglig balans för en råvara: produktion + import − export − egen förbrukning. */

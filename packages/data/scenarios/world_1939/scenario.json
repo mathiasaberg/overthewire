@@ -13,6 +13,10 @@
    "playable": false,
    "capital": "kabul",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 6970
   },
   {
@@ -23,6 +27,10 @@
    "playable": false,
    "capital": "buenos_aires",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 13948
   },
   {
@@ -33,6 +41,15 @@
    "playable": false,
    "capital": "canberra",
    "neutrality": 45,
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 8260,
    "mobilization": "volunteer"
   },
@@ -46,6 +63,15 @@
    "quality": 0.75,
    "neutrality": 80,
    "lean": "allies",
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 8400,
    "colonialPopulation": 14091
   },
@@ -57,6 +83,10 @@
    "playable": false,
    "capital": "thimphu",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 470
   },
   {
@@ -67,6 +97,10 @@
    "playable": false,
    "capital": "cochabamba",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 2659
   },
   {
@@ -77,6 +111,10 @@
    "playable": false,
    "capital": "sao_paulo",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 40289
   },
   {
@@ -88,6 +126,15 @@
    "capital": "sofia",
    "neutrality": 60,
    "lean": "axis",
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 6458
   },
   {
@@ -98,6 +145,15 @@
    "playable": false,
    "capital": "ottawa",
    "neutrality": 55,
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 11267,
    "mobilization": "volunteer"
   },
@@ -111,6 +167,13 @@
    "quality": 0.5,
    "neutrality": 20,
    "lean": "allies",
+   "techs": [
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "doc_defence_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936"
+   ],
    "population": 430000,
    "manpower": 1500
   },
@@ -122,6 +185,10 @@
    "playable": false,
    "capital": "santiago",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 4914
   },
   {
@@ -132,6 +199,10 @@
    "playable": false,
    "capital": "bogota",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 8896
   },
   {
@@ -142,6 +213,10 @@
    "playable": false,
    "capital": "san_jose",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 623
   },
   {
@@ -152,6 +227,10 @@
    "playable": false,
    "capital": "havana",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 4235
   },
   {
@@ -162,6 +241,10 @@
    "playable": false,
    "capital": "danzig",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 408
   },
   {
@@ -173,6 +256,15 @@
    "capital": "kobenhavn",
    "neutrality": 85,
    "lean": "allies",
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 3840
   },
   {
@@ -183,6 +275,10 @@
    "playable": false,
    "capital": "santo_domingo",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 1634
   },
   {
@@ -193,6 +289,10 @@
    "playable": false,
    "capital": "guayaquil",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 2412
   },
   {
@@ -204,6 +304,10 @@
    "capital": "cairo",
    "neutrality": 70,
    "lean": "allies",
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 16492
   },
   {
@@ -214,6 +318,35 @@
    "playable": true,
    "capital": "london",
    "neutrality": 40,
+   "techs": [
+    "arm_light_1936",
+    "arm_medium_1938",
+    "arm_radio_1939",
+    "art_aa_1939",
+    "art_at_guns_1938",
+    "art_divisional_1938",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "doc_defence_1936",
+    "doc_staff_1937",
+    "doc_superior_firepower_1938",
+    "ind_alloys_1938",
+    "ind_assembly_1936",
+    "ind_hydrogenation_1938",
+    "ind_logistics_1938",
+    "ind_machine_tools_1937",
+    "ind_mass_production_1939",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "inf_support_1938",
+    "mot_halftracks_1939",
+    "mot_trucks_1936",
+    "mtn_equipment_1938"
+   ],
+   "researchBonus": {
+    "secret": 0.2,
+    "industry": 0.1
+   },
    "population": 47760,
    "colonialPopulation": 490414,
    "manpower": 300,
@@ -227,6 +360,15 @@
    "playable": false,
    "capital": "tallinn",
    "neutrality": 70,
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 1134
   },
   {
@@ -238,6 +380,15 @@
    "capital": "helsinki",
    "quality": 1.1,
    "neutrality": 70,
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 3700,
    "mobilization": "extensive"
   },
@@ -250,6 +401,28 @@
    "capital": "paris",
    "quality": 0.8,
    "neutrality": 40,
+   "techs": [
+    "arm_light_1936",
+    "arm_medium_1938",
+    "art_at_guns_1938",
+    "art_divisional_1938",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "doc_defence_1936",
+    "doc_staff_1937",
+    "ind_alloys_1938",
+    "ind_assembly_1936",
+    "ind_logistics_1938",
+    "ind_machine_tools_1937",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "inf_support_1938",
+    "mot_trucks_1936",
+    "mtn_equipment_1938"
+   ],
+   "researchBonus": {
+    "artillery": 0.2
+   },
    "population": 41500,
    "colonialPopulation": 70024,
    "manpower": 900,
@@ -263,6 +436,38 @@
    "playable": true,
    "capital": "berlin",
    "neutrality": 10,
+   "techs": [
+    "arm_light_1936",
+    "arm_medium_1938",
+    "arm_radio_1939",
+    "art_aa_1939",
+    "art_at_guns_1938",
+    "art_divisional_1938",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "doc_blitzkrieg_1939",
+    "doc_defence_1936",
+    "doc_mobile_1936",
+    "doc_staff_1937",
+    "ind_alloys_1938",
+    "ind_assembly_1936",
+    "ind_hydrogenation_1938",
+    "ind_logistics_1938",
+    "ind_machine_tools_1937",
+    "ind_mass_production_1939",
+    "inf_mg_1937",
+    "inf_motor_pools_1939",
+    "inf_rifles_1936",
+    "inf_support_1938",
+    "mot_halftracks_1939",
+    "mot_trucks_1936",
+    "mtn_equipment_1938"
+   ],
+   "researchBonus": {
+    "armor": 0.2,
+    "doctrine": 0.2,
+    "secret": 0.1
+   },
    "population": 86755,
    "manpower": 1200,
    "mobilization": "extensive",
@@ -281,6 +486,15 @@
    "capital": "athens",
    "neutrality": 70,
    "lean": "allies",
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 7222
   },
   {
@@ -291,6 +505,10 @@
    "playable": false,
    "capital": "guatemala_city",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 2150
   },
   {
@@ -301,6 +519,10 @@
    "playable": false,
    "capital": "port_au_prince",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 2707
   },
   {
@@ -313,6 +535,15 @@
    "quality": 0.7,
    "neutrality": 85,
    "lean": "allies",
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 8780,
    "colonialPopulation": 69586
   },
@@ -324,6 +555,10 @@
    "playable": false,
    "capital": "tegucigalpa",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 1097
   },
   {
@@ -335,6 +570,15 @@
    "capital": "budapest",
    "neutrality": 50,
    "lean": "axis",
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 9129
   },
   {
@@ -345,6 +589,10 @@
    "playable": false,
    "capital": "reykjavik",
    "neutrality": 95,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 119
   },
   {
@@ -355,6 +603,15 @@
    "playable": false,
    "capital": "dublin",
    "neutrality": 95,
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 2960,
    "mobilization": "volunteer"
   },
@@ -367,6 +624,10 @@
    "capital": "baghdad",
    "neutrality": 70,
    "lean": "allies",
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 3698
   },
   {
@@ -379,6 +640,23 @@
    "quality": 0.75,
    "neutrality": 30,
    "lean": "axis",
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "doc_defence_1936",
+    "doc_mobile_1936",
+    "ind_assembly_1936",
+    "ind_machine_tools_1937",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "inf_support_1938",
+    "mot_trucks_1936",
+    "mtn_equipment_1938"
+   ],
+   "researchBonus": {
+    "infantry": 0.1
+   },
    "population": 44300,
    "colonialPopulation": 13297,
    "manpower": 700
@@ -392,6 +670,26 @@
    "capital": "tokyo",
    "neutrality": 30,
    "lean": "axis",
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "doc_mass_assault_1938",
+    "doc_staff_1937",
+    "ind_alloys_1938",
+    "ind_assembly_1936",
+    "ind_hydrogenation_1938",
+    "ind_logistics_1938",
+    "ind_machine_tools_1937",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "inf_support_1938",
+    "mot_trucks_1936",
+    "mtn_equipment_1938"
+   ],
+   "researchBonus": {
+    "infantry": 0.2
+   },
    "population": 72000,
    "colonialPopulation": 28800,
    "manpower": 800,
@@ -406,6 +704,15 @@
    "playable": false,
    "capital": "riga",
    "neutrality": 70,
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 1995
   },
   {
@@ -416,6 +723,10 @@
    "playable": false,
    "capital": "monrovia",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 780
   },
   {
@@ -426,6 +737,15 @@
    "playable": false,
    "capital": "kaunas",
    "neutrality": 70,
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 2575
   },
   {
@@ -436,6 +756,10 @@
    "playable": false,
    "capital": "luxembourg",
    "neutrality": 90,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 295
   },
   {
@@ -448,6 +772,15 @@
    "quality": 0.6,
    "neutrality": 30,
    "lean": "axis",
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 43000
   },
   {
@@ -458,6 +791,10 @@
    "playable": false,
    "capital": "mexico_city",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 19320
   },
   {
@@ -468,6 +805,10 @@
    "playable": false,
    "capital": "ulaanbaatar",
    "neutrality": 30,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 819
   },
   {
@@ -478,6 +819,10 @@
    "playable": false,
    "capital": "kathmandu",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 6087
   },
   {
@@ -488,6 +833,10 @@
    "playable": false,
    "capital": "managua",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 806
   },
   {
@@ -499,6 +848,15 @@
    "capital": "oslo",
    "neutrality": 85,
    "lean": "allies",
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 2945
   },
   {
@@ -509,6 +867,15 @@
    "playable": false,
    "capital": "auckland",
    "neutrality": 45,
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 1707,
    "mobilization": "volunteer"
   },
@@ -520,6 +887,10 @@
    "playable": false,
    "capital": "muscat",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 386
   },
   {
@@ -530,6 +901,10 @@
    "playable": false,
    "capital": "panama_city",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 605
   },
   {
@@ -540,6 +915,10 @@
    "playable": false,
    "capital": "asuncion",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 932
   },
   {
@@ -550,6 +929,10 @@
    "playable": false,
    "capital": "tehran",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 14340
   },
   {
@@ -560,6 +943,10 @@
    "playable": false,
    "capital": "manila",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 16000
   },
   {
@@ -571,6 +958,19 @@
    "capital": "warszawa",
    "quality": 0.85,
    "neutrality": 20,
+   "techs": [
+    "arm_light_1936",
+    "art_at_guns_1938",
+    "art_divisional_1938",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "doc_defence_1936",
+    "ind_assembly_1936",
+    "ind_machine_tools_1937",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 34849,
    "manpower": 400,
    "mobilization": "extensive"
@@ -583,6 +983,15 @@
    "playable": false,
    "capital": "lisbon",
    "neutrality": 80,
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 7700,
    "colonialPopulation": 10895
   },
@@ -594,6 +1003,10 @@
    "playable": false,
    "capital": "lima",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 6572
   },
   {
@@ -605,6 +1018,15 @@
    "capital": "bucharest",
    "neutrality": 60,
    "lean": "axis",
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 19934
   },
   {
@@ -615,6 +1037,15 @@
    "playable": false,
    "capital": "johannesburg",
    "neutrality": 55,
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 10644,
    "mobilization": "volunteer"
   },
@@ -626,6 +1057,10 @@
    "playable": false,
    "capital": "san_salvador",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 1460
   },
   {
@@ -636,6 +1071,10 @@
    "playable": false,
    "capital": "riyadh",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 2670
   },
   {
@@ -646,6 +1085,10 @@
    "playable": false,
    "capital": "bangkok",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 15023
   },
   {
@@ -657,6 +1100,10 @@
    "capital": "tihwa",
    "quality": 0.5,
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 4000
   },
   {
@@ -668,6 +1115,15 @@
    "capital": "bratislava",
    "neutrality": 45,
    "lean": "axis",
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 2655
   },
   {
@@ -679,6 +1135,31 @@
    "capital": "moscow",
    "quality": 0.75,
    "neutrality": 40,
+   "techs": [
+    "arm_light_1936",
+    "arm_medium_1938",
+    "art_aa_1939",
+    "art_at_guns_1938",
+    "art_divisional_1938",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "doc_defence_1936",
+    "doc_mass_assault_1938",
+    "doc_mobile_1936",
+    "ind_alloys_1938",
+    "ind_assembly_1936",
+    "ind_logistics_1938",
+    "ind_machine_tools_1937",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "inf_support_1938",
+    "mot_trucks_1936",
+    "mtn_equipment_1938"
+   ],
+   "researchBonus": {
+    "artillery": 0.2,
+    "armor": 0.1
+   },
    "population": 170919,
    "manpower": 3000,
    "mobilization": "extensive"
@@ -692,6 +1173,15 @@
    "capital": "madrid",
    "neutrality": 65,
    "lean": "axis",
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 25800,
    "colonialPopulation": 1023
   },
@@ -703,6 +1193,15 @@
    "playable": false,
    "capital": "stockholm",
    "neutrality": 85,
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 6341
   },
   {
@@ -713,6 +1212,15 @@
    "playable": false,
    "capital": "basel",
    "neutrality": 95,
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 4210,
    "mobilization": "extensive"
   },
@@ -724,6 +1232,10 @@
    "playable": false,
    "capital": "kyzyl",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 80
   },
   {
@@ -735,6 +1247,10 @@
    "capital": "lhasa",
    "quality": 0.5,
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 1000
   },
   {
@@ -745,6 +1261,15 @@
    "playable": false,
    "capital": "ankara",
    "neutrality": 75,
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 17370
   },
   {
@@ -755,6 +1280,10 @@
    "playable": false,
    "capital": "montevideo",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 1953
   },
   {
@@ -766,6 +1295,28 @@
    "capital": "washington_d_c",
    "neutrality": 90,
    "lean": "allies",
+   "techs": [
+    "arm_light_1936",
+    "art_at_guns_1938",
+    "art_divisional_1938",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "doc_defence_1936",
+    "ind_alloys_1938",
+    "ind_assembly_1936",
+    "ind_logistics_1938",
+    "ind_machine_tools_1937",
+    "ind_mass_production_1939",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "inf_support_1938",
+    "mot_trucks_1936",
+    "mtn_equipment_1938"
+   ],
+   "researchBonus": {
+    "industry": 0.2,
+    "armor": 0.1
+   },
    "population": 131000,
    "colonialPopulation": 2500,
    "manpower": 150,
@@ -779,6 +1330,10 @@
    "playable": false,
    "capital": "caracas",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 3628
   },
   {
@@ -789,6 +1344,10 @@
    "playable": false,
    "capital": "sanaa",
    "neutrality": 70,
+   "techs": [
+    "cav_tactics_1936",
+    "inf_rifles_1936"
+   ],
    "population": 2775
   },
   {
@@ -800,6 +1359,15 @@
    "capital": "belgrade",
    "neutrality": 70,
    "lean": "allies",
+   "techs": [
+    "arm_light_1936",
+    "art_howitzers_1936",
+    "cav_tactics_1936",
+    "ind_assembly_1936",
+    "inf_mg_1937",
+    "inf_rifles_1936",
+    "mot_trucks_1936"
+   ],
    "population": 15490
   }
  ],

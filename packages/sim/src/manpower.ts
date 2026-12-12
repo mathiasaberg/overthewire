@@ -9,6 +9,7 @@
  *   Påfyllning kostar typens arbetskraft per förlorad styrkeprocent.
  * - Är poolen tom fylls inget på och inget nytt kan beställas.
  */
+import { techFactor } from "./research.js";
 import type { GameState, MobilizationLaw, NationTag, UnitTypeId } from "./state.js";
 
 export interface MobilizationInfo {
@@ -54,7 +55,7 @@ export function manpowerGrowthAll(state: GameState): Map<NationTag, number> {
     base.set(p.owner, (base.get(p.owner) ?? 0) + pop);
   }
   const out = new Map<NationTag, number>();
-  for (const [tag, pop] of base) out.set(tag, (pop * MOBILIZATION[lawOf(state, tag)].rate) / 365);
+  for (const [tag, pop] of base) out.set(tag, ((pop * MOBILIZATION[lawOf(state, tag)].rate) / 365) * techFactor(state, tag, "manpower"));
   return out;
 }
 

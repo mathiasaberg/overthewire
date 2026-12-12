@@ -65,9 +65,9 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
     const econ = state.economy?.[e.set_mobilization.nation];
     if (econ) econ.mobilization = e.set_mobilization.law;
   } else if ("hold_offensive" in e) {
-    const { nation: n, against, firm } = e.hold_offensive;
+    const { nation: n, against, firm, defensive } = e.hold_offensive;
     state.aiHold = (state.aiHold ?? []).filter((h) => !(h.nation === n && h.against === against));
-    state.aiHold.push({ nation: n, against, ...(firm ? { firm: true } : {}) });
+    state.aiHold.push({ nation: n, against, ...(firm ? { firm: true } : {}), ...(defensive ? { defensive: true } : {}) });
   } else if ("join_faction" in e) {
     addMember(state, e.join_faction.nation, e.join_faction.faction, events);
   } else if ("leave_faction" in e) {

@@ -7,6 +7,7 @@ import { reinforceRate, runEconomy } from "./production.js";
 import { atWar, canEnter, isHostile } from "./diplomacy.js";
 import { allied, processDiplo } from "./factions.js";
 import { stepHours } from "./pathfinding.js";
+import { unitTypeOf } from "./research.js";
 import type { DiploRequest, GameState, NationTag, ProvinceId, Trade, UnitId } from "./state.js";
 import { HOURS_PER_DAY } from "./time.js";
 import { computeSupply, supplyAt } from "./supply.js";
@@ -43,6 +44,7 @@ export type SimEvent =
   | { type: "pactEnded"; a: NationTag; b: NationTag }
   | { type: "guaranteeChanged"; guarantor: NationTag; target: NationTag; given: boolean }
   | { type: "accessRevoked"; guest: NationTag; host: NationTag }
+  | { type: "techResearched"; nation: NationTag; tech: string }
   | { type: "newDay"; tick: number };
 
 /** Organisation som återhämtas per timme utanför strid, vid full försörjning. */
@@ -82,7 +84,7 @@ export function step(state: GameState): SimEvent[] {
     if (next === undefined) continue;
     const from = state.provinces[unit.location];
     const target = state.provinces[next];
-    const type = state.unitTypes[unit.type];
+    const type = state.unitTypes[unit.type] ? unitTypeOf(state, unit.owner, unit.type) : undefined;
     if (!from || !target || !type || !canEnter(state, unit.owner, target)) {
       unit.path = [];
       unit.progress = 0;
@@ -113,7 +115,7 @@ export function step(state: GameState): SimEvent[] {
       events.push({ type: "provinceCaptured", province: next, by: unit.owner, from: previous });
       // Den som förlorar eget land släpper (icke-fast) återhållsamhet mot angriparen.
       if (target.owner === previous && state.aiHold?.length) {
-        state.aiHold = state.aiHold.filter((h) => h.firm || !(h.nation === previous && h.against === unit.owner));
+        state.aiHold = state.aiHold.filter((h) => h.firm || h.defensive || !(h.nation === previous && h.against === unit.owner));
       }
     }
   }
@@ -121,7 +123,7 @@ export function step(state: GameState): SimEvent[] {
   // 3. Försörjning: återhämtning, påfyllning och förslitning.
   for (const id of Object.keys(state.units).sort()) {
     const unit = state.units[id]!;
-    const type = state.unitTypes[unit.type]!;
+    const type = unitTypeOf(state, unit.owner, unit.type);
     const s = supplyAt(state, unit);
     if (s <= 0) {
       // Utan försörjning: organisation och styrka nöts ned, även i strid.

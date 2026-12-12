@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Battle, DiploRequest, Faction, GameState, Pact, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
+import type { Battle, DiploRequest, Faction, GameState, NationResearch, Pact, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
 
 /** Meddelanden klient → server. Allt som kommer in valideras med Zod på servern. */
 export const ClientMessageSchema = z.discriminatedUnion("type", [
@@ -36,6 +36,9 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("inviteFaction"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("leaveFaction") }),
       z.object({ type: z.literal("respondDiplo"), requestId: z.string().max(60), accept: z.boolean() }),
+      z.object({ type: z.literal("queueResearch"), tech: z.string().max(60) }),
+      z.object({ type: z.literal("unqueueResearch"), tech: z.string().max(60) }),
+      z.object({ type: z.literal("prioritizeResearch"), tech: z.string().max(60) }),
       z.object({ type: z.literal("requestAccess"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("revokeAccess"), guest: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("proposePact"), target: z.string().regex(/^[A-Z]{3}$/) }),
@@ -81,6 +84,8 @@ export interface StatePatch {
   nations?: Record<NationTag, Nation>;
   /** Provinser vars ägare ändrats (t.ex. genom events). */
   owners?: { id: ProvinceId; owner: NationTag }[];
+  /** Forskning per nation (skickas när något ändrats). */
+  research?: Record<NationTag, NationResearch>;
   /** Fraktioner, neutralitet, krigsorsaker och diplomatiska förfrågningar (skickas tillsammans). */
   diplomacy?: DiplomacyPatch;
   /** Händelser för notiser och logg. */
@@ -163,6 +168,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   if (patch.trades) next.trades = patch.trades;
   if (patch.economy) next.economy = patch.economy;
   if (patch.nations) next.nations = patch.nations;
+  if (patch.research) next.research = patch.research;
   if (patch.diplomacy) {
     next.factions = patch.diplomacy.factions;
     next.neutrality = patch.diplomacy.neutrality;

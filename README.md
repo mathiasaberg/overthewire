@@ -66,6 +66,7 @@ Nationer utan mänsklig spelare styrs av en enkel AI (`packages/sim/src/ai.ts`).
 "Historisk AI" (på som standard) gör att AI-nationer alltid väljer det historiska alternativet i events, och att de håller igen där historien gjorde det (`aiHold` i scenariot):
 
 - **Låtsaskriget:** Tyskland och de allierade anfaller inte varandra förrän eventet Fall Gelb (10 maj 1940). Den som förlorar eget land släpper återhållsamheten direkt.
+- **De allierade försvarar sig 1940:** efter Fall Gelb tar Frankrike, Storbritannien och Beneluxländerna tillbaka eget och allierat land men går inte in i Tyskland (`defensive` i `aiHold`), tills eventet The Tide Turns (november 1942).
 - **Kina** försvarar sig, utom under vinteroffensiven december 1939 – mars 1940 (events).
 
 ## Kartan
@@ -146,6 +147,18 @@ Panelen visar **varningar**, och ett klick på en varning flyttar kartan dit. Ed
 - exklaver som är helt omgivna av annat land.
 
 Provinsindex är stabila: en ny provins får nästa lediga index, och bara ändrade tiles skrivs om. Ändringarna hamnar direkt i `packages/data/maps/world/`. Granska dem med `git diff` och ångra med `git checkout packages/data/maps/world`. `pnpm --filter @otw/mapgen derive world` räknar om kartan utan ändringar, till exempel efter en handredigering av `provinces.json`.
+
+## Forskning
+
+Panelen **Research** (knapp eller F) visar platser, pågående forskning, kön och teknikträdet per område.
+
+- **Teknikträdet** ligger i `packages/data/technologies.yaml`: 58 tekniker 1936–1945 i sex områden (infanteri, pansar och motoriserat, artilleri, industri, landdoktriner, hemliga vapen). Varje teknik har ett historiskt år, en grundtid, krav och effekter.
+- **Platser:** 1 + IC ÷ 30, högst 5 (ingen forskning under 10 IC). Varje aktiv plats kostar 2 IC per dag, som tas efter truppernas förnödenheter och påfyllning men före påfyllningen av lagret och produktionskön. Räcker IC inte forskar alla platser långsammare.
+- **Tid:** grundtiden gäller under teknikens år. Före året tar den 30 % längre per år i förväg, efter året 10 % kortare per år (högst 40 %). Nationella styrkor gör ett område snabbare (t.ex. Tyskland pansar och doktriner +20 %, USA industri +20 %, Sovjet artilleri +20 %).
+- **Effekter** gäller alla enheter direkt: anfall, försvar, max-organisation, fart, förbrukning av förnödenheter och olja per enhetstyp; IC, råvaruförbrukning, rekrytering, påfyllningens kostnad, divisioners pris och byggtid. Syntetbränsle och syntetiska material läggs till en gång när tekniken blir klar.
+- **Kö:** tekniker kan köas i kedja (krav som ligger före i kön räknas). Stoppas en teknik sparas framstegen. "Next" flyttar en teknik först och byter ut den senast startade om alla platser är upptagna.
+- **Startteknik 1939** per nation (scenariots `techs`, genereras av `world_1939_oob.py`): stormakterna har det mesta fram till 1938–39, mindre stater 1936–37, och doktriner efter land (Tyskland Blitzkrieg, Storbritannien Superior Firepower, Sovjet och Japan Mass Assault).
+- **AI:n** håller 1 + IC ÷ 40 platser fulla med den tidigaste tillgängliga tekniken (styrkor först), högst ett år i förväg.
 
 ## Fraktioner och diplomati
 

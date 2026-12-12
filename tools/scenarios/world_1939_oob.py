@@ -632,6 +632,65 @@ SYNTHETIC_RARE = {"GER": 1}
 # Förråd vid krigsutbrottet i dagars förbrukning (standard 180, olja 90). Tyskland hade byggt upp
 # lager av legeringsmetaller och gummi inför kriget.
 STOCK_DAYS = {"GER": {"rare": 360}}
+# Forskning: färdiga tekniker vid start, som det senaste året per område (alla tekniker i området
+# fram till och med det året, om kraven finns) plus uttryckligen valda doktriner. Ungefärligt läge
+# hösten 1939. Övriga nationer: småstater 1936 (bara grunderna).
+TECH_LEVELS = {
+    "GER": {"infantry": 1939, "armor": 1939, "artillery": 1939, "industry": 1939},
+    "ENG": {"infantry": 1938, "armor": 1939, "artillery": 1939, "industry": 1939},
+    "FRA": {"infantry": 1938, "armor": 1938, "artillery": 1938, "industry": 1938},
+    "USA": {"infantry": 1938, "armor": 1936, "artillery": 1938, "industry": 1939},
+    "SOV": {"infantry": 1938, "armor": 1938, "artillery": 1939, "industry": 1938},
+    "ITA": {"infantry": 1938, "armor": 1936, "artillery": 1937, "industry": 1937},
+    "JAP": {"infantry": 1938, "armor": 1936, "artillery": 1937, "industry": 1938},
+    "POL": {"infantry": 1937, "armor": 1936, "artillery": 1938, "industry": 1937},
+    "CHI": {"infantry": 1937, "artillery": 1936},
+}
+SECOND_TIER = {"BEL", "HOL", "SWE", "SWI", "FIN", "CAN", "AST", "NZL", "SAF", "HUN", "ROM", "YUG", "DEN", "NOR",
+               "SPA", "POR", "GRE", "TUR", "BUL", "SLK", "MAN", "EST", "LAT", "LIT", "IRE"}
+SECOND_TIER_LEVELS = {"infantry": 1937, "armor": 1936, "artillery": 1937, "industry": 1936}
+MINOR_LEVELS = {"infantry": 1936}
+DOCTRINES = {
+    "GER": ["doc_staff_1937", "doc_mobile_1936", "doc_blitzkrieg_1939", "doc_defence_1936"],
+    "ENG": ["doc_staff_1937", "doc_defence_1936", "doc_superior_firepower_1938"],
+    # Frankrikes "metodiska slag": försvar och planering, inte rörlig krigföring.
+    "FRA": ["doc_staff_1937", "doc_defence_1936"],
+    "USA": ["doc_defence_1936"],
+    "SOV": ["doc_mobile_1936", "doc_mass_assault_1938", "doc_defence_1936"],
+    "ITA": ["doc_defence_1936", "doc_mobile_1936"],
+    "JAP": ["doc_staff_1937", "doc_mass_assault_1938"],
+    "POL": ["doc_defence_1936"],
+    "CHI": ["doc_defence_1936"],
+}
+# Syntetbränsle och syntetgummi som tekniker bara för den som har kapaciteten från start.
+SYNTH_TECHS = {"ind_hydrogenation_1938": "syntheticOil", "ind_synthetic_rubber_1940": "syntheticRare"}
+# Nationella styrkor: snabbare forskning per område.
+RESEARCH_BONUS = {
+    "GER": {"armor": 0.2, "doctrine": 0.2, "secret": 0.1},
+    "USA": {"industry": 0.2, "armor": 0.1},
+    "SOV": {"artillery": 0.2, "armor": 0.1},
+    "ENG": {"secret": 0.2, "industry": 0.1},
+    "FRA": {"artillery": 0.2},
+    "JAP": {"infantry": 0.2},
+    "ITA": {"infantry": 0.1},
+}
+
+
+def start_techs(tag, nation):
+    import yaml
+    techs = yaml.safe_load(open(os.path.join(ROOT, "packages", "data", "technologies.yaml")))
+    levels = TECH_LEVELS.get(tag) or (SECOND_TIER_LEVELS if tag in SECOND_TIER else MINOR_LEVELS)
+    done = set(DOCTRINES.get(tag, []))
+    for t in sorted(techs, key=lambda t: (t["year"], t["id"])):
+        if t["area"] == "doctrine" or t["year"] > levels.get(t["area"], 0):
+            continue
+        if t["id"] in SYNTH_TECHS and not nation.get(SYNTH_TECHS[t["id"]]):
+            continue
+        if all(q in done for q in t.get("requires", [])):
+            done.add(t["id"])
+    return sorted(done)
+
+
 # Molotov–Ribbentrop-pakten (23 augusti 1939). Bryts av Barbarossa (event).
 PACTS = [["GER", "SOV"]]
 # Brittiska och franska garantier från april 1939 (Polens ersätts av fraktionen Allies).
@@ -810,6 +869,11 @@ def main():
             n["syntheticRare"] = SYNTHETIC_RARE[t]
         if t in STOCK_DAYS:
             n["stockDays"] = STOCK_DAYS[t]
+        n["techs"] = start_techs(t, n)
+        if t in RESEARCH_BONUS:
+            n["researchBonus"] = RESEARCH_BONUS[t]
+        else:
+            n.pop("researchBonus", None)
     for n in scen["nations"]:
         if n["tag"] in QUALITY:
             n["quality"] = QUALITY[n["tag"]]

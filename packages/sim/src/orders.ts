@@ -12,6 +12,7 @@ import {
   revokeGuarantee,
   warBlocker,
 } from "./factions.js";
+import { prioritizeResearch, queueResearch, unqueueResearch } from "./research.js";
 import { chooseEventOption } from "./events.js";
 import { findPath } from "./pathfinding.js";
 import { proposePeace, respondPeace } from "./peace.js";
@@ -39,6 +40,9 @@ export type Order =
   | { type: "inviteFaction"; target: NationTag }
   | { type: "leaveFaction" }
   | { type: "respondDiplo"; requestId: string; accept: boolean }
+  | { type: "queueResearch"; tech: string }
+  | { type: "unqueueResearch"; tech: string }
+  | { type: "prioritizeResearch"; tech: string }
   | { type: "requestAccess"; target: NationTag }
   | { type: "revokeAccess"; guest: NationTag }
   | { type: "proposePact"; target: NationTag }
@@ -101,6 +105,15 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
     const events: SimEvent[] = [];
     declareWar(state, issuer, order.target, events);
     return { ok: true, events };
+  }
+  if (order.type === "queueResearch" || order.type === "unqueueResearch" || order.type === "prioritizeResearch") {
+    const err =
+      order.type === "queueResearch"
+        ? queueResearch(state, issuer, order.tech)
+        : order.type === "unqueueResearch"
+          ? unqueueResearch(state, issuer, order.tech)
+          : prioritizeResearch(state, issuer, order.tech);
+    return err ? { ok: false, reason: err } : { ok: true, events: [] };
   }
   if (
     order.type === "requestAccess" ||

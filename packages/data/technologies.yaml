@@ -1,0 +1,565 @@
+# Teknikträdet (se packages/sim/src/research.ts).
+#
+# Varje teknik: område, historiskt år (före det tar den längre tid, efter kortare), grundtid i dagar
+# med en forskningsplats, krav och effekter. Effekter på enheter anges i procent, utom `org` som
+# läggs till max-organisationen. Enhetstyperna har sina grundvärden från 1936; en stormakt 1939
+# har ungefär +10–20 % av sina tekniker, och 1945 års tekniker ger omkring +50–70 %.
+#
+# Effekter:
+#   { units: [infantry, ...] | all, attack, defense, org, speed, supply, oil }
+#   { industry }  { resource_use }  { manpower }  { reinforce }  { build_cost }  { build_time }
+#   { synthetic_oil }  { synthetic_rare }   (engångs: kapacitet per dag när tekniken blir klar)
+
+# --- Infanteri ----------------------------------------------------------------
+
+- id: inf_rifles_1936
+  name: Improved Small Arms
+  area: infantry
+  year: 1936
+  days: 90
+  effects:
+    - { units: [infantry, mountain], attack: 3 }
+
+- id: inf_mg_1937
+  name: Light Machine Guns
+  area: infantry
+  year: 1937
+  days: 100
+  requires: [inf_rifles_1936]
+  effects:
+    - { units: [infantry, mountain], attack: 3, defense: 3 }
+
+- id: inf_support_1938
+  name: Infantry Support Weapons
+  area: infantry
+  year: 1938
+  days: 110
+  requires: [inf_mg_1937]
+  effects:
+    - { units: [infantry, mountain], attack: 4 }
+
+- id: inf_smg_1940
+  name: Submachine Guns
+  area: infantry
+  year: 1940
+  days: 120
+  requires: [inf_support_1938]
+  effects:
+    - { units: [infantry, mountain], attack: 5 }
+
+- id: inf_at_1941
+  name: Infantry Anti-Tank Weapons
+  area: infantry
+  year: 1941
+  days: 130
+  requires: [inf_smg_1940]
+  effects:
+    - { units: [infantry, mountain], defense: 6 }
+
+- id: inf_assault_1943
+  name: Assault Rifles
+  area: infantry
+  year: 1943
+  days: 150
+  requires: [inf_at_1941]
+  effects:
+    - { units: [infantry, mountain], attack: 7 }
+
+- id: inf_rocket_at_1944
+  name: Rocket Anti-Tank Weapons
+  area: infantry
+  year: 1944
+  days: 150
+  requires: [inf_assault_1943]
+  effects:
+    - { units: [infantry, mountain], defense: 8 }
+
+- id: inf_motor_pools_1939
+  name: Divisional Motor Pools
+  area: infantry
+  year: 1939
+  days: 110
+  requires: [inf_mg_1937]
+  effects:
+    - { units: [infantry], speed: 5, supply: 5 }
+
+- id: mtn_equipment_1938
+  name: Mountain Equipment
+  area: infantry
+  year: 1938
+  days: 90
+  requires: [inf_rifles_1936]
+  effects:
+    - { units: [mountain], org: 5, speed: 5 }
+
+- id: mtn_alpine_1941
+  name: Alpine Warfare
+  area: infantry
+  year: 1941
+  days: 120
+  requires: [mtn_equipment_1938]
+  effects:
+    - { units: [mountain], attack: 6, defense: 4 }
+
+- id: cav_tactics_1936
+  name: Modern Cavalry Tactics
+  area: infantry
+  year: 1936
+  days: 70
+  effects:
+    - { units: [cavalry], attack: 4, org: 5 }
+
+- id: cav_mechanised_1940
+  name: Mechanised Cavalry
+  area: infantry
+  year: 1940
+  days: 110
+  requires: [cav_tactics_1936, mot_trucks_1936]
+  effects:
+    - { units: [cavalry], attack: 5, defense: 5, speed: 10 }
+
+# --- Pansar och motoriserat -----------------------------------------------------
+
+- id: mot_trucks_1936
+  name: Military Trucks
+  area: armor
+  year: 1936
+  days: 90
+  effects:
+    - { units: [motorized], speed: 5, org: 3 }
+
+- id: mot_halftracks_1939
+  name: Half-Tracks
+  area: armor
+  year: 1939
+  days: 120
+  requires: [mot_trucks_1936]
+  effects:
+    - { units: [motorized], attack: 5, defense: 5 }
+
+- id: mot_mechanised_1942
+  name: Mechanised Infantry
+  area: armor
+  year: 1942
+  days: 150
+  requires: [mot_halftracks_1939]
+  effects:
+    - { units: [motorized], attack: 7, defense: 7, org: 5 }
+
+- id: arm_light_1936
+  name: Light Tanks
+  area: armor
+  year: 1936
+  days: 100
+  effects:
+    - { units: [armor], attack: 4 }
+
+- id: arm_medium_1938
+  name: Medium Tanks
+  area: armor
+  year: 1938
+  days: 130
+  requires: [arm_light_1936]
+  effects:
+    - { units: [armor], attack: 6, defense: 4 }
+
+- id: arm_radio_1939
+  name: Tank Radios
+  area: armor
+  year: 1939
+  days: 100
+  requires: [arm_medium_1938]
+  effects:
+    - { units: [armor], attack: 3, org: 5 }
+
+- id: arm_reliability_1940
+  name: Tank Reliability
+  area: armor
+  year: 1940
+  days: 110
+  requires: [arm_medium_1938]
+  effects:
+    - { units: [armor, motorized], supply: -8, oil: -8 }
+
+- id: arm_improved_medium_1941
+  name: Improved Medium Tanks
+  area: armor
+  year: 1941
+  days: 150
+  requires: [arm_medium_1938]
+  effects:
+    - { units: [armor], attack: 8, defense: 5 }
+
+- id: arm_heavy_1942
+  name: Heavy Tanks
+  area: armor
+  year: 1942
+  days: 170
+  requires: [arm_improved_medium_1941]
+  effects:
+    - { units: [armor], attack: 8, defense: 10, speed: -5, oil: 10 }
+
+- id: arm_tank_destroyers_1942
+  name: Tank Destroyers
+  area: armor
+  year: 1942
+  days: 130
+  requires: [arm_improved_medium_1941]
+  effects:
+    - { units: [armor, motorized], defense: 6 }
+
+- id: arm_advanced_medium_1943
+  name: Advanced Medium Tanks
+  area: armor
+  year: 1943
+  days: 170
+  requires: [arm_improved_medium_1941]
+  effects:
+    - { units: [armor], attack: 8, defense: 6, speed: 5 }
+
+- id: arm_mbt_1945
+  name: Main Battle Tank Concepts
+  area: armor
+  year: 1945
+  days: 200
+  requires: [arm_advanced_medium_1943, arm_heavy_1942]
+  effects:
+    - { units: [armor], attack: 10, defense: 8 }
+
+# --- Artilleri ----------------------------------------------------------------
+
+- id: art_howitzers_1936
+  name: Modern Howitzers
+  area: artillery
+  year: 1936
+  days: 100
+  effects:
+    - { units: [infantry, mountain], attack: 3 }
+
+- id: art_divisional_1938
+  name: Divisional Artillery
+  area: artillery
+  year: 1938
+  days: 120
+  requires: [art_howitzers_1936]
+  effects:
+    - { units: [infantry, mountain, motorized], attack: 3, defense: 3 }
+
+- id: art_at_guns_1938
+  name: Anti-Tank Guns
+  area: artillery
+  year: 1938
+  days: 100
+  requires: [art_howitzers_1936]
+  effects:
+    - { units: [infantry, mountain, motorized], defense: 5 }
+
+- id: art_aa_1939
+  name: Anti-Aircraft Guns
+  area: artillery
+  year: 1939
+  days: 100
+  requires: [art_howitzers_1936]
+  effects:
+    - { units: all, defense: 2 }
+
+- id: art_self_propelled_1941
+  name: Self-Propelled Artillery
+  area: artillery
+  year: 1941
+  days: 140
+  requires: [art_divisional_1938, arm_medium_1938]
+  effects:
+    - { units: [armor, motorized], attack: 6 }
+
+- id: art_rockets_1941
+  name: Rocket Artillery
+  area: artillery
+  year: 1941
+  days: 130
+  requires: [art_divisional_1938]
+  effects:
+    - { units: [infantry, mountain, motorized], attack: 5 }
+
+- id: art_heavy_at_1942
+  name: Heavy Anti-Tank Guns
+  area: artillery
+  year: 1942
+  days: 140
+  requires: [art_at_guns_1938]
+  effects:
+    - { units: [infantry, mountain, motorized], defense: 6 }
+
+- id: art_fire_control_1943
+  name: Fire Direction Centres
+  area: artillery
+  year: 1943
+  days: 150
+  requires: [art_rockets_1941]
+  effects:
+    - { units: all, attack: 4 }
+
+- id: art_proximity_1944
+  name: Proximity Fuzes
+  area: artillery
+  year: 1944
+  days: 160
+  requires: [art_fire_control_1943]
+  effects:
+    - { units: all, attack: 2, defense: 4 }
+
+# --- Industri -----------------------------------------------------------------
+
+- id: ind_assembly_1936
+  name: Assembly Lines
+  area: industry
+  year: 1936
+  days: 120
+  effects:
+    - { industry: 3 }
+
+- id: ind_machine_tools_1937
+  name: Machine Tools
+  area: industry
+  year: 1937
+  days: 140
+  requires: [ind_assembly_1936]
+  effects:
+    - { industry: 3 }
+
+- id: ind_mass_production_1939
+  name: Mass Production
+  area: industry
+  year: 1939
+  days: 150
+  requires: [ind_machine_tools_1937]
+  effects:
+    - { build_cost: -8 }
+
+- id: ind_rationalisation_1941
+  name: Industrial Rationalisation
+  area: industry
+  year: 1941
+  days: 170
+  requires: [ind_mass_production_1939]
+  effects:
+    - { industry: 5 }
+    - { build_time: -10 }
+
+- id: ind_automation_1943
+  name: Automation
+  area: industry
+  year: 1943
+  days: 190
+  requires: [ind_rationalisation_1941]
+  effects:
+    - { industry: 7 }
+
+- id: ind_alloys_1938
+  name: Alloy Substitution
+  area: industry
+  year: 1938
+  days: 120
+  requires: [ind_assembly_1936]
+  effects:
+    - { resource_use: -5 }
+
+- id: ind_scrap_1940
+  name: Scrap Recovery
+  area: industry
+  year: 1940
+  days: 120
+  requires: [ind_alloys_1938]
+  effects:
+    - { resource_use: -5 }
+
+- id: ind_hydrogenation_1938
+  name: Coal Hydrogenation
+  area: industry
+  year: 1938
+  days: 150
+  requires: [ind_assembly_1936]
+  effects:
+    - { synthetic_oil: 2 }
+
+- id: ind_hydrogenation_1941
+  name: Improved Hydrogenation
+  area: industry
+  year: 1941
+  days: 170
+  requires: [ind_hydrogenation_1938]
+  effects:
+    - { synthetic_oil: 3 }
+
+- id: ind_synthetic_rubber_1940
+  name: Synthetic Rubber
+  area: industry
+  year: 1940
+  days: 160
+  requires: [ind_alloys_1938]
+  effects:
+    - { synthetic_rare: 1 }
+
+- id: ind_logistics_1938
+  name: Military Logistics
+  area: industry
+  year: 1938
+  days: 110
+  requires: [ind_assembly_1936]
+  effects:
+    - { units: all, supply: -5 }
+
+- id: ind_standardised_supply_1942
+  name: Standardised Supply
+  area: industry
+  year: 1942
+  days: 150
+  requires: [ind_logistics_1938]
+  effects:
+    - { units: all, supply: -7 }
+    - { reinforce: -8 }
+
+- id: ind_medicine_1940
+  name: Military Medicine
+  area: industry
+  year: 1940
+  days: 120
+  effects:
+    - { manpower: 5 }
+    - { reinforce: -8 }
+
+- id: ind_penicillin_1943
+  name: Penicillin
+  area: industry
+  year: 1943
+  days: 160
+  requires: [ind_medicine_1940]
+  effects:
+    - { manpower: 5 }
+    - { reinforce: -12 }
+
+# --- Landdoktriner ------------------------------------------------------------
+
+- id: doc_staff_1937
+  name: General Staff Planning
+  area: doctrine
+  year: 1937
+  days: 120
+  effects:
+    - { units: all, org: 3 }
+
+- id: doc_mobile_1936
+  name: Mobile Warfare
+  area: doctrine
+  year: 1936
+  days: 100
+  effects:
+    - { units: [armor, motorized], speed: 5, org: 3 }
+
+- id: doc_blitzkrieg_1939
+  name: Blitzkrieg
+  area: doctrine
+  year: 1939
+  days: 150
+  requires: [doc_mobile_1936, doc_staff_1937]
+  effects:
+    - { units: [armor, motorized], attack: 8, org: 5 }
+
+- id: doc_combined_arms_1942
+  name: Combined Arms
+  area: doctrine
+  year: 1942
+  days: 160
+  requires: [doc_blitzkrieg_1939]
+  effects:
+    - { units: [armor, motorized, infantry], attack: 4, org: 3 }
+
+- id: doc_defence_1936
+  name: Defence in Depth
+  area: doctrine
+  year: 1936
+  days: 100
+  effects:
+    - { units: [infantry, mountain], defense: 5 }
+
+- id: doc_superior_firepower_1938
+  name: Superior Firepower
+  area: doctrine
+  year: 1938
+  days: 130
+  requires: [doc_defence_1936]
+  effects:
+    - { units: [infantry, mountain, motorized], attack: 4, defense: 3 }
+
+- id: doc_elastic_defence_1941
+  name: Elastic Defence
+  area: doctrine
+  year: 1941
+  days: 140
+  requires: [doc_defence_1936, doc_staff_1937]
+  effects:
+    - { units: [infantry, mountain], defense: 6, org: 3 }
+
+- id: doc_mass_assault_1938
+  name: Mass Assault
+  area: doctrine
+  year: 1938
+  days: 110
+  effects:
+    - { units: [infantry], attack: 4 }
+    - { manpower: 8 }
+
+- id: doc_deep_battle_1941
+  name: Deep Battle
+  area: doctrine
+  year: 1941
+  days: 150
+  requires: [doc_mass_assault_1938, doc_mobile_1936]
+  effects:
+    - { units: [armor, motorized, infantry], attack: 5, speed: 3 }
+
+# --- Hemliga vapen ------------------------------------------------------------
+
+- id: sec_radar_1940
+  name: Radar
+  area: secret
+  year: 1940
+  days: 150
+  effects:
+    - { units: all, defense: 2 }
+
+- id: sec_electronics_1942
+  name: Electronic Computing
+  area: secret
+  year: 1942
+  days: 180
+  requires: [sec_radar_1940]
+  effects:
+    - { industry: 3 }
+
+- id: sec_rockets_1943
+  name: Guided Rockets
+  area: secret
+  year: 1943
+  days: 220
+  requires: [art_rockets_1941]
+  effects:
+    - { units: all, attack: 3 }
+
+- id: sec_jet_engines_1944
+  name: Jet Engines
+  area: secret
+  year: 1944
+  days: 220
+  requires: [sec_radar_1940]
+  effects:
+    - { units: [armor, motorized], speed: 5 }
+
+- id: sec_nuclear_1945
+  name: Nuclear Fission
+  area: secret
+  year: 1945
+  days: 360
+  requires: [sec_electronics_1942]
+  effects:
+    - { industry: 5 }

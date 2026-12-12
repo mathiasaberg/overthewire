@@ -7,6 +7,8 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const terrain = z.enum(["plains", "forest", "hills", "mountain", "marsh", "urban", "desert", "jungle"]);
 
 /** En karta genererad av tools/mapgen (packages/data/maps/<id>/provinces.json). */
+const TechAreaSchema = z.enum(["infantry", "armor", "artillery", "industry", "doctrine", "secret"]);
+
 export const MapSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -95,6 +97,10 @@ export const NationSchema = z.object({
     .object({ coal: z.number().min(0), ore: z.number().min(0), oil: z.number().min(0), rare: z.number().min(0) })
     .partial()
     .optional(),
+  /** Färdiga tekniker vid start (se technologies.yaml). */
+  techs: z.array(z.string()).optional(),
+  /** Snabbare forskning per område (0,2 = 20 % snabbare). */
+  researchBonus: z.record(TechAreaSchema, z.number().min(0).max(1)).optional(),
   /** Neutralitet 0–100 vid start (se factions.ts i @otw/sim). Standard 60 om scenariot har fraktioner. */
   neutrality: z.number().min(0).max(100).optional(),
   /** Fraktion (id) som nationen lutar åt; styr AI:ns svar på inbjudningar. */
@@ -102,6 +108,42 @@ export const NationSchema = z.object({
   /** Mobiliseringslag vid start. */
   mobilization: z.enum(["volunteer", "limited", "extensive", "total"]).default("limited"),
 });
+
+export const TechEffectSchema = z.union([
+  z
+    .object({
+      units: z.union([z.literal("all"), z.array(z.string()).min(1)]),
+      attack: z.number().optional(),
+      defense: z.number().optional(),
+      org: z.number().optional(),
+      speed: z.number().optional(),
+      supply: z.number().optional(),
+      oil: z.number().optional(),
+    })
+    .strict(),
+  z.object({ industry: z.number() }).strict(),
+  z.object({ resource_use: z.number() }).strict(),
+  z.object({ manpower: z.number() }).strict(),
+  z.object({ reinforce: z.number() }).strict(),
+  z.object({ build_cost: z.number() }).strict(),
+  z.object({ build_time: z.number() }).strict(),
+  z.object({ synthetic_oil: z.number() }).strict(),
+  z.object({ synthetic_rare: z.number() }).strict(),
+]);
+
+export const TechnologySchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9_]+$/),
+    name: z.string().min(1),
+    area: TechAreaSchema,
+    year: z.number().int().min(1930).max(1950),
+    days: z.number().positive(),
+    requires: z.array(z.string()).default([]),
+    effects: z.array(TechEffectSchema).min(1),
+    description: z.string().optional(),
+  })
+  .strict();
+export type TechnologyData = z.infer<typeof TechnologySchema>;
 
 export const UnitTypeSchema = z.object({
   id: z.string().regex(/^[a-z0-9_]+$/),
@@ -168,7 +210,7 @@ export const ScenarioSchema = z.object({
   guarantees: z.array(z.tuple([tag, tag])).default([]),
   /** Historisk AI-återhållsamhet vid start (se AIHold i @otw/sim). */
   aiHold: z
-    .array(z.object({ nation: tag, against: tag, firm: z.boolean().optional() }).strict())
+    .array(z.object({ nation: tag, against: tag, firm: z.boolean().optional(), defensive: z.boolean().optional() }).strict())
     .default([]),
 });
 
@@ -231,7 +273,9 @@ export const EffectSchema = z.union([
   z.object({ annex: z.object({ nation: tag, by: tag }) }).strict(),
   z.object({ fire_event: z.string() }).strict(),
   z.object({ allow_offensive: z.object({ nation: tag, against: tag }) }).strict(),
-  z.object({ hold_offensive: z.object({ nation: tag, against: tag, firm: z.boolean().optional() }) }).strict(),
+  z.object({
+    hold_offensive: z.object({ nation: tag, against: tag, firm: z.boolean().optional(), defensive: z.boolean().optional() }),
+  }).strict(),
   z.object({ set_mobilization: z.object({ nation: tag, law: z.enum(["volunteer", "limited", "extensive", "total"]) }) }).strict(),
   z.object({ add_synthetic_oil: z.object({ nation: tag, amount: z.number() }) }).strict(),
   z.object({ add_synthetic_rare: z.object({ nation: tag, amount: z.number() }) }).strict(),
