@@ -21,7 +21,7 @@ import { buildStacks, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawS
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
 import { formatHours, stackActivity, supplyText, unitStatus } from "../status.js";
 import { buildBorders, warBorderPath } from "./borders.js";
-import { computeCountryLabels, drawCities, drawCountryLabels, type CountryLabel } from "./labels.js";
+import { computeCountryLabels, drawCities, drawCountryLabels, drawForts, type CountryLabel } from "./labels.js";
 import { MapRenderer, type Camera } from "./renderer.js";
 
 export type MapMode = "political" | "supply" | "resources" | "diplomacy";
@@ -1423,6 +1423,8 @@ function drawOverlay(
   if (mapMode === "resources") drawResources(ctx, map, state, toScreen, visible, nz);
 
   hitsRef.current = hits;
+  // Befästningar ovanpå countrarna, till vänster om provinsens mittpunkt (där countern brukar stå).
+  if (mapMode !== "resources") drawForts(ctx, state, toScreen, (s) => visible(s), nz, CW / 2 + 10);
 }
 
 /** Rutten växer fram från enheterna till målet, följt av en puls vid målet. */

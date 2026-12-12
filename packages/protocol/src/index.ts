@@ -57,6 +57,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("addToArmy"), armyId: z.string().max(20), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
       z.object({ type: z.literal("removeFromArmy"), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
       z.object({ type: z.literal("setArmyLeader"), armyId: z.string().max(20), leaderId: z.string().max(40).nullable() }),
+      z.object({ type: z.literal("queueBuilding"), kind: z.enum(["fort", "infra", "industry"]), province: z.string().max(64) }),
     ]),
   }),
   z.object({ type: z.literal("setSpeed"), speed: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]) }),
@@ -100,6 +101,8 @@ export interface StatePatch {
   research?: Record<NationTag, NationResearch>;
   /** Fraktioner, neutralitet, krigsorsaker och diplomatiska förfrågningar (skickas tillsammans). */
   diplomacy?: DiplomacyPatch;
+  /** Provinser vars befästning, infrastruktur eller industri ändrats. */
+  buildings?: { id: ProvinceId; fort: number; infra: number; industry: number }[];
   /** Alla arméer (skickas när något ändrats). */
   armies?: Record<string, Army>;
   /** Händelser för notiser och logg. */
@@ -183,6 +186,13 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   if (patch.economy) next.economy = patch.economy;
   if (patch.nations) next.nations = patch.nations;
   if (patch.research) next.research = patch.research;
+  if (patch.buildings?.length) {
+    next.provinces = next.provinces === state.provinces ? { ...state.provinces } : next.provinces;
+    for (const b of patch.buildings) {
+      const cur = next.provinces[b.id];
+      if (cur) next.provinces[b.id] = { ...cur, fort: b.fort, infra: b.infra, industry: b.industry };
+    }
+  }
   if (patch.armies) next.armies = patch.armies;
   if (patch.diplomacy) {
     next.factions = patch.diplomacy.factions;

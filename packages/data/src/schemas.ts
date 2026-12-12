@@ -63,6 +63,8 @@ export const ProvinceSetupSchema = z.object({
   industry: z.number().min(0).optional(),
   /** Segerpoäng (victory points) för huvudstäder och viktiga städer. */
   victoryPoints: z.number().int().min(0).optional(),
+  /** Befästningar 0–10 (Maginotlinjen, Westwall, Mannerheimlinjen …). */
+  fort: z.number().int().min(0).max(10).optional(),
   /** Flodhamn som kan ta emot sjöförsörjning trots att provinsen saknar kust (t.ex. Yangtze till Wuhan). */
   port: z.boolean().optional(),
 });

@@ -36,8 +36,7 @@ import type {
   ProvinceId,
   Unit,
   UnitId,
-  UnitTypeId,
-} from "./state.js";
+  UnitTypeId, BuildingKind } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
 /** Andel av en ockuperad provins IC som ockupanten får. */
@@ -136,10 +135,57 @@ export function setSupplyTarget(state: GameState, tag: NationTag, days: number):
   return null;
 }
 
-/** Kostnad, byggtid och arbetskraft för en beställning (division, division med brigad, eller brigad). */
-export function itemCost(state: GameState, item: Pick<ProductionItem, "type" | "brigade" | "attachTo">, tag: NationTag) {
+/**
+ * Provinsbyggen. Kostnad i IC-dagar och minsta byggtid per steg; befästning +1 nivå (högst 10),
+ * infrastruktur +10 % (högst 100 %), industri +1 IC (högst MAX_PROVINCE_IC i provinsen).
+ */
+export const BUILDINGS: Record<BuildingKind, { name: string; cost: number; days: number }> = {
+  fort: { name: "Fortifications", cost: 150, days: 30 },
+  infra: { name: "Infrastructure", cost: 100, days: 30 },
+  industry: { name: "Industry", cost: 500, days: 120 },
+};
+export const MAX_FORT = 10;
+export const MAX_PROVINCE_IC = 15;
+export const INFRA_STEP = 0.1;
+
+/** Provinsens nivå för ett bygge efter allt som redan är beställt (för gränserna). */
+function plannedLevel(state: GameState, tag: NationTag, kind: BuildingKind, province: ProvinceId): number {
+  const p = state.provinces[province]!;
+  const queued = economyOf(state, tag).queue.filter((q) => q.building?.kind === kind && q.building.province === province).length;
+  const now = kind === "fort" ? (p.fort ?? 0) : kind === "infra" ? Math.round(p.infra * 10) : (p.industry ?? 0.5);
+  return now + queued;
+}
+
+/** Varför bygget inte går (engelska), eller null. */
+export function buildingBlocker(state: GameState, tag: NationTag, kind: BuildingKind, province: ProvinceId): string | null {
+  const p = state.provinces[province];
+  if (!p || !BUILDINGS[kind]) return "Unknown province";
+  if (p.owner !== tag || p.controller !== tag) return "You can only build in provinces you own and hold";
+  const level = plannedLevel(state, tag, kind, province);
+  if (kind === "fort" && level >= MAX_FORT) return `Fortifications are at most level ${MAX_FORT}`;
+  if (kind === "infra" && level >= 10) return "Infrastructure is already at 100%";
+  if (kind === "industry" && level + 1 > MAX_PROVINCE_IC) return `A province can have at most ${MAX_PROVINCE_IC} IC`;
+  return null;
+}
+
+/** Order: ett provinsbygge i produktionskön. */
+export function queueBuilding(state: GameState, tag: NationTag, kind: BuildingKind, province: ProvinceId): string | null {
+  const err = buildingBlocker(state, tag, kind, province);
+  if (err) return err;
+  const econ = economyOf(state, tag);
+  if (econ.queue.length + 1 > MAX_QUEUE) return `The production queue is full (max ${MAX_QUEUE})`;
+  econ.queue.push({ id: `${tag}-p${econ.nextItem++}`, type: kind, building: { kind, province }, progress: 0, daily: 0 });
+  return null;
+}
+
+/** Kostnad, byggtid och arbetskraft för en beställning (division, division med brigad, brigad eller bygge). */
+export function itemCost(state: GameState, item: Pick<ProductionItem, "type" | "brigade" | "attachTo" | "building">, tag: NationTag) {
   const costFactor = techFactor(state, tag, "buildCost");
   const timeFactor = techFactor(state, tag, "buildTime");
+  if (item.building) {
+    const b = BUILDINGS[item.building.kind];
+    return { cost: b.cost * costFactor, days: Math.max(1, b.days * timeFactor), manpower: 0 };
+  }
   if (item.attachTo) {
     const b = state.brigadeTypes?.[item.type];
     return { cost: (b?.cost ?? 150) * costFactor, days: Math.max(1, (b?.buildDays ?? 20) * timeFactor), manpower: b?.manpower ?? 0 };
@@ -345,6 +391,19 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     // 7. Färdiga divisioner sätts in.
     for (const item of [...econ.queue]) {
       if (item.progress < itemCost(state, item, tag).cost - 1e-6) continue;
+      if (item.building) {
+        // Bygget gäller bara om provinsen fortfarande är vår; annars är investeringen förlorad.
+        econ.queue.splice(econ.queue.indexOf(item), 1);
+        const p = state.provinces[item.building.province];
+        if (!p || p.owner !== tag || p.controller !== tag) continue;
+        const kind = item.building.kind;
+        if (kind === "fort") p.fort = Math.min(MAX_FORT, (p.fort ?? 0) + 1);
+        else if (kind === "infra") p.infra = Math.min(1, Math.round((p.infra + INFRA_STEP) * 10) / 10);
+        else p.industry = Math.min(MAX_PROVINCE_IC, Math.round(((p.industry ?? 0.5) + 1) * 100) / 100);
+        const level = kind === "fort" ? p.fort! : kind === "infra" ? p.infra : p.industry!;
+        events.push({ type: "buildingCompleted", owner: tag, province: p.id, kind, level });
+        continue;
+      }
       if (item.attachTo) {
         // Brigad till befintlig division: sätts på om divisionen finns kvar och saknar brigad.
         econ.queue.splice(econ.queue.indexOf(item), 1);

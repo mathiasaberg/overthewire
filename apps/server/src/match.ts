@@ -50,6 +50,7 @@ export class Match {
   private sentDiplomacy = "";
   private sentResearch = "";
   private sentArmies = "";
+  private sentBuildings = new Map<string, string>();
   private sentSupply = new Map<string, Record<string, number>>();
   private sentTick = -1;
 
@@ -166,6 +167,7 @@ export class Match {
     this.sentDiplomacy = JSON.stringify(diplomacyOf(this.state));
     this.sentResearch = JSON.stringify(this.state.research ?? {});
     this.sentArmies = JSON.stringify(this.state.armies ?? {});
+    this.sentBuildings = new Map(Object.values(this.state.provinces).map((p) => [p.id, buildingSignature(p)]));
     this.sentSupply = new Map(Object.entries(this.state.supply ?? {}));
     this.sentTick = this.state.tick;
   }
@@ -243,6 +245,13 @@ export class Match {
       patch.research = this.state.research ?? {};
       this.sentResearch = researchJson;
     }
+    for (const p of Object.values(this.state.provinces)) {
+      const sig = buildingSignature(p);
+      if (this.sentBuildings.get(p.id) !== sig) {
+        (patch.buildings ??= []).push({ id: p.id, fort: p.fort ?? 0, infra: p.infra, industry: p.industry ?? 0.5 });
+        this.sentBuildings.set(p.id, sig);
+      }
+    }
     const armiesJson = JSON.stringify(this.state.armies ?? {});
     if (armiesJson !== this.sentArmies) {
       patch.armies = this.state.armies ?? {};
@@ -282,6 +291,7 @@ export class Match {
       patch.diplomacy !== undefined ||
       patch.research !== undefined ||
       patch.armies !== undefined ||
+      patch.buildings !== undefined ||
       patch.units.length > 0 ||
       patch.removedUnits.length > 0 ||
       patch.provinces.length > 0 ||
@@ -332,4 +342,9 @@ export class Match {
     if (this.tickTimer) clearInterval(this.tickTimer);
     clearInterval(this.broadcastTimer);
   }
+}
+
+/** Det som provinsbyggen ändrar (för patcharna). */
+function buildingSignature(p: { fort?: number; infra: number; industry?: number }): string {
+  return `${p.fort ?? 0}|${p.infra}|${p.industry ?? 0.5}`;
 }

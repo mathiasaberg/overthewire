@@ -9,7 +9,7 @@ import { atWar, canEnter, isHostile } from "./diplomacy.js";
 import { allied, processDiplo } from "./factions.js";
 import { stepHours } from "./pathfinding.js";
 import { statsOf } from "./research.js";
-import type { DiploRequest, GameState, NationTag, ProvinceId, Trade, UnitId } from "./state.js";
+import type { DiploRequest, GameState, NationTag, ProvinceId, Trade, UnitId, BuildingKind } from "./state.js";
 import { HOURS_PER_DAY } from "./time.js";
 import { computeSupply, supplyAt } from "./supply.js";
 
@@ -47,6 +47,7 @@ export type SimEvent =
   | { type: "accessRevoked"; guest: NationTag; host: NationTag }
   | { type: "techResearched"; nation: NationTag; tech: string }
   | { type: "brigadeAttached"; unitId: UnitId; owner: NationTag; brigade: string }
+  | { type: "buildingCompleted"; owner: NationTag; province: ProvinceId; kind: BuildingKind; level: number }
   | { type: "newDay"; tick: number };
 
 /** Organisation som återhämtas per timme utanför strid, vid full försörjning. */

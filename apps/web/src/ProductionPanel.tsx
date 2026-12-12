@@ -14,6 +14,7 @@ import {
   type GameState,
   type NationTag,
   type Order,
+  BUILDINGS,
 } from "@otw/sim";
 
 /** IC från handel per dag (positivt för export, negativt för import). */
@@ -189,16 +190,22 @@ export function ProductionPanel({
       ) : (
         <ul className="prodqueue">
           {queue.map((q, i) => {
-            const t = q.attachTo ? undefined : state.unitTypes[q.type];
+            const t = q.attachTo || q.building ? undefined : state.unitTypes[q.type];
             const b = q.attachTo ? state.brigadeTypes?.[q.type] : q.brigade ? state.brigadeTypes?.[q.brigade] : undefined;
             const { cost } = itemCost(state, q, you);
             const left = Math.max(0, cost - q.progress);
-            const eta = q.progress >= cost - 1e-6 ? "waiting to deploy" : q.daily > 0 ? `~${Math.ceil(left / q.daily)} d` : "not started";
+            const eta = q.progress >= cost - 1e-6 ? (q.building ? "finishing" : "waiting to deploy") : q.daily > 0 ? `~${Math.ceil(left / q.daily)} d` : "not started";
             return (
               <li key={q.id}>
-                <SymbolIcon symbol={t?.symbol ?? state.unitTypes[state.units[q.attachTo ?? ""]?.type ?? ""]?.symbol ?? "infantry"} color={color} />
+                {q.building ? (
+                  <span className={`buildicon b-${q.building.kind}`} aria-hidden />
+                ) : (
+                  <SymbolIcon symbol={t?.symbol ?? state.unitTypes[state.units[q.attachTo ?? ""]?.type ?? ""]?.symbol ?? "infantry"} color={color} />
+                )}
                 <span className="qname">
-                  {q.attachTo
+                  {q.building
+                    ? `${BUILDINGS[q.building.kind].name} in ${state.provinces[q.building.province]?.name ?? q.building.province}`
+                    : q.attachTo
                     ? `${b?.name ?? q.type} for ${state.units[q.attachTo]?.name ?? "a lost division"}`
                     : `${t?.name ?? q.type}${b ? ` + ${b.name.replace(/ Brigade$/, "")}` : ""}`}
                 </span>

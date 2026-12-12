@@ -17,10 +17,10 @@ import { prioritizeResearch, queueResearch, unqueueResearch } from "./research.j
 import { chooseEventOption } from "./events.js";
 import { findPath } from "./pathfinding.js";
 import { proposePeace, respondPeace } from "./peace.js";
-import { cancelProduction, prioritizeProduction, queueBrigade, queueProduction, setSupplyTarget } from "./production.js";
+import { cancelProduction, prioritizeProduction, queueBrigade, queueBuilding, queueProduction, setSupplyTarget } from "./production.js";
 import { setMobilization } from "./manpower.js";
 import { cancelTrade, proposeTrade } from "./trade.js";
-import type { GameState, MobilizationLaw, NationTag, ProvinceId, Resource, UnitId } from "./state.js";
+import type { BuildingKind, GameState, MobilizationLaw, NationTag, ProvinceId, Resource, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
 export type Order =
@@ -56,7 +56,8 @@ export type Order =
   | { type: "disbandArmy"; armyId: string }
   | { type: "addToArmy"; armyId: string; unitIds: UnitId[] }
   | { type: "removeFromArmy"; unitIds: UnitId[] }
-  | { type: "setArmyLeader"; armyId: string; leaderId: string | null };
+  | { type: "setArmyLeader"; armyId: string; leaderId: string | null }
+  | { type: "queueBuilding"; kind: BuildingKind; province: ProvinceId };
 
 export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reason: string };
 
@@ -102,6 +103,10 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
               : order.type === "removeFromArmy"
                 ? removeFromArmy(state, issuer, order.unitIds)
                 : setArmyLeader(state, issuer, order.armyId, order.leaderId);
+    return err ? { ok: false, reason: err } : { ok: true, events: [] };
+  }
+  if (order.type === "queueBuilding") {
+    const err = queueBuilding(state, issuer, order.kind, order.province);
     return err ? { ok: false, reason: err } : { ok: true, events: [] };
   }
   if (order.type === "queueBrigade") {

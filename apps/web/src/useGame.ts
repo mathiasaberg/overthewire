@@ -130,6 +130,17 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       );
     case "accessRevoked":
       return e.guest === you || e.host === you ? entry(`${nation(e.host)} revoked military access for ${nation(e.guest)}`, e.guest === you ? "bad" : "info") : null;
+    case "buildingCompleted":
+      return e.owner === you
+        ? entry(
+            e.kind === "fort"
+              ? `Fortifications in ${province(e.province)} reach level ${e.level}`
+              : e.kind === "infra"
+                ? `Infrastructure in ${province(e.province)} is now ${Math.round(e.level * 100)}%`
+                : `New industry in ${province(e.province)}: ${Math.round(e.level * 10) / 10} IC`,
+            "good",
+          )
+        : null;
     case "unitDeployed":
       return e.owner === you ? entry(`New division: ${e.name} in ${province(e.province)}`, "good") : null;
     case "battleStarted": {

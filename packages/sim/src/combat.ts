@@ -95,7 +95,16 @@ export function mitigation(value: number): number {
  */
 export function power(state: GameState, u: Unit, stat: "attack" | "defense") {
   if (stat === "attack") return fireAt(state, u, 1);
-  return statsOf(state, u).defense * entrenchFactor(u) * condition(state, u);
+  return statsOf(state, u).defense * entrenchFactor(u) * fortFactor(state.provinces[u.location]?.fort) * condition(state, u);
+}
+
+/** Skydd per befästningsnivå för försvararna. */
+export const FORT_DEFENSE = 0.12;
+/** Anfallarnas förluster ökar så här mycket per befästningsnivå. */
+export const FORT_ATTACKER_LOSS = 0.03;
+/** Försvararnas skyddsmultiplikator vid en befästningsnivå. */
+export function fortFactor(level: number | undefined): number {
+  return 1 + FORT_DEFENSE * (level ?? 0);
 }
 
 /** Hittar alla pågående strider utifrån enheternas lägen och vägar. */
@@ -163,6 +172,9 @@ export interface BattleReport {
   province: ProvinceId;
   terrain: Terrain;
   terrainFactor: number;
+  /** Befästningsnivå 0–10 och försvararnas skyddsmultiplikator av den. */
+  fort: number;
+  fortFactor: number;
   attackers: SideReport;
   defenders: SideReport;
 }
@@ -201,7 +213,7 @@ export function battleReport(state: GameState, b: Battle): BattleReport {
       return {
         id: u.id,
         fire: fireAt(state, u, targetSoftness) * riverFactor * leaderFire(state, u, attacking, province.terrain),
-        protection: (attacking ? t.toughness : t.defense * entrenchFactor(u)) * leaderProtection(state, u, attacking),
+        protection: (attacking ? t.toughness : t.defense * entrenchFactor(u) * fortFactor(province.fort)) * leaderProtection(state, u, attacking),
         damage: 0,
         crossesRiver: river,
       };
@@ -221,8 +233,10 @@ export function battleReport(state: GameState, b: Battle): BattleReport {
   const shD = share(defenders);
   D.units.forEach((x, i) => (x.damage = A.fire * DAMAGE_TO_DEFENDERS * shD(defenders[i]!) * mitigation(x.protection)));
   const shA = share(attackers);
-  A.units.forEach((x, i) => (x.damage = D.fire * DAMAGE_TO_ATTACKERS * terrainFactor * shA(attackers[i]!) * mitigation(x.protection)));
-  return { province: b.province, terrain: province.terrain, terrainFactor, attackers: A, defenders: D };
+  const fort = province.fort ?? 0;
+  const fortLoss = 1 + FORT_ATTACKER_LOSS * fort;
+  A.units.forEach((x, i) => (x.damage = D.fire * DAMAGE_TO_ATTACKERS * terrainFactor * fortLoss * shA(attackers[i]!) * mitigation(x.protection)));
+  return { province: b.province, terrain: province.terrain, terrainFactor, fort, fortFactor: fortFactor(fort), attackers: A, defenders: D };
 }
 
 export function brigadeOf(state: GameState, u: Unit) {

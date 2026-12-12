@@ -34,6 +34,8 @@ export interface Province {
   industry?: number;
   /** Segerpoäng (victory points): huvudstäder och viktiga städer. Visas i provinspanelen. */
   victoryPoints?: number;
+  /** Befästningar 0–10 (se combat.ts och BUILDINGS i production.ts). */
+  fort?: number;
   /** Råvaruproduktion per dag (se resources.ts). */
   resources?: Partial<Record<Resource, number>>;
   /** Befolkning i tusental (ger arbetskraft till ägaren). */
@@ -391,13 +393,17 @@ export interface ProductionItem {
   brigade?: BrigadeTypeId;
   /** Brigad till en befintlig division: sätts på när den är klar. */
   attachTo?: UnitId;
+  /** Provinsbygge (befästning, infrastruktur, industri); `type` är då byggets slag. */
+  building?: { kind: BuildingKind; province: ProvinceId };
   /** Investerad IC (IC-dagar). Klar när den når typens kostnad. */
   progress: number;
   /** IC som gick till beställningen senaste dagen (för tidsuppskattning). */
   daily: number;
 }
 
-/** En nations ekonomi (räknas om en gång per speldag). */
+/** Provinsbyggen i produktionskön. */
+export type BuildingKind = "fort" | "infra" | "industry";
+
 /** Råvaror: kol (energi), malm (metall), olja och strategiska material. Se resources.ts. */
 export type Resource = "coal" | "ore" | "oil" | "rare";
 

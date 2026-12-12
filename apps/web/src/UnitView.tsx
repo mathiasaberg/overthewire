@@ -307,6 +307,11 @@ export function BattleView({
           {s.combinedArms && <span title="Armour and infantry together">combined arms +10%</span>}
           <span title="Share of soft targets (decides soft vs hard attack against them)">softness {pct(s.softness)}</span>
           {attacking && s.units.some((x) => x.crossesRiver) && <span>river crossing</span>}
+          {!attacking && r.fort > 0 && (
+            <span title={`Fortifications level ${r.fort}: defenders' protection ×${r.fortFactor.toFixed(2)}, attackers lose more`}>
+              fortifications {r.fort} (×{r.fortFactor.toFixed(2)})
+            </span>
+          )}
           {generalsOf(state, s.units.map((x) => x.id)).map((g) => (
             <span key={g.leader.id} className="bgeneral" title={leaderSummary(g.leader)}>
               ★ {g.leader.name} ({g.count} div)

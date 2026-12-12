@@ -362,6 +362,47 @@ export function drawCities(
   ctx.restore();
 }
 
+/**
+ * Befästningar: en liten bastion (femhörning) med nivån, till vänster om provinsens mittpunkt.
+ * Syns när man zoomat in en bit (samma gräns som städerna).
+ */
+export function drawForts(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+  toScreen: (x: number, y: number) => { x: number; y: number },
+  visible: (s: { x: number; y: number }) => boolean,
+  zoom: number,
+  /** Hur långt till vänster om mittpunkten ikonen ritas (förbi countern). */
+  dx: number,
+) {
+  if (zoom < 0.3) return;
+  ctx.save();
+  ctx.font = "bold 9px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const p of Object.values(state.provinces)) {
+    if (!p.fort) continue;
+    const c = toScreen(p.x, p.y);
+    const s = { x: c.x - dx, y: c.y };
+    if (!visible(s)) continue;
+    const r = 8;
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+      ctx.lineTo(s.x + r * Math.cos(a), s.y + r * Math.sin(a));
+    }
+    ctx.closePath();
+    ctx.fillStyle = "#4a4a44";
+    ctx.strokeStyle = "#e9e1c8";
+    ctx.lineWidth = 1.5;
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#f3ecd8";
+    ctx.fillText(String(p.fort), s.x, s.y + 1);
+  }
+  ctx.restore();
+}
+
 function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {

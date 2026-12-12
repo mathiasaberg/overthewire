@@ -747,6 +747,49 @@ def assign_victory_points(scen, by_id):
         scen["provinces"].setdefault(pid, {})["victoryPoints"] = v
 
 
+# Befästningar 1939 (nivå 0–10). Varje linje: ägarens provinser som gränsar till någon av
+# grannarna, valfritt inom en ruta (lon0, lon1, lat0, lat1). Högsta nivån vinner.
+FORT_LINES = [
+    ("Maginotlinjen", "FRA", ["GER"], 8, None),
+    ("Maginotlinjen mot Luxemburg", "FRA", ["LUX"], 5, None),
+    ("Alpina Maginotlinjen", "FRA", ["ITA"], 5, None),
+    ("Westwall", "GER", ["FRA"], 4, None),
+    ("Westwall i norr", "GER", ["LUX", "BEL", "HOL"], 2, None),
+    ("KW-linjen och Liège", "BEL", ["GER"], 4, None),
+    ("Vallo Alpino", "ITA", ["FRA", "YUG"], 3, None),
+    ("Mannerheimlinjen", "FIN", ["SOV"], 6, (27.0, 31.5, 59.5, 61.6)),
+    ("Metaxaslinjen", "GRE", ["BUL"], 6, None),
+    ("Stalinlinjen", "SOV", ["POL", "LAT", "EST", "ROM"], 3, None),
+    ("Sovjetiska Fjärran östern", "SOV", ["MAN"], 3, None),
+    ("Mława", "POL", ["GER", "DAN"], 2, (19.0, 21.5, 52.8, 54.5)),
+]
+FORT_PROVINCES = {"singapore": 4, "sevastopol": 3}
+
+
+def assign_forts(scen, provs):
+    by_id = {p["id"]: p for p in provs}
+    setup = scen["provinces"]
+
+    def owner(p):
+        return setup.get(p["id"], {}).get("owner") or p["owner1939"]
+
+    forts = dict(FORT_PROVINCES)
+    for _name, tag, against, level, box in FORT_LINES:
+        for p in provs:
+            if p.get("kind") == "sea" or owner(p) != tag:
+                continue
+            if box and not (box[0] <= p["lon"] <= box[1] and box[2] <= p["lat"] <= box[3]):
+                continue
+            if any(n in by_id and by_id[n].get("kind") != "sea" and owner(by_id[n]) in against for n in p["neighbors"]):
+                forts[p["id"]] = max(forts.get(p["id"], 0), level)
+    for entry in setup.values():
+        entry.pop("fort", None)
+    for pid, level in sorted(forts.items()):
+        assert pid in by_id, f"okänd provins för befästning: {pid}"
+        setup.setdefault(pid, {})["fort"] = level
+    return forts
+
+
 PACTS = [["GER", "SOV"]]
 # Brittiska och franska garantier från april 1939 (Polens ersätts av fraktionen Allies).
 GUARANTEES = [["ENG", "GRE"], ["ENG", "ROM"], ["FRA", "GRE"], ["FRA", "ROM"]]
@@ -908,6 +951,7 @@ def main():
     for pid in YANGTZE_PORTS:
         scen["provinces"].setdefault(pid, {})["port"] = True
     assign_victory_points(scen, {p["id"]: p for p in provs})
+    forts = assign_forts(scen, provs)
     scen["units"] = units
     scen["wars"] = sorted([sorted(w) for w in WARS])
     scen["militaryAccess"] = [list(a) for a in ACCESS]
@@ -960,6 +1004,7 @@ def main():
     count = {}
     for u in units:
         count[u["owner"]] = count.get(u["owner"], 0) + 1
+    print(f"Befästningar: {len(forts)} provinser")
     print(f"{len(units)} enheter:", ", ".join(f"{t} {c}" for t, c in sorted(count.items(), key=lambda x: -x[1])))
     for p in problems:
         print("VARNING:", p, file=sys.stderr)

@@ -10,6 +10,11 @@ import {
   supplyAt,
   TERRAIN_DEFENSE,
   victoryPointsOf,
+  buildingBlocker,
+  FORT_DEFENSE,
+  itemCost,
+  MAX_FORT,
+  type BuildingKind,
   warBlocker,
   type GameState,
   type NationTag,
@@ -359,6 +364,10 @@ export function ProvincePanel({
               {r1(ic)} IC{occupied && <span className="dim"> ({r1(ic * OCCUPIED_IC_SHARE)} used)</span>}
             </dd>
           </div>
+          <div title={`Fortifications 0–${MAX_FORT}: each level gives defenders +${Math.round(FORT_DEFENSE * 100)}% protection and costs attackers more losses`}>
+            <dt>Fortifications</dt>
+            <dd>{p.fort ? `${p.fort} / ${MAX_FORT}` : "None"}</dd>
+          </div>
           <div title="Victory points: weigh in war score, peace terms and capitulation (the province is worth 1 + its victory points)">
             <dt>Victory points</dt>
             <dd>{victoryPointsOf(state, p)}</dd>
@@ -398,6 +407,8 @@ export function ProvincePanel({
         {(p.rivers?.length ?? 0) > 0 && (
           <p className="sidenote">River towards {p.rivers!.map((r) => state.provinces[r]?.name ?? r).join(", ")} – attacks across it are weakened.</p>
         )}
+
+        {p.owner === you && p.controller === you && <BuildSection state={state} you={you} provinceId={provinceId} onOrder={onOrder} />}
 
         {battle && (
           <div className="sidebattle">
@@ -456,6 +467,37 @@ export function ProvincePanel({
         )}
       </div>
     </aside>
+  );
+}
+
+/** Provinsbyggen: befästning, infrastruktur och industri, med pris och vad som redan står i kön. */
+function BuildSection({ state, you, provinceId, onOrder }: { state: GameState; you: NationTag; provinceId: string; onOrder: (o: Order) => void }) {
+  const queue = state.economy?.[you]?.queue ?? [];
+  const kinds: { kind: BuildingKind; label: string; help: string }[] = [
+    { kind: "fort", label: "Fortify +1", help: `Fortifications +1 level (max ${MAX_FORT})` },
+    { kind: "infra", label: "Infrastructure +10%", help: "Faster movement and supply" },
+    { kind: "industry", label: "Industry +1 IC", help: "More industrial capacity (slow to build)" },
+  ];
+  return (
+    <>
+      <h4>Build here</h4>
+      <div className="sidebuild">
+        {kinds.map(({ kind, label, help }) => {
+          const queued = queue.filter((q) => q.building?.kind === kind && q.building.province === provinceId).length;
+          const blocked = buildingBlocker(state, you, kind, provinceId);
+          const c = itemCost(state, { type: kind, building: { kind, province: provinceId } }, you);
+          return (
+            <button key={kind} disabled={!!blocked} title={blocked ?? `${help} · ${Math.round(c.cost)} IC-days, at least ${Math.round(c.days)} days`} onClick={() => onOrder({ type: "queueBuilding", kind, province: provinceId })}>
+              <span className={`buildicon b-${kind}`} aria-hidden />
+              <span className="blabel">{label}</span>
+              <span className="bcost">
+                {Math.round(c.cost)} IC·d{queued > 0 && <strong> · {queued} queued</strong>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </>
   );
 }
 

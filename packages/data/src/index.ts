@@ -284,6 +284,7 @@ export function createInitialState({ scenario, map, unitTypes, events, resources
       industry: setup.industry ?? industryFor(p.cityPop, setup.infra ?? nations[owner]?.infra ?? 0.5),
       ...(setup.colonial ? { colonial: true } : {}),
       ...(setup.victoryPoints ? { victoryPoints: setup.victoryPoints } : {}),
+      ...(setup.fort ? { fort: setup.fort } : {}),
       x: p.x,
       y: p.y,
       ...(p.lon !== undefined && p.lat !== undefined ? { lon: p.lon, lat: p.lat } : {}),

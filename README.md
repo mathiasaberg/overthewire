@@ -202,6 +202,16 @@ Panelen **Diplomacy** (N) visar neutralitet, fraktioner och alla nationer. Kartl
 - **Garantier:** ensidiga och kräver neutralitet 60 eller lägre. Anfalls den garanterade kallas garantimakten in till försvar. Garantin upphör om den garanterade går med i en fraktion. 1939: Storbritanniens och Frankrikes garantier till Grekland och Rumänien.
 - **Effekter och villkor i events:** `non_aggression_pact`, `end_pact`, `guarantee`, `end_guarantee`, `grant_access`, `revoke_access`, `join_faction`, `leave_faction`, `set_neutrality`, `add_neutrality`, `casus_belli`, `declare_war` med `no_calls`; villkoren `in_faction` och `neutrality_below`.
 
+## Befästningar och provinsbyggen
+
+- **Befästningar** 0–10 per provins. Varje nivå ger försvararna +12 % skydd och anfallarna 3 % större förluster (nivå 8: skydd ×1,96, anfallarnas förluster ×1,24). AI:n räknar med befästningarna när den väljer var den anfaller. Stridsvyn visar nivån.
+- **1939:** Maginotlinjen 8 (5 mot Luxemburg och i Alperna), Westwall 4 (2 i norr), KW-linjen och Liège 4, Vallo Alpino 3, Mannerheimlinjen 6, Metaxaslinjen 6, Stalinlinjen och Fjärran östern 3, Mława 2, Singapore 4 och Sevastopol 3. Kartan visar nivån som en liten bastion bredvid provinsens counter.
+- **Bygg i egen, hållen provins** från provinspanelen ("Build here"); byggena hamnar i produktionskön:
+  - befästning +1 nivå: 150 IC-dagar, minst 30 dagar (högst 10)
+  - infrastruktur +10 %: 100 IC-dagar, minst 30 dagar (högst 100 %)
+  - industri +1 IC: 500 IC-dagar, minst 120 dagar (högst 15 IC per provins)
+- Förloras provinsen innan bygget är klart är investeringen förlorad. AI:n bygger inte provinsbyggen än. Luftvärn och radar kommer med flyget.
+
 ## Arméer och generaler
 
 - **Arméer (kampgrupper)** är namngivna grupper av divisioner. Välj divisioner och välj "+ New army" eller en befintlig armé i Army-väljaren i sidopanelen, eller använd fönstret **Armies** (O). Där byter man namn (klicka på namnet), sätter general, väljer arméns divisioner på kartan och upplöser arméer.

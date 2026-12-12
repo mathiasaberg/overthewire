@@ -1391,3 +1391,57 @@ describe("arméer och generaler", () => {
     expect(pol[0]!.units.sort()).toEqual(["p1", "p2"]);
   });
 });
+
+describe("befästningar och provinsbyggen", () => {
+  function eco() {
+    const s = makeState();
+    for (const p of Object.values(s.provinces)) p.industry = 10;
+    s.nations.GER!.capital = "a";
+    for (const t of ["GER", "POL"]) economyOf(s, t).manpower = 1000;
+    return s;
+  }
+
+  it("byggen läggs i kön bara i egen, hållen provins och inom gränserna", () => {
+    const s = eco();
+    expect(applyOrder(s, "GER", { type: "queueBuilding", kind: "fort", province: "x" }).ok).toBe(false); // polsk
+    s.provinces.b!.fort = 9;
+    expect(applyOrder(s, "GER", { type: "queueBuilding", kind: "fort", province: "b" }).ok).toBe(true);
+    expect(applyOrder(s, "GER", { type: "queueBuilding", kind: "fort", province: "b" }).ok).toBe(false); // 10 med kön
+    s.provinces.c!.infra = 1;
+    expect(applyOrder(s, "GER", { type: "queueBuilding", kind: "infra", province: "c" }).ok).toBe(false);
+    s.provinces.a!.controller = "POL";
+    expect(applyOrder(s, "GER", { type: "queueBuilding", kind: "industry", province: "a" }).ok).toBe(false); // ockuperad
+  });
+
+  it("färdiga byggen höjer nivån; förlorad provins tar investeringen", () => {
+    const s = eco();
+    s.provinces.c!.infra = 0.5;
+    applyOrder(s, "GER", { type: "queueBuilding", kind: "fort", province: "b" });
+    applyOrder(s, "GER", { type: "queueBuilding", kind: "infra", province: "c" });
+    applyOrder(s, "GER", { type: "queueBuilding", kind: "industry", province: "a" });
+    const events = run(s, 31 * 24);
+    expect(s.provinces.b!.fort).toBe(1);
+    expect(s.provinces.c!.infra).toBe(0.6);
+    expect(events.some((e) => e.type === "buildingCompleted" && e.kind === "fort" && e.level === 1)).toBe(true);
+    expect(s.provinces.a!.industry).toBe(10); // industri tar minst 120 dagar
+    s.provinces.a!.controller = "POL";
+    run(s, 100 * 24);
+    expect(s.provinces.a!.industry).toBe(10);
+    expect(economyOf(s, "GER").queue).toHaveLength(0);
+  });
+
+  it("befästningar skyddar försvararna och kostar anfallarna", () => {
+    const s = makeState();
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    addUnit(s, "g1", "GER", "b");
+    addUnit(s, "p1", "POL", "x");
+    const report = () => battleReport(s, { province: "x", attackers: ["g1"], defenders: ["p1"], startedTick: 0 });
+    const open = report();
+    s.provinces.x!.fort = 5;
+    const fortified = report();
+    expect(fortified.fortFactor).toBeCloseTo(1.6);
+    expect(fortified.defenders.units[0]!.protection / open.defenders.units[0]!.protection).toBeCloseTo(1.6);
+    expect(fortified.defenders.units[0]!.damage).toBeLessThan(open.defenders.units[0]!.damage);
+    expect(fortified.attackers.units[0]!.damage / open.attackers.units[0]!.damage).toBeCloseTo(1.15);
+  });
+});
