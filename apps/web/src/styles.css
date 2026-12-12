@@ -446,3 +446,40 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .tech.done .techstate { color: #2f5d86; opacity: 1; }
 .tech.active, .tech.queued { background: rgba(122, 93, 147, 0.12); }
 .tech.locked { opacity: 0.6; }
+
+/* Enhetsvy, stridsvy och typjämförelse */
+.chipwrap { position: relative; display: flex; }
+.chipwrap .chip { padding-right: 22px; }
+.chipwrap .chipinfo {
+  position: absolute; top: 3px; right: 3px; width: 16px; min-width: 0; height: 16px; min-height: 0; padding: 0;
+  border-radius: 50%; border: 1px solid rgba(43, 42, 36, 0.5); background: #f7f0dc;
+  font: italic 600 11px Georgia, serif; line-height: 14px; cursor: pointer; color: var(--ink);
+}
+.chipwrap .chipinfo:hover { background: #2b2a24; color: #f3e9d2; }
+.chipbrigade { font-size: 0.85em; opacity: 0.7; }
+.unitview, .battleview { left: auto; right: 12px; top: 56px; bottom: auto; max-height: calc(100% - 140px); width: min(460px, calc(100% - 24px)); }
+.battleview { width: min(560px, calc(100% - 24px)); }
+.unithead { display: flex; align-items: center; gap: 8px; padding-right: 24px; }
+.unitnow { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin: 6px 0; }
+.meter { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 6px; font-size: 0.85em; }
+.meter .mbar { height: 7px; border-radius: 3px; background: rgba(43, 42, 36, 0.12); overflow: hidden; }
+.meter .mbar span { display: block; height: 100%; }
+.meter .mtext { min-width: 46px; text-align: right; }
+.stattable td:first-child, .stattable th:first-child { text-align: left; }
+.stattable td.delta { color: #2f5d86; }
+.bside { margin-top: 8px; }
+.bmods { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.85em; margin-bottom: 4px; }
+.btable td:first-child, .btable th:first-child { text-align: left; }
+.btable button.dname, .stattable button.dname { background: none; border: 0; padding: 0; min-height: 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; text-align: left; }
+.btable button.dname:hover { text-decoration: underline; }
+.typecompare { margin: 4px 0 10px; overflow-x: auto; }
+.comparetable { font-size: 0.8em; }
+.comparetable td, .comparetable th { padding: 2px 4px; }
+.comparetable { margin-bottom: 8px; }
+.comparetable td:first-child, .comparetable th:first-child { text-align: left; white-space: nowrap; }
+.comparetable td:first-child .symbolicon { vertical-align: middle; }
+.comparetable td.leftcell { text-align: left; white-space: normal; }
+.comparetable tr.locked, .prodtypes li.locked { opacity: 0.5; }
+.brigadepick { font: inherit; font-size: 0.8em; padding: 1px 2px; max-width: 120px; background: #f7f0dc; border: 1px solid rgba(43, 42, 36, 0.4); }
+.showlocked { display: flex; align-items: center; gap: 6px; }
+.battleinfo button.small { font-size: 0.85em; padding: 2px 8px; min-height: 0; margin-left: 6px; }

@@ -14,10 +14,12 @@ import {
   type ProvinceId,
   type Resource,
   type UnitId,
+  statsOf,
   unitTypeOf,
   warBlocker,
 } from "@otw/sim";
 import { warNote } from "../DiplomacyPanel.js";
+import { BattleView, UnitView } from "../UnitView.js";
 import { buildStacks, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
 import { formatHours, stackActivity, supplyText, unitStatus } from "../status.js";
@@ -210,6 +212,8 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   const [hoverStack, setHoverStack] = useState<UnitId[] | null>(null);
   const [areaMode, setAreaMode] = useState(false);
   const [mapMode, setMapMode] = useState<MapMode>("political");
+  const [detailUnit, setDetailUnit] = useState<UnitId | null>(null);
+  const [battleProvince, setBattleProvince] = useState<string | null>(null);
   const [confirmWar, setConfirmWar] = useState(false);
   const coarse = useMemo(isCoarsePointer, []);
   // Panelen för valda enheter: ihopfälld som standard på mobil, utfälld på desktop. Valet sparas.
@@ -690,6 +694,8 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       const k = e.key.toLowerCase();
       const pan = KEY_PAN / cam.zoom;
       if (k === "escape") {
+        setDetailUnit(null);
+        setBattleProvince(null);
         setAreaMode(false);
         setSelected([]);
         setMoveMode(false);
@@ -699,6 +705,10 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       else if (k === "r") setMapMode((m) => (m === "resources" ? "political" : "resources"));
       else if (k === "g") setMapMode((m) => (m === "diplomacy" ? "political" : "diplomacy"));
       else if (k === "h") latest.current.selected.forEach((id) => onOrder({ type: "halt", unitId: id }));
+      else if (k === "i") {
+        const sel = latest.current.selected;
+        setDetailUnit((d) => (d ? null : sel.length > 0 ? sel[0]! : null));
+      }
       else if (k === "arrowleft" || k === "a") cam.cx -= pan;
       else if (k === "arrowright" || k === "d") cam.cx += pan;
       else if (k === "arrowup" || k === "w") cam.cy -= pan;
@@ -822,6 +832,13 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         </div>
       )}
 
+      {detailUnit && (
+        <UnitView state={state} you={you} unitId={detailUnit} onOrder={onOrder} onClose={() => setDetailUnit(null)} />
+      )}
+      {battleProvince && !detailUnit && (
+        <BattleView state={state} you={you} province={battleProvince} onClose={() => setBattleProvince(null)} onUnit={setDetailUnit} />
+      )}
+
       {!coarse && (
         <div ref={tooltipRef} className="maptooltip">
           {hoverProvince && (!hoverStack || selected.length > 0) && (
@@ -861,6 +878,11 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
               <button onClick={() => selUnits.forEach((u) => onOrder({ type: "halt", unitId: u.id }))} title="Halt (H)">
                 Halt
               </button>
+              {selUnits.length === 1 && (
+                <button onClick={() => setDetailUnit(selUnits[0]!.id)} title="Combat values (I)">
+                  Details
+                </button>
+              )}
               <button onClick={() => setSelected([])} title="Deselect (Esc)" aria-label="Deselect">
                 ✕
               </button>
@@ -873,6 +895,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
               units={Object.values(state.units).filter((u) => u.owner === you && selLocations.includes(u.location))}
               selected={selected}
               onToggle={(id) => setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]))}
+              onDetails={setDetailUnit}
             />
           )}
         </div>
@@ -925,7 +948,10 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           </div>
           {battle && (
             <div className="battleinfo">
-              Battle: {battle.attackers.length} attacking vs {battle.defenders.length} defending
+              Battle: {battle.attackers.length} attacking vs {battle.defenders.length} defending{" "}
+              <button className="small" onClick={() => setBattleProvince(battle.province)}>
+                Battle details
+              </button>
             </div>
           )}
           {provinceStacks.map((s) => (
@@ -935,6 +961,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
               you={you}
               units={s.units}
               selected={[]}
+              onDetails={setDetailUnit}
               onToggle={
                 s.owner === you
                   ? (id) => {
@@ -1010,21 +1037,24 @@ function UnitChips({
   units,
   selected,
   onToggle,
+  onDetails,
 }: {
   state: GameState;
   you: string;
   units: GameState["units"][string][];
   selected: UnitId[];
   onToggle?: (id: UnitId) => void;
+  onDetails?: (id: UnitId) => void;
 }) {
   return (
     <div className="chips">
       {units.map((u) => {
-        const t = state.unitTypes[u.type] ? unitTypeOf(state, u.owner, u.type) : undefined;
+        const t = state.unitTypes[u.type] ? statsOf(state, u) : undefined;
         const org = t ? u.org / t.maxOrg : 0;
+        const brigade = u.brigade ? state.brigadeTypes?.[u.brigade] : undefined;
         return (
+          <div className="chipwrap" key={u.id}>
           <button
-            key={u.id}
             className={`chip ${selected.includes(u.id) ? "on" : ""}`}
             disabled={!onToggle}
             onClick={() => onToggle?.(u.id)}
@@ -1032,7 +1062,10 @@ function UnitChips({
           >
             <SymbolIcon symbol={t?.symbol ?? "infantry"} color={state.nations[u.owner]?.color ?? "#777"} />
             <span className="chiptext">
-              <span className="chipname">{u.name}</span>
+              <span className="chipname">
+                {u.name}
+                {brigade && <span className="chipbrigade" title={brigade.name}> +{brigade.short}</span>}
+              </span>
               {(u.owner === you || ["attacking", "defending"].includes(unitStatus(state, u).activity)) && (
                 <span className={`chipstatus st-${unitStatus(state, u).activity}`}>
                   {unitStatus(state, u).text}
@@ -1047,6 +1080,12 @@ function UnitChips({
               <span style={{ width: `${Math.round(org * 100)}%`, background: org > 0.6 ? "#7fc46a" : org > 0.3 ? "#e0c04a" : "#d0573f" }} />
             </span>
           </button>
+          {onDetails && (
+            <button className="chipinfo" onClick={() => onDetails(u.id)} title="Combat values (I)" aria-label={`Details for ${u.name}`}>
+              i
+            </button>
+          )}
+          </div>
         );
       })}
     </div>

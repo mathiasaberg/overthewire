@@ -43,7 +43,8 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 | Paus / hastighet | Blanksteg / 1–5 | Knapparna nere |
 | Kartläge (politisk/försörjning) | V eller knapparna nere till vänster | Knapparna nere till vänster |
 | Kartläge råvaror / fraktioner | R / G | Knapparna nere till vänster |
-| Paneler: produktion, handel, diplomati | P, T, N | Knapparna nere |
+| Paneler: produktion, handel, forskning, diplomati | P, T, F, N | Knapparna nere |
+| Divisionens stridsvärden | I (eller ⓘ på enheten) | ⓘ på enheten |
 
 Med enheter valda visar muspekaren väg, restid och om det blir anfall innan man klickar.
 
@@ -77,6 +78,19 @@ Nationer utan mänsklig spelare styrs av en enkel AI (`packages/sim/src/ai.ts`).
 - **Krigsgränser** ritas som streckade röda linjer mellan alla två länder som är i krig med varandra. Gränslinjerna plockas ut som vektorer ur provinskartan när den laddas.
 - **Provinsnamn** visas när man zoomat in och hålls inom provinsen. Kartans `derive` väljer per provins ett band där en rektangel ryms helt inom gränsen (via ett avståndsfält) och som går fritt från counters på provinsens stad redan vid den zoom där namnen börjar synas. Platsen är fast på kartan, så namnen ligger still när man zoomar; bara storleken (12–20 px) följer zoomen.
 - **Landsnamn** ligger i bakgrunden med glesa versaler längs landets huvudriktning, i en lätt båge. De räknas om när kontrollen över provinser ändras, och krymps, flyttas eller vrids så att de håller sig inom det egna landet (hav under texten är okej).
+
+## Enheter och strid
+
+Stridsmodellen liknar HoI2 (se `plan/design-enheter-strid.md` i projektet):
+
+- **Värden:** mjuk och hård attack (eld mot mjuka och hårda mål), försvar (minskar förlusterna när man försvarar), tålighet (när man anfaller), mjukhet (andel mjukt mål), organisation, moral (organisationens återhämtning), fart och förbrukning. Divisionstyperna ligger i `packages/data/unit_types.json`.
+- **Typer:** milis, garnison, infanteri, bergs, kavalleri, motoriserat, mekaniserat (kräver Half-Tracks), lätt pansar (Light Tanks), pansar (Medium Tanks) och tungt pansar (Heavy Tanks).
+- **Eld:** mjuk attack × motståndarnas mjukhet + hård attack × resten, gånger styrka, organisation, försörjning, truppkvalitet och erfarenhet. Anfall över stor flod × 0,6.
+- **Skada:** varje enhet får sin andel av motståndarnas eld, minskad av försvaret (med nedgrävning) eller tåligheten: × 1 ÷ (1 + värde ÷ 6). Terrängen gör anfallarnas förluster större.
+- **Stapling:** upp till 8 divisioner per sida räknas fullt, varje division därutöver till hälften. **Kombinerade vapen:** pansar och infanteri på samma sida ger +10 % eld.
+- **Nedgrävning:** en division som står still gräver ned sig på 10 dagar (ingenjörer 5) och får upp till +30 % försvar. **Erfarenhet:** växer i strid och ger upp till +25 % eld; påfyllning späder ut den. 1939 har Japan 20, Tyskland och Kina 10, Italien och Sovjet 5.
+- **Brigader** (`packages/data/brigade_types.json`), en per division: artilleri, pansarvärn, ingenjörer, raketartilleri och självgående artilleri. Byggs med en ny division (välj i produktionen) eller till en befintlig (i enhetsvyn). AI:n ger var tredje infanteridivision artilleri, eller pansarvärn när fienden har pansar.
+- **Vyer:** enhetsvyn (I eller ⓘ) visar grundvärde, tekniker, brigad och totalt, plus styrka, organisation, erfarenhet, nedgrävning, försörjning och stridskraft just nu. Stridsvyn ("Battle details" på en provins i strid) visar båda sidornas eld, modifierare och förluster per timme per division. Produktionen har en typjämförelse ("Compare types").
 
 ## Försörjning
 

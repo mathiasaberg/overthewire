@@ -1,0 +1,385 @@
+import {
+  battleReport,
+  buildBlocker,
+  condition,
+  EXPERIENCE_MAX_BONUS,
+  ENTRENCH_MAX_BONUS,
+  fireAt,
+  itemCost,
+  oilEffect,
+  statsOf,
+  supplyAt,
+  TERRAIN_DEFENSE,
+  unitTypeOf,
+  type GameState,
+  type NationTag,
+  type Order,
+  type Unit,
+  type UnitId,
+  type UnitType,
+} from "@otw/sim";
+import { SymbolIcon } from "./map/MapCanvas.js";
+import { unitStatus } from "./status.js";
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
+const pct = (v: number) => `${Math.round(v * 100)}%`;
+
+type StatKey = "softAttack" | "hardAttack" | "defense" | "toughness" | "softness" | "maxOrg" | "morale" | "speed" | "supplyUse" | "oilUse";
+
+/** Stridsvärdena i den ordning de visas, med förklaring. */
+export const STAT_ROWS: { key: StatKey; label: string; help: string; format?: (v: number) => string }[] = [
+  { key: "softAttack", label: "Soft attack", help: "Firepower against soft targets (infantry, cavalry)" },
+  { key: "hardAttack", label: "Hard attack", help: "Firepower against hard targets (armour)" },
+  { key: "defense", label: "Defence", help: "Reduces losses when defending" },
+  { key: "toughness", label: "Toughness", help: "Reduces losses when attacking" },
+  { key: "softness", label: "Softness", help: "Share of the division that is a soft target", format: pct },
+  { key: "maxOrg", label: "Organisation", help: "How long the division holds together in battle" },
+  { key: "morale", label: "Morale", help: "How fast organisation recovers", format: (v) => `×${r1(v)}` },
+  { key: "speed", label: "Speed", help: "km/h on plains with full infrastructure" },
+  { key: "supplyUse", label: "Supply use", help: "Supplies per day at full strength (double in battle)" },
+  { key: "oilUse", label: "Fuel use", help: "Fuel per day at full strength (double moving or in battle)" },
+];
+
+function fmt(row: (typeof STAT_ROWS)[number], v: number | undefined) {
+  const x = v ?? 0;
+  return row.format ? row.format(x) : String(r1(x));
+}
+
+/** En divisions alla värden: grund, tekniker, brigad, totalt och nuläge. */
+export function UnitView({
+  state,
+  you,
+  unitId,
+  onOrder,
+  onClose,
+}: {
+  state: GameState;
+  you: NationTag;
+  unitId: UnitId;
+  onOrder: (o: Order) => void;
+  onClose: () => void;
+}) {
+  const u = state.units[unitId];
+  if (!u) {
+    return (
+      <div className="prodpanel unitview" role="dialog" aria-label="Division">
+        <button className="closex" onClick={onClose} aria-label="Close">
+          ×
+        </button>
+        <p className="prodnote">The division no longer exists.</p>
+      </div>
+    );
+  }
+  const own = u.owner === you;
+  const base = state.unitTypes[u.type]!;
+  const tech = unitTypeOf(state, u.owner, u.type);
+  const total = statsOf(state, u);
+  const brigade = u.brigade ? state.brigadeTypes?.[u.brigade] : undefined;
+  const supply = supplyAt(state, u);
+  const quality = state.nations[u.owner]?.quality ?? 1;
+  const cond = condition(state, u);
+  const pending = state.economy?.[you]?.queue.find((q) => q.attachTo === u.id);
+  const options = own && !u.brigade && !pending ? (base.brigades ?? []).filter((b) => state.brigadeTypes?.[b]) : [];
+
+  return (
+    <div className="prodpanel unitview" role="dialog" aria-label={u.name}>
+      <button className="closex" onClick={onClose} aria-label="Close">
+        ×
+      </button>
+      <h2 className="unithead">
+        <SymbolIcon symbol={base.symbol} color={state.nations[u.owner]?.color ?? "#777"} />
+        {u.name}
+      </h2>
+      <p className="prodnote">
+        {base.name} · {state.nations[u.owner]?.name} · {state.provinces[u.location]?.name}
+        {own && ` · ${unitStatus(state, u).text}`}
+      </p>
+
+      <div className="unitnow">
+        <Meter label="Strength" value={u.strength / 100} text={`${Math.round(u.strength)}%`} />
+        <Meter label="Organisation" value={u.org / total.maxOrg} text={`${Math.round(u.org)} / ${Math.round(total.maxOrg)}`} />
+        <Meter label="Experience" value={(u.experience ?? 0) / 100} text={`${Math.round(u.experience ?? 0)}`} />
+        <Meter label="Entrenchment" value={u.entrench ?? 0} text={pct(u.entrench ?? 0)} />
+        {own && <Meter label="Supply" value={supply} text={pct(supply)} />}
+        {own && (total.oilUse ?? 0) > 0 && <Meter label="Fuel" value={oilEffect(state, u, 0)} text={pct(oilEffect(state, u, 0))} />}
+      </div>
+
+      <h3>Combat values</h3>
+      <table className="restable stattable">
+        <thead>
+          <tr>
+            <th />
+            <th title="Unit type, before technology">Base</th>
+            <th title="From researched technology">Tech</th>
+            <th title={brigade ? brigade.name : "No brigade"}>Brigade</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {STAT_ROWS.map((row) => {
+            const b = (base[row.key] as number | undefined) ?? 0;
+            const t = ((tech[row.key] as number | undefined) ?? 0) - b;
+            const br = ((total[row.key] as number | undefined) ?? 0) - ((tech[row.key] as number | undefined) ?? 0);
+            const delta = (d: number) => (Math.abs(d) < 0.005 ? "" : row.key === "softness" ? `${d > 0 ? "+" : ""}${Math.round(d * 100)}` : `${d > 0 ? "+" : ""}${r1(d)}`);
+            return (
+              <tr key={row.key} title={row.help}>
+                <td>{row.label}</td>
+                <td>{fmt(row, b)}</td>
+                <td className="delta">{delta(t)}</td>
+                <td className="delta">{delta(br)}</td>
+                <td>
+                  <strong>{fmt(row, total[row.key] as number | undefined)}</strong>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      <h3>Fighting power now</h3>
+      <p className="prodnote">
+        Against infantry <strong>{r1(fireAt(state, u, 1))}</strong> · against armour <strong>{r1(fireAt(state, u, 0.2))}</strong> ·
+        defending ×{r1(1 + ENTRENCH_MAX_BONUS * (u.entrench ?? 0))} from entrenchment.
+        <br />
+        Combat readiness {pct(cond)}: strength {pct(u.strength / 100)} × organisation {pct(0.4 + 0.6 * (u.org / total.maxOrg))}
+        {own && ` × supply ${pct(0.5 + 0.5 * supply)}`}
+        {quality !== 1 && ` × troop quality ${pct(quality)}`}
+        {(u.experience ?? 0) > 0 && ` × experience ${pct(1 + (EXPERIENCE_MAX_BONUS * (u.experience ?? 0)) / 100)}`}.
+      </p>
+
+      <h3>Brigade</h3>
+      {brigade ? (
+        <p className="prodnote">
+          <strong>{brigade.name}</strong> – {brigadeEffects(brigade)}
+        </p>
+      ) : pending ? (
+        <p className="prodnote">{state.brigadeTypes?.[pending.type]?.name ?? pending.type} is being built for this division.</p>
+      ) : options.length === 0 ? (
+        <p className="prodnote">No brigade{base.brigades?.length ? "" : " (this type cannot take one)"}.</p>
+      ) : (
+        <ul className="prodtypes">
+          {options.map((id) => {
+            const b = state.brigadeTypes![id]!;
+            const blocked = buildBlocker(state, you, u.type, id);
+            const c = itemCost(state, { type: id, attachTo: u.id }, you);
+            return (
+              <li key={id}>
+                <span className="qname" title={brigadeEffects(b)}>
+                  {b.name}
+                </span>
+                <span className="tcost">
+                  {Math.round(c.cost)} IC·d · {c.manpower}k men
+                </span>
+                <button disabled={!!blocked} title={blocked ?? brigadeEffects(b)} onClick={() => onOrder({ type: "queueBrigade", brigade: id, unitId: u.id })}>
+                  Build
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function Meter({ label, value, text }: { label: string; value: number; text: string }) {
+  const v = Math.max(0, Math.min(1, value));
+  return (
+    <div className="meter">
+      <span className="mlabel">{label}</span>
+      <span className="mbar">
+        <span style={{ width: `${v * 100}%`, background: v > 0.6 ? "#7fc46a" : v > 0.3 ? "#e0c04a" : "#d0573f" }} />
+      </span>
+      <span className="mtext">{text}</span>
+    </div>
+  );
+}
+
+export function brigadeEffects(b: NonNullable<GameState["brigadeTypes"]>[string]): string {
+  const parts: string[] = [];
+  if (b.softAttack) parts.push(`soft attack +${b.softAttack}`);
+  if (b.hardAttack) parts.push(`hard attack +${b.hardAttack}`);
+  if (b.defense) parts.push(`defence +${b.defense}`);
+  if (b.toughness) parts.push(`toughness +${b.toughness}`);
+  if (b.speedFactor && b.speedFactor !== 1) parts.push(`speed ×${b.speedFactor}`);
+  if (b.entrenchFactor && b.entrenchFactor !== 1) parts.push(`entrenches ${b.entrenchFactor}× as fast`);
+  if (b.riverFactor !== undefined && b.riverFactor !== 1) parts.push(`river penalty ×${b.riverFactor}`);
+  return parts.join(", ");
+}
+
+/** En pågående strid: sidorna, deras eld, modifierare och förluster per timme. */
+export function BattleView({
+  state,
+  you,
+  province,
+  onClose,
+  onUnit,
+}: {
+  state: GameState;
+  you: NationTag;
+  province: string;
+  onClose: () => void;
+  onUnit: (id: UnitId) => void;
+}) {
+  const b = state.battles[province];
+  const p = state.provinces[province];
+  if (!b || !p) {
+    return (
+      <div className="prodpanel battleview" role="dialog" aria-label="Battle">
+        <button className="closex" onClick={onClose} aria-label="Close">
+          ×
+        </button>
+        <h2>Battle</h2>
+        <p className="prodnote">The battle is over.</p>
+      </div>
+    );
+  }
+  const r = battleReport(state, b);
+  const hours = Math.max(0, state.tick - b.startedTick);
+  const side = (title: string, s: typeof r.attackers, attacking: boolean) => {
+    const owners = [...new Set(s.units.map((x) => state.units[x.id]?.owner).filter(Boolean))] as string[];
+    return (
+      <div className="bside">
+        <h3>
+          {title}: {owners.map((o) => state.nations[o]?.name ?? o).join(", ")}
+        </h3>
+        <div className="bmods">
+          <span title="Their fire after all modifiers">
+            Fire <strong>{r1(s.fire)}</strong>
+          </span>
+          {s.stacking < 1 && <span title="More than 8 divisions: each extra counts half">stacking ×{r1(s.stacking * 100) / 100}</span>}
+          {s.combinedArms && <span title="Armour and infantry together">combined arms +10%</span>}
+          <span title="Share of soft targets (decides soft vs hard attack against them)">softness {pct(s.softness)}</span>
+          {attacking && s.units.some((x) => x.crossesRiver) && <span>river crossing</span>}
+        </div>
+        <table className="restable btable">
+          <thead>
+            <tr>
+              <th>Division</th>
+              <th title="Strength">Str</th>
+              <th title="Organisation">Org</th>
+              <th title="Fire against the other side">Fire</th>
+              <th title={attacking ? "Toughness" : "Defence × entrenchment"}>{attacking ? "Tough" : "Def"}</th>
+              <th title="Expected organisation loss per hour">Loss/h</th>
+            </tr>
+          </thead>
+          <tbody>
+            {s.units.map((x) => {
+              const u = state.units[x.id];
+              if (!u) return null;
+              const t = statsOf(state, u);
+              return (
+                <tr key={x.id}>
+                  <td>
+                    <button className="dname" onClick={() => onUnit(u.id)} title="Show division">
+                      <SymbolIcon symbol={t.symbol} color={state.nations[u.owner]?.color ?? "#777"} /> {u.name}
+                    </button>
+                  </td>
+                  <td>{Math.round(u.strength)}%</td>
+                  <td>
+                    {Math.round(u.org)}/{Math.round(t.maxOrg)}
+                  </td>
+                  <td>{r1(x.fire)}</td>
+                  <td>{r1(x.protection)}</td>
+                  <td>{r1(x.damage)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    );
+  };
+  const mine = r.attackers.units.some((x) => state.units[x.id]?.owner === you)
+    ? "attacking"
+    : r.defenders.units.some((x) => state.units[x.id]?.owner === you)
+      ? "defending"
+      : null;
+  return (
+    <div className="prodpanel battleview" role="dialog" aria-label={`Battle of ${p.name}`}>
+      <button className="closex" onClick={onClose} aria-label="Close">
+        ×
+      </button>
+      <h2>Battle of {p.name}</h2>
+      <p className="prodnote">
+        {hours} hours · terrain {p.terrain} (attackers take ×{TERRAIN_DEFENSE[p.terrain]} losses)
+        {mine && ` · we are ${mine}`}. Losses fall mostly on organisation; strength takes a fifth. Each hour varies ±20%.
+      </p>
+      {side("Attackers", r.attackers, true)}
+      {side("Defenders", r.defenders, false)}
+    </div>
+  );
+}
+
+/** Tabell över alla divisions- och brigadtyper med nationens tekniker. */
+export function TypeComparison({ state, you }: { state: GameState; you: NationTag }) {
+  const types = Object.values(state.unitTypes).sort((a, b) => (a.cost ?? 0) - (b.cost ?? 0));
+  const color = state.nations[you]?.color ?? "#777";
+  const cols: { key: keyof UnitType; label: string; format?: (v: number) => string }[] = [
+    { key: "softAttack", label: "Soft" },
+    { key: "hardAttack", label: "Hard" },
+    { key: "defense", label: "Def" },
+    { key: "toughness", label: "Tough" },
+    { key: "softness", label: "Soft%", format: (v) => String(Math.round(v * 100)) },
+    { key: "maxOrg", label: "Org" },
+    { key: "speed", label: "Speed" },
+    { key: "supplyUse", label: "Supply" },
+    { key: "oilUse", label: "Fuel" },
+  ];
+  return (
+    <div className="typecompare">
+      <table className="restable comparetable">
+        <thead>
+          <tr>
+            <th>Division</th>
+            {cols.map((c) => (
+              <th key={c.key}>{c.label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {types.map((t) => {
+            const v = unitTypeOf(state, you, t.id);
+            const blocked = buildBlocker(state, you, t.id);
+            return (
+              <tr key={t.id} className={blocked ? "locked" : ""} title={blocked ?? t.name}>
+                <td>
+                  <SymbolIcon symbol={t.symbol} color={color} /> {t.name.replace(/ Division$/, "")}
+                </td>
+                {cols.map((c) => (
+                  <td key={c.key}>{c.format ? c.format((v[c.key] as number) ?? 0) : r1((v[c.key] as number) ?? 0)}</td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {state.brigadeTypes && (
+        <table className="restable comparetable">
+          <thead>
+            <tr>
+              <th>Brigade</th>
+              <th>Effect</th>
+              <th>Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.values(state.brigadeTypes).map((b) => {
+              const req = b.requires && !(state.research?.[you]?.done ?? []).includes(b.requires) ? state.technologies?.[b.requires]?.name : null;
+              return (
+                <tr key={b.id} className={req ? "locked" : ""} title={req ? `Requires ${req}` : b.name}>
+                  <td>{b.name.replace(/ Brigade$/, "")}</td>
+                  <td className="leftcell">{brigadeEffects(b)}</td>
+                  <td>{b.cost}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      <p className="prodnote">Values include our researched technology. Greyed-out types need technology first.</p>
+    </div>
+  );
+}
+
+export type { Unit };

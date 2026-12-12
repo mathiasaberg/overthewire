@@ -1,5 +1,8 @@
+import { useState } from "react";
 import {
+  buildBlocker,
   buildCost,
+  itemCost,
   techFactor,
   deployLocation,
   industryOf,
@@ -31,6 +34,7 @@ export function formatManpower(k: number): string {
   return `${Math.floor(k * 10) / 10}k`;
 }
 import { SymbolIcon } from "./map/MapCanvas.js";
+import { TypeComparison } from "./UnitView.js";
 
 /** Produktion: industrikapacitet, hur den fördelas, kön och vad man kan bygga. */
 export function ProductionPanel({
@@ -44,6 +48,9 @@ export function ProductionPanel({
   onOrder: (o: Order) => void;
   onClose: () => void;
 }) {
+  const [compare, setCompare] = useState(false);
+  const [showLocked, setShowLocked] = useState(false);
+  const [brigadeFor, setBrigadeFor] = useState<Record<string, string>>({});
   const econ = state.economy?.[you];
   const color = state.nations[you]?.color ?? "#777";
   const industry = industryOf(state, you);
@@ -182,14 +189,19 @@ export function ProductionPanel({
       ) : (
         <ul className="prodqueue">
           {queue.map((q, i) => {
-            const t = state.unitTypes[q.type];
-            const { cost } = buildCost(state, q.type, you);
+            const t = q.attachTo ? undefined : state.unitTypes[q.type];
+            const b = q.attachTo ? state.brigadeTypes?.[q.type] : q.brigade ? state.brigadeTypes?.[q.brigade] : undefined;
+            const { cost } = itemCost(state, q, you);
             const left = Math.max(0, cost - q.progress);
             const eta = q.progress >= cost - 1e-6 ? "waiting to deploy" : q.daily > 0 ? `~${Math.ceil(left / q.daily)} d` : "not started";
             return (
               <li key={q.id}>
-                <SymbolIcon symbol={t?.symbol ?? "infantry"} color={color} />
-                <span className="qname">{t?.name ?? q.type}</span>
+                <SymbolIcon symbol={t?.symbol ?? state.unitTypes[state.units[q.attachTo ?? ""]?.type ?? ""]?.symbol ?? "infantry"} color={color} />
+                <span className="qname">
+                  {q.attachTo
+                    ? `${b?.name ?? q.type} for ${state.units[q.attachTo]?.name ?? "a lost division"}`
+                    : `${t?.name ?? q.type}${b ? ` + ${b.name.replace(/ Brigade$/, "")}` : ""}`}
+                </span>
                 <span className="qbar">
                   <span style={{ width: `${Math.min(100, (100 * q.progress) / cost)}%` }} />
                 </span>
@@ -206,29 +218,65 @@ export function ProductionPanel({
         </ul>
       )}
 
-      <h3>Build</h3>
+      <h3>
+        Build{" "}
+        <button className="small" onClick={() => setCompare((c) => !c)}>
+          {compare ? "Hide comparison" : "Compare types"}
+        </button>
+      </h3>
+      {compare && <TypeComparison state={state} you={you} />}
       <ul className="prodtypes">
         {types.map((t) => {
-          const { cost, days } = buildCost(state, t.id, you);
-          const mp = manpowerCost(state, t.id);
-          const short = (n: number) => (manpower < mp * n ? `Not enough manpower (${mp * n}k needed)` : undefined);
+          const brigade = brigadeFor[t.id] ?? "";
+          const c = itemCost(state, { type: t.id, brigade: brigade || undefined }, you);
+          const mp = c.manpower;
+          const blocked = buildBlocker(state, you, t.id, brigade || undefined);
+          const short = (n: number) => blocked ?? (manpower < mp * n ? `Not enough manpower (${mp * n}k needed)` : undefined);
+          const options = (t.brigades ?? []).filter((b) => state.brigadeTypes?.[b] && buildBlocker(state, you, t.id, b) === null);
+          if (buildBlocker(state, you, t.id) && !showLocked) return null;
           return (
-            <li key={t.id}>
+            <li key={t.id} className={buildBlocker(state, you, t.id) ? "locked" : ""}>
               <SymbolIcon symbol={t.symbol} color={color} />
               <span className="qname">{t.name}</span>
+              {options.length > 0 && (
+                <select
+                  className="brigadepick"
+                  value={brigade}
+                  onChange={(e) => setBrigadeFor((m) => ({ ...m, [t.id]: e.target.value }))}
+                  title="Brigade built with the division"
+                >
+                  <option value="">no brigade</option>
+                  {options.map((b) => (
+                    <option key={b} value={b}>
+                      + {state.brigadeTypes![b]!.name.replace(/ Brigade$/, "")}
+                    </option>
+                  ))}
+                </select>
+              )}
               <span className="tcost" title="Cost in IC-days · manpower · shortest build time">
-                {cost} IC·d · {mp}k men · min {days} d
+                {Math.round(c.cost)} IC·d · {mp}k men · min {Math.round(c.days)} d
               </span>
-              <button disabled={!!short(1)} title={short(1)} onClick={() => onOrder({ type: "queueProduction", unitType: t.id, count: 1 })}>
+              <button
+                disabled={!!short(1)}
+                title={short(1)}
+                onClick={() => onOrder({ type: "queueProduction", unitType: t.id, count: 1, ...(brigade ? { brigade } : {}) })}
+              >
                 +1
               </button>
-              <button disabled={!!short(5)} title={short(5)} onClick={() => onOrder({ type: "queueProduction", unitType: t.id, count: 5 })}>
+              <button
+                disabled={!!short(5)}
+                title={short(5)}
+                onClick={() => onOrder({ type: "queueProduction", unitType: t.id, count: 5, ...(brigade ? { brigade } : {}) })}
+              >
                 +5
               </button>
             </li>
           );
         })}
       </ul>
+      <label className="prodnote showlocked">
+        <input type="checkbox" checked={showLocked} onChange={(e) => setShowLocked(e.target.checked)} /> Show types that need technology
+      </label>
       <p className="prodnote">
         Each order takes at most cost ÷ build time IC per day, so several divisions are built in parallel. New divisions
         deploy in {where ? state.provinces[where]?.name : "– (no safe province!)"} and need a few days to organise.
