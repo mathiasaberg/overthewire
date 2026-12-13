@@ -217,7 +217,7 @@ Panelen **Diplomacy** (N) visar neutralitet, fraktioner och alla nationer. Kartl
 
 ## Flottan
 
-Flottan byggs i steg (se `plan/design-flotta-flyg.md`). Steg 1–2 är klara: flottor som kan seglas, byggas och organiseras, och sjöslag. Konvojer, landstigning och marin AI kommer i nästa steg.
+Flottan byggs i steg (se `plan/design-flotta-flyg.md`). Steg 1–3 är klara: flottor som kan seglas, byggas och organiseras, sjöslag, och sjöherravälde med konvojer och blockad. Landstigning och marin AI kommer i nästa steg.
 
 - **Havszoner** (491 namngivna) och **marinbaser** (81 historiska, nivå 1–10; provinspanelen visar nivån). Flottor rör sig mellan havszoner och in i egna och allierade marinbaser (även med passage).
 - **Fartygstyper** (`packages/data/ship_types.json`): slagskepp, slagkryssare, hangarfartyg, tunga och lätta kryssare, jagarflottiljer, ubåtsflottiljer och trupptransporter, med sjöanfall, ubåtsanfall, konvojanfall, kustbombardemang, luftvärn, försvar, upptäckt, synlighet, fart, räckvidd, pris och olja.
@@ -228,6 +228,10 @@ Flottan byggs i steg (se `plan/design-flotta-flyg.md`). Steg 1–2 är klara: fl
 - **Sjöslag** (`packages/sim/src/seabattle.ts`): fiendeflottor i samma havszon upptäcker varandra med en chans per timme (bästa upptäckt × fiendens snittsynlighet / 400, högst 75 %); ubåtar är svåra att hitta. Patrull och eskort tar strid, räd bara mot svagare fiender, "i hamn" aldrig. Varje timme skjuter varje flottilj på en fiende vald efter synlighet: sjöanfall (ubåtsanfall mot ubåtar) × styrka × beredskap × erfarenhet × slump, delat med målets sjöförsvar. Under 15 % organisation bryter flottan och går hem mot basen; styrka 0 sänker flottiljen. Flottor i strid står still.
 - **Återhämtning och reparation:** organisation +2/h i vänlig hamn och +0,5/h till sjöss; styrka +2 % + 0,3 % per basnivå och dag i vänlig marinbas.
 - **Sjöslagsvyn:** markören ovanför flottorna i zonen (eller *view battle* i flottpanelen) visar båda sidornas flottor och flottiljer, senaste timmens eld och sänkta fartyg. Loggen visar slag, sänkningar och reträtter. `pnpm --filter @otw/data exec tsx src/seadiag.ts "Home Fleet" "Flottenstreitkräfte"` kör ett slag i terminalen.
+- **Sjöherravälde** (`packages/sim/src/seacontrol.ts`, räknas om dagligen): varje nations ytstridskraft per havszon ((sjöanfall + sjöförsvar) / 2 × styrka, inte ubåtar och transporter). Flottor i hamn med uppdraget patrull eller eskort ger hälften av sin kraft till alla zoner inom 900 km sjöväg. En zon är **stängd** för en nation när dess fienders närvaro är minst 10 och större än den egna sidans.
+- **Sjöhandel och blockad:** handel över havet följer kortaste sjövägen mellan nationernas kuster genom zoner som inte är stängda för någon av dem; finns ingen går handeln över land eller inte alls. Det ersätter den gamla regeln "i krig med en sjömakt". **Rädare** (uppdraget räd: konvojanfall × styrka) sänker 0,4 % av lasten per poäng och zon längs vägen (högst 50 % per zon); **eskort** (ubåtsanfall + sjöanfall / 2, patrull hälften) dras av. Handelspanelen visar sjö- eller landväg och andel sänkt.
+- **Försörjning över havet:** avskilda egna kustområden och hamnar i ockuperat land försörjs bara om de nås från hemlandets kust utan att passera stängda zoner.
+- **Kartläget Naval (B):** havszonerna tonas efter vem som har herraväldet (egen sida, fiende, andra), rädare visas som röda (fiende) och blå (egna) ringar med rädstyrkan, och våra sjöhandelsvägar ritas streckade (röda vid förluster).
 - **Hamnar på kartan:** flottor i hamn ritas från en hamnpunkt i öppet vatten intill staden (`maps/world/harbors.json`, räknad ur rastret av `python3 tools/mapgen/harbors.py`) och ett fast avstånd ut mot havet, så de hamnar rätt i alla zoomnivåer.
 - **Olja:** full förbrukning under gång, halv till sjöss, ingen i hamn.
 - **Bygg fartyg** under *Ships* i produktionspanelen; de sjösätts i nationens största egna marinbas som en egen flotta.

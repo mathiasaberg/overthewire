@@ -3,14 +3,15 @@
  *
  * - Ett handelsavtal är en mängd av en råvara per dag från en exportör till en importör.
  *   Importören betalar med industrivaror: ett pris i IC per dag, som exportören får.
- * - En leverans kräver en handelsväg: över land (genom provinser som ingen av parternas
- *   fiender kontrollerar) eller över havet. Sjövägen är stängd för en nation som är i krig
- *   med en sjömakt (blockad) – tills flottan finns är det så blockaden modelleras.
+ * - En leverans kräver en handelsväg: över havet (en sjöväg genom havszoner som fienden inte
+ *   behärskar, se seacontrol.ts) eller över land (genom provinser som ingen av parternas
+ *   fiender kontrollerar). Fientliga rädare längs sjövägen sänker en del av lasten.
  * - Avtalet bryts om parterna hamnar i krig med varandra eller handelsvägen försvinner.
  * - AI-nationer säljer det de har över och köper det de saknar, en gång i veckan.
  *   En spelare föreslår köp eller försäljning till en AI-nation, som svarar direkt.
  */
 import { atWar } from "./diplomacy.js";
+import { routeLoss, seaRoute } from "./seacontrol.js";
 import { INDUSTRY_USE, RESOURCES, RESOURCE_NAMES } from "./resources.js";
 import { techFactor } from "./research.js";
 import type { GameState, NationTag, Resource, Trade } from "./state.js";
@@ -91,11 +92,6 @@ function componentOf(state: GameState): Map<string, number> {
   return comp;
 }
 
-/** Är nationen avskuren från sjöhandel (i krig med en sjömakt)? */
-export function blockaded(state: GameState, tag: NationTag): boolean {
-  return (state.navalPowers ?? []).some((p) => p !== tag && atWar(state, tag, p));
-}
-
 /** Förberäknat per anrop: varje nations provinser, kust och landområden. */
 interface RouteContext {
   provincesOf: Map<NationTag, string[]>;
@@ -123,8 +119,8 @@ function routeContext(state: GameState): RouteContext {
  */
 export function tradeRoute(state: GameState, a: NationTag, b: NationTag, ctx: RouteContext = routeContext(state)): "sea" | "land" | null {
   if (atWar(state, a, b)) return null;
-  // Sjöväg: båda har kust och ingen av dem är blockerad.
-  if (!blockaded(state, a) && !blockaded(state, b) && ctx.coastal.has(a) && ctx.coastal.has(b)) return "sea";
+  // Sjöväg: båda har kust och det finns en väg genom havszoner som fienden inte behärskar.
+  if (ctx.coastal.has(a) && ctx.coastal.has(b) && seaRoute(state, a, b)) return "sea";
   // Snabbt nej: inget gemensamt landområde alls.
   const ca = ctx.comps.get(a), cb = ctx.comps.get(b);
   if (!ca || !cb || ![...ca].some((c) => cb.has(c))) return null;
@@ -220,14 +216,14 @@ export function cancelTrade(state: GameState, tag: NationTag, id: string, events
 export function runTrade(state: GameState, events: SimEvent[]): Map<NationTag, number> {
   const icDelta = new Map<NationTag, number>();
   if (!state.trades?.length) return icDelta;
-  const routes = new Map<string, boolean>();
+  const routes = new Map<string, "sea" | "land" | null>();
   const ctx = routeContext(state);
   for (const t of [...state.trades]) {
     const key = `${t.exporter}>${t.importer}`;
     if (!routes.has(key)) {
       routes.set(
         key,
-        !state.capitulated.includes(t.exporter) && !state.capitulated.includes(t.importer) && !!tradeRoute(state, t.exporter, t.importer, ctx),
+        state.capitulated.includes(t.exporter) || state.capitulated.includes(t.importer) ? null : tradeRoute(state, t.exporter, t.importer, ctx),
       );
     }
     if (!routes.get(key)) {
@@ -238,8 +234,14 @@ export function runTrade(state: GameState, events: SimEvent[]): Map<NationTag, n
     const from = state.economy?.[t.exporter]?.stock;
     const to = state.economy?.[t.importer];
     if (!from || !to) continue;
-    const delivered = Math.min(t.amount, from[t.resource] ?? 0);
-    from[t.resource] = (from[t.resource] ?? 0) - delivered;
+    const shipped = Math.min(t.amount, from[t.resource] ?? 0);
+    from[t.resource] = (from[t.resource] ?? 0) - shipped;
+    // Sjöväg: fientliga rädare längs vägen sänker en andel av lasten.
+    const route = routes.get(key)!;
+    t.route = route;
+    const lost = route === "sea" ? routeLoss(state, seaRoute(state, t.exporter, t.importer) ?? [], t.importer) : 0;
+    t.lost = lost > 0 ? Math.round(lost * 1000) / 1000 : undefined;
+    const delivered = shipped * (1 - lost);
     to.stock ??= {};
     to.stock[t.resource] = (to.stock[t.resource] ?? 0) + delivered;
     t.delivered = Math.round(delivered * 100) / 100;

@@ -11,6 +11,12 @@ import {
   step,
   warScore,
   newFleet,
+  computeSeaControl,
+  blockaded,
+  seaRoute,
+  routeLoss,
+  RAID_LOSS,
+  zoneClosed,
   detectChance,
   inSeaBattle,
   fleetSpeed,
@@ -654,17 +660,90 @@ describe("handel", () => {
     expect(s.trades).toEqual([]);
   });
 
-  it("blockad: i krig med en sjömakt bara handel över land", () => {
+  /** Havszon S1 mellan tyska a och svenska n, och en polsk flotta. */
+  function seaTradeState() {
     const s = tradeState();
-    s.navalPowers = ["POL"];
-    s.provinces.a!.coastal = true;
-    s.provinces.n!.coastal = true;
+    const a = s.provinces.a!, n = s.provinces.n!;
+    a.coastal = n.coastal = true;
+    s.seaZones = { S1: { id: "S1", name: "Sea One", neighbors: [], coasts: ["a", "n"], x: (a.x + n.x) / 2, y: (a.y + n.y) / 2 } };
+    a.seaZones = ["S1"];
+    n.seaZones = ["S1"];
+    s.shipTypes = {
+      battleship: { id: "battleship", name: "Battleship", short: "BB", role: "capital", seaAttack: 18, subAttack: 0, convoyAttack: 2, shoreBombard: 6, airAttack: 4, seaDefense: 20, airDefense: 8, detection: 4, visibility: 30, speed: 30, range: 3000, maxOrg: 40, cost: 4500, buildDays: 720, manpower: 2, oilUse: 4 },
+      submarine: { id: "submarine", name: "Submarine Flotilla", short: "SS", role: "submarine", seaAttack: 4, subAttack: 0, convoyAttack: 8, shoreBombard: 0, airAttack: 0, seaDefense: 2, airDefense: 1, detection: 3, visibility: 3, speed: 30, range: 6000, maxOrg: 30, cost: 500, buildDays: 180, manpower: 0.5, oilUse: 0.5 },
+      destroyer: { id: "destroyer", name: "Destroyer Flotilla", short: "DD", role: "screen", seaAttack: 3, subAttack: 6, convoyAttack: 2, shoreBombard: 1, airAttack: 3, seaDefense: 4, airDefense: 4, detection: 7, visibility: 10, speed: 60, range: 4000, maxOrg: 30, cost: 600, buildDays: 180, manpower: 0.5, oilUse: 1 },
+    };
+    s.fleets = {};
+    return s;
+  }
+
+  it("blockad: en fiendeflotta som behärskar havet stänger sjövägen, landvägen finns kvar", () => {
+    const s = seaTradeState();
+    computeSeaControl(s);
     expect(tradeRoute(s, "GER", "SWE")).toBe("sea");
     applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    // Krig räcker inte: utan polsk flotta på havet är sjövägen öppen.
+    expect(tradeRoute(s, "GER", "SWE")).toBe("sea");
+    newFleet(s, "POL", "Flota", "S1", "x", [{ id: "p1", type: "battleship", name: "Pancernik", strength: 100, org: 40 }]);
+    computeSeaControl(s);
+    expect(blockaded(s, "GER")).toBe(true);
+    expect(seaRoute(s, "GER", "SWE")).toBe(null);
     // Landvägen till Sverige går genom polska x – stängd.
     expect(tradeRoute(s, "GER", "SWE")).toBe(null);
     s.provinces.x!.controller = "GER";
     expect(tradeRoute(s, "GER", "SWE")).toBe("land");
+    // En starkare tysk flotta i zonen bryter blockaden.
+    s.provinces.x!.controller = "POL";
+    newFleet(s, "GER", "Flotte", "S1", "a", [
+      { id: "g1", type: "battleship", name: "Schlachtschiff 1", strength: 100, org: 40 },
+      { id: "g2", type: "battleship", name: "Schlachtschiff 2", strength: 100, org: 40 },
+    ]);
+    computeSeaControl(s);
+    expect(tradeRoute(s, "GER", "SWE")).toBe("sea");
+  });
+
+  it("en flotta i hamn binder havet inom räckhåll; uppdraget i hamn gör det inte", () => {
+    const s = seaTradeState();
+    s.provinces.x!.navalBase = 5;
+    s.provinces.x!.seaZones = ["S1"];
+    s.seaZones!.S1!.coasts.push("x");
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    const f = newFleet(s, "POL", "Flota", "x", "x", [{ id: "p1", type: "battleship", name: "Pancernik", strength: 100, org: 40 }]);
+    computeSeaControl(s);
+    expect(s.seaControl!.S1!.power!.POL).toBeCloseTo(9.5, 5); // (18 + 20) / 2 × hälften
+    f.ships.push({ id: "p2", type: "battleship", name: "Pancernik 2", strength: 100, org: 40 });
+    computeSeaControl(s);
+    expect(zoneClosed(s, "S1", "GER")).toBe(true);
+    f.mission = "port";
+    computeSeaControl(s);
+    expect(zoneClosed(s, "S1", "GER")).toBe(false);
+  });
+
+  it("ubåtar på räd sänker en del av lasten; eskort minskar förlusterna", () => {
+    const s = seaTradeState();
+    s.humanNations = ["GER"];
+    economyOf(s, "GER").stock = { coal: 5000, ore: 0, oil: 0, rare: 0 };
+    expect(applyOrder(s, "GER", { type: "proposeTrade", partner: "SWE", resource: "ore", amount: 20, buy: true }).ok).toBe(true);
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    const subs = newFleet(s, "POL", "Okręty podwodne", "S1", "x", [
+      { id: "u1", type: "submarine", name: "Orzeł", strength: 100, org: 30 },
+      { id: "u2", type: "submarine", name: "Sęp", strength: 100, org: 30 },
+    ]);
+    subs.mission = "raid";
+    computeSeaControl(s);
+    const route = seaRoute(s, "SWE", "GER")!;
+    expect(routeLoss(s, route, "GER")).toBeCloseTo(16 * RAID_LOSS, 5);
+    const esc = newFleet(s, "GER", "Geleit", "S1", "a", [{ id: "d1", type: "destroyer", name: "Zerstörer", strength: 100, org: 30 }]);
+    esc.mission = "escort";
+    computeSeaControl(s);
+    expect(routeLoss(s, route, "GER")).toBeCloseTo((16 - 7.5) * RAID_LOSS, 5);
+    // Ubåtarna (konvojanfall) stör inte flottorna i strid här; lasten levereras minus förlusten.
+    s.fleets![esc.id]!.mission = "patrol";
+    s.fleets![subs.id]!.location = "x"; // ubåtarna i hamn: inga förluster
+    run(s, 24);
+    const t = s.trades!.find((x) => x.importer === "GER")!;
+    expect(t.route).toBe("sea");
+    expect(t.lost ?? 0).toBe(0);
   });
 });
 

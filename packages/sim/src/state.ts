@@ -427,6 +427,9 @@ export interface Trade {
   since: number;
   /** Levererat senaste dagen. */
   delivered?: number;
+  /** Sjö- eller landväg senaste dagen, och förlorat till fientliga rädare (andel). */
+  route?: "sea" | "land";
+  lost?: number;
 }
 
 /** Mobiliseringslag: hur stor del av befolkningen som blir rekryter. Se manpower.ts. */
@@ -581,6 +584,9 @@ export interface Fleet {
   retreating?: boolean;
 }
 
+/** Närvaro, räder och eskort per havszon och nation (se seacontrol.ts). Räknas om dagligen. */
+export type SeaControl = Record<ProvinceId, { power?: Record<NationTag, number>; raid?: Record<NationTag, number>; escort?: Record<NationTag, number> }>;
+
 /** Ett pågående sjöslag i en havszon (se seabattle.ts). Sidorna räknas fram varje timme. */
 export interface SeaBattle {
   zone: ProvinceId;
@@ -685,7 +691,7 @@ export interface GameState {
   /** Handelsavtal (se trade.ts). */
   trades?: Trade[];
   nextTrade?: number;
-  /** Sjömakter: den som är i krig med en av dem har ingen sjöhandel (blockad). */
+  /** Gamla blockadmodellen (före flottan steg 3). Används inte längre; blockad följer nu sjöherraväldet. */
   navalPowers?: NationTag[];
   /** Försörjningsnivå 0–1 per nation och kontrollerad provins (räknas om varje timme). */
   supply: Record<NationTag, Record<ProvinceId, number>>;
@@ -706,4 +712,5 @@ export interface GameState {
   fleets?: Record<string, Fleet>;
   nextFleetSeq?: number;
   seaBattles?: Record<ProvinceId, SeaBattle>;
+  seaControl?: SeaControl;
 }

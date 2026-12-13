@@ -26,6 +26,13 @@ const MISSION_NAMES: Record<FleetMission, string> = {
   port: "Stay in port",
 };
 
+const MISSION_HELP: Record<FleetMission, string> = {
+  patrol: "Seeks battle with enemy fleets it finds. Holds the sea where it is; in port it covers the waters within 900 km.",
+  raid: "Sinks enemy convoys in its zone and only fights weaker fleets.",
+  escort: "Protects our convoys against raiders in its zone; in port it covers the waters within 900 km.",
+  port: "Avoids battle and does not hold the sea.",
+};
+
 export function placeName(state: GameState, id: string): string {
   return state.seaZones?.[id]?.name ?? state.provinces[id]?.name ?? id;
 }
@@ -83,7 +90,7 @@ function FleetDetails({ state, you, fleet, onOrder, onShipDetails, onSeaBattle }
         <div className="sideactions">
           <label className="armypicker" style={{ padding: 0 }}>
             <span>Mission</span>
-            <select value={fleet.mission} onChange={(e) => onOrder({ type: "setFleetMission", fleetId: fleet.id, mission: e.target.value as FleetMission })}>
+            <select value={fleet.mission} title={MISSION_HELP[fleet.mission]} onChange={(e) => onOrder({ type: "setFleetMission", fleetId: fleet.id, mission: e.target.value as FleetMission })}>
               {(Object.keys(MISSION_NAMES) as FleetMission[]).map((m) => (
                 <option key={m} value={m}>
                   {MISSION_NAMES[m]}
@@ -103,6 +110,7 @@ function FleetDetails({ state, you, fleet, onOrder, onShipDetails, onSeaBattle }
           )}
         </div>
       )}
+      {own && <p className="sidenote missionhelp">{MISSION_HELP[fleet.mission]}</p>}
       <h4>
         Ships ({fleet.ships.length}){own && fleet.ships.length > 1 && " · tick ships to detach"}
       </h4>

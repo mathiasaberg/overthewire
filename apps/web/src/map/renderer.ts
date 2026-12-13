@@ -184,6 +184,9 @@ void main() {
                     !isSea(idAt(p + ivec2(0, uStep * 2))) || !isSea(idAt(p - ivec2(0, uStep * 2)));
     if (nearLand) sea *= 0.86;
     if (id != 0u) {
+      // Havszonens egen ton (kartläget Naval): herraväldets färg.
+      vec3 tint = info(id).rgb;
+      if (tint != vec3(0.0)) sea = mix(sea, tint, 0.5);
       uint r = idAt(p + ivec2(uStep, 0)), d = idAt(p + ivec2(0, uStep));
       if ((r != id && r != 0u && isSea(r)) || (d != id && d != 0u && isSea(d))) sea = mix(sea, vec3(0.62, 0.70, 0.74), 0.35);
       if (int(id) == uSelected) sea = mix(sea, vec3(0.75, 0.85, 0.9), 0.25);
@@ -370,6 +373,8 @@ export class MapRenderer {
     isUrban: (id: string) => boolean = () => false,
     /** Ockupantens färg för provinser som ska ha ränder (annars undefined). */
     stripeOf: (id: string) => string | undefined = () => undefined,
+    /** Ton för havszoner (kartläget Naval), annars undefined. */
+    seaColorOf: (id: string) => string | undefined = () => undefined,
   ) {
     const d = this.lookupData;
     d.fill(0);
@@ -381,6 +386,12 @@ export class MapRenderer {
       if (p.id === selectedId) this.selectedIndex = p.index;
       if (p.kind === "sea") {
         d[o + 3] = 128;
+        const t = seaColorOf(p.id);
+        if (t) {
+          d[o] = parseInt(t.slice(1, 3), 16) || 1;
+          d[o + 1] = parseInt(t.slice(3, 5), 16);
+          d[o + 2] = parseInt(t.slice(5, 7), 16);
+        }
         continue;
       }
       const hex = colorOf(p.id) ?? "#888888";

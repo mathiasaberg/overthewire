@@ -19,6 +19,7 @@
  */
 import { accessHosts } from "./diplomacy.js";
 import { oilEffect } from "./resources.js";
+import { closedZonesSig, reachableSea } from "./seacontrol.js";
 import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
 
 /** Nivå som funktion av antal steg från hemlandet. */
@@ -72,7 +73,15 @@ export function computeSupply(state: GameState) {
     const hosts = accessHosts(state, tag);
     const wars = state.wars.filter(([a, b]) => a === tag || b === tag).map((w) => w.join("-")).join(",");
     const sig =
-      (state.nations[tag]?.capital ?? "") + "|" + wars + "|" + territorySig(tag) + "|" + hosts.map((h) => h + ":" + territorySig(h)).join("|");
+      (state.nations[tag]?.capital ?? "") +
+      "|" +
+      wars +
+      "|" +
+      territorySig(tag) +
+      "|" +
+      hosts.map((h) => h + ":" + territorySig(h)).join("|") +
+      "|" +
+      closedZonesSig(state, tag);
     const prev = state.supply?.[tag];
     if (prev && sigs.get(tag) === sig) {
       result[tag] = prev;
@@ -119,6 +128,14 @@ function nationSupply(
   }
   const cap = capital && !capitalHeld ? NO_CAPITAL_CAP : 1;
 
+  // Havet som går att nå från hemlandets kust utan att passera zoner fienden behärskar.
+  // Kustprovinser utan havszon (flodhamnar) räknas som nåbara.
+  const sea = reachableSea(state, tag, [...home].filter((pid) => provinces[pid]!.coastal));
+  const bySea = (pid: ProvinceId) => {
+    const zs = provinces[pid]!.seaZones;
+    return !zs || zs.length === 0 || zs.some((z) => sea.has(z));
+  };
+
   // 1b. Avskilda egna områden med kust: försörjning över havet (startar som om de låg 3 steg bort).
   const seaSupplied = new Set<ProvinceId>();
   if (capitalHeld) {
@@ -135,7 +152,7 @@ function nationSupply(
           }
         }
       }
-      if (comp.some((pid) => provinces[pid]!.coastal || provinces[pid]!.port)) for (const pid of comp) seaSupplied.add(pid);
+      if (comp.some((pid) => (provinces[pid]!.coastal || provinces[pid]!.port) && bySea(pid))) for (const pid of comp) seaSupplied.add(pid);
     }
   }
 
@@ -155,7 +172,7 @@ function nationSupply(
   if (seaSupplied.size > 0) seeds.push({ hop: SEA_HOPS, ids: [...seaSupplied].sort() });
   if (capitalHeld && homeIds.some((pid) => provinces[pid]!.coastal || provinces[pid]!.port)) {
     const ports = [...mine, ...hosts.flatMap((h) => byController.get(h) ?? [])]
-      .filter((pid) => (provinces[pid]!.coastal || provinces[pid]!.port) && !home.has(pid))
+      .filter((pid) => (provinces[pid]!.coastal || provinces[pid]!.port) && !home.has(pid) && bySea(pid))
       .sort();
     if (ports.length > 0) seeds.push({ hop: SEA_HOPS + 1, ids: ports });
   }

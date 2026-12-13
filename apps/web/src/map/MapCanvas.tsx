@@ -18,6 +18,9 @@ import {
   type Fleet,
   type UnitId,
   unitTypeOf,
+  zoneController,
+  seaRoute,
+  routeLoss,
 } from "@otw/sim";
 import { BattleView, UnitView } from "../UnitView.js";
 import { ProvincePanel, UnitPanel } from "../InfoPanel.js";
@@ -31,7 +34,7 @@ import { buildBorders, warBorderPath, landBorderPaths } from "./borders.js";
 import { computeCountryLabels, drawCities, drawCountryLabels, drawForts, type CountryLabel } from "./labels.js";
 import { MapRenderer, type Camera } from "./renderer.js";
 
-export type MapMode = "political" | "supply" | "resources" | "diplomacy";
+export type MapMode = "political" | "supply" | "resources" | "diplomacy" | "naval";
 
 interface Props {
   mapId: string;
@@ -123,6 +126,98 @@ interface RouteAnim {
   start: number;
 }
 const ROUTE_GROW_MS = 420;
+/** Kartläget Naval: färger för herraväldet till sjöss. */
+const NAVAL_OWN = "#3f8a52";
+const NAVAL_ENEMY = "#b23b2e";
+const NAVAL_OTHER = "#8a8a8a";
+
+/** Rädare per havszon och våra sjöhandelsvägar (med förlust längs vägen). */
+function drawNaval(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+  you: string,
+  toScreen: (x: number, y: number) => { x: number; y: number },
+  visible: (c: { x: number; y: number }, m?: number) => boolean,
+  worldW: number,
+) {
+  const zones = state.seaZones ?? {};
+  // Handelsvägar: genom zonernas mittpunkter, kortaste vägen runt kartan.
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (const t of state.trades ?? []) {
+    if (t.route !== "sea" || (t.importer !== you && t.exporter !== you)) continue;
+    const route = seaRoute(state, t.exporter, t.importer);
+    if (!route || route.length === 0) continue;
+    const pts: { x: number; y: number }[] = [];
+    let px: number | null = null;
+    for (const zid of route) {
+      const z = zones[zid];
+      if (!z) continue;
+      let x = z.x;
+      if (worldW && px !== null) x -= worldW * Math.round((x - px) / worldW);
+      px = x;
+      pts.push(toScreen(x, z.y));
+    }
+    const lost = routeLoss(state, route, t.importer);
+    if (pts.length === 1) {
+      // En enda zon (grannar över samma hav): en ring i zonen.
+      ctx.beginPath();
+      ctx.arc(pts[0]!.x, pts[0]!.y, 7, 0, Math.PI * 2);
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = lost > 0 ? "#e07a5f" : "#f3ecd8";
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      continue;
+    }
+    for (const [w, col] of [
+      [5, "rgba(20, 24, 28, 0.45)"],
+      [2.2, lost > 0 ? "#e07a5f" : "#f3ecd8"],
+    ] as const) {
+      ctx.lineWidth = w;
+      ctx.strokeStyle = col;
+      ctx.setLineDash(w > 3 ? [] : [7, 5]);
+      ctx.beginPath();
+      pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+  // Rädare: röd ring (fiende), blå (egen sida) med rädstyrkan.
+  ctx.save();
+  ctx.font = "bold 10px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const [zid, c] of Object.entries(state.seaControl ?? {})) {
+    if (!c.raid) continue;
+    const z = zones[zid];
+    if (!z) continue;
+    let enemy = 0, ours = 0;
+    for (const [tag, r] of Object.entries(c.raid)) {
+      if (tag === you || allied(state, you, tag)) ours += r;
+      else if (atWar(state, you, tag)) enemy += r;
+    }
+    const s = toScreen(z.x, z.y);
+    if (!visible(s, 30)) continue;
+    for (const [v, col, dx] of [
+      [enemy, NAVAL_ENEMY, -11],
+      [ours, "#2f5f8a", 11],
+    ] as const) {
+      if (v <= 0) continue;
+      ctx.beginPath();
+      ctx.arc(s.x + (enemy > 0 && ours > 0 ? dx : 0), s.y + 26, 10, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.strokeStyle = "#f3ecd8";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#f3ecd8";
+      ctx.fillText(String(Math.round(v)), s.x + (enemy > 0 && ours > 0 ? dx : 0), s.y + 26.5);
+    }
+  }
+  ctx.restore();
+}
+
 const ROUTE_ANIM_MS = 700;
 
 /** En flottcounter på kartan (alla flottor från samma nation på samma plats). */
@@ -489,9 +584,15 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         return a === b ? undefined : b;
       }
       return state.nations[p.controller]?.color;
+    },
+    (id) => {
+      if (mapMode !== "naval") return undefined;
+      const c = zoneController(state, id);
+      if (!c) return undefined;
+      return c === you || allied(state, you, c) ? NAVAL_OWN : atWar(state, you, c) ? NAVAL_ENEMY : NAVAL_OTHER;
     });
     requestDraw();
-  }, [map, state.provinces, state.nations, state.supply, state.wars, state.factions, selectedProvince, highlight, mapMode, you, requestDraw]);
+  }, [map, state.provinces, state.nations, state.supply, state.wars, state.factions, state.seaControl, selectedProvince, highlight, mapMode, you, requestDraw]);
 
   useEffect(() => onSelectionChange?.(selected), [selected, onSelectionChange]);
   // Flottor som slagits ihop eller sänkts försvinner ur valet.
@@ -848,6 +949,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       else if (k === "v") setMapMode((m) => (m === "political" ? "supply" : "political"));
       else if (k === "r") setMapMode((m) => (m === "resources" ? "political" : "resources"));
       else if (k === "g") setMapMode((m) => (m === "diplomacy" ? "political" : "diplomacy"));
+      else if (k === "b") setMapMode((m) => (m === "naval" ? "political" : "naval"));
       else if (k === "h") latest.current.selected.forEach((id) => onOrder({ type: "halt", unitId: id }));
       else if (k === "i") {
         const sel = latest.current.selected;
@@ -941,6 +1043,9 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
             <button className={mapMode === "diplomacy" ? "active" : ""} onClick={() => setMapMode("diplomacy")} title="Factions map (G)">
               Factions
             </button>
+            <button className={mapMode === "naval" ? "active" : ""} onClick={() => setMapMode("naval")} title="Naval map: sea control, raiders and our convoy routes (B)">
+              Naval
+            </button>
           </div>
           {coarse && (
             <button className={areaMode ? "active" : ""} onClick={() => setAreaMode((a) => !a)}>
@@ -967,6 +1072,25 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           ))}
           <span className="reslegend">
             <span style={{ background: NEUTRAL_COLOR }} /> Not aligned
+          </span>
+        </div>
+      )}
+      {mapMode === "naval" && !moveMode && (
+        <div className="supplylegend reslegendbar">
+          <span className="reslegend">
+            <span style={{ background: NAVAL_OWN }} /> Our side holds the sea
+          </span>
+          <span className="reslegend">
+            <span style={{ background: NAVAL_ENEMY }} /> Enemy holds the sea
+          </span>
+          <span className="reslegend">
+            <span style={{ background: NAVAL_OTHER }} /> Other navies
+          </span>
+          <span className="reslegend">
+            <span className="raidkey" /> Raiders
+          </span>
+          <span className="reslegend">
+            <span className="routekey" /> Our sea trade
           </span>
         </div>
       )}
@@ -1729,6 +1853,9 @@ function drawOverlay(
       fleetHitsRef.current.push({ fleetIds: [], owner: "", location: zone, x: c.x - 13, y: my - 13, w: 26, h: 26, seaBattle: zone });
     }
   }
+
+  // Kartläget Naval: fientliga och egna rädare per zon, och våra handelsvägar över havet.
+  if (mapMode === "naval") drawNaval(ctx, state, you, toScreen, visible, map.wrapX ? MW : 0);
 
   // Stridsmarkörer ovanför provinsen.
   for (const b of Object.values(state.battles)) {

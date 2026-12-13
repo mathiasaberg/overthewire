@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Army, Battle, Fleet, SeaBattle, DiploRequest, Faction, GameState, NationResearch, Pact, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
+import type { Army, Battle, Fleet, SeaBattle, SeaControl, DiploRequest, Faction, GameState, NationResearch, Pact, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
 
 /** Meddelanden klient → server. Allt som kommer in valideras med Zod på servern. */
 export const ClientMessageSchema = z.discriminatedUnion("type", [
@@ -119,6 +119,8 @@ export interface StatePatch {
   fleetsRemoved?: string[];
   /** Alla pågående sjöslag (skickas när något ändrats). */
   seaBattles?: Record<ProvinceId, SeaBattle>;
+  /** Sjöherravälde per havszon (räknas om dagligen). */
+  seaControl?: SeaControl;
   /** Alla arméer (skickas när något ändrats). */
   armies?: Record<string, Army>;
   /** Händelser för notiser och logg. */
@@ -196,6 +198,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   }
   if (patch.battles) next.battles = patch.battles;
   if (patch.seaBattles) next.seaBattles = patch.seaBattles;
+  if (patch.seaControl) next.seaControl = patch.seaControl;
   if (patch.wars) next.wars = patch.wars;
   if (patch.warStart) next.warStart = patch.warStart;
   if (patch.peaceOffers) next.peaceOffers = patch.peaceOffers;

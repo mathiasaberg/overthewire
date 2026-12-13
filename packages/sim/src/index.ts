@@ -17,6 +17,7 @@ export * from "./tick.js";
 export * from "./manpower.js";
 export * from "./resources.js";
 export * from "./trade.js";
+export * from "./seacontrol.js";
 export * from "./leaders.js";
 export * from "./intel.js";
 export * from "./naval.js";

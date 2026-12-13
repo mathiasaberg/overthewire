@@ -654,6 +654,11 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .shiplist .shipinfo:hover { background: #2b2a24; color: #f3e9d2; }
 .shipviewsil { display: inline-flex; align-items: center; justify-content: center; width: 62px; height: 26px; flex-shrink: 0; background: #f3ecd8; border: 3px solid; border-radius: 2px; }
 .shipviewsil img { width: 56px; height: 20px; object-fit: contain; }
+.raidkey { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #b23b2e; border: 1.5px solid #f3ecd8; vertical-align: -2px; }
+.reslegendbar span.routekey { display: inline-block; width: 18px; height: 0; border: 0; border-top: 2px dashed #f3ecd8; background: none; }
+.reslegendbar span.raidkey { width: 12px; height: 12px; border-radius: 50%; background: #b23b2e; border: 1.5px solid #f3ecd8; }
+.traderoute { font-size: 0.85em; opacity: 0.75; }
+.traderoute.lossy { color: #8b2e1f; opacity: 1; }
 .linkbtn { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 .seabattlenote { color: #8b2e1f; font-weight: 600; }
 .bfleet { margin: 6px 0; }

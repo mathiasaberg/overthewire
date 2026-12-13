@@ -2,6 +2,7 @@ import { runAI } from "./ai.js";
 import { checkCapitulations } from "./capitulation.js";
 import { leaderOrgRecovery, maintainArmies, runAIArmies } from "./leaders.js";
 import { evictFleets, moveFleets } from "./naval.js";
+import { computeSeaControl } from "./seacontrol.js";
 import { recoverShips, repairShips, resolveSeaBattles, type SeaEvent } from "./seabattle.js";
 import { brigadeOf, ENTRENCH_DAYS, inBattle, resolveBattles } from "./combat.js";
 import { processEvents } from "./events.js";
@@ -65,6 +66,8 @@ const ATTRITION_UNSUPPLIED = 0.08;
 export function step(state: GameState): SimEvent[] {
   const events: SimEvent[] = [];
   state.tick += 1;
+  // Sjöherraväldet räknas om en gång per dag (och första gången).
+  if (!state.seaControl || state.tick % HOURS_PER_DAY === 1) computeSeaControl(state);
 
   // 0. Försörjning räknas om, sedan ger AI:n order till nationer utan spelare.
   computeSupply(state); // räknas bara om när territorium, krig eller nationer ändrats

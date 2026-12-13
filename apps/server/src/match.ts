@@ -53,6 +53,7 @@ export class Match {
   private sentBuildings = new Map<string, string>();
   private sentFleets = new Map<string, string>();
   private sentSeaBattles = "{}";
+  private sentSeaControl: unknown = null;
   private sentSupply = new Map<string, Record<string, number>>();
   private sentTick = -1;
 
@@ -159,6 +160,7 @@ export class Match {
     this.sentControllers = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.controller]));
     this.sentBattles = JSON.stringify(this.state.battles);
     this.sentSeaBattles = JSON.stringify(this.state.seaBattles ?? {});
+    this.sentSeaControl = this.state.seaControl;
     this.sentWars = JSON.stringify(this.state.wars);
     this.sentOwners = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.owner]));
     this.sentPending = JSON.stringify(this.state.pendingEvents);
@@ -196,6 +198,11 @@ export class Match {
         patch.provinces.push({ id: p.id, controller: p.controller });
         this.sentControllers.set(p.id, p.controller);
       }
+    }
+    // Sjöherraväldet byts ut som helhet en gång per dag: skicka när objektet är nytt.
+    if (this.state.seaControl !== this.sentSeaControl) {
+      patch.seaControl = this.state.seaControl ?? {};
+      this.sentSeaControl = this.state.seaControl;
     }
     const seaBattles = JSON.stringify(this.state.seaBattles ?? {});
     if (seaBattles !== this.sentSeaBattles) {
@@ -318,6 +325,7 @@ export class Match {
       patch.fleets !== undefined ||
       patch.fleetsRemoved !== undefined ||
       patch.seaBattles !== undefined ||
+      patch.seaControl !== undefined ||
       patch.units.length > 0 ||
       patch.removedUnits.length > 0 ||
       patch.provinces.length > 0 ||

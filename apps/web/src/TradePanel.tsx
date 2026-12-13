@@ -96,7 +96,8 @@ export function TradePanel({
             for (const t of trades) {
               if (t.resource !== r) continue;
               if (t.importer === you) net += t.delivered ?? t.amount;
-              if (t.exporter === you) net -= t.delivered ?? t.amount;
+              // Exportören skickar hela lasten; det som rädare sänker kommer aldrig fram.
+              if (t.exporter === you) net -= t.delivered !== undefined ? t.delivered / (1 - (t.lost ?? 0)) : t.amount;
             }
             const stock = econ?.stock?.[r] ?? 0;
             const need = ownNeed(state, you, r);
@@ -142,6 +143,13 @@ export function TradePanel({
                   <span className="qname">
                     {imp ? "Buy" : "Sell"} {fmt(t.amount)} {RESOURCE_NAMES[t.resource].toLowerCase()} {imp ? "from" : "to"}{" "}
                     {state.nations[other]?.name ?? other}
+                    {t.route && (
+                      <span className={`traderoute${t.lost ? " lossy" : ""}`} title={t.route === "sea" ? "Shipped by sea; enemy raiders along the route sink part of the cargo" : "Overland"}>
+                        {" "}
+                        · {t.route === "sea" ? "by sea" : "overland"}
+                        {t.lost ? ` · ${Math.round(t.lost * 100)}% sunk` : ""}
+                      </span>
+                    )}
                   </span>
                   <span className="tcost" title={imp ? "We pay in industrial goods" : "They pay in industrial goods"}>
                     {imp ? "−" : "+"}
@@ -204,9 +212,9 @@ export function TradePanel({
         </ul>
       )}
       <p className="prodnote">
-        The buyer pays in industrial goods (IC per day). Trade goes by sea unless one side is at war with a naval power
-        (blockade); then only overland, through land not held by either side&apos;s enemies. War between the partners ends
-        the agreement.
+        The buyer pays in industrial goods (IC per day). Trade goes by sea along a route through waters the enemy does not
+        hold (see the Naval map, B); enemy raiders on the way sink part of the cargo. Without a sea route it goes overland,
+        through land not held by either side&apos;s enemies. War between the partners ends the agreement.
       </p>
     </div>
   );
