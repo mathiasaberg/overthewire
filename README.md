@@ -217,7 +217,7 @@ Panelen **Diplomacy** (N) visar neutralitet, fraktioner och alla nationer. Kartl
 
 ## Flyget
 
-Flyget byggs i steg (se `plan/design-flotta-flyg.md` § 2). Steg 1–3 är klara: flygbaser, flygflottiljer, ombasering, produktion, uppdrag, luftstrid, luftvärn, radar och bombarnas verkan på marken och till sjöss. Flyg-AI kommer i steg 4 och fallskärmsjägare i steg 5.
+Flyget byggs i steg (se `plan/design-flotta-flyg.md` § 2). Steg 1–4 är klara: flygbaser, flygflottiljer, ombasering, produktion, uppdrag, luftstrid, luftvärn, radar, bombarnas verkan på marken och till sjöss, flyg-AI och kartläget Air. Fallskärmsjägare kommer i steg 5.
 
 - **Flygbaser** nivå 1–10 (`Province.airBase`): 87 historiska baser 1939 (Berlin, Köln, Uxbridge, Duxford, Le Bourget, Rom, Moskva, Tokyo, Langley …) och fler som provinsbygge (*Air base +1* i provinspanelen, 120 IC-dagar). Varje nivå rymmer en flottilj med full återhämtning; står fler där återhämtar de organisation långsammare (nivå ÷ antal).
 - **Flygtyper** (`packages/data/air_types.json`): jakt, tung jakt, störtbombare, bombare, tung bombare, sjöbombare och transportplan, med luft-, mark-, sjö- och strategiskt anfall, luft- och ytförsvar, fart och räckvidd.
@@ -235,6 +235,8 @@ Flyget byggs i steg (se `plan/design-flotta-flyg.md` § 2). Steg 1–3 är klara
   - *Sjöanfall:* träffar ett fartyg i zonen eller hamnen; fartyg kan sänkas.
   - *Hangarfartyg:* planen ger +10 sjöanfall de första 6 timmarna av ett sjöslag, stöd vid landstigning och extra luftvärn.
   - Resultaten syns i flygvyn (orange markör på kartan) och i provinspanelen (bombskada, förbindelseanfall).
+- **Flyg-AI** (`packages/sim/src/airai.ts`, dagligen för nationer utan spelare): flottiljer under 60 % organisation eller 50 % styrka vilar; uppdragen är två dagar och görs om varje dag, högst två flottiljer per mål och uppdrag. Jakt avvärjer fiendens bombare över eget land, annars luftöverlägsenhet över den största striden; störtbombare och bombare ger markstöd i striderna (egna anfall först), annars förbindelser mot fiendens front eller sjöanfall; tunga bombare bombar fiendens industri där fiendens jakttäckning högst är 1,5 × vår (med tung jakt som eskort); sjöbombare anfaller fiendeflottor. Flottiljer utan mål ombaseras till basen närmast fronten med ledig plats. Historisk återhållsamhet (aiHold) stoppar bombning och förbindelseanfall under låtsaskriget. I krig beställer AI:n en flottilj i veckan (jakt tills hälften är jakt). Diagnos: `pnpm --filter @otw/data exec tsx src/airaidiag.ts [dagar]`.
+- **Kartläget Air (L):** provinserna färgas efter jakttäckningen (`airCover`: luftanfall × styrka för jakt vars bas ligger inom räckhåll) – vår (blå), omstridd (lila), fiendens (röd) eller ingen; luftvärn, radar och bombskada som etiketter.
 - **Luftvärn och radar** (`Province.aa`, `Province.radar`, 0–10): 25 luftvärnsplatser och 10 radarstationer 1939 (Chain Home, Freya); byggs i provinspanelen (*Anti-air +1* 100 IC-dagar, *Radar +1* 150). Fientliga fartygs luftvärn skjuter också över havszonen. Diagnos: `pnpm --filter @otw/data exec tsx src/airdiag.ts` (luftstrid) och `src/airstrike.ts` (alla bombaruppdrag).
 - **Kartan och panelen:** flygcounters snett ovanför provinsens divisioner med flygplanssiluett ovanifrån (`apps/web/public/sprites/planes`, genererade av `tools/sprites/planes.py`), antal flottiljer och styrka; flygpanelen visar basen, flottiljerna och en vald flottiljs värden.
 

@@ -5,6 +5,7 @@ import { evictFleets, moveFleets } from "./naval.js";
 import { processLandings } from "./landing.js";
 import { computeSeaControl } from "./seacontrol.js";
 import { runNavalAI } from "./navalai.js";
+import { runAirAI } from "./airai.js";
 import { dailyWings, moveWings, type AirEvent } from "./air.js";
 import { runAirWar, type AirWarEvent } from "./airwar.js";
 import { recoverShips, repairShips, resolveSeaBattles, type SeaEvent } from "./seabattle.js";
@@ -93,6 +94,7 @@ export function step(state: GameState): SimEvent[] {
   runAI(state);
   runAIArmies(state);
   runNavalAI(state);
+  runAirAI(state);
 
   // 1. Strider.
   resolveBattles(state, events);

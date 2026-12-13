@@ -13,6 +13,8 @@ import {
   newFleet,
   newWing,
   missionBlocker,
+  runAirAI,
+  airCover,
   airSupplyCut,
   industryAll,
   CARRIER_STRIKE,
@@ -2032,5 +2034,51 @@ describe("flyget: uppdrag och luftstrid", () => {
     run(s, 24 * 60);
     expect(s.provinces.a!.aa).toBe(1);
     expect(s.provinces.a!.radar).toBe(1);
+  });
+});
+
+describe("flyget: AI", () => {
+  const fighter = { id: "fighter", name: "Fighter Wing", short: "FTR", role: "fighter" as const, airAttack: 8, softAttack: 1, hardAttack: 0.5, navalAttack: 0.5, strategicAttack: 0, airDefense: 6, surfaceDefense: 4, speed: 400, range: 300, maxOrg: 40, cost: 900, buildDays: 120, manpower: 1, oilUse: 1 };
+  const cas = { id: "cas", name: "Dive Bomber Wing", short: "CAS", role: "cas" as const, airAttack: 1, softAttack: 8, hardAttack: 6, navalAttack: 3, strategicAttack: 0, airDefense: 2, surfaceDefense: 6, speed: 330, range: 300, maxOrg: 35, cost: 900, buildDays: 120, manpower: 1, oilUse: 1 };
+  function aiAir() {
+    const s = makeState();
+    s.humanNations = ["SWE"];
+    s.airTypes = { fighter, cas };
+    s.wars = [["GER", "POL"]];
+    s.provinces.a!.airBase = 4;
+    s.provinces.y!.airBase = 4;
+    const stuka = newWing(s, "GER", "StG 1", "cas", "a");
+    const jg = newWing(s, "GER", "JG 1", "fighter", "a");
+    const pol = newWing(s, "POL", "Brygada", "fighter", "y");
+    s.tick = 7;
+    return { s, stuka, jg, pol };
+  }
+
+  it("störtbombare ger markstöd i striden, jakten tar luftöverlägsenhet där", () => {
+    const { s, stuka, jg } = aiAir();
+    addUnit(s, "g1", "GER", "b");
+    addUnit(s, "p1", "POL", "x");
+    s.battles = { x: { province: "x", attackers: ["g1"], defenders: ["p1"], startedTick: 0 } };
+    runAirAI(s);
+    expect(stuka.mission?.type).toBe("ground_support");
+    expect(stuka.mission?.target).toBe("x");
+    expect(jg.mission?.type).toBe("air_superiority");
+  });
+
+  it("jakten avvärjer fiendens bombare över eget land; i fred inga uppdrag", () => {
+    const { s, jg, pol } = aiAir();
+    const polCas = newWing(s, "POL", "Karaś", "cas", "y");
+    polCas.mission = { type: "ground_support", target: "b", endTick: 100 };
+    runAirAI(s);
+    expect(jg.mission?.type).toBe("intercept");
+    expect(jg.mission?.target).toBe("b");
+    const cover = airCover(s, "GER", ["b"]).get("b")!;
+    expect(cover.own).toBeGreaterThan(0);
+    expect(cover.enemy).toBeGreaterThan(0); // polsk jakt når b
+    s.wars = [];
+    s.tick += 24;
+    runAirAI(s);
+    expect(jg.mission).toBeUndefined();
+    expect(pol.mission).toBeUndefined();
   });
 });

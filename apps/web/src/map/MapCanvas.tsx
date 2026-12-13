@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  airCover,
   allied,
   atWar,
   intelProvinces,
@@ -37,7 +38,7 @@ import { buildBorders, warBorderPath, landBorderPaths } from "./borders.js";
 import { computeCountryLabels, drawCities, drawCountryLabels, drawForts, type CountryLabel } from "./labels.js";
 import { MapRenderer, type Camera } from "./renderer.js";
 
-export type MapMode = "political" | "supply" | "resources" | "diplomacy" | "naval";
+export type MapMode = "political" | "supply" | "resources" | "diplomacy" | "naval" | "air";
 
 interface Props {
   mapId: string;
@@ -192,6 +193,53 @@ function leadWingType(state: GameState, wings: Wing[]) {
 const NAVAL_OWN = "#3f8a52";
 const NAVAL_ENEMY = "#b23b2e";
 const NAVAL_OTHER = "#8a8a8a";
+
+/** Kartläget Air: jakttäckning per provins. */
+const AIR_OWN = "#5b86b8";
+const AIR_ENEMY = "#b8503f";
+const AIR_CONTESTED = "#8d6aa0";
+const AIR_NONE = "#aaa592";
+const AIR_NONE_HOSTILE = "#8a8274";
+/** Övertag som räknas som luftherravälde (annars omstritt). */
+const AIR_EDGE = 1.5;
+
+function airCoverColor(own: number, enemy: number, hostile: boolean): string {
+  if (own <= 0 && enemy <= 0) return hostile ? AIR_NONE_HOSTILE : AIR_NONE;
+  if (enemy <= 0 || own >= enemy * AIR_EDGE) return AIR_OWN;
+  if (own <= 0 || enemy >= own * AIR_EDGE) return AIR_ENEMY;
+  return AIR_CONTESTED;
+}
+
+/** Kartläget Air: luftvärn, radar och bombskada per provins (små etiketter under provinsens mitt). */
+function drawAirDefences(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+  toScreen: (x: number, y: number) => { x: number; y: number },
+  visible: (s: { x: number; y: number }, m?: number) => boolean,
+  zoom: number,
+) {
+  if (zoom < 0.3) return;
+  ctx.save();
+  ctx.font = "bold 10px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const p of Object.values(state.provinces)) {
+    if (!p.aa && !p.radar && !p.bombed) continue;
+    const c = toScreen(p.x, p.y);
+    const at = { x: c.x, y: c.y + 22 };
+    if (!visible(at, 30)) continue;
+    const parts = [p.aa ? `AA ${p.aa}` : "", p.radar ? `R ${p.radar}` : "", p.bombed ? `bombed ${Math.round(p.bombed * 100)}%` : ""].filter(Boolean);
+    const text = parts.join(" · ");
+    const w = ctx.measureText(text).width + 8;
+    ctx.fillStyle = "rgba(40, 42, 40, 0.82)";
+    ctx.beginPath();
+    ctx.roundRect(at.x - w / 2, at.y - 8, w, 16, 3);
+    ctx.fill();
+    ctx.fillStyle = "#f3ecd8";
+    ctx.fillText(text, at.x, at.y + 1);
+  }
+  ctx.restore();
+}
 
 /** Rädare per havszon och våra sjöhandelsvägar (med förlust längs vägen). */
 function drawNaval(
@@ -625,6 +673,18 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
     };
   }, [map, requestDraw]);
 
+  // Jakttäckningen för kartläget Air räknas bara om när jaktens baser eller styrka (i tiotal) ändrats.
+  const airSig =
+    mapMode === "air"
+      ? Object.values(state.wings ?? {})
+          .filter((w) => w.type.includes("fighter"))
+          .map((w) => `${w.id}:${w.rebase?.to ?? w.base}:${Math.round(w.strength / 10)}`)
+          .sort()
+          .join("|") + `#${JSON.stringify(state.wars)}`
+      : "";
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const airCoverMap = useMemo(() => (mapMode === "air" ? airCover(state, you) : null), [airSig, you, mapMode]);
+
   // --- Färger per provins: uppdatera när kontroll eller val ändras -----------
   useEffect(() => {
     const r = rendererRef.current;
@@ -633,9 +693,14 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
     const nationIndex = new Map(Object.keys(state.nations).sort().map((t, i) => [t, i + 1]));
     const factionColor = new Map<string, string>();
     for (const f of state.factions ?? []) for (const m of f.members) factionColor.set(m, f.color);
+    const cover = mapMode === "air" ? airCoverMap : null;
     r.setProvinceColors((id) => {
       const p = state.provinces[id];
       if (!p) return undefined;
+      if (cover) {
+        const c = cover.get(id);
+        return airCoverColor(c?.own ?? 0, c?.enemy ?? 0, atWar(state, you, p.controller));
+      }
       if (mapMode === "supply") {
         if (p.controller !== you) return atWar(state, you, p.controller) ? "#8a8274" : "#aaa592";
         return supplyColor(mySupply[id] ?? 0);
@@ -645,12 +710,12 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       return state.nations[p.owner]?.color;
     },
     // Nationsgränserna följer ägaren (i försörjningsläget den som håller provinsen).
-    (id) => nationIndex.get((mapMode === "supply" ? state.provinces[id]?.controller : state.provinces[id]?.owner) ?? "") ?? 0,
+    (id) => nationIndex.get((mapMode === "supply" || mapMode === "air" ? state.provinces[id]?.controller : state.provinces[id]?.owner) ?? "") ?? 0,
     highlight !== undefined ? highlight : selectedProvince,
     (id) => state.provinces[id]?.terrain === "urban",
     (id) => {
       const p = state.provinces[id];
-      if (!p || p.controller === p.owner || mapMode === "supply" || mapMode === "resources") return undefined;
+      if (!p || p.controller === p.owner || mapMode === "supply" || mapMode === "resources" || mapMode === "air") return undefined;
       if (mapMode === "diplomacy") {
         const a = factionColor.get(p.owner) ?? NEUTRAL_COLOR, b = factionColor.get(p.controller) ?? NEUTRAL_COLOR;
         return a === b ? undefined : b;
@@ -664,7 +729,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       return c === you || allied(state, you, c) ? NAVAL_OWN : atWar(state, you, c) ? NAVAL_ENEMY : NAVAL_OTHER;
     });
     requestDraw();
-  }, [map, state.provinces, state.nations, state.supply, state.wars, state.factions, state.seaControl, selectedProvince, highlight, mapMode, you, requestDraw]);
+  }, [map, state.provinces, state.nations, state.supply, state.wars, state.factions, state.seaControl, airCoverMap, selectedProvince, highlight, mapMode, you, requestDraw]);
 
   useEffect(() => onSelectionChange?.(selected), [selected, onSelectionChange]);
   // Flottor som slagits ihop eller sänkts försvinner ur valet.
@@ -1072,6 +1137,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       else if (k === "r") setMapMode((m) => (m === "resources" ? "political" : "resources"));
       else if (k === "g") setMapMode((m) => (m === "diplomacy" ? "political" : "diplomacy"));
       else if (k === "b") setMapMode((m) => (m === "naval" ? "political" : "naval"));
+      else if (k === "l") setMapMode((m) => (m === "air" ? "political" : "air"));
       else if (k === "h") latest.current.selected.forEach((id) => onOrder({ type: "halt", unitId: id }));
       else if (k === "i") {
         const sel = latest.current.selected;
@@ -1174,6 +1240,9 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
             <button className={mapMode === "naval" ? "active" : ""} onClick={() => setMapMode("naval")} title="Naval map: sea control, raiders and our convoy routes (B)">
               Naval
             </button>
+            <button className={mapMode === "air" ? "active" : ""} onClick={() => setMapMode("air")} title="Air map: fighter cover, anti-aircraft, radar and bomb damage (L)">
+              Air
+            </button>
           </div>
           {coarse && (
             <button className={areaMode ? "active" : ""} onClick={() => setAreaMode((a) => !a)}>
@@ -1220,6 +1289,23 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           <span className="reslegend">
             <span className="routekey" /> Our sea trade
           </span>
+        </div>
+      )}
+      {mapMode === "air" && !moveMode && (
+        <div className="supplylegend reslegendbar">
+          <span className="reslegend" title="Our and allied fighters within range clearly outnumber the enemy's">
+            <span style={{ background: AIR_OWN }} /> Our air cover
+          </span>
+          <span className="reslegend" title="Both sides' fighters reach; neither has a clear edge">
+            <span style={{ background: AIR_CONTESTED }} /> Contested
+          </span>
+          <span className="reslegend" title="Enemy fighters within range clearly outnumber ours">
+            <span style={{ background: AIR_ENEMY }} /> Enemy air cover
+          </span>
+          <span className="reslegend">
+            <span style={{ background: AIR_NONE }} /> No fighters in range
+          </span>
+          <span className="reslegend">AA · R = anti-aircraft and radar level</span>
         </div>
       )}
       {mapMode === "supply" && !moveMode && (
@@ -2118,6 +2204,7 @@ function drawOverlay(
 
   // Kartläget Naval: fientliga och egna rädare per zon, och våra handelsvägar över havet.
   if (mapMode === "naval") drawNaval(ctx, state, you, toScreen, visible, map.wrapX ? MW : 0);
+  if (mapMode === "air") drawAirDefences(ctx, state, toScreen, visible, nz);
 
   // Stridsmarkörer ovanför provinsen.
   for (const b of Object.values(state.battles)) {
