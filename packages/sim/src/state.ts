@@ -38,6 +38,8 @@ export interface Province {
   fort?: number;
   /** Marinbas 0–10 (flottor kan ligga och repareras här; se naval.ts). */
   navalBase?: number;
+  /** Var flottor i hamnen ritas: havspunkt vid kusten och riktning ut mot havet (x, y, dx, dy). */
+  harbor?: [number, number, number, number];
   /** Angränsande havszoner (kustprovinser). */
   seaZones?: ProvinceId[];
   /** Råvaruproduktion per dag (se resources.ts). */

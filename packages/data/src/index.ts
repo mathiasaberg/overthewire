@@ -135,6 +135,17 @@ export interface LoadedScenario {
   unitTypes: UnitTypeData[];
   /** Råvarukällor för kartan (tom om kartan saknar resources.json). */
   resources: ResourceSourcesData["sources"];
+  /** Hamnpunkter per kustprovins (tools/mapgen/harbors.py); saknas filen ritas hamnar som förut. */
+  harbors?: Record<string, [number, number, number, number, string]>;
+}
+
+export function loadHarbors(mapId: string): LoadedScenario["harbors"] {
+  try {
+    return JSON.parse(readFileSync(join(MAPS_ROOT, mapId, "harbors.json"), "utf8"));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw err;
+  }
 }
 
 export function loadResources(mapId: string): ResourceSourcesData["sources"] {
@@ -162,6 +173,7 @@ export function loadScenario(id: string): LoadedScenario {
     map: loadMap(scenario.map),
     unitTypes: loadUnitTypes(),
     resources: loadResources(scenario.map),
+    harbors: loadHarbors(scenario.map),
     technologies: loadTechnologies(),
     brigadeTypes: loadBrigadeTypes(),
     leaders: loadLeaders(),
@@ -311,6 +323,7 @@ export function createInitialState({
   unitTypes,
   events,
   resources,
+  harbors,
   technologies = [],
   brigadeTypes = [],
   leaders = [],
@@ -338,6 +351,7 @@ export function createInitialState({
       ...(setup.victoryPoints ? { victoryPoints: setup.victoryPoints } : {}),
       ...(setup.fort ? { fort: setup.fort } : {}),
       ...(setup.navalBase ? { navalBase: setup.navalBase } : {}),
+      ...(setup.navalBase && harbors?.[p.id] ? { harbor: harbors[p.id]!.slice(0, 4) as [number, number, number, number] } : {}),
       ...(p.seaNeighbors.length ? { seaZones: [...p.seaNeighbors] } : {}),
       x: p.x,
       y: p.y,

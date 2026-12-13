@@ -1640,14 +1640,20 @@ function drawOverlay(
       if (z) return { x: z.x, y: z.y };
       const p = state.provinces[id];
       if (!p) return null;
-      // I hamn: en bit ut mot den första havszonen, så att countern inte hamnar på land.
+      // I hamn: från hamnpunkten vid kusten en bit ut mot havet (fast avstånd på skärmen).
+      if (p.harbor) {
+        const [hx, hy, hdx, hdy] = p.harbor;
+        const out = 24 / cam.zoom;
+        return { x: hx + hdx * out, y: hy + hdy * out };
+      }
+      // Utan hamnpunkt: en bit ut mot den första havszonen.
       const sz = p.seaZones?.[0] ? state.seaZones?.[p.seaZones[0]] : undefined;
       if (!sz) return { x: p.x, y: p.y };
       let dx = sz.x - p.x;
       if (map.wrapX) dx -= MW * Math.round(dx / MW);
       const dy = sz.y - p.y;
       const len = Math.hypot(dx, dy) || 1;
-      const k = Math.min(0.6, 85 / cam.zoom / len);
+      const k = Math.min(0.3, 40 / cam.zoom / len);
       return { x: p.x + dx * k, y: p.y + dy * k };
     };
     // Valda flottors väg.
