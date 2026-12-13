@@ -33,6 +33,7 @@ precision highp int;
 uniform sampler2D uIds;
 uniform sampler2D uLookup;   // RGB = färg, A = nationsindex 0–63 (0 = ingen) + 64 om urban + 128 om hav
 uniform sampler2D uStripes;  // RGB = ockupantens färg, A = 255 om provinsen är ockuperad (ränder)
+uniform int uLandBorders;    // 1 = shadern ritar landgränser; 0 = de ritas som utjämnade vektorer ovanpå
 uniform float uWorldW;       // kartans bredd om den går runt i öst–väst, annars 0
 uniform float uTexScale;
 uniform int uSelected;       // valt provinsindex (0 = inget)
@@ -204,9 +205,10 @@ void main() {
     float period = 11.0 / max(uZoom, 0.05);
     float t = fract((wpos.x + wpos.y) / period);
     float aa = 1.2 * uTexScale / period; // kantutjämning ≈ en texel
-    float band = smoothstep(0.0, aa, t) * (1.0 - smoothstep(0.45, 0.45 + aa, t));
-    vec3 occ = mix(paper, stripe.rgb, 0.85) + grain;
-    col = mix(col, occ, band * 0.9);
+    float band = smoothstep(0.0, aa, t) * (1.0 - smoothstep(0.58, 0.58 + aa, t));
+    vec3 occ = mix(paper, stripe.rgb, 0.9) + grain;
+    col = mix(col, occ, 0.22);          // lätt ton av ockupanten över hela provinsen
+    col = mix(col, occ, band);          // breda ränder i ockupantens färg
   }
   if (int(id) == uSelected) col = mix(col, vec3(1.0, 0.95, 0.6), 0.35); // vald provins
 
@@ -221,6 +223,7 @@ void main() {
     float toEdge = i == 0 ? 1.0 - f.x : i == 1 ? f.x : i == 2 ? 1.0 - f.y : f.y;
     if (uStep == 1 && toEdge > uLine) continue;
     if (isSea(o)) { edge = min(edge, 0.35); continue; }                 // kust
+    if (uLandBorders == 0) continue;
     int other = int(round(info(o).a * 255.0)) & 63;
     edge = min(edge, other != myNation ? 0.18 : 0.72);                  // nations- / provinsgräns
   }
@@ -281,7 +284,7 @@ export class MapRenderer {
     this.program = prog;
     for (const u of [
       "uSelected", "uIds", "uLookup", "uStep", "uTexSize", "uTileOrigin", "uTileSize", "uCenter", "uScale", "uTerrain",
-      "uTerrainScale", "uTerrainSize", "uZoom", "uUrban", "uUrbanCount", "uWorldW", "uTexScale", "uTexMargin", "uLine", "uStripes",
+      "uTerrainScale", "uTerrainSize", "uZoom", "uUrban", "uUrbanCount", "uWorldW", "uTexScale", "uTexMargin", "uLine", "uStripes", "uLandBorders",
     ]) {
       this.uniforms[u] = gl.getUniformLocation(prog, u);
     }
@@ -320,6 +323,8 @@ export class MapRenderer {
     this.setNearest();
   }
   private stripeTex: WebGLTexture;
+  /** Ritar shadern landgränserna (true) eller görs det med vektorer ovanpå (false)? */
+  landBorders = true;
   private stripeData: Uint8Array;
 
   /** Indexdata (RG8) till en ny textur i ett svep (för översikten, som är liten). */
@@ -438,6 +443,7 @@ export class MapRenderer {
     gl.activeTexture(gl.TEXTURE3);
     gl.bindTexture(gl.TEXTURE_2D, this.stripeTex);
     gl.uniform1i(u.uStripes!, 3);
+    gl.uniform1i(u.uLandBorders!, this.landBorders ? 1 : 0);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.lookupTex);
 

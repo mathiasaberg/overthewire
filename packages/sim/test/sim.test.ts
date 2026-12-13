@@ -10,6 +10,8 @@ import {
   nextRandom,
   step,
   warScore,
+  intelProvinces,
+  movementVisible,
   armyOf,
   commandFactor,
   provinceValue,
@@ -1443,5 +1445,20 @@ describe("befästningar och provinsbyggen", () => {
     expect(fortified.defenders.units[0]!.protection / open.defenders.units[0]!.protection).toBeCloseTo(1.6);
     expect(fortified.defenders.units[0]!.damage).toBeLessThan(open.defenders.units[0]!.damage);
     expect(fortified.attackers.units[0]!.damage / open.attackers.units[0]!.damage).toBeCloseTo(1.15);
+  });
+});
+
+describe("underrättelser", () => {
+  it("egna och allierade rörelser syns alltid, främmande bara intill egna divisioner", () => {
+    const s = makeState();
+    addUnit(s, "g1", "GER", "a");
+    addUnit(s, "p1", "POL", "x");
+    const seen = intelProvinces(s, "GER");
+    expect(seen.has("a")).toBe(true);
+    expect(movementVisible(s, "GER", s.units.g1!, seen)).toBe(true);
+    const nearA = s.provinces.a!.neighbors;
+    expect(movementVisible(s, "GER", s.units.p1!, seen)).toBe(nearA.includes("x"));
+    s.units.p1!.location = nearA[0]!;
+    expect(movementVisible(s, "GER", s.units.p1!)).toBe(true);
   });
 });

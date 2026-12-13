@@ -160,6 +160,24 @@ function simplify(pts: [number, number][], eps: number): [number, number][] {
 
 /** En sammanslagen Path2D med alla gränser där provinsernas kontrollanter är i krig. */
 /**
+ * Landgränserna som utjämnade vektorer, uppdelade i nationsgränser (olika ägare) och
+ * provinsgränser (samma ägare). Ritas ovanpå WebGL-kartan i stället för shaderns pixelkanter.
+ */
+export function landBorderPaths(
+  borders: BorderSet,
+  map: LoadedMap,
+  ownerOf: (id: string) => string | undefined,
+): { national: Path2D; provincial: Path2D } {
+  const national = new Path2D(), provincial = new Path2D();
+  for (const [k, path] of borders.paths) {
+    const a = map.indexToId[Math.floor(k / 65536)], b = map.indexToId[k % 65536];
+    if (!a || !b) continue;
+    (ownerOf(a) !== ownerOf(b) ? national : provincial).addPath(path);
+  }
+  return { national, provincial };
+}
+
+/**
  * Fronterna: gränser mellan provinser som hålls av nationer i krig med varandra. Delas i spelarens
  * egna fronter (där spelaren eller en allierad står på ena sidan) och övriga krigs fronter.
  */

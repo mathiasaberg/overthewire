@@ -18,3 +18,4 @@ export * from "./manpower.js";
 export * from "./resources.js";
 export * from "./trade.js";
 export * from "./leaders.js";
+export * from "./intel.js";

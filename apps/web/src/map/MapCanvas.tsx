@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   allied,
   atWar,
+  intelProvinces,
+  movementVisible,
   findPath,
   isHostile,
   nextStepHours,
@@ -21,7 +23,7 @@ import { ProvincePanel, UnitPanel } from "../InfoPanel.js";
 import { buildStacks, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, orderStack, stackOrder, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
 import { formatHours, stackActivity, supplyText, unitStatus } from "../status.js";
-import { buildBorders, warBorderPath } from "./borders.js";
+import { buildBorders, warBorderPath, landBorderPaths } from "./borders.js";
 import { computeCountryLabels, drawCities, drawCountryLabels, drawForts, type CountryLabel } from "./labels.js";
 import { MapRenderer, type Camera } from "./renderer.js";
 
@@ -283,12 +285,19 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
     [map, borders, state.provinces, state.wars, state.factions, you],
   );
 
+  // Landgränserna som vektorer (inte i editorn, där pixelkanterna i shadern är det man redigerar).
+  const landBorders = useMemo(
+    () => (map && borders && !editor ? landBorderPaths(borders, map, (id) => state.provinces[id]?.owner) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [map, borders, state.provinces, !!editor],
+  );
+
   // Vilken division som ligger överst i varje stapel ("provins|ägare" → enhet). Sätts när
   // spelaren väljer en enskild division (klick i stapeln, Tab eller i sidopanelen).
   const topsRef = useRef<Record<string, UnitId>>({});
   const tops = topsRef.current;
-  const latest = useRef({ state, you, selected, moveMode, preview, areaMode, coarse, countryLabels, warBorders, mapMode, tops });
-  latest.current = { state, you, selected, moveMode, preview, areaMode, coarse, countryLabels, warBorders, mapMode, tops };
+  const latest = useRef({ state, you, selected, moveMode, preview, areaMode, coarse, countryLabels, warBorders, landBorders, mapMode, tops });
+  latest.current = { state, you, selected, moveMode, preview, areaMode, coarse, countryLabels, warBorders, landBorders, mapMode, tops };
 
   // Rensa bort valda enheter som inte längre finns (förintade).
   useEffect(() => {
@@ -376,6 +385,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
     if (!map || !glRef.current || !wrapRef.current) return;
     try {
       rendererRef.current = new MapRenderer(glRef.current, map);
+      rendererRef.current.landBorders = !editorRef.current;
       map.onTileLoaded = () => requestDraw();
       // Starta över den egna huvudstaden (eller kartans mitt). Laddas samma karta om
       // (editorn) behålls kameran.
@@ -1162,6 +1172,40 @@ function zoomScale(map: LoadedMap) {
   return 0.75 / map.meta.kmPerPixel;
 }
 
+let intelCache: { units: unknown; provinces: unknown; you: string; seen: Set<string> } | null = null;
+/** Provinserna där man ser främmande rörelser, räknade en gång per uppdatering av enheterna. */
+function cachedIntel(state: GameState, you: string): Set<string> {
+  if (!intelCache || intelCache.units !== state.units || intelCache.provinces !== state.provinces || intelCache.you !== you) {
+    intelCache = { units: state.units, provinces: state.provinces, you, seen: intelProvinces(state, you) };
+  }
+  return intelCache.seen;
+}
+
+/** Ett litet pilhuvud vid kanten av countern, riktat (dx, dy) mot nästa provins. */
+function drawMoveArrow(ctx: CanvasRenderingContext2D, cx: number, cy: number, dx: number, dy: number, scale: number, color: string, own: boolean) {
+  const hw = COUNTER_W * scale / 2, hh = COUNTER_H * scale / 2;
+  // Avstånd från mitten till kortets kant längs riktningen.
+  const t = Math.min(Math.abs(dx) > 1e-6 ? hw / Math.abs(dx) : Infinity, Math.abs(dy) > 1e-6 ? hh / Math.abs(dy) : Infinity);
+  const base = t + 3 * scale, tip = t + 15 * scale, half = 7 * scale;
+  const bx = cx + dx * base, by = cy + dy * base;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cx + dx * tip, cy + dy * tip);
+  ctx.lineTo(bx - dy * half, by + dx * half);
+  ctx.lineTo(bx + dy * half, by - dx * half);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.strokeStyle = own ? "#f3ecd8" : "#1d1b16";
+  ctx.lineWidth = 1.4;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#1d1b16";
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawOverlay(
   ctx: CanvasRenderingContext2D,
   map: LoadedMap,
@@ -1176,6 +1220,7 @@ function drawOverlay(
     preview,
     countryLabels,
     warBorders,
+    landBorders,
     anim,
     now,
     mapMode,
@@ -1187,6 +1232,7 @@ function drawOverlay(
     preview: MovePreview | null;
     countryLabels: CountryLabel[];
     warBorders: { own: Path2D | null; other: Path2D | null } | null;
+    landBorders: { national: Path2D; provincial: Path2D } | null;
     mapMode: MapMode;
     anim: RouteAnim | null;
     now: number;
@@ -1244,24 +1290,57 @@ function drawOverlay(
     ctx.restore();
   }
 
+  // Landgränser som utjämnade vektorer med en mjuk skugga (i stället för shaderns pixelkanter).
+  // Provinsgränserna tunna och tonas bort långt utzoomat; nationsgränserna kraftigare.
+  if (landBorders) {
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const f = Math.max(0, Math.min(1, (nz - 0.12) / 0.5));
+    const px = 1 / cam.zoom;
+    const natW = 1.3 + 1.5 * f;
+    for (const dx of copies) {
+      worldTransform(dx);
+      if (f > 0) {
+        ctx.strokeStyle = `rgba(40, 34, 24, ${0.42 * f})`;
+        ctx.lineWidth = (0.7 + 0.6 * f) * px;
+        ctx.stroke(landBorders.provincial);
+      }
+      ctx.strokeStyle = "rgba(20, 15, 8, 0.16)";
+      ctx.lineWidth = (natW + 3) * px;
+      ctx.stroke(landBorders.national);
+      ctx.strokeStyle = "rgba(30, 25, 18, 0.85)";
+      ctx.lineWidth = natW * px;
+      ctx.stroke(landBorders.national);
+    }
+    ctx.restore();
+  }
+
   // Fronter: heldragna linjer (bredd i skärmpixlar). Andras krig tunna och dämpade; den egna
   // fronten (där du eller en allierad står) kraftig, med en ljus kant under för kontrast.
   if (warBorders && (warBorders.own || warBorders.other)) {
     ctx.save();
     const px = 1 / cam.zoom;
-    const lw = Math.max(2.5, 4.5 * Math.min(1, nz / 0.6));
+    const lw = Math.max(3.5, 6 * Math.min(1, nz / 0.6));
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     for (const dx of copies) {
       worldTransform(dx);
       if (warBorders.other) {
-        ctx.strokeStyle = "rgba(120, 32, 22, 0.6)";
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.1)";
+        ctx.lineWidth = (lw * 0.55 + 3) * px;
+        ctx.stroke(warBorders.other);
+        ctx.strokeStyle = "rgba(120, 32, 22, 0.65)";
         ctx.lineWidth = lw * 0.55 * px;
         ctx.stroke(warBorders.other);
       }
       if (warBorders.own) {
-        ctx.strokeStyle = "rgba(246, 236, 210, 0.75)";
-        ctx.lineWidth = (lw + 3) * px;
+        // Mjuk skugga, ljus kant och sedan själva fronten.
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.14)";
+        ctx.lineWidth = (lw + 8) * px;
+        ctx.stroke(warBorders.own);
+        ctx.strokeStyle = "rgba(246, 236, 210, 0.8)";
+        ctx.lineWidth = (lw + 3.5) * px;
         ctx.stroke(warBorders.own);
         ctx.strokeStyle = "rgba(170, 26, 16, 0.97)";
         ctx.lineWidth = lw * px;
@@ -1383,6 +1462,7 @@ function drawOverlay(
   const CW = COUNTER_W * scale, CH = COUNTER_H * scale;
   // Råvarukartan visar bara råvarorna, inga counters.
   const stacks = mapMode === "resources" ? [] : buildStacks(state);
+  const seenProvinces = cachedIntel(state, you);
   const inBattle = new Set(Object.values(state.battles).flatMap((b) => [...b.attackers, ...b.defenders]));
   const hits: Hit[] = [];
 
@@ -1434,6 +1514,21 @@ function drawOverlay(
       provinces: it.provinces.length,
       supply: own ? Math.min(...stack.units.map((u) => supplyAt(state, u))) : null,
     });
+    // Pilhuvuden mot nästa provins för de divisioner vars rörelser man ser (se intel.ts).
+    if (it.provinces.length === 1) {
+      const nexts = new Set<string>();
+      for (const u of stack.units) if (u.path.length > 0 && movementVisible(state, you, u, seenProvinces)) nexts.add(u.path[0]!);
+      for (const next of nexts) {
+        const np = state.provinces[next];
+        if (!np) continue;
+        let dx = np.x - it.wx;
+        if (map.wrapX) dx -= MW * Math.round(dx / MW);
+        const dy = np.y - it.wy;
+        const len = Math.hypot(dx, dy);
+        if (len < 1e-6) continue;
+        drawMoveArrow(ctx, cx, cy, dx / len, dy / len, scale, state.nations[stack.owner]?.color ?? "#777", own);
+      }
+    }
     hits.push({
       stack,
       cluster: it.provinces.length > 1 ? { wx: it.wx, wy: it.wy } : undefined,
