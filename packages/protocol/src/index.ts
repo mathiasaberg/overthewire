@@ -87,6 +87,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("setSpeed"), speed: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]) }),
   z.object({ type: z.literal("setPaused"), paused: z.boolean() }),
   z.object({ type: z.literal("save") }),
+  z.object({ type: z.literal("chat"), text: z.string().min(1).max(300) }),
 ]);
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;
 
@@ -177,6 +178,7 @@ export type ServerMessage =
   | { type: "players"; players: PlayerInfo[] }
   | { type: "orderRejected"; reason: string }
   | { type: "notice"; text: string }
+  | { type: "chat"; from: string; nation: string; text: string; tick: number }
   | { type: "error"; message: string };
 
 export function encode(msg: ServerMessage | ClientMessage): string {

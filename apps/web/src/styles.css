@@ -56,7 +56,34 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 .logentry.bad { border-left-color: #d0573f; }
 .logentry.old { opacity: 0.55; }
 .logdate { opacity: 0.6; font-variant-numeric: tabular-nums; }
-.eventlog.open { max-height: 60%; overflow-y: auto; }
+.logentry.chatnote { border-left-color: #6fa3d6; font-style: italic; }
+/* Loggfönstret: hela loggen och chatten, scrollbart. */
+.logwindow {
+  position: absolute; top: 8px; left: 8px; width: min(420px, calc(100% - 16px)); max-height: min(70%, 560px);
+  display: flex; flex-direction: column; z-index: 6; background: rgba(43, 42, 36, 0.94); border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+.logtabs { display: flex; gap: 2px; padding: 4px; border-bottom: 1px solid #5a5546; }
+.logtabs button { background: transparent; color: #efe6cf; border: none; padding: 4px 10px; cursor: pointer; font: inherit; border-radius: 3px; }
+.logtabs button.active { background: #c9a227; color: #1d1b16; }
+.logtabs .closex { margin-left: auto; position: static; font-size: 18px; }
+.loglist { overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 3px; flex: 1; min-height: 80px; }
+.loglist .prodnote { color: #cfc6ae; }
+.chatline .sideflag { display: inline-block; width: 10px; height: 8px; vertical-align: middle; }
+.chatform { display: flex; gap: 4px; padding: 6px; border-top: 1px solid #5a5546; }
+.chatform input { flex: 1; font: inherit; padding: 4px 6px; }
+/* Spelmenyn bakom ikonen i toppraden. */
+.gamemenu { position: relative; }
+.menuicon { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 34px; height: 32px; padding: 6px; background: transparent; border: 1px solid #5a5546; border-radius: 3px; cursor: pointer; }
+.menuicon span { display: block; height: 2px; background: var(--paper); border-radius: 1px; }
+.menuicon.active, .menuicon:hover { background: #4a463a; }
+.menudrop { position: absolute; top: 38px; left: 0; z-index: 20; min-width: 190px; background: var(--paper); border: 1px solid #4a463a; border-radius: 3px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; padding: 4px; }
+.menudrop button { text-align: left; background: transparent; border: none; padding: 8px 10px; font: inherit; cursor: pointer; color: var(--ink); }
+.menudrop button:hover { background: rgba(201, 162, 39, 0.35); }
+.helppanel { width: min(460px, calc(100% - 24px)); z-index: 30; }
+.keys div { display: grid; grid-template-columns: 150px 1fr; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(43, 42, 36, 0.15); }
+.keys dt { font-weight: bold; }
+.keys dd { margin: 0; }
 /* --- Toppraden: nation, menyrad, krig, klocka -------------------------- */
 .topbar {
   display: flex; align-items: center; gap: 6px 14px; padding: 4px 12px; min-height: 46px;
@@ -585,7 +612,7 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
   }
   .sidepanel .collapse { display: none; }
   /* Det som annars ligger i vänsterkanten flyttar åt höger när panelen är öppen. */
-  .mainarea:has(.sidepanel) .eventlog { left: 308px; }
+  .mainarea:has(.sidepanel) .eventlog, .mainarea:has(.sidepanel) .logwindow { left: 308px; }
   .mapwrap:has(.sidepanel) .maptools, .mapwrap:has(.sidepanel) .supplylegend { left: 308px; }
   .mapwrap:has(.sidepanel) .unitview, .mapwrap:has(.sidepanel) .battleview { left: 312px; right: auto; }
   .mainarea:has(.sidepanel) > .prodpanel { left: 312px; width: min(520px, calc(100% - 324px)); }

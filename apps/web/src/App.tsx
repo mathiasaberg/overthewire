@@ -8,7 +8,7 @@ import { IncomingPeace, PeaceDialog } from "./PeaceDialog.js";
 import { formatManpower, ProductionPanel } from "./ProductionPanel.js";
 import { TradePanel } from "./TradePanel.js";
 import { MapCanvas } from "./map/MapCanvas.js";
-import { useGame, type LogEntry } from "./useGame.js";
+import { useGame, type ChatEntry, type LogEntry } from "./useGame.js";
 
 export function App() {
   const game = useGame();
@@ -18,6 +18,7 @@ export function App() {
   const [panel, setPanel] = useState<"production" | "trade" | "diplomacy" | "research" | "armies" | null>(null);
   // Valet på kartan (för Armies-fönstret) och begäran om att välja divisioner därifrån.
   const [selection, setSelection] = useState<UnitId[]>([]);
+  const [help, setHelp] = useState(false);
   const [selectRequest, setSelectRequest] = useState<{ ids: UnitId[]; n: number } | null>(null);
   const armiesOpen = panel === "armies";
   const prodOpen = panel === "production";
@@ -111,6 +112,7 @@ export function App() {
   return (
     <div className="game">
       <header className="topbar">
+        <GameMenu onSave={() => game.send({ type: "save" })} onHelp={() => setHelp(true)} />
         <span className="nation">
           <span className="flag" style={{ background: state.nations[you.nation]?.color }} />
           <strong>{state.nations[you.nation]?.name}</strong>
@@ -142,9 +144,6 @@ export function App() {
           <MenuItem active={armiesOpen} onClick={() => togglePanel("armies")} title="Armies and generals (O)">
             Armies
           </MenuItem>
-          <MenuItem active={false} onClick={() => game.send({ type: "save" })} title="Save the game">
-            Save
-          </MenuItem>
         </nav>
         {enemies.length > 0 && (
           <Wars enemies={enemies} names={(t) => state.nations[t]?.name ?? t} colors={(t) => state.nations[t]?.color ?? "#777"} onPeace={setPeaceWith} />
@@ -171,8 +170,17 @@ export function App() {
             selectRequest={selectRequest}
           />
         )}
-        <EventLog entries={game.log} tick={state.tick} startDate={state.startDate} />
+        <EventLog
+          entries={game.log}
+          chat={game.chat}
+          tick={state.tick}
+          startDate={state.startDate}
+          colors={(t) => state.nations[t]?.color ?? "#777"}
+          multiplayer={game.players.length > 1}
+          onChat={(text) => game.send({ type: "chat", text })}
+        />
         <EventDialog state={state} you={you.nation} onOrder={onOrder} />
+        {help && <HelpPanel onClose={() => setHelp(false)} />}
         {!hasEvent && <IncomingPeace state={state} you={you.nation} onOrder={onOrder} />}
         {!hasEvent && !state.peaceOffers.some((o) => o.to === you.nation) && <IncomingDiplo state={state} you={you.nation} onOrder={onOrder} />}
         {prodOpen && <ProductionPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
@@ -332,18 +340,176 @@ function Clock({
   );
 }
 
-/** De senaste händelserna. Nya notiser syns tydligt en stund och tonar sedan ner. */
-function EventLog({ entries, tick, startDate }: { entries: LogEntry[]; tick: number; startDate: string }) {
+/** Spelmenyn bakom en ikon längst till vänster: spara, kortkommandon och lämna spelet. */
+function GameMenu({ onSave, onHelp }: { onSave: () => void; onHelp: () => void }) {
   const [open, setOpen] = useState(false);
-  if (entries.length === 0) return null;
-  const shown = open ? entries.slice(0, 12) : entries.slice(0, 3);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("pointerdown", close);
+    return () => window.removeEventListener("pointerdown", close);
+  }, [open]);
   return (
-    <div className={`eventlog ${open ? "open" : ""}`} onClick={() => setOpen((o) => !o)}>
-      {shown.map((e) => (
-        <div key={e.id} className={`logentry ${e.tone} ${tick - e.tick > 48 && !open ? "old" : ""}`}>
-          <span className="logdate">{shortDate(startDate, e.tick)}</span> {e.text}
+    <div className="gamemenu" ref={ref}>
+      <button className={`menuicon ${open ? "active" : ""}`} onClick={() => setOpen((o) => !o)} aria-label="Game menu" aria-expanded={open} title="Game menu">
+        <span />
+        <span />
+        <span />
+      </button>
+      {open && (
+        <div className="menudrop" role="menu">
+          <button role="menuitem" onClick={() => (onSave(), setOpen(false))}>
+            Save game
+          </button>
+          <button role="menuitem" onClick={() => (onHelp(), setOpen(false))}>
+            Keyboard shortcuts
+          </button>
+          <button role="menuitem" onClick={() => window.location.reload()} title="Leave the game and choose a nation again (the game keeps running on the server)">
+            Leave game
+          </button>
         </div>
-      ))}
+      )}
+    </div>
+  );
+}
+
+/** Kortkommandona (från spelmenyn). */
+function HelpPanel({ onClose }: { onClose: () => void }) {
+  return (
+        <div className="prodpanel helppanel" role="dialog" aria-label="Keyboard shortcuts">
+          <button className="closex" onClick={onClose} aria-label="Close">
+            ×
+          </button>
+          <h2>Keyboard shortcuts</h2>
+          <dl className="keys">
+            {SHORTCUTS.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+  );
+}
+
+const SHORTCUTS: [string, string][] = [
+  ["Space", "Pause / resume"],
+  ["1–5", "Game speed"],
+  ["P · T · F · N · O", "Production · Trade · Research · Diplomacy · Armies"],
+  ["V · R · G · B · L", "Supply · Resources · Factions · Naval · Air map"],
+  ["M", "Move the selected divisions"],
+  ["H", "Halt"],
+  ["I", "Details for the selected unit"],
+  ["Tab / Shift+Tab", "Next / previous division in the stack"],
+  ["Shift+drag", "Select with a box (divisions, fleets or air wings)"],
+  ["Right-click", "Move, attack or rebase"],
+  ["W A S D / arrows", "Pan the map"],
+  ["Esc", "Cancel / deselect"],
+];
+
+/**
+ * Loggen: de senaste händelserna syns uppe till vänster och tonar ner. Klick öppnar ett
+ * scrollbart fönster med hela loggen (de senaste 300) och en flik för chatt mellan spelarna.
+ */
+function EventLog({
+  entries,
+  chat,
+  tick,
+  startDate,
+  colors,
+  multiplayer,
+  onChat,
+}: {
+  entries: LogEntry[];
+  chat: ChatEntry[];
+  tick: number;
+  startDate: string;
+  colors: (tag: string) => string;
+  multiplayer: boolean;
+  onChat: (text: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<"events" | "chat">("events");
+  const [text, setText] = useState("");
+  const [seenChat, setSeenChat] = useState(0);
+  const unread = open && tab === "chat" ? 0 : chat.filter((c) => c.id > seenChat).length;
+  useEffect(() => {
+    if (open && tab === "chat" && chat[0]) setSeenChat(chat[0].id);
+  }, [open, tab, chat]);
+  if (!open) {
+    if (entries.length === 0 && chat.length === 0) return null;
+    return (
+      <div className="eventlog" onClick={() => setOpen(true)} title="Open the log">
+        {entries.slice(0, 3).map((e) => (
+          <div key={e.id} className={`logentry ${e.tone} ${tick - e.tick > 48 ? "old" : ""}`}>
+            <span className="logdate">{shortDate(startDate, e.tick)}</span> {e.text}
+          </div>
+        ))}
+        {unread > 0 && (
+          <div className="logentry chatnote" onClick={(e) => (e.stopPropagation(), setOpen(true), setTab("chat"))}>
+            {unread} new chat {unread === 1 ? "message" : "messages"}
+          </div>
+        )}
+      </div>
+    );
+  }
+  const send = () => {
+    const t = text.trim();
+    if (!t) return;
+    onChat(t);
+    setText("");
+  };
+  return (
+    <div className="logwindow" role="dialog" aria-label="Log">
+      <div className="logtabs">
+        <button className={tab === "events" ? "active" : ""} onClick={() => setTab("events")}>
+          Events
+        </button>
+        <button className={tab === "chat" ? "active" : ""} onClick={() => setTab("chat")}>
+          Chat{unread > 0 ? ` (${unread})` : ""}
+        </button>
+        <button className="closex" onClick={() => setOpen(false)} aria-label="Close the log">
+          ×
+        </button>
+      </div>
+      {tab === "events" ? (
+        <div className="loglist">
+          {entries.length === 0 && <p className="prodnote">Nothing has happened yet.</p>}
+          {entries.map((e) => (
+            <div key={e.id} className={`logentry ${e.tone}`}>
+              <span className="logdate">{shortDate(startDate, e.tick)}</span> {e.text}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className="loglist">
+            {chat.length === 0 && <p className="prodnote">{multiplayer ? "No messages yet." : "Chat with the other players here once they have joined."}</p>}
+            {chat.map((c) => (
+              <div key={c.id} className="logentry chatline">
+                <span className="logdate">{shortDate(startDate, c.tick)}</span> <span className="sideflag" style={{ background: colors(c.nation) }} />{" "}
+                <strong>{c.from}</strong>: {c.text}
+              </div>
+            ))}
+          </div>
+          <form
+            className="chatform"
+            onSubmit={(e) => {
+              e.preventDefault();
+              send();
+            }}
+          >
+            <input value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder="Message to all players" aria-label="Chat message" />
+            <button type="submit" disabled={!text.trim()}>
+              Send
+            </button>
+          </form>
+        </>
+      )}
     </div>
   );
 }

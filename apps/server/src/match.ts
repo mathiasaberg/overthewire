@@ -125,6 +125,14 @@ export class Match {
         }
         return;
       }
+      case "chat": {
+        // Chatt mellan spelarna: skickas till alla anslutna, sparas inte.
+        if (!conn.player) return conn.send({ type: "error", message: "Choose a nation first" });
+        const text = msg.text.trim().slice(0, 300);
+        if (!text) return;
+        this.broadcast({ type: "chat", from: conn.player.name, nation: conn.player.nation, text, tick: this.state.tick });
+        return;
+      }
       case "setSpeed":
         this.speed = msg.speed;
         this.restartClock();

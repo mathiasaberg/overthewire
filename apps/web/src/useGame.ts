@@ -15,6 +15,8 @@ export interface GameView {
   pausedBy: string[];
   lastError: string | null;
   log: LogEntry[];
+  /** Chatt mellan spelarna (nyast först). */
+  chat: ChatEntry[];
   send: (msg: ClientMessage) => void;
 }
 
@@ -28,6 +30,17 @@ export interface LogEntry {
   /** "good" = bra för spelaren, "bad" = dåligt, "info" = neutralt. */
   tone: "good" | "bad" | "info";
 }
+
+export interface ChatEntry {
+  id: number;
+  tick: number;
+  from: string;
+  nation: string;
+  text: string;
+}
+
+/** Så många loggposter och chattrader sparas (loggfönstret scrollar). */
+const LOG_MAX = 300;
 
 let logSeq = 0;
 
@@ -212,6 +225,7 @@ export function useGame(): GameView {
   const [clock, setClock] = useState({ speed: 2, paused: true, pausedBy: [] as string[] });
   const [lastError, setLastError] = useState<string | null>(null);
   const [log, setLog] = useState<LogEntry[]>([]);
+  const [chat, setChat] = useState<ChatEntry[]>([]);
   const youRef = useRef<string | null>(null);
   const stateRef = useRef<GameState | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
@@ -263,7 +277,7 @@ export function useGame(): GameView {
             stateRef.current = next;
             setState(next);
             const entries = msg.events.flatMap((e) => describe(next, s, youRef.current, e) ?? []).reverse();
-            if (entries.length) setLog((l) => [...entries, ...l].slice(0, 30));
+            if (entries.length) setLog((l) => [...entries, ...l].slice(0, LOG_MAX));
             break;
           }
           case "clock":
@@ -275,9 +289,12 @@ export function useGame(): GameView {
           case "notice": {
             const s = stateRef.current;
             const text = msg.text;
-            setLog((l) => [{ id: ++logSeq, tick: s?.tick ?? 0, text, tone: "info" as const }, ...l].slice(0, 30));
+            setLog((l) => [{ id: ++logSeq, tick: s?.tick ?? 0, text, tone: "info" as const }, ...l].slice(0, LOG_MAX));
             break;
           }
+          case "chat":
+            setChat((c) => [{ id: ++logSeq, tick: msg.tick, from: msg.from, nation: msg.nation, text: msg.text }, ...c].slice(0, LOG_MAX));
+            break;
           case "orderRejected":
             setLastError(msg.reason);
             break;
@@ -308,5 +325,5 @@ export function useGame(): GameView {
     else setLastError("Not connected to the server – retrying…");
   }, []);
 
-  return { status, state, mapId, you, players, ...clock, lastError, log, send };
+  return { status, state, mapId, you, players, ...clock, lastError, log, chat, send };
 }
