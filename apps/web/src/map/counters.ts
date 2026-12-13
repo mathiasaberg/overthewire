@@ -224,15 +224,20 @@ export function drawCounter(ctx: CanvasRenderingContext2D, state: GameState, sta
   // Symbolruta till vänster.
   drawSymbol(ctx, type?.symbol ?? "infantry", x + 4, y + 4, 18, 13);
 
-  // Styrka (summa, i "divisioner" à 100) till höger.
+  // Antal divisioner till höger (önskemål: tydligare än samlad styrka ÷ 10). Styrkan syns som stapel.
   ctx.fillStyle = "#fff";
   ctx.font = "bold 11px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(String(Math.round(strength / 10)), x + 33, y + 11);
+  ctx.fillText(String(stack.units.length), x + 33, y + 11);
 
-  // Organisation som stapel längst ner (grön → röd).
+  // Styrka (snitt) och organisation som staplar längst ner, som i divisionslistan.
   const barW = COUNTER_W - 8;
+  const avgStrength = strength / Math.max(1, stack.units.length) / 100;
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.fillRect(x + 4, y + COUNTER_H - 9, barW, 2.5);
+  ctx.fillStyle = "#e9dfb8";
+  ctx.fillRect(x + 4, y + COUNTER_H - 9, barW * Math.max(0, Math.min(1, avgStrength)), 2.5);
   ctx.fillStyle = "rgba(0,0,0,0.45)";
   ctx.fillRect(x + 4, y + COUNTER_H - 6, barW, 3);
   ctx.fillStyle = orgRatio > 0.6 ? "#7fc46a" : orgRatio > 0.3 ? "#e0c04a" : "#d0573f";
@@ -242,19 +247,6 @@ export function drawCounter(ctx: CanvasRenderingContext2D, state: GameState, sta
   if (style.progress !== null) {
     ctx.fillStyle = "#f5e663";
     ctx.fillRect(x, y + COUNTER_H + 1, COUNTER_W * style.progress, 3);
-  }
-
-  // Antal enheter i stapeln.
-  if (stack.units.length > 1) {
-    const bx = x + COUNTER_W - 6,
-      by = y - 6;
-    ctx.fillStyle = "#1d1b16";
-    ctx.beginPath();
-    ctx.arc(bx, by, 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#f3ecd8";
-    ctx.font = "bold 10px system-ui, sans-serif";
-    ctx.fillText(String(stack.units.length), bx, by + 0.5);
   }
 
   if (style.activity && style.activity !== "idle") drawActivityBadge(ctx, style.activity, x - 4, y - 4);
@@ -470,11 +462,13 @@ export function drawFleetCounter(
   ctx.fillText(style.short, px + pw / 2, H - 1.6);
   ctx.font = "bold 11px system-ui, sans-serif";
   ctx.fillText(String(style.ships), 37, 13);
-  // Styrka (snitt) som stapel till höger.
-  ctx.fillStyle = "rgba(0,0,0,0.45)";
-  ctx.fillRect(32, 15, 10, 2.5);
-  ctx.fillStyle = style.strength > 0.6 ? "#7fc46a" : style.strength > 0.3 ? "#e0c04a" : "#d0573f";
-  ctx.fillRect(32, 15, 10 * Math.max(0, Math.min(1, style.strength)), 2.5);
+  // Styrka (snitt) som stapel till höger; negativ = okänd (främmande flotta), ingen stapel.
+  if (style.strength >= 0) {
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.fillRect(32, 15, 10, 2.5);
+    ctx.fillStyle = style.strength > 0.6 ? "#7fc46a" : style.strength > 0.3 ? "#e0c04a" : "#d0573f";
+    ctx.fillRect(32, 15, 10 * Math.max(0, Math.min(1, style.strength)), 2.5);
+  }
   // Trupper ombord: liten divisionsruta med antal nere till vänster.
   if (style.troops) {
     ctx.fillStyle = "#f3ecd8";

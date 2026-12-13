@@ -1,5 +1,6 @@
 import { shipSpriteUrl } from "./shipSprites.js";
 import {
+  allied,
   fleetOilUse,
   fleetRange,
   fleetSpeed,
@@ -117,12 +118,60 @@ function hoursLeft(state: GameState, f: Fleet): number {
   return h;
 }
 
+const ROLE_WORDS: Record<string, [string, string]> = {
+  capital: ["capital ship", "capital ships"],
+  carrier: ["carrier", "carriers"],
+  cruiser: ["cruiser", "cruisers"],
+  screen: ["destroyer flotilla", "destroyer flotillas"],
+  submarine: ["submarine flotilla", "submarine flotillas"],
+  transport: ["transport flotilla", "transport flotillas"],
+};
+
+/** Det man ser av en främmande flotta: var den är och vilka slags fartyg (ungefär). */
+function ForeignFleet({ state, fleet, onSeaBattle }: { state: GameState; fleet: Fleet; onSeaBattle: (zone: string) => void }) {
+  const roles = new Map<string, number>();
+  for (const sh of fleet.ships) {
+    const r = state.shipTypes?.[sh.type]?.role ?? "screen";
+    roles.set(r, (roles.get(r) ?? 0) + 1);
+  }
+  const order = ["capital", "carrier", "cruiser", "screen", "submarine", "transport"];
+  return (
+    <>
+      {inSeaBattle(state, fleet) ? (
+        <p className="sidenote seabattlenote">
+          In battle in {placeName(state, fleet.location)} ·{" "}
+          <button className="linkbtn" onClick={() => onSeaBattle(fleet.location)}>
+            view battle
+          </button>
+        </p>
+      ) : (
+        <p className="sidenote">{fleet.path.length ? "Under way" : state.seaZones?.[fleet.location] ? "At sea" : "In port"}</p>
+      )}
+      <h4>Sighted</h4>
+      <ul className="foreignships">
+        {order
+          .filter((r) => roles.get(r))
+          .map((r) => (
+            <li key={r}>
+              <span className={`shiprole r-${r}`}>{state.shipTypes && Object.values(state.shipTypes).find((t) => t.role === r)?.short}</span> {roles.get(r)}{" "}
+              {ROLE_WORDS[r]![roles.get(r)! === 1 ? 0 : 1]}
+            </li>
+          ))}
+      </ul>
+      <p className="sidehint">Names, strength and values of foreign ships are not known.</p>
+    </>
+  );
+}
+
 function FleetDetails({ state, you, fleet, onOrder, onShipDetails, onSeaBattle }: { state: GameState; you: NationTag; fleet: Fleet; onOrder: (o: Order) => void; onShipDetails: (shipId: string) => void; onSeaBattle: (zone: string) => void }) {
   const [picked, setPicked] = useState<string[]>([]);
   const own = fleet.owner === you;
   const others = Object.values(state.fleets ?? {}).filter((f) => f.owner === you && f.id !== fleet.id && f.location === fleet.location);
   const dest = fleet.path.length ? fleet.path[fleet.path.length - 1]! : null;
   const h = dest ? hoursLeft(state, fleet) : 0;
+  // Främmande flottor (varken egna eller allierades): bara ungefär vad som syns – fartygsslag och
+  // antal, inte namn, styrka eller värden. Underrättelser kan ge mer senare.
+  if (!own && !allied(state, you, fleet.owner)) return <ForeignFleet state={state} fleet={fleet} onSeaBattle={onSeaBattle} />;
   return (
     <>
       <dl className="sidestats">

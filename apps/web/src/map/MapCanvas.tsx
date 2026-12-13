@@ -2107,7 +2107,9 @@ function drawOverlay(
       if (!visible(c, 80)) continue;
       const x = c.x - CW / 2 + slot * (CW + 8 * scale), y = c.y - CH / 2;
       const ships = fleets.reduce((n, f) => n + f.ships.length, 0);
-      const strength = fleets.reduce((n, f) => n + f.ships.reduce((m, s) => m + s.strength, 0), 0) / Math.max(1, ships) / 100;
+      // Främmande flottors styrka är okänd (bara egna och allierades visas).
+      const known = owner === you || allied(state, you, owner);
+      const strength = known ? fleets.reduce((n, f) => n + f.ships.reduce((m, s) => m + s.strength, 0), 0) / Math.max(1, ships) / 100 : -1;
       const lead = leadShipType(state, fleets);
       drawFleetCounter(ctx, x, y, {
         scale,
