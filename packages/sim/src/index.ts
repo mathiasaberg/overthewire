@@ -19,3 +19,4 @@ export * from "./resources.js";
 export * from "./trade.js";
 export * from "./leaders.js";
 export * from "./intel.js";
+export * from "./naval.js";

@@ -368,6 +368,12 @@ export function ProvincePanel({
             <dt>Fortifications</dt>
             <dd>{p.fort ? `${p.fort} / ${MAX_FORT}` : "None"}</dd>
           </div>
+          {(p.navalBase ?? 0) > 0 && (
+            <div title="Naval base 0–10: fleets can dock, refit and be based here">
+              <dt>Naval base</dt>
+              <dd>{p.navalBase} / 10</dd>
+            </div>
+          )}
           <div title="Victory points: weigh in war score, peace terms and capitulation (the province is worth 1 + its victory points)">
             <dt>Victory points</dt>
             <dd>{victoryPointsOf(state, p)}</dd>

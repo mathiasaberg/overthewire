@@ -1,3 +1,4 @@
+import { haltFleet, mergeFleets, moveFleet, renameFleet, setFleetMission, splitFleet } from "./naval.js";
 import { addToArmy, createArmy, disbandArmy, removeFromArmy, renameArmy, setArmyLeader } from "./leaders.js";
 import {
   cancelPact,
@@ -20,7 +21,7 @@ import { proposePeace, respondPeace } from "./peace.js";
 import { cancelProduction, prioritizeProduction, queueBrigade, queueBuilding, queueProduction, setSupplyTarget } from "./production.js";
 import { setMobilization } from "./manpower.js";
 import { cancelTrade, proposeTrade } from "./trade.js";
-import type { BuildingKind, GameState, MobilizationLaw, NationTag, ProvinceId, Resource, UnitId } from "./state.js";
+import type { BuildingKind, FleetMission, GameState, MobilizationLaw, NationTag, ProvinceId, Resource, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
 export type Order =
@@ -57,7 +58,13 @@ export type Order =
   | { type: "addToArmy"; armyId: string; unitIds: UnitId[] }
   | { type: "removeFromArmy"; unitIds: UnitId[] }
   | { type: "setArmyLeader"; armyId: string; leaderId: string | null }
-  | { type: "queueBuilding"; kind: BuildingKind; province: ProvinceId };
+  | { type: "queueBuilding"; kind: BuildingKind; province: ProvinceId }
+  | { type: "moveFleet"; fleetId: string; to: ProvinceId }
+  | { type: "haltFleet"; fleetId: string }
+  | { type: "setFleetMission"; fleetId: string; mission: FleetMission }
+  | { type: "renameFleet"; fleetId: string; name: string }
+  | { type: "mergeFleets"; fleetId: string; intoId: string }
+  | { type: "splitFleet"; fleetId: string; shipIds: string[]; name?: string };
 
 export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reason: string };
 
@@ -103,6 +110,28 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
               : order.type === "removeFromArmy"
                 ? removeFromArmy(state, issuer, order.unitIds)
                 : setArmyLeader(state, issuer, order.armyId, order.leaderId);
+    return err ? { ok: false, reason: err } : { ok: true, events: [] };
+  }
+  if (
+    order.type === "moveFleet" ||
+    order.type === "haltFleet" ||
+    order.type === "setFleetMission" ||
+    order.type === "renameFleet" ||
+    order.type === "mergeFleets" ||
+    order.type === "splitFleet"
+  ) {
+    const err =
+      order.type === "moveFleet"
+        ? moveFleet(state, issuer, order.fleetId, order.to)
+        : order.type === "haltFleet"
+          ? haltFleet(state, issuer, order.fleetId)
+          : order.type === "setFleetMission"
+            ? setFleetMission(state, issuer, order.fleetId, order.mission)
+            : order.type === "renameFleet"
+              ? renameFleet(state, issuer, order.fleetId, order.name)
+              : order.type === "mergeFleets"
+                ? mergeFleets(state, issuer, order.fleetId, order.intoId)
+                : splitFleet(state, issuer, order.fleetId, order.shipIds, order.name);
     return err ? { ok: false, reason: err } : { ok: true, events: [] };
   }
   if (order.type === "queueBuilding") {

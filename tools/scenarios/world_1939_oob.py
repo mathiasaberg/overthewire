@@ -20,6 +20,8 @@ import math
 import os
 import sys
 
+from world_navy import navy
+
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 SCEN = os.path.join(ROOT, "packages/data/scenarios/world_1939/scenario.json")
 PROV = os.path.join(ROOT, "packages/data/maps/world/provinces.json")
@@ -997,6 +999,21 @@ def main():
             n["quality"] = QUALITY[n["tag"]]
         else:
             n.pop("quality", None)
+    # Marinbaser och flottor 1939 (world_navy.py).
+    by_id = {p["id"]: p for p in provs}
+
+    def owner_of(pid):
+        return setup.get(pid, {}).get("owner") or by_id[pid]["owner1939"]
+
+    for entry in setup.values():
+        entry.pop("navalBase", None)
+    bases, fleets, naval_warn = navy(provs, owner_of, {n["tag"] for n in scen["nations"]}, scen.get("militaryAccess", []) + [["ENG", "CAN"]])
+    for pid, lvl in sorted(bases.items()):
+        setup.setdefault(pid, {})["navalBase"] = lvl
+    scen["provinces"] = setup
+    scen["fleets"] = fleets
+    problems.extend(naval_warn)
+
     with open(SCEN, "w") as f:
         json.dump(scen, f, indent=1, ensure_ascii=False)
         f.write("\n")
@@ -1005,6 +1022,7 @@ def main():
     for u in units:
         count[u["owner"]] = count.get(u["owner"], 0) + 1
     print(f"Befästningar: {len(forts)} provinser")
+    print(f"Marinbaser: {len(bases)}, flottor: {len(fleets)} med {sum(len(f['ships']) for f in fleets)} flottiljer")
     print(f"{len(units)} enheter:", ", ".join(f"{t} {c}" for t, c in sorted(count.items(), key=lambda x: -x[1])))
     for p in problems:
         print("VARNING:", p, file=sys.stderr)

@@ -215,6 +215,18 @@ Panelen **Diplomacy** (N) visar neutralitet, fraktioner och alla nationer. Kartl
   - industri +1 IC: 500 IC-dagar, minst 120 dagar (högst 15 IC per provins)
 - Förloras provinsen innan bygget är klart är investeringen förlorad. AI:n bygger inte provinsbyggen än. Luftvärn och radar kommer med flyget.
 
+## Flottan
+
+Flottan byggs i steg (se `plan/design-flotta-flyg.md`). Steg 1 är klart: flottor som kan seglas, byggas och organiseras. Sjöslag, konvojer, landstigning och marin AI kommer i nästa steg.
+
+- **Havszoner** (491 namngivna) och **marinbaser** (81 historiska, nivå 1–10; provinspanelen visar nivån). Flottor rör sig mellan havszoner och in i egna och allierade marinbaser (även med passage).
+- **Fartygstyper** (`packages/data/ship_types.json`): slagskepp, slagkryssare, hangarfartyg, tunga och lätta kryssare, jagarflottiljer, ubåtsflottiljer och trupptransporter, med sjöanfall, ubåtsanfall, konvojanfall, kustbombardemang, luftvärn, försvar, upptäckt, synlighet, fart, räckvidd, pris och olja.
+- **Flottorna 1939:** 60 flottor med 254 flottiljer för 25 nationer (Home Fleet i Scapa Flow, Kriegsmarine i Wilhelmshaven och Kiel, Rengō Kantai i Kure, US Battle Force i San Diego …).
+- **Rörelse:** välj en flottcounter på havet eller i hamn och högerklicka på en havszon eller en vänlig marinbas. Farten är den långsammaste flottiljens. **Räckvidden** räknas som sjöväg från flottans bas; går flottan in i en annan bas blir den nya basen. En hamn som faller tömmer flottorna ut till sjöss.
+- **Flottpanelen:** bas, fart, räckvidd, oljeförbrukning, uppdrag (patrull, konvojräder, eskort, i hamn – används från steg 2), flottiljerna med styrka och organisation, *Detach* för markerade flottiljer, sammanslagning med andra flottor på samma plats, byt namn genom att klicka på namnet. Klick på en counter med flera flottor bläddrar mellan dem.
+- **Olja:** full förbrukning under gång, halv till sjöss, ingen i hamn.
+- **Bygg fartyg** under *Ships* i produktionspanelen; de sjösätts i nationens största egna marinbas som en egen flotta.
+
 ## Arméer och generaler
 
 - **Arméer (kampgrupper)** är namngivna grupper av divisioner. Välj divisioner och välj "+ New army" eller en befintlig armé i Army-väljaren i sidopanelen, eller använd fönstret **Armies** (O). Där byter man namn (klicka på namnet), sätter general, väljer arméns divisioner på kartan och upplöser arméer.

@@ -1,6 +1,7 @@
 import { runAI } from "./ai.js";
 import { checkCapitulations } from "./capitulation.js";
 import { leaderOrgRecovery, maintainArmies, runAIArmies } from "./leaders.js";
+import { evictFleets, moveFleets } from "./naval.js";
 import { brigadeOf, ENTRENCH_DAYS, inBattle, resolveBattles } from "./combat.js";
 import { processEvents } from "./events.js";
 import { processPeace, runAIPeace } from "./peace.js";
@@ -47,6 +48,7 @@ export type SimEvent =
   | { type: "accessRevoked"; guest: NationTag; host: NationTag }
   | { type: "techResearched"; nation: NationTag; tech: string }
   | { type: "brigadeAttached"; unitId: UnitId; owner: NationTag; brigade: string }
+  | { type: "shipLaunched"; fleetId: string; owner: NationTag; name: string; province: ProvinceId }
   | { type: "buildingCompleted"; owner: NationTag; province: ProvinceId; kind: BuildingKind; level: number }
   | { type: "newDay"; tick: number };
 
@@ -69,6 +71,9 @@ export function step(state: GameState): SimEvent[] {
 
   // 1. Strider.
   resolveBattles(state, events);
+
+  // 2a. Flottorna rör sig mellan havszoner och hamnar.
+  moveFleets(state);
 
   // 2. Rörelse. Sorterad iteration för determinism.
   // Vilka nationer har enheter i varje provins (uppdateras när enheter flyttar).
@@ -160,6 +165,7 @@ export function step(state: GameState): SimEvent[] {
   processDiplo(state, events);
   if (newDay) {
     maintainArmies(state);
+    evictFleets(state);
     checkCapitulations(state, events);
     runAIPeace(state, events);
     runEconomy(state, events);

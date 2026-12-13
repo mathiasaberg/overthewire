@@ -65,6 +65,8 @@ export const ProvinceSetupSchema = z.object({
   victoryPoints: z.number().int().min(0).optional(),
   /** Befästningar 0–10 (Maginotlinjen, Westwall, Mannerheimlinjen …). */
   fort: z.number().int().min(0).max(10).optional(),
+  /** Marinbas 0–10. */
+  navalBase: z.number().int().min(0).max(10).optional(),
   /** Flodhamn som kan ta emot sjöförsörjning trots att provinsen saknar kust (t.ex. Yangtze till Wuhan). */
   port: z.boolean().optional(),
 });
@@ -155,6 +157,47 @@ export const TechnologySchema = z
   .strict();
 export type TechnologyData = z.infer<typeof TechnologySchema>;
 
+/** En fartygstyp (ship_types.json). */
+export const ShipTypeSchema = z
+  .object({
+    id: z.string().regex(/^[a-z_]+$/),
+    name: z.string(),
+    short: z.string().max(3),
+    role: z.enum(["capital", "carrier", "cruiser", "screen", "submarine", "transport"]),
+    seaAttack: z.number().min(0),
+    subAttack: z.number().min(0),
+    convoyAttack: z.number().min(0),
+    shoreBombard: z.number().min(0),
+    airAttack: z.number().min(0),
+    seaDefense: z.number().min(0),
+    airDefense: z.number().min(0),
+    detection: z.number().min(0),
+    visibility: z.number().min(0),
+    speed: z.number().positive(),
+    range: z.number().positive(),
+    maxOrg: z.number().positive(),
+    cost: z.number().positive(),
+    buildDays: z.number().positive(),
+    manpower: z.number().min(0),
+    oilUse: z.number().min(0),
+    capacity: z.number().int().min(1).optional(),
+    requires: z.string().optional(),
+  })
+  .strict();
+export type ShipTypeData = z.infer<typeof ShipTypeSchema>;
+
+/** En flotta i scenariot: flottiljer med typ och namn, i en marinbas (eller en havszon). */
+export const FleetSetupSchema = z.object({
+  owner: z.string().regex(/^[A-Z]{3}$/),
+  name: z.string(),
+  /** Marinbas (provins). */
+  base: z.string(),
+  /** Havszon om flottan börjar till sjöss; annars ligger den i basen. */
+  at: z.string().optional(),
+  ships: z.array(z.object({ type: z.string(), name: z.string() })).min(1),
+});
+export type FleetSetup = z.infer<typeof FleetSetupSchema>;
+
 /** En general (leaders.yaml). Skicklighet och egenskaper är egna bedömningar. */
 export const LeaderSchema = z
   .object({
@@ -240,6 +283,8 @@ export const ScenarioSchema = z.object({
   /** Avvikelser från kartans standardvärden, per provins-id. */
   provinces: z.record(provinceId, ProvinceSetupSchema).default({}),
   units: z.array(UnitSchema),
+  /** Flottor 1939 (se plan/design-flotta-flyg.md). */
+  fleets: z.array(FleetSetupSchema).default([]),
   /** "Historisk AI" som standard (kan ändras i lobbyn senare). */
   historicalAI: z.boolean().default(true),
   /** Krig som pågår vid start, som par av nationstaggar. */

@@ -37,6 +37,13 @@ Startdatum 1 september 1939. Stridsordningen genereras av `tools/scenarios/world
 - **Historisk AI-återhållsamhet** (`aiHold`): låtsaskriget i väst fram till Fall Gelb, och Kinas
   defensiva strategi utom under vinteroffensiven.
 
+## Flottorna 1939
+
+- Marinbaser och flottor finns i `tools/scenarios/world_navy.py`. Baserna anges med koordinater och placeras på närmaste kustprovins (i basens land när det anges).
+- Kapitalfartyg (slagskepp, slagkryssare) och hangarfartyg är egna namngivna flottiljer med den status de hade i september 1939. Fartyg som togs i tjänst senare (Bismarck, Tirpitz, Littorio, Vittorio Veneto, Yamato, Shōkaku, Wasp …) finns inte från start.
+- Kryssare är grupperade i eskadrar, jagare och ubåtar i flottiljer; antalet flottiljer är avvägt mot flottornas storlek (Royal Navy och US Navy störst, sedan Japan, Frankrike och Italien), inte ett fartyg per flottilj.
+- Fördelningen på baser följer huvuddragen (Home Fleet i Scapa Flow, Mediterranean Fleet i Alexandria, US Battle Force på västkusten, Rengō Kantai i Kure osv.) och är förenklad. Tyska fickslagskepp räknas som tunga kryssare; svenska, finska och norska pansarskepp likaså.
+
 ## Källor
 
 - Wikipedia: *German order of battle for the invasion of Poland*; *Polish army order of battle in 1939*;

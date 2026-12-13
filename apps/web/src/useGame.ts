@@ -130,6 +130,8 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       );
     case "accessRevoked":
       return e.guest === you || e.host === you ? entry(`${nation(e.host)} revoked military access for ${nation(e.guest)}`, e.guest === you ? "bad" : "info") : null;
+    case "shipLaunched":
+      return e.owner === you ? entry(`Ship launched: ${e.name} in ${province(e.province)}`, "good") : null;
     case "buildingCompleted":
       return e.owner === you
         ? entry(

@@ -627,3 +627,26 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .buildicon.b-industry { background: linear-gradient(#5b5b5b, #5b5b5b) 2px 6px / 12px 10px no-repeat, linear-gradient(#5b5b5b, #5b5b5b) 10px 0 / 3px 8px no-repeat; }
 .prodqueue .buildicon { width: 26px; height: 18px; }
 .prodqueue .buildicon.b-industry { background-size: 18px 12px, 4px 8px; background-position: 4px 6px, 16px 0; }
+
+/* --- Flottan ------------------------------------------------------------------ */
+.shiprole {
+  display: inline-block; min-width: 24px; padding: 1px 3px; border-radius: 3px; text-align: center;
+  font: bold 10px system-ui, sans-serif; color: #f3ecd8; background: #2f4a63; flex-shrink: 0;
+}
+.shiprole.r-capital { background: #3a3f52; }
+.shiprole.r-carrier { background: #5a4a2a; }
+.shiprole.r-cruiser { background: #3b5a6b; }
+.shiprole.r-screen { background: #4f6b7a; }
+.shiprole.r-submarine { background: #2c3a2c; }
+.shiprole.r-transport { background: #6b5b3b; }
+.shiplist { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.shiplist li { display: flex; align-items: center; gap: 6px; font-size: 0.9em; }
+.shiplist .shipname { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shiplist .shipbar { position: relative; width: 60px; height: 8px; flex-shrink: 0; background: rgba(43, 42, 36, 0.15); border-radius: 2px; overflow: hidden; }
+.shiplist .shipbar > span { position: absolute; left: 0; top: 0; height: 4px; background: #c57a3a; }
+.shiplist .shipbar > span.org { top: 4px; background: #5f8a4f; }
+.shiplist .shippct { width: 34px; text-align: right; font-size: 0.85em; font-variant-numeric: tabular-nums; opacity: 0.8; }
+.shiplist input { margin: 0; }
+.fleetlist { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
+.fleetlist .chip { width: 100%; justify-content: flex-start; }
+.prodtypes .shiprole { margin-right: 4px; }

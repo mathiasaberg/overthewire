@@ -2,7 +2,7 @@
  * Ritning av counters (enhetsbrickor) i NATO-liknande stil.
  * En counter representerar en stapel: alla enheter från samma nation i en provins.
  */
-import type { GameState, Unit, UnitSymbol } from "@otw/sim";
+import type { Fleet, GameState, ShipType, Unit, UnitSymbol } from "@otw/sim";
 import type { UnitActivity } from "../status.js";
 
 export const COUNTER_W = 44;
@@ -367,5 +367,97 @@ export function drawBattleMarker(ctx: CanvasRenderingContext2D, x: number, y: nu
   ctx.moveTo(x + 6, y + 2);
   ctx.lineTo(x + 2, y + 6);
   ctx.stroke();
+  ctx.restore();
+}
+
+/** Ritordning för vilken fartygsroll som visas på en flottcounter. */
+const ROLE_PRIORITY: Record<string, number> = { carrier: 0, capital: 1, cruiser: 2, screen: 3, submarine: 4, transport: 5 };
+
+/** Flottiljen som representerar en grupp flottor på countern (hangarfartyg före slagskepp osv.). */
+export function leadShipType(state: GameState, fleets: Fleet[]): ShipType | undefined {
+  let best: ShipType | undefined;
+  for (const f of fleets)
+    for (const s of f.ships) {
+      const t = state.shipTypes?.[s.type];
+      if (t && (!best || (ROLE_PRIORITY[t.role] ?? 9) < (ROLE_PRIORITY[best.role] ?? 9))) best = t;
+    }
+  return best;
+}
+
+/**
+ * Flottcounter: samma format som divisionernas, med en fartygssiluett och typbeteckning
+ * (BB, CV, DD …), antal flottiljer och ett märke med antalet flottor om de är flera.
+ */
+export function drawFleetCounter(
+  ctx: CanvasRenderingContext2D,
+  ox: number,
+  oy: number,
+  style: { scale: number; color: string; short: string; ships: number; fleets: number; strength: number; selected: boolean; own: boolean; inPort: boolean; submarine: boolean },
+) {
+  ctx.save();
+  ctx.translate(ox, oy);
+  ctx.scale(style.scale, style.scale);
+  const W = COUNTER_W, H = COUNTER_H;
+  // Flera flottor: brickor bakom, som divisionernas stapeleffekt.
+  for (let i = Math.min(2, style.fleets - 1); i >= 1; i--) {
+    ctx.fillStyle = style.color;
+    ctx.fillRect(3 * i, -3 * i, W, H);
+    ctx.fillStyle = `rgba(0,0,0,${0.12 * i})`;
+    ctx.fillRect(3 * i, -3 * i, W, H);
+    ctx.strokeStyle = "#1d1b16";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(3 * i, -3 * i, W, H);
+  }
+  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  ctx.fillRect(2, 2, W, H);
+  ctx.fillStyle = style.color;
+  ctx.fillRect(0, 0, W, H);
+  // Havsblå list nertill skiljer flottor från divisioner.
+  ctx.fillStyle = style.inPort ? "rgba(40, 60, 80, 0.45)" : "rgba(30, 70, 110, 0.7)";
+  ctx.fillRect(0, H - 6, W, 6);
+  ctx.lineWidth = style.selected ? 3 : style.own ? 1.6 : 1;
+  ctx.strokeStyle = style.selected ? "#f5e663" : "#1d1b16";
+  ctx.strokeRect(0, 0, W, H);
+  // Siluett: skrov med överbyggnad (ubåt: lågt skrov med torn).
+  ctx.fillStyle = "#f3ecd8";
+  ctx.strokeStyle = "#1d1b16";
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  if (style.submarine) {
+    ctx.ellipse(13, 13, 9, 2.6, 0, 0, Math.PI * 2);
+    ctx.rect(11, 8, 4, 3.5);
+  } else {
+    ctx.moveTo(3, 11);
+    ctx.lineTo(24, 11);
+    ctx.lineTo(21, 16);
+    ctx.lineTo(6, 16);
+    ctx.closePath();
+    ctx.rect(10, 7, 7, 4);
+    ctx.rect(13, 4, 2, 3);
+  }
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#f3ecd8";
+  ctx.font = "bold 8px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(style.short, 13.5, H - 7.5);
+  ctx.font = "bold 11px system-ui, sans-serif";
+  ctx.fillText(String(style.ships), 35, 12);
+  // Styrka (snitt) som stapel.
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.fillRect(28, 15, 13, 3);
+  ctx.fillStyle = style.strength > 0.6 ? "#7fc46a" : style.strength > 0.3 ? "#e0c04a" : "#d0573f";
+  ctx.fillRect(28, 15, 13 * Math.max(0, Math.min(1, style.strength)), 3);
+  if (style.fleets > 1) {
+    ctx.beginPath();
+    ctx.arc(W - 2, -2, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#1d1b16";
+    ctx.fill();
+    ctx.fillStyle = "#f3ecd8";
+    ctx.font = "bold 9px system-ui, sans-serif";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(style.fleets), W - 2, -1.5);
+  }
   ctx.restore();
 }

@@ -15,6 +15,7 @@ import {
   MOBILIZATION,
   supplyUseOf,
   statsOf,
+  type Fleet,
   type GameState,
   type Province,
   type Unit,
@@ -27,11 +28,14 @@ import {
   ResourceSourcesSchema,
   TechnologySchema,
   LeaderSchema,
+  ShipTypeSchema,
   BrigadeTypeSchema,
   type BrigadeTypeData,
   type ResourceSourcesData,
   type TechnologyData,
   type LeaderData,
+  type ShipTypeData,
+  type FleetSetup,
   type UnitTypeData,
   type EventData,
   type MapData,
@@ -77,6 +81,36 @@ export function loadTechnologies(): TechnologyData[] {
   }
 }
 
+export function loadShipTypes(): ShipTypeData[] {
+  try {
+    return ShipTypeSchema.array().parse(JSON.parse(readFileSync(join(ROOT, "ship_types.json"), "utf8")));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw err;
+  }
+}
+
+/** Scenariots flottor → spelets flottor (id:n f001…, flottiljer med full styrka). */
+function fleetsFrom(setups: FleetSetup[], shipTypes: ShipTypeData[]): Record<string, Fleet> {
+  const types = new Map(shipTypes.map((t) => [t.id, t]));
+  const out: Record<string, Fleet> = {};
+  setups.forEach((f, i) => {
+    const id = `f${String(i + 1).padStart(3, "0")}`;
+    out[id] = {
+      id,
+      owner: f.owner,
+      name: f.name,
+      location: f.at ?? f.base,
+      base: f.base,
+      path: [],
+      progress: 0,
+      mission: "patrol",
+      ships: f.ships.map((s, j) => ({ id: `${id}s${j + 1}`, type: s.type, name: s.name, strength: 100, org: types.get(s.type)?.maxOrg ?? 30 })),
+    };
+  });
+  return out;
+}
+
 export function loadLeaders(): LeaderData[] {
   try {
     return LeaderSchema.array().parse(parseYaml(readFileSync(join(ROOT, "leaders.yaml"), "utf8")) ?? []);
@@ -94,6 +128,8 @@ export interface LoadedScenario {
   brigadeTypes?: BrigadeTypeData[];
   /** Generaler (gemensamma; bara de vars nation finns i scenariot används). */
   leaders?: LeaderData[];
+  /** Fartygstyper (gemensamma). */
+  shipTypes?: ShipTypeData[];
   events: EventData[];
   map: MapData;
   unitTypes: UnitTypeData[];
@@ -129,12 +165,18 @@ export function loadScenario(id: string): LoadedScenario {
     technologies: loadTechnologies(),
     brigadeTypes: loadBrigadeTypes(),
     leaders: loadLeaders(),
+    shipTypes: loadShipTypes(),
   };
 }
 
 /** Semantiska kontroller som Zod inte kan göra: referenser, symmetri osv. */
-export function checkScenario({ scenario, events, map, unitTypes, technologies = [], brigadeTypes = [], leaders = [] }: LoadedScenario): string[] {
+export function checkScenario({ scenario, events, map, unitTypes, technologies = [], brigadeTypes = [], leaders = [], shipTypes = [] }: LoadedScenario): string[] {
   const errors: string[] = [];
+  const shipIds = new Set(shipTypes.map((t) => t.id));
+  for (const f of scenario.fleets) {
+    if (!scenario.provinces[f.base]?.navalBase) errors.push(`flotta ${f.name}: ${f.base} har ingen marinbas`);
+    for (const sh of f.ships) if (!shipIds.has(sh.type)) errors.push(`flotta ${f.name}: okänd fartygstyp ${sh.type}`);
+  }
   const leaderIds = new Set<string>();
   for (const l of leaders) {
     if (leaderIds.has(l.id)) errors.push(`general ${l.id}: id finns redan`);
@@ -263,7 +305,17 @@ export function industryFor(cityPop: number, infra: number): number {
 }
 
 /** Skapar ett startläge för simuleringen från karta + scenario. */
-export function createInitialState({ scenario, map, unitTypes, events, resources, technologies = [], brigadeTypes = [], leaders = [] }: LoadedScenario): GameState {
+export function createInitialState({
+  scenario,
+  map,
+  unitTypes,
+  events,
+  resources,
+  technologies = [],
+  brigadeTypes = [],
+  leaders = [],
+  shipTypes = [],
+}: LoadedScenario): GameState {
   const nations = Object.fromEntries(scenario.nations.map((n) => [n.tag, n]));
   const provinces: Record<string, Province> = {};
   for (const p of map.provinces) {
@@ -285,6 +337,8 @@ export function createInitialState({ scenario, map, unitTypes, events, resources
       ...(setup.colonial ? { colonial: true } : {}),
       ...(setup.victoryPoints ? { victoryPoints: setup.victoryPoints } : {}),
       ...(setup.fort ? { fort: setup.fort } : {}),
+      ...(setup.navalBase ? { navalBase: setup.navalBase } : {}),
+      ...(p.seaNeighbors.length ? { seaZones: [...p.seaNeighbors] } : {}),
       x: p.x,
       y: p.y,
       ...(p.lon !== undefined && p.lat !== undefined ? { lon: p.lon, lat: p.lat } : {}),
@@ -307,6 +361,28 @@ export function createInitialState({ scenario, map, unitTypes, events, resources
     kmPerPixel: map.kmPerPixel,
     unitTypes: types,
     ...(brigadeTypes.length > 0 ? { brigadeTypes: Object.fromEntries(brigadeTypes.map((b) => [b.id, { ...b }])) } : {}),
+    ...(map.provinces.some((p) => p.kind === "sea")
+      ? {
+          seaZones: Object.fromEntries(
+            map.provinces
+              .filter((p) => p.kind === "sea")
+              .map((p) => [
+                p.id,
+                {
+                  id: p.id,
+                  name: p.name,
+                  neighbors: [...p.neighbors],
+                  coasts: [...p.seaNeighbors],
+                  x: p.x,
+                  y: p.y,
+                  ...(p.lon !== undefined && p.lat !== undefined ? { lon: p.lon, lat: p.lat } : {}),
+                },
+              ]),
+          ),
+        }
+      : {}),
+    ...(shipTypes.length > 0 ? { shipTypes: Object.fromEntries(shipTypes.map((t) => [t.id, { ...t }])) } : {}),
+    ...(scenario.fleets.length > 0 ? { fleets: fleetsFrom(scenario.fleets, shipTypes) } : {}),
     ...(leaders.some((l) => nations[l.nation])
       ? { leaders: Object.fromEntries(leaders.filter((l) => nations[l.nation]).map((l) => [l.id, { ...l, traits: [...l.traits] }])), armies: {} }
       : {}),
@@ -356,6 +432,7 @@ export function createInitialState({ scenario, map, unitTypes, events, resources
     nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable, capital: n.capital, ...(n.quality !== undefined ? { quality: n.quality } : {}) }])),
     units,
     nextUnitSeq: scenario.units.length + 1,
+    nextFleetSeq: scenario.fleets.length + 1,
   };
   for (const [a, b] of scenario.wars) addWar(state, a, b);
   computeSupply(state);

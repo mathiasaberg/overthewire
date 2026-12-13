@@ -10,6 +10,10 @@ import {
   nextRandom,
   step,
   warScore,
+  newFleet,
+  fleetSpeed,
+  baseDistances,
+  fleetOilUse,
   intelProvinces,
   movementVisible,
   armyOf,
@@ -1460,5 +1464,89 @@ describe("underrättelser", () => {
     expect(movementVisible(s, "GER", s.units.p1!, seen)).toBe(nearA.includes("x"));
     s.units.p1!.location = nearA[0]!;
     expect(movementVisible(s, "GER", s.units.p1!)).toBe(true);
+  });
+});
+
+describe("flottan: grund", () => {
+  /** Testkarta: kusten b (tysk, bas) – zon S1 – zon S2 – kusten x (polsk, bas) och y (polsk, ingen bas). */
+  function navalState() {
+    const s = makeState();
+    s.shipTypes = {
+      destroyer: { id: "destroyer", name: "Destroyer Flotilla", short: "DD", role: "screen", seaAttack: 3, subAttack: 6, convoyAttack: 2, shoreBombard: 1, airAttack: 3, seaDefense: 4, airDefense: 4, detection: 7, visibility: 10, speed: 60, range: 4000, maxOrg: 30, cost: 600, buildDays: 180, manpower: 0.5, oilUse: 1 },
+      battleship: { id: "battleship", name: "Battleship", short: "BB", role: "capital", seaAttack: 18, subAttack: 0, convoyAttack: 2, shoreBombard: 6, airAttack: 4, seaDefense: 20, airDefense: 8, detection: 4, visibility: 30, speed: 30, range: 300, maxOrg: 40, cost: 4500, buildDays: 720, manpower: 2, oilUse: 4 },
+    };
+    const b = s.provinces.b!, x = s.provinces.x!, y = s.provinces.y!;
+    s.seaZones = {
+      S1: { id: "S1", name: "Sea One", neighbors: ["S2"], coasts: ["b"], x: b.x, y: b.y + 50 },
+      S2: { id: "S2", name: "Sea Two", neighbors: ["S1"], coasts: ["x", "y"], x: x.x, y: x.y + 50 },
+    };
+    b.navalBase = 6;
+    b.seaZones = ["S1"];
+    x.navalBase = 4;
+    x.seaZones = ["S2"];
+    y.seaZones = ["S2"];
+    s.fleets = {};
+    newFleet(s, "GER", "Flotte", "b", "b", [
+      { id: "s1", type: "destroyer", name: "1. Zerstörerflottille", strength: 100, org: 30 },
+      { id: "s2", type: "battleship", name: "Schlachtschiff", strength: 100, org: 40 },
+    ]);
+    return s;
+  }
+
+  it("flottan går över havet till en zon inom räckvidd, inte in i fientliga eller baslösa hamnar", () => {
+    const s = navalState();
+    const f = Object.values(s.fleets!)[0]!;
+    expect(fleetSpeed(s, f)).toBe(30);
+    expect(applyOrder(s, "GER", { type: "moveFleet", fleetId: f.id, to: "S1" }).ok).toBe(true);
+    expect(f.path).toEqual(["S1"]);
+    expect(applyOrder(s, "GER", { type: "moveFleet", fleetId: f.id, to: "x" }).ok).toBe(false); // polsk bas
+    expect(applyOrder(s, "GER", { type: "moveFleet", fleetId: f.id, to: "y" }).ok).toBe(false); // ingen bas
+    run(s, 200);
+    expect(f.location).toBe("S1");
+  });
+
+  it("räckvidden räknas från basen; i en ny bas byts basen", () => {
+    const s = navalState();
+    const f = Object.values(s.fleets!)[0]!;
+    const d = baseDistances(s, "b").get("S2")!;
+    expect(d).toBeGreaterThan(0);
+    s.shipTypes!.battleship!.range = d - 1;
+    expect(applyOrder(s, "GER", { type: "moveFleet", fleetId: f.id, to: "S2" }).ok).toBe(false);
+    s.shipTypes!.battleship!.range = d + 1;
+    expect(applyOrder(s, "GER", { type: "moveFleet", fleetId: f.id, to: "S2" }).ok).toBe(true);
+    // Med polsk passage får flottan gå in i Polens bas, som blir ny bas.
+    s.access = [["GER", "POL"]];
+    expect(applyOrder(s, "GER", { type: "moveFleet", fleetId: f.id, to: "x" }).ok).toBe(true);
+    run(s, 24 * 20);
+    expect(f.location).toBe("x");
+    expect(f.base).toBe("x");
+  });
+
+  it("flottor delas och slås ihop; olja dras bara till sjöss", () => {
+    const s = navalState();
+    const f = Object.values(s.fleets!)[0]!;
+    expect(fleetOilUse(s, f)).toBe(0);
+    expect(applyOrder(s, "GER", { type: "splitFleet", fleetId: f.id, shipIds: ["s1"], name: "Zerstörer" }).ok).toBe(true);
+    const dd = Object.values(s.fleets!).find((x) => x.name === "Zerstörer")!;
+    expect(dd.ships.map((x) => x.id)).toEqual(["s1"]);
+    s.fleets![dd.id]!.location = "S1";
+    expect(fleetOilUse(s, dd)).toBe(0.5);
+    expect(applyOrder(s, "GER", { type: "mergeFleets", fleetId: dd.id, intoId: f.id }).ok).toBe(false); // olika platser
+    s.fleets![dd.id]!.location = "b";
+    expect(applyOrder(s, "GER", { type: "mergeFleets", fleetId: dd.id, intoId: f.id }).ok).toBe(true);
+    expect(f.ships).toHaveLength(2);
+  });
+
+  it("fartyg byggs och sjösätts i största basen; en hamn som faller tömmer flottan ut till sjöss", () => {
+    const s = navalState();
+    for (const p of Object.values(s.provinces)) p.industry = 10;
+    economyOf(s, "GER").manpower = 100;
+    expect(applyOrder(s, "GER", { type: "queueProduction", unitType: "destroyer", count: 1 }).ok).toBe(true);
+    const events = run(s, 24 * 200);
+    expect(events.some((e) => e.type === "shipLaunched")).toBe(true);
+    expect(Object.values(s.fleets!).filter((f) => f.owner === "GER")).toHaveLength(2);
+    s.provinces.b!.controller = "POL";
+    run(s, 24);
+    for (const f of Object.values(s.fleets!)) expect(f.location).toBe("S1");
   });
 });

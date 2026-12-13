@@ -1,0 +1,244 @@
+import {
+  fleetOilUse,
+  fleetRange,
+  fleetSpeed,
+  seaStepHours,
+  type Fleet,
+  type FleetMission,
+  type GameState,
+  type NationTag,
+  type Order,
+} from "@otw/sim";
+import { useState } from "react";
+
+/*
+ * Sidopanelen för valda flottor (samma plats på skärmen som divisionernas).
+ * En flotta: uppdrag, bas, fart, räckvidd, olja och flottiljerna (dela av markerade).
+ * Flera flottor på samma plats: lista att välja ur och slå ihop.
+ */
+
+const MISSION_NAMES: Record<FleetMission, string> = {
+  patrol: "Patrol",
+  raid: "Raid convoys",
+  escort: "Escort convoys",
+  port: "Stay in port",
+};
+
+export function placeName(state: GameState, id: string): string {
+  return state.seaZones?.[id]?.name ?? state.provinces[id]?.name ?? id;
+}
+
+function hoursLeft(state: GameState, f: Fleet): number {
+  let h = 0, at = f.location;
+  for (const [i, n] of f.path.entries()) {
+    h += seaStepHours(state, f, at, n) - (i === 0 ? f.progress : 0);
+    at = n;
+  }
+  return h;
+}
+
+function FleetDetails({ state, you, fleet, onOrder }: { state: GameState; you: NationTag; fleet: Fleet; onOrder: (o: Order) => void }) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const own = fleet.owner === you;
+  const others = Object.values(state.fleets ?? {}).filter((f) => f.owner === you && f.id !== fleet.id && f.location === fleet.location);
+  const dest = fleet.path.length ? fleet.path[fleet.path.length - 1]! : null;
+  const h = dest ? hoursLeft(state, fleet) : 0;
+  return (
+    <>
+      <dl className="sidestats">
+        <div>
+          <dt>Base</dt>
+          <dd>{placeName(state, fleet.base)}</dd>
+        </div>
+        <div title="The slowest ship sets the pace">
+          <dt>Speed</dt>
+          <dd>{Math.round(fleetSpeed(state, fleet))} km/h</dd>
+        </div>
+        <div title="How far from its base the fleet can operate (shortest-ranged ship)">
+          <dt>Range</dt>
+          <dd>{Math.round(fleetRange(state, fleet)).toLocaleString("en")} km</dd>
+        </div>
+        <div title="Oil per day: full when sailing, half at sea, none in port">
+          <dt>Oil</dt>
+          <dd>{Math.round(fleetOilUse(state, fleet) * 10) / 10}/day</dd>
+        </div>
+      </dl>
+      <p className="sidenote">
+        {dest ? `Sailing to ${placeName(state, dest)} · ${h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : `${h}h`}` : state.seaZones?.[fleet.location] ? "At sea" : "In port"}
+      </p>
+      {own && (
+        <div className="sideactions">
+          <label className="armypicker" style={{ padding: 0 }}>
+            <span>Mission</span>
+            <select value={fleet.mission} onChange={(e) => onOrder({ type: "setFleetMission", fleetId: fleet.id, mission: e.target.value as FleetMission })}>
+              {(Object.keys(MISSION_NAMES) as FleetMission[]).map((m) => (
+                <option key={m} value={m}>
+                  {MISSION_NAMES[m]}
+                </option>
+              ))}
+            </select>
+          </label>
+          {fleet.location !== fleet.base && (
+            <button className="small" onClick={() => onOrder({ type: "moveFleet", fleetId: fleet.id, to: fleet.base })}>
+              Return to base
+            </button>
+          )}
+          {fleet.path.length > 0 && (
+            <button className="small" onClick={() => onOrder({ type: "haltFleet", fleetId: fleet.id })}>
+              Halt
+            </button>
+          )}
+        </div>
+      )}
+      <h4>
+        Ships ({fleet.ships.length}){own && fleet.ships.length > 1 && " · tick ships to detach"}
+      </h4>
+      <ul className="shiplist">
+        {fleet.ships.map((s) => {
+          const t = state.shipTypes?.[s.type];
+          return (
+            <li key={s.id}>
+              {own && fleet.ships.length > 1 && (
+                <input
+                  type="checkbox"
+                  checked={picked.includes(s.id)}
+                  onChange={(e) => setPicked((p) => (e.target.checked ? [...p, s.id] : p.filter((x) => x !== s.id)))}
+                  aria-label={`Detach ${s.name}`}
+                />
+              )}
+              <span className={`shiprole r-${t?.role ?? "screen"}`} title={t?.name}>
+                {t?.short ?? "?"}
+              </span>
+              <span className="shipname" title={t?.name}>
+                {s.name}
+              </span>
+              <span className="shipbar" title={`Strength ${Math.round(s.strength)}% · organisation ${Math.round(s.org)}/${t?.maxOrg ?? "?"}`}>
+                <span style={{ width: `${Math.round(s.strength)}%` }} />
+                <span className="org" style={{ width: `${Math.round((100 * s.org) / (t?.maxOrg ?? 30))}%` }} />
+              </span>
+              <span className="shippct">{Math.round(s.strength)}%</span>
+            </li>
+          );
+        })}
+      </ul>
+      {own && picked.length > 0 && picked.length < fleet.ships.length && (
+        <div className="sideactions">
+          <button
+            className="small"
+            onClick={() => {
+              onOrder({ type: "splitFleet", fleetId: fleet.id, shipIds: picked });
+              setPicked([]);
+            }}
+          >
+            Detach {picked.length} as new fleet
+          </button>
+        </div>
+      )}
+      {own && others.length > 0 && (
+        <>
+          <h4>Other fleets here</h4>
+          <div className="sideactions">
+            {others.map((o) => (
+              <button key={o.id} className="small" onClick={() => onOrder({ type: "mergeFleets", fleetId: o.id, intoId: fleet.id })}>
+                Merge in {o.name}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+export function FleetPanel({
+  state,
+  you,
+  fleetIds,
+  onOrder,
+  onSelect,
+  onClose,
+}: {
+  state: GameState;
+  you: NationTag;
+  fleetIds: string[];
+  onOrder: (o: Order) => void;
+  onSelect: (ids: string[]) => void;
+  onClose: () => void;
+}) {
+  const fleets = fleetIds.flatMap((id) => state.fleets?.[id] ?? []);
+  const [renaming, setRenaming] = useState<string | null>(null);
+  if (fleets.length === 0) return null;
+  const single = fleets.length === 1 ? fleets[0]! : undefined;
+  const owner = fleets[0]!.owner;
+  const own = owner === you;
+  return (
+    <aside className="sidepanel" aria-label="Fleets">
+      <div className="sidehead">
+        <div className="sidetitle">
+          {single && own && renaming !== null ? (
+            <input
+              className="armyname"
+              autoFocus
+              value={renaming}
+              maxLength={40}
+              onChange={(e) => setRenaming(e.target.value)}
+              onBlur={() => {
+                if (renaming.trim() && renaming !== single.name) onOrder({ type: "renameFleet", fleetId: single.id, name: renaming });
+                setRenaming(null);
+              }}
+              onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+            />
+          ) : (
+            <strong onClick={() => single && own && setRenaming(single.name)} title={own && single ? "Click to rename" : undefined}>
+              {single ? single.name : `${fleets.length} fleets`}
+            </strong>
+          )}
+          <span>
+            <span className="sideflag" style={{ background: state.nations[owner]?.color ?? "#777" }} /> {state.nations[owner]?.name ?? owner} ·{" "}
+            {placeName(state, fleets[0]!.location)}
+          </span>
+        </div>
+        <button onClick={onClose} aria-label="Close" title="Deselect (Esc)">
+          ✕
+        </button>
+      </div>
+      <div className="sidebody">
+        {fleets.length > 1 && (
+          <>
+            <ul className="fleetlist">
+              {fleets.map((f) => (
+                <li key={f.id}>
+                  <button className="chip" onClick={() => onSelect([f.id])}>
+                    <span className="chiptext">
+                      <span className="chipname">{f.name}</span>
+                      <span className="chipstatus">
+                        {f.ships.length} ships{f.path.length > 0 && ` · to ${placeName(state, f.path[f.path.length - 1]!)}`}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {own && (
+              <div className="sideactions">
+                <button
+                  className="small"
+                  onClick={() => {
+                    for (const f of fleets.slice(1)) onOrder({ type: "mergeFleets", fleetId: f.id, intoId: fleets[0]!.id });
+                    onSelect([fleets[0]!.id]);
+                  }}
+                >
+                  Merge all into {fleets[0]!.name}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+        {single && <FleetDetails state={state} you={you} fleet={single} onOrder={onOrder} />}
+        {own && (
+          <p className="sidehint">Right-click a sea zone or a friendly naval base to sail there · click the counter again to cycle fleets</p>
+        )}
+      </div>
+    </aside>
+  );
+}

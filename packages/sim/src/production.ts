@@ -22,6 +22,7 @@
  * Kostnader är i "IC-dagar": en division som kostar 450 tar 450 IC under en dag, eller
  * 15 IC per dag i 30 dagar.
  */
+import { fleetOilUse, launchShip, shipyard } from "./naval.js";
 import { hasAccess, isHostile } from "./diplomacy.js";
 import { lawOf, manpowerCost, manpowerGrowthAll, MOBILIZATION } from "./manpower.js";
 import { oilUseOf, resourceProductionAll, runResources } from "./resources.js";
@@ -186,6 +187,8 @@ export function itemCost(state: GameState, item: Pick<ProductionItem, "type" | "
     const b = BUILDINGS[item.building.kind];
     return { cost: b.cost * costFactor, days: Math.max(1, b.days * timeFactor), manpower: 0 };
   }
+  const ship = state.shipTypes?.[item.type];
+  if (ship && !item.attachTo) return { cost: ship.cost * costFactor, days: Math.max(1, ship.buildDays * timeFactor), manpower: ship.manpower };
   if (item.attachTo) {
     const b = state.brigadeTypes?.[item.type];
     return { cost: (b?.cost ?? 150) * costFactor, days: Math.max(1, (b?.buildDays ?? 20) * timeFactor), manpower: b?.manpower ?? 0 };
@@ -201,10 +204,18 @@ export function itemCost(state: GameState, item: Pick<ProductionItem, "type" | "
 
 /** Varför nationen inte kan bygga typen (engelska), eller null. */
 export function buildBlocker(state: GameState, tag: NationTag, type: UnitTypeId, brigade?: string): string | null {
-  const t = state.unitTypes[type];
-  if (!t) return "Unknown unit type";
   const done = state.research?.[tag]?.done ?? [];
   const needs = (id: string | undefined) => (id && state.technologies?.[id] && !done.includes(id) ? id : null);
+  const ship = state.shipTypes?.[type];
+  if (ship) {
+    if (brigade) return "Ships cannot have brigades";
+    const m = needs(ship.requires);
+    if (m) return `Requires ${state.technologies![m]!.name}`;
+    if (!shipyard(state, tag)) return "You have no naval base to build ships in";
+    return null;
+  }
+  const t = state.unitTypes[type];
+  if (!t) return "Unknown unit type";
   const missing = needs(t.requires);
   if (missing) return `Requires ${state.technologies![missing]!.name}`;
   if (brigade) {
@@ -316,6 +327,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       const level = state.supply?.[tag]?.[u.location] ?? 0;
       oilNeed += oilUseOf(state, u, level, fighting.has(u.id) || u.path.length > 0);
     }
+    for (const f of Object.values(state.fleets ?? {})) if (f.owner === tag) oilNeed += fleetOilUse(state, f);
     const ic = runResources(state, econ, icBase, resOf.get(tag), oilNeed, techFactor(state, tag, "resourceUse"));
     econ.ic = round1(ic);
 
@@ -412,6 +424,14 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
           u.brigade = item.type;
           events.push({ type: "brigadeAttached", unitId: u.id, owner: tag, brigade: item.type });
         }
+        continue;
+      }
+      if (state.shipTypes?.[item.type]) {
+        // Fartyg sjösätts i nationens största marinbas, som en egen flotta.
+        const fleet = launchShip(state, tag, item.type, econ.built);
+        if (!fleet) continue; // ingen bas just nu – vänta
+        econ.queue.splice(econ.queue.indexOf(item), 1);
+        events.push({ type: "shipLaunched", fleetId: fleet.id, owner: tag, name: fleet.name, province: fleet.location });
         continue;
       }
       const where = deployLocation(state, tag);

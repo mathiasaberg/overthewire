@@ -36,6 +36,10 @@ export interface Province {
   victoryPoints?: number;
   /** Befästningar 0–10 (se combat.ts och BUILDINGS i production.ts). */
   fort?: number;
+  /** Marinbas 0–10 (flottor kan ligga och repareras här; se naval.ts). */
+  navalBase?: number;
+  /** Angränsande havszoner (kustprovinser). */
+  seaZones?: ProvinceId[];
   /** Råvaruproduktion per dag (se resources.ts). */
   resources?: Partial<Record<Resource, number>>;
   /** Befolkning i tusental (ger arbetskraft till ägaren). */
@@ -483,6 +487,96 @@ export interface GameSettings {
   historicalAI: boolean;
 }
 
+/** En havszon (se naval.ts). Hålls skild från provinserna, som alla är land. */
+export interface SeaZone {
+  id: ProvinceId;
+  name: string;
+  /** Angränsande havszoner. */
+  neighbors: ProvinceId[];
+  /** Angränsande kustprovinser. */
+  coasts: ProvinceId[];
+  x: number;
+  y: number;
+  lon?: number;
+  lat?: number;
+}
+
+/** Fartygstypens roll (styr symbol, strid och vad den kan göra). */
+export type ShipRole = "capital" | "carrier" | "cruiser" | "screen" | "submarine" | "transport";
+
+/** En fartygstyp (flottilj), från ship_types.json. */
+export interface ShipType {
+  id: string;
+  name: string;
+  /** Kort beteckning på countern, t.ex. BB, CV, DD. */
+  short: string;
+  role: ShipRole;
+  /** Anfall mot ytfartyg. */
+  seaAttack: number;
+  /** Anfall mot ubåtar. */
+  subAttack: number;
+  /** Anfall mot konvojer (räder). */
+  convoyAttack: number;
+  /** Kustbombardemang. */
+  shoreBombard: number;
+  /** Luftvärn (anfall mot flyg). */
+  airAttack: number;
+  /** Försvar mot sjöanfall. */
+  seaDefense: number;
+  /** Försvar mot flyganfall. */
+  airDefense: number;
+  /** Förmåga att upptäcka andra fartyg. */
+  detection: number;
+  /** Hur lätt flottiljen upptäcks. */
+  visibility: number;
+  /** Fart i km/h. */
+  speed: number;
+  /** Räckvidd från basen i km. */
+  range: number;
+  maxOrg: number;
+  /** Pris i IC-dagar och minsta byggtid i dagar. */
+  cost: number;
+  buildDays: number;
+  /** Arbetskraft i tusental. */
+  manpower: number;
+  /** Olja per dag under gång (hälften till sjöss stillastående, inget i hamn). */
+  oilUse: number;
+  /** Divisioner som kan transporteras (trupptransport). */
+  capacity?: number;
+  /** Teknik som krävs för att bygga typen. */
+  requires?: string;
+}
+
+/** En flottilj (ett fartyg eller en grupp små fartyg) i en flotta. */
+export interface Ship {
+  id: string;
+  type: string;
+  name: string;
+  /** Styrka 0–100. */
+  strength: number;
+  org: number;
+  experience?: number;
+}
+
+/** Flottans uppdrag (används av sjöslag och konvojer i senare steg). */
+export type FleetMission = "patrol" | "raid" | "escort" | "port";
+
+/** En flotta: flottiljer som rör sig tillsammans mellan havszoner och hamnar. */
+export interface Fleet {
+  id: string;
+  owner: NationTag;
+  name: string;
+  /** Havszon, eller provins med marinbas när flottan ligger i hamn. */
+  location: ProvinceId;
+  /** Marinbasen flottan hör till (räckvidden räknas därifrån). */
+  base: ProvinceId;
+  /** Återstående väg (havszoner och hamnar), exklusive nuvarande plats. */
+  path: ProvinceId[];
+  progress: number;
+  mission: FleetMission;
+  ships: Ship[];
+}
+
 /** Egenskaper hos en general (se leaders.ts). */
 export type LeaderTrait = "panzer_leader" | "offensive_doctrine" | "defensive_doctrine" | "mountaineer" | "organiser";
 
@@ -587,4 +681,11 @@ export interface GameState {
   /** Arméer och kampgrupper (se leaders.ts). */
   armies?: Record<string, Army>;
   nextArmy?: number;
+  /** Havszoner (statiskt, från kartan). */
+  seaZones?: Record<ProvinceId, SeaZone>;
+  /** Fartygstyper. */
+  shipTypes?: Record<string, ShipType>;
+  /** Flottor. */
+  fleets?: Record<string, Fleet>;
+  nextFleetSeq?: number;
 }

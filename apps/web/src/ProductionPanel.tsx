@@ -15,6 +15,7 @@ import {
   type NationTag,
   type Order,
   BUILDINGS,
+  shipyard,
 } from "@otw/sim";
 
 /** IC från handel per dag (positivt för export, negativt för import). */
@@ -191,6 +192,7 @@ export function ProductionPanel({
         <ul className="prodqueue">
           {queue.map((q, i) => {
             const t = q.attachTo || q.building ? undefined : state.unitTypes[q.type];
+            const ship = !q.attachTo && !q.building ? state.shipTypes?.[q.type] : undefined;
             const b = q.attachTo ? state.brigadeTypes?.[q.type] : q.brigade ? state.brigadeTypes?.[q.brigade] : undefined;
             const { cost } = itemCost(state, q, you);
             const left = Math.max(0, cost - q.progress);
@@ -199,12 +201,16 @@ export function ProductionPanel({
               <li key={q.id}>
                 {q.building ? (
                   <span className={`buildicon b-${q.building.kind}`} aria-hidden />
+                ) : ship ? (
+                  <span className={`shiprole r-${ship.role}`}>{ship.short}</span>
                 ) : (
                   <SymbolIcon symbol={t?.symbol ?? state.unitTypes[state.units[q.attachTo ?? ""]?.type ?? ""]?.symbol ?? "infantry"} color={color} />
                 )}
                 <span className="qname">
                   {q.building
                     ? `${BUILDINGS[q.building.kind].name} in ${state.provinces[q.building.province]?.name ?? q.building.province}`
+                    : ship
+                      ? ship.name
                     : q.attachTo
                     ? `${b?.name ?? q.type} for ${state.units[q.attachTo]?.name ?? "a lost division"}`
                     : `${t?.name ?? q.type}${b ? ` + ${b.name.replace(/ Brigade$/, "")}` : ""}`}
@@ -281,6 +287,37 @@ export function ProductionPanel({
           );
         })}
       </ul>
+      {state.shipTypes && (
+        <>
+          <h3>Ships</h3>
+          {shipyard(state, you) ? (
+            <ul className="prodtypes">
+              {Object.values(state.shipTypes).map((t) => {
+                const c = itemCost(state, { type: t.id }, you);
+                const blocked = buildBlocker(state, you, t.id);
+                const short = blocked ?? (manpower < c.manpower ? `Not enough manpower (${c.manpower}k needed)` : undefined);
+                return (
+                  <li key={t.id}>
+                    <span className={`shiprole r-${t.role}`} title={t.name}>
+                      {t.short}
+                    </span>
+                    <span className="qname">{t.name}</span>
+                    <span className="tcost" title="Cost in IC-days · manpower · shortest build time">
+                      {Math.round(c.cost)} IC·d · {c.manpower}k men · min {Math.round(c.days)} d
+                    </span>
+                    <button disabled={!!short} title={short} onClick={() => onOrder({ type: "queueProduction", unitType: t.id, count: 1 })}>
+                      +1
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="prodnote">You have no naval base to build ships in.</p>
+          )}
+          <p className="prodnote">New ships are launched in {shipyard(state, you) ? state.provinces[shipyard(state, you)!]?.name : "–"} as a fleet of their own.</p>
+        </>
+      )}
       <label className="prodnote showlocked">
         <input type="checkbox" checked={showLocked} onChange={(e) => setShowLocked(e.target.checked)} /> Show types that need technology
       </label>

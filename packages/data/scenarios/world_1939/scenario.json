@@ -1781,7 +1781,8 @@
   },
   "aden": {
    "industry": 0.86,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 4
   },
   "adrar": {
    "industry": 0.06,
@@ -2018,7 +2019,8 @@
   },
   "amsterdam": {
    "industry": 2.76,
-   "victoryPoints": 10
+   "victoryPoints": 10,
+   "navalBase": 6
   },
   "anadyr": {
    "industry": 0.15
@@ -2220,7 +2222,8 @@
   },
   "asmara": {
    "industry": 0.7,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 4
   },
   "assab": {
    "industry": 0.22,
@@ -2683,7 +2686,8 @@
   "bombay": {
    "industry": 0.86,
    "colonial": true,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 4
   },
   "bonaire": {
    "industry": 0.06,
@@ -2717,7 +2721,8 @@
    "industry": 0.07
   },
   "boston": {
-   "industry": 4.26
+   "industry": 4.26,
+   "navalBase": 6
   },
   "boulia": {
    "industry": 0.11
@@ -2779,7 +2784,8 @@
    "industry": 3.32
   },
   "brest": {
-   "industry": 0.56
+   "industry": 0.56,
+   "navalBase": 10
   },
   "brest_ii": {
    "industry": 0.16
@@ -2897,7 +2903,8 @@
    "industry": 0.56
   },
   "cagliari": {
-   "industry": 1.4
+   "industry": 1.4,
+   "navalBase": 4
   },
   "cairns": {
    "industry": 0.29
@@ -2950,7 +2957,8 @@
   },
   "casablanca": {
    "industry": 0.84,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 4
   },
   "casper": {
    "industry": 0.85
@@ -3021,7 +3029,8 @@
    "industry": 1.68
   },
   "charleston": {
-   "industry": 1.6
+   "industry": 1.6,
+   "navalBase": 4
   },
   "charleville": {
    "industry": 0.11
@@ -3064,7 +3073,8 @@
    "colonial": true
   },
   "cherbourg": {
-   "industry": 0.56
+   "industry": 0.56,
+   "navalBase": 6
   },
   "cherkasy": {
    "industry": 0.15
@@ -3190,7 +3200,8 @@
   },
   "colombo": {
    "industry": 0.32,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 6
   },
   "colorado_springs": {
    "industry": 1.6
@@ -3203,7 +3214,8 @@
    "colonial": true
   },
   "constanta": {
-   "industry": 0.59
+   "industry": 0.59,
+   "navalBase": 4
   },
   "constantine": {
    "industry": 0.52,
@@ -3255,7 +3267,8 @@
   },
   "dakar": {
    "industry": 0.84,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 4
   },
   "dalarna": {
    "industry": 0.37
@@ -3489,7 +3502,8 @@
    "industry": 0.11
   },
   "edinburgh": {
-   "industry": 1.8
+   "industry": 1.8,
+   "navalBase": 6
   },
   "edmonton": {
    "industry": 2.07
@@ -3646,7 +3660,8 @@
    "industry": 0.85
   },
   "flensburg": {
-   "industry": 1.06
+   "industry": 1.06,
+   "navalBase": 10
   },
   "florence": {
    "industry": 3.73
@@ -3692,7 +3707,8 @@
   },
   "freetown": {
    "industry": 0.54,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 4
   },
   "freiburg": {
    "industry": 1.99,
@@ -3723,7 +3739,8 @@
    "industry": 1.45
   },
   "fukuoka": {
-   "industry": 3.86
+   "industry": 3.86,
+   "navalBase": 10
   },
   "funchal": {
    "industry": 0.14,
@@ -3793,7 +3810,8 @@
    "industry": 1.0
   },
   "gdingen": {
-   "industry": 0.79
+   "industry": 0.79,
+   "navalBase": 4
   },
   "gedaref": {
    "industry": 0.32,
@@ -4075,7 +4093,8 @@
    "industry": 0.24
   },
   "halifax": {
-   "industry": 0.78
+   "industry": 0.78,
+   "navalBase": 6
   },
   "halmstad": {
    "industry": 1.0
@@ -4206,7 +4225,8 @@
    "industry": 0.77
   },
   "hiroshima": {
-   "industry": 3.86
+   "industry": 3.86,
+   "navalBase": 10
   },
   "hiroshima_ii": {
    "industry": 0.29
@@ -4254,7 +4274,8 @@
   "honolulu": {
    "industry": 0.8,
    "colonial": true,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 10
   },
   "hoonah": {
    "industry": 0.1,
@@ -4420,7 +4441,8 @@
    "industry": 0.16
   },
   "inverness": {
-   "industry": 0.22
+   "industry": 0.22,
+   "navalBase": 8
   },
   "ipswich": {
    "industry": 0.57
@@ -4649,7 +4671,8 @@
    "industry": 0.75
   },
   "kalmar": {
-   "industry": 0.37
+   "industry": 0.37,
+   "navalBase": 6
   },
   "kalmyk": {
    "industry": 0.15
@@ -4722,7 +4745,8 @@
   },
   "kaohsiung": {
    "industry": 1.16,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 4
   },
   "kaolack": {
    "industry": 0.32,
@@ -4973,7 +4997,8 @@
   },
   "konigsberg": {
    "industry": 1.99,
-   "victoryPoints": 3
+   "victoryPoints": 3,
+   "navalBase": 4
   },
   "konotop": {
    "industry": 0.4
@@ -4986,7 +5011,8 @@
   },
   "kos": {
    "industry": 0.08,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 4
   },
   "kosice": {
    "industry": 1.31
@@ -5209,7 +5235,8 @@
   },
   "leningrad": {
    "industry": 2.02,
-   "victoryPoints": 15
+   "victoryPoints": 15,
+   "navalBase": 8
   },
   "leningrad_ii": {
    "industry": 0.15
@@ -5347,7 +5374,8 @@
   },
   "los_angeles": {
    "industry": 4.26,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 10
   },
   "louangphrabang": {
    "industry": 0.17,
@@ -5409,7 +5437,8 @@
    "colonial": true
   },
   "lugo": {
-   "industry": 0.1
+   "industry": 0.1,
+   "navalBase": 6
   },
   "luhans_k": {
    "industry": 0.15
@@ -5660,7 +5689,8 @@
   },
   "marseille": {
    "industry": 2.8,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 10
   },
   "masbate": {
    "industry": 0.04
@@ -5763,13 +5793,15 @@
   },
   "mellie_a": {
    "industry": 0.06,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 8
   },
   "melun": {
    "industry": 1.05
   },
   "memel": {
-   "industry": 1.06
+   "industry": 1.06,
+   "navalBase": 2
   },
   "memphis": {
    "industry": 4.26
@@ -5936,7 +5968,8 @@
    "colonial": true
   },
   "morbihan": {
-   "industry": 0.21
+   "industry": 0.21,
+   "navalBase": 4
   },
   "mordovia": {
    "industry": 0.15
@@ -6010,11 +6043,13 @@
    "victoryPoints": 5
   },
   "murcia": {
-   "industry": 0.51
+   "industry": 0.51,
+   "navalBase": 6
   },
   "murmansk": {
    "industry": 0.75,
-   "victoryPoints": 3
+   "victoryPoints": 3,
+   "navalBase": 4
   },
   "murmansk_ii": {
    "industry": 0.15
@@ -6117,7 +6152,8 @@
   },
   "naples": {
    "industry": 3.73,
-   "victoryPoints": 3
+   "victoryPoints": 3,
+   "navalBase": 6
   },
   "naryan_mar": {
    "industry": 0.15
@@ -6188,7 +6224,8 @@
   },
   "new_york": {
    "industry": 4.26,
-   "victoryPoints": 10
+   "victoryPoints": 10,
+   "navalBase": 8
   },
   "newcastle": {
    "industry": 1.8
@@ -6528,7 +6565,8 @@
   },
   "oldenburg": {
    "industry": 1.06,
-   "fort": 2
+   "fort": 2,
+   "navalBase": 10
   },
   "olomouc": {
    "industry": 1.06
@@ -6556,7 +6594,8 @@
   },
   "oran": {
    "industry": 0.52,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 6
   },
   "ordzhonikidze": {
    "industry": 0.75
@@ -6763,7 +6802,8 @@
    "industry": 0.11
   },
   "parma": {
-   "industry": 0.28
+   "industry": 0.28,
+   "navalBase": 8
   },
   "partizansk": {
    "industry": 0.15
@@ -6855,7 +6895,8 @@
    "victoryPoints": 5
   },
   "plymouth": {
-   "industry": 1.08
+   "industry": 1.08,
+   "navalBase": 8
   },
   "plzensky": {
    "industry": 0.4
@@ -6930,7 +6971,8 @@
    "colonial": true
   },
   "portsmouth": {
-   "industry": 1.08
+   "industry": 1.08,
+   "navalBase": 10
   },
   "potenza": {
    "industry": 0.75
@@ -7307,7 +7349,8 @@
   "saigon": {
    "industry": 0.84,
    "colonial": true,
-   "victoryPoints": 3
+   "victoryPoints": 3,
+   "navalBase": 4
   },
   "saint_etienne": {
    "industry": 1.05
@@ -7391,7 +7434,8 @@
   },
   "san_francisco": {
    "industry": 4.26,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 8
   },
   "san_juan": {
    "industry": 1.28,
@@ -7479,7 +7523,8 @@
    "industry": 0.16
   },
   "seattle": {
-   "industry": 4.26
+   "industry": 4.26,
+   "navalBase": 8
   },
   "sefra": {
    "industry": 0.17,
@@ -7510,7 +7555,8 @@
   "sevastopol": {
    "industry": 0.75,
    "victoryPoints": 5,
-   "fort": 3
+   "fort": 3,
+   "navalBase": 8
   },
   "severo_kurilsk": {
    "industry": 0.09,
@@ -7581,7 +7627,8 @@
    "industry": 0.65
   },
   "shiga": {
-   "industry": 0.29
+   "industry": 0.29,
+   "navalBase": 8
   },
   "shimonoseki": {
    "industry": 1.45
@@ -7651,7 +7698,8 @@
    "industry": 0.86,
    "colonial": true,
    "victoryPoints": 10,
-   "fort": 4
+   "fort": 4,
+   "navalBase": 10
   },
   "sinuiju": {
    "industry": 0.43,
@@ -7756,7 +7804,8 @@
    "industry": 0.85
   },
   "southend_on_sea": {
-   "industry": 1.8
+   "industry": 1.8,
+   "navalBase": 6
   },
   "southern_nations_nationalities_and_peoples": {
    "industry": 0.08,
@@ -7913,7 +7962,8 @@
   },
   "surabaya": {
    "industry": 0.83,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 6
   },
   "surgut": {
    "industry": 0.75
@@ -7943,7 +7993,8 @@
   },
   "sydney": {
    "industry": 1.45,
-   "victoryPoints": 3
+   "victoryPoints": 3,
+   "navalBase": 6
   },
   "syktyvkar": {
    "industry": 0.75
@@ -8006,7 +8057,8 @@
    "industry": 4.26
   },
   "tangier": {
-   "industry": 0.86
+   "industry": 0.86,
+   "navalBase": 6
   },
   "tanjung_pandan": {
    "industry": 0.17,
@@ -8021,7 +8073,8 @@
    "colonial": true
   },
   "taranto": {
-   "industry": 1.4
+   "industry": 1.4,
+   "navalBase": 10
   },
   "tarbes": {
    "industry": 0.56
@@ -8155,7 +8208,8 @@
   },
   "tokyo": {
    "industry": 3.86,
-   "victoryPoints": 30
+   "victoryPoints": 30,
+   "navalBase": 10
   },
   "toledo": {
    "industry": 1.6
@@ -8227,14 +8281,16 @@
   },
   "trieste": {
    "industry": 1.4,
-   "fort": 3
+   "fort": 3,
+   "navalBase": 6
   },
   "trinidad": {
    "industry": 0.32
   },
   "tripoli": {
    "industry": 1.12,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 4
   },
   "troms": {
    "industry": 0.08,
@@ -8256,7 +8312,8 @@
   },
   "tubruq": {
    "industry": 0.42,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 4
   },
   "tucson": {
    "industry": 2.66
@@ -8272,7 +8329,8 @@
   },
   "tunis": {
    "industry": 0.84,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 6
   },
   "tura": {
    "industry": 0.15
@@ -8426,14 +8484,16 @@
    "industry": 1.4
   },
   "vibo_valentia": {
-   "industry": 0.28
+   "industry": 0.28,
+   "navalBase": 4
   },
   "vichy": {
    "industry": 0.21
   },
   "victoria": {
    "industry": 0.23,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 4
   },
   "vienna": {
    "industry": 5.31,
@@ -8496,7 +8556,8 @@
   },
   "vladivostok": {
    "industry": 1.26,
-   "fort": 3
+   "fort": 3,
+   "navalBase": 8
   },
   "vlore": {
    "industry": 0.75,
@@ -8600,7 +8661,8 @@
    "colonial": true
   },
   "wafangdian": {
-   "industry": 0.24
+   "industry": 0.24,
+   "navalBase": 6
   },
   "wailuku": {
    "industry": 0.26,
@@ -8643,7 +8705,8 @@
   },
   "washington_d_c": {
    "industry": 4.26,
-   "victoryPoints": 30
+   "victoryPoints": 30,
+   "navalBase": 10
   },
   "waterloo": {
    "industry": 0.85
@@ -8804,7 +8867,8 @@
   },
   "yuen_long": {
    "industry": 0.06,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 6
   },
   "yulara": {
    "industry": 0.11
@@ -9062,7 +9126,8 @@
   },
   "alexandria": {
    "industry": 0.84,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 8
   },
   "alta_floresta": {
    "industry": 0.06
@@ -9154,7 +9219,8 @@
    "industry": 0.22
   },
   "bahia_blanca": {
-   "industry": 0.83
+   "industry": 0.83,
+   "navalBase": 4
   },
   "balikesir": {
    "industry": 0.25
@@ -9170,7 +9236,8 @@
   },
   "bangkok": {
    "industry": 1.04,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 2
   },
   "banja_luka": {
    "industry": 0.53
@@ -9272,7 +9339,8 @@
   },
   "cape_town": {
    "industry": 1.15,
-   "victoryPoints": 3
+   "victoryPoints": 3,
+   "navalBase": 4
   },
   "caracas": {
    "industry": 0.7,
@@ -9506,7 +9574,8 @@
   },
   "istanbul": {
    "industry": 0.67,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 6
   },
   "itaituba": {
    "industry": 0.15
@@ -9636,7 +9705,8 @@
   },
   "lisbon": {
    "industry": 1.23,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 4
   },
   "ljubljana": {
    "industry": 0.53
@@ -9667,7 +9737,8 @@
   },
   "manila": {
    "industry": 0.58,
-   "victoryPoints": 10
+   "victoryPoints": 10,
+   "navalBase": 6
   },
   "manisa": {
    "industry": 0.05
@@ -9806,7 +9877,8 @@
    "industry": 0.21
   },
   "podgorica": {
-   "industry": 0.28
+   "industry": 0.28,
+   "navalBase": 4
   },
   "poffader": {
    "industry": 0.09
@@ -9937,7 +10009,8 @@
   },
   "santiago": {
    "industry": 2.16,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 4
   },
   "santiago_de_cuba": {
    "industry": 0.74
@@ -9950,7 +10023,8 @@
   },
   "sao_paulo": {
    "industry": 0.77,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 4
   },
   "sarajevo": {
    "industry": 0.88
@@ -10161,10 +10235,12 @@
    "victoryPoints": 5
   },
   "athens": {
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 4
   },
   "auckland": {
-   "victoryPoints": 3
+   "victoryPoints": 3,
+   "navalBase": 4
   },
   "bratislava": {
    "victoryPoints": 5
@@ -10185,7 +10261,8 @@
    "victoryPoints": 5
   },
   "helsinki": {
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 2
   },
   "kathmandu": {
    "victoryPoints": 5
@@ -10194,7 +10271,8 @@
    "victoryPoints": 5
   },
   "kobenhavn": {
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 4
   },
   "kyzyl": {
    "victoryPoints": 5
@@ -10248,7 +10326,8 @@
    "victoryPoints": 5
   },
   "tallinn": {
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 2
   },
   "tegucigalpa": {
    "victoryPoints": 5
@@ -10276,6 +10355,12 @@
   },
   "viipuri": {
    "fort": 6
+  },
+  "bergen": {
+   "navalBase": 4
+  },
+  "drammen": {
+   "navalBase": 4
   }
  },
  "units": [
@@ -16885,5 +16970,1443 @@
    "FRA",
    "ROM"
   ]
+ ],
+ "fleets": [
+  {
+   "owner": "GER",
+   "name": "Flottenstreitkräfte",
+   "base": "oldenburg",
+   "ships": [
+    {
+     "type": "battlecruiser",
+     "name": "Scharnhorst"
+    },
+    {
+     "type": "battlecruiser",
+     "name": "Gneisenau"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Admiral Hipper"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Deutschland"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Admiral Scheer"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Admiral Graf Spee"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "Aufklärungsgruppe 1"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "Aufklärungsgruppe 2"
+    },
+    {
+     "type": "destroyer",
+     "name": "1. Zerstörerflottille"
+    },
+    {
+     "type": "destroyer",
+     "name": "2. Zerstörerflottille"
+    }
+   ]
+  },
+  {
+   "owner": "GER",
+   "name": "Ostseestreitkräfte",
+   "base": "flensburg",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "Blücher"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "Leichte Kreuzer Ostsee"
+    },
+    {
+     "type": "destroyer",
+     "name": "3. Zerstörerflottille"
+    },
+    {
+     "type": "destroyer",
+     "name": "4. Zerstörerflottille"
+    }
+   ]
+  },
+  {
+   "owner": "GER",
+   "name": "U-Boot-Waffe",
+   "base": "flensburg",
+   "ships": [
+    {
+     "type": "submarine",
+     "name": "U-Flottille Weddigen"
+    },
+    {
+     "type": "submarine",
+     "name": "U-Flottille Saltzwedel"
+    },
+    {
+     "type": "submarine",
+     "name": "U-Flottille Lohs"
+    },
+    {
+     "type": "submarine",
+     "name": "U-Flottille Emsmann"
+    },
+    {
+     "type": "submarine",
+     "name": "U-Flottille Hundius"
+    },
+    {
+     "type": "submarine",
+     "name": "U-Flottille Wegener"
+    }
+   ]
+  },
+  {
+   "owner": "ENG",
+   "name": "Home Fleet",
+   "base": "inverness",
+   "ships": [
+    {
+     "type": "battleship",
+     "name": "HMS Nelson"
+    },
+    {
+     "type": "battleship",
+     "name": "HMS Rodney"
+    },
+    {
+     "type": "battleship",
+     "name": "HMS Royal Oak"
+    },
+    {
+     "type": "battleship",
+     "name": "HMS Royal Sovereign"
+    },
+    {
+     "type": "battleship",
+     "name": "HMS Ramillies"
+    },
+    {
+     "type": "battlecruiser",
+     "name": "HMS Hood"
+    },
+    {
+     "type": "battlecruiser",
+     "name": "HMS Renown"
+    },
+    {
+     "type": "battlecruiser",
+     "name": "HMS Repulse"
+    },
+    {
+     "type": "carrier",
+     "name": "HMS Ark Royal"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "2nd Cruiser Squadron"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "18th Cruiser Squadron"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "1st Cruiser Squadron"
+    },
+    {
+     "type": "destroyer",
+     "name": "6th Destroyer Flotilla"
+    },
+    {
+     "type": "destroyer",
+     "name": "7th Destroyer Flotilla"
+    },
+    {
+     "type": "destroyer",
+     "name": "8th Destroyer Flotilla"
+    }
+   ]
+  },
+  {
+   "owner": "ENG",
+   "name": "Channel Force",
+   "base": "portsmouth",
+   "ships": [
+    {
+     "type": "battleship",
+     "name": "HMS Resolution"
+    },
+    {
+     "type": "battleship",
+     "name": "HMS Revenge"
+    },
+    {
+     "type": "carrier",
+     "name": "HMS Courageous"
+    },
+    {
+     "type": "carrier",
+     "name": "HMS Hermes"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "Channel Cruiser Squadron"
+    },
+    {
+     "type": "destroyer",
+     "name": "Portsmouth Destroyer Flotilla"
+    },
+    {
+     "type": "destroyer",
+     "name": "Dover Patrol"
+    }
+   ]
+  },
+  {
+   "owner": "ENG",
+   "name": "Western Approaches",
+   "base": "plymouth",
+   "ships": [
+    {
+     "type": "destroyer",
+     "name": "11th Destroyer Flotilla"
+    },
+    {
+     "type": "destroyer",
+     "name": "12th Destroyer Flotilla"
+    },
+    {
+     "type": "submarine",
+     "name": "6th Submarine Flotilla"
+    }
+   ]
+  },
+  {
+   "owner": "ENG",
+   "name": "Rosyth Command",
+   "base": "edinburgh",
+   "ships": [
+    {
+     "type": "light_cruiser",
+     "name": "Humber Force"
+    },
+    {
+     "type": "submarine",
+     "name": "2nd Submarine Flotilla"
+    }
+   ]
+  },
+  {
+   "owner": "ENG",
+   "name": "Mediterranean Fleet",
+   "base": "alexandria",
+   "ships": [
+    {
+     "type": "battleship",
+     "name": "HMS Warspite"
+    },
+    {
+     "type": "battleship",
+     "name": "HMS Barham"
+    },
+    {
+     "type": "battleship",
+     "name": "HMS Malaya"
+    },
+    {
+     "type": "carrier",
+     "name": "HMS Glorious"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "3rd Cruiser Squadron"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Mediterranean Heavy Squadron"
+    },
+    {
+     "type": "destroyer",
+     "name": "1st Destroyer Flotilla"
+    },
+    {
+     "type": "destroyer",
+     "name": "2nd Destroyer Flotilla"
+    },
+    {
+     "type": "destroyer",
+     "name": "3rd Destroyer Flotilla"
+    }
+   ]
+  },
+  {
+   "owner": "ENG",
+   "name": "Malta Submarines",
+   "base": "mellie_a",
+   "ships": [
+    {
+     "type": "submarine",
+     "name": "1st Submarine Flotilla"
+    }
+   ]
+  },
+  {
+   "owner": "ENG",
+   "name": "China Station",
+   "base": "singapore",
+   "ships": [
+    {
+     "type": "carrier",
+     "name": "HMS Eagle"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "5th Cruiser Squadron"
+    },
+    {
+     "type": "destroyer",
+     "name": "21st Destroyer Flotilla"
+    },
+    {
+     "type": "submarine",
+     "name": "4th Submarine Flotilla"
+    }
+   ]
+  },
+  {
+   "owner": "ENG",
+   "name": "East Indies Station",
+   "base": "colombo",
+   "ships": [
+    {
+     "type": "light_cruiser",
+     "name": "4th Cruiser Squadron"
+    }
+   ]
+  },
+  {
+   "owner": "ENG",
+   "name": "America and West Indies",
+   "base": "halifax",
+   "ships": [
+    {
+     "type": "light_cruiser",
+     "name": "8th Cruiser Squadron"
+    }
+   ]
+  },
+  {
+   "owner": "ENG",
+   "name": "South Atlantic Station",
+   "base": "freetown",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "Force G"
+    }
+   ]
+  },
+  {
+   "owner": "AST",
+   "name": "Royal Australian Navy",
+   "base": "sydney",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "HMAS Australia"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "HMAS Canberra"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "Australian Cruiser Squadron"
+    },
+    {
+     "type": "destroyer",
+     "name": "Scrap Iron Flotilla"
+    }
+   ]
+  },
+  {
+   "owner": "CAN",
+   "name": "Royal Canadian Navy",
+   "base": "halifax",
+   "ships": [
+    {
+     "type": "destroyer",
+     "name": "Canadian Destroyer Flotilla"
+    }
+   ]
+  },
+  {
+   "owner": "NZL",
+   "name": "New Zealand Division",
+   "base": "auckland",
+   "ships": [
+    {
+     "type": "light_cruiser",
+     "name": "HMS Achilles"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "HMS Leander"
+    }
+   ]
+  },
+  {
+   "owner": "FRA",
+   "name": "Force de Raid",
+   "base": "brest",
+   "ships": [
+    {
+     "type": "battlecruiser",
+     "name": "Dunkerque"
+    },
+    {
+     "type": "battlecruiser",
+     "name": "Strasbourg"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "4e Division de Croiseurs"
+    },
+    {
+     "type": "destroyer",
+     "name": "2e Escadre légère"
+    },
+    {
+     "type": "destroyer",
+     "name": "Flottille de Brest"
+    }
+   ]
+  },
+  {
+   "owner": "FRA",
+   "name": "Escadre de l'Atlantique",
+   "base": "brest",
+   "ships": [
+    {
+     "type": "battleship",
+     "name": "Bretagne"
+    },
+    {
+     "type": "battleship",
+     "name": "Provence"
+    },
+    {
+     "type": "battleship",
+     "name": "Lorraine"
+    },
+    {
+     "type": "carrier",
+     "name": "Béarn"
+    },
+    {
+     "type": "submarine",
+     "name": "Sous-marins de l'Atlantique"
+    },
+    {
+     "type": "submarine",
+     "name": "Sous-marins de la Manche"
+    }
+   ]
+  },
+  {
+   "owner": "FRA",
+   "name": "Division de Cherbourg",
+   "base": "cherbourg",
+   "ships": [
+    {
+     "type": "battleship",
+     "name": "Courbet"
+    },
+    {
+     "type": "battleship",
+     "name": "Paris"
+    },
+    {
+     "type": "destroyer",
+     "name": "Flottille de Cherbourg"
+    }
+   ]
+  },
+  {
+   "owner": "FRA",
+   "name": "Escadre de la Méditerranée",
+   "base": "marseille",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "1re Division de Croiseurs"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "3e Division de Croiseurs"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "3e Division Légère"
+    },
+    {
+     "type": "destroyer",
+     "name": "3e Escadre légère"
+    },
+    {
+     "type": "destroyer",
+     "name": "5e Escadre légère"
+    },
+    {
+     "type": "submarine",
+     "name": "Sous-marins de Toulon"
+    },
+    {
+     "type": "submarine",
+     "name": "Sous-marins de Toulon II"
+    }
+   ]
+  },
+  {
+   "owner": "FRA",
+   "name": "Forces de Bizerte",
+   "base": "tunis",
+   "ships": [
+    {
+     "type": "destroyer",
+     "name": "Flottille de Bizerte"
+    },
+    {
+     "type": "submarine",
+     "name": "Sous-marins de Bizerte"
+    }
+   ]
+  },
+  {
+   "owner": "FRA",
+   "name": "Forces Navales d'Extrême-Orient",
+   "base": "saigon",
+   "ships": [
+    {
+     "type": "light_cruiser",
+     "name": "Lamotte-Picquet"
+    }
+   ]
+  },
+  {
+   "owner": "ITA",
+   "name": "1ª Squadra Navale",
+   "base": "taranto",
+   "ships": [
+    {
+     "type": "battleship",
+     "name": "Conte di Cavour"
+    },
+    {
+     "type": "battleship",
+     "name": "Giulio Cesare"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "1ª Divisione Incrociatori"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "8ª Divisione Incrociatori"
+    },
+    {
+     "type": "destroyer",
+     "name": "7ª Squadriglia Cacciatorpediniere"
+    },
+    {
+     "type": "destroyer",
+     "name": "8ª Squadriglia Cacciatorpediniere"
+    },
+    {
+     "type": "destroyer",
+     "name": "9ª Squadriglia Cacciatorpediniere"
+    }
+   ]
+  },
+  {
+   "owner": "ITA",
+   "name": "2ª Squadra Navale",
+   "base": "parma",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "3ª Divisione Incrociatori"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "2ª Divisione Incrociatori"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "4ª Divisione Incrociatori"
+    },
+    {
+     "type": "destroyer",
+     "name": "10ª Squadriglia Cacciatorpediniere"
+    },
+    {
+     "type": "destroyer",
+     "name": "11ª Squadriglia Cacciatorpediniere"
+    }
+   ]
+  },
+  {
+   "owner": "ITA",
+   "name": "Sommergibili del Tirreno",
+   "base": "naples",
+   "ships": [
+    {
+     "type": "submarine",
+     "name": "I Gruppo Sommergibili"
+    },
+    {
+     "type": "submarine",
+     "name": "II Gruppo Sommergibili"
+    },
+    {
+     "type": "submarine",
+     "name": "III Gruppo Sommergibili"
+    }
+   ]
+  },
+  {
+   "owner": "ITA",
+   "name": "Sommergibili dello Ionio",
+   "base": "taranto",
+   "ships": [
+    {
+     "type": "submarine",
+     "name": "IV Gruppo Sommergibili"
+    },
+    {
+     "type": "submarine",
+     "name": "V Gruppo Sommergibili"
+    }
+   ]
+  },
+  {
+   "owner": "ITA",
+   "name": "Comando Marina Messina",
+   "base": "vibo_valentia",
+   "ships": [
+    {
+     "type": "destroyer",
+     "name": "12ª Squadriglia Cacciatorpediniere"
+    },
+    {
+     "type": "submarine",
+     "name": "VI Gruppo Sommergibili"
+    }
+   ]
+  },
+  {
+   "owner": "ITA",
+   "name": "Mar Rosso",
+   "base": "asmara",
+   "ships": [
+    {
+     "type": "destroyer",
+     "name": "Squadriglia del Mar Rosso"
+    },
+    {
+     "type": "submarine",
+     "name": "Sommergibili del Mar Rosso"
+    }
+   ]
+  },
+  {
+   "owner": "SOV",
+   "name": "Krasnoznamyonny Baltiysky Flot",
+   "base": "leningrad",
+   "ships": [
+    {
+     "type": "battleship",
+     "name": "Marat"
+    },
+    {
+     "type": "battleship",
+     "name": "Oktyabrskaya Revolutsiya"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "Kirov"
+    },
+    {
+     "type": "destroyer",
+     "name": "Baltic Destroyer Division"
+    },
+    {
+     "type": "submarine",
+     "name": "1st Baltic Submarine Brigade"
+    },
+    {
+     "type": "submarine",
+     "name": "2nd Baltic Submarine Brigade"
+    }
+   ]
+  },
+  {
+   "owner": "SOV",
+   "name": "Chernomorsky Flot",
+   "base": "sevastopol",
+   "ships": [
+    {
+     "type": "battleship",
+     "name": "Parizhskaya Kommuna"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "Krasny Kavkaz"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "Chervona Ukraina"
+    },
+    {
+     "type": "destroyer",
+     "name": "Black Sea Destroyer Division"
+    },
+    {
+     "type": "submarine",
+     "name": "Black Sea Submarine Brigade"
+    }
+   ]
+  },
+  {
+   "owner": "SOV",
+   "name": "Severny Flot",
+   "base": "murmansk",
+   "ships": [
+    {
+     "type": "destroyer",
+     "name": "Northern Destroyer Division"
+    },
+    {
+     "type": "submarine",
+     "name": "Northern Submarine Brigade"
+    }
+   ]
+  },
+  {
+   "owner": "SOV",
+   "name": "Tikhookeansky Flot",
+   "base": "vladivostok",
+   "ships": [
+    {
+     "type": "destroyer",
+     "name": "Pacific Destroyer Division"
+    },
+    {
+     "type": "submarine",
+     "name": "1st Pacific Submarine Brigade"
+    },
+    {
+     "type": "submarine",
+     "name": "2nd Pacific Submarine Brigade"
+    },
+    {
+     "type": "submarine",
+     "name": "3rd Pacific Submarine Brigade"
+    }
+   ]
+  },
+  {
+   "owner": "USA",
+   "name": "Battle Force",
+   "base": "los_angeles",
+   "ships": [
+    {
+     "type": "battleship",
+     "name": "USS California"
+    },
+    {
+     "type": "battleship",
+     "name": "USS Tennessee"
+    },
+    {
+     "type": "battleship",
+     "name": "USS Maryland"
+    },
+    {
+     "type": "battleship",
+     "name": "USS Colorado"
+    },
+    {
+     "type": "battleship",
+     "name": "USS West Virginia"
+    },
+    {
+     "type": "battleship",
+     "name": "USS Pennsylvania"
+    },
+    {
+     "type": "battleship",
+     "name": "USS Arizona"
+    },
+    {
+     "type": "battleship",
+     "name": "USS Nevada"
+    },
+    {
+     "type": "battleship",
+     "name": "USS Oklahoma"
+    },
+    {
+     "type": "battleship",
+     "name": "USS New Mexico"
+    },
+    {
+     "type": "battleship",
+     "name": "USS Mississippi"
+    },
+    {
+     "type": "battleship",
+     "name": "USS Idaho"
+    },
+    {
+     "type": "carrier",
+     "name": "USS Lexington"
+    },
+    {
+     "type": "carrier",
+     "name": "USS Saratoga"
+    },
+    {
+     "type": "carrier",
+     "name": "USS Enterprise"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Cruiser Division 4"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Cruiser Division 5"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Cruiser Division 6"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "Cruiser Division 9"
+    },
+    {
+     "type": "destroyer",
+     "name": "Destroyer Squadron 1"
+    },
+    {
+     "type": "destroyer",
+     "name": "Destroyer Squadron 2"
+    },
+    {
+     "type": "destroyer",
+     "name": "Destroyer Squadron 3"
+    },
+    {
+     "type": "destroyer",
+     "name": "Destroyer Squadron 4"
+    }
+   ]
+  },
+  {
+   "owner": "USA",
+   "name": "Hawaiian Detachment",
+   "base": "honolulu",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "Cruiser Division 7"
+    },
+    {
+     "type": "submarine",
+     "name": "Submarine Squadron 4"
+    }
+   ]
+  },
+  {
+   "owner": "USA",
+   "name": "Atlantic Squadron",
+   "base": "washington_d_c",
+   "ships": [
+    {
+     "type": "battleship",
+     "name": "USS New York"
+    },
+    {
+     "type": "battleship",
+     "name": "USS Texas"
+    },
+    {
+     "type": "battleship",
+     "name": "USS Arkansas"
+    },
+    {
+     "type": "carrier",
+     "name": "USS Ranger"
+    },
+    {
+     "type": "carrier",
+     "name": "USS Yorktown"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Cruiser Division 8"
+    },
+    {
+     "type": "destroyer",
+     "name": "Destroyer Squadron 10"
+    },
+    {
+     "type": "destroyer",
+     "name": "Destroyer Squadron 11"
+    },
+    {
+     "type": "submarine",
+     "name": "Submarine Squadron 2"
+    }
+   ]
+  },
+  {
+   "owner": "USA",
+   "name": "Scouting Force (West)",
+   "base": "san_francisco",
+   "ships": [
+    {
+     "type": "light_cruiser",
+     "name": "Cruiser Division 2"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "Cruiser Division 3"
+    },
+    {
+     "type": "submarine",
+     "name": "Submarine Squadron 6"
+    }
+   ]
+  },
+  {
+   "owner": "USA",
+   "name": "Asiatic Fleet",
+   "base": "manila",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "USS Houston"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "USS Marblehead"
+    },
+    {
+     "type": "destroyer",
+     "name": "Destroyer Squadron 29"
+    },
+    {
+     "type": "submarine",
+     "name": "Submarine Squadron 5"
+    }
+   ]
+  },
+  {
+   "owner": "JAP",
+   "name": "Rengō Kantai",
+   "base": "hiroshima",
+   "ships": [
+    {
+     "type": "battleship",
+     "name": "Nagato"
+    },
+    {
+     "type": "battleship",
+     "name": "Mutsu"
+    },
+    {
+     "type": "battleship",
+     "name": "Ise"
+    },
+    {
+     "type": "battleship",
+     "name": "Hyūga"
+    },
+    {
+     "type": "battleship",
+     "name": "Fusō"
+    },
+    {
+     "type": "battleship",
+     "name": "Yamashiro"
+    },
+    {
+     "type": "carrier",
+     "name": "Akagi"
+    },
+    {
+     "type": "carrier",
+     "name": "Kaga"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Sentai 4"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Sentai 5"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "Suirai Sentai 1"
+    },
+    {
+     "type": "destroyer",
+     "name": "Kuchikukantai 1"
+    },
+    {
+     "type": "destroyer",
+     "name": "Kuchikukantai 2"
+    },
+    {
+     "type": "destroyer",
+     "name": "Kuchikukantai 3"
+    }
+   ]
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-ni Kantai",
+   "base": "tokyo",
+   "ships": [
+    {
+     "type": "battlecruiser",
+     "name": "Kongō"
+    },
+    {
+     "type": "battlecruiser",
+     "name": "Haruna"
+    },
+    {
+     "type": "battlecruiser",
+     "name": "Kirishima"
+    },
+    {
+     "type": "battlecruiser",
+     "name": "Hiei"
+    },
+    {
+     "type": "carrier",
+     "name": "Sōryū"
+    },
+    {
+     "type": "carrier",
+     "name": "Hiryū"
+    },
+    {
+     "type": "carrier",
+     "name": "Ryūjō"
+    },
+    {
+     "type": "carrier",
+     "name": "Hōshō"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Sentai 7"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Sentai 8"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "Suirai Sentai 2"
+    },
+    {
+     "type": "destroyer",
+     "name": "Kuchikukantai 4"
+    },
+    {
+     "type": "destroyer",
+     "name": "Kuchikukantai 5"
+    }
+   ]
+  },
+  {
+   "owner": "JAP",
+   "name": "Sensui Butai",
+   "base": "fukuoka",
+   "ships": [
+    {
+     "type": "submarine",
+     "name": "Sensuitai 1"
+    },
+    {
+     "type": "submarine",
+     "name": "Sensuitai 2"
+    },
+    {
+     "type": "submarine",
+     "name": "Sensuitai 3"
+    },
+    {
+     "type": "submarine",
+     "name": "Sensuitai 4"
+    },
+    {
+     "type": "submarine",
+     "name": "Sensuitai 5"
+    }
+   ]
+  },
+  {
+   "owner": "JAP",
+   "name": "Shina Hōmen Kantai",
+   "base": "wafangdian",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "Sentai 6"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "Sentai 14"
+    },
+    {
+     "type": "destroyer",
+     "name": "Kuchikukantai 6"
+    }
+   ]
+  },
+  {
+   "owner": "JAP",
+   "name": "Maizuru Chinjufu",
+   "base": "shiga",
+   "ships": [
+    {
+     "type": "light_cruiser",
+     "name": "Sentai 3"
+    },
+    {
+     "type": "destroyer",
+     "name": "Kuchikukantai 7"
+    }
+   ]
+  },
+  {
+   "owner": "POL",
+   "name": "Polska Marynarka Wojenna",
+   "base": "gdingen",
+   "ships": [
+    {
+     "type": "destroyer",
+     "name": "Dywizjon Kontrtorpedowców"
+    },
+    {
+     "type": "submarine",
+     "name": "Dywizjon Okrętów Podwodnych"
+    }
+   ]
+  },
+  {
+   "owner": "NOR",
+   "name": "Sjøforsvaret",
+   "base": "drammen",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "Norge-klassen"
+    },
+    {
+     "type": "destroyer",
+     "name": "Jagerdivisjon"
+    }
+   ]
+  },
+  {
+   "owner": "SWE",
+   "name": "Kustflottan",
+   "base": "kalmar",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "Sverige-klassen"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Gotland"
+    },
+    {
+     "type": "destroyer",
+     "name": "Jagardivision"
+    },
+    {
+     "type": "submarine",
+     "name": "Ubåtsdivision"
+    }
+   ]
+  },
+  {
+   "owner": "DEN",
+   "name": "Søværnet",
+   "base": "kobenhavn",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "Niels Juel"
+    }
+   ]
+  },
+  {
+   "owner": "FIN",
+   "name": "Merivoimat",
+   "base": "helsinki",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "Väinämöinen"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "Ilmarinen"
+    },
+    {
+     "type": "submarine",
+     "name": "Sukellusvenelaivue"
+    }
+   ]
+  },
+  {
+   "owner": "HOL",
+   "name": "Koninklijke Marine",
+   "base": "amsterdam",
+   "ships": [
+    {
+     "type": "light_cruiser",
+     "name": "HNLMS Sumatra"
+    },
+    {
+     "type": "destroyer",
+     "name": "Divisie Torpedobootjagers Nederland"
+    },
+    {
+     "type": "submarine",
+     "name": "Onderzeedienst Nederland"
+    }
+   ]
+  },
+  {
+   "owner": "HOL",
+   "name": "Eskader Nederlands-Indië",
+   "base": "surabaya",
+   "ships": [
+    {
+     "type": "light_cruiser",
+     "name": "HNLMS De Ruyter"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "HNLMS Java"
+    },
+    {
+     "type": "destroyer",
+     "name": "Divisie Torpedobootjagers Indië"
+    },
+    {
+     "type": "submarine",
+     "name": "Onderzeedienst Indië"
+    }
+   ]
+  },
+  {
+   "owner": "SPA",
+   "name": "Armada Española",
+   "base": "lugo",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "Canarias"
+    },
+    {
+     "type": "light_cruiser",
+     "name": "Almirante Cervera"
+    },
+    {
+     "type": "destroyer",
+     "name": "Flotilla de Destructores"
+    }
+   ]
+  },
+  {
+   "owner": "SPA",
+   "name": "Base de Cartagena",
+   "base": "murcia",
+   "ships": [
+    {
+     "type": "light_cruiser",
+     "name": "Navarra"
+    },
+    {
+     "type": "submarine",
+     "name": "Flotilla de Submarinos"
+    }
+   ]
+  },
+  {
+   "owner": "TUR",
+   "name": "Türk Deniz Kuvvetleri",
+   "base": "istanbul",
+   "ships": [
+    {
+     "type": "battlecruiser",
+     "name": "Yavuz"
+    },
+    {
+     "type": "destroyer",
+     "name": "Muhrip Filotillası"
+    },
+    {
+     "type": "submarine",
+     "name": "Denizaltı Filotillası"
+    }
+   ]
+  },
+  {
+   "owner": "GRE",
+   "name": "Polemikó Naftikó",
+   "base": "athens",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "Georgios Averof"
+    },
+    {
+     "type": "destroyer",
+     "name": "Stolíska Antitorpillikón"
+    }
+   ]
+  },
+  {
+   "owner": "YUG",
+   "name": "Kraljevska Mornarica",
+   "base": "podgorica",
+   "ships": [
+    {
+     "type": "destroyer",
+     "name": "Divizija Razarača"
+    },
+    {
+     "type": "submarine",
+     "name": "Podmornička Divizija"
+    }
+   ]
+  },
+  {
+   "owner": "ROM",
+   "name": "Marina Regală Română",
+   "base": "constanta",
+   "ships": [
+    {
+     "type": "destroyer",
+     "name": "Escadrila de Distrugătoare"
+    }
+   ]
+  },
+  {
+   "owner": "POR",
+   "name": "Marinha Portuguesa",
+   "base": "lisbon",
+   "ships": [
+    {
+     "type": "destroyer",
+     "name": "Flotilha de Contratorpedeiros"
+    }
+   ]
+  },
+  {
+   "owner": "ARG",
+   "name": "Armada Argentina",
+   "base": "bahia_blanca",
+   "ships": [
+    {
+     "type": "battleship",
+     "name": "ARA Rivadavia"
+    },
+    {
+     "type": "battleship",
+     "name": "ARA Moreno"
+    },
+    {
+     "type": "heavy_cruiser",
+     "name": "División de Cruceros"
+    },
+    {
+     "type": "destroyer",
+     "name": "Flotilla de Destructores"
+    }
+   ]
+  },
+  {
+   "owner": "BRA",
+   "name": "Marinha do Brasil",
+   "base": "sao_paulo",
+   "ships": [
+    {
+     "type": "battleship",
+     "name": "Minas Geraes"
+    },
+    {
+     "type": "battleship",
+     "name": "São Paulo"
+    },
+    {
+     "type": "destroyer",
+     "name": "Flotilha de Contratorpedeiros"
+    }
+   ]
+  },
+  {
+   "owner": "CHL",
+   "name": "Armada de Chile",
+   "base": "santiago",
+   "ships": [
+    {
+     "type": "battleship",
+     "name": "Almirante Latorre"
+    },
+    {
+     "type": "destroyer",
+     "name": "Flotilla de Destructores"
+    }
+   ]
+  },
+  {
+   "owner": "SIA",
+   "name": "Royal Thai Navy",
+   "base": "bangkok",
+   "ships": [
+    {
+     "type": "heavy_cruiser",
+     "name": "Sri Ayudhya-klassen"
+    }
+   ]
+  }
  ]
 }

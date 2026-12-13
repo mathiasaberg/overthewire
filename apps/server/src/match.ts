@@ -51,6 +51,7 @@ export class Match {
   private sentResearch = "";
   private sentArmies = "";
   private sentBuildings = new Map<string, string>();
+  private sentFleets = new Map<string, string>();
   private sentSupply = new Map<string, Record<string, number>>();
   private sentTick = -1;
 
@@ -167,6 +168,7 @@ export class Match {
     this.sentDiplomacy = JSON.stringify(diplomacyOf(this.state));
     this.sentResearch = JSON.stringify(this.state.research ?? {});
     this.sentArmies = JSON.stringify(this.state.armies ?? {});
+    this.sentFleets = new Map(Object.values(this.state.fleets ?? {}).map((f) => [f.id, JSON.stringify(f)]));
     this.sentBuildings = new Map(Object.values(this.state.provinces).map((p) => [p.id, buildingSignature(p)]));
     this.sentSupply = new Map(Object.entries(this.state.supply ?? {}));
     this.sentTick = this.state.tick;
@@ -252,6 +254,20 @@ export class Match {
         this.sentBuildings.set(p.id, sig);
       }
     }
+    const fleets = this.state.fleets ?? {};
+    for (const f of Object.values(fleets)) {
+      const sig = JSON.stringify(f);
+      if (this.sentFleets.get(f.id) !== sig) {
+        (patch.fleets ??= []).push(f);
+        this.sentFleets.set(f.id, sig);
+      }
+    }
+    for (const id of [...this.sentFleets.keys()]) {
+      if (!fleets[id]) {
+        (patch.fleetsRemoved ??= []).push(id);
+        this.sentFleets.delete(id);
+      }
+    }
     const armiesJson = JSON.stringify(this.state.armies ?? {});
     if (armiesJson !== this.sentArmies) {
       patch.armies = this.state.armies ?? {};
@@ -292,6 +308,8 @@ export class Match {
       patch.research !== undefined ||
       patch.armies !== undefined ||
       patch.buildings !== undefined ||
+      patch.fleets !== undefined ||
+      patch.fleetsRemoved !== undefined ||
       patch.units.length > 0 ||
       patch.removedUnits.length > 0 ||
       patch.provinces.length > 0 ||
