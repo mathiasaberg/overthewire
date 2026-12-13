@@ -13,6 +13,7 @@
  * Bilderna avkodas i en bakgrundstråd (tileWorker.ts) så att huvudtråden inte hackar.
  */
 import { decodePixels, type Decoded } from "./decode.js";
+import { smoothLine } from "./borders.js";
 
 export interface MapTile {
   x: number;
@@ -208,10 +209,10 @@ export async function loadMap(mapId: string, version?: number): Promise<LoadedMa
       const major = new Path2D(), minor = new Path2D();
       for (const r of d.rivers) {
         const path = r.major ? major : minor;
-        for (let i = 0; i + 1 < r.points.length; i += 2) {
-          if (i === 0) path.moveTo(r.points[0]!, r.points[1]!);
-          else path.lineTo(r.points[i]!, r.points[i + 1]!);
-        }
+        const pts: [number, number][] = [];
+        for (let i = 0; i + 1 < r.points.length; i += 2) pts.push([r.points[i]!, r.points[i + 1]!]);
+        // Utjämnade kurvor i stället för raka bitar.
+        smoothLine(pts).forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));
       }
       return { major, minor };
     })

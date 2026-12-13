@@ -19,9 +19,12 @@ export function buildBorders(map: LoadedMap): BorderSet {
     const k = 1 / map.borders.scale;
     for (const [a, b, lines] of map.borders.pairs) {
       const path = new Path2D();
-      for (const line of lines) for (let i = 0; i + 1 < line.length; i += 2) {
-        if (i === 0) path.moveTo(line[0]! * k, line[1]! * k);
-        else path.lineTo(line[i]! * k, line[i + 1]! * k);
+      for (const line of lines) {
+        // De förberäknade linjerna är förenklade men kantiga: två omgångar Chaikin jämnar ut dem
+        // (ändpunkterna ligger kvar, så att gränserna fortfarande möts i trepunkterna).
+        const pts: [number, number][] = [];
+        for (let i = 0; i + 1 < line.length; i += 2) pts.push([line[i]! * k, line[i + 1]! * k]);
+        smoothLine(pts).forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));
       }
       paths.set(key(a, b), path);
     }
@@ -116,6 +119,11 @@ function smooth(pts: [number, number][]): [number, number][] {
   }
   out.push(pts[pts.length - 1]!);
   return out;
+}
+
+/** Två omgångar Chaikin (gränser och floder från förberäknade linjer). */
+export function smoothLine(pts: [number, number][]): [number, number][] {
+  return chaikin(chaikin(pts));
 }
 
 /** Chaikin-avrundning (en omgång): mjukare kurvor efter förenklingen. */

@@ -1776,12 +1776,13 @@ function drawOverlay(
     ctx.lineJoin = "round";
     for (const dx of copies) {
       worldTransform(dx);
+      // Bredare inzoomat (upp till ~3,6 px), smala utzoomat.
       ctx.strokeStyle = "rgba(52, 86, 112, 0.85)";
-      ctx.lineWidth = Math.max(1.3, 2.4 * Math.min(1, nz)) / cam.zoom;
+      ctx.lineWidth = Math.max(1.5, 3.6 * Math.min(1, nz)) / cam.zoom;
       ctx.stroke(map.rivers.major);
       if (nz >= 0.3) {
         ctx.strokeStyle = "rgba(52, 86, 112, 0.6)";
-        ctx.lineWidth = 1 / cam.zoom;
+        ctx.lineWidth = Math.max(1, 1.8 * Math.min(1, nz)) / cam.zoom;
         ctx.stroke(map.rivers.minor);
       }
     }
@@ -1851,19 +1852,10 @@ function drawOverlay(
   // Huvudstäder och större städer.
   drawCities(ctx, state, map.meta, toScreen, (s) => visible(s), nz);
 
-  // Provins- och havsnamn när man zoomat in tillräckligt.
-  if (nz >= 0.55) {
-    drawProvinceNames(ctx, map, state, cam.zoom, toScreen, visible);
-  } else if (map.wrapX && nz >= 0.25) {
-    // Havsnamn syns lite längre ut på världskartan.
-    ctx.font = "italic 12px Georgia, serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(220, 232, 238, 0.6)";
-    for (const p of map.meta.provinces) {
-      if (p.kind !== "sea" || p.areaKm2 < 150000) continue;
-      const s = toScreen(p.x, p.y);
-      if (visible(s)) ctx.fillText(p.name, s.x, s.y);
-    }
+  // Namn: alla havszoner från SEA_NAMES_ZOOM och alla provinser från LAND_NAMES_ZOOM – samtidigt,
+  // inte provins för provins efter storlek (önskemål: alla eller inga).
+  if (nz >= LAND_NAMES_ZOOM || (map.wrapX && nz >= SEA_NAMES_ZOOM)) {
+    drawProvinceNames(ctx, map, state, cam.zoom, toScreen, visible, nz >= LAND_NAMES_ZOOM);
   }
 
   // Rutter för egna enheter på väg: tunna för alla, tydliga för valda. ETA vid målet.
@@ -2330,7 +2322,10 @@ function arrowHead(
 }
 
 /** Textstorlek för provinsnamn i skärmpixlar: under MIN visas inget, över MAX växer det inte. */
-const NAME_MIN_PX = 12;
+const NAME_MIN_PX = 10;
+/** Zoomnivåer (normaliserade) då havs- respektive provinsnamnen visas. */
+const SEA_NAMES_ZOOM = 0.25;
+const LAND_NAMES_ZOOM = 0.55;
 const NAME_MAX_PX = 20;
 
 /**
@@ -2345,10 +2340,12 @@ function drawProvinceNames(
   zoom: number,
   toScreen: (x: number, y: number) => { x: number; y: number },
   visible: (s: { x: number; y: number }, m?: number) => boolean,
+  land: boolean,
 ) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   for (const p of map.meta.provinces) {
+    if (!land && p.kind !== "sea") continue;
     const [bx, by, hw, hh] = p.label?.[0] ?? [p.x, p.y, 0, 0];
     const c = toScreen(bx!, by!);
     if (!visible(c, 200)) continue;
@@ -2359,8 +2356,8 @@ function drawProvinceNames(
     if (hw && hh) {
       ctx.font = "italic 100px Georgia, serif";
       const w100 = ctx.measureText(name).width;
-      size = Math.min(NAME_MAX_PX + (sea ? 2 : 0), 2 * hh * zoom * 1.15, (0.95 * 2 * hw * zoom * 100) / w100);
-      if (size < NAME_MIN_PX) continue;
+      // Storleken följer provinsens namnband, men alla namn visas (minst NAME_MIN_PX).
+      size = Math.max(NAME_MIN_PX, Math.min(NAME_MAX_PX + (sea ? 2 : 0), 2 * hh * zoom * 1.15, (0.95 * 2 * hw * zoom * 100) / w100));
     } else if (!sea) {
       y = c.y + COUNTER_H / 2 + 12; // äldre kartor utan namnband: under counter-platsen
     }
