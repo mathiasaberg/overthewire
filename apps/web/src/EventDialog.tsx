@@ -1,24 +1,90 @@
-import type { GameState, Order } from "@otw/sim";
+import { useState } from "react";
+import type { Effect, GameState, Order } from "@otw/sim";
 import { HOURS_PER_DAY } from "@otw/sim";
 
-/** Visar spelarens äldsta väntande event, med val och hur länge till AI:n väljer. */
+const LAWS: Record<string, string> = {
+  volunteer: "Volunteer army",
+  limited: "Limited conscription",
+  extensive: "Extensive conscription",
+  total: "Total mobilisation",
+};
+
+/** Konsekvenserna av ett val i klartext (engelska). Flaggor och interna saker visas inte. */
+export function describeEffect(state: GameState, e: Effect): string | null {
+  const n = (t: string) => state.nations[t]?.name ?? t;
+  const f = (id: string) => state.factions?.find((x) => x.id === id)?.name ?? id;
+  if ("declare_war" in e) return `${n(e.declare_war.attacker)} declares war on ${n(e.declare_war.defender)}`;
+  if ("transfer_province" in e) return `${state.provinces[e.transfer_province.province]?.name ?? e.transfer_province.province} goes to ${n(e.transfer_province.to)}`;
+  if ("annex" in e) return `${n(e.annex.by)} annexes ${n(e.annex.nation)}`;
+  if ("fire_event" in e) {
+    const ev = state.events.find((x) => x.id === e.fire_event);
+    return ev ? `Leads to: ${ev.title}` : null;
+  }
+  if ("allow_offensive" in e) return `${n(e.allow_offensive.nation)} goes on the offensive against ${n(e.allow_offensive.against)}`;
+  if ("hold_offensive" in e) return `${n(e.hold_offensive.nation)} ${e.hold_offensive.defensive ? "stays on the defensive" : "holds back its attack"} against ${n(e.hold_offensive.against)}`;
+  if ("set_mobilization" in e) return `${n(e.set_mobilization.nation)}: ${LAWS[e.set_mobilization.law] ?? e.set_mobilization.law}`;
+  if ("add_synthetic_oil" in e) return `${n(e.add_synthetic_oil.nation)}: +${e.add_synthetic_oil.amount} synthetic oil per day`;
+  if ("add_synthetic_rare" in e) return `${n(e.add_synthetic_rare.nation)}: +${e.add_synthetic_rare.amount} synthetic rare materials per day`;
+  if ("join_faction" in e) return `${n(e.join_faction.nation)} joins the ${f(e.join_faction.faction)}`;
+  if ("leave_faction" in e) return `${n(e.leave_faction.nation)} leaves its faction`;
+  if ("set_neutrality" in e) return `${n(e.set_neutrality.nation)}: neutrality set to ${e.set_neutrality.value}`;
+  if ("add_neutrality" in e) {
+    const a = e.add_neutrality.amount;
+    return `${n(e.add_neutrality.nation)}: neutrality ${a > 0 ? "+" : ""}${a}`;
+  }
+  if ("casus_belli" in e) return `${n(e.casus_belli.nation)} gains a casus belli against ${n(e.casus_belli.against)}`;
+  if ("non_aggression_pact" in e) return `Non-aggression pact between ${n(e.non_aggression_pact.a)} and ${n(e.non_aggression_pact.b)}`;
+  if ("end_pact" in e) return `The pact between ${n(e.end_pact.a)} and ${n(e.end_pact.b)} ends`;
+  if ("guarantee" in e) return `${n(e.guarantee.guarantor)} guarantees ${n(e.guarantee.target)}`;
+  if ("end_guarantee" in e) return `${n(e.end_guarantee.guarantor)} no longer guarantees ${n(e.end_guarantee.target)}`;
+  if ("grant_access" in e) return `${n(e.grant_access.host)} grants military access to ${n(e.grant_access.guest)}`;
+  if ("revoke_access" in e) return `${n(e.revoke_access.host)} revokes military access for ${n(e.revoke_access.guest)}`;
+  return null;
+}
+
+/** Visar spelarens äldsta väntande event, med val, deras följder (vid hovring) och hur länge till AI:n väljer. */
 export function EventDialog({ state, you, onOrder }: { state: GameState; you: string; onOrder: (o: Order) => void }) {
+  const [hover, setHover] = useState<string | null>(null);
   const pending = state.pendingEvents.find((p) => p.nation === you);
   if (!pending) return null;
   const def = state.events.find((d) => d.id === pending.eventId);
   if (!def) return null;
   const days = Math.max(0, Math.ceil((pending.deadlineTick - state.tick) / HOURS_PER_DAY));
   const more = state.pendingEvents.filter((p) => p.nation === you).length - 1;
+  const shown = def.options.find((o) => o.id === hover);
+  const effects = shown ? shown.effects.map((e) => describeEffect(state, e)).filter((x): x is string => !!x) : [];
   return (
     <div className="eventdialog" role="dialog" aria-label={def.title}>
       <h2>{def.title}</h2>
       <p>{def.description}</p>
-      <div className="eventoptions">
-        {def.options.map((o) => (
-          <button key={o.id} onClick={() => onOrder({ type: "eventChoice", key: pending.key, option: o.id })}>
-            {o.text}
-          </button>
-        ))}
+      <div className="eventoptions" onMouseLeave={() => setHover(null)}>
+        {def.options.map((o) => {
+          return (
+            <button
+              key={o.id}
+              onMouseEnter={() => setHover(o.id)}
+              onFocus={() => setHover(o.id)}
+              onClick={() => onOrder({ type: "eventChoice", key: pending.key, option: o.id })}
+            >
+              {o.text}
+            </button>
+          );
+        })}
+      </div>
+      <div className="eventeffects" aria-live="polite">
+        {shown ? (
+          effects.length > 0 ? (
+            <ul>
+              {effects.map((t, i) => (
+                <li key={i}>{t}</li>
+              ))}
+            </ul>
+          ) : (
+            <span>No direct effects.</span>
+          )
+        ) : (
+          <span>Point at a choice to see what it leads to.</span>
+        )}
       </div>
       <p className="eventfoot">
         If you do not choose, your advisers will decide in {days} {days === 1 ? "day" : "days"}.
