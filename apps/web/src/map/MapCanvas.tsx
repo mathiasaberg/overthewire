@@ -1424,6 +1424,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           onOrder={onOrder}
           onPickTarget={(cb, label) => setPickTarget({ cb, label })}
           syncArrival={syncArrival}
+          onSelectMany={setSelected}
           onSyncArrival={setSyncArrival}
         />
       )}

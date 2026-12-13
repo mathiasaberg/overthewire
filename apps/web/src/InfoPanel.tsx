@@ -203,6 +203,61 @@ function ArmyPicker({ state, you, units, onOrder }: { state: GameState; you: Nat
   );
 }
 
+/**
+ * Arméhantering som HoI2:s merge/split: slå ihop de valda divisionerna till en armé (den som
+ * flest av dem redan tillhör, annars en ny), dela av de valda till en ny armé, eller välj hela
+ * armén för den valda divisionen.
+ */
+function ArmyActions({ state, you, units, onOrder, onSelectMany }: { state: GameState; you: NationTag; units: Unit[]; onOrder: (o: Order) => void; onSelectMany?: (ids: UnitId[]) => void }) {
+  const own = units.filter((u) => u.owner === you);
+  if (own.length === 0) return null;
+  const armies = Object.values(state.armies ?? {}).filter((a) => a.owner === you);
+  const count = new Map<string, number>();
+  for (const u of own) {
+    const a = armyOf(state, u.id)?.id ?? "";
+    count.set(a, (count.get(a) ?? 0) + 1);
+  }
+  const newName = () => {
+    const used = new Set(armies.map((a) => a.name));
+    let n = armies.length + 1;
+    while (used.has(`Army ${n}`)) n++;
+    return `Army ${n}`;
+  };
+  const unitIds = own.map((u) => u.id);
+  // Merge: fler än en grupp (olika arméer eller några utan armé).
+  const canMerge = own.length > 1 && count.size > 1;
+  const target = [...count].filter(([a]) => a).sort((a, b) => b[1] - a[1])[0]?.[0];
+  // Split: alla valda i samma armé, men inte hela armén.
+  const only = count.size === 1 ? [...count.keys()][0]! : "";
+  const army = only ? state.armies?.[only] : undefined;
+  const canSplit = !!army && own.length < army.units.filter((id) => state.units[id]).length;
+  const whole = own.length === 1 ? armyOf(state, own[0]!.id) : undefined;
+  if (!canMerge && !canSplit && !whole) return null;
+  return (
+    <div className="sideactions armyactions">
+      {canMerge && (
+        <button
+          className="small"
+          title={target ? `Put all selected divisions in ${state.armies?.[target]?.name}` : "Form a new army of the selected divisions"}
+          onClick={() => (target ? onOrder({ type: "addToArmy", armyId: target, unitIds }) : onOrder({ type: "createArmy", name: newName(), unitIds }))}
+        >
+          Merge{target ? ` into ${state.armies?.[target]?.name}` : " into new army"}
+        </button>
+      )}
+      {canSplit && (
+        <button className="small" title={`Detach the selected divisions from ${army!.name} as a new army`} onClick={() => onOrder({ type: "createArmy", name: newName(), unitIds })}>
+          Split off as new army
+        </button>
+      )}
+      {whole && onSelectMany && (
+        <button className="small" title={`Select all divisions of ${whole.name}`} onClick={() => onSelectMany(whole.units.filter((id) => state.units[id]))}>
+          Select {whole.name}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Summering för flera divisioner: sammanlagd eldkraft och svagaste länken. */
 function GroupSummary({ state, units }: { state: GameState; units: Unit[] }) {
   let sa = 0,
@@ -269,6 +324,7 @@ export function UnitPanel({
   onPickTarget,
   syncArrival,
   onSyncArrival,
+  onSelectMany,
 }: {
   state: GameState;
   you: NationTag;
@@ -288,6 +344,8 @@ export function UnitPanel({
   /** Samordnad ankomst för flera divisioner. */
   syncArrival?: boolean;
   onSyncArrival?: (on: boolean) => void;
+  /** Välj flera divisioner (hela armén). */
+  onSelectMany?: (ids: UnitId[]) => void;
   onOrder: (o: Order) => void;
 }) {
   const units = selected.flatMap((id) => state.units[id] ?? []);
@@ -326,6 +384,7 @@ export function UnitPanel({
         </label>
       )}
       <ArmyPicker state={state} you={you} units={units} onOrder={onOrder} />
+      <ArmyActions state={state} you={you} units={units} onOrder={onOrder} onSelectMany={onSelectMany} />
       {/* Fälld panel (bara på smal skärm) döljer innehållet med CSS. */}
       <div className="sidebody">
         {/* Listan ligger överst och i samma ordning hela tiden, så att den inte flyttar sig medan

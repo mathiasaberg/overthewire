@@ -743,3 +743,4 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .minimaptoggle { position: absolute; right: 10px; bottom: 10px; z-index: 3; }
 @media (pointer: coarse) { .minimap canvas { width: 160px !important; height: auto !important; } }
 .foreignships { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; }
+.armyactions { margin: 0 10px 6px; flex-wrap: wrap; }
