@@ -95,7 +95,7 @@ export function industryOf(state: GameState, tag: NationTag): { total: number; o
   let owned = 0, occupied = 0;
   for (const p of Object.values(state.provinces)) {
     if (p.controller !== tag) continue;
-    const ic = p.industry ?? 0.5;
+    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0));
     if (p.owner === tag) owned += ic;
     else occupied += ic * OCCUPIED_IC_SHARE;
   }
@@ -108,7 +108,7 @@ export function industryAll(state: GameState): Map<NationTag, number> {
   const occupied = new Map<NationTag, number>();
   for (const id of Object.keys(state.provinces).sort()) {
     const p = state.provinces[id]!;
-    const ic = p.industry ?? 0.5;
+    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0));
     if (p.owner === p.controller) owned.set(p.controller, (owned.get(p.controller) ?? 0) + ic);
     else occupied.set(p.controller, (occupied.get(p.controller) ?? 0) + ic * OCCUPIED_IC_SHARE);
   }

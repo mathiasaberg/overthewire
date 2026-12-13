@@ -35,6 +35,12 @@ export const REPAIR_BASE = 2;
 export const REPAIR_PER_LEVEL = 0.3;
 /** Erfarenhet per timme i strid, och dess effekt (+50 % vid 100). */
 const EXP_PER_HOUR = 0.5;
+/**
+ * Hangarfartygens flyg (inbyggt i fartyget): extra sjöanfall under sjöslagets första timmar,
+ * innan kanonerna når fram. Används också som luftvärnstillskott och stöd vid landstigning.
+ */
+export const CARRIER_STRIKE = 10;
+export const CARRIER_STRIKE_HOURS = 6;
 
 export type SeaSide = "attackers" | "defenders";
 
@@ -125,7 +131,7 @@ function pickTarget(state: GameState, targets: Ship[], weights: number[], total:
 }
 
 /** En timmes eld från `shooters` mot `targets`; skadan samlas i `dmg` och läggs på efteråt. */
-function fire(state: GameState, shooters: Fleet[], targets: Fleet[], dmg: Map<Ship, { str: number; org: number }>): number {
+function fire(state: GameState, shooters: Fleet[], targets: Fleet[], dmg: Map<Ship, { str: number; org: number }>, carrierAir = false): number {
   const ships = targets.flatMap(live);
   if (ships.length === 0) return 0;
   const weights = ships.map((s) => Math.max(1, shipTypeOf(state, s)?.visibility ?? 10));
@@ -138,7 +144,7 @@ function fire(state: GameState, shooters: Fleet[], targets: Fleet[], dmg: Map<Sh
       const target = pickTarget(state, ships, weights, total);
       const tt = shipTypeOf(state, target);
       if (!tt) continue;
-      const base = tt.role === "submarine" ? t.subAttack : t.seaAttack;
+      const base = (tt.role === "submarine" ? t.subAttack : t.seaAttack) + (carrierAir && t.role === "carrier" && tt.role !== "submarine" ? CARRIER_STRIKE : 0);
       if (base <= 0) continue;
       const ready = 0.4 + (0.6 * s.org) / t.maxOrg;
       const exp = 1 + (s.experience ?? 0) / 200;
@@ -211,8 +217,9 @@ export function resolveSeaBattles(state: GameState, events: { push(e: SeaEvent):
     const sides = seaBattleSides(state, b);
     if (sides.attackers.length > 0 && sides.defenders.length > 0) {
       const dmg = new Map<Ship, { str: number; org: number }>();
-      b.fire.attackers = fire(state, sides.attackers, sides.defenders, dmg);
-      b.fire.defenders = fire(state, sides.defenders, sides.attackers, dmg);
+      const carrierAir = state.tick - b.startedTick < CARRIER_STRIKE_HOURS;
+      b.fire.attackers = fire(state, sides.attackers, sides.defenders, dmg, carrierAir);
+      b.fire.defenders = fire(state, sides.defenders, sides.attackers, dmg, carrierAir);
       for (const side of ["attackers", "defenders"] as const) {
         for (const f of sides[side]) {
           for (const s of f.ships) {

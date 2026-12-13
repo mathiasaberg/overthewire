@@ -40,7 +40,7 @@ export const RIVER_MOVE_FACTOR = 1.25;
 
 export function moveHours(state: GameState, speedKmh: number, from: Province, to: Province): number {
   const river = from.rivers?.includes(to.id) ? RIVER_MOVE_FACTOR : 1;
-  const hours = (distanceKm(state, from, to) / speedKmh) * TERRAIN_MOVE[to.terrain] * infraFactor(to.infra) * river;
+  const hours = (distanceKm(state, from, to) / speedKmh) * TERRAIN_MOVE[to.terrain] * infraFactor(to.infra * (1 - 0.5 * (to.bombed ?? 0))) * river;
   return Math.max(1, Math.ceil(hours));
 }
 

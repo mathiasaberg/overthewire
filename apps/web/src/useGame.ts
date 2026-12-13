@@ -160,7 +160,7 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       );
     }
     case "shipSunk":
-      return e.owner === you ? entry(`${e.name} has been sunk in ${state.seaZones?.[e.zone]?.name ?? e.zone}`, "bad") : null;
+      return e.owner === you ? entry(`${e.name} has been sunk in ${state.seaZones?.[e.zone]?.name ?? province(e.zone)}`, "bad") : null;
     case "fleetRetreated":
       return e.owner === you ? entry(`${e.name} breaks off and returns to base`, "bad") : null;
     case "shipLaunched":

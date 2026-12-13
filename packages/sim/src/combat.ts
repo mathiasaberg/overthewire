@@ -15,10 +15,11 @@
 import { amphibiousFactor, shoreBombardment } from "./landing.js";
 import { leaderFire, leaderProtection } from "./leaders.js";
 import { atWar, hasAccess } from "./diplomacy.js";
+import { allied } from "./factions.js";
 import { nextRandom } from "./rng.js";
 import { supplyCombatFactor } from "./supply.js";
 import { statsOf } from "./research.js";
-import type { Battle, GameState, ProvinceId, Terrain, Unit, UnitId } from "./state.js";
+import type { Battle, GameState, NationTag, ProvinceId, Terrain, Unit, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
 /** Försvarsbonus i terrängen. */
@@ -141,7 +142,16 @@ export function findBattles(state: GameState): Record<ProvinceId, Battle> {
   return battles;
 }
 
-function damageUnit(u: Unit, damage: number) {
+/** Markstöd över provinsen för `tag`s sida (egna och allierade flottiljer). */
+export function groundSupportFor(state: GameState, pid: ProvinceId, tag: NationTag): number {
+  const m = state.airSupport?.[pid];
+  if (!m) return 0;
+  let sum = 0;
+  for (const t in m) if (t === tag || allied(state, t, tag)) sum += m[t]!;
+  return sum;
+}
+
+export function damageUnit(u: Unit, damage: number) {
   u.org = Math.max(0, u.org - damage * ORG_LOSS);
   u.strength = Math.max(0, u.strength - damage * STR_LOSS);
 }
@@ -169,6 +179,8 @@ export interface SideReport {
   fire: number;
   /** Kustbombardemang från egna fartyg (landstigning), ingår i fire. */
   bombard: number;
+  /** Markstöd från egna och allierade flottiljer över provinsen, ingår i fire. */
+  air: number;
 }
 
 export interface BattleReport {
@@ -225,8 +237,10 @@ export function battleReport(state: GameState, b: Battle): BattleReport {
     const mods = sideModifiers(state, units);
     // Kustbombardemang från egna fartyg stöder en landstigning.
     const bombard = attacking ? shoreBombardment(state, units) : 0;
-    const fire = rawFire * mods.stacking * (mods.combinedArms ? 1 + COMBINED_ARMS_BONUS : 1) + bombard;
-    return { units: list, softness: attacking ? softA : softD, rawFire, fire, bombard, ...mods };
+    // Markstöd från flyget (satt av insatspassen, se airwar.ts).
+    const air = units.length ? groundSupportFor(state, b.province, units[0]!.owner) : 0;
+    const fire = rawFire * mods.stacking * (mods.combinedArms ? 1 + COMBINED_ARMS_BONUS : 1) + bombard + air;
+    return { units: list, softness: attacking ? softA : softD, rawFire, fire, bombard, air, ...mods };
   };
   const A = side(attackers, softD, true);
   const D = side(defenders, softA, false);

@@ -13,6 +13,9 @@ import {
   newFleet,
   newWing,
   missionBlocker,
+  airSupplyCut,
+  industryAll,
+  CARRIER_STRIKE,
   baseCapacityFactor,
   runNavalAI,
   fleetCapacity,
@@ -1975,6 +1978,50 @@ describe("flyget: uppdrag och luftstrid", () => {
     expect(bomb.strength).toBeLessThan(100);
     expect(bomb.org).toBeLessThan(org);
     expect(s.airLog!.some((r) => (r.aa ?? 0) > 0)).toBe(true);
+  });
+
+  it("markstöd utan strid anfaller fiendens divisioner men förintar dem inte", () => {
+    const { s, bomb } = warAir();
+    const u = addUnit(s, "p1", "POL", "x");
+    applyOrder(s, "GER", { type: "airMission", wingId: bomb.id, mission: "ground_support", target: "x", days: 3 });
+    run(s, 24 * 3);
+    expect(u.strength).toBeLessThan(100);
+    expect(u.strength).toBeGreaterThanOrEqual(1);
+    expect(s.airLog!.some((r) => r.strikes?.some((x) => x.mission === "ground_support"))).toBe(true);
+  });
+
+  it("förbindelser sänker fiendens försörjning; strategisk bombning sänker IC och repareras", () => {
+    const { s, bomb } = warAir();
+    const u = addUnit(s, "p1", "POL", "x");
+    s.supply = { POL: { x: 1, y: 1 } };
+    applyOrder(s, "GER", { type: "airMission", wingId: bomb.id, mission: "interdiction", target: "x", days: 1 });
+    run(s, 4);
+    expect(airSupplyCut(s, u)).toBeGreaterThan(0);
+    expect(supplyAt(s, u)).toBeLessThan(1);
+    const ic0 = industryAll(s).get("POL")!;
+    bomb.mission = undefined;
+    bomb.org = 35;
+    applyOrder(s, "GER", { type: "airMission", wingId: bomb.id, mission: "strategic_bombing", target: "x", days: 2 });
+    run(s, 48);
+    const hit = s.provinces.x!.bombed ?? 0;
+    expect(hit).toBeGreaterThan(0);
+    expect(industryAll(s).get("POL")!).toBeLessThan(ic0);
+    run(s, 24 * 10);
+    expect(s.provinces.x!.bombed ?? 0).toBeLessThan(hit);
+  });
+
+  it("sjöanfall träffar fartyg i hamn; hangarfartygens plan slår först i sjöslag", () => {
+    const { s, bomb } = warAir();
+    s.shipTypes = {
+      battleship: { id: "battleship", name: "Battleship", short: "BB", role: "capital", seaAttack: 18, subAttack: 0, convoyAttack: 2, shoreBombard: 6, airAttack: 4, seaDefense: 20, airDefense: 8, detection: 4, visibility: 30, speed: 30, range: 3000, maxOrg: 40, cost: 4500, buildDays: 720, manpower: 2, oilUse: 4 },
+    };
+    s.fleets = {};
+    const f = newFleet(s, "POL", "Flota", "x", "x", [{ id: "s1", type: "battleship", name: "Pancernik", strength: 100, org: 40 }]);
+    applyOrder(s, "GER", { type: "airMission", wingId: bomb.id, mission: "naval_strike", target: "x", days: 2 });
+    run(s, 24);
+    expect(f.ships[0]!.strength).toBeLessThan(100);
+    expect(s.airLog!.some((r) => r.strikes?.some((x) => x.mission === "naval_strike"))).toBe(true);
+    expect(CARRIER_STRIKE).toBeGreaterThan(0);
   });
 
   it("luftvärn och radar byggs i produktionen", () => {

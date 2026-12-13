@@ -398,6 +398,23 @@ export function ProvincePanel({
               <dt>Air base</dt>
               <dd>
                 {p.airBase} / 10 · {Object.values(state.wings ?? {}).filter((w) => (w.rebase?.to ?? w.base) === p.id).length} wings
+                {p.airBaseHit ? <span className="lossy" title="Damage from enemy air base strikes; repaired over time"> · {Math.round(p.airBaseHit * 100)}% damaged</span> : null}
+              </dd>
+            </div>
+          )}
+          {(p.bombed ?? 0) > 0 && (
+            <div title="Damage from strategic bombing: lowers industry, infrastructure and supply here; repaired a few percent per day">
+              <dt>Bomb damage</dt>
+              <dd className="lossy">{Math.round((p.bombed ?? 0) * 100)}%</dd>
+            </div>
+          )}
+          {Object.keys(state.interdiction?.[p.id] ?? {}).length > 0 && (
+            <div title="Enemy aircraft are hitting supply and movement here (share of supply cut, by nation)">
+              <dt>Interdiction</dt>
+              <dd>
+                {Object.entries(state.interdiction![p.id]!)
+                  .map(([t, v]) => `${state.nations[t]?.name ?? t} −${Math.round(v * 100)}%`)
+                  .join(", ")}
               </dd>
             </div>
           )}

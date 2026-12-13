@@ -217,7 +217,7 @@ Panelen **Diplomacy** (N) visar neutralitet, fraktioner och alla nationer. Kartl
 
 ## Flyget
 
-Flyget byggs i steg (se `plan/design-flotta-flyg.md` § 2). Steg 1 och 2 är klara: flygbaser, flygflottiljer, ombasering, produktion, uppdrag, luftstrid, luftvärn och radar. Bombarnas verkan på marken och till sjöss kommer i steg 3, flyg-AI i steg 4 och fallskärmsjägare i steg 5.
+Flyget byggs i steg (se `plan/design-flotta-flyg.md` § 2). Steg 1–3 är klara: flygbaser, flygflottiljer, ombasering, produktion, uppdrag, luftstrid, luftvärn, radar och bombarnas verkan på marken och till sjöss. Flyg-AI kommer i steg 4 och fallskärmsjägare i steg 5.
 
 - **Flygbaser** nivå 1–10 (`Province.airBase`): 87 historiska baser 1939 (Berlin, Köln, Uxbridge, Duxford, Le Bourget, Rom, Moskva, Tokyo, Langley …) och fler som provinsbygge (*Air base +1* i provinspanelen, 120 IC-dagar). Varje nivå rymmer en flottilj med full återhämtning; står fler där återhämtar de organisation långsammare (nivå ÷ antal).
 - **Flygtyper** (`packages/data/air_types.json`): jakt, tung jakt, störtbombare, bombare, tung bombare, sjöbombare och transportplan, med luft-, mark-, sjö- och strategiskt anfall, luft- och ytförsvar, fart och räckvidd.
@@ -227,7 +227,15 @@ Flyget byggs i steg (se `plan/design-flotta-flyg.md` § 2). Steg 1 och 2 är kla
 - **Produktion:** *Air wings* i produktionspanelen; nya flottiljer ställs på nationens största flygbas med halv organisation.
 - **Uppdrag:** välj flottiljer, välj uppdrag och antal dagar (1–30) i flygpanelen och *Choose target…*, klicka sedan på målprovinsen eller havszonen inom räckvidd. Jakt: luftöverlägsenhet (målet och grannprovinserna), avvärjning (tar bombare) och eskort; bombare: markstöd, förbindelser, strategisk bombning, flygbasanfall och sjöanfall (verkan i steg 3). Varje 4:e timme flyger flottiljen ett pass som kostar 3 organisation; under uppdrag återhämtar den bara en fjärdedel så fort. Uppdraget slutar när tiden gått, under 15 % organisation eller när målet hamnar utom räckhåll; *Recall* avbryter.
 - **Luftstrid** (`packages/sim/src/airwar.ts`): möts fientliga flottiljer över en plats blir det strid med 50 % chans plus 4,5 % per radarnivå; varje flottilj strider högst en gång per pass. Skada = luftanfall × styrka × beredskap × erfarenhet × slump ÷ målets luftförsvar. Nedskjuten vid styrka 0. Rapporterna (de 40 senaste) visas i luftstridsvyn via markören på kartan.
-- **Luftvärn och radar** (`Province.aa`, `Province.radar`, 0–10): 25 luftvärnsplatser och 10 radarstationer 1939 (Chain Home, Freya); byggs i provinspanelen (*Anti-air +1* 100 IC-dagar, *Radar +1* 150). Fientliga fartygs luftvärn skjuter också över havszonen. Diagnos: `pnpm --filter @otw/data exec tsx src/airdiag.ts`.
+- **Bombarnas verkan** (`runStrikes` i `airwar.ts`): verkan = typens värde × styrka × beredskap × erfarenhet × slump; ×0,5 om fiendens jakt angrep bombaren (×0,75 med egen jakt i striden) och ÷ (1 + 0,08 × luftvärnsnivån).
+  - *Markstöd:* eld till den egna sidans landstrid i provinsen (visas som *air support* i stridsvyn); utan strid anfalls fiendens divisioner direkt, men förintas inte.
+  - *Förbindelser:* fiendens försörjning sänks i målet (och hälften i grannarna), högst 50 % tillsammans med bombskador; organisationen nöts.
+  - *Strategisk bombning:* bombskada (`Province.bombed`, högst 90 %) sänker IC, infrastruktur och försörjning; repareras 3 % per dag.
+  - *Flygbasanfall:* skada på basen (`Province.airBaseHit`, lägre kapacitet, 10 % reparation per dag) och på flottiljer på marken.
+  - *Sjöanfall:* träffar ett fartyg i zonen eller hamnen; fartyg kan sänkas.
+  - *Hangarfartyg:* planen ger +10 sjöanfall de första 6 timmarna av ett sjöslag, stöd vid landstigning och extra luftvärn.
+  - Resultaten syns i flygvyn (orange markör på kartan) och i provinspanelen (bombskada, förbindelseanfall).
+- **Luftvärn och radar** (`Province.aa`, `Province.radar`, 0–10): 25 luftvärnsplatser och 10 radarstationer 1939 (Chain Home, Freya); byggs i provinspanelen (*Anti-air +1* 100 IC-dagar, *Radar +1* 150). Fientliga fartygs luftvärn skjuter också över havszonen. Diagnos: `pnpm --filter @otw/data exec tsx src/airdiag.ts` (luftstrid) och `src/airstrike.ts` (alla bombaruppdrag).
 - **Kartan och panelen:** flygcounters snett ovanför provinsens divisioner med flygplanssiluett ovanifrån (`apps/web/public/sprites/planes`, genererade av `tools/sprites/planes.py`), antal flottiljer och styrka; flygpanelen visar basen, flottiljerna och en vald flottiljs värden.
 
 ## Flottan

@@ -129,12 +129,40 @@ interface RouteAnim {
   start: number;
 }
 const ROUTE_GROW_MS = 420;
-/** Markör för luftstrid: ljusblå ring med två korsade plan-streck. */
-function drawAirCombatMarker(ctx: CanvasRenderingContext2D, x: number, y: number) {
+/** Flygbas utan flottiljer: mörk bricka med en stiliserad landningsbana (korsande banor) och nivån. */
+function drawAirBaseMarker(ctx: CanvasRenderingContext2D, x: number, y: number, level: number) {
+  ctx.save();
+  const w = 26, h = 15;
+  ctx.beginPath();
+  ctx.roundRect(x - w / 2, y - h / 2, w, h, 3);
+  ctx.fillStyle = "rgba(60, 62, 58, 0.88)";
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#e9e1c8";
+  ctx.stroke();
+  // Två korsande banor.
+  ctx.strokeStyle = "#e9e1c8";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x - 10, y + 4);
+  ctx.lineTo(x - 1, y - 4);
+  ctx.moveTo(x - 10, y - 3);
+  ctx.lineTo(x - 1, y + 3);
+  ctx.stroke();
+  ctx.fillStyle = "#f3ecd8";
+  ctx.font = "bold 9px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(String(level), x + 6, y + 1);
+  ctx.restore();
+}
+
+/** Markör för flygverksamhet: blå ring vid luftstrid, orange vid bara bombning, med två korsade streck. */
+function drawAirCombatMarker(ctx: CanvasRenderingContext2D, x: number, y: number, combat = true) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(x, y, 10, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(40, 70, 100, 0.92)";
+  ctx.fillStyle = combat ? "rgba(40, 70, 100, 0.92)" : "rgba(170, 95, 30, 0.92)";
   ctx.fill();
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = "#f3ecd8";
@@ -2061,13 +2089,29 @@ function drawOverlay(
       });
       fleetHitsRef.current.push({ fleetIds: [], wingIds: wings.map((w) => w.id), owner, location: base, x: x - 4, y: y - 8, w: CW + 8, h: CH + 12 });
     }
+    // Flygbaser: fältsymbol med nivån, där flygcountern står (till vänster om den när det finns flottiljer).
+    if (nz >= 0.3) {
+      for (const p of Object.values(state.provinces)) {
+        if (!p.airBase) continue;
+        const pos = airPos(p.id);
+        if (!pos || !visible(pos, 40)) continue;
+        if (perBase.has(p.id)) drawAirBaseMarker(ctx, pos.x - CW / 2 - 17, pos.y, p.airBase);
+        else drawAirBaseMarker(ctx, pos.x, pos.y, p.airBase);
+      }
+    }
     // Luftstrider de senaste timmarna: markör vid platsen.
-    const recent = new Set((state.airLog ?? []).filter((r) => state.tick - r.tick <= 8 && r.sides.length > 1).map((r) => r.place));
-    for (const place of recent) {
+    // Luftstrid (blå) eller bara bombning (orange) de senaste timmarna.
+    const recent = new Map<string, boolean>();
+    for (const r of state.airLog ?? []) {
+      if (state.tick - r.tick > 8) continue;
+      const combat = r.sides.length > 1;
+      if (combat || (r.strikes?.length ?? 0) > 0) recent.set(r.place, (recent.get(r.place) ?? false) || combat);
+    }
+    for (const [place, combat] of recent) {
       const c = placePos(place);
       if (!c || !visible(c, 30)) continue;
       const mx = c.x - CW * 0.7, my = c.y - CH * 1.45;
-      drawAirCombatMarker(ctx, mx, my);
+      drawAirCombatMarker(ctx, mx, my, combat);
       fleetHitsRef.current.push({ fleetIds: [], owner: "", location: place, x: mx - 12, y: my - 12, w: 24, h: 24, airPlace: place });
     }
   }

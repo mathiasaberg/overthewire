@@ -178,11 +178,11 @@ const MISSION_HELP: Record<AirMissionType, string> = {
   air_superiority: "Fights enemy aircraft over the target and its neighbouring provinces, and protects our missions there.",
   intercept: "Attacks enemy bombers and their escorts over the target area; radar helps find them.",
   escort: "Flies with our bombers over the target and takes on enemy fighters first.",
-  ground_support: "Supports our divisions in battle in the province (effect comes with the next air step).",
-  interdiction: "Hits enemy supply and movement in the province (effect comes with the next air step).",
-  strategic_bombing: "Bombs industry and infrastructure in an enemy province (effect comes with the next air step).",
-  airbase_strike: "Attacks an enemy air base and the wings on it (effect comes with the next air step).",
-  naval_strike: "Attacks enemy ships in the sea zone or port (effect comes with the next air step).",
+  ground_support: "Adds fire to our battle in the province; with no battle, attacks the enemy divisions there directly.",
+  interdiction: "Cuts enemy supply in the province (half as much in its neighbours) and wears down units there.",
+  strategic_bombing: "Damages industry, infrastructure and supply in an enemy province; repaired slowly.",
+  airbase_strike: "Damages an enemy air base (fewer wings recover there) and the wings on the ground.",
+  naval_strike: "Attacks enemy ships in the sea zone or in port; ships can be sunk.",
 };
 
 /** Uppdrag: typ, dagar och mål (välj på kartan) för de valda flottiljerna; pågående uppdrag och återkallning. */
@@ -255,22 +255,32 @@ export function AirCombatView({ state, you, place, onClose }: { state: GameState
     return h <= 0 ? "now" : h < 24 ? `${h} h ago` : `${Math.floor(h / 24)} d ago`;
   };
   return (
-    <div className="prodpanel battleview" role="dialog" aria-label={`Air combat over ${placeName(state, place)}`}>
+    <div className="prodpanel battleview" role="dialog" aria-label={`Air operations over ${placeName(state, place)}`}>
       <button className="closex" onClick={onClose} aria-label="Close">
         ×
       </button>
-      <h2>Air combat over {placeName(state, place)}</h2>
+      <h2>Air operations over {placeName(state, place)}</h2>
       <p className="prodnote">
         Every {4} hours each wing on a mission flies a sortie. Where enemy wings meet there is a fight (more likely with radar); fighters take on
-        escorts and fighters first, then bombers. Anti-aircraft fire hits enemy aircraft over defended provinces and ships.
+        escorts and fighters first, then bombers. Anti-aircraft fire hits enemy aircraft over defended provinces and ships. Bombers attacked by
+        fighters, or flying into anti-aircraft fire, hit less.
       </p>
-      {reports.length === 0 && <p className="prodnote">No recent air combat here.</p>}
+      {reports.length === 0 && <p className="prodnote">No recent air activity here.</p>}
       {reports.map((r, i) => (
         <div key={i} className="aircombat">
           <h3>
             {when(r.tick)}
             {r.aa ? <span className="icsub"> · anti-aircraft fire {r.aa} strength</span> : null}
           </h3>
+          {r.strikes && r.strikes.length > 0 && (
+            <ul className="airstrikes">
+              {r.strikes.map((x, j) => (
+                <li key={j}>
+                  <span className="sideflag" style={{ background: state.nations[x.tag]?.color ?? "#777" }} /> <strong>{x.wing}</strong>: {x.text}
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="bsides">
             {r.sides.map((side) => (
               <div key={side.tag} className="bside">

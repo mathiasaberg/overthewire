@@ -125,7 +125,7 @@ export interface StatePatch {
   /** Fraktioner, neutralitet, krigsorsaker och diplomatiska förfrågningar (skickas tillsammans). */
   diplomacy?: DiplomacyPatch;
   /** Provinser vars befästning, infrastruktur eller industri ändrats. */
-  buildings?: { id: ProvinceId; fort: number; infra: number; industry: number; airBase?: number; aa?: number; radar?: number }[];
+  buildings?: { id: ProvinceId; fort: number; infra: number; industry: number; airBase?: number; aa?: number; radar?: number; bombed?: number; airBaseHit?: number }[];
   /** Flottor som ändrats, och id:n för flottor som försvunnit. */
   fleets?: Fleet[];
   fleetsRemoved?: string[];
@@ -134,6 +134,8 @@ export interface StatePatch {
   wingsRemoved?: string[];
   /** Senaste luftstriderna (hela listan när den ändrats). */
   airLog?: AirCombat[];
+  /** Markstöd och förbindelseanfall från senaste insatspasset. */
+  airEffects?: { airSupport: GameState["airSupport"]; interdiction: GameState["interdiction"] };
   /** Alla pågående sjöslag (skickas när något ändrats). */
   seaBattles?: Record<ProvinceId, SeaBattle>;
   /** Sjöherravälde per havszon (räknas om dagligen). */
@@ -227,11 +229,15 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
     next.provinces = next.provinces === state.provinces ? { ...state.provinces } : next.provinces;
     for (const b of patch.buildings) {
       const cur = next.provinces[b.id];
-      if (cur) next.provinces[b.id] = { ...cur, fort: b.fort, infra: b.infra, industry: b.industry, ...(b.airBase ? { airBase: b.airBase } : {}), ...(b.aa ? { aa: b.aa } : {}), ...(b.radar ? { radar: b.radar } : {}) };
+      if (cur) next.provinces[b.id] = { ...cur, fort: b.fort, infra: b.infra, industry: b.industry, ...(b.airBase ? { airBase: b.airBase } : {}), ...(b.aa ? { aa: b.aa } : {}), ...(b.radar ? { radar: b.radar } : {}), bombed: b.bombed, airBaseHit: b.airBaseHit };
     }
   }
   if (patch.armies) next.armies = patch.armies;
   if (patch.airLog) next.airLog = patch.airLog;
+  if (patch.airEffects) {
+    next.airSupport = patch.airEffects.airSupport;
+    next.interdiction = patch.airEffects.interdiction;
+  }
   if (patch.wings?.length || patch.wingsRemoved?.length) {
     const wings = { ...(state.wings ?? {}) };
     for (const w of patch.wings ?? []) wings[w.id] = w;

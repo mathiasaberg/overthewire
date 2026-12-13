@@ -30,6 +30,8 @@ const LAND_ORG_FRIENDLY = 0.7;
 const LAND_ORG_HOSTILE = 0.5;
 /** Kustbombardemangets andel av fartygens värde (läggs till anfallarnas eld). */
 export const SHORE_BOMBARD_FACTOR = 0.5;
+/** Hangarfartygens flyg vid landstigning (som kustbombardemang, före SHORE_BOMBARD_FACTOR). */
+export const CARRIER_SHORE = 6;
 
 /** Antal divisioner flottan kan bära (transportflottiljer med styrka kvar). */
 export function fleetCapacity(state: GameState, f: Fleet): number {
@@ -50,7 +52,11 @@ export function shoreBombardment(state: GameState, attackers: Unit[]): number {
   let sum = 0;
   for (const f of Object.values(state.fleets ?? {})) {
     if (!zones.has(f.location) || f.retreating || !(f.owner === side || allied(state, f.owner, side))) continue;
-    for (const s of f.ships) sum += (shipTypeOf(state, s)?.shoreBombard ?? 0) * (s.strength / 100);
+    for (const s of f.ships) {
+      const t = shipTypeOf(state, s);
+      // Hangarfartygens plan stöder landstigningen som kanonerna.
+      sum += ((t?.shoreBombard ?? 0) + (t?.role === "carrier" ? CARRIER_SHORE : 0)) * (s.strength / 100);
+    }
   }
   return sum * SHORE_BOMBARD_FACTOR;
 }

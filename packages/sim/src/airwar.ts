@@ -15,14 +15,20 @@
  *   Styrka 0 = nedskjuten. Avvärjning angriper bara bombare/markstöd och eskort.
  * - **Luftvärn:** fientliga flottiljer över en provins med luftvärn, eller en havszon med
  *   fientliga fartyg, tar skada efter luftvärnets nivå (fartygens luftvärn) delat med ytförsvaret.
- * - Bombarnas verkan på marken och till sjöss kommer i steg 3; här flyger de, möter jakt och
- *   luftvärn och förbrukar organisation.
+ * - **Verkan (steg 3, runStrikes):** markstöd lägger eld till landstriden (eller anfaller
+ *   divisionerna direkt utan strid), förbindelser slår ut fiendens försörjning i målet och
+ *   grannarna, strategisk bombning ger bombskada (IC, infrastruktur, försörjning), flygbasanfall
+ *   skadar basen och flottiljer på marken, sjöanfall träffar fartyg i zonen eller hamnen.
+ *   Jaktanfall och luftvärn sänker verkan. Skadorna repareras dagligen.
  */
 import { atWar } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { airDistanceKm, airTypeOf, canBaseAt, wingRange } from "./air.js";
 import { isSeaZone, seaDistanceKm, shipTypeOf } from "./naval.js";
 import { nextRandom } from "./rng.js";
+import { damageUnit, mitigation } from "./combat.js";
+import { loseExcessCargo } from "./landing.js";
+import { statsOf } from "./research.js";
 import type { AirCombat, AirMissionType, AirRole, GameState, NationTag, ProvinceId, Wing } from "./state.js";
 
 export const SORTIE_HOURS = 4;
@@ -38,7 +44,30 @@ export const AA_DAMAGE = 0.6;
 /** Fartygens luftvärn: andel av värdet som blir skada. */
 export const SHIP_AA = 0.05;
 export const MAX_MISSION_DAYS = 30;
-export const AIR_LOG_MAX = 40;
+/** Bombares verkan när jakten angriper dem, utan respektive med egen jakt i striden. */
+export const HARASSED = 0.5;
+export const HARASSED_COVERED = 0.75;
+/** Luftvärnet sänker bombarnas verkan: faktor 1 / (1 + AA_ACCURACY × nivå). */
+export const AA_ACCURACY = 0.08;
+/** Markstöd utan landstrid: skada på fiendens divisioner, gånger stridens skadeformel per timme. */
+export const GROUND_ATTACK_HOURS = 2;
+/** Förbindelseanfall: andel försörjning per (mjukt + hårt anfall) / 2 och pass; grannarna hälften. */
+export const INTERDICTION = 0.02;
+/** Strategisk bombning: bombskada per strategiskt anfall och pass (taket är 0,9). */
+export const STRATEGIC_DAMAGE = 0.0025;
+/** Flygbasanfall: skada på basen per (mjukt + strategiskt anfall) och pass. */
+export const AIRBASE_DAMAGE = 0.006;
+/** Flygbasanfall: styrkeskada på flottiljer på marken per mjukt anfall, delat med ytförsvaret. */
+export const GROUND_WING_DAMAGE = 2;
+/** Sjöanfall: skada (styrka, organisation) per sjöanfallspoäng, delat med fartygets luftförsvar. */
+export const NAVAL_STRIKE_STR = 4;
+export const NAVAL_STRIKE_ORG = 2.5;
+/** Reparation per dag: bombskada respektive flygbasskada. */
+export const BOMB_REPAIR = 0.03;
+export const AIRBASE_REPAIR = 0.1;
+/** Luftvärn från hangarfartygens plan (läggs till fartygets eget luftvärn). */
+export const CARRIER_AA = 8;
+export const AIR_LOG_MAX = 60;
 
 export const MISSIONS_BY_ROLE: Record<AirRole, AirMissionType[]> = {
   fighter: ["air_superiority", "intercept", "escort"],
@@ -128,6 +157,7 @@ export function recallWing(state: GameState, tag: NationTag, wingId: string): st
 
 export type AirWarEvent =
   | { type: "wingShotDown"; owner: NationTag; name: string; place: ProvinceId; by?: NationTag }
+  | { type: "shipSunk"; owner: NationTag; name: string; shipType: string; zone: ProvinceId }
   | { type: "airMissionEnded"; wingId: string; owner: NationTag; name: string; reason: "done" | "organisation" | "range" };
 
 const friendly = (state: GameState, a: NationTag, b: NationTag) => a === b || allied(state, a, b);
@@ -154,7 +184,10 @@ function aaAgainst(state: GameState, tag: NationTag, place: ProvinceId): number 
   if (p && atWar(state, tag, p.controller)) aa += (p.aa ?? 0) * AA_DAMAGE;
   for (const f of Object.values(state.fleets ?? {})) {
     if (f.location !== place || !atWar(state, tag, f.owner)) continue;
-    for (const s of f.ships) aa += (shipTypeOf(state, s)?.airDefense ?? 0) * (s.strength / 100) * SHIP_AA;
+    for (const s of f.ships) {
+      const t = shipTypeOf(state, s);
+      aa += ((t?.airAttack ?? 0) + (t?.role === "carrier" ? CARRIER_AA : 0)) * (s.strength / 100) * SHIP_AA;
+    }
   }
   return aa;
 }
@@ -182,7 +215,11 @@ export function runAirWar(state: GameState, events: { push(e: AirWarEvent): unkn
       events.push({ type: "airMissionEnded", wingId: id, owner: w.owner, name: w.name, reason });
     }
   }
+  if (state.tick % 24 === 0) repairBombDamage(state);
   if (state.tick % SORTIE_HOURS !== 0) return;
+  // Markstöd och förbindelseanfall gäller ett pass i taget.
+  state.airSupport = {};
+  state.interdiction = {};
 
   // Vem är över vilken plats.
   const over = new Map<ProvinceId, Wing[]>();
@@ -211,6 +248,8 @@ export function runAirWar(state: GameState, events: { push(e: AirWarEvent): unkn
   const targets = new Set(Object.values(state.wings).flatMap((w) => (w.mission ? [w.mission.target] : [])));
   const order = [...over.keys()].sort((a, b) => Number(targets.has(b)) - Number(targets.has(a)) || (a < b ? -1 : 1));
   const engaged = new Set<string>();
+  /** Bombare som jakten angrep detta pass: faktor på deras verkan. */
+  const harassed = new Map<string, number>();
   for (const place of order) {
     const wings = over.get(place)!.filter((w) => !engaged.has(w.id));
     if (wings.length === 0) continue;
@@ -264,6 +303,11 @@ export function runAirWar(state: GameState, events: { push(e: AirWarEvent): unkn
           const shot = t.airAttack * (w.strength / 100) * ready * (1 + (w.experience ?? 0) / 200) * (0.5 + nextRandom(state));
           const def = Math.max(1, tt.airDefense);
           hit(target, (shot * AIR_STRENGTH_DAMAGE) / def, (shot * AIR_ORG_DAMAGE) / def, w.owner);
+          if (fighter && !FIGHTER_MISSIONS.includes(target.mission!.type)) {
+            // Bombare under jaktanfall träffar sämre; egen jakt i samma strid tar en del av trycket.
+            const covered = wings.some((o) => o !== target && friendly(state, o.owner, target.owner) && FIGHTER_MISSIONS.includes(o.mission!.type));
+            harassed.set(target.id, Math.min(harassed.get(target.id) ?? 1, covered ? HARASSED_COVERED : HARASSED));
+          }
           w.experience = Math.min(100, (w.experience ?? 0) + 0.5);
         }
       }
@@ -298,7 +342,136 @@ export function runAirWar(state: GameState, events: { push(e: AirWarEvent): unkn
       for (const r of reports) for (const s of r.sides) for (const x of s.wings) if (x.id === w.id) x.shotDown = true;
     }
   }
+  runStrikes(state, events, reports, harassed);
   if (reports.length > 0) {
     state.airLog = [...(state.airLog ?? []), ...reports].slice(-AIR_LOG_MAX);
+  }
+}
+
+/** Reparerar bombskador och flygbasskador en dag. */
+function repairBombDamage(state: GameState) {
+  for (const id of Object.keys(state.provinces)) {
+    const p = state.provinces[id]!;
+    if (p.bombed) {
+      p.bombed = Math.round(Math.max(0, p.bombed - BOMB_REPAIR) * 1000) / 1000;
+      if (p.bombed <= 0) delete p.bombed;
+    }
+    if (p.airBaseHit) {
+      p.airBaseHit = Math.round(Math.max(0, p.airBaseHit - AIRBASE_REPAIR) * 1000) / 1000;
+      if (p.airBaseHit <= 0) delete p.airBaseHit;
+    }
+  }
+}
+
+const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
+
+/**
+ * Bombarnas verkan efter luftstriden: markstöd, förbindelser, strategisk bombning,
+ * flygbasanfall och sjöanfall. Verkan = typens värde × styrka × beredskap × erfarenhet,
+ * sänkt av jaktanfall (HARASSED) och luftvärn (AA_ACCURACY).
+ */
+function runStrikes(state: GameState, events: { push(e: AirWarEvent): unknown }, reports: AirCombat[], harassed: Map<string, number>) {
+  const note = (place: ProvinceId, w: Wing, text: string) => {
+    let r = reports.find((x) => x.place === place);
+    if (!r) reports.push((r = { tick: state.tick, place, sides: [] }));
+    (r.strikes ??= []).push({ tag: w.owner, wing: w.name, mission: w.mission!.type, text });
+  };
+  for (const id of Object.keys(state.wings ?? {}).sort()) {
+    const w = state.wings![id]!;
+    const m = w.mission;
+    if (!m || FIGHTER_MISSIONS.includes(m.type) || w.strength <= 0.5) continue;
+    const t = airTypeOf(state, w);
+    if (!t) continue;
+    const target = m.target;
+    const p = state.provinces[target];
+    const aaLevel = p && atWar(state, w.owner, p.controller) ? (p.aa ?? 0) : 0;
+    const f =
+      (w.strength / 100) *
+      (0.4 + (0.6 * w.org) / t.maxOrg) *
+      (1 + (w.experience ?? 0) / 200) *
+      (harassed.get(id) ?? 1) *
+      (1 / (1 + AA_ACCURACY * aaLevel)) *
+      (0.75 + 0.5 * nextRandom(state));
+    if (m.type === "ground_support" && p) {
+      const foes = Object.values(state.units).filter((u) => u.location === target && atWar(state, w.owner, u.owner));
+      if (foes.length === 0) continue;
+      const total = foes.reduce((n, u) => n + u.strength, 0) || 1;
+      const soft = foes.reduce((n, u) => n + statsOf(state, u).softness * u.strength, 0) / total;
+      const fire = (t.softAttack * soft + t.hardAttack * (1 - soft)) * f;
+      const b = state.battles[target];
+      const inBattle = b && [...b.attackers, ...b.defenders].some((uid) => {
+        const u = state.units[uid];
+        return u && friendly(state, u.owner, w.owner);
+      });
+      if (inBattle) {
+        const sup = ((state.airSupport ??= {})[target] ??= {});
+        sup[w.owner] = (sup[w.owner] ?? 0) + fire;
+        note(target, w, `Ground support: +${Math.round(fire * 10) / 10} fire in the battle`);
+      } else {
+        // Ingen strid: planen anfaller divisionerna direkt (kan inte förinta dem).
+        for (const u of foes) {
+          const dmgPts = fire * GROUND_ATTACK_HOURS * 0.36 * (u.strength / total) * mitigation(statsOf(state, u).defense);
+          damageUnit(u, dmgPts);
+          u.strength = Math.max(1, u.strength);
+        }
+        note(target, w, `Ground attack on ${foes.length} ${foes.length === 1 ? "division" : "divisions"}`);
+      }
+    } else if (m.type === "interdiction" && p) {
+      const v = ((t.softAttack + t.hardAttack) / 2) * f * INTERDICTION;
+      const add = (pid: ProvinceId, x: number) => {
+        const row = ((state.interdiction ??= {})[pid] ??= {});
+        row[w.owner] = Math.round(((row[w.owner] ?? 0) + x) * 1000) / 1000;
+      };
+      add(target, v);
+      for (const n of p.neighbors) if (state.provinces[n]) add(n, v / 2);
+      // Kolonner på väg tar också organisationsförluster.
+      for (const u of Object.values(state.units)) if (u.location === target && atWar(state, w.owner, u.owner)) u.org = Math.max(0, u.org - v * 20);
+      note(target, w, `Interdiction: enemy supply −${pct(v)} here, −${pct(v / 2)} around`);
+    } else if (m.type === "strategic_bombing" && p && atWar(state, w.owner, p.controller)) {
+      const before = p.bombed ?? 0;
+      p.bombed = Math.round(Math.min(0.9, before + t.strategicAttack * f * STRATEGIC_DAMAGE) * 1000) / 1000;
+      note(target, w, `Strategic bombing: industry and infrastructure damage ${pct(before)} → ${pct(p.bombed)}`);
+    } else if (m.type === "airbase_strike" && p && atWar(state, w.owner, p.controller)) {
+      const before = p.airBaseHit ?? 0;
+      p.airBaseHit = Math.round(Math.min(0.9, before + (t.softAttack + t.strategicAttack) * f * AIRBASE_DAMAGE) * 1000) / 1000;
+      let hits = 0;
+      for (const o of Object.values(state.wings ?? {})) {
+        if (o.base !== target || o.rebase || !atWar(state, w.owner, o.owner)) continue;
+        const def = Math.max(1, airTypeOf(state, o)?.surfaceDefense ?? 4);
+        // Flottiljer på uppdrag är i luften en del av tiden: halv skada.
+        o.strength = Math.max(1, o.strength - ((t.softAttack * f * GROUND_WING_DAMAGE) / def) * (o.mission ? 0.5 : 1));
+        hits++;
+      }
+      note(target, w, `Air base strike: base damage ${pct(before)} → ${pct(p.airBaseHit)}${hits ? `, ${hits} ${hits === 1 ? "wing" : "wings"} hit on the ground` : ""}`);
+    } else if (m.type === "naval_strike") {
+      const fleets = Object.values(state.fleets ?? {}).filter((fl) => fl.location === target && atWar(state, w.owner, fl.owner) && fl.ships.length > 0);
+      if (fleets.length === 0) continue;
+      const ships = fleets.flatMap((fl) => fl.ships.map((sh) => ({ fl, sh })));
+      const weights = ships.map(({ sh }) => Math.max(1, shipTypeOf(state, sh)?.visibility ?? 10));
+      let r = nextRandom(state) * weights.reduce((a, b) => a + b, 0);
+      let pick = ships[ships.length - 1]!;
+      for (let i = 0; i < ships.length; i++) {
+        r -= weights[i]!;
+        if (r <= 0) {
+          pick = ships[i]!;
+          break;
+        }
+      }
+      const st = shipTypeOf(state, pick.sh);
+      const def = Math.max(1, st?.airDefense ?? 4);
+      const shot = t.navalAttack * f;
+      const loss = (shot * NAVAL_STRIKE_STR) / def;
+      pick.sh.strength = Math.max(0, pick.sh.strength - loss);
+      pick.sh.org = Math.max(0, pick.sh.org - (shot * NAVAL_STRIKE_ORG) / def);
+      if (pick.sh.strength <= 0.5) {
+        pick.fl.ships = pick.fl.ships.filter((x) => x !== pick.sh);
+        events.push({ type: "shipSunk", owner: pick.fl.owner, name: pick.sh.name, shipType: pick.sh.type, zone: target });
+        loseExcessCargo(state, pick.fl, events as { push(e: never): unknown }, pick.fl.ships.length === 0);
+        if (pick.fl.ships.length === 0) delete state.fleets![pick.fl.id];
+        note(target, w, `Naval strike: ${pick.sh.name} sunk`);
+      } else {
+        note(target, w, `Naval strike: ${pick.sh.name} hit (−${Math.round(loss * 10) / 10}% strength)`);
+      }
+    }
   }
 }

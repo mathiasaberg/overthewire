@@ -47,8 +47,14 @@ export function wingsAt(state: GameState, pid: ProvinceId): Wing[] {
 }
 
 /** Basens kapacitetsfaktor för återhämtningen: 1 upp till nivån, sedan nivå ÷ antal. */
+/** Flygbasens nivå efter skada från flygbasanfall. */
+export function effectiveAirBase(state: GameState, pid: ProvinceId): number {
+  const p = state.provinces[pid];
+  return (p?.airBase ?? 0) * (1 - (p?.airBaseHit ?? 0));
+}
+
 export function baseCapacityFactor(state: GameState, pid: ProvinceId): number {
-  const level = state.provinces[pid]?.airBase ?? 0;
+  const level = Math.max(0.25, effectiveAirBase(state, pid));
   const n = wingsAt(state, pid).length;
   return n <= level ? 1 : level / n;
 }

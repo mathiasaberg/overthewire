@@ -44,6 +44,10 @@ export interface Province {
   aa?: number;
   /** Radar 0–10: egen jakt hittar fienden oftare i området. */
   radar?: number;
+  /** Bombskada 0–0,9 av strategisk bombning: sänker provinsens IC, infrastruktur och försörjning. Repareras dagligen. */
+  bombed?: number;
+  /** Skada på flygbasen 0–0,9 av flygbasanfall: sänker basens nivå (kapacitet). Repareras dagligen. */
+  airBaseHit?: number;
   /** Var flottor i hamnen ritas: havspunkt vid kusten och riktning ut mot havet (x, y, dx, dy). */
   harbor?: [number, number, number, number];
   /** Angränsande havszoner (kustprovinser). */
@@ -587,6 +591,8 @@ export interface AirCombat {
   sides: { tag: NationTag; wings: { id: string; name: string; owner: NationTag; type: string; loss: number; shotDown?: boolean }[] }[];
   /** Skada från luftvärn och fartygens luftvärn (styrka). */
   aa?: number;
+  /** Bombarnas verkan på platsen under passet: uppdrag, nation och en kort beskrivning på engelska. */
+  strikes?: { tag: NationTag; wing: string; mission: AirMissionType; text: string }[];
 }
 
 /** En fartygstyp (flottilj), från ship_types.json. */
@@ -799,5 +805,9 @@ export interface GameState {
   wings?: Record<string, Wing>;
   /** Senaste luftstriderna (högst AIR_LOG_MAX). */
   airLog?: AirCombat[];
+  /** Markstöd per provins och nation (eld som läggs till landstriden), satt varje insatspass. */
+  airSupport?: Record<ProvinceId, Record<NationTag, number>>;
+  /** Förbindelseanfall per provins och nation (andel försörjning som slås ut för fienden), satt varje insatspass. */
+  interdiction?: Record<ProvinceId, Record<NationTag, number>>;
   nextWingSeq?: number;
 }

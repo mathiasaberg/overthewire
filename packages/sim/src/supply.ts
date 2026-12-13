@@ -17,7 +17,7 @@
  *  - styrka fylls bara på med god försörjning och minskar utan försörjning,
  *  - stridskraften sjunker med dålig försörjning.
  */
-import { accessHosts } from "./diplomacy.js";
+import { accessHosts, atWar } from "./diplomacy.js";
 import { oilEffect } from "./resources.js";
 import { closedZonesSig, reachableSea } from "./seacontrol.js";
 import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
@@ -213,8 +213,11 @@ function nationSupply(
 export function supplyAt(state: GameState, unit: Unit): number {
   // Landstigning: försörjs från fartygen, halvt.
   if (unit.landing) return LANDING_SUPPLY;
-  const level = state.supply?.[unit.owner]?.[unit.location] ?? 0;
+  let level = state.supply?.[unit.owner]?.[unit.location] ?? 0;
   if (level <= 0) return 0;
+  // Flyget: förbindelseanfall och bombskadad infrastruktur där enheten står.
+  const cut = airSupplyCut(state, unit);
+  if (cut > 0) level = Math.round(level * (1 - cut) * 100) / 100;
   // Räcker inte nationens förnödenhetslager når bara en del fram (lägst 25 %: enheterna
   // lever på det de har och det som finns på plats).
   const f = state.economy?.[unit.owner]?.supplyFactor ?? 1;
@@ -222,6 +225,20 @@ export function supplyAt(state: GameState, unit: Unit): number {
   // Motoriserade förband och pansar utan olja.
   const oil = oilEffect(state, unit, OIL_SUPPLY_FLOOR);
   return s === level && oil === 1 ? level : Math.round(s * oil * 100) / 100;
+}
+
+/** Högsta andel av försörjningen som flyget kan slå ut på en plats. */
+export const MAX_AIR_SUPPLY_CUT = 0.5;
+/** Bombskada (0–0,9) gånger detta tas från försörjningen i provinsen. */
+const BOMBED_SUPPLY = 0.3;
+
+/** Andel av försörjningen som fiendens förbindelseanfall och bombskador tar där enheten står. */
+export function airSupplyCut(state: GameState, unit: Unit): number {
+  const p = state.provinces[unit.location];
+  let cut = (p?.bombed ?? 0) * BOMBED_SUPPLY;
+  const inter = state.interdiction?.[unit.location];
+  if (inter) for (const tag in inter) if (atWar(state, tag, unit.owner)) cut += inter[tag]!;
+  return Math.min(MAX_AIR_SUPPLY_CUT, cut);
 }
 
 /** Faktor på försörjningen för oljeberoende förband när oljan är helt slut. */
