@@ -580,8 +580,9 @@ export function UnitChips({
                 )}
               </span>
               <span className="chipstat">{Math.round(u.strength)}%</span>
-              <span className="orgbar">
-                <span style={{ width: `${Math.round(org * 100)}%`, background: org > 0.6 ? "#7fc46a" : org > 0.3 ? "#e0c04a" : "#d0573f" }} />
+              <span className="duobar" title={`Strength ${Math.round(u.strength)}% · organisation ${Math.round(org * 100)}%`}>
+                <span style={{ width: `${Math.round(u.strength)}%` }} />
+                <span className="org" style={{ width: `${Math.round(org * 100)}%` }} />
               </span>
             </button>
             {onDetails && (
