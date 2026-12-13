@@ -57,6 +57,19 @@ export function stepHours(state: GameState, unit: Unit, from: Province, to: Prov
 }
 
 /** Restid för enhetens nästa steg (för förloppsstaplar m.m.). */
+/** Timmar längs en väg från enhetens plats (minus det som redan avverkats av första steget). */
+export function pathHours(state: GameState, unit: Unit, path: ProvinceId[]): number {
+  let h = 0;
+  let from = state.provinces[unit.location];
+  for (const pid of path) {
+    const to = state.provinces[pid];
+    if (!from || !to) break;
+    h += stepHours(state, unit, from, to) ?? 0;
+    from = to;
+  }
+  return Math.max(0, h - (path[0] === unit.path[0] ? unit.progress : 0));
+}
+
 export function nextStepHours(state: GameState, unit: Unit): number | null {
   const next = unit.path[0];
   if (next === undefined) return null;

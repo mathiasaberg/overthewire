@@ -201,6 +201,8 @@ export interface Unit {
   landing?: { fleet: string };
   /** Fallskärmshopp på väg: transportflottiljen, målet och när divisionen landar. */
   airdrop?: { wing: string; target: ProvinceId; arriveTick: number };
+  /** Samordnad ankomst: divisionen står kvar med sin marschorder till denna tick. */
+  waitUntil?: number;
   /** När divisionen senast landade med fallskärm (luftburen försörjning de första dygnen). */
   droppedAt?: number;
 }

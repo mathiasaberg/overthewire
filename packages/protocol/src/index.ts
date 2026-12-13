@@ -7,7 +7,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("order"),
     order: z.discriminatedUnion("type", [
-      z.object({ type: z.literal("move"), unitId: z.string(), target: z.string() }),
+      z.object({ type: z.literal("move"), unitId: z.string(), target: z.string(), arriveTick: z.number().int().nonnegative().optional() }),
       z.object({ type: z.literal("halt"), unitId: z.string() }),
       z.object({ type: z.literal("declareWar"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("eventChoice"), key: z.string().max(100), option: z.string().max(100) }),

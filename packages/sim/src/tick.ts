@@ -132,6 +132,11 @@ export function step(state: GameState): SimEvent[] {
     if (!unit || unit.landing) continue; // landstigning sköts av processLandings
     const next = unit.path[0];
     if (next === undefined) continue;
+    // Samordnad ankomst: väntar på sin avfärd.
+    if (unit.waitUntil !== undefined) {
+      if (state.tick < unit.waitUntil) continue;
+      unit.waitUntil = undefined;
+    }
     const from = state.provinces[unit.location];
     const target = state.provinces[next];
     const type = state.unitTypes[unit.type] ? statsOf(state, unit) : undefined;

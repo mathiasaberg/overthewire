@@ -696,3 +696,6 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .fleetlist { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
 .fleetlist .chip { width: 100%; justify-content: flex-start; }
 .prodtypes .shiprole { margin-right: 4px; }
+
+/* Samordnad ankomst i sidopanelen. */
+.synccheck { display: flex; align-items: center; gap: 6px; margin: 0 10px 6px; font-size: 0.9em; cursor: pointer; }

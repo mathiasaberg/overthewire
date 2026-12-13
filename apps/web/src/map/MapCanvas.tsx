@@ -6,6 +6,7 @@ import {
   intelProvinces,
   movementVisible,
   findPath,
+  pathHours,
   isHostile,
   nextStepHours,
   RESOURCE_NAMES,
@@ -451,6 +452,24 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   const onOrderRef = useRef(onOrder);
   onOrderRef.current = onOrder;
   const [moveMode, setMoveMode] = useState(false);
+  // Samordnad ankomst för flera valda divisioner (som i HoI2). Valet sparas.
+  const [syncArrival, setSyncArrivalState] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("otw.syncArrival") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const setSyncArrival = (on: boolean) => {
+    setSyncArrivalState(on);
+    try {
+      localStorage.setItem("otw.syncArrival", on ? "1" : "0");
+    } catch {
+      /* ignorera */
+    }
+  };
+  const syncRef = useRef(syncArrival);
+  syncRef.current = syncArrival;
   const [hover, setHover] = useState<ProvinceId | null>(null);
   const [hoverStack, setHoverStack] = useState<UnitId[] | null>(null);
   const [areaMode, setAreaMode] = useState(false);
@@ -775,7 +794,18 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         setOrderedTarget(target);
         requestDraw();
       }
-      for (const id of sel) onOrder({ type: "move", unitId: id, target });
+      // Samordnad ankomst: alla når målet när den långsammaste gör det.
+      let arriveTick: number | undefined;
+      if (syncRef.current && sel.length > 1) {
+        let max = 0;
+        for (const id of sel) {
+          const u = st.units[id];
+          const path = u ? findPath(st, u, target) : null;
+          if (u && path) max = Math.max(max, pathHours(st, u, path));
+        }
+        if (max > 0) arriveTick = st.tick + Math.ceil(max);
+      }
+      for (const id of sel) onOrder({ type: "move", unitId: id, target, ...(arriveTick !== undefined ? { arriveTick } : {}) });
       setMoveMode(false);
     },
     [onOrder, requestDraw],
@@ -950,7 +980,24 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       const ids = hitsRef.current
         .filter((h) => h.stack.owner === you && h.x + h.w > x0 && h.x < x1 && h.y + h.h > y0 && h.y < y1)
         .flatMap((h) => h.stack.units.map((u) => u.id));
-      setSelected((sel) => [...new Set([...sel, ...ids])]);
+      // Flottor och flygflottiljer i rutan (egna). Divisioner går före, sedan flottor, sist flyget,
+      // så att bara en sidopanel öppnas.
+      const inBox = fleetHitsRef.current.filter((h) => h.owner === you && !h.seaBattle && !h.airPlace && h.x + h.w > x0 && h.x < x1 && h.y + h.h > y0 && h.y < y1);
+      const fleetIds = [...new Set(inBox.flatMap((h) => h.fleetIds))];
+      const wingIds = [...new Set(inBox.flatMap((h) => h.wingIds ?? []))];
+      if (ids.length > 0) {
+        setSelected((sel) => [...new Set([...sel, ...ids])]);
+        setSelectedFleets([]);
+        setSelectedWings([]);
+      } else if (fleetIds.length > 0) {
+        setSelected([]);
+        setSelectedWings([]);
+        setSelectedFleets((sel) => [...new Set([...sel, ...fleetIds])]);
+      } else if (wingIds.length > 0) {
+        setSelected([]);
+        setSelectedFleets([]);
+        setSelectedWings((sel) => [...new Set([...sel, ...wingIds])]);
+      }
       setSelectedProvince(null);
       setAreaMode(false);
       box = null;
@@ -1355,6 +1402,8 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           onDeselect={() => setSelected([])}
           onOrder={onOrder}
           onPickTarget={(cb, label) => setPickTarget({ cb, label })}
+          syncArrival={syncArrival}
+          onSyncArrival={setSyncArrival}
         />
       )}
 

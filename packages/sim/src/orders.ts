@@ -20,7 +20,7 @@ import {
 } from "./factions.js";
 import { prioritizeResearch, queueResearch, unqueueResearch } from "./research.js";
 import { chooseEventOption } from "./events.js";
-import { findPath } from "./pathfinding.js";
+import { findPath, pathHours } from "./pathfinding.js";
 import { proposePeace, respondPeace } from "./peace.js";
 import { cancelProduction, prioritizeProduction, queueBrigade, queueBuilding, queueProduction, setSupplyTarget } from "./production.js";
 import { setMobilization } from "./manpower.js";
@@ -29,7 +29,7 @@ import type { AirMissionType, BuildingKind, FleetMission, GameState, Mobilizatio
 import type { SimEvent } from "./tick.js";
 
 export type Order =
-  | { type: "move"; unitId: UnitId; target: ProvinceId }
+  | { type: "move"; unitId: UnitId; target: ProvinceId; /** Samordnad ankomst: tick då enheten ska nå målet. */ arriveTick?: number }
   | { type: "halt"; unitId: UnitId }
   | { type: "declareWar"; target: NationTag }
   | { type: "eventChoice"; key: string; option: string }
@@ -266,6 +266,7 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
   switch (order.type) {
     case "halt":
       unit.airdrop = undefined; // avbryter ett fallskärmshopp som inte hunnit iväg
+      unit.waitUntil = undefined;
       unit.path = [];
       unit.progress = 0;
       return { ok: true };
@@ -273,8 +274,11 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
       if (unit.airdrop) return { ok: false, reason: "The division is boarding transport planes (halt to cancel the drop)" };
       const path = findPath(state, unit, order.target);
       if (!path) return { ok: false, reason: "No route there" };
+      // Samordnad ankomst: vänta med avfärden så att enheten når fram vid arriveTick.
+      const hours = Math.ceil(pathHours(state, unit, path));
+      unit.waitUntil = order.arriveTick !== undefined && order.arriveTick - state.tick > hours ? order.arriveTick - hours : undefined;
       // Behåll framsteg om första steget är detsamma som innan (t.ex. omdirigering längre fram).
-      if (path[0] !== unit.path[0]) unit.progress = 0;
+      if (path[0] !== unit.path[0] || unit.waitUntil !== undefined) unit.progress = 0;
       unit.path = path;
       return { ok: true };
     }

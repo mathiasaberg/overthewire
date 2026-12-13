@@ -267,6 +267,8 @@ export function UnitPanel({
   onDeselect,
   onOrder,
   onPickTarget,
+  syncArrival,
+  onSyncArrival,
 }: {
   state: GameState;
   you: NationTag;
@@ -283,6 +285,9 @@ export function UnitPanel({
   onDeselect: () => void;
   /** Välj ett mål på kartan (fallskärmshopp). */
   onPickTarget?: (cb: (place: string) => void, label: string) => void;
+  /** Samordnad ankomst för flera divisioner. */
+  syncArrival?: boolean;
+  onSyncArrival?: (on: boolean) => void;
   onOrder: (o: Order) => void;
 }) {
   const units = selected.flatMap((id) => state.units[id] ?? []);
@@ -315,6 +320,11 @@ export function UnitPanel({
         <EmbarkButton state={state} you={you} units={units} onOrder={onOrder} />
         <ParadropButton state={state} you={you} units={units} onOrder={onOrder} onPickTarget={onPickTarget} />
       </div>
+      {onSyncArrival && units.filter((u) => u.owner === you).length > 1 && (
+        <label className="synccheck" title="Divisions that are closer wait, so that all reach the target together with the slowest (as in HoI2)">
+          <input type="checkbox" checked={!!syncArrival} onChange={(e) => onSyncArrival(e.target.checked)} /> Arrive together
+        </label>
+      )}
       <ArmyPicker state={state} you={you} units={units} onOrder={onOrder} />
       {/* Fälld panel (bara på smal skärm) döljer innehållet med CSS. */}
       <div className="sidebody">

@@ -13,6 +13,7 @@ import {
   newFleet,
   newWing,
   missionBlocker,
+  pathHours,
   paradropBlocker,
   runParadropAI,
   runAirAI,
@@ -2135,5 +2136,28 @@ describe("fallskärmsjägare", () => {
     s.tick = 8;
     runParadropAI(s);
     expect(u.airdrop?.target).toBe("x");
+  });
+});
+
+describe("samordnad ankomst", () => {
+  it("närmare divisioner väntar så att alla når målet samtidigt; halt nollställer", () => {
+    const s = makeState();
+    const far = addUnit(s, "far", "GER", "a");
+    const near = addUnit(s, "near", "GER", "b");
+    const pf = findPath(s, far, "c")!, pn = findPath(s, near, "c")!;
+    const arrive = Math.ceil(Math.max(pathHours(s, far, pf), pathHours(s, near, pn)));
+    applyOrder(s, "GER", { type: "move", unitId: "far", target: "c", arriveTick: arrive });
+    applyOrder(s, "GER", { type: "move", unitId: "near", target: "c", arriveTick: arrive });
+    expect(near.waitUntil).toBeGreaterThan(0);
+    const at: Record<string, number> = {};
+    for (let h = 0; h < 200 && Object.keys(at).length < 2; h++) {
+      run(s, 1);
+      for (const u of [far, near]) if (u.location === "c" && at[u.id] === undefined) at[u.id] = s.tick;
+    }
+    expect(Math.abs(at.far! - at.near!)).toBeLessThanOrEqual(1);
+    applyOrder(s, "GER", { type: "move", unitId: "near", target: "a", arriveTick: s.tick + 500 });
+    expect(near.waitUntil).toBeDefined();
+    applyOrder(s, "GER", { type: "halt", unitId: "near" });
+    expect(near.waitUntil).toBeUndefined();
   });
 });

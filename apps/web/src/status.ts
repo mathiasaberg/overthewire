@@ -27,7 +27,7 @@ export function formatHours(h: number) {
 /** Återstående restid längs enhetens väg (inklusive pågående steg). */
 export function remainingHours(state: GameState, u: Unit): number | null {
   if (u.path.length === 0) return null;
-  let total = (nextStepHours(state, u) ?? 0) - u.progress;
+  let total = (nextStepHours(state, u) ?? 0) - u.progress + Math.max(0, (u.waitUntil ?? 0) - state.tick);
   let from = state.provinces[u.path[0]!];
   for (const pid of u.path.slice(1)) {
     const to = state.provinces[pid];
@@ -59,6 +59,9 @@ export function unitStatus(state: GameState, u: Unit): UnitStatus {
   if (u.path.length > 0) {
     const target = u.path[u.path.length - 1]!;
     const eta = remainingHours(state, u) ?? 0;
+    if (u.waitUntil !== undefined && u.waitUntil > state.tick) {
+      return { activity: "moving", target, eta, text: `Waiting to move to ${name(target)} · departs in ${formatHours(u.waitUntil - state.tick)}, arrives in ${formatHours(eta)}` };
+    }
     return { activity: "moving", target, eta, text: `Moving to ${name(target)} · ${formatHours(eta)}` };
   }
   const t = state.unitTypes[u.type] ? unitTypeOf(state, u.owner, u.type) : undefined;
