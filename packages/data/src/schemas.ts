@@ -68,6 +68,8 @@ export const ProvinceSetupSchema = z.object({
   /** Marinbas 0–10. */
   navalBase: z.number().int().min(0).max(10).optional(),
   airBase: z.number().int().min(0).max(10).optional(),
+  aa: z.number().int().min(0).max(10).optional(),
+  radar: z.number().int().min(0).max(10).optional(),
   /** Flodhamn som kan ta emot sjöförsörjning trots att provinsen saknar kust (t.ex. Yangtze till Wuhan). */
   port: z.boolean().optional(),
 });

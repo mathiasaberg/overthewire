@@ -130,6 +130,16 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       );
     case "accessRevoked":
       return e.guest === you || e.host === you ? entry(`${nation(e.host)} revoked military access for ${nation(e.guest)}`, e.guest === you ? "bad" : "info") : null;
+    case "wingShotDown": {
+      const where = state.provinces[e.place]?.name ?? state.seaZones?.[e.place]?.name ?? e.place;
+      if (e.owner === you) return entry(`${e.name} has been shot down over ${where}`, "bad");
+      if (e.by && you && (e.by === you || allied(state, you, e.by))) return entry(`Enemy ${e.name} shot down over ${where}`, "good");
+      return null;
+    }
+    case "airMissionEnded":
+      return e.owner === you
+        ? entry(e.reason === "done" ? `${e.name} has completed its mission and landed` : e.reason === "organisation" ? `${e.name} breaks off its mission to recover` : `${e.name} has to break off its mission`, "info")
+        : null;
     case "wingDeployed":
       return e.owner === you ? entry(`${e.name} is ready at ${province(e.province)}`, "good") : null;
     case "wingLost":
@@ -164,6 +174,10 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
                 ? `Infrastructure in ${province(e.province)} is now ${Math.round(e.level * 100)}%`
                 : e.kind === "airbase"
                   ? `The air base in ${province(e.province)} reaches level ${e.level}`
+                  : e.kind === "aa"
+                    ? `Anti-aircraft defences in ${province(e.province)} reach level ${e.level}`
+                    : e.kind === "radar"
+                      ? `Radar in ${province(e.province)} reaches level ${e.level}`
                   : `New industry in ${province(e.province)}: ${Math.round(e.level * 10) / 10} IC`,
             "good",
           )

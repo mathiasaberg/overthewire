@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { airTypeOf, baseCapacityFactor, wingsAt, type GameState, type NationTag, type Order, type Wing } from "@otw/sim";
+import { MISSIONS_BY_ROLE, MISSION_NAMES, MAX_MISSION_DAYS, airTypeOf, baseCapacityFactor, missionBlocker, wingsAt, type AirMissionType, type GameState, type NationTag, type Order, type Wing } from "@otw/sim";
 import { placeName } from "./FleetPanel.js";
 import { planeSpriteUrl } from "./shipSprites.js";
 import { Meter } from "./UnitView.js";
@@ -23,6 +23,10 @@ const ROLE_NAMES: Record<string, string> = {
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
 function status(state: GameState, w: Wing): string {
+  if (w.mission) {
+    const d = Math.max(0, Math.ceil((w.mission.endTick - state.tick) / 24));
+    return `${MISSION_NAMES[w.mission.type]} over ${placeName(state, w.mission.target)} · ${d}d left`;
+  }
   if (w.rebase) {
     const h = Math.max(0, w.rebase.arriveTick - state.tick);
     return `Flying to ${placeName(state, w.rebase.to)} · ${h}h`;
@@ -37,6 +41,7 @@ export function AirPanel({
   onOrder,
   onSelect,
   onClose,
+  onPickTarget,
 }: {
   state: GameState;
   you: NationTag;
@@ -44,6 +49,8 @@ export function AirPanel({
   onOrder: (o: Order) => void;
   onSelect: (ids: string[]) => void;
   onClose: () => void;
+  /** Välj ett mål på kartan; anropar callbacken med provinsen eller havszonen. */
+  onPickTarget: (cb: (place: string) => void) => void;
 }) {
   const wings = wingIds.flatMap((id) => state.wings?.[id] ?? []);
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -99,6 +106,7 @@ export function AirPanel({
           </div>
         </dl>
         {single ? <WingDetails state={state} wing={single} /> : null}
+        {own && <MissionSection state={state} wings={wings} onOrder={onOrder} onPickTarget={onPickTarget} />}
         <h4>Wings{single ? " at this base" : ""}</h4>
         <ul className="shiplist">
           {(single ? here : wings).map((w) => {
@@ -162,7 +170,133 @@ function WingDetails({ state, wing }: { state: GameState; wing: Wing }) {
           ))}
         </tbody>
       </table>
-      <p className="sidenote">Missions (air superiority, interception, bombing …) come with the next air step.</p>
     </>
+  );
+}
+
+const MISSION_HELP: Record<AirMissionType, string> = {
+  air_superiority: "Fights enemy aircraft over the target and its neighbouring provinces, and protects our missions there.",
+  intercept: "Attacks enemy bombers and their escorts over the target area; radar helps find them.",
+  escort: "Flies with our bombers over the target and takes on enemy fighters first.",
+  ground_support: "Supports our divisions in battle in the province (effect comes with the next air step).",
+  interdiction: "Hits enemy supply and movement in the province (effect comes with the next air step).",
+  strategic_bombing: "Bombs industry and infrastructure in an enemy province (effect comes with the next air step).",
+  airbase_strike: "Attacks an enemy air base and the wings on it (effect comes with the next air step).",
+  naval_strike: "Attacks enemy ships in the sea zone or port (effect comes with the next air step).",
+};
+
+/** Uppdrag: typ, dagar och mål (välj på kartan) för de valda flottiljerna; pågående uppdrag och återkallning. */
+function MissionSection({ state, wings, onOrder, onPickTarget }: { state: GameState; wings: Wing[]; onOrder: (o: Order) => void; onPickTarget: (cb: (place: string) => void) => void }) {
+  const common = wings.reduce<AirMissionType[] | null>((acc, w) => {
+    const t = airTypeOf(state, w);
+    const list = t ? MISSIONS_BY_ROLE[t.role] : [];
+    return acc === null ? [...list] : acc.filter((m) => list.includes(m));
+  }, null) ?? [];
+  const [type, setType] = useState<AirMissionType | "">("");
+  const [days, setDays] = useState(7);
+  const [error, setError] = useState<string | null>(null);
+  const pick = common.includes(type as AirMissionType) ? (type as AirMissionType) : common[0];
+  const flying = wings.filter((w) => w.mission);
+  return (
+    <>
+      <h4>Mission</h4>
+      {flying.length > 0 && (
+        <div className="sideactions">
+          <span className="sidenote" style={{ flex: 1 }}>
+            {flying.length === 1 ? status(state, flying[0]!) : `${flying.length} wings on missions`}
+          </span>
+          <button className="small" onClick={() => flying.forEach((w) => onOrder({ type: "recallWing", wingId: w.id }))}>
+            Recall
+          </button>
+        </div>
+      )}
+      {common.length === 0 ? (
+        <p className="sidenote">{wings.length > 1 ? "These wings have no mission in common." : "This wing type flies no missions yet."}</p>
+      ) : (
+        <>
+          <div className="sideactions">
+            <select value={pick} onChange={(e) => setType(e.target.value as AirMissionType)} aria-label="Mission type" title={pick ? MISSION_HELP[pick] : undefined}>
+              {common.map((m) => (
+                <option key={m} value={m}>
+                  {MISSION_NAMES[m]}
+                </option>
+              ))}
+            </select>
+            <label className="daysinput" title={`1–${MAX_MISSION_DAYS} days`}>
+              <input type="number" min={1} max={MAX_MISSION_DAYS} value={days} onChange={(e) => setDays(Math.max(1, Math.min(MAX_MISSION_DAYS, Number(e.target.value) || 1)))} /> days
+            </label>
+            <button
+              className="small primary"
+              onClick={() => {
+                setError(null);
+                onPickTarget((place) => {
+                  const err = wings.map((w) => missionBlocker(state, w, pick!, place, days)).find(Boolean);
+                  if (err) return setError(err);
+                  for (const w of wings) onOrder({ type: "airMission", wingId: w.id, mission: pick!, target: place, days });
+                });
+              }}
+            >
+              Choose target…
+            </button>
+          </div>
+          {pick && <p className="sidenote missionhelp">{MISSION_HELP[pick]}</p>}
+          {error && <p className="sidenote seabattlenote">{error}</p>}
+        </>
+      )}
+    </>
+  );
+}
+
+/** Luftstrider över en plats: de senaste rapporterna med sidor, flottiljer, förluster och luftvärn. */
+export function AirCombatView({ state, you, place, onClose }: { state: GameState; you: NationTag; place: string; onClose: () => void }) {
+  const reports = (state.airLog ?? []).filter((r) => r.place === place).slice().reverse();
+  const when = (tick: number) => {
+    const h = state.tick - tick;
+    return h <= 0 ? "now" : h < 24 ? `${h} h ago` : `${Math.floor(h / 24)} d ago`;
+  };
+  return (
+    <div className="prodpanel battleview" role="dialog" aria-label={`Air combat over ${placeName(state, place)}`}>
+      <button className="closex" onClick={onClose} aria-label="Close">
+        ×
+      </button>
+      <h2>Air combat over {placeName(state, place)}</h2>
+      <p className="prodnote">
+        Every {4} hours each wing on a mission flies a sortie. Where enemy wings meet there is a fight (more likely with radar); fighters take on
+        escorts and fighters first, then bombers. Anti-aircraft fire hits enemy aircraft over defended provinces and ships.
+      </p>
+      {reports.length === 0 && <p className="prodnote">No recent air combat here.</p>}
+      {reports.map((r, i) => (
+        <div key={i} className="aircombat">
+          <h3>
+            {when(r.tick)}
+            {r.aa ? <span className="icsub"> · anti-aircraft fire {r.aa} strength</span> : null}
+          </h3>
+          <div className="bsides">
+            {r.sides.map((side) => (
+              <div key={side.tag} className="bside">
+                <h4>
+                  <span className="sideflag" style={{ background: state.nations[side.tag]?.color ?? "#777" }} /> {state.nations[side.tag]?.name ?? side.tag}
+                  {side.tag === you ? " (you)" : ""}
+                </h4>
+                <ul className="shiplist">
+                  {side.wings.map((w) => {
+                    const t = state.airTypes?.[w.type];
+                    return (
+                      <li key={w.id}>
+                        <span className={`shiprole air-${t?.role ?? "fighter"}`}>{t?.short ?? "?"}</span>
+                        <span className="shipname">{w.name}</span>
+                        <span className={`shippct${w.shotDown ? " lossy" : ""}`} title="Strength lost in this sortie">
+                          {w.shotDown ? "shot down" : w.loss > 0 ? `−${w.loss}%` : "–"}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

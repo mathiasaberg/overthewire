@@ -24,6 +24,7 @@
  */
 import { fleetOilUse, launchShip, shipyard } from "./naval.js";
 import { airfield, deployWing } from "./air.js";
+import { wingOilUse } from "./airwar.js";
 import { hasAccess, isHostile } from "./diplomacy.js";
 import { lawOf, manpowerCost, manpowerGrowthAll, MOBILIZATION } from "./manpower.js";
 import { oilUseOf, resourceProductionAll, runResources } from "./resources.js";
@@ -146,6 +147,8 @@ export const BUILDINGS: Record<BuildingKind, { name: string; cost: number; days:
   infra: { name: "Infrastructure", cost: 100, days: 30 },
   industry: { name: "Industry", cost: 500, days: 120 },
   airbase: { name: "Air base", cost: 120, days: 30 },
+  aa: { name: "Anti-aircraft", cost: 100, days: 20 },
+  radar: { name: "Radar", cost: 150, days: 40 },
 };
 export const MAX_AIRBASE = 10;
 export const MAX_FORT = 10;
@@ -156,7 +159,7 @@ export const INFRA_STEP = 0.1;
 function plannedLevel(state: GameState, tag: NationTag, kind: BuildingKind, province: ProvinceId): number {
   const p = state.provinces[province]!;
   const queued = economyOf(state, tag).queue.filter((q) => q.building?.kind === kind && q.building.province === province).length;
-  const now = kind === "fort" ? (p.fort ?? 0) : kind === "infra" ? Math.round(p.infra * 10) : kind === "airbase" ? (p.airBase ?? 0) : (p.industry ?? 0.5);
+  const now = kind === "fort" ? (p.fort ?? 0) : kind === "infra" ? Math.round(p.infra * 10) : kind === "airbase" ? (p.airBase ?? 0) : kind === "aa" ? (p.aa ?? 0) : kind === "radar" ? (p.radar ?? 0) : (p.industry ?? 0.5);
   return now + queued;
 }
 
@@ -170,6 +173,8 @@ export function buildingBlocker(state: GameState, tag: NationTag, kind: Building
   if (kind === "infra" && level >= 10) return "Infrastructure is already at 100%";
   if (kind === "industry" && level + 1 > MAX_PROVINCE_IC) return `A province can have at most ${MAX_PROVINCE_IC} IC`;
   if (kind === "airbase" && level >= MAX_AIRBASE) return `Air bases are at most level ${MAX_AIRBASE}`;
+  if (kind === "aa" && level >= 10) return "Anti-aircraft defences are at most level 10";
+  if (kind === "radar" && level >= 10) return "Radar is at most level 10";
   return null;
 }
 
@@ -342,6 +347,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       oilNeed += oilUseOf(state, u, level, fighting.has(u.id) || u.path.length > 0);
     }
     for (const f of Object.values(state.fleets ?? {})) if (f.owner === tag) oilNeed += fleetOilUse(state, f);
+    oilNeed += wingOilUse(state, tag);
     const ic = runResources(state, econ, icBase, resOf.get(tag), oilNeed, techFactor(state, tag, "resourceUse"));
     econ.ic = round1(ic);
 
@@ -426,8 +432,10 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
         if (kind === "fort") p.fort = Math.min(MAX_FORT, (p.fort ?? 0) + 1);
         else if (kind === "infra") p.infra = Math.min(1, Math.round((p.infra + INFRA_STEP) * 10) / 10);
         else if (kind === "airbase") p.airBase = Math.min(MAX_AIRBASE, (p.airBase ?? 0) + 1);
+        else if (kind === "aa") p.aa = Math.min(10, (p.aa ?? 0) + 1);
+        else if (kind === "radar") p.radar = Math.min(10, (p.radar ?? 0) + 1);
         else p.industry = Math.min(MAX_PROVINCE_IC, Math.round(((p.industry ?? 0.5) + 1) * 100) / 100);
-        const level = kind === "fort" ? p.fort! : kind === "infra" ? p.infra : kind === "airbase" ? p.airBase! : p.industry!;
+        const level = kind === "fort" ? p.fort! : kind === "infra" ? p.infra : kind === "airbase" ? p.airBase! : kind === "aa" ? p.aa! : kind === "radar" ? p.radar! : p.industry!;
         events.push({ type: "buildingCompleted", owner: tag, province: p.id, kind, level });
         continue;
       }

@@ -2343,7 +2343,8 @@
   },
   "baku": {
    "industry": 2.02,
-   "victoryPoints": 10
+   "victoryPoints": 10,
+   "aa": 2
   },
   "balakovo": {
    "industry": 0.4
@@ -2563,7 +2564,8 @@
   "berlin": {
    "industry": 5.31,
    "victoryPoints": 30,
-   "airBase": 10
+   "airBase": 10,
+   "aa": 5
   },
   "besancon": {
    "industry": 0.56
@@ -2801,7 +2803,8 @@
    "colonial": true
   },
   "brighton": {
-   "industry": 1.8
+   "industry": 1.8,
+   "radar": 2
   },
   "brikama": {
    "industry": 0.17,
@@ -3210,7 +3213,8 @@
   "cologne": {
    "industry": 5.31,
    "victoryPoints": 5,
-   "airBase": 8
+   "airBase": 8,
+   "aa": 3
   },
   "colombo": {
    "industry": 0.32,
@@ -3466,7 +3470,8 @@
    "colonial": true
   },
   "dover": {
-   "industry": 0.22
+   "industry": 0.22,
+   "radar": 3
   },
   "dresden": {
    "industry": 3.32,
@@ -3519,7 +3524,8 @@
   },
   "edinburgh": {
    "industry": 1.8,
-   "navalBase": 6
+   "navalBase": 6,
+   "radar": 2
   },
   "edmonton": {
    "industry": 2.07
@@ -3605,7 +3611,8 @@
   "essen": {
    "industry": 5.31,
    "victoryPoints": 5,
-   "fort": 2
+   "fort": 2,
+   "aa": 4
   },
   "eure": {
    "industry": 0.21
@@ -3677,7 +3684,9 @@
   },
   "flensburg": {
    "industry": 1.06,
-   "navalBase": 10
+   "navalBase": 10,
+   "aa": 3,
+   "radar": 1
   },
   "florence": {
    "industry": 3.73
@@ -4126,7 +4135,8 @@
   "hamburg": {
    "industry": 5.31,
    "victoryPoints": 5,
-   "airBase": 8
+   "airBase": 8,
+   "aa": 4
   },
   "hamgyong_namdo": {
    "industry": 0.09,
@@ -4465,7 +4475,8 @@
   },
   "inverness": {
    "industry": 0.22,
-   "navalBase": 8
+   "navalBase": 8,
+   "aa": 2
   },
   "ipswich": {
    "industry": 0.57
@@ -5269,7 +5280,8 @@
    "industry": 2.02,
    "victoryPoints": 15,
    "navalBase": 8,
-   "airBase": 8
+   "airBase": 8,
+   "aa": 3
   },
   "leningrad_ii": {
    "industry": 0.15
@@ -5319,7 +5331,8 @@
   "lille": {
    "industry": 2.8,
    "victoryPoints": 5,
-   "airBase": 6
+   "airBase": 6,
+   "aa": 2
   },
   "lilongwe": {
    "industry": 0.54,
@@ -5330,7 +5343,8 @@
   },
   "lincolnshire": {
    "industry": 0.22,
-   "airBase": 8
+   "airBase": 8,
+   "radar": 2
   },
   "linhai": {
    "industry": 0.14
@@ -5390,7 +5404,8 @@
   "london": {
    "industry": 2.87,
    "victoryPoints": 30,
-   "airBase": 10
+   "airBase": 10,
+   "aa": 4
   },
   "londonderry_derry": {
    "industry": 0.57
@@ -5665,7 +5680,8 @@
   },
   "manchester": {
    "industry": 2.87,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "aa": 2
   },
   "mandalay": {
    "industry": 0.86,
@@ -5729,7 +5745,8 @@
    "industry": 2.8,
    "victoryPoints": 5,
    "navalBase": 10,
-   "airBase": 4
+   "airBase": 4,
+   "aa": 2
   },
   "masbate": {
    "industry": 0.04
@@ -5889,7 +5906,8 @@
   "milan": {
    "industry": 3.73,
    "victoryPoints": 5,
-   "airBase": 8
+   "airBase": 8,
+   "aa": 2
   },
   "miles_city": {
    "industry": 0.32
@@ -6033,7 +6051,8 @@
   "moscow": {
    "industry": 2.02,
    "victoryPoints": 30,
-   "airBase": 10
+   "airBase": 10,
+   "aa": 4
   },
   "moselle": {
    "industry": 0.21,
@@ -6085,7 +6104,8 @@
   "munich": {
    "industry": 5.31,
    "victoryPoints": 5,
-   "airBase": 6
+   "airBase": 6,
+   "aa": 2
   },
   "murcia": {
    "industry": 0.51,
@@ -6276,7 +6296,8 @@
   },
   "newcastle": {
    "industry": 1.8,
-   "airBase": 6
+   "airBase": 6,
+   "radar": 2
   },
   "newfoundland_and_labrador": {
    "industry": 0.06,
@@ -6436,7 +6457,8 @@
    "colonial": true
   },
   "norwich": {
-   "industry": 0.57
+   "industry": 0.57,
+   "radar": 3
   },
   "notio_aigaio": {
    "industry": 0.08,
@@ -6616,7 +6638,9 @@
    "industry": 1.06,
    "fort": 2,
    "navalBase": 10,
-   "airBase": 4
+   "airBase": 4,
+   "aa": 3,
+   "radar": 1
   },
   "olomouc": {
    "industry": 1.06
@@ -6848,7 +6872,8 @@
   "paris": {
    "industry": 2.8,
    "victoryPoints": 30,
-   "airBase": 10
+   "airBase": 10,
+   "aa": 3
   },
   "parkes": {
    "industry": 0.11
@@ -7027,7 +7052,9 @@
   },
   "portsmouth": {
    "industry": 1.08,
-   "navalBase": 10
+   "navalBase": 10,
+   "aa": 3,
+   "radar": 2
   },
   "potenza": {
    "industry": 0.75
@@ -7040,7 +7067,8 @@
   },
   "prague": {
    "industry": 5.31,
-   "victoryPoints": 10
+   "victoryPoints": 10,
+   "aa": 1
   },
   "primor_ye": {
    "industry": 0.15,
@@ -7314,7 +7342,8 @@
   "rome": {
    "industry": 3.73,
    "victoryPoints": 20,
-   "airBase": 10
+   "airBase": 10,
+   "aa": 2
   },
   "roseau": {
    "industry": 0.06,
@@ -7866,7 +7895,8 @@
   },
   "southend_on_sea": {
    "industry": 1.8,
-   "navalBase": 6
+   "navalBase": 6,
+   "radar": 3
   },
   "southern_nations_nationalities_and_peoples": {
    "industry": 0.08,
@@ -8138,7 +8168,8 @@
   },
   "taranto": {
    "industry": 1.4,
-   "navalBase": 10
+   "navalBase": 10,
+   "aa": 2
   },
   "tarbes": {
    "industry": 0.56
@@ -8275,7 +8306,8 @@
    "industry": 3.86,
    "victoryPoints": 30,
    "navalBase": 10,
-   "airBase": 10
+   "airBase": 10,
+   "aa": 2
   },
   "toledo": {
    "industry": 1.6
@@ -8571,7 +8603,8 @@
   "vienna": {
    "industry": 5.31,
    "victoryPoints": 10,
-   "airBase": 4
+   "airBase": 4,
+   "aa": 2
   },
   "vientiane": {
    "industry": 0.52,
@@ -8774,10 +8807,12 @@
   "warszawa": {
    "industry": 2.11,
    "victoryPoints": 15,
-   "airBase": 6
+   "airBase": 6,
+   "aa": 2
   },
   "warwickshire": {
-   "industry": 0.22
+   "industry": 0.22,
+   "aa": 2
   },
   "washington_d_c": {
    "industry": 4.26,

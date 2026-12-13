@@ -12,6 +12,7 @@ import {
   warScore,
   newFleet,
   newWing,
+  missionBlocker,
   baseCapacityFactor,
   runNavalAI,
   fleetCapacity,
@@ -1921,5 +1922,68 @@ describe("flyget: grund", () => {
     expect(s.provinces.a!.airBase).toBe(3);
     const deployed = events.find((e) => e.type === "wingDeployed");
     expect(deployed && "province" in deployed && deployed.province).toBe("c");
+  });
+});
+
+describe("flyget: uppdrag och luftstrid", () => {
+  const fighter = { id: "fighter", name: "Fighter Wing", short: "FTR", role: "fighter" as const, airAttack: 8, softAttack: 1, hardAttack: 0.5, navalAttack: 0.5, strategicAttack: 0, airDefense: 6, surfaceDefense: 4, speed: 400, range: 300, maxOrg: 40, cost: 900, buildDays: 120, manpower: 1, oilUse: 1 };
+  const bomber = { id: "tactical", name: "Bomber Wing", short: "TAC", role: "tactical" as const, airAttack: 1.5, softAttack: 6, hardAttack: 3, navalAttack: 2, strategicAttack: 3, airDefense: 4, surfaceDefense: 8, speed: 380, range: 600, maxOrg: 35, cost: 1300, buildDays: 150, manpower: 1.5, oilUse: 1.5 };
+  function warAir() {
+    const s = makeState();
+    s.airTypes = { fighter, tactical: bomber };
+    s.wars = [["GER", "POL"]];
+    s.provinces.a!.airBase = 4;
+    s.provinces.y!.airBase = 4;
+    const bomb = newWing(s, "GER", "KG 1", "tactical", "a");
+    const esc = newWing(s, "GER", "JG 1", "fighter", "a");
+    const pol = newWing(s, "POL", "Brygada", "fighter", "y");
+    return { s, bomb, esc, pol };
+  }
+
+  it("uppdrag kräver rätt typ, räckvidd och ett fientligt mål för bombning", () => {
+    const { s, bomb, esc } = warAir();
+    expect(applyOrder(s, "GER", { type: "airMission", wingId: esc.id, mission: "strategic_bombing", target: "x", days: 5 }).ok).toBe(false); // jakt bombar inte
+    expect(applyOrder(s, "GER", { type: "airMission", wingId: bomb.id, mission: "strategic_bombing", target: "b", days: 5 }).ok).toBe(false); // egen provins
+    expect(applyOrder(s, "GER", { type: "airMission", wingId: bomb.id, mission: "strategic_bombing", target: "x", days: 50 }).ok).toBe(false); // för länge
+    expect(applyOrder(s, "GER", { type: "airMission", wingId: esc.id, mission: "air_superiority", target: "y", days: 5 }).ok).toBe(true);
+    expect(esc.mission).toEqual({ type: "air_superiority", target: "y", endTick: 120 });
+    esc.base = "c";
+    s.provinces.c!.airBase = 1;
+    s.provinces.y!.x = 1000; // långt bort
+    expect(missionBlocker(s, esc, "air_superiority", "y", 5)).toMatch(/range/);
+  });
+
+  it("fientliga flottiljer över samma plats strider; uppdraget slutar efter tiden", () => {
+    const { s, bomb, esc, pol } = warAir();
+    applyOrder(s, "GER", { type: "airMission", wingId: bomb.id, mission: "ground_support", target: "x", days: 2 });
+    applyOrder(s, "GER", { type: "airMission", wingId: esc.id, mission: "escort", target: "x", days: 2 });
+    applyOrder(s, "POL", { type: "airMission", wingId: pol.id, mission: "intercept", target: "x", days: 2 });
+    const events = run(s, 48);
+    expect((s.airLog ?? []).some((r) => r.place === "x" && r.sides.length === 2)).toBe(true);
+    const losses = (s.airLog ?? []).flatMap((r) => r.sides.flatMap((x) => x.wings)).reduce((n, w) => n + w.loss, 0);
+    expect(losses).toBeGreaterThan(0);
+    expect(events.some((e) => e.type === "airMissionEnded")).toBe(true);
+    for (const w of Object.values(s.wings!)) expect(w.mission).toBeUndefined();
+  });
+
+  it("luftvärn skadar plan över fientlig provins; organisationen sjunker med varje pass", () => {
+    const { s, bomb } = warAir();
+    s.provinces.x!.aa = 10;
+    applyOrder(s, "GER", { type: "airMission", wingId: bomb.id, mission: "ground_support", target: "x", days: 3 });
+    const org = bomb.org;
+    run(s, 12);
+    expect(bomb.strength).toBeLessThan(100);
+    expect(bomb.org).toBeLessThan(org);
+    expect(s.airLog!.some((r) => (r.aa ?? 0) > 0)).toBe(true);
+  });
+
+  it("luftvärn och radar byggs i produktionen", () => {
+    const s = makeState();
+    s.provinces.a!.industry = 20;
+    expect(applyOrder(s, "GER", { type: "queueBuilding", kind: "aa", province: "a" }).ok).toBe(true);
+    expect(applyOrder(s, "GER", { type: "queueBuilding", kind: "radar", province: "a" }).ok).toBe(true);
+    run(s, 24 * 60);
+    expect(s.provinces.a!.aa).toBe(1);
+    expect(s.provinces.a!.radar).toBe(1);
   });
 });

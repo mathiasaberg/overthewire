@@ -401,6 +401,14 @@ export function ProvincePanel({
               </dd>
             </div>
           )}
+          {((p.aa ?? 0) > 0 || (p.radar ?? 0) > 0) && (
+            <div title="Anti-aircraft defences and radar, 0–10">
+              <dt>AA · radar</dt>
+              <dd>
+                {p.aa ?? 0} · {p.radar ?? 0}
+              </dd>
+            </div>
+          )}
           {(p.navalBase ?? 0) > 0 && (
             <div title="Naval base 0–10: fleets can dock, refit and be based here">
               <dt>Naval base</dt>
@@ -517,6 +525,8 @@ function BuildSection({ state, you, provinceId, onOrder }: { state: GameState; y
     { kind: "infra", label: "Infrastructure +10%", help: "Faster movement and supply" },
     { kind: "industry", label: "Industry +1 IC", help: "More industrial capacity (slow to build)" },
     { kind: "airbase", label: "Air base +1", help: "Room for one more air wing at full recovery (max 10)" },
+    { kind: "aa", label: "Anti-air +1", help: "Shoots at enemy aircraft over the province (max 10)" },
+    { kind: "radar", label: "Radar +1", help: "Our fighters find enemy aircraft over the area more often (max 10)" },
   ];
   return (
     <>

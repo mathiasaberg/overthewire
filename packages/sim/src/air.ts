@@ -7,7 +7,7 @@
  * - **Ombasering:** till en annan bas inom flottiljens räckvidd (fågelvägen). Flygtiden är
  *   avstånd ÷ fart plus en timme; under tiden räknas flottiljen till den nya basen men syns
  *   "i luften".
- * - **Återhämtning** på basen: organisation +2/h (gånger kapacitetsfaktorn), styrka +2 %/dag.
+ * - **Återhämtning** på basen: organisation +2/h (gånger kapacitetsfaktorn; en fjärdedel under uppdrag), styrka +2 %/dag.
  * - **Nya flottiljer** placeras på nationens största flygbas (närmast huvudstaden vid lika).
  * - **Förlorad bas:** faller provinsen flyger flottiljen till närmaste vänliga bas; finns
  *   ingen går den förlorad.
@@ -114,7 +114,9 @@ export function moveWings(state: GameState) {
       w.rebase = undefined;
     }
     const max = airTypeOf(state, w)?.maxOrg ?? 30;
-    if (w.org < max) w.org = Math.min(max, w.org + WING_ORG_PER_HOUR * baseCapacityFactor(state, w.base));
+    // Under ett uppdrag hinner markpersonalen bara en fjärdedel: varje utflygning tär netto på organisationen.
+    const rate = WING_ORG_PER_HOUR * baseCapacityFactor(state, w.base) * (w.mission ? 0.25 : 1);
+    if (w.org < max) w.org = Math.min(max, w.org + rate);
   }
 }
 

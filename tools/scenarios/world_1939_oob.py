@@ -21,7 +21,7 @@ import os
 import sys
 
 from world_navy import navy
-from world_air import air
+from world_air import air, air_defences
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 SCEN = os.path.join(ROOT, "packages/data/scenarios/world_1939/scenario.json")
@@ -1009,6 +1009,8 @@ def main():
     for entry in setup.values():
         entry.pop("navalBase", None)
         entry.pop("airBase", None)
+        entry.pop("aa", None)
+        entry.pop("radar", None)
     bases, fleets, naval_warn = navy(provs, owner_of, {n["tag"] for n in scen["nations"]}, scen.get("militaryAccess", []) + [["ENG", "CAN"]])
     for pid, lvl in sorted(bases.items()):
         setup.setdefault(pid, {})["navalBase"] = lvl
@@ -1016,6 +1018,11 @@ def main():
     abases, wings, air_warn = air(provs, owner_of, {n["tag"] for n in scen["nations"]})
     for pid, lvl in sorted(abases.items()):
         setup.setdefault(pid, {})["airBase"] = lvl
+    aa_sites, radar_sites = air_defences(provs, owner_of)
+    for pid, lvl in sorted(aa_sites.items()):
+        setup.setdefault(pid, {})["aa"] = lvl
+    for pid, lvl in sorted(radar_sites.items()):
+        setup.setdefault(pid, {})["radar"] = lvl
     scen["provinces"] = setup
     scen["fleets"] = fleets
     scen["wings"] = wings
@@ -1030,7 +1037,7 @@ def main():
     for u in units:
         count[u["owner"]] = count.get(u["owner"], 0) + 1
     print(f"Befästningar: {len(forts)} provinser")
-    print(f"Flygbaser: {len(abases)}, flygflottiljer: {len(wings)}")
+    print(f"Flygbaser: {len(abases)}, flygflottiljer: {len(wings)}, luftvärn: {len(aa_sites)}, radar: {len(radar_sites)}")
     print(f"Marinbaser: {len(bases)}, flottor: {len(fleets)} med {sum(len(f['ships']) for f in fleets)} flottiljer")
     print(f"{len(units)} enheter:", ", ".join(f"{t} {c}" for t, c in sorted(count.items(), key=lambda x: -x[1])))
     for p in problems:

@@ -55,6 +55,27 @@ AIR_BASES = {
     "madrid": (40.45, -3.55, 4, "SPA"), "lisbon_air": (38.75, -9.13, 2, "POR"),
 }
 
+# Luftvärn 1939 (nivå 0–10) i stora städer och industriområden: (lat, lon, nivå, ägare).
+AA_SITES = {
+    "berlin": (52.52, 13.4, 5, "GER"), "hamburg": (53.55, 10.0, 4, "GER"), "ruhr": (51.45, 7.0, 4, "GER"),
+    "cologne": (50.94, 6.96, 3, "GER"), "munich": (48.14, 11.58, 2, "GER"), "kiel": (54.32, 10.14, 3, "GER"),
+    "wilhelmshaven": (53.52, 8.13, 3, "GER"), "vienna": (48.2, 16.37, 2, "GER"),
+    "london": (51.5, -0.12, 4, "ENG"), "portsmouth": (50.8, -1.1, 3, "ENG"), "scapa": (58.9, -3.1, 2, "ENG"),
+    "birmingham": (52.48, -1.9, 2, "ENG"), "liverpool": (53.4, -2.98, 2, "ENG"),
+    "paris": (48.86, 2.35, 3, "FRA"), "lille": (50.63, 3.06, 2, "FRA"), "toulon": (43.12, 5.93, 2, "FRA"),
+    "rome": (41.9, 12.5, 2, "ITA"), "milan": (45.46, 9.19, 2, "ITA"), "taranto": (40.47, 17.24, 2, "ITA"),
+    "moscow": (55.75, 37.6, 4, "SOV"), "leningrad": (59.93, 30.3, 3, "SOV"), "baku": (40.4, 49.87, 2, "SOV"),
+    "tokyo": (35.68, 139.7, 2, "JAP"), "warsaw": (52.23, 21.0, 2, "POL"), "prague_aa": (50.08, 14.43, 1, "GER"),
+}
+
+# Radar 1939: Chain Home längs Englands öst- och sydkust, Freya vid tyska Nordsjökusten.
+RADAR_SITES = {
+    "dover": (51.13, 1.3, 3, "ENG"), "essex": (51.75, 0.9, 3, "ENG"), "norfolk": (52.75, 1.3, 3, "ENG"),
+    "humber": (53.6, -0.2, 2, "ENG"), "tyne": (55.0, -1.5, 2, "ENG"), "forth": (56.0, -2.6, 2, "ENG"),
+    "sussex": (50.85, 0.2, 2, "ENG"), "isle_of_wight": (50.68, -1.3, 2, "ENG"),
+    "wangerooge": (53.79, 7.9, 1, "GER"), "heligoland_coast": (54.1, 8.8, 1, "GER"),
+}
+
 FTR, HF, CAS, TAC, STR, NAV, TRA = ("fighter", "heavy_fighter", "cas", "tactical", "strategic", "naval_bomber", "transport_plane")
 
 # (ägare, namn, typ, bas)
@@ -157,6 +178,27 @@ def place_air_bases(provs, owner_of):
             warn.append(f"flygbas {key}: närmaste provins i {owner} ({best['id']}) ligger {d:.0f} km bort")
         out[key] = best["id"]
     return out, warn
+
+
+def place_sites(provs, owner_of, sites):
+    """Nyckel → provins-id för luftvärn och radar (närmaste provins i ägarens land)."""
+    land = [p for p in provs if p.get("kind") != "sea" and "lat" in p]
+
+    def dist(lat, lon, p):
+        return (p["lat"] - lat) ** 2 + ((p["lon"] - lon) * math.cos(lat * math.pi / 180)) ** 2
+
+    out = {}
+    for key, (lat, lon, lvl, owner) in sites.items():
+        cand = [p for p in land if owner_of(p["id"]) == owner]
+        if cand:
+            pid = min(cand, key=lambda p: dist(lat, lon, p))["id"]
+            out[pid] = max(out.get(pid, 0), lvl)
+    return out
+
+
+def air_defences(provs, owner_of):
+    """Returnerar ({provins: luftvärn}, {provins: radar})."""
+    return place_sites(provs, owner_of, AA_SITES), place_sites(provs, owner_of, RADAR_SITES)
 
 
 def air(provs, owner_of, nations):

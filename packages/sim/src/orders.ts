@@ -1,6 +1,7 @@
 import { haltFleet, mergeFleets, moveFleet, renameFleet, setFleetMission, splitFleet } from "./naval.js";
 import { disembark, embark } from "./landing.js";
 import { rebaseWing, renameWing } from "./air.js";
+import { recallWing, setAirMission } from "./airwar.js";
 import { addToArmy, createArmy, disbandArmy, removeFromArmy, renameArmy, setArmyLeader } from "./leaders.js";
 import {
   cancelPact,
@@ -23,7 +24,7 @@ import { proposePeace, respondPeace } from "./peace.js";
 import { cancelProduction, prioritizeProduction, queueBrigade, queueBuilding, queueProduction, setSupplyTarget } from "./production.js";
 import { setMobilization } from "./manpower.js";
 import { cancelTrade, proposeTrade } from "./trade.js";
-import type { BuildingKind, FleetMission, GameState, MobilizationLaw, NationTag, ProvinceId, Resource, UnitId } from "./state.js";
+import type { AirMissionType, BuildingKind, FleetMission, GameState, MobilizationLaw, NationTag, ProvinceId, Resource, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
 export type Order =
@@ -70,7 +71,9 @@ export type Order =
   | { type: "embark"; fleetId: string; unitIds: UnitId[] }
   | { type: "disembark"; fleetId: string; province: ProvinceId }
   | { type: "rebaseWing"; wingId: string; to: ProvinceId }
-  | { type: "renameWing"; wingId: string; name: string };
+  | { type: "renameWing"; wingId: string; name: string }
+  | { type: "airMission"; wingId: string; mission: AirMissionType; target: ProvinceId; days: number }
+  | { type: "recallWing"; wingId: string };
 
 export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reason: string };
 
@@ -138,6 +141,14 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
               : order.type === "mergeFleets"
                 ? mergeFleets(state, issuer, order.fleetId, order.intoId)
                 : splitFleet(state, issuer, order.fleetId, order.shipIds, order.name);
+    return err ? { ok: false, reason: err } : { ok: true, events: [] };
+  }
+  if (order.type === "airMission") {
+    const err = setAirMission(state, issuer, order.wingId, order.mission, order.target, order.days);
+    return err ? { ok: false, reason: err } : { ok: true, events: [] };
+  }
+  if (order.type === "recallWing") {
+    const err = recallWing(state, issuer, order.wingId);
     return err ? { ok: false, reason: err } : { ok: true, events: [] };
   }
   if (order.type === "rebaseWing") {

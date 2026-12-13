@@ -372,6 +372,8 @@ export function createInitialState({
       ...(setup.fort ? { fort: setup.fort } : {}),
       ...(setup.navalBase ? { navalBase: setup.navalBase } : {}),
       ...(setup.airBase ? { airBase: setup.airBase } : {}),
+      ...(setup.aa ? { aa: setup.aa } : {}),
+      ...(setup.radar ? { radar: setup.radar } : {}),
       ...(setup.navalBase && harbors?.[p.id] ? { harbor: harbors[p.id]!.slice(0, 4) as [number, number, number, number] } : {}),
       ...(p.seaNeighbors.length ? { seaZones: [...p.seaNeighbors] } : {}),
       x: p.x,

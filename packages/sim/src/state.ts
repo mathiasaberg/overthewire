@@ -40,6 +40,10 @@ export interface Province {
   navalBase?: number;
   /** Flygbas, nivå 1–10: rymmer så många flygflottiljer fullt. */
   airBase?: number;
+  /** Luftvärn 0–10: skjuter på fientliga plan över provinsen. */
+  aa?: number;
+  /** Radar 0–10: egen jakt hittar fienden oftare i området. */
+  radar?: number;
   /** Var flottor i hamnen ritas: havspunkt vid kusten och riktning ut mot havet (x, y, dx, dy). */
   harbor?: [number, number, number, number];
   /** Angränsande havszoner (kustprovinser). */
@@ -412,7 +416,7 @@ export interface ProductionItem {
 }
 
 /** Provinsbyggen i produktionskön. */
-export type BuildingKind = "fort" | "infra" | "industry" | "airbase";
+export type BuildingKind = "fort" | "infra" | "industry" | "airbase" | "aa" | "radar";
 
 /** Råvaror: kol (energi), malm (metall), olja och strategiska material. Se resources.ts. */
 export type Resource = "coal" | "ore" | "oil" | "rare";
@@ -561,6 +565,28 @@ export interface Wing {
   experience?: number;
   /** Ombasering pågår: ny bas och när den är framme. */
   rebase?: { to: ProvinceId; arriveTick: number };
+  /** Pågående uppdrag mot en provins eller havszon, till och med endTick. */
+  mission?: { type: AirMissionType; target: ProvinceId; endTick: number };
+}
+
+export type AirMissionType =
+  | "air_superiority"
+  | "intercept"
+  | "escort"
+  | "ground_support"
+  | "interdiction"
+  | "strategic_bombing"
+  | "airbase_strike"
+  | "naval_strike";
+
+/** En luftstrid (eller luftvärnseld) över en provins/havszon under ett insatspass. */
+export interface AirCombat {
+  tick: number;
+  place: ProvinceId;
+  /** Flottiljerna per sida: id, namn, ägare, typ och förlust (styrka) i striden. */
+  sides: { tag: NationTag; wings: { id: string; name: string; owner: NationTag; type: string; loss: number; shotDown?: boolean }[] }[];
+  /** Skada från luftvärn och fartygens luftvärn (styrka). */
+  aa?: number;
 }
 
 /** En fartygstyp (flottilj), från ship_types.json. */
@@ -771,5 +797,7 @@ export interface GameState {
   seaControl?: SeaControl;
   airTypes?: Record<string, AirType>;
   wings?: Record<string, Wing>;
+  /** Senaste luftstriderna (högst AIR_LOG_MAX). */
+  airLog?: AirCombat[];
   nextWingSeq?: number;
 }

@@ -53,6 +53,7 @@ export class Match {
   private sentBuildings = new Map<string, string>();
   private sentFleets = new Map<string, string>();
   private sentWings = new Map<string, string>();
+  private sentAirLog: unknown = undefined;
   private sentSeaBattles = "{}";
   private sentSeaControl: unknown = null;
   private sentSupply = new Map<string, Record<string, number>>();
@@ -266,7 +267,7 @@ export class Match {
     for (const p of Object.values(this.state.provinces)) {
       const sig = buildingSignature(p);
       if (this.sentBuildings.get(p.id) !== sig) {
-        (patch.buildings ??= []).push({ id: p.id, fort: p.fort ?? 0, infra: p.infra, industry: p.industry ?? 0.5, ...(p.airBase ? { airBase: p.airBase } : {}) });
+        (patch.buildings ??= []).push({ id: p.id, fort: p.fort ?? 0, infra: p.infra, industry: p.industry ?? 0.5, ...(p.airBase ? { airBase: p.airBase } : {}), ...(p.aa ? { aa: p.aa } : {}), ...(p.radar ? { radar: p.radar } : {}) });
         this.sentBuildings.set(p.id, sig);
       }
     }
@@ -297,6 +298,10 @@ export class Match {
         (patch.wingsRemoved ??= []).push(id);
         this.sentWings.delete(id);
       }
+    }
+    if (this.state.airLog !== this.sentAirLog) {
+      patch.airLog = this.state.airLog ?? [];
+      this.sentAirLog = this.state.airLog;
     }
     const armiesJson = JSON.stringify(this.state.armies ?? {});
     if (armiesJson !== this.sentArmies) {
@@ -342,6 +347,7 @@ export class Match {
       patch.fleetsRemoved !== undefined ||
       patch.wings !== undefined ||
       patch.wingsRemoved !== undefined ||
+      patch.airLog !== undefined ||
       patch.seaBattles !== undefined ||
       patch.seaControl !== undefined ||
       patch.units.length > 0 ||
@@ -397,11 +403,11 @@ export class Match {
 }
 
 /** Det som provinsbyggen ändrar (för patcharna). */
-function buildingSignature(p: { fort?: number; infra: number; industry?: number; airBase?: number }): string {
-  return `${p.fort ?? 0}|${p.infra}|${p.industry ?? 0.5}|${p.airBase ?? 0}`;
+function buildingSignature(p: { fort?: number; infra: number; industry?: number; airBase?: number; aa?: number; radar?: number }): string {
+  return `${p.fort ?? 0}|${p.infra}|${p.industry ?? 0.5}|${p.airBase ?? 0}|${p.aa ?? 0}|${p.radar ?? 0}`;
 }
 
 /** Flottiljen skickas när organisation eller styrka ändrats med en hel enhet, eller annat ändrats. */
-function wingSignature(w: { id: string; base: string; name: string; strength: number; org: number; rebase?: unknown; type: string }): string {
-  return `${w.base}|${w.name}|${w.type}|${Math.round(w.strength)}|${Math.round(w.org)}|${JSON.stringify(w.rebase ?? null)}`;
+function wingSignature(w: { id: string; base: string; name: string; strength: number; org: number; rebase?: unknown; mission?: unknown; type: string }): string {
+  return `${w.base}|${w.name}|${w.type}|${Math.round(w.strength)}|${Math.round(w.org)}|${JSON.stringify(w.rebase ?? null)}|${JSON.stringify(w.mission ?? null)}`;
 }
