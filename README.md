@@ -35,23 +35,27 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 
 | | Desktop | Touch |
 |---|---|---|
-| Välj enheter | Vänsterklick på counter (shift = lägg till), shift+drag = ruta | Tryck på counters (varje tryck lägger till/tar bort), **Area select** + drag = ruta |
+| Välj enheter | Vänsterklick på counter (shift = lägg till), shift+drag = ruta (divisioner, annars flottor, annars flygflottiljer) | Tryck på counters (varje tryck lägger till/tar bort), **Area select** + drag = ruta |
+| Samordnad ankomst | Kryssrutan **Arrive together** i sidopanelen (flera divisioner): närmare divisioner väntar så att alla når målet samtidigt | Samma |
 | Flytta / anfalla | **Högerklick** på provins, eller **M** och sedan klick | **Move** och sedan tryck på målet, eller långt tryck på provinsen |
 | Avmarkera | Vänsterklick på provins, Esc | Tryck på provins, ✕ |
 | Stoppa | H | Halt |
 | Panorera / zooma | Dra, piltangenter/WASD / hjul, +/− | Dra / nyp |
 | Paus / hastighet | Blanksteg / 1–5, eller klockan uppe till höger (−, +, staplarna) | Klockan uppe till höger (tryck på staplarna för nästa fart) |
 | Kartläge (politisk/försörjning) | V eller knapparna nere till vänster | Knapparna nere till vänster |
-| Kartläge råvaror / fraktioner | R / G | Knapparna nere till vänster |
+| Kartläge råvaror / fraktioner / hav / luft | R / G / B / L | Knapparna nere till vänster |
+| Minikarta | Nere till höger: klick eller drag flyttar vyn, × fäller ihop | Samma |
+| Spelmeny | Ikonen längst till vänster i toppraden: Save game, Large windows, Keyboard shortcuts, Leave game | Samma |
+| Logg och chatt | Klick på loggen uppe till vänster öppnar hela loggen (300 senaste) och chatten | Samma |
 | Paneler: produktion, handel, forskning, diplomati | P, T, F, N, eller menyraden överst | Menyraden överst |
 | Divisionens stridsvärden | I (eller ⓘ på enheten) | ⓘ på enheten |
-| Arméer och generaler | O, eller Armies i menyraden; Army-väljaren i sidopanelen | Samma |
+| Arméer och generaler | O, eller Armies i menyraden; Army-väljaren i sidopanelen; **Merge**, **Split off as new army** och **Select army** (som HoI2) | Samma |
 | Välj en division ur stapeln | Klick i sidopanelens lista (shift = lägg till/ta bort) | Tryck i listan (lägger till/tar bort) |
 | Bläddra i stapeln | Klicka på en vald stapel igen (hela stapeln → en division i taget → hela stapeln), Tab / Shift+Tab | – |
 
 Med enheter valda visar muspekaren väg, restid och om det blir anfall innan man klickar.
 
-**Toppraden** har nationen, en menyrad (Production med IC och arbetskraft, Trade, Research, Diplomacy, Save), krigen och klockan med paus, hastighet och datum. Med fler än två motståndare (och alltid på mobil) samlas krigen i menyn "At war (n)", där ett val öppnar fredsdialogen. Panelerna öppnas uppifrån under menyn.
+**Toppraden** har spelmenyn (ikonen), nationen, en menyrad (Production med IC och arbetskraft, Trade, Research, Diplomacy, Armies), krigen och klockan med paus, hastighet och datum. Med fler än två motståndare (och alltid på mobil) samlas krigen i menyn "At war (n)", där ett val öppnar fredsdialogen. Panelerna öppnas uppifrån under menyn; med *Large windows* (standard) fyller produktion, forskning, handel, diplomati och arméer kartytan med innehållet i spalter.
 
 **Sidopanelen** (som i HoI2) öppnas längs vänsterkanten när man väljer enheter eller en provins; på en smal skärm är den ett fällbart blad längst ner.
 
@@ -61,7 +65,7 @@ Med enheter valda visar muspekaren väg, restid och om det blir anfall innan man
 - **Provins:** ägare och ockupant, terräng (med försvarsfaktor), infrastruktur, IC, segerpoäng, befolkning, försörjning, hamn, råvaror per dag, floder, pågående strid och alla divisioner där. Härifrån förklaras krig.
 - **Segerpoäng (victory points)** finns på huvudstäderna (30 för stormakterna, annars 5) och ett hundratal viktiga städer. De styr krigspoäng, fredspris och kapitulation (se Fred och annektering).
 
-Varje counter har en statusikon: blå pil = på väg, röd = anfaller, grön sköld = försvarar, orange bakåtpil = har retirerat, z = omorganiserar. Egna förflyttningar ritas som pilar med ankomsttid vid målet. När du ger en marschorder växer pilen fram längs rutten till målet. Hovra över en counter (desktop) eller välj den för att se vad varje enhet gör.
+Divisionscountern visar antalet divisioner i stapeln, med två staplar nertill: styrka (ljus) och organisation (grön → röd). Främmande flottor visar bara fartygsslag och antal – inte namn, styrka eller värden. Varje counter har en statusikon: blå pil = på väg, röd = anfaller, grön sköld = försvarar, orange bakåtpil = har retirerat, z = omorganiserar. Egna förflyttningar ritas som pilar med ankomsttid vid målet. När du ger en marschorder växer pilen fram längs rutten till målet. Hovra över en counter (desktop) eller välj den för att se vad varje enhet gör.
 
 Utzoomat krymper counters, och långt ut slås närliggande staplar från samma nation ihop till grupper. Klick på en grupp zoomar in.
 
