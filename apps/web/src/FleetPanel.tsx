@@ -38,7 +38,7 @@ function hoursLeft(state: GameState, f: Fleet): number {
   return h;
 }
 
-function FleetDetails({ state, you, fleet, onOrder }: { state: GameState; you: NationTag; fleet: Fleet; onOrder: (o: Order) => void }) {
+function FleetDetails({ state, you, fleet, onOrder, onShipDetails }: { state: GameState; you: NationTag; fleet: Fleet; onOrder: (o: Order) => void; onShipDetails: (shipId: string) => void }) {
   const [picked, setPicked] = useState<string[]>([]);
   const own = fleet.owner === you;
   const others = Object.values(state.fleets ?? {}).filter((f) => f.owner === you && f.id !== fleet.id && f.location === fleet.location);
@@ -119,6 +119,9 @@ function FleetDetails({ state, you, fleet, onOrder }: { state: GameState; you: N
                 <span className="org" style={{ width: `${Math.round((100 * s.org) / (t?.maxOrg ?? 30))}%` }} />
               </span>
               <span className="shippct">{Math.round(s.strength)}%</span>
+              <button className="shipinfo" onClick={() => onShipDetails(s.id)} title="All values (I)" aria-label={`Details for ${s.name}`}>
+                i
+              </button>
             </li>
           );
         })}
@@ -159,10 +162,12 @@ export function FleetPanel({
   onOrder,
   onSelect,
   onClose,
+  onShipDetails,
 }: {
   state: GameState;
   you: NationTag;
   fleetIds: string[];
+  onShipDetails: (shipId: string) => void;
   onOrder: (o: Order) => void;
   onSelect: (ids: string[]) => void;
   onClose: () => void;
@@ -236,7 +241,7 @@ export function FleetPanel({
             )}
           </>
         )}
-        {single && <FleetDetails state={state} you={you} fleet={single} onOrder={onOrder} />}
+        {single && <FleetDetails state={state} you={you} fleet={single} onOrder={onOrder} onShipDetails={onShipDetails} />}
         {own && (
           <p className="sidehint">Right-click a sea zone or a friendly naval base to sail there · click the counter again to cycle fleets</p>
         )}
