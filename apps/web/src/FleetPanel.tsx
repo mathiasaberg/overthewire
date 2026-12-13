@@ -3,6 +3,7 @@ import {
   fleetOilUse,
   fleetRange,
   fleetSpeed,
+  inSeaBattle,
   seaStepHours,
   type Fleet,
   type FleetMission,
@@ -38,7 +39,7 @@ function hoursLeft(state: GameState, f: Fleet): number {
   return h;
 }
 
-function FleetDetails({ state, you, fleet, onOrder, onShipDetails }: { state: GameState; you: NationTag; fleet: Fleet; onOrder: (o: Order) => void; onShipDetails: (shipId: string) => void }) {
+function FleetDetails({ state, you, fleet, onOrder, onShipDetails, onSeaBattle }: { state: GameState; you: NationTag; fleet: Fleet; onOrder: (o: Order) => void; onShipDetails: (shipId: string) => void; onSeaBattle: (zone: string) => void }) {
   const [picked, setPicked] = useState<string[]>([]);
   const own = fleet.owner === you;
   const others = Object.values(state.fleets ?? {}).filter((f) => f.owner === you && f.id !== fleet.id && f.location === fleet.location);
@@ -64,9 +65,20 @@ function FleetDetails({ state, you, fleet, onOrder, onShipDetails }: { state: Ga
           <dd>{Math.round(fleetOilUse(state, fleet) * 10) / 10}/day</dd>
         </div>
       </dl>
+      {inSeaBattle(state, fleet) ? (
+        <p className="sidenote seabattlenote">
+          In battle in {placeName(state, fleet.location)} ·{" "}
+          <button className="linkbtn" onClick={() => onSeaBattle(fleet.location)}>
+            view battle
+          </button>
+        </p>
+      ) : fleet.retreating ? (
+        <p className="sidenote seabattlenote">Breaking off: returning to {placeName(state, dest ?? fleet.base)}{dest ? ` · ${h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : `${h}h`}` : ""}</p>
+      ) : (
       <p className="sidenote">
         {dest ? `Sailing to ${placeName(state, dest)} · ${h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : `${h}h`}` : state.seaZones?.[fleet.location] ? "At sea" : "In port"}
       </p>
+      )}
       {own && (
         <div className="sideactions">
           <label className="armypicker" style={{ padding: 0 }}>
@@ -163,11 +175,13 @@ export function FleetPanel({
   onSelect,
   onClose,
   onShipDetails,
+  onSeaBattle,
 }: {
   state: GameState;
   you: NationTag;
   fleetIds: string[];
   onShipDetails: (shipId: string) => void;
+  onSeaBattle: (zone: string) => void;
   onOrder: (o: Order) => void;
   onSelect: (ids: string[]) => void;
   onClose: () => void;
@@ -241,7 +255,7 @@ export function FleetPanel({
             )}
           </>
         )}
-        {single && <FleetDetails state={state} you={you} fleet={single} onOrder={onOrder} onShipDetails={onShipDetails} />}
+        {single && <FleetDetails state={state} you={you} fleet={single} onOrder={onOrder} onShipDetails={onShipDetails} onSeaBattle={onSeaBattle} />}
         {own && (
           <p className="sidehint">Right-click a sea zone or a friendly naval base to sail there · click the counter again to cycle fleets</p>
         )}

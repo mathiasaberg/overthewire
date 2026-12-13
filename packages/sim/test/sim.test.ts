@@ -11,6 +11,8 @@ import {
   step,
   warScore,
   newFleet,
+  detectChance,
+  inSeaBattle,
   fleetSpeed,
   baseDistances,
   fleetOilUse,
@@ -1548,5 +1550,75 @@ describe("flottan: grund", () => {
     s.provinces.b!.controller = "POL";
     run(s, 24);
     for (const f of Object.values(s.fleets!)) expect(f.location).toBe("S1");
+  });
+
+  describe("sjöslag", () => {
+    const sub = { id: "submarine", name: "Submarine Flotilla", short: "SS", role: "submarine" as const, seaAttack: 4, subAttack: 0, convoyAttack: 8, shoreBombard: 0, airAttack: 0, seaDefense: 2, airDefense: 1, detection: 3, visibility: 3, speed: 30, range: 6000, maxOrg: 30, cost: 500, buildDays: 180, manpower: 0.5, oilUse: 0.5 };
+    function warState() {
+      const s = navalState();
+      s.shipTypes!.submarine = sub;
+      s.wars = [["GER", "POL"]];
+      const ger = Object.values(s.fleets!)[0]!;
+      ger.location = "S1";
+      const pol = newFleet(s, "POL", "Flota", "S1", "x", [
+        { id: "p1", type: "destroyer", name: "Dywizjon 1", strength: 100, org: 30 },
+        { id: "p2", type: "destroyer", name: "Dywizjon 2", strength: 100, org: 30 },
+      ]);
+      return { s, ger, pol };
+    }
+
+    it("ubåtar är svåra att upptäcka, slagskepp lätta", () => {
+      const { s, ger, pol } = warState();
+      const subs = newFleet(s, "POL", "Okręty podwodne", "S1", "x", [{ id: "p3", type: "submarine", name: "Orzeł", strength: 100, org: 30 }]);
+      expect(detectChance(s, pol, ger)).toBeGreaterThan(0.3);
+      expect(detectChance(s, ger, subs)).toBeLessThan(0.06);
+    });
+
+    it("fiender i samma zon upptäcker varandra och slåss; den svagare drar sig tillbaka eller sjunker", () => {
+      const { s, ger, pol } = warState();
+      const events = run(s, 48);
+      expect(events.some((e) => e.type === "seaBattleStarted")).toBe(true);
+      expect(events.some((e) => e.type === "seaBattleEnded")).toBe(true);
+      const polLeft = s.fleets![pol.id];
+      // De polska jagarna sjönk eller drog sig hem mot basen; slagskeppet är bara lätt skadat.
+      if (polLeft) expect(polLeft.location === "S1").toBe(false);
+      const bb = ger.ships.find((x) => x.id === "s2")!;
+      expect(bb.strength).toBeGreaterThan(80);
+      expect(bb.experience ?? 0).toBeGreaterThan(0);
+    });
+
+    it("en flotta i strid står still; uppdraget i hamn och räder mot starkare tar inte strid", () => {
+      const { s, ger, pol } = warState();
+      pol.mission = "port";
+      ger.mission = "raid"; // de två jagarna är inte hälften så starka … men raid anfaller bara svagare
+      s.shipTypes!.destroyer!.seaAttack = 30; // nu är polackerna starkare
+      const events = run(s, 72);
+      expect(events.some((e) => e.type === "seaBattleStarted")).toBe(false);
+      s.shipTypes!.destroyer!.seaAttack = 3;
+      ger.mission = "patrol";
+      for (let i = 0; i < 200 && !s.seaBattles?.S1; i++) step(s);
+      expect(s.seaBattles?.S1).toBeDefined();
+      expect(inSeaBattle(s, ger)).toBe(true);
+      expect(applyOrder(s, "GER", { type: "moveFleet", fleetId: ger.id, to: "S2" }).ok).toBe(true);
+      for (let i = 0; i < 60 && s.seaBattles?.S1; i++) {
+        step(s);
+        if (s.seaBattles?.S1) expect(ger.location).toBe("S1");
+      }
+    });
+
+    it("skadade fartyg repareras och återhämtar organisationen i vänlig marinbas", () => {
+      const { s, ger } = warState();
+      s.wars = [];
+      ger.location = "b";
+      for (const x of ger.ships) {
+        x.strength = 50;
+        x.org = 0;
+      }
+      run(s, 24 * 2);
+      for (const x of ger.ships) {
+        expect(x.strength).toBeGreaterThan(55);
+        expect(x.org).toBeGreaterThan(20);
+      }
+    });
   });
 });

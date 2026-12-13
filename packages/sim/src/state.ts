@@ -575,6 +575,21 @@ export interface Fleet {
   progress: number;
   mission: FleetMission;
   ships: Ship[];
+  /** Drar sig tillbaka mot basen efter ett sjöslag; deltar inte i nya slag förrän i hamn. */
+  retreating?: boolean;
+}
+
+/** Ett pågående sjöslag i en havszon (se seabattle.ts). Sidorna räknas fram varje timme. */
+export interface SeaBattle {
+  zone: ProvinceId;
+  /** Nationen som upptäckte och anföll, och nationen den anföll. */
+  attacker: NationTag;
+  defender: NationTag;
+  startedTick: number;
+  /** Sänkta flottiljer hittills (namn), per sida. */
+  sunk: { attackers: string[]; defenders: string[] };
+  /** Senaste timmens eld per sida. */
+  fire: { attackers: number; defenders: number };
 }
 
 /** Egenskaper hos en general (se leaders.ts). */
@@ -688,4 +703,5 @@ export interface GameState {
   /** Flottor. */
   fleets?: Record<string, Fleet>;
   nextFleetSeq?: number;
+  seaBattles?: Record<ProvinceId, SeaBattle>;
 }

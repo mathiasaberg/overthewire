@@ -1,4 +1,4 @@
-import type { Fleet, GameState, NationTag, Ship, ShipType } from "@otw/sim";
+import { seaBattleSides, type Fleet, type GameState, type NationTag, type Ship, type ShipType } from "@otw/sim";
 import { placeName } from "./FleetPanel.js";
 import { shipSpriteUrl } from "./shipSprites.js";
 import { Meter } from "./UnitView.js";
@@ -161,4 +161,99 @@ export function ShipView({ state, you, shipId, onClose }: { state: GameState; yo
       </p>
     </div>
   );
+}
+
+/** Sjöslagsvyn: båda sidornas flottor och flottiljer, senaste timmens eld och sänkta fartyg. */
+export function SeaBattleView({ state, you, zone, onClose, onShip }: { state: GameState; you: NationTag; zone: string; onClose: () => void; onShip: (shipId: string) => void }) {
+  const b = state.seaBattles?.[zone];
+  const where = placeName(state, zone);
+  if (!b) {
+    return (
+      <div className="prodpanel battleview" role="dialog" aria-label="Sea battle">
+        <button className="closex" onClick={onClose} aria-label="Close">
+          ×
+        </button>
+        <h2>Sea battle in {where}</h2>
+        <p className="prodnote">The battle is over.</p>
+      </div>
+    );
+  }
+  const sides = seaBattleSides(state, b);
+  const hours = Math.max(0, state.tick - b.startedTick);
+  const side = (key: "attackers" | "defenders", title: string) => {
+    const fleets = sides[key];
+    const owners = [...new Set(fleets.map((f) => f.owner))];
+    return (
+      <div className="bside">
+        <h3>
+          {title}: {(owners.length ? owners : [key === "attackers" ? b.attacker : b.defender]).map((o) => state.nations[o]?.name ?? o).join(", ")}
+        </h3>
+        <div className="bmods">
+          <span title="Their combined fire last hour">
+            Fire <strong>{r1(b.fire[key])}</strong>
+          </span>
+          <span title="Ships sunk on this side so far">Lost {b.sunk[key].length}</span>
+        </div>
+        {fleets.map((f) => (
+          <div key={f.id} className="bfleet">
+            <h4>
+              {f.name}
+              <span className="bfleetorg" title="Below 15% organisation the fleet breaks off">
+                org {Math.round(fleetOrgPct(state, f))}%
+              </span>
+            </h4>
+            <ul className="shiplist">
+              {f.ships.map((s) => {
+                const t = state.shipTypes?.[s.type];
+                return (
+                  <li key={s.id}>
+                    <span className={`shiprole r-${t?.role ?? "screen"}`} title={t?.name}>
+                      {t?.short ?? "?"}
+                    </span>
+                    {t && <img className="shipsil" src={shipSpriteUrl(t.id)} alt="" />}
+                    <span className="shipname">{s.name}</span>
+                    <span className="shipbar" title={`Strength ${Math.round(s.strength)}% · organisation ${Math.round(s.org)}/${t?.maxOrg ?? "?"}`}>
+                      <span style={{ width: `${Math.round(s.strength)}%` }} />
+                      <span className="org" style={{ width: `${Math.round((100 * s.org) / (t?.maxOrg ?? 30))}%` }} />
+                    </span>
+                    <span className="shippct">{Math.round(s.strength)}%</span>
+                    <button className="shipinfo" onClick={() => onShip(s.id)} title="All values" aria-label={`Details for ${s.name}`}>
+                      i
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+        {b.sunk[key].length > 0 && <p className="prodnote">Sunk: {b.sunk[key].join(", ")}</p>}
+      </div>
+    );
+  };
+  const mineFirst = sides.defenders.some((f) => f.owner === you);
+  return (
+    <div className="prodpanel battleview seabattleview" role="dialog" aria-label={`Sea battle in ${where}`}>
+      <button className="closex" onClick={onClose} aria-label="Close">
+        ×
+      </button>
+      <h2>Sea battle in {where}</h2>
+      <p className="prodnote">
+        {hours < 24 ? `${hours} h` : `${Math.floor(hours / 24)} d ${hours % 24} h`} of fighting. Each ship fires every hour at an enemy picked by visibility (big ships are hit
+        more often); damage is divided by the target's sea defence. A fleet breaks off below 15% organisation; a ship at 0% strength sinks.
+      </p>
+      <div className="bsides">
+        {mineFirst ? side("defenders", "Defending") : side("attackers", "Attacking")}
+        {mineFirst ? side("attackers", "Attacking") : side("defenders", "Defending")}
+      </div>
+    </div>
+  );
+}
+
+function fleetOrgPct(state: GameState, f: Fleet): number {
+  let o = 0, m = 0;
+  for (const s of f.ships) {
+    o += s.org;
+    m += state.shipTypes?.[s.type]?.maxOrg ?? 30;
+  }
+  return m > 0 ? (100 * o) / m : 0;
 }

@@ -12,6 +12,7 @@
  */
 import { hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
+import { inSeaBattle } from "./seabattle.js";
 import type { Fleet, FleetMission, GameState, NationTag, ProvinceId, Ship, ShipType } from "./state.js";
 
 const MISSIONS: FleetMission[] = ["patrol", "raid", "escort", "port"];
@@ -176,6 +177,8 @@ export function moveFleets(state: GameState) {
     const f = state.fleets![id]!;
     const next = f.path[0];
     if (next === undefined) continue;
+    // I ett sjöslag står flottan still (den som drar sig tillbaka är inte längre med).
+    if (inSeaBattle(state, f)) continue;
     // Målet kan ha blivit fientligt (hamnen tagen): stanna där flottan är.
     if (!isSeaZone(state, next) && !canDock(state, f.owner, next)) {
       f.path = [];

@@ -52,6 +52,7 @@ export class Match {
   private sentArmies = "";
   private sentBuildings = new Map<string, string>();
   private sentFleets = new Map<string, string>();
+  private sentSeaBattles = "{}";
   private sentSupply = new Map<string, Record<string, number>>();
   private sentTick = -1;
 
@@ -157,6 +158,7 @@ export class Match {
     this.sentUnits = new Map(Object.values(this.state.units).map((u) => [u.id, unitSignature(u)]));
     this.sentControllers = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.controller]));
     this.sentBattles = JSON.stringify(this.state.battles);
+    this.sentSeaBattles = JSON.stringify(this.state.seaBattles ?? {});
     this.sentWars = JSON.stringify(this.state.wars);
     this.sentOwners = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.owner]));
     this.sentPending = JSON.stringify(this.state.pendingEvents);
@@ -194,6 +196,11 @@ export class Match {
         patch.provinces.push({ id: p.id, controller: p.controller });
         this.sentControllers.set(p.id, p.controller);
       }
+    }
+    const seaBattles = JSON.stringify(this.state.seaBattles ?? {});
+    if (seaBattles !== this.sentSeaBattles) {
+      patch.seaBattles = this.state.seaBattles ?? {};
+      this.sentSeaBattles = seaBattles;
     }
     const battles = JSON.stringify(this.state.battles);
     if (battles !== this.sentBattles) {
@@ -310,6 +317,7 @@ export class Match {
       patch.buildings !== undefined ||
       patch.fleets !== undefined ||
       patch.fleetsRemoved !== undefined ||
+      patch.seaBattles !== undefined ||
       patch.units.length > 0 ||
       patch.removedUnits.length > 0 ||
       patch.provinces.length > 0 ||

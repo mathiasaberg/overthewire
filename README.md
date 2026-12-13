@@ -217,7 +217,7 @@ Panelen **Diplomacy** (N) visar neutralitet, fraktioner och alla nationer. Kartl
 
 ## Flottan
 
-Flottan byggs i steg (se `plan/design-flotta-flyg.md`). Steg 1 är klart: flottor som kan seglas, byggas och organiseras. Sjöslag, konvojer, landstigning och marin AI kommer i nästa steg.
+Flottan byggs i steg (se `plan/design-flotta-flyg.md`). Steg 1–2 är klara: flottor som kan seglas, byggas och organiseras, och sjöslag. Konvojer, landstigning och marin AI kommer i nästa steg.
 
 - **Havszoner** (491 namngivna) och **marinbaser** (81 historiska, nivå 1–10; provinspanelen visar nivån). Flottor rör sig mellan havszoner och in i egna och allierade marinbaser (även med passage).
 - **Fartygstyper** (`packages/data/ship_types.json`): slagskepp, slagkryssare, hangarfartyg, tunga och lätta kryssare, jagarflottiljer, ubåtsflottiljer och trupptransporter, med sjöanfall, ubåtsanfall, konvojanfall, kustbombardemang, luftvärn, försvar, upptäckt, synlighet, fart, räckvidd, pris och olja.
@@ -225,6 +225,9 @@ Flottan byggs i steg (se `plan/design-flotta-flyg.md`). Steg 1 är klart: flotto
 - **Rörelse:** välj en flottcounter på havet eller i hamn och högerklicka på en havszon eller en vänlig marinbas. Farten är den långsammaste flottiljens. **Räckvidden** räknas som sjöväg från flottans bas; går flottan in i en annan bas blir den nya basen. En hamn som faller tömmer flottorna ut till sjöss.
 - **Flottpanelen:** bas, fart, räckvidd, oljeförbrukning, uppdrag (patrull, konvojräder, eskort, i hamn – används från steg 2), flottiljerna med styrka och organisation, *Detach* för markerade flottiljer, sammanslagning med andra flottor på samma plats, byt namn genom att klicka på namnet. Klick på en counter med flera flottor bläddrar mellan dem.
 - **Fartygsvyn (ⓘ):** ⓘ på en flottilj i flottpanelen (eller I med en flotta vald) öppnar alla värden: styrka, organisation och erfarenhet, typens värden fulla och vid nuvarande styrka, flottiljens andel av flottans eldkraft samt byggkostnad.
+- **Sjöslag** (`packages/sim/src/seabattle.ts`): fiendeflottor i samma havszon upptäcker varandra med en chans per timme (bästa upptäckt × fiendens snittsynlighet / 400, högst 75 %); ubåtar är svåra att hitta. Patrull och eskort tar strid, räd bara mot svagare fiender, "i hamn" aldrig. Varje timme skjuter varje flottilj på en fiende vald efter synlighet: sjöanfall (ubåtsanfall mot ubåtar) × styrka × beredskap × erfarenhet × slump, delat med målets sjöförsvar. Under 15 % organisation bryter flottan och går hem mot basen; styrka 0 sänker flottiljen. Flottor i strid står still.
+- **Återhämtning och reparation:** organisation +2/h i vänlig hamn och +0,5/h till sjöss; styrka +2 % + 0,3 % per basnivå och dag i vänlig marinbas.
+- **Sjöslagsvyn:** markören ovanför flottorna i zonen (eller *view battle* i flottpanelen) visar båda sidornas flottor och flottiljer, senaste timmens eld och sänkta fartyg. Loggen visar slag, sänkningar och reträtter. `pnpm --filter @otw/data exec tsx src/seadiag.ts "Home Fleet" "Flottenstreitkräfte"` kör ett slag i terminalen.
 - **Olja:** full förbrukning under gång, halv till sjöss, ingen i hamn.
 - **Bygg fartyg** under *Ships* i produktionspanelen; de sjösätts i nationens största egna marinbas som en egen flotta.
 - **Countrar:** flottcountern visar den ledande fartygstypens siluett i en ljus ruta, typbeteckning i den blå listen, antal flottiljer och styrka. Siluetterna är egna SVG-bilder i `apps/web/public/sprites/ships/`, genererade av `tools/sprites/ships.py` (i HoI2-anda, fören åt höger). De används också i flottpanelen och produktionspanelen.

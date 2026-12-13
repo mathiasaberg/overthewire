@@ -647,6 +647,11 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .shiplist .shipinfo:hover { background: #2b2a24; color: #f3e9d2; }
 .shipviewsil { display: inline-flex; align-items: center; justify-content: center; width: 62px; height: 26px; flex-shrink: 0; background: #f3ecd8; border: 3px solid; border-radius: 2px; }
 .shipviewsil img { width: 56px; height: 20px; object-fit: contain; }
+.linkbtn { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.seabattlenote { color: #8b2e1f; font-weight: 600; }
+.bfleet { margin: 6px 0; }
+.bfleet h4 { display: flex; justify-content: space-between; margin: 4px 0 3px; font-size: 0.9em; }
+.bfleetorg { font-weight: normal; opacity: 0.75; font-variant-numeric: tabular-nums; }
 .shipsil { width: 44px; height: 13px; flex-shrink: 0; object-fit: contain; }
 .shiplist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
 .shiplist li { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 0.9em; }

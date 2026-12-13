@@ -2,6 +2,7 @@ import { runAI } from "./ai.js";
 import { checkCapitulations } from "./capitulation.js";
 import { leaderOrgRecovery, maintainArmies, runAIArmies } from "./leaders.js";
 import { evictFleets, moveFleets } from "./naval.js";
+import { recoverShips, repairShips, resolveSeaBattles, type SeaEvent } from "./seabattle.js";
 import { brigadeOf, ENTRENCH_DAYS, inBattle, resolveBattles } from "./combat.js";
 import { processEvents } from "./events.js";
 import { processPeace, runAIPeace } from "./peace.js";
@@ -50,6 +51,7 @@ export type SimEvent =
   | { type: "brigadeAttached"; unitId: UnitId; owner: NationTag; brigade: string }
   | { type: "shipLaunched"; fleetId: string; owner: NationTag; name: string; province: ProvinceId }
   | { type: "buildingCompleted"; owner: NationTag; province: ProvinceId; kind: BuildingKind; level: number }
+  | SeaEvent
   | { type: "newDay"; tick: number };
 
 /** Organisation som återhämtas per timme utanför strid, vid full försörjning. */
@@ -74,6 +76,9 @@ export function step(state: GameState): SimEvent[] {
 
   // 2a. Flottorna rör sig mellan havszoner och hamnar.
   moveFleets(state);
+  // 2b. Sjöslag: upptäckt och strid i havszonerna, sedan återhämtning utanför strid.
+  resolveSeaBattles(state, events);
+  recoverShips(state);
 
   // 2. Rörelse. Sorterad iteration för determinism.
   // Vilka nationer har enheter i varje provins (uppdateras när enheter flyttar).
@@ -166,6 +171,7 @@ export function step(state: GameState): SimEvent[] {
   if (newDay) {
     maintainArmies(state);
     evictFleets(state);
+    repairShips(state);
     checkCapitulations(state, events);
     runAIPeace(state, events);
     runEconomy(state, events);

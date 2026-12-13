@@ -22,7 +22,7 @@ import {
 import { BattleView, UnitView } from "../UnitView.js";
 import { ProvincePanel, UnitPanel } from "../InfoPanel.js";
 import { FleetPanel } from "../FleetPanel.js";
-import { ShipView } from "../ShipView.js";
+import { SeaBattleView, ShipView } from "../ShipView.js";
 import { onShipSpriteLoaded, shipSprite } from "../shipSprites.js";
 import { buildStacks, drawFleetCounter, leadShipType, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, orderStack, stackOrder, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
@@ -134,6 +134,8 @@ interface FleetHit {
   y: number;
   w: number;
   h: number;
+  /** Markör för ett sjöslag i zonen (klick öppnar sjöslagsvyn). */
+  seaBattle?: string;
 }
 
 interface Hit {
@@ -240,6 +242,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   const [mapMode, setMapMode] = useState<MapMode>("political");
   const [detailUnit, setDetailUnit] = useState<UnitId | null>(null);
   const [detailShip, setDetailShip] = useState<string | null>(null);
+  const [seaBattle, setSeaBattle] = useState<string | null>(null);
   const [battleProvince, setBattleProvince] = useState<string | null>(null);
   const coarse = useMemo(isCoarsePointer, []);
   // Panelen för valda enheter: ihopfälld som standard på mobil, utfälld på desktop. Valet sparas.
@@ -601,6 +604,10 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         return;
       }
       const fh = [...fleetHitsRef.current].reverse().find((h) => sx >= h.x && sx <= h.x + h.w && sy >= h.y && sy <= h.y + h.h);
+      if (fh?.seaBattle) {
+        setSeaBattle(fh.seaBattle);
+        return;
+      }
       if (fh) {
         // Flottor: klick väljer flottorna på platsen; klick igen bläddrar mellan dem en i taget.
         const cur = latest.current.selectedFleets;
@@ -817,6 +824,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       if (k === "escape") {
         setDetailUnit(null);
         setDetailShip(null);
+        setSeaBattle(null);
         setBattleProvince(null);
         setAreaMode(false);
         setSelected([]);
@@ -973,6 +981,9 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         <UnitView state={state} you={you} unitId={detailUnit} onOrder={onOrder} onClose={() => setDetailUnit(null)} />
       )}
       {detailShip && !detailUnit && <ShipView state={state} you={you} shipId={detailShip} onClose={() => setDetailShip(null)} />}
+      {seaBattle && !detailShip && !detailUnit && (
+        <SeaBattleView state={state} you={you} zone={seaBattle} onClose={() => setSeaBattle(null)} onShip={setDetailShip} />
+      )}
       {battleProvince && !detailUnit && (
         <BattleView state={state} you={you} province={battleProvince} onClose={() => setBattleProvince(null)} onUnit={setDetailUnit} />
       )}
@@ -1017,6 +1028,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
             setDetailUnit(null);
             setDetailShip(id);
           }}
+          onSeaBattle={setSeaBattle}
         />
       )}
 
@@ -1699,6 +1711,16 @@ function drawOverlay(
         }
       }
       fleetHitsRef.current.push({ fleetIds: fleets.map((f) => f.id), owner, location: loc, x: x - 4, y: y - 8, w: CW + 8, h: CH + 12 });
+    }
+    // Sjöslag: markör ovanför flottorna i zonen.
+    for (const zone of Object.keys(state.seaBattles ?? {})) {
+      const pos = fleetPos(zone);
+      if (!pos) continue;
+      const c = toScreen(pos.x, pos.y);
+      if (!visible(c, 40)) continue;
+      const my = c.y - CH / 2 - 16;
+      drawBattleMarker(ctx, c.x, my);
+      fleetHitsRef.current.push({ fleetIds: [], owner: "", location: zone, x: c.x - 13, y: my - 13, w: 26, h: 26, seaBattle: zone });
     }
   }
 

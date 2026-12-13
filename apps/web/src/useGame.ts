@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { applyPatch, type ClientMessage, type PlayerInfo, type ServerMessage } from "@otw/protocol";
-import type { GameState, SimEvent } from "@otw/sim";
+import { allied, type GameState, type SimEvent } from "@otw/sim";
 
 export type ConnStatus = "connecting" | "open" | "closed";
 
@@ -130,6 +130,25 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       );
     case "accessRevoked":
       return e.guest === you || e.host === you ? entry(`${nation(e.host)} revoked military access for ${nation(e.guest)}`, e.guest === you ? "bad" : "info") : null;
+    case "seaBattleStarted":
+    case "seaBattleEnded": {
+      const mine = (t: string) => !!you && (t === you || allied(state, you, t));
+      const ours = mine(e.attacker) ? "attackers" : mine(e.defender) ? "defenders" : null;
+      if (!ours) return null;
+      const where = state.seaZones?.[e.zone]?.name ?? e.zone;
+      const enemy = nation(ours === "attackers" ? e.defender : e.attacker);
+      if (e.type === "seaBattleStarted") return entry(`Sea battle with ${enemy} in ${where}`, "info");
+      const lost = e.sunk?.[ours] ?? 0, sank = e.sunk?.[ours === "attackers" ? "defenders" : "attackers"] ?? 0;
+      const tally = lost || sank ? ` (${sank} sunk, ${lost} lost)` : "";
+      return entry(
+        e.winner === ours ? `Sea battle in ${where} won${tally}` : e.winner === "none" ? `Sea battle in ${where} broken off${tally}` : `Sea battle in ${where} lost to ${enemy}${tally}`,
+        e.winner === ours ? "good" : e.winner === "none" ? "info" : "bad",
+      );
+    }
+    case "shipSunk":
+      return e.owner === you ? entry(`${e.name} has been sunk in ${state.seaZones?.[e.zone]?.name ?? e.zone}`, "bad") : null;
+    case "fleetRetreated":
+      return e.owner === you ? entry(`${e.name} breaks off and returns to base`, "bad") : null;
     case "shipLaunched":
       return e.owner === you ? entry(`Ship launched: ${e.name} in ${province(e.province)}`, "good") : null;
     case "buildingCompleted":
