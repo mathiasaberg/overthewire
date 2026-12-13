@@ -4,6 +4,7 @@ import { leaderOrgRecovery, maintainArmies, runAIArmies } from "./leaders.js";
 import { evictFleets, moveFleets } from "./naval.js";
 import { processLandings } from "./landing.js";
 import { computeSeaControl } from "./seacontrol.js";
+import { runNavalAI } from "./navalai.js";
 import { recoverShips, repairShips, resolveSeaBattles, type SeaEvent } from "./seabattle.js";
 import { brigadeOf, ENTRENCH_DAYS, inBattle, resolveBattles } from "./combat.js";
 import { processEvents } from "./events.js";
@@ -87,6 +88,7 @@ export function step(state: GameState): SimEvent[] {
   computeSupply(state); // räknas bara om när territorium, krig eller nationer ändrats
   runAI(state);
   runAIArmies(state);
+  runNavalAI(state);
 
   // 1. Strider.
   resolveBattles(state, events);

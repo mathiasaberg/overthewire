@@ -11,6 +11,7 @@ import {
   step,
   warScore,
   newFleet,
+  runNavalAI,
   fleetCapacity,
   loseExcessCargo,
   SHORE_BOMBARD_FACTOR,
@@ -1633,6 +1634,73 @@ describe("flottan: grund", () => {
     s.provinces.b!.controller = "POL";
     run(s, 24);
     for (const f of Object.values(s.fleets!)) expect(f.location).toBe("S1");
+  });
+
+  describe("marin AI", () => {
+    const sub = { id: "submarine", name: "Submarine Flotilla", short: "SS", role: "submarine" as const, seaAttack: 4, subAttack: 0, convoyAttack: 8, shoreBombard: 0, airAttack: 0, seaDefense: 2, airDefense: 1, detection: 3, visibility: 3, speed: 30, range: 6000, maxOrg: 30, cost: 500, buildDays: 180, manpower: 0.5, oilUse: 0.5 };
+    function aiState() {
+      const s = navalState();
+      s.shipTypes!.submarine = sub;
+      s.humanNations = [];
+      s.wars = [["GER", "POL"]];
+      s.tick = 5; // AI:ns timme, första dagen i veckan
+      return { s, ger: Object.values(s.fleets!)[0]! };
+    }
+
+    it("ubåtar rädar zonen med fiendens last; i fred går allt hem", () => {
+      const { s, ger } = aiState();
+      // Svensk malm till Polen över S1 → S2.
+      s.provinces.n!.coastal = true;
+      s.provinces.n!.seaZones = ["S1"];
+      s.seaZones!.S1!.coasts.push("n");
+      s.trades = [{ id: "t1", exporter: "SWE", importer: "POL", resource: "ore", amount: 10, price: 1, route: "sea" } as never];
+      const u = newFleet(s, "GER", "U-Boote", "b", "b", [{ id: "u1", type: "submarine", name: "U-Flottille", strength: 100, org: 30 }]);
+      // Ytflottan i hamn utan att binda havet, annars vore Polen redan blockerat.
+      ger.mission = "port";
+      computeSeaControl(s);
+      expect(seaRoute(s, "SWE", "POL")).toEqual(["S1", "S2"]);
+      runNavalAI(s);
+      expect(u.mission).toBe("raid");
+      expect(["S1", "S2"]).toContain(u.path[u.path.length - 1]);
+      s.wars = [];
+      u.location = "S1";
+      u.path = [];
+      ger.location = "S1";
+      runNavalAI(s);
+      expect(u.path[u.path.length - 1]).toBe("b");
+      expect(ger.path[ger.path.length - 1]).toBe("b");
+    });
+
+    it("ytflottan går ut mot en klart svagare fiende inom räckhåll, men inte mot en starkare", () => {
+      const { s, ger } = aiState();
+      const pol = newFleet(s, "POL", "Flota", "S2", "x", [{ id: "p1", type: "destroyer", name: "Dywizjon", strength: 100, org: 30 }]);
+      s.humanNations = ["POL"];
+      computeSeaControl(s);
+      runNavalAI(s);
+      expect(ger.path[ger.path.length - 1]).toBe("S2");
+      expect(ger.mission).toBe("patrol");
+      // Starkare fiende: stannar hemma.
+      ger.path = [];
+      pol.ships.push({ id: "p2", type: "battleship", name: "Pancernik", strength: 100, org: 40 }, { id: "p3", type: "battleship", name: "Pancernik 2", strength: 100, org: 40 });
+      runNavalAI(s);
+      expect(ger.path).toEqual([]);
+      expect(ger.location).toBe("b");
+    });
+
+    it("skadade flottor går hem för reparation; AI:n bygger ett fartyg i taget i krig", () => {
+      const { s, ger } = aiState();
+      ger.location = "S1";
+      for (const x of ger.ships) x.strength = 40;
+      economyOf(s, "GER").ic = 100;
+      economyOf(s, "GER").manpower = 100;
+      runNavalAI(s);
+      expect(ger.path[ger.path.length - 1]).toBe("b");
+      expect(ger.mission).toBe("port");
+      const queue = economyOf(s, "GER").queue;
+      expect(queue.filter((q) => s.shipTypes![q.type]).map((q) => q.type)).toEqual(["destroyer"]);
+      runNavalAI(s);
+      expect(queue.filter((q) => s.shipTypes![q.type]).length).toBe(1);
+    });
   });
 
   describe("transporter och landstigning", () => {
