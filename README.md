@@ -226,6 +226,7 @@ Flottan byggs i steg (se `plan/design-flotta-flyg.md`). Steg 1 är klart: flotto
 - **Flottpanelen:** bas, fart, räckvidd, oljeförbrukning, uppdrag (patrull, konvojräder, eskort, i hamn – används från steg 2), flottiljerna med styrka och organisation, *Detach* för markerade flottiljer, sammanslagning med andra flottor på samma plats, byt namn genom att klicka på namnet. Klick på en counter med flera flottor bläddrar mellan dem.
 - **Olja:** full förbrukning under gång, halv till sjöss, ingen i hamn.
 - **Bygg fartyg** under *Ships* i produktionspanelen; de sjösätts i nationens största egna marinbas som en egen flotta.
+- **Countrar:** flottcountern visar den ledande fartygstypens siluett i en ljus ruta, typbeteckning i den blå listen, antal flottiljer och styrka. Siluetterna är egna SVG-bilder i `apps/web/public/sprites/ships/`, genererade av `tools/sprites/ships.py` (i HoI2-anda, fören åt höger). De används också i flottpanelen och produktionspanelen.
 
 ## Arméer och generaler
 

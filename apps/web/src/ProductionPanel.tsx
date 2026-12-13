@@ -1,3 +1,4 @@
+import { shipSpriteUrl } from "./shipSprites.js";
 import { useState } from "react";
 import {
   buildBlocker,
@@ -301,6 +302,7 @@ export function ProductionPanel({
                     <span className={`shiprole r-${t.role}`} title={t.name}>
                       {t.short}
                     </span>
+                    <img className="shipsil" src={shipSpriteUrl(t.id)} alt="" />
                     <span className="qname">{t.name}</span>
                     <span className="tcost" title="Cost in IC-days · manpower · shortest build time">
                       {Math.round(c.cost)} IC·d · {c.manpower}k men · min {Math.round(c.days)} d

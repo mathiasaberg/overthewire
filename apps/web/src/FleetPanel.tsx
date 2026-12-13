@@ -1,3 +1,4 @@
+import { shipSpriteUrl } from "./shipSprites.js";
 import {
   fleetOilUse,
   fleetRange,
@@ -109,6 +110,7 @@ function FleetDetails({ state, you, fleet, onOrder }: { state: GameState; you: N
               <span className={`shiprole r-${t?.role ?? "screen"}`} title={t?.name}>
                 {t?.short ?? "?"}
               </span>
+              {t && <img className="shipsil" src={shipSpriteUrl(t.id)} alt="" />}
               <span className="shipname" title={t?.name}>
                 {s.name}
               </span>

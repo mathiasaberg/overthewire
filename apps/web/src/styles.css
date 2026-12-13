@@ -639,6 +639,7 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .shiprole.r-screen { background: #4f6b7a; }
 .shiprole.r-submarine { background: #2c3a2c; }
 .shiprole.r-transport { background: #6b5b3b; }
+.shipsil { width: 44px; height: 13px; flex-shrink: 0; object-fit: contain; }
 .shiplist { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
 .shiplist li { display: flex; align-items: center; gap: 6px; font-size: 0.9em; }
 .shiplist .shipname { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

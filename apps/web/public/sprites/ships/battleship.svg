@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 36" width="120" height="36">
+  <g fill="#1d1b16">
+  <polygon points="4,25 6,24.8 117,23 110,33 8,33 3,28"/>
+  <polygon points="13.5,20.5 20.5,20.5 22,22.1 22,25 12,25 12,22.1"/><rect x="5" y="21.450000000000003" width="7" height="1.2999999999999972"/>
+  <rect x="23" y="21" width="10" height="4"/><polygon points="24.5,17 31.5,17 33,18.6 33,21 23,21 23,18.6"/><rect x="15" y="17.950000000000003" width="8" height="1.2999999999999972"/>
+  <rect x="36" y="17" width="14" height="8"/><rect x="43.55" y="7" width="0.9000000000000057" height="10"/>
+  <rect x="50" y="18" width="13" height="7"/><polygon points="53.5,11 61.5,11 60,18 52,18"/>
+  <rect x="62" y="18" width="16" height="7"/><rect x="64" y="13" width="12" height="5"/><rect x="66" y="8" width="7" height="5"/><rect x="67.5" y="5" width="3.5" height="3"/><rect x="68.85" y="0.5" width="0.9000000000000057" height="4.5"/>
+  <rect x="80" y="21" width="10" height="4"/><polygon points="81.5,17 88.5,17 90,18.6 90,21 80,21 80,18.6"/><rect x="90" y="17.950000000000003" width="11" height="1.2999999999999972"/>
+  <polygon points="93.5,20.5 100.5,20.5 102,22.1 102,24 92,24 92,22.1"/><rect x="102" y="21.450000000000003" width="10" height="1.2999999999999972"/>
+  </g>
+</svg>

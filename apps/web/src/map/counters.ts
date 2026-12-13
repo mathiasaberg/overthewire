@@ -392,7 +392,7 @@ export function drawFleetCounter(
   ctx: CanvasRenderingContext2D,
   ox: number,
   oy: number,
-  style: { scale: number; color: string; short: string; ships: number; fleets: number; strength: number; selected: boolean; own: boolean; inPort: boolean; submarine: boolean },
+  style: { scale: number; color: string; short: string; ships: number; fleets: number; strength: number; selected: boolean; own: boolean; inPort: boolean; submarine: boolean; sprite?: HTMLImageElement },
 ) {
   ctx.save();
   ctx.translate(ox, oy);
@@ -412,43 +412,54 @@ export function drawFleetCounter(
   ctx.fillRect(2, 2, W, H);
   ctx.fillStyle = style.color;
   ctx.fillRect(0, 0, W, H);
-  // Havsblå list nertill skiljer flottor från divisioner.
-  ctx.fillStyle = style.inPort ? "rgba(40, 60, 80, 0.45)" : "rgba(30, 70, 110, 0.7)";
-  ctx.fillRect(0, H - 6, W, 6);
+  // Havsblå list nertill skiljer flottor från divisioner; typbeteckningen står i den.
+  ctx.fillStyle = style.inPort ? "rgba(40, 60, 80, 0.55)" : "rgba(30, 70, 110, 0.8)";
+  ctx.fillRect(0, H - 7, W, 7);
   ctx.lineWidth = style.selected ? 3 : style.own ? 1.6 : 1;
   ctx.strokeStyle = style.selected ? "#f5e663" : "#1d1b16";
   ctx.strokeRect(0, 0, W, H);
-  // Siluett: skrov med överbyggnad (ubåt: lågt skrov med torn).
+  // Ljus ruta med svart siluett i sidovy (som divisionernas symbolruta).
+  const px = 2.5, py = 2.5, pw = 28, ph = 14.5;
   ctx.fillStyle = "#f3ecd8";
+  ctx.fillRect(px, py, pw, ph);
   ctx.strokeStyle = "#1d1b16";
   ctx.lineWidth = 0.8;
-  ctx.beginPath();
-  if (style.submarine) {
-    ctx.ellipse(13, 13, 9, 2.6, 0, 0, Math.PI * 2);
-    ctx.rect(11, 8, 4, 3.5);
+  ctx.strokeRect(px, py, pw, ph);
+  if (style.sprite) {
+    // Bilden är 120 x 36 med vattenlinjen vid y = 31; lägg vattenlinjen strax ovanför rutans botten.
+    // Lite överhöjd (×1.3) som i HoI2, så att torn och skorstenar syns i countrarnas storlek.
+    const sw = pw - 1.5, sh = ((sw * 36) / 120) * 1.3;
+    const sy = py + ph - 0.8 - (sh * 31) / 36;
+    ctx.drawImage(style.sprite, px + 0.75, sy, sw, sh);
   } else {
-    ctx.moveTo(3, 11);
-    ctx.lineTo(24, 11);
-    ctx.lineTo(21, 16);
-    ctx.lineTo(6, 16);
-    ctx.closePath();
-    ctx.rect(10, 7, 7, 4);
-    ctx.rect(13, 4, 2, 3);
+    ctx.fillStyle = "#1d1b16";
+    ctx.beginPath();
+    if (style.submarine) {
+      ctx.ellipse(16.5, 14, 11, 2, 0, 0, Math.PI * 2);
+      ctx.rect(14, 10, 4, 3);
+    } else {
+      ctx.moveTo(4.5, 12.5);
+      ctx.lineTo(29, 12);
+      ctx.lineTo(27, 15.5);
+      ctx.lineTo(7, 15.5);
+      ctx.closePath();
+      ctx.rect(13, 8.5, 8, 4);
+      ctx.rect(16, 5.5, 2, 3);
+    }
+    ctx.fill();
   }
-  ctx.fill();
-  ctx.stroke();
   ctx.fillStyle = "#f3ecd8";
-  ctx.font = "bold 8px system-ui, sans-serif";
+  ctx.font = "bold 7px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  ctx.fillText(style.short, 13.5, H - 7.5);
+  ctx.fillText(style.short, px + pw / 2, H - 1.6);
   ctx.font = "bold 11px system-ui, sans-serif";
-  ctx.fillText(String(style.ships), 35, 12);
-  // Styrka (snitt) som stapel.
+  ctx.fillText(String(style.ships), 37, 13);
+  // Styrka (snitt) som stapel till höger.
   ctx.fillStyle = "rgba(0,0,0,0.45)";
-  ctx.fillRect(28, 15, 13, 3);
+  ctx.fillRect(32, 15, 10, 2.5);
   ctx.fillStyle = style.strength > 0.6 ? "#7fc46a" : style.strength > 0.3 ? "#e0c04a" : "#d0573f";
-  ctx.fillRect(28, 15, 13 * Math.max(0, Math.min(1, style.strength)), 3);
+  ctx.fillRect(32, 15, 10 * Math.max(0, Math.min(1, style.strength)), 2.5);
   if (style.fleets > 1) {
     ctx.beginPath();
     ctx.arc(W - 2, -2, 7, 0, Math.PI * 2);

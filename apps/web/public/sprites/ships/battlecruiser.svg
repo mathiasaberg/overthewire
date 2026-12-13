@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 36" width="120" height="36">
+  <g fill="#1d1b16">
+  <polygon points="3,25.5 5,25.3 80,24.5 105,23.5 118,22.5 111,33 7,33 2,28.5"/>
+  <polygon points="15.35,21.5 21.65,21.5 23,23.1 23,25.5 14,25.5 14,23.1"/><rect x="6" y="22.450000000000003" width="8" height="1.2999999999999972"/>
+  <rect x="28" y="19" width="12" height="6.5"/><rect x="34.55" y="9" width="0.9000000000000057" height="10"/>
+  <rect x="40" y="19" width="20" height="6.5"/><polygon points="43.5,13 49.5,13 48,19 42,19"/>
+  <polygon points="53.5,13 59.5,13 58,19 52,19"/>
+  <rect x="60" y="19" width="16" height="6"/><rect x="62" y="14" width="11" height="5"/><rect x="64" y="10" width="7" height="4"/><rect x="67.05" y="2" width="0.9000000000000057" height="8"/>
+  <rect x="81" y="20.5" width="9" height="4.0"/><polygon points="82.35,17 88.65,17 90,18.6 90,20.5 81,20.5 81,18.6"/><rect x="90" y="17.950000000000003" width="11" height="1.2999999999999972"/>
+  <polygon points="94.35,20.5 100.65,20.5 102,22.1 102,24 93,24 93,22.1"/><rect x="102" y="21.450000000000003" width="11" height="1.2999999999999972"/>
+  </g>
+</svg>

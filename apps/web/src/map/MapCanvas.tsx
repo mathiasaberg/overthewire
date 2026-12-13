@@ -22,6 +22,7 @@ import {
 import { BattleView, UnitView } from "../UnitView.js";
 import { ProvincePanel, UnitPanel } from "../InfoPanel.js";
 import { FleetPanel } from "../FleetPanel.js";
+import { onShipSpriteLoaded, shipSprite } from "../shipSprites.js";
 import { buildStacks, drawFleetCounter, leadShipType, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, orderStack, stackOrder, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
 import { formatHours, stackActivity, supplyText, unitStatus } from "../status.js";
@@ -397,6 +398,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   }, [draw]);
   const requestDrawRef = useRef(requestDraw);
   requestDrawRef.current = requestDraw;
+  useEffect(() => onShipSpriteLoaded(() => requestDrawRef.current()), []);
 
   // --- Skapa renderaren och hantera storleksändring ---------------------------
   useEffect(() => {
@@ -1670,6 +1672,7 @@ function drawOverlay(
         own: owner === you,
         inPort: !state.seaZones?.[loc],
         submarine: lead?.role === "submarine",
+        sprite: lead ? shipSprite(lead.id) : undefined,
       });
       // Pil mot nästa nod för flottor på väg (egna och allierade alltid, andra intill egna enheter).
       const moving = fleets.find((f) => f.path.length > 0);
