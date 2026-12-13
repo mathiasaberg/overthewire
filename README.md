@@ -88,7 +88,8 @@ Nationer utan mänsklig spelare styrs av en enkel AI (`packages/sim/src/ai.ts`).
 - **Huvudstäder** visas som stjärnor och **större städer** (över 300 000 invånare) som fyrkanter, större ju fler invånare.
 - **Urban terräng** (städer över en miljon invånare) ritas som ett kvartersmönster som är tätast i stadskärnan och glesnar utåt.
 - Terrängens färgton tonas ner när man zoomar ut, så att länderna behåller sin politiska färg.
-- **Krigsgränser** ritas som streckade röda linjer mellan alla två länder som är i krig med varandra. Gränslinjerna plockas ut som vektorer ur provinskartan när den laddas.
+- **Ockupation:** provinserna målas i ägarens färg, och nationsgränserna följer ägaren. Ockuperat land (även land som en allierad håller) får diagonala ränder i ockupantens färg, i det politiska läget och i fraktionsläget. Ränderna sitter fast på kartan och har ungefär samma bredd på skärmen oavsett zoom.
+- **Fronter** är gränserna mellan provinser som hålls av nationer i krig med varandra. Din egen front (där du eller en allierad står på ena sidan) ritas kraftig, mörkröd och heldragen med en ljus kant; andras krig tunna och dämpade. Gränslinjerna plockas ut som vektorer ur provinskartan när den laddas.
 - **Provinsnamn** visas när man zoomat in och hålls inom provinsen. Kartans `derive` väljer per provins ett band där en rektangel ryms helt inom gränsen (via ett avståndsfält) och som går fritt från counters på provinsens stad redan vid den zoom där namnen börjar synas. Platsen är fast på kartan, så namnen ligger still när man zoomar; bara storleken (12–20 px) följer zoomen.
 - **Landsnamn** ligger i bakgrunden med glesa versaler längs landets huvudriktning, i en lätt båge. De räknas om när kontrollen över provinser ändras, och krymps, flyttas eller vrids så att de håller sig inom det egna landet (hav under texten är okej).
 

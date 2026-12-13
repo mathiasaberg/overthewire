@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  allied,
   atWar,
   findPath,
   isHostile,
@@ -270,10 +271,16 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   const warBorders = useMemo(
     () =>
       map && borders
-        ? warBorderPath(borders, map, (id) => state.provinces[id]?.controller, (a, b) => atWar(state, a, b))
+        ? warBorderPath(
+            borders,
+            map,
+            (id) => state.provinces[id]?.controller,
+            (a, b) => atWar(state, a, b),
+            (t) => t === you || allied(state, you, t),
+          )
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [map, borders, state.provinces, state.wars],
+    [map, borders, state.provinces, state.wars, state.factions, you],
   );
 
   // Vilken division som ligger överst i varje stapel ("provins|ägare" → enhet). Sätts när
@@ -431,9 +438,23 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         if (p.controller !== you) return atWar(state, you, p.controller) ? "#8a8274" : "#aaa592";
         return supplyColor(mySupply[id] ?? 0);
       }
-      if (mapMode === "diplomacy") return factionColor.get(p.controller) ?? NEUTRAL_COLOR;
+      // Politiskt och fraktioner: ägarens färg; ockuperat land får ränder i ockupantens (stripeOf).
+      if (mapMode === "diplomacy") return factionColor.get(p.owner) ?? NEUTRAL_COLOR;
+      return state.nations[p.owner]?.color;
+    },
+    // Nationsgränserna följer ägaren (i försörjningsläget den som håller provinsen).
+    (id) => nationIndex.get((mapMode === "supply" ? state.provinces[id]?.controller : state.provinces[id]?.owner) ?? "") ?? 0,
+    highlight !== undefined ? highlight : selectedProvince,
+    (id) => state.provinces[id]?.terrain === "urban",
+    (id) => {
+      const p = state.provinces[id];
+      if (!p || p.controller === p.owner || mapMode === "supply" || mapMode === "resources") return undefined;
+      if (mapMode === "diplomacy") {
+        const a = factionColor.get(p.owner) ?? NEUTRAL_COLOR, b = factionColor.get(p.controller) ?? NEUTRAL_COLOR;
+        return a === b ? undefined : b;
+      }
       return state.nations[p.controller]?.color;
-    }, (id) => nationIndex.get(state.provinces[id]?.controller ?? "") ?? 0, highlight !== undefined ? highlight : selectedProvince, (id) => state.provinces[id]?.terrain === "urban");
+    });
     requestDraw();
   }, [map, state.provinces, state.nations, state.supply, state.wars, state.factions, selectedProvince, highlight, mapMode, you, requestDraw]);
 
@@ -1165,7 +1186,7 @@ function drawOverlay(
     selected: UnitId[];
     preview: MovePreview | null;
     countryLabels: CountryLabel[];
-    warBorders: Path2D | null;
+    warBorders: { own: Path2D | null; other: Path2D | null } | null;
     mapMode: MapMode;
     anim: RouteAnim | null;
     now: number;
@@ -1223,19 +1244,29 @@ function drawOverlay(
     ctx.restore();
   }
 
-  // Krigsgränser: streckade röda linjer (strecklängd i skärmpixlar, oberoende av zoom).
-  if (warBorders) {
+  // Fronter: heldragna linjer (bredd i skärmpixlar). Andras krig tunna och dämpade; den egna
+  // fronten (där du eller en allierad står) kraftig, med en ljus kant under för kontrast.
+  if (warBorders && (warBorders.own || warBorders.other)) {
     ctx.save();
     const px = 1 / cam.zoom;
-    const lw = Math.max(3, 5 * Math.min(1, nz / 0.6));
+    const lw = Math.max(2.5, 4.5 * Math.min(1, nz / 0.6));
     ctx.lineJoin = "round";
-    ctx.lineCap = "butt";
-    ctx.strokeStyle = "rgba(196, 36, 22, 0.95)";
-    ctx.lineWidth = lw * px;
-    ctx.setLineDash([lw * 3.5 * px, lw * 2.6 * px]);
+    ctx.lineCap = "round";
     for (const dx of copies) {
       worldTransform(dx);
-      ctx.stroke(warBorders);
+      if (warBorders.other) {
+        ctx.strokeStyle = "rgba(120, 32, 22, 0.6)";
+        ctx.lineWidth = lw * 0.55 * px;
+        ctx.stroke(warBorders.other);
+      }
+      if (warBorders.own) {
+        ctx.strokeStyle = "rgba(246, 236, 210, 0.75)";
+        ctx.lineWidth = (lw + 3) * px;
+        ctx.stroke(warBorders.own);
+        ctx.strokeStyle = "rgba(170, 26, 16, 0.97)";
+        ctx.lineWidth = lw * px;
+        ctx.stroke(warBorders.own);
+      }
     }
     ctx.restore();
   }

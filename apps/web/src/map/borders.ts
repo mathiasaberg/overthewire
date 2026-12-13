@@ -159,21 +159,31 @@ function simplify(pts: [number, number][], eps: number): [number, number][] {
 }
 
 /** En sammanslagen Path2D med alla gränser där provinsernas kontrollanter är i krig. */
+/**
+ * Fronterna: gränser mellan provinser som hålls av nationer i krig med varandra. Delas i spelarens
+ * egna fronter (där spelaren eller en allierad står på ena sidan) och övriga krigs fronter.
+ */
 export function warBorderPath(
   borders: BorderSet,
   map: LoadedMap,
   controllerOf: (id: string) => string | undefined,
   atWar: (a: string, b: string) => boolean,
-): Path2D | null {
-  const out = new Path2D();
-  let any = false;
+  isOurs: (tag: string) => boolean,
+): { own: Path2D | null; other: Path2D | null } {
+  const own = new Path2D(), other = new Path2D();
+  let anyOwn = false, anyOther = false;
   for (const [k, path] of borders.paths) {
     const a = map.indexToId[Math.floor(k / 65536)], b = map.indexToId[k % 65536];
     if (!a || !b) continue;
     const ca = controllerOf(a), cb = controllerOf(b);
     if (!ca || !cb || ca === cb || !atWar(ca, cb)) continue;
-    out.addPath(path);
-    any = true;
+    if (isOurs(ca) || isOurs(cb)) {
+      own.addPath(path);
+      anyOwn = true;
+    } else {
+      other.addPath(path);
+      anyOther = true;
+    }
   }
-  return any ? out : null;
+  return { own: anyOwn ? own : null, other: anyOther ? other : null };
 }

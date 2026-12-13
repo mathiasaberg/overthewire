@@ -32,6 +32,7 @@ precision highp float;
 precision highp int;
 uniform sampler2D uIds;
 uniform sampler2D uLookup;   // RGB = färg, A = nationsindex 0–63 (0 = ingen) + 64 om urban + 128 om hav
+uniform sampler2D uStripes;  // RGB = ockupantens färg, A = 255 om provinsen är ockuperad (ränder)
 uniform float uWorldW;       // kartans bredd om den går runt i öst–väst, annars 0
 uniform float uTexScale;
 uniform int uSelected;       // valt provinsindex (0 = inget)
@@ -196,6 +197,17 @@ void main() {
   vec3 paper = vec3(0.86, 0.82, 0.70);
   vec3 col = mix(paper, me.rgb, 0.78) + grain;
   col = (meA & 64) != 0 ? paintUrban(col, wpos) : paintTerrain(col, terrainAt(wpos), wpos);
+  // Ockupation: diagonala ränder i ockupantens färg över ägarens. Ränderna sitter fast i
+  // kartkoordinater (flyttar inte vid panorering) och behåller ungefär samma bredd på skärmen.
+  vec4 stripe = texelFetch(uStripes, ivec2(int(id % 256u), int(id / 256u)), 0);
+  if (stripe.a > 0.5) {
+    float period = 11.0 / max(uZoom, 0.05);
+    float t = fract((wpos.x + wpos.y) / period);
+    float aa = 1.2 * uTexScale / period; // kantutjämning ≈ en texel
+    float band = smoothstep(0.0, aa, t) * (1.0 - smoothstep(0.45, 0.45 + aa, t));
+    vec3 occ = mix(paper, stripe.rgb, 0.85) + grain;
+    col = mix(col, occ, band * 0.9);
+  }
   if (int(id) == uSelected) col = mix(col, vec3(1.0, 0.95, 0.6), 0.35); // vald provins
 
   // Gränser: jämför med grannarna. Krigsgränser ritas streckade i 2D-lagret ovanpå.
@@ -269,7 +281,7 @@ export class MapRenderer {
     this.program = prog;
     for (const u of [
       "uSelected", "uIds", "uLookup", "uStep", "uTexSize", "uTileOrigin", "uTileSize", "uCenter", "uScale", "uTerrain",
-      "uTerrainScale", "uTerrainSize", "uZoom", "uUrban", "uUrbanCount", "uWorldW", "uTexScale", "uTexMargin", "uLine",
+      "uTerrainScale", "uTerrainSize", "uZoom", "uUrban", "uUrbanCount", "uWorldW", "uTexScale", "uTexMargin", "uLine", "uStripes",
     ]) {
       this.uniforms[u] = gl.getUniformLocation(prog, u);
     }
@@ -301,7 +313,14 @@ export class MapRenderer {
     gl.bindTexture(gl.TEXTURE_2D, this.lookupTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, this.lookupRows, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.lookupData);
     this.setNearest();
+    this.stripeData = new Uint8Array(256 * this.lookupRows * 4);
+    this.stripeTex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, this.stripeTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, this.lookupRows, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.stripeData);
+    this.setNearest();
   }
+  private stripeTex: WebGLTexture;
+  private stripeData: Uint8Array;
 
   /** Indexdata (RG8) till en ny textur i ett svep (för översikten, som är liten). */
   private uploadRG(rg: Uint8Array, w: number, h: number): WebGLTexture {
@@ -344,9 +363,13 @@ export class MapRenderer {
     nationOf: (id: string) => number,
     selectedId: string | null,
     isUrban: (id: string) => boolean = () => false,
+    /** Ockupantens färg för provinser som ska ha ränder (annars undefined). */
+    stripeOf: (id: string) => string | undefined = () => undefined,
   ) {
     const d = this.lookupData;
     d.fill(0);
+    const sd = this.stripeData;
+    sd.fill(0);
     this.selectedIndex = 0;
     for (const p of this.map.meta.provinces) {
       const o = p.index * 4;
@@ -360,10 +383,19 @@ export class MapRenderer {
       d[o + 1] = parseInt(hex.slice(3, 5), 16);
       d[o + 2] = parseInt(hex.slice(5, 7), 16);
       d[o + 3] = Math.max(0, Math.min(63, nationOf(p.id))) | (isUrban(p.id) ? 64 : 0);
+      const st = stripeOf(p.id);
+      if (st) {
+        sd[o] = parseInt(st.slice(1, 3), 16);
+        sd[o + 1] = parseInt(st.slice(3, 5), 16);
+        sd[o + 2] = parseInt(st.slice(5, 7), 16);
+        sd[o + 3] = 255;
+      }
     }
     const gl = this.gl;
     gl.bindTexture(gl.TEXTURE_2D, this.lookupTex);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, this.lookupRows, gl.RGBA, gl.UNSIGNED_BYTE, d);
+    gl.bindTexture(gl.TEXTURE_2D, this.stripeTex);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, this.lookupRows, gl.RGBA, gl.UNSIGNED_BYTE, sd);
   }
 
   /** Stadskärnor för urban terräng: [x, y, radie] i kartkoordinater (de 32 närmast kameran används). */
@@ -403,6 +435,9 @@ export class MapRenderer {
     gl.uniform2i(u.uTerrainSize!, map.terrain?.width ?? 1, map.terrain?.height ?? 1);
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, this.terrainTex);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, this.stripeTex);
+    gl.uniform1i(u.uStripes!, 3);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.lookupTex);
 
