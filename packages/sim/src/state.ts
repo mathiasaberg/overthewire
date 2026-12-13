@@ -107,7 +107,8 @@ export type UnitSymbol =
   | "garrison"
   | "mechanized"
   | "light_armor"
-  | "heavy_armor";
+  | "heavy_armor"
+  | "paratrooper";
 
 /**
  * Divisionstyp. Stridsvärden som i HoI2 (se combat.ts):
@@ -132,6 +133,8 @@ export interface UnitType {
   morale: number;
   /** Teknik som krävs för att bygga typen. */
   requires?: string;
+  /** Fallskärmstrupp: kan släppas från transportplan (se paradrop.ts). */
+  airborne?: boolean;
   /** Brigader som får sitta på typen. */
   brigades?: BrigadeTypeId[];
   /** Produktionskostnad i IC-dagar. */
@@ -196,6 +199,10 @@ export interface Unit {
   brigade?: BrigadeTypeId;
   /** Landstigning: divisionen ligger i en havszon (location) och anfaller kusten från flottan. */
   landing?: { fleet: string };
+  /** Fallskärmshopp på väg: transportflottiljen, målet och när divisionen landar. */
+  airdrop?: { wing: string; target: ProvinceId; arriveTick: number };
+  /** När divisionen senast landade med fallskärm (luftburen försörjning de första dygnen). */
+  droppedAt?: number;
 }
 
 export interface Battle {

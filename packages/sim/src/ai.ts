@@ -19,6 +19,7 @@
  *
  * Allt är deterministiskt: sorterad iteration och ingen slump.
  */
+import { freeTransports, isAirborne } from "./paradrop.js";
 import { crossesRiver, power, RIVER_ATTACK_FACTOR } from "./combat.js";
 import { atWar, hasAccess, isHostile } from "./diplomacy.js";
 import { allied } from "./factions.js";
@@ -117,7 +118,9 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
     }
   }
 
-  const idle = new Set(units.filter((u) => u.path.length === 0 && !shared.fighting.has(u.id)).map((u) => u.id));
+  // Fallskärmsjägare på en flygbas med transportplan hålls i reserv för hopp (se paradrop.ts).
+  const paraReserve = (u: Unit) => !!u.airdrop || (isAirborne(state, u) && !!state.provinces[u.location]?.airBase && freeTransports(state, u).length > 0);
+  const idle = new Set(units.filter((u) => u.path.length === 0 && !shared.fighting.has(u.id) && !paraReserve(u)).map((u) => u.id));
 
   // 1b. Avskurna eller dåligt försörjda enheter: bryt ut/dra tillbaka mot närmaste provins med god försörjning.
   const mySupply = state.supply?.[tag] ?? {};

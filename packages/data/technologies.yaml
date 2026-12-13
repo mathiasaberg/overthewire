@@ -92,6 +92,24 @@
   effects:
     - { units: [mountain], org: 5, speed: 5 }
 
+- id: inf_airborne_1938
+  name: Airborne Infantry
+  area: infantry
+  year: 1938
+  days: 120
+  requires: [inf_rifles_1936]
+  effects:
+    - { units: [paratrooper], org: 5 }
+
+- id: inf_airborne_1941
+  name: Airborne Assault
+  area: infantry
+  year: 1941
+  days: 120
+  requires: [inf_airborne_1938]
+  effects:
+    - { units: [paratrooper], soft_attack: 8, defense: 6 }
+
 - id: mtn_alpine_1941
   name: Alpine Warfare
   area: infantry

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { applyPatch, type ClientMessage, type PlayerInfo, type ServerMessage } from "@otw/protocol";
-import { allied, type GameState, type SimEvent } from "@otw/sim";
+import { allied, atWar, type GameState, type SimEvent } from "@otw/sim";
 
 export type ConnStatus = "connecting" | "open" | "closed";
 
@@ -130,6 +130,14 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       );
     case "accessRevoked":
       return e.guest === you || e.host === you ? entry(`${nation(e.host)} revoked military access for ${nation(e.guest)}`, e.guest === you ? "bad" : "info") : null;
+    case "airdropLanded":
+      return e.owner === you
+        ? entry(`${e.name} has landed in ${province(e.province)}`, "good")
+        : you && atWar(state, you, e.owner)
+          ? entry(`Enemy paratroopers have landed in ${province(e.province)}`, "bad")
+          : null;
+    case "airdropAborted":
+      return e.owner === you ? entry(`The drop on ${province(e.province)} was called off: enemy troops are there`, "bad") : null;
     case "wingShotDown": {
       const where = state.provinces[e.place]?.name ?? state.seaZones?.[e.place]?.name ?? e.place;
       if (e.owner === you) return entry(`${e.name} has been shot down over ${where}`, "bad");

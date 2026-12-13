@@ -99,6 +99,8 @@ g("GER", 6.6, 50.5, de_id([16, 26, 69, 86, 87, 211, 214, 227]))  # 5. Armee, Eif
 g("GER", 6.8, 51.5, de_id([216, 225, 253, 254]))  # Armeeabteilung A, Niederrhein
 # OKH-reserv i inlandet
 g("GER", 10.0, 51.5, de_id([22, 93, 95, 223, 231, 251, 263, 267, 268, 269]))
+# Fallskärmsjägare: Students 7. Flieger-Division (under uppbyggnad 1939) vid Berlin med KGr zbV 1.
+g("GER", 13.4, 52.52, U(["7. Flieger-Division"], "paratrooper", 60))
 
 # ---------------------------------------------------------------- Polen (POL)
 
@@ -146,6 +148,8 @@ def su_cd(ns):
 
 
 # Vitryska militärdistriktet (sedan Vitryska fronten)
+# Luftburen brigad (representativ placering vid Moskva, med transportflyget).
+g("SOV", 37.6, 55.75, U(["201-ya Vozdushno-desantnaya Brigada"], "paratrooper", 40))
 g("SOV", 27.2, 53.8, su_rd([2, 4, 5, 8, 27, 33, 50, 52, 55, 100, 139, 143, 145])
   + su_cd([4, 6, 7, 11, 24, 36]) + U(["15th Tank Corps"], "armor"))
 # Kievs särskilda militärdistrikt (sedan Ukrainska fronten)
@@ -679,6 +683,10 @@ RESEARCH_BONUS = {
 }
 
 
+# Länder med fallskärmstrupper 1939 (Tyskland, Sovjet, Italien, Frankrike).
+AIRBORNE_1939 = {"GER", "SOV", "ITA", "FRA"}
+
+
 def start_techs(tag, nation):
     import yaml
     techs = yaml.safe_load(open(os.path.join(ROOT, "packages", "data", "technologies.yaml")))
@@ -688,6 +696,9 @@ def start_techs(tag, nation):
         if t["area"] == "doctrine" or t["year"] > levels.get(t["area"], 0):
             continue
         if t["id"] in SYNTH_TECHS and not nation.get(SYNTH_TECHS[t["id"]]):
+            continue
+        # Fallskärmstrupper fanns 1939 bara i några länder.
+        if t["id"] == "inf_airborne_1938" and tag not in AIRBORNE_1939:
             continue
         if all(q in done for q in t.get("requires", [])):
             done.add(t["id"])

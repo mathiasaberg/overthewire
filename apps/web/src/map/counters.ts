@@ -16,6 +16,7 @@ const SYMBOL_PRIORITY: Record<UnitSymbol, number> = {
   mechanized: 3,
   motorized: 4,
   mountain: 5,
+  paratrooper: 5.5,
   infantry: 6,
   cavalry: 7,
   militia: 8,
@@ -138,6 +139,15 @@ export function drawSymbol(ctx: CanvasRenderingContext2D, symbol: UnitSymbol, x:
       cross();
       ctx.moveTo(x + w / 2, y);
       ctx.lineTo(x + w / 2, y + h);
+      break;
+    case "paratrooper":
+      // Infanterikryss med luftburen-symbolen (två bågar, "vingar") nertill.
+      cross();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x + w / 2 - 8, y + h - 2);
+      ctx.quadraticCurveTo(x + w / 2 - 4, y + h - 7, x + w / 2, y + h - 2);
+      ctx.quadraticCurveTo(x + w / 2 + 4, y + h - 7, x + w / 2 + 8, y + h - 2);
       break;
     case "mountain":
       cross();

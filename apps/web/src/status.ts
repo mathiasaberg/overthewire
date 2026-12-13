@@ -52,6 +52,10 @@ export function unitStatus(state: GameState, u: Unit): UnitStatus {
     if (b.attackers.includes(u.id)) return { activity: "attacking", target: b.province, text: `Attacking ${name(b.province)}` };
     if (b.defenders.includes(u.id)) return { activity: "defending", target: b.province, text: `Defending ${name(b.province)}` };
   }
+  if (u.airdrop) {
+    const eta = Math.max(0, u.airdrop.arriveTick - state.tick);
+    return { activity: "moving", target: u.airdrop.target, eta, text: `Paradrop on ${name(u.airdrop.target)} · ${formatHours(eta)}` };
+  }
   if (u.path.length > 0) {
     const target = u.path[u.path.length - 1]!;
     const eta = remainingHours(state, u) ?? 0;

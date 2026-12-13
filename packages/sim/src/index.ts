@@ -27,3 +27,4 @@ export * from "./navalai.js";
 export * from "./air.js";
 export * from "./airwar.js";
 export * from "./airai.js";
+export * from "./paradrop.js";

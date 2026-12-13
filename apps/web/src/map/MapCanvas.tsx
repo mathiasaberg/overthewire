@@ -443,7 +443,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   const [selectedFleets, setSelectedFleets] = useState<string[]>([]);
   const [selectedWings, setSelectedWings] = useState<string[]>([]);
   // Välj ett mål på kartan (flyguppdrag): nästa vänsterklick anropar callbacken.
-  const [pickTarget, setPickTarget] = useState<{ cb: (place: string) => void } | null>(null);
+  const [pickTarget, setPickTarget] = useState<{ cb: (place: string) => void; label?: string } | null>(null);
   const pickRef = useRef(pickTarget);
   pickRef.current = pickTarget;
   const [airPlace, setAirPlace] = useState<string | null>(null);
@@ -1212,7 +1212,9 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       )}
       {pickTarget && (
         <div className="modebanner">
-          <span>{coarse ? "Tap" : "Click"} the target province or sea zone for the mission</span>
+          <span>
+            {coarse ? "Tap" : "Click"} {pickTarget.label ?? "the target province or sea zone for the mission"}
+          </span>
           <button onClick={() => setPickTarget(null)}>Cancel</button>
         </div>
       )}
@@ -1352,6 +1354,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           onHalt={() => selUnits.forEach((u) => onOrder({ type: "halt", unitId: u.id }))}
           onDeselect={() => setSelected([])}
           onOrder={onOrder}
+          onPickTarget={(cb, label) => setPickTarget({ cb, label })}
         />
       )}
 

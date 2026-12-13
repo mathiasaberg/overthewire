@@ -1,6 +1,9 @@
 import {
   allied,
   armyOf,
+  isAirborne,
+  freeTransports,
+  DROP_READY,
   fleetCapacity,
   atWar,
   condition,
@@ -124,6 +127,45 @@ function EmbarkButton({ state, you, units, onOrder }: { state: GameState; you: N
   );
 }
 
+/** Fallskärmshopp: valda egna fallskärmsdivisioner på en flygbas med lediga transportplan. */
+function ParadropButton({
+  state,
+  you,
+  units,
+  onOrder,
+  onPickTarget,
+}: {
+  state: GameState;
+  you: NationTag;
+  units: Unit[];
+  onOrder: (o: Order) => void;
+  onPickTarget?: (cb: (place: string) => void, label: string) => void;
+}) {
+  const para = units.filter((u) => u.owner === you && isAirborne(state, u) && !u.airdrop);
+  if (!onPickTarget || para.length === 0) return null;
+  const at = para[0]!.location;
+  const base = state.provinces[at];
+  let blocked: string | undefined;
+  if (!base?.airBase) blocked = "Paratroopers jump from an air base with transport planes";
+  else if (freeTransports(state, para[0]!).length < para.length) blocked = `Not enough transport planes ready in ${base.name} (one wing per division)`;
+  else if (para.some((u) => u.org < (state.unitTypes[u.type]?.maxOrg ?? 60) * DROP_READY)) blocked = "The division must recover its organisation first";
+  else if (new Set(para.map((u) => u.location)).size > 1) blocked = "Select paratroopers at one air base";
+  return (
+    <button
+      disabled={!!blocked}
+      title={blocked ?? "Drop the paratroopers on a province without enemy troops within the transport planes' range"}
+      onClick={() =>
+        onPickTarget((place) => {
+          // Servern prövar varje hopp (paradropBlocker) och svarar med orsaken om det inte går.
+          for (const u of para) onOrder({ type: "paradrop", unitId: u.id, target: place });
+        }, "the province to drop the paratroopers on")
+      }
+    >
+      Paradrop…
+    </button>
+  );
+}
+
 /** Välj armé för de valda divisionerna: ingen, en befintlig eller en ny. */
 function ArmyPicker({ state, you, units, onOrder }: { state: GameState; you: NationTag; units: Unit[]; onOrder: (o: Order) => void }) {
   const own = units.filter((u) => u.owner === you);
@@ -224,6 +266,7 @@ export function UnitPanel({
   onHalt,
   onDeselect,
   onOrder,
+  onPickTarget,
 }: {
   state: GameState;
   you: NationTag;
@@ -238,6 +281,8 @@ export function UnitPanel({
   onMove: () => void;
   onHalt: () => void;
   onDeselect: () => void;
+  /** Välj ett mål på kartan (fallskärmshopp). */
+  onPickTarget?: (cb: (place: string) => void, label: string) => void;
   onOrder: (o: Order) => void;
 }) {
   const units = selected.flatMap((id) => state.units[id] ?? []);
@@ -268,6 +313,7 @@ export function UnitPanel({
           Halt
         </button>
         <EmbarkButton state={state} you={you} units={units} onOrder={onOrder} />
+        <ParadropButton state={state} you={you} units={units} onOrder={onOrder} onPickTarget={onPickTarget} />
       </div>
       <ArmyPicker state={state} you={you} units={units} onOrder={onOrder} />
       {/* Fälld panel (bara på smal skärm) döljer innehållet med CSS. */}

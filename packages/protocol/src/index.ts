@@ -71,6 +71,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
         days: z.number().int().min(1).max(30),
       }),
       z.object({ type: z.literal("recallWing"), wingId: z.string().max(20) }),
+      z.object({ type: z.literal("paradrop"), unitId: z.string().max(64), target: z.string().max(64) }),
       z.object({ type: z.literal("rebaseWing"), wingId: z.string().max(20), to: z.string().max(64) }),
       z.object({ type: z.literal("renameWing"), wingId: z.string().max(20), name: z.string().max(60) }),
       z.object({ type: z.literal("embark"), fleetId: z.string().max(20), unitIds: z.array(z.string().max(20)).min(1).max(200) }),

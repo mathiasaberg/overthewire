@@ -415,6 +415,7 @@
     "ind_assembly_1936",
     "ind_logistics_1938",
     "ind_machine_tools_1937",
+    "inf_airborne_1938",
     "inf_mg_1937",
     "inf_rifles_1936",
     "inf_support_1938",
@@ -456,6 +457,7 @@
     "ind_logistics_1938",
     "ind_machine_tools_1937",
     "ind_mass_production_1939",
+    "inf_airborne_1938",
     "inf_mg_1937",
     "inf_motor_pools_1939",
     "inf_rifles_1936",
@@ -650,6 +652,7 @@
     "doc_mobile_1936",
     "ind_assembly_1936",
     "ind_machine_tools_1937",
+    "inf_airborne_1938",
     "inf_mg_1937",
     "inf_rifles_1936",
     "inf_support_1938",
@@ -1154,6 +1157,7 @@
     "ind_assembly_1936",
     "ind_logistics_1938",
     "ind_machine_tools_1937",
+    "inf_airborne_1938",
     "inf_mg_1937",
     "inf_rifles_1936",
     "inf_support_1938",
@@ -11109,6 +11113,13 @@
    "location": "magdeburg"
   },
   {
+   "owner": "GER",
+   "name": "7. Flieger-Division",
+   "type": "paratrooper",
+   "location": "berlin",
+   "strength": 60
+  },
+  {
    "owner": "POL",
    "name": "8 Dywizja Piechoty",
    "type": "infantry",
@@ -11478,6 +11489,13 @@
    "type": "infantry",
    "location": "tarnopol",
    "strength": 50
+  },
+  {
+   "owner": "SOV",
+   "name": "201-ya Vozdushno-desantnaya Brigada",
+   "type": "paratrooper",
+   "location": "moscow",
+   "strength": 40
   },
   {
    "owner": "SOV",

@@ -254,7 +254,7 @@ export type LeaderData = z.infer<typeof LeaderSchema>;
 export const UnitTypeSchema = z.object({
   id: z.string().regex(/^[a-z0-9_]+$/),
   name: z.string().min(1),
-  symbol: z.enum(["infantry", "armor", "motorized", "cavalry", "mountain", "militia", "garrison", "mechanized", "light_armor", "heavy_armor"]),
+  symbol: z.enum(["infantry", "armor", "motorized", "cavalry", "mountain", "militia", "garrison", "mechanized", "light_armor", "heavy_armor", "paratrooper"]),
   speed: z.number().positive(),
   softAttack: z.number().min(0),
   hardAttack: z.number().min(0),
@@ -265,6 +265,8 @@ export const UnitTypeSchema = z.object({
   morale: z.number().positive().default(1),
   /** Teknik som krävs för att bygga typen. */
   requires: z.string().optional(),
+  /** Fallskärmstrupp (kan släppas från transportplan). */
+  airborne: z.boolean().optional(),
   /** Brigader som får sitta på typen. */
   brigades: z.array(z.string()).optional(),
   /** Produktionskostnad i IC-dagar. */

@@ -1,5 +1,6 @@
 import { haltFleet, mergeFleets, moveFleet, renameFleet, setFleetMission, splitFleet } from "./naval.js";
 import { disembark, embark } from "./landing.js";
+import { paradrop } from "./paradrop.js";
 import { rebaseWing, renameWing } from "./air.js";
 import { recallWing, setAirMission } from "./airwar.js";
 import { addToArmy, createArmy, disbandArmy, removeFromArmy, renameArmy, setArmyLeader } from "./leaders.js";
@@ -73,7 +74,8 @@ export type Order =
   | { type: "rebaseWing"; wingId: string; to: ProvinceId }
   | { type: "renameWing"; wingId: string; name: string }
   | { type: "airMission"; wingId: string; mission: AirMissionType; target: ProvinceId; days: number }
-  | { type: "recallWing"; wingId: string };
+  | { type: "recallWing"; wingId: string }
+  | { type: "paradrop"; unitId: UnitId; target: ProvinceId };
 
 export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reason: string };
 
@@ -157,6 +159,10 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
   }
   if (order.type === "renameWing") {
     const err = renameWing(state, issuer, order.wingId, order.name);
+    return err ? { ok: false, reason: err } : { ok: true, events: [] };
+  }
+  if (order.type === "paradrop") {
+    const err = paradrop(state, issuer, order.unitId, order.target);
     return err ? { ok: false, reason: err } : { ok: true, events: [] };
   }
   if (order.type === "embark") {
@@ -259,10 +265,12 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
 
   switch (order.type) {
     case "halt":
+      unit.airdrop = undefined; // avbryter ett fallskärmshopp som inte hunnit iväg
       unit.path = [];
       unit.progress = 0;
       return { ok: true };
     case "move": {
+      if (unit.airdrop) return { ok: false, reason: "The division is boarding transport planes (halt to cancel the drop)" };
       const path = findPath(state, unit, order.target);
       if (!path) return { ok: false, reason: "No route there" };
       // Behåll framsteg om första steget är detsamma som innan (t.ex. omdirigering längre fram).

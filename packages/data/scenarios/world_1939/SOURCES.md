@@ -51,6 +51,7 @@ Startdatum 1 september 1939. Stridsordningen genereras av `tools/scenarios/world
 - En flottilj motsvarar ungefär en Geschwader (Luftwaffe), Group (RAF), Groupement (Armée de l'Air), Stormo (Regia Aeronautica), militärdistriktets flyg eller brigad (VVS), Hikō Shūdan/Kōkūtai (Japan) eller Group/Patrol Wing (USA). Blandade förband förenklas till en flygtyp.
 - Antalet följer flygvapnens storlek i september 1939 i stora drag: Luftwaffe störst i Europa (21 flottiljer), VVS många men sämre (21), RAF med samväldet 17, Armée de l'Air 12, Regia Aeronautica 13, Japan 10, USA 9, Polen 3 och mindre flygvapen 1–2. Siffrorna är avvägda, inte räknade plan för plan.
 - Flygplanssiluetterna (`tools/sprites/planes.py`) och fartygssiluetterna är egna ritningar.
+- Fallskärmstrupper 1939: Tysklands 7. Flieger-Division (Kurt Student, uppsatt 1938, under uppbyggnad – därför 60 % styrka) vid Berlin med Kampfgeschwader zbV 1, och en sovjetisk luftburen brigad (VDV hade flera brigader 1939; en representativ placerad vid Moskva med transportflyget, 40 %). Italien och Frankrike hade små fallskärmsförband och får tekniken vid start men inga divisioner.
 
 ## Källor
 

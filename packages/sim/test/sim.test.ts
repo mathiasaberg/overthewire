@@ -13,6 +13,8 @@ import {
   newFleet,
   newWing,
   missionBlocker,
+  paradropBlocker,
+  runParadropAI,
   runAirAI,
   airCover,
   airSupplyCut,
@@ -2080,5 +2082,58 @@ describe("flyget: AI", () => {
     runAirAI(s);
     expect(jg.mission).toBeUndefined();
     expect(pol.mission).toBeUndefined();
+  });
+});
+
+describe("fallskärmsjägare", () => {
+  const transport = { id: "transport_plane", name: "Air Transport Wing", short: "TRA", role: "transport" as const, airAttack: 0, softAttack: 0, hardAttack: 0, navalAttack: 0, strategicAttack: 0, airDefense: 2, surfaceDefense: 3, speed: 280, range: 1500, maxOrg: 30, cost: 700, buildDays: 90, manpower: 0.5, oilUse: 1, capacity: 1 };
+  function paraState() {
+    const s = makeState();
+    s.unitTypes.paratrooper = { ...s.unitTypes.infantry!, id: "paratrooper", name: "Paratrooper Division", symbol: "paratrooper", airborne: true };
+    s.airTypes = { transport_plane: transport };
+    s.wars = [["GER", "POL"]];
+    s.provinces.a!.airBase = 2;
+    const w = newWing(s, "GER", "KGzbV 1", "transport_plane", "a");
+    const u = addUnit(s, "fj", "GER", "a");
+    u.type = "paratrooper";
+    return { s, w, u };
+  }
+
+  it("hoppar över en tom fientlig provins och tar den", () => {
+    const { s, u, w } = paraState();
+    expect(paradropBlocker(s, u, "y")).toBeNull();
+    const org = w.org;
+    expect(applyOrder(s, "GER", { type: "paradrop", unitId: "fj", target: "y" }).ok).toBe(true);
+    expect(applyOrder(s, "GER", { type: "move", unitId: "fj", target: "b" }).ok).toBe(false); // ombord
+    const events = run(s, 6);
+    expect(u.location).toBe("y");
+    expect(s.provinces.y!.controller).toBe("GER");
+    expect(u.org).toBeLessThan(45); // landar med halv organisation
+    expect(supplyAt(s, u)).toBeGreaterThanOrEqual(0.5); // luftburen försörjning
+    expect(w.org).toBeLessThan(org);
+    expect(events.some((e) => e.type === "airdropLanded")).toBe(true);
+  });
+
+  it("inte där fienden står, inte utan transportplan, inte för vanligt infanteri; halt avbryter", () => {
+    const { s, u, w } = paraState();
+    addUnit(s, "p1", "POL", "x");
+    expect(paradropBlocker(s, u, "x")).toMatch(/enemy troops/);
+    const inf = addUnit(s, "inf", "GER", "a");
+    expect(paradropBlocker(s, inf, "y")).toMatch(/paratrooper/);
+    applyOrder(s, "GER", { type: "paradrop", unitId: "fj", target: "y" });
+    expect(u.airdrop).toBeDefined();
+    applyOrder(s, "GER", { type: "halt", unitId: "fj" });
+    expect(u.airdrop).toBeUndefined();
+    w.base = "b";
+    expect(paradropBlocker(s, u, "y")).toMatch(/transport/);
+  });
+
+  it("AI:n släpper fallskärmsjägare bakom fronten", () => {
+    const { s, u } = paraState();
+    s.humanNations = ["SWE"];
+    addUnit(s, "g1", "GER", "b");
+    s.tick = 8;
+    runParadropAI(s);
+    expect(u.airdrop?.target).toBe("x");
   });
 });

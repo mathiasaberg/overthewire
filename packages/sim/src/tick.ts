@@ -6,6 +6,7 @@ import { processLandings } from "./landing.js";
 import { computeSeaControl } from "./seacontrol.js";
 import { runNavalAI } from "./navalai.js";
 import { runAirAI } from "./airai.js";
+import { runParadropAI, runParadrops, type ParadropEvent } from "./paradrop.js";
 import { dailyWings, moveWings, type AirEvent } from "./air.js";
 import { runAirWar, type AirWarEvent } from "./airwar.js";
 import { recoverShips, repairShips, resolveSeaBattles, type SeaEvent } from "./seabattle.js";
@@ -60,6 +61,7 @@ export type SimEvent =
   | SeaEvent
   | AirEvent
   | AirWarEvent
+  | ParadropEvent
   | { type: "newDay"; tick: number };
 
 /** Tar provinsen om den är fientlig (en allierads land som befrias återgår till ägaren). */
@@ -95,6 +97,7 @@ export function step(state: GameState): SimEvent[] {
   runAIArmies(state);
   runNavalAI(state);
   runAirAI(state);
+  runParadropAI(state);
 
   // 1. Strider.
   resolveBattles(state, events);
@@ -110,6 +113,8 @@ export function step(state: GameState): SimEvent[] {
   // 2c. Flyget: ombaseringar och återhämtning på baserna.
   moveWings(state);
   runAirWar(state, events);
+  // 2d. Fallskärmshopp som når fram.
+  runParadrops(state, events);
 
   // 2. Rörelse. Sorterad iteration för determinism.
   // Vilka nationer har enheter i varje provins (uppdateras när enheter flyttar).
