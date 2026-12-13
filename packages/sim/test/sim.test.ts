@@ -11,6 +11,8 @@ import {
   step,
   warScore,
   newFleet,
+  newWing,
+  baseCapacityFactor,
   runNavalAI,
   fleetCapacity,
   loseExcessCargo,
@@ -1853,5 +1855,71 @@ describe("flottan: grund", () => {
         expect(x.org).toBeGreaterThan(20);
       }
     });
+  });
+});
+
+describe("flyget: grund", () => {
+  const fighter = { id: "fighter", name: "Fighter Wing", short: "FTR", role: "fighter" as const, airAttack: 8, softAttack: 1, hardAttack: 0.5, navalAttack: 0.5, strategicAttack: 0, airDefense: 6, surfaceDefense: 4, speed: 40, range: 150, maxOrg: 40, cost: 900, buildDays: 2, manpower: 1, oilUse: 1 };
+  function airState() {
+    const s = makeState();
+    s.airTypes = { fighter };
+    s.provinces.a!.airBase = 2; // (0, 0)
+    s.provinces.b!.airBase = 1; // (80, 0)
+    s.provinces.c!.airBase = 4; // (160, 0): 160 km från a
+    s.provinces.x!.airBase = 3;
+    const w = newWing(s, "GER", "JG 1", "fighter", "a");
+    return { s, w };
+  }
+
+  it("ombasering inom räckvidd tar flygtid; inte utom räckhåll, utan bas eller till fientlig bas", () => {
+    const { s, w } = airState();
+    expect(applyOrder(s, "GER", { type: "rebaseWing", wingId: w.id, to: "x" }).ok).toBe(false); // polsk bas
+    expect(applyOrder(s, "GER", { type: "rebaseWing", wingId: w.id, to: "c" }).ok).toBe(false); // 160 km > 150
+    expect(applyOrder(s, "GER", { type: "rebaseWing", wingId: w.id, to: "y" }).ok).toBe(false); // ingen bas
+    expect(applyOrder(s, "GER", { type: "rebaseWing", wingId: w.id, to: "b" }).ok).toBe(true);
+    expect(w.rebase).toEqual({ to: "b", arriveTick: 3 }); // 80 km / 40 km/h + 1 h
+    run(s, 2);
+    expect(w.base).toBe("a");
+    run(s, 1);
+    expect(w.base).toBe("b");
+    expect(w.rebase).toBeUndefined();
+    // Från b når den c.
+    expect(applyOrder(s, "GER", { type: "rebaseWing", wingId: w.id, to: "c" }).ok).toBe(true);
+  });
+
+  it("organisationen återhämtar sig långsammare på en överfull bas; styrkan lagas dagligen", () => {
+    const { s, w } = airState();
+    const w2 = newWing(s, "GER", "JG 2", "fighter", "a");
+    const w3 = newWing(s, "GER", "JG 3", "fighter", "a");
+    expect(baseCapacityFactor(s, "a")).toBeCloseTo(2 / 3, 5);
+    for (const x of [w, w2, w3]) {
+      x.org = 0;
+      x.strength = 50;
+    }
+    run(s, 1);
+    expect(w.org).toBeCloseTo(2 * (2 / 3), 5);
+    run(s, 23);
+    expect(w.strength).toBeCloseTo(52, 5);
+  });
+
+  it("faller basen flyger flottiljen till närmaste vänliga bas", () => {
+    const { s, w } = airState();
+    s.provinces.a!.controller = "POL";
+    const events = run(s, 24);
+    expect(w.rebase?.to ?? w.base).toBe("b");
+    expect(events.some((e) => e.type === "wingLost")).toBe(false);
+  });
+
+  it("flygbaser byggs i produktionen; nya flottiljer ställs på den största basen", () => {
+    const { s } = airState();
+    s.humanNations = ["GER"];
+    economyOf(s, "GER").manpower = 100;
+    s.provinces.a!.industry = 20;
+    expect(applyOrder(s, "GER", { type: "queueBuilding", kind: "airbase", province: "a" }).ok).toBe(true);
+    expect(applyOrder(s, "GER", { type: "queueProduction", unitType: "fighter", count: 1 }).ok).toBe(true);
+    const events = run(s, 24 * 120);
+    expect(s.provinces.a!.airBase).toBe(3);
+    const deployed = events.find((e) => e.type === "wingDeployed");
+    expect(deployed && "province" in deployed && deployed.province).toBe("c");
   });
 });

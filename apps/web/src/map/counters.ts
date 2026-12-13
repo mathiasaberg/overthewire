@@ -393,7 +393,7 @@ export function drawFleetCounter(
   ctx: CanvasRenderingContext2D,
   ox: number,
   oy: number,
-  style: { scale: number; color: string; short: string; ships: number; fleets: number; strength: number; selected: boolean; own: boolean; inPort: boolean; submarine: boolean; sprite?: HTMLImageElement; troops?: number },
+  style: { scale: number; color: string; short: string; ships: number; fleets: number; strength: number; selected: boolean; own: boolean; inPort: boolean; submarine: boolean; sprite?: HTMLImageElement; troops?: number; air?: boolean },
 ) {
   ctx.save();
   ctx.translate(ox, oy);
@@ -414,7 +414,7 @@ export function drawFleetCounter(
   ctx.fillStyle = style.color;
   ctx.fillRect(0, 0, W, H);
   // Havsblå list nertill skiljer flottor från divisioner; typbeteckningen står i den.
-  ctx.fillStyle = style.inPort ? "rgba(40, 60, 80, 0.55)" : "rgba(30, 70, 110, 0.8)";
+  ctx.fillStyle = style.air ? "rgba(70, 120, 160, 0.85)" : style.inPort ? "rgba(40, 60, 80, 0.55)" : "rgba(30, 70, 110, 0.8)";
   ctx.fillRect(0, H - 7, W, 7);
   ctx.lineWidth = style.selected ? 3 : style.own ? 1.6 : 1;
   ctx.strokeStyle = style.selected ? "#f5e663" : "#1d1b16";
@@ -426,7 +426,11 @@ export function drawFleetCounter(
   ctx.strokeStyle = "#1d1b16";
   ctx.lineWidth = 0.8;
   ctx.strokeRect(px, py, pw, ph);
-  if (style.sprite) {
+  if (style.sprite && style.air) {
+    // Flygplan ovanifrån (48 x 36): så högt som rutan tillåter, centrerat.
+    const sh = ph - 1.5, sw = (sh * 48) / 36;
+    ctx.drawImage(style.sprite, px + (pw - sw) / 2, py + 0.75, sw, sh);
+  } else if (style.sprite) {
     // Bilden är 120 x 36 med vattenlinjen vid y = 31; lägg vattenlinjen strax ovanför rutans botten.
     // Lite överhöjd (×1.3) som i HoI2, så att torn och skorstenar syns i countrarnas storlek.
     const sw = pw - 1.5, sh = ((sw * 36) / 120) * 1.3;

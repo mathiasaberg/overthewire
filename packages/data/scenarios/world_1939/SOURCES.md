@@ -45,6 +45,13 @@ Startdatum 1 september 1939. Stridsordningen genereras av `tools/scenarios/world
 - Fördelningen på baser följer huvuddragen (Home Fleet i Scapa Flow, Mediterranean Fleet i Alexandria, US Battle Force på västkusten, Rengō Kantai i Kure osv.) och är förenklad. Tyska fickslagskepp räknas som tunga kryssare; svenska, finska och norska pansarskepp likaså.
 - Trupptransporter (en division per flottilj) är representativa, inte historiska enheter: de stora sjömakterna kunde 1939 snabbt rekvirera handelstonnage (BEF över Kanalen, japanska landstigningar i Kina, Weserübung 1940). Storbritannien och Japan 4, Tyskland 3, USA, Italien och Frankrike 2, Sovjet 1.
 
+## Flygvapnen 1939
+
+- Flygbaser och flygflottiljer finns i `tools/scenarios/world_air.py`. Baserna anges med koordinater och placeras i närmaste provins som ägs av nationen; nivån speglar basens storlek.
+- En flottilj motsvarar ungefär en Geschwader (Luftwaffe), Group (RAF), Groupement (Armée de l'Air), Stormo (Regia Aeronautica), militärdistriktets flyg eller brigad (VVS), Hikō Shūdan/Kōkūtai (Japan) eller Group/Patrol Wing (USA). Blandade förband förenklas till en flygtyp.
+- Antalet följer flygvapnens storlek i september 1939 i stora drag: Luftwaffe störst i Europa (21 flottiljer), VVS många men sämre (21), RAF med samväldet 17, Armée de l'Air 12, Regia Aeronautica 13, Japan 10, USA 9, Polen 3 och mindre flygvapen 1–2. Siffrorna är avvägda, inte räknade plan för plan.
+- Flygplanssiluetterna (`tools/sprites/planes.py`) och fartygssiluetterna är egna ritningar.
+
 ## Källor
 
 - Wikipedia: *German order of battle for the invasion of Poland*; *Polish army order of battle in 1939*;

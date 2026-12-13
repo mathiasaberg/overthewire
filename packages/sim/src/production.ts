@@ -23,6 +23,7 @@
  * 15 IC per dag i 30 dagar.
  */
 import { fleetOilUse, launchShip, shipyard } from "./naval.js";
+import { airfield, deployWing } from "./air.js";
 import { hasAccess, isHostile } from "./diplomacy.js";
 import { lawOf, manpowerCost, manpowerGrowthAll, MOBILIZATION } from "./manpower.js";
 import { oilUseOf, resourceProductionAll, runResources } from "./resources.js";
@@ -144,7 +145,9 @@ export const BUILDINGS: Record<BuildingKind, { name: string; cost: number; days:
   fort: { name: "Fortifications", cost: 150, days: 30 },
   infra: { name: "Infrastructure", cost: 100, days: 30 },
   industry: { name: "Industry", cost: 500, days: 120 },
+  airbase: { name: "Air base", cost: 120, days: 30 },
 };
+export const MAX_AIRBASE = 10;
 export const MAX_FORT = 10;
 export const MAX_PROVINCE_IC = 15;
 export const INFRA_STEP = 0.1;
@@ -153,7 +156,7 @@ export const INFRA_STEP = 0.1;
 function plannedLevel(state: GameState, tag: NationTag, kind: BuildingKind, province: ProvinceId): number {
   const p = state.provinces[province]!;
   const queued = economyOf(state, tag).queue.filter((q) => q.building?.kind === kind && q.building.province === province).length;
-  const now = kind === "fort" ? (p.fort ?? 0) : kind === "infra" ? Math.round(p.infra * 10) : (p.industry ?? 0.5);
+  const now = kind === "fort" ? (p.fort ?? 0) : kind === "infra" ? Math.round(p.infra * 10) : kind === "airbase" ? (p.airBase ?? 0) : (p.industry ?? 0.5);
   return now + queued;
 }
 
@@ -166,6 +169,7 @@ export function buildingBlocker(state: GameState, tag: NationTag, kind: Building
   if (kind === "fort" && level >= MAX_FORT) return `Fortifications are at most level ${MAX_FORT}`;
   if (kind === "infra" && level >= 10) return "Infrastructure is already at 100%";
   if (kind === "industry" && level + 1 > MAX_PROVINCE_IC) return `A province can have at most ${MAX_PROVINCE_IC} IC`;
+  if (kind === "airbase" && level >= MAX_AIRBASE) return `Air bases are at most level ${MAX_AIRBASE}`;
   return null;
 }
 
@@ -189,6 +193,8 @@ export function itemCost(state: GameState, item: Pick<ProductionItem, "type" | "
   }
   const ship = state.shipTypes?.[item.type];
   if (ship && !item.attachTo) return { cost: ship.cost * costFactor, days: Math.max(1, ship.buildDays * timeFactor), manpower: ship.manpower };
+  const air = state.airTypes?.[item.type];
+  if (air && !item.attachTo) return { cost: air.cost * costFactor, days: Math.max(1, air.buildDays * timeFactor), manpower: air.manpower };
   if (item.attachTo) {
     const b = state.brigadeTypes?.[item.type];
     return { cost: (b?.cost ?? 150) * costFactor, days: Math.max(1, (b?.buildDays ?? 20) * timeFactor), manpower: b?.manpower ?? 0 };
@@ -212,6 +218,14 @@ export function buildBlocker(state: GameState, tag: NationTag, type: UnitTypeId,
     const m = needs(ship.requires);
     if (m) return `Requires ${state.technologies![m]!.name}`;
     if (!shipyard(state, tag)) return "You have no naval base to build ships in";
+    return null;
+  }
+  const air = state.airTypes?.[type];
+  if (air) {
+    if (brigade) return "Air wings cannot have brigades";
+    const m = needs(air.requires);
+    if (m) return `Requires ${state.technologies![m]!.name}`;
+    if (!airfield(state, tag)) return "You have no air base to station the wing";
     return null;
   }
   const t = state.unitTypes[type];
@@ -411,8 +425,9 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
         const kind = item.building.kind;
         if (kind === "fort") p.fort = Math.min(MAX_FORT, (p.fort ?? 0) + 1);
         else if (kind === "infra") p.infra = Math.min(1, Math.round((p.infra + INFRA_STEP) * 10) / 10);
+        else if (kind === "airbase") p.airBase = Math.min(MAX_AIRBASE, (p.airBase ?? 0) + 1);
         else p.industry = Math.min(MAX_PROVINCE_IC, Math.round(((p.industry ?? 0.5) + 1) * 100) / 100);
-        const level = kind === "fort" ? p.fort! : kind === "infra" ? p.infra : p.industry!;
+        const level = kind === "fort" ? p.fort! : kind === "infra" ? p.infra : kind === "airbase" ? p.airBase! : p.industry!;
         events.push({ type: "buildingCompleted", owner: tag, province: p.id, kind, level });
         continue;
       }
@@ -432,6 +447,14 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
         if (!fleet) continue; // ingen bas just nu – vänta
         econ.queue.splice(econ.queue.indexOf(item), 1);
         events.push({ type: "shipLaunched", fleetId: fleet.id, owner: tag, name: fleet.name, province: fleet.location });
+        continue;
+      }
+      if (state.airTypes?.[item.type]) {
+        // Flygflottiljer ställs på nationens bästa flygbas.
+        const wing = deployWing(state, tag, item.type, econ.built);
+        if (!wing) continue; // ingen bas just nu – vänta
+        econ.queue.splice(econ.queue.indexOf(item), 1);
+        events.push({ type: "wingDeployed", wingId: wing.id, owner: tag, name: wing.name, province: wing.base });
         continue;
       }
       const where = deployLocation(state, tag);

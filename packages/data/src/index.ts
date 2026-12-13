@@ -29,12 +29,14 @@ import {
   TechnologySchema,
   LeaderSchema,
   ShipTypeSchema,
+  AirTypeSchema,
   BrigadeTypeSchema,
   type BrigadeTypeData,
   type ResourceSourcesData,
   type TechnologyData,
   type LeaderData,
   type ShipTypeData,
+  type AirTypeData,
   type FleetSetup,
   type UnitTypeData,
   type EventData,
@@ -90,6 +92,15 @@ export function loadShipTypes(): ShipTypeData[] {
   }
 }
 
+export function loadAirTypes(): AirTypeData[] {
+  try {
+    return AirTypeSchema.array().parse(JSON.parse(readFileSync(join(ROOT, "air_types.json"), "utf8")));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw err;
+  }
+}
+
 /** Scenariots flottor → spelets flottor (id:n f001…, flottiljer med full styrka). */
 function fleetsFrom(setups: FleetSetup[], shipTypes: ShipTypeData[]): Record<string, Fleet> {
   const types = new Map(shipTypes.map((t) => [t.id, t]));
@@ -130,6 +141,8 @@ export interface LoadedScenario {
   leaders?: LeaderData[];
   /** Fartygstyper (gemensamma). */
   shipTypes?: ShipTypeData[];
+  /** Flygplanstyper (gemensamma). */
+  airTypes?: AirTypeData[];
   events: EventData[];
   map: MapData;
   unitTypes: UnitTypeData[];
@@ -178,12 +191,18 @@ export function loadScenario(id: string): LoadedScenario {
     brigadeTypes: loadBrigadeTypes(),
     leaders: loadLeaders(),
     shipTypes: loadShipTypes(),
+    airTypes: loadAirTypes(),
   };
 }
 
 /** Semantiska kontroller som Zod inte kan göra: referenser, symmetri osv. */
-export function checkScenario({ scenario, events, map, unitTypes, technologies = [], brigadeTypes = [], leaders = [], shipTypes = [] }: LoadedScenario): string[] {
+export function checkScenario({ scenario, events, map, unitTypes, technologies = [], brigadeTypes = [], leaders = [], shipTypes = [], airTypes = [] }: LoadedScenario): string[] {
   const errors: string[] = [];
+  const airIds = new Set(airTypes.map((t) => t.id));
+  for (const w of scenario.wings) {
+    if (!scenario.provinces[w.base]?.airBase) errors.push(`flottilj ${w.name}: ${w.base} har ingen flygbas`);
+    if (!airIds.has(w.type)) errors.push(`flottilj ${w.name}: okänd flygplanstyp ${w.type}`);
+  }
   const shipIds = new Set(shipTypes.map((t) => t.id));
   for (const f of scenario.fleets) {
     if (!scenario.provinces[f.base]?.navalBase) errors.push(`flotta ${f.name}: ${f.base} har ingen marinbas`);
@@ -328,6 +347,7 @@ export function createInitialState({
   brigadeTypes = [],
   leaders = [],
   shipTypes = [],
+  airTypes = [],
 }: LoadedScenario): GameState {
   const nations = Object.fromEntries(scenario.nations.map((n) => [n.tag, n]));
   const provinces: Record<string, Province> = {};
@@ -351,6 +371,7 @@ export function createInitialState({
       ...(setup.victoryPoints ? { victoryPoints: setup.victoryPoints } : {}),
       ...(setup.fort ? { fort: setup.fort } : {}),
       ...(setup.navalBase ? { navalBase: setup.navalBase } : {}),
+      ...(setup.airBase ? { airBase: setup.airBase } : {}),
       ...(setup.navalBase && harbors?.[p.id] ? { harbor: harbors[p.id]!.slice(0, 4) as [number, number, number, number] } : {}),
       ...(p.seaNeighbors.length ? { seaZones: [...p.seaNeighbors] } : {}),
       x: p.x,
@@ -397,6 +418,19 @@ export function createInitialState({
       : {}),
     ...(shipTypes.length > 0 ? { shipTypes: Object.fromEntries(shipTypes.map((t) => [t.id, { ...t }])) } : {}),
     ...(scenario.fleets.length > 0 ? { fleets: fleetsFrom(scenario.fleets, shipTypes) } : {}),
+    ...(airTypes.length > 0 ? { airTypes: Object.fromEntries(airTypes.map((t) => [t.id, { ...t }])) } : {}),
+    ...(scenario.wings.length > 0
+      ? {
+          wings: Object.fromEntries(
+            scenario.wings.map((w, i) => {
+              const id = `w${String(i + 1).padStart(3, "0")}`;
+              const max = airTypes.find((t) => t.id === w.type)?.maxOrg ?? 30;
+              return [id, { id, owner: w.owner, name: w.name, type: w.type, base: w.base, strength: 100, org: max }];
+            }),
+          ),
+          nextWingSeq: scenario.wings.length + 1,
+        }
+      : {}),
     ...(leaders.some((l) => nations[l.nation])
       ? { leaders: Object.fromEntries(leaders.filter((l) => nations[l.nation]).map((l) => [l.id, { ...l, traits: [...l.traits] }])), armies: {} }
       : {}),

@@ -393,6 +393,14 @@ export function ProvincePanel({
             <dt>Fortifications</dt>
             <dd>{p.fort ? `${p.fort} / ${MAX_FORT}` : "None"}</dd>
           </div>
+          {(p.airBase ?? 0) > 0 && (
+            <div title="Air base 0–10: each level holds one air wing at full organisation recovery">
+              <dt>Air base</dt>
+              <dd>
+                {p.airBase} / 10 · {Object.values(state.wings ?? {}).filter((w) => (w.rebase?.to ?? w.base) === p.id).length} wings
+              </dd>
+            </div>
+          )}
           {(p.navalBase ?? 0) > 0 && (
             <div title="Naval base 0–10: fleets can dock, refit and be based here">
               <dt>Naval base</dt>
@@ -508,6 +516,7 @@ function BuildSection({ state, you, provinceId, onOrder }: { state: GameState; y
     { kind: "fort", label: "Fortify +1", help: `Fortifications +1 level (max ${MAX_FORT})` },
     { kind: "infra", label: "Infrastructure +10%", help: "Faster movement and supply" },
     { kind: "industry", label: "Industry +1 IC", help: "More industrial capacity (slow to build)" },
+    { kind: "airbase", label: "Air base +1", help: "Room for one more air wing at full recovery (max 10)" },
   ];
   return (
     <>

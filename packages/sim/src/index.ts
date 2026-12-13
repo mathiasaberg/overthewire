@@ -24,3 +24,4 @@ export * from "./naval.js";
 export * from "./seabattle.js";
 export * from "./landing.js";
 export * from "./navalai.js";
+export * from "./air.js";

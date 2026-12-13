@@ -16,6 +16,8 @@ import {
   type ProvinceId,
   type Resource,
   type Fleet,
+  type Wing,
+  type AirType,
   type UnitId,
   unitTypeOf,
   zoneController,
@@ -26,7 +28,8 @@ import { BattleView, UnitView } from "../UnitView.js";
 import { ProvincePanel, UnitPanel } from "../InfoPanel.js";
 import { FleetPanel } from "../FleetPanel.js";
 import { SeaBattleView, ShipView } from "../ShipView.js";
-import { onShipSpriteLoaded, shipSprite } from "../shipSprites.js";
+import { AirPanel } from "../AirPanel.js";
+import { onShipSpriteLoaded, planeSprite, shipSprite } from "../shipSprites.js";
 import { buildStacks, drawFleetCounter, leadShipType, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, orderStack, stackOrder, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
 import { formatHours, stackActivity, supplyText, unitStatus } from "../status.js";
@@ -126,6 +129,17 @@ interface RouteAnim {
   start: number;
 }
 const ROUTE_GROW_MS = 420;
+/** Den "tyngsta" flygtypen bland flottiljerna (för siluett och beteckning på countern). */
+const AIR_ORDER = ["strategic", "tactical", "naval_bomber", "cas", "heavy_fighter", "fighter", "transport"];
+function leadWingType(state: GameState, wings: Wing[]) {
+  let best: AirType | undefined;
+  for (const w of wings) {
+    const t = state.airTypes?.[w.type];
+    if (t && (!best || AIR_ORDER.indexOf(t.role) < AIR_ORDER.indexOf(best.role))) best = t;
+  }
+  return best;
+}
+
 /** Kartläget Naval: färger för herraväldet till sjöss. */
 const NAVAL_OWN = "#3f8a52";
 const NAVAL_ENEMY = "#b23b2e";
@@ -231,6 +245,8 @@ interface FleetHit {
   h: number;
   /** Markör för ett sjöslag i zonen (klick öppnar sjöslagsvyn). */
   seaBattle?: string;
+  /** Flygflottiljer på en bas (i stället för flottor). */
+  wingIds?: string[];
 }
 
 interface Hit {
@@ -327,6 +343,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
   // Valda flottor (egna eller främmande, för att titta). Utesluter valda divisioner.
   const [selectedFleets, setSelectedFleets] = useState<string[]>([]);
+  const [selectedWings, setSelectedWings] = useState<string[]>([]);
   const fleetHitsRef = useRef<FleetHit[]>([]);
   const onOrderRef = useRef(onOrder);
   onOrderRef.current = onOrder;
@@ -415,8 +432,8 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   // spelaren väljer en enskild division (klick i stapeln, Tab eller i sidopanelen).
   const topsRef = useRef<Record<string, UnitId>>({});
   const tops = topsRef.current;
-  const latest = useRef({ state, you, selected, selectedFleets, moveMode, preview, areaMode, coarse, countryLabels, warBorders, landBorders, mapMode, tops });
-  latest.current = { state, you, selected, selectedFleets, moveMode, preview, areaMode, coarse, countryLabels, warBorders, landBorders, mapMode, tops };
+  const latest = useRef({ state, you, selected, selectedFleets, selectedWings, moveMode, preview, areaMode, coarse, countryLabels, warBorders, landBorders, mapMode, tops });
+  latest.current = { state, you, selected, selectedFleets, selectedWings, moveMode, preview, areaMode, coarse, countryLabels, warBorders, landBorders, mapMode, tops };
 
   // Rensa bort valda enheter som inte längre finns (förintade).
   useEffect(() => {
@@ -603,6 +620,12 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
     });
   }, [state.fleets]);
   useEffect(() => {
+    setSelectedWings((sel) => {
+      const keep = sel.filter((id) => state.wings?.[id]);
+      return keep.length === sel.length ? sel : keep;
+    });
+  }, [state.wings]);
+  useEffect(() => {
     if (!selectRequest) return;
     const ids = selectRequest.ids.filter((id) => latest.current.state.units[id]?.owner === latest.current.you);
     setSelected(ids);
@@ -621,7 +644,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
     if (u) topsRef.current[`${u.location}|${u.owner}`] = u.id;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected]);
-  useEffect(requestDraw, [state.units, state.battles, state.fleets, selected, selectedFleets, preview, countryLabels, warBorders, requestDraw]);
+  useEffect(requestDraw, [state.units, state.battles, state.fleets, state.wings, selected, selectedFleets, selectedWings, preview, countryLabels, warBorders, requestDraw]);
 
   const orderMove = useCallback(
     (target: ProvinceId) => {
@@ -709,6 +732,25 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         setSeaBattle(fh.seaBattle);
         return;
       }
+      if (fh?.wingIds) {
+        // Flygflottiljer: klick väljer alla på basen; klick igen bläddrar en i taget.
+        const cur = latest.current.selectedWings;
+        const ids = fh.wingIds;
+        const same = cur.length > 0 && cur.every((id) => ids.includes(id));
+        let next = ids;
+        if (same && ids.length > 1) {
+          if (cur.length === ids.length) next = [ids[0]!];
+          else if (cur.length === 1) {
+            const i = ids.indexOf(cur[0]!);
+            next = i >= ids.length - 1 ? ids : [ids[i + 1]!];
+          }
+        }
+        setSelectedWings(next);
+        setSelectedFleets([]);
+        setSelected([]);
+        setSelectedProvince(null);
+        return;
+      }
       if (fh) {
         // Flottor: klick väljer flottorna på platsen; klick igen bläddrar mellan dem en i taget.
         const cur = latest.current.selectedFleets;
@@ -722,11 +764,13 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           }
         }
         setSelectedFleets(next);
+        setSelectedWings([]);
         setSelected([]);
         setSelectedProvince(null);
         return;
       }
       setSelectedFleets([]);
+      setSelectedWings([]);
       const hit = hitAt(sx, sy);
       if (hit?.cluster) {
         // Grupp i utzoomat läge: zooma in dit.
@@ -887,6 +931,13 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       if (box) return finishBox();
       if (longPressed || ptr.moved) return;
       if (ptr.button === 2) {
+        // Högerklick med egna flygflottiljer valda: ombasera till flygbasen.
+        const wings = latest.current.selectedWings.filter((id) => latest.current.state.wings?.[id]?.owner === latest.current.you);
+        if (wings.length > 0) {
+          const target = provinceAtScreen(ptr.x, ptr.y);
+          if (target) for (const id of wings) onOrderRef.current({ type: "rebaseWing", wingId: id, to: target });
+          return;
+        }
         // Högerklick med egna flottor valda: segla till havszonen eller marinbasen.
         const fleets = latest.current.selectedFleets.filter((id) => latest.current.state.fleets?.[id]?.owner === latest.current.you);
         if (fleets.length > 0) {
@@ -930,6 +981,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         setAreaMode(false);
         setSelected([]);
         setSelectedFleets([]);
+        setSelectedWings([]);
         setMoveMode(false);
         setSelectedProvince(null);
       } else if (k === "tab" && latest.current.selected.length > 0) {
@@ -1156,7 +1208,18 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         />
       )}
 
-      {selUnits.length === 0 && selectedFleets.length === 0 && province && (
+      {selectedWings.length > 0 && (
+        <AirPanel
+          state={state}
+          you={you}
+          wingIds={selectedWings}
+          onOrder={onOrder}
+          onSelect={setSelectedWings}
+          onClose={() => setSelectedWings([])}
+        />
+      )}
+
+      {selUnits.length === 0 && selectedFleets.length === 0 && selectedWings.length === 0 && province && (
         <ProvincePanel
           key={province.id}
           state={state}
@@ -1440,6 +1503,7 @@ function drawOverlay(
     mapMode,
     tops,
     selectedFleets,
+    selectedWings,
   }: {
     state: GameState;
     you: string;
@@ -1453,6 +1517,7 @@ function drawOverlay(
     now: number;
     tops: Record<string, UnitId>;
     selectedFleets: string[];
+    selectedWings: string[];
   },
   hitsRef: { current: Hit[] },
   fleetHitsRef: { current: FleetHit[] },
@@ -1852,6 +1917,66 @@ function drawOverlay(
       const my = c.y - CH / 2 - 16;
       drawBattleMarker(ctx, c.x, my);
       fleetHitsRef.current.push({ fleetIds: [], owner: "", location: zone, x: c.x - 13, y: my - 13, w: 26, h: 26, seaBattle: zone });
+    }
+  }
+
+  // Flygflottiljer: en counter per nation och flygbas, snett ovanför provinsens divisioner.
+  if (mapMode !== "resources" && state.wings) {
+    const airPos = (pid: string) => {
+      const p = state.provinces[pid];
+      if (!p) return null;
+      const c = toScreen(p.x, p.y);
+      return { x: c.x + CW * 0.55, y: c.y - CH * 1.45 };
+    };
+    // Valda flottiljers ombasering: streckad linje till den nya basen.
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(180, 215, 240, 0.95)";
+    for (const id of selectedWings) {
+      const w = state.wings[id];
+      if (!w?.rebase) continue;
+      const a = airPos(w.base), b = airPos(w.rebase.to);
+      if (!a || !b) continue;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+    const groups = new Map<string, Wing[]>();
+    for (const id of Object.keys(state.wings).sort()) {
+      const w = state.wings[id]!;
+      const key = `${w.rebase?.to ?? w.base}|${w.owner}`;
+      const g = groups.get(key);
+      if (g) g.push(w);
+      else groups.set(key, [w]);
+    }
+    const perBase = new Map<string, number>();
+    for (const [key, wings] of groups) {
+      const [base, owner] = key.split("|") as [string, string];
+      const pos = airPos(base);
+      if (!pos) continue;
+      const slot = perBase.get(base) ?? 0;
+      perBase.set(base, slot + 1);
+      if (!visible(pos, 80)) continue;
+      const x = pos.x - CW / 2 + slot * (CW + 8 * scale), y = pos.y - CH / 2;
+      const lead = leadWingType(state, wings);
+      drawFleetCounter(ctx, x, y, {
+        scale,
+        color: state.nations[owner]?.color ?? "#777",
+        short: lead?.short ?? "?",
+        ships: wings.length,
+        fleets: 1,
+        strength: wings.reduce((n, w) => n + w.strength, 0) / wings.length / 100,
+        selected: wings.some((w) => selectedWings.includes(w.id)),
+        own: owner === you,
+        inPort: false,
+        submarine: false,
+        sprite: lead ? planeSprite(lead.id) : undefined,
+        air: true,
+      });
+      fleetHitsRef.current.push({ fleetIds: [], wingIds: wings.map((w) => w.id), owner, location: base, x: x - 4, y: y - 8, w: CW + 8, h: CH + 12 });
     }
   }
 

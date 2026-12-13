@@ -5,6 +5,7 @@ import { evictFleets, moveFleets } from "./naval.js";
 import { processLandings } from "./landing.js";
 import { computeSeaControl } from "./seacontrol.js";
 import { runNavalAI } from "./navalai.js";
+import { dailyWings, moveWings, type AirEvent } from "./air.js";
 import { recoverShips, repairShips, resolveSeaBattles, type SeaEvent } from "./seabattle.js";
 import { brigadeOf, ENTRENCH_DAYS, inBattle, resolveBattles } from "./combat.js";
 import { processEvents } from "./events.js";
@@ -55,6 +56,7 @@ export type SimEvent =
   | { type: "shipLaunched"; fleetId: string; owner: NationTag; name: string; province: ProvinceId }
   | { type: "buildingCompleted"; owner: NationTag; province: ProvinceId; kind: BuildingKind; level: number }
   | SeaEvent
+  | AirEvent
   | { type: "newDay"; tick: number };
 
 /** Tar provinsen om den är fientlig (en allierads land som befrias återgår till ägaren). */
@@ -101,6 +103,8 @@ export function step(state: GameState): SimEvent[] {
   // 2b. Sjöslag: upptäckt och strid i havszonerna, sedan återhämtning utanför strid.
   resolveSeaBattles(state, events);
   recoverShips(state);
+  // 2c. Flyget: ombaseringar och återhämtning på baserna.
+  moveWings(state);
 
   // 2. Rörelse. Sorterad iteration för determinism.
   // Vilka nationer har enheter i varje provins (uppdateras när enheter flyttar).
@@ -181,6 +185,7 @@ export function step(state: GameState): SimEvent[] {
     maintainArmies(state);
     evictFleets(state);
     repairShips(state);
+    dailyWings(state, events);
     checkCapitulations(state, events);
     runAIPeace(state, events);
     runEconomy(state, events);

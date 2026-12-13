@@ -67,6 +67,7 @@ export const ProvinceSetupSchema = z.object({
   fort: z.number().int().min(0).max(10).optional(),
   /** Marinbas 0–10. */
   navalBase: z.number().int().min(0).max(10).optional(),
+  airBase: z.number().int().min(0).max(10).optional(),
   /** Flodhamn som kan ta emot sjöförsörjning trots att provinsen saknar kust (t.ex. Yangtze till Wuhan). */
   port: z.boolean().optional(),
 });
@@ -186,6 +187,42 @@ export const ShipTypeSchema = z
   .strict();
 export type ShipTypeData = z.infer<typeof ShipTypeSchema>;
 
+/** En flygplanstyp (air_types.json). */
+export const AirTypeSchema = z
+  .object({
+    id: z.string().regex(/^[a-z_]+$/),
+    name: z.string(),
+    short: z.string().max(3),
+    role: z.enum(["fighter", "heavy_fighter", "cas", "tactical", "strategic", "naval_bomber", "transport"]),
+    airAttack: z.number().min(0),
+    softAttack: z.number().min(0),
+    hardAttack: z.number().min(0),
+    navalAttack: z.number().min(0),
+    strategicAttack: z.number().min(0),
+    airDefense: z.number().min(0),
+    surfaceDefense: z.number().min(0),
+    speed: z.number().positive(),
+    range: z.number().positive(),
+    maxOrg: z.number().positive(),
+    cost: z.number().positive(),
+    buildDays: z.number().positive(),
+    manpower: z.number().min(0),
+    oilUse: z.number().min(0),
+    capacity: z.number().int().min(1).optional(),
+    requires: z.string().optional(),
+  })
+  .strict();
+export type AirTypeData = z.infer<typeof AirTypeSchema>;
+
+/** En flygflottilj i scenariot, på en flygbas. */
+export const WingSetupSchema = z.object({
+  owner: z.string().regex(/^[A-Z]{3}$/),
+  name: z.string(),
+  type: z.string(),
+  base: z.string(),
+});
+export type WingSetup = z.infer<typeof WingSetupSchema>;
+
 /** En flotta i scenariot: flottiljer med typ och namn, i en marinbas (eller en havszon). */
 export const FleetSetupSchema = z.object({
   owner: z.string().regex(/^[A-Z]{3}$/),
@@ -285,6 +322,7 @@ export const ScenarioSchema = z.object({
   units: z.array(UnitSchema),
   /** Flottor 1939 (se plan/design-flotta-flyg.md). */
   fleets: z.array(FleetSetupSchema).default([]),
+  wings: z.array(WingSetupSchema).default([]),
   /** "Historisk AI" som standard (kan ändras i lobbyn senare). */
   historicalAI: z.boolean().default(true),
   /** Krig som pågår vid start, som par av nationstaggar. */

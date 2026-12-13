@@ -1,5 +1,6 @@
 import { haltFleet, mergeFleets, moveFleet, renameFleet, setFleetMission, splitFleet } from "./naval.js";
 import { disembark, embark } from "./landing.js";
+import { rebaseWing, renameWing } from "./air.js";
 import { addToArmy, createArmy, disbandArmy, removeFromArmy, renameArmy, setArmyLeader } from "./leaders.js";
 import {
   cancelPact,
@@ -67,7 +68,9 @@ export type Order =
   | { type: "mergeFleets"; fleetId: string; intoId: string }
   | { type: "splitFleet"; fleetId: string; shipIds: string[]; name?: string }
   | { type: "embark"; fleetId: string; unitIds: UnitId[] }
-  | { type: "disembark"; fleetId: string; province: ProvinceId };
+  | { type: "disembark"; fleetId: string; province: ProvinceId }
+  | { type: "rebaseWing"; wingId: string; to: ProvinceId }
+  | { type: "renameWing"; wingId: string; name: string };
 
 export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reason: string };
 
@@ -135,6 +138,14 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
               : order.type === "mergeFleets"
                 ? mergeFleets(state, issuer, order.fleetId, order.intoId)
                 : splitFleet(state, issuer, order.fleetId, order.shipIds, order.name);
+    return err ? { ok: false, reason: err } : { ok: true, events: [] };
+  }
+  if (order.type === "rebaseWing") {
+    const err = rebaseWing(state, issuer, order.wingId, order.to);
+    return err ? { ok: false, reason: err } : { ok: true, events: [] };
+  }
+  if (order.type === "renameWing") {
+    const err = renameWing(state, issuer, order.wingId, order.name);
     return err ? { ok: false, reason: err } : { ok: true, events: [] };
   }
   if (order.type === "embark") {

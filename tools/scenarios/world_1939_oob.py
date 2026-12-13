@@ -21,6 +21,7 @@ import os
 import sys
 
 from world_navy import navy
+from world_air import air
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 SCEN = os.path.join(ROOT, "packages/data/scenarios/world_1939/scenario.json")
@@ -1007,12 +1008,19 @@ def main():
 
     for entry in setup.values():
         entry.pop("navalBase", None)
+        entry.pop("airBase", None)
     bases, fleets, naval_warn = navy(provs, owner_of, {n["tag"] for n in scen["nations"]}, scen.get("militaryAccess", []) + [["ENG", "CAN"]])
     for pid, lvl in sorted(bases.items()):
         setup.setdefault(pid, {})["navalBase"] = lvl
+    # Flygbaser och flygflottiljer 1939 (world_air.py).
+    abases, wings, air_warn = air(provs, owner_of, {n["tag"] for n in scen["nations"]})
+    for pid, lvl in sorted(abases.items()):
+        setup.setdefault(pid, {})["airBase"] = lvl
     scen["provinces"] = setup
     scen["fleets"] = fleets
+    scen["wings"] = wings
     problems.extend(naval_warn)
+    problems.extend(air_warn)
 
     with open(SCEN, "w") as f:
         json.dump(scen, f, indent=1, ensure_ascii=False)
@@ -1022,6 +1030,7 @@ def main():
     for u in units:
         count[u["owner"]] = count.get(u["owner"], 0) + 1
     print(f"Befästningar: {len(forts)} provinser")
+    print(f"Flygbaser: {len(abases)}, flygflottiljer: {len(wings)}")
     print(f"Marinbaser: {len(bases)}, flottor: {len(fleets)} med {sum(len(f['ships']) for f in fleets)} flottiljer")
     print(f"{len(units)} enheter:", ", ".join(f"{t} {c}" for t, c in sorted(count.items(), key=lambda x: -x[1])))
     for p in problems:

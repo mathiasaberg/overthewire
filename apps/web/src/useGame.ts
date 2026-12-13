@@ -130,6 +130,10 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       );
     case "accessRevoked":
       return e.guest === you || e.host === you ? entry(`${nation(e.host)} revoked military access for ${nation(e.guest)}`, e.guest === you ? "bad" : "info") : null;
+    case "wingDeployed":
+      return e.owner === you ? entry(`${e.name} is ready at ${province(e.province)}`, "good") : null;
+    case "wingLost":
+      return e.owner === you ? entry(`${e.name} has lost its base and been disbanded`, "bad") : null;
     case "seaBattleStarted":
     case "seaBattleEnded": {
       const mine = (t: string) => !!you && (t === you || allied(state, you, t));
@@ -158,7 +162,9 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
               ? `Fortifications in ${province(e.province)} reach level ${e.level}`
               : e.kind === "infra"
                 ? `Infrastructure in ${province(e.province)} is now ${Math.round(e.level * 100)}%`
-                : `New industry in ${province(e.province)}: ${Math.round(e.level * 10) / 10} IC`,
+                : e.kind === "airbase"
+                  ? `The air base in ${province(e.province)} reaches level ${e.level}`
+                  : `New industry in ${province(e.province)}: ${Math.round(e.level * 10) / 10} IC`,
             "good",
           )
         : null;

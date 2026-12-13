@@ -666,6 +666,15 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .bfleetorg { font-weight: normal; opacity: 0.75; font-variant-numeric: tabular-nums; }
 .cargolist { list-style: none; margin: 0 0 4px; padding: 0; font-size: 0.9em; }
 .cargolist li { padding: 1px 0; }
+.wingstats { width: 100%; margin: 4px 0; font-size: 0.9em; }
+.wingstats td:last-child { text-align: right; }
+.planesil { width: 20px; height: 15px; }
+.shiprole.air-fighter, .shiprole.air-heavy_fighter { background: #5b7fa3; color: #f3ecd8; }
+.shiprole.air-cas, .shiprole.air-tactical { background: #8a6a3a; color: #f3ecd8; }
+.shiprole.air-strategic { background: #6b3a3a; color: #f3ecd8; }
+.shiprole.air-naval_bomber { background: #3a6b6b; color: #f3ecd8; }
+.shiprole.air-transport { background: #777; color: #f3ecd8; }
+.buildicon.b-airbase { background: linear-gradient(#5b5b5b, #5b5b5b) 0 7px / 16px 3px no-repeat, linear-gradient(#5b5b5b, #5b5b5b) 6px 2px / 4px 12px no-repeat; }
 .shipsil { width: 44px; height: 13px; flex-shrink: 0; object-fit: contain; }
 .shiplist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
 .shiplist li { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 0.9em; }

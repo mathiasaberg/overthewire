@@ -1774,7 +1774,8 @@
   },
   "addis_ababa": {
    "industry": 1.12,
-   "colonial": true
+   "colonial": true,
+   "airBase": 4
   },
   "adelaide": {
    "industry": 1.45
@@ -1969,7 +1970,8 @@
   },
   "algiers": {
    "industry": 0.84,
-   "colonial": true
+   "colonial": true,
+   "airBase": 4
   },
   "alicante": {
    "industry": 0.51
@@ -2400,7 +2402,8 @@
   },
   "banghazi": {
    "industry": 1.12,
-   "colonial": true
+   "colonial": true,
+   "airBase": 4
   },
   "bangor": {
    "industry": 0.85
@@ -2559,7 +2562,8 @@
   },
   "berlin": {
    "industry": 5.31,
-   "victoryPoints": 30
+   "victoryPoints": 30,
+   "airBase": 10
   },
   "besancon": {
    "industry": 0.56
@@ -2781,11 +2785,13 @@
    "industry": 0.28
   },
   "breslau": {
-   "industry": 3.32
+   "industry": 3.32,
+   "airBase": 6
   },
   "brest": {
    "industry": 0.56,
-   "navalBase": 10
+   "navalBase": 10,
+   "airBase": 4
   },
   "brest_ii": {
    "industry": 0.16
@@ -2828,7 +2834,8 @@
   },
   "brussels": {
    "industry": 4.47,
-   "victoryPoints": 10
+   "victoryPoints": 10,
+   "airBase": 4
   },
   "bryansk": {
    "industry": 0.15
@@ -2847,11 +2854,13 @@
   },
   "bucharest": {
    "industry": 1.56,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 4
   },
   "budapest": {
    "industry": 3.5,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 4
   },
   "bugrino": {
    "industry": 0.05,
@@ -2904,7 +2913,8 @@
   },
   "cagliari": {
    "industry": 1.4,
-   "navalBase": 4
+   "navalBase": 4,
+   "airBase": 4
   },
   "cairns": {
    "industry": 0.29
@@ -3063,7 +3073,8 @@
    "industry": 0.24
   },
   "chengdu": {
-   "industry": 0.37
+   "industry": 0.37,
+   "airBase": 2
   },
   "chenzhou": {
    "industry": 0.14
@@ -3118,7 +3129,8 @@
    "industry": 0.98
   },
   "chita": {
-   "industry": 0.75
+   "industry": 0.75,
+   "airBase": 4
   },
   "chitungwiza": {
    "industry": 0.32,
@@ -3154,7 +3166,8 @@
   },
   "chungking": {
    "industry": 0.37,
-   "victoryPoints": 15
+   "victoryPoints": 15,
+   "airBase": 4
   },
   "cincinnati": {
    "industry": 4.26
@@ -3196,7 +3209,8 @@
   },
   "cologne": {
    "industry": 5.31,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 8
   },
   "colombo": {
    "industry": 0.32,
@@ -3366,7 +3380,8 @@
   },
   "detroit": {
    "industry": 4.26,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 6
   },
   "deva": {
    "industry": 0.31
@@ -3480,7 +3495,8 @@
    "industry": 0.32
   },
   "dundee": {
-   "industry": 0.57
+   "industry": 0.57,
+   "airBase": 4
   },
   "dunhua": {
    "industry": 0.13
@@ -3670,7 +3686,8 @@
    "industry": 0.31
   },
   "foggia": {
-   "industry": 0.75
+   "industry": 0.75,
+   "airBase": 6
   },
   "fort_de_france": {
    "industry": 0.32,
@@ -4108,7 +4125,8 @@
   },
   "hamburg": {
    "industry": 5.31,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 8
   },
   "hamgyong_namdo": {
    "industry": 0.09,
@@ -4127,11 +4145,13 @@
    "victoryPoints": 3
   },
   "hanover": {
-   "industry": 3.32
+   "industry": 3.32,
+   "airBase": 6
   },
   "harbin": {
    "industry": 0.65,
-   "victoryPoints": 3
+   "victoryPoints": 3,
+   "airBase": 4
   },
   "hargeisa": {
    "industry": 0.32,
@@ -4275,7 +4295,8 @@
    "industry": 0.8,
    "colonial": true,
    "victoryPoints": 5,
-   "navalBase": 10
+   "navalBase": 10,
+   "airBase": 6
   },
   "hoonah": {
    "industry": 0.1,
@@ -4289,7 +4310,8 @@
   },
   "hsinking": {
    "industry": 0.65,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 6
   },
   "huambo": {
    "industry": 0.37,
@@ -4391,7 +4413,8 @@
   },
   "illichivsk": {
    "industry": 0.4,
-   "fort": 3
+   "fort": 3,
+   "airBase": 6
   },
   "iloilo": {
    "industry": 0.22
@@ -4638,7 +4661,8 @@
    "colonial": true
   },
   "kagoshima": {
-   "industry": 2.41
+   "industry": 2.41,
+   "airBase": 6
   },
   "kalbarri": {
    "industry": 0.11
@@ -4746,7 +4770,8 @@
   "kaohsiung": {
    "industry": 1.16,
    "colonial": true,
-   "navalBase": 4
+   "navalBase": 4,
+   "airBase": 6
   },
   "kaolack": {
    "industry": 0.32,
@@ -4808,7 +4833,8 @@
   "keijo": {
    "industry": 1.16,
    "colonial": true,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 4
   },
   "kem": {
    "industry": 0.15
@@ -4850,7 +4876,8 @@
   },
   "kharkov": {
    "industry": 2.02,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 6
   },
   "khartoum": {
    "industry": 0.86,
@@ -4885,7 +4912,8 @@
   },
   "kiev": {
    "industry": 2.02,
-   "victoryPoints": 10
+   "victoryPoints": 10,
+   "airBase": 8
   },
   "kiffa": {
    "industry": 0.17,
@@ -4989,7 +5017,8 @@
   },
   "komsomolsk_na_amure": {
    "industry": 0.75,
-   "fort": 3
+   "fort": 3,
+   "airBase": 4
   },
   "kongolo": {
    "industry": 0.27,
@@ -4998,7 +5027,8 @@
   "konigsberg": {
    "industry": 1.99,
    "victoryPoints": 3,
-   "navalBase": 4
+   "navalBase": 4,
+   "airBase": 6
   },
   "konotop": {
    "industry": 0.4
@@ -5056,7 +5086,8 @@
   },
   "krakow": {
    "industry": 1.32,
-   "victoryPoints": 3
+   "victoryPoints": 3,
+   "airBase": 4
   },
   "kramatorsk": {
    "industry": 0.4
@@ -5219,7 +5250,8 @@
    "industry": 1.05
   },
   "leeds": {
-   "industry": 2.87
+   "industry": 2.87,
+   "airBase": 6
   },
   "leeward_islands": {
    "industry": 0.06,
@@ -5236,7 +5268,8 @@
   "leningrad": {
    "industry": 2.02,
    "victoryPoints": 15,
-   "navalBase": 8
+   "navalBase": 8,
+   "airBase": 8
   },
   "leningrad_ii": {
    "industry": 0.15
@@ -5285,7 +5318,8 @@
   },
   "lille": {
    "industry": 2.8,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 6
   },
   "lilongwe": {
    "industry": 0.54,
@@ -5295,7 +5329,8 @@
    "industry": 0.56
   },
   "lincolnshire": {
-   "industry": 0.22
+   "industry": 0.22,
+   "airBase": 8
   },
   "linhai": {
    "industry": 0.14
@@ -5354,7 +5389,8 @@
   },
   "london": {
    "industry": 2.87,
-   "victoryPoints": 30
+   "victoryPoints": 30,
+   "airBase": 10
   },
   "londonderry_derry": {
    "industry": 0.57
@@ -5375,7 +5411,8 @@
   "los_angeles": {
    "industry": 4.26,
    "victoryPoints": 5,
-   "navalBase": 10
+   "navalBase": 10,
+   "airBase": 6
   },
   "louangphrabang": {
    "industry": 0.17,
@@ -5471,7 +5508,8 @@
   },
   "lyon": {
    "industry": 2.8,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 6
   },
   "m_sila": {
    "industry": 0.06,
@@ -5690,7 +5728,8 @@
   "marseille": {
    "industry": 2.8,
    "victoryPoints": 5,
-   "navalBase": 10
+   "navalBase": 10,
+   "airBase": 4
   },
   "masbate": {
    "industry": 0.04
@@ -5783,7 +5822,8 @@
   },
   "melbourne": {
    "industry": 1.45,
-   "victoryPoints": 3
+   "victoryPoints": 3,
+   "airBase": 4
   },
   "melilla": {
    "industry": 0.27
@@ -5794,7 +5834,8 @@
   "mellie_a": {
    "industry": 0.06,
    "colonial": true,
-   "navalBase": 8
+   "navalBase": 8,
+   "airBase": 4
   },
   "melun": {
    "industry": 1.05
@@ -5847,7 +5888,8 @@
   },
   "milan": {
    "industry": 3.73,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 8
   },
   "miles_city": {
    "industry": 0.32
@@ -5887,7 +5929,8 @@
   },
   "minsk_ii": {
    "industry": 0.15,
-   "fort": 3
+   "fort": 3,
+   "airBase": 8
   },
   "minsk_iii": {
    "industry": 0.15
@@ -5989,7 +6032,8 @@
   },
   "moscow": {
    "industry": 2.02,
-   "victoryPoints": 30
+   "victoryPoints": 30,
+   "airBase": 10
   },
   "moselle": {
    "industry": 0.21,
@@ -6040,7 +6084,8 @@
   },
   "munich": {
    "industry": 5.31,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 6
   },
   "murcia": {
    "industry": 0.51,
@@ -6132,7 +6177,8 @@
    "industry": 0.37
   },
   "nancy": {
-   "industry": 1.05
+   "industry": 1.05,
+   "airBase": 6
   },
   "nanded": {
    "industry": 0.54,
@@ -6153,7 +6199,8 @@
   "naples": {
    "industry": 3.73,
    "victoryPoints": 3,
-   "navalBase": 6
+   "navalBase": 6,
+   "airBase": 6
   },
   "naryan_mar": {
    "industry": 0.15
@@ -6228,7 +6275,8 @@
    "navalBase": 8
   },
   "newcastle": {
-   "industry": 1.8
+   "industry": 1.8,
+   "airBase": 6
   },
   "newfoundland_and_labrador": {
    "industry": 0.06,
@@ -6310,7 +6358,8 @@
    "industry": 0.4
   },
   "norfolk": {
-   "industry": 0.22
+   "industry": 0.22,
+   "airBase": 6
   },
   "norilsk": {
    "industry": 0.4
@@ -6566,7 +6615,8 @@
   "oldenburg": {
    "industry": 1.06,
    "fort": 2,
-   "navalBase": 10
+   "navalBase": 10,
+   "airBase": 4
   },
   "olomouc": {
    "industry": 1.06
@@ -6678,7 +6728,8 @@
   },
   "ottawa": {
    "industry": 2.07,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 4
   },
   "ouagadougou": {
    "industry": 0.84,
@@ -6796,7 +6847,8 @@
   },
   "paris": {
    "industry": 2.8,
-   "victoryPoints": 30
+   "victoryPoints": 30,
+   "airBase": 10
   },
   "parkes": {
    "industry": 0.11
@@ -6848,10 +6900,12 @@
   },
   "peshawar": {
    "industry": 0.86,
-   "colonial": true
+   "colonial": true,
+   "airBase": 4
   },
   "peterborough": {
-   "industry": 0.57
+   "industry": 0.57,
+   "airBase": 8
   },
   "petropavlovsk": {
    "industry": 0.75
@@ -6896,7 +6950,8 @@
   },
   "plymouth": {
    "industry": 1.08,
-   "navalBase": 8
+   "navalBase": 8,
+   "airBase": 4
   },
   "plzensky": {
    "industry": 0.4
@@ -7195,7 +7250,8 @@
    "industry": 1.06
   },
   "reims": {
-   "industry": 0.56
+   "industry": 0.56,
+   "airBase": 8
   },
   "relizane": {
    "industry": 0.06,
@@ -7257,7 +7313,8 @@
   },
   "rome": {
    "industry": 3.73,
-   "victoryPoints": 20
+   "victoryPoints": 20,
+   "airBase": 10
   },
   "roseau": {
    "industry": 0.06,
@@ -7556,7 +7613,8 @@
    "industry": 0.75,
    "victoryPoints": 5,
    "fort": 3,
-   "navalBase": 8
+   "navalBase": 8,
+   "airBase": 4
   },
   "severo_kurilsk": {
    "industry": 0.09,
@@ -7654,7 +7712,8 @@
    "industry": 0.4
   },
   "shreveport": {
-   "industry": 1.6
+   "industry": 1.6,
+   "airBase": 6
   },
   "shuangyashan": {
    "industry": 0.41
@@ -7699,7 +7758,8 @@
    "colonial": true,
    "victoryPoints": 10,
    "fort": 4,
-   "navalBase": 10
+   "navalBase": 10,
+   "airBase": 4
   },
   "sinuiju": {
    "industry": 0.43,
@@ -7730,7 +7790,8 @@
    "industry": 0.15
   },
   "smolensk_iii": {
-   "industry": 0.15
+   "industry": 0.15,
+   "airBase": 6
   },
   "smolensk_iv": {
    "industry": 0.15
@@ -7884,7 +7945,8 @@
   },
   "stockholm": {
    "industry": 4.98,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 4
   },
   "stoke": {
    "industry": 1.08
@@ -7906,7 +7968,8 @@
    "industry": 0.4
   },
   "stuttgart": {
-   "industry": 5.31
+   "industry": 5.31,
+   "airBase": 4
   },
   "subcarpathian": {
    "industry": 0.16
@@ -8030,7 +8093,8 @@
    "colonial": true
   },
   "taganrog": {
-   "industry": 0.75
+   "industry": 0.75,
+   "airBase": 4
   },
   "taihoku": {
    "industry": 1.16,
@@ -8152,7 +8216,8 @@
    "colonial": true
   },
   "tiflis": {
-   "industry": 2.02
+   "industry": 2.02,
+   "airBase": 4
   },
   "tikhvin": {
    "industry": 0.4
@@ -8209,7 +8274,8 @@
   "tokyo": {
    "industry": 3.86,
    "victoryPoints": 30,
-   "navalBase": 10
+   "navalBase": 10,
+   "airBase": 10
   },
   "toledo": {
    "industry": 1.6
@@ -8218,7 +8284,8 @@
    "industry": 0.1
   },
   "toledo_iii": {
-   "industry": 0.1
+   "industry": 0.1,
+   "airBase": 4
   },
   "tomsk": {
    "industry": 1.26
@@ -8261,7 +8328,8 @@
    "industry": 1.74
   },
   "tours": {
-   "industry": 1.05
+   "industry": 1.05,
+   "airBase": 4
   },
   "townsville": {
    "industry": 0.29
@@ -8290,7 +8358,8 @@
   "tripoli": {
    "industry": 1.12,
    "colonial": true,
-   "navalBase": 4
+   "navalBase": 4,
+   "airBase": 4
   },
   "troms": {
    "industry": 0.08,
@@ -8330,7 +8399,8 @@
   "tunis": {
    "industry": 0.84,
    "colonial": true,
-   "navalBase": 6
+   "navalBase": 6,
+   "airBase": 2
   },
   "tura": {
    "industry": 0.15
@@ -8342,7 +8412,8 @@
   "turin": {
    "industry": 3.73,
    "victoryPoints": 5,
-   "fort": 3
+   "fort": 3,
+   "airBase": 6
   },
   "turkmenabat": {
    "industry": 0.75
@@ -8415,7 +8486,8 @@
    "colonial": true
   },
   "utrecht": {
-   "industry": 1.73
+   "industry": 1.73,
+   "airBase": 4
   },
   "utsunomiya": {
    "industry": 2.41
@@ -8485,7 +8557,8 @@
   },
   "vibo_valentia": {
    "industry": 0.28,
-   "navalBase": 4
+   "navalBase": 4,
+   "airBase": 4
   },
   "vichy": {
    "industry": 0.21
@@ -8497,7 +8570,8 @@
   },
   "vienna": {
    "industry": 5.31,
-   "victoryPoints": 10
+   "victoryPoints": 10,
+   "airBase": 4
   },
   "vientiane": {
    "industry": 0.52,
@@ -8557,7 +8631,8 @@
   "vladivostok": {
    "industry": 1.26,
    "fort": 3,
-   "navalBase": 8
+   "navalBase": 8,
+   "airBase": 6
   },
   "vlore": {
    "industry": 0.75,
@@ -8698,7 +8773,8 @@
   },
   "warszawa": {
    "industry": 2.11,
-   "victoryPoints": 15
+   "victoryPoints": 15,
+   "airBase": 6
   },
   "warwickshire": {
    "industry": 0.22
@@ -8706,7 +8782,8 @@
   "washington_d_c": {
    "industry": 4.26,
    "victoryPoints": 30,
-   "navalBase": 10
+   "navalBase": 10,
+   "airBase": 8
   },
   "waterloo": {
    "industry": 0.85
@@ -9140,7 +9217,8 @@
   },
   "ankara": {
    "industry": 0.67,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 2
   },
   "antalya": {
    "industry": 0.05
@@ -9269,7 +9347,8 @@
   },
   "belgrade": {
    "industry": 1.41,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 4
   },
   "bijar": {
    "industry": 0.07
@@ -9326,7 +9405,8 @@
   },
   "cairo": {
    "industry": 0.84,
-   "victoryPoints": 10
+   "victoryPoints": 10,
+   "airBase": 6
   },
   "cali": {
    "industry": 0.72
@@ -9591,7 +9671,8 @@
   },
   "johannesburg": {
    "industry": 1.15,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 2
   },
   "k_maras": {
    "industry": 0.05
@@ -9706,7 +9787,8 @@
   "lisbon": {
    "industry": 1.23,
    "victoryPoints": 5,
-   "navalBase": 4
+   "navalBase": 4,
+   "airBase": 2
   },
   "ljubljana": {
    "industry": 0.53
@@ -9738,7 +9820,8 @@
   "manila": {
    "industry": 0.58,
    "victoryPoints": 10,
-   "navalBase": 6
+   "navalBase": 6,
+   "airBase": 4
   },
   "manisa": {
    "industry": 0.05
@@ -10236,7 +10319,8 @@
   },
   "athens": {
    "victoryPoints": 5,
-   "navalBase": 4
+   "navalBase": 4,
+   "airBase": 2
   },
   "auckland": {
    "victoryPoints": 3,
@@ -10262,7 +10346,8 @@
   },
   "helsinki": {
    "victoryPoints": 5,
-   "navalBase": 2
+   "navalBase": 2,
+   "airBase": 2
   },
   "kathmandu": {
    "victoryPoints": 5
@@ -10272,7 +10357,8 @@
   },
   "kobenhavn": {
    "victoryPoints": 5,
-   "navalBase": 4
+   "navalBase": 4,
+   "airBase": 2
   },
   "kyzyl": {
    "victoryPoints": 5
@@ -10296,7 +10382,8 @@
    "victoryPoints": 5
   },
   "oslo": {
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "airBase": 2
   },
   "panama_city": {
    "victoryPoints": 5
@@ -18528,6 +18615,764 @@
      "name": "1-y Transportny Otryad"
     }
    ]
+  }
+ ],
+ "wings": [
+  {
+   "owner": "GER",
+   "name": "Jagdgeschwader 2 Richthofen",
+   "type": "fighter",
+   "base": "berlin"
+  },
+  {
+   "owner": "GER",
+   "name": "Jagdgeschwader 26",
+   "type": "fighter",
+   "base": "cologne"
+  },
+  {
+   "owner": "GER",
+   "name": "Jagdgeschwader 51",
+   "type": "fighter",
+   "base": "munich"
+  },
+  {
+   "owner": "GER",
+   "name": "Jagdgeschwader 52",
+   "type": "fighter",
+   "base": "stuttgart"
+  },
+  {
+   "owner": "GER",
+   "name": "Jagdgeschwader 77",
+   "type": "fighter",
+   "base": "breslau"
+  },
+  {
+   "owner": "GER",
+   "name": "Jagdgeschwader 1",
+   "type": "fighter",
+   "base": "konigsberg"
+  },
+  {
+   "owner": "GER",
+   "name": "Zerstörergeschwader 1",
+   "type": "heavy_fighter",
+   "base": "oldenburg"
+  },
+  {
+   "owner": "GER",
+   "name": "Zerstörergeschwader 76",
+   "type": "heavy_fighter",
+   "base": "breslau"
+  },
+  {
+   "owner": "GER",
+   "name": "Sturzkampfgeschwader 1",
+   "type": "cas",
+   "base": "konigsberg"
+  },
+  {
+   "owner": "GER",
+   "name": "Sturzkampfgeschwader 2",
+   "type": "cas",
+   "base": "breslau"
+  },
+  {
+   "owner": "GER",
+   "name": "Sturzkampfgeschwader 77",
+   "type": "cas",
+   "base": "vienna"
+  },
+  {
+   "owner": "GER",
+   "name": "Kampfgeschwader 1",
+   "type": "tactical",
+   "base": "konigsberg"
+  },
+  {
+   "owner": "GER",
+   "name": "Kampfgeschwader 2",
+   "type": "tactical",
+   "base": "berlin"
+  },
+  {
+   "owner": "GER",
+   "name": "Kampfgeschwader 4",
+   "type": "tactical",
+   "base": "hanover"
+  },
+  {
+   "owner": "GER",
+   "name": "Kampfgeschwader 26",
+   "type": "tactical",
+   "base": "hamburg"
+  },
+  {
+   "owner": "GER",
+   "name": "Kampfgeschwader 27",
+   "type": "tactical",
+   "base": "hanover"
+  },
+  {
+   "owner": "GER",
+   "name": "Kampfgeschwader 51",
+   "type": "tactical",
+   "base": "munich"
+  },
+  {
+   "owner": "GER",
+   "name": "Kampfgeschwader 53",
+   "type": "tactical",
+   "base": "cologne"
+  },
+  {
+   "owner": "GER",
+   "name": "Kampfgeschwader 55",
+   "type": "tactical",
+   "base": "stuttgart"
+  },
+  {
+   "owner": "GER",
+   "name": "Küstenfliegergruppe 506",
+   "type": "naval_bomber",
+   "base": "hamburg"
+  },
+  {
+   "owner": "GER",
+   "name": "Kampfgeschwader zbV 1",
+   "type": "transport_plane",
+   "base": "berlin"
+  },
+  {
+   "owner": "ENG",
+   "name": "No. 11 Group",
+   "type": "fighter",
+   "base": "london"
+  },
+  {
+   "owner": "ENG",
+   "name": "No. 12 Group",
+   "type": "fighter",
+   "base": "peterborough"
+  },
+  {
+   "owner": "ENG",
+   "name": "No. 13 Group",
+   "type": "fighter",
+   "base": "newcastle"
+  },
+  {
+   "owner": "ENG",
+   "name": "No. 1 Group (AASF)",
+   "type": "tactical",
+   "base": "norfolk"
+  },
+  {
+   "owner": "ENG",
+   "name": "No. 2 Group",
+   "type": "tactical",
+   "base": "norfolk"
+  },
+  {
+   "owner": "ENG",
+   "name": "No. 3 Group",
+   "type": "strategic",
+   "base": "norfolk"
+  },
+  {
+   "owner": "ENG",
+   "name": "No. 4 Group",
+   "type": "strategic",
+   "base": "leeds"
+  },
+  {
+   "owner": "ENG",
+   "name": "No. 5 Group",
+   "type": "strategic",
+   "base": "lincolnshire"
+  },
+  {
+   "owner": "ENG",
+   "name": "No. 16 Group",
+   "type": "naval_bomber",
+   "base": "plymouth"
+  },
+  {
+   "owner": "ENG",
+   "name": "No. 18 Group",
+   "type": "naval_bomber",
+   "base": "dundee"
+  },
+  {
+   "owner": "ENG",
+   "name": "No. 252 Wing",
+   "type": "fighter",
+   "base": "cairo"
+  },
+  {
+   "owner": "ENG",
+   "name": "No. 202 Group",
+   "type": "tactical",
+   "base": "cairo"
+  },
+  {
+   "owner": "ENG",
+   "name": "Far East Command",
+   "type": "tactical",
+   "base": "singapore"
+  },
+  {
+   "owner": "ENG",
+   "name": "RAF India",
+   "type": "tactical",
+   "base": "peshawar"
+  },
+  {
+   "owner": "CAN",
+   "name": "Royal Canadian Air Force",
+   "type": "fighter",
+   "base": "ottawa"
+  },
+  {
+   "owner": "AST",
+   "name": "Royal Australian Air Force",
+   "type": "tactical",
+   "base": "melbourne"
+  },
+  {
+   "owner": "SAF",
+   "name": "South African Air Force",
+   "type": "fighter",
+   "base": "johannesburg"
+  },
+  {
+   "owner": "FRA",
+   "name": "Groupement de Chasse 21",
+   "type": "fighter",
+   "base": "lille"
+  },
+  {
+   "owner": "FRA",
+   "name": "Groupement de Chasse 22",
+   "type": "fighter",
+   "base": "reims"
+  },
+  {
+   "owner": "FRA",
+   "name": "Groupement de Chasse 23",
+   "type": "fighter",
+   "base": "nancy"
+  },
+  {
+   "owner": "FRA",
+   "name": "Groupement de Chasse 24",
+   "type": "fighter",
+   "base": "paris"
+  },
+  {
+   "owner": "FRA",
+   "name": "Groupement de Bombardement 6",
+   "type": "tactical",
+   "base": "reims"
+  },
+  {
+   "owner": "FRA",
+   "name": "Groupement de Bombardement 9",
+   "type": "tactical",
+   "base": "tours"
+  },
+  {
+   "owner": "FRA",
+   "name": "Groupement de Bombardement 10",
+   "type": "tactical",
+   "base": "lyon"
+  },
+  {
+   "owner": "FRA",
+   "name": "Groupement de Bombardement 15",
+   "type": "tactical",
+   "base": "paris"
+  },
+  {
+   "owner": "FRA",
+   "name": "Aéronavale Atlantique",
+   "type": "naval_bomber",
+   "base": "brest"
+  },
+  {
+   "owner": "FRA",
+   "name": "Aéronavale Méditerranée",
+   "type": "naval_bomber",
+   "base": "marseille"
+  },
+  {
+   "owner": "FRA",
+   "name": "Groupement de Chasse Afrique du Nord",
+   "type": "fighter",
+   "base": "algiers"
+  },
+  {
+   "owner": "FRA",
+   "name": "Groupement de Bombardement Afrique",
+   "type": "tactical",
+   "base": "tunis"
+  },
+  {
+   "owner": "ITA",
+   "name": "1° Stormo Caccia",
+   "type": "fighter",
+   "base": "turin"
+  },
+  {
+   "owner": "ITA",
+   "name": "4° Stormo Caccia",
+   "type": "fighter",
+   "base": "milan"
+  },
+  {
+   "owner": "ITA",
+   "name": "51° Stormo Caccia",
+   "type": "fighter",
+   "base": "rome"
+  },
+  {
+   "owner": "ITA",
+   "name": "53° Stormo Caccia",
+   "type": "fighter",
+   "base": "vibo_valentia"
+  },
+  {
+   "owner": "ITA",
+   "name": "7° Stormo Bombardamento",
+   "type": "tactical",
+   "base": "milan"
+  },
+  {
+   "owner": "ITA",
+   "name": "8° Stormo Bombardamento",
+   "type": "tactical",
+   "base": "rome"
+  },
+  {
+   "owner": "ITA",
+   "name": "9° Stormo Bombardamento",
+   "type": "tactical",
+   "base": "naples"
+  },
+  {
+   "owner": "ITA",
+   "name": "11° Stormo Bombardamento",
+   "type": "tactical",
+   "base": "foggia"
+  },
+  {
+   "owner": "ITA",
+   "name": "12° Stormo Bombardamento",
+   "type": "tactical",
+   "base": "cagliari"
+  },
+  {
+   "owner": "ITA",
+   "name": "Aviazione Ausiliaria Marina",
+   "type": "naval_bomber",
+   "base": "naples"
+  },
+  {
+   "owner": "ITA",
+   "name": "2° Stormo Caccia (Libia)",
+   "type": "fighter",
+   "base": "tripoli"
+  },
+  {
+   "owner": "ITA",
+   "name": "10° Stormo Bombardamento (Libia)",
+   "type": "tactical",
+   "base": "banghazi"
+  },
+  {
+   "owner": "ITA",
+   "name": "Aeronautica dell'Africa Orientale",
+   "type": "tactical",
+   "base": "addis_ababa"
+  },
+  {
+   "owner": "SOV",
+   "name": "VVS Moskovskogo VO",
+   "type": "fighter",
+   "base": "moscow"
+  },
+  {
+   "owner": "SOV",
+   "name": "VVS Leningradskogo VO",
+   "type": "fighter",
+   "base": "leningrad"
+  },
+  {
+   "owner": "SOV",
+   "name": "VVS Kievskogo OVO",
+   "type": "fighter",
+   "base": "kiev"
+  },
+  {
+   "owner": "SOV",
+   "name": "VVS Belorusskogo OVO",
+   "type": "fighter",
+   "base": "minsk_ii"
+  },
+  {
+   "owner": "SOV",
+   "name": "VVS Kharkovskogo VO",
+   "type": "fighter",
+   "base": "kharkov"
+  },
+  {
+   "owner": "SOV",
+   "name": "VVS Odesskogo VO",
+   "type": "fighter",
+   "base": "illichivsk"
+  },
+  {
+   "owner": "SOV",
+   "name": "VVS Zakavkazskogo VO",
+   "type": "fighter",
+   "base": "tiflis"
+  },
+  {
+   "owner": "SOV",
+   "name": "VVS Dalnevostochnogo Fronta",
+   "type": "fighter",
+   "base": "komsomolsk_na_amure"
+  },
+  {
+   "owner": "SOV",
+   "name": "Bombardirovochnaya Brigada Kiev",
+   "type": "tactical",
+   "base": "kiev"
+  },
+  {
+   "owner": "SOV",
+   "name": "Bombardirovochnaya Brigada Minsk",
+   "type": "tactical",
+   "base": "minsk_ii"
+  },
+  {
+   "owner": "SOV",
+   "name": "Bombardirovochnaya Brigada Smolensk",
+   "type": "tactical",
+   "base": "smolensk_iii"
+  },
+  {
+   "owner": "SOV",
+   "name": "Bombardirovochnaya Brigada Leningrad",
+   "type": "tactical",
+   "base": "leningrad"
+  },
+  {
+   "owner": "SOV",
+   "name": "Bombardirovochnaya Brigada Rostov",
+   "type": "tactical",
+   "base": "taganrog"
+  },
+  {
+   "owner": "SOV",
+   "name": "Bombardirovochnaya Brigada Chita",
+   "type": "tactical",
+   "base": "chita"
+  },
+  {
+   "owner": "SOV",
+   "name": "Shturmovaya Brigada",
+   "type": "cas",
+   "base": "kharkov"
+  },
+  {
+   "owner": "SOV",
+   "name": "1-ya Armiya Osobogo Naznacheniya",
+   "type": "strategic",
+   "base": "moscow"
+  },
+  {
+   "owner": "SOV",
+   "name": "3-ya Armiya Osobogo Naznacheniya",
+   "type": "strategic",
+   "base": "taganrog"
+  },
+  {
+   "owner": "SOV",
+   "name": "VVS Baltiyskogo Flota",
+   "type": "naval_bomber",
+   "base": "leningrad"
+  },
+  {
+   "owner": "SOV",
+   "name": "VVS Chernomorskogo Flota",
+   "type": "naval_bomber",
+   "base": "sevastopol"
+  },
+  {
+   "owner": "SOV",
+   "name": "VVS Tikhookeanskogo Flota",
+   "type": "naval_bomber",
+   "base": "vladivostok"
+  },
+  {
+   "owner": "SOV",
+   "name": "Transportnaya Aviabrigada",
+   "type": "transport_plane",
+   "base": "moscow"
+  },
+  {
+   "owner": "JAP",
+   "name": "Hikō Dai-1 Shūdan",
+   "type": "fighter",
+   "base": "hsinking"
+  },
+  {
+   "owner": "JAP",
+   "name": "Hikō Dai-2 Shūdan",
+   "type": "fighter",
+   "base": "harbin"
+  },
+  {
+   "owner": "JAP",
+   "name": "Hikō Dai-3 Shūdan",
+   "type": "tactical",
+   "base": "keijo"
+  },
+  {
+   "owner": "JAP",
+   "name": "Hikō Dai-4 Shūdan",
+   "type": "tactical",
+   "base": "hsinking"
+  },
+  {
+   "owner": "JAP",
+   "name": "Rikugun Hikō Sentai (Naichi)",
+   "type": "fighter",
+   "base": "tokyo"
+  },
+  {
+   "owner": "JAP",
+   "name": "Kanoya Kōkūtai",
+   "type": "naval_bomber",
+   "base": "kagoshima"
+  },
+  {
+   "owner": "JAP",
+   "name": "Kisarazu Kōkūtai",
+   "type": "naval_bomber",
+   "base": "tokyo"
+  },
+  {
+   "owner": "JAP",
+   "name": "Takao Kōkūtai",
+   "type": "naval_bomber",
+   "base": "kaohsiung"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-12 Kōkūtai",
+   "type": "fighter",
+   "base": "kaohsiung"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-13 Kōkūtai",
+   "type": "tactical",
+   "base": "kagoshima"
+  },
+  {
+   "owner": "USA",
+   "name": "1st Pursuit Group",
+   "type": "fighter",
+   "base": "detroit"
+  },
+  {
+   "owner": "USA",
+   "name": "8th Pursuit Group",
+   "type": "fighter",
+   "base": "washington_d_c"
+  },
+  {
+   "owner": "USA",
+   "name": "2nd Bombardment Group",
+   "type": "strategic",
+   "base": "washington_d_c"
+  },
+  {
+   "owner": "USA",
+   "name": "3rd Attack Group",
+   "type": "cas",
+   "base": "shreveport"
+  },
+  {
+   "owner": "USA",
+   "name": "19th Bombardment Group",
+   "type": "tactical",
+   "base": "los_angeles"
+  },
+  {
+   "owner": "USA",
+   "name": "Patrol Wing 1",
+   "type": "naval_bomber",
+   "base": "los_angeles"
+  },
+  {
+   "owner": "USA",
+   "name": "Patrol Wing 5",
+   "type": "naval_bomber",
+   "base": "washington_d_c"
+  },
+  {
+   "owner": "USA",
+   "name": "Hawaiian Air Force",
+   "type": "fighter",
+   "base": "honolulu"
+  },
+  {
+   "owner": "USA",
+   "name": "Philippine Department Air Force",
+   "type": "fighter",
+   "base": "manila"
+  },
+  {
+   "owner": "POL",
+   "name": "Brygada Pościgowa",
+   "type": "fighter",
+   "base": "warszawa"
+  },
+  {
+   "owner": "POL",
+   "name": "Lotnictwo Armii Kraków",
+   "type": "fighter",
+   "base": "krakow"
+  },
+  {
+   "owner": "POL",
+   "name": "Brygada Bombowa",
+   "type": "tactical",
+   "base": "warszawa"
+  },
+  {
+   "owner": "CHI",
+   "name": "Chinese Air Force Fighter Group",
+   "type": "fighter",
+   "base": "chungking"
+  },
+  {
+   "owner": "CHI",
+   "name": "Chinese Air Force Bomber Group",
+   "type": "tactical",
+   "base": "chengdu"
+  },
+  {
+   "owner": "FIN",
+   "name": "Lentorykmentti 2",
+   "type": "fighter",
+   "base": "helsinki"
+  },
+  {
+   "owner": "SWE",
+   "name": "Flygflottilj F 8",
+   "type": "fighter",
+   "base": "stockholm"
+  },
+  {
+   "owner": "SWE",
+   "name": "Flygflottilj F 1",
+   "type": "tactical",
+   "base": "stockholm"
+  },
+  {
+   "owner": "NOR",
+   "name": "Hærens Flyvevesen",
+   "type": "fighter",
+   "base": "oslo"
+  },
+  {
+   "owner": "DEN",
+   "name": "Hærens Flyvertropper",
+   "type": "fighter",
+   "base": "kobenhavn"
+  },
+  {
+   "owner": "HOL",
+   "name": "1e Luchtvaartregiment",
+   "type": "fighter",
+   "base": "utrecht"
+  },
+  {
+   "owner": "HOL",
+   "name": "2e Luchtvaartregiment",
+   "type": "tactical",
+   "base": "utrecht"
+  },
+  {
+   "owner": "BEL",
+   "name": "Aéronautique Militaire",
+   "type": "fighter",
+   "base": "brussels"
+  },
+  {
+   "owner": "ROM",
+   "name": "Aeronautica Regală Română",
+   "type": "fighter",
+   "base": "bucharest"
+  },
+  {
+   "owner": "ROM",
+   "name": "Grupul de Bombardament",
+   "type": "tactical",
+   "base": "bucharest"
+  },
+  {
+   "owner": "HUN",
+   "name": "Magyar Királyi Honvéd Légierő",
+   "type": "fighter",
+   "base": "budapest"
+  },
+  {
+   "owner": "YUG",
+   "name": "Vazduhoplovstvo Vojske",
+   "type": "fighter",
+   "base": "belgrade"
+  },
+  {
+   "owner": "YUG",
+   "name": "Bombarderski Puk",
+   "type": "tactical",
+   "base": "belgrade"
+  },
+  {
+   "owner": "GRE",
+   "name": "Polemikí Aeroporía",
+   "type": "fighter",
+   "base": "athens"
+  },
+  {
+   "owner": "TUR",
+   "name": "Türk Hava Kuvvetleri",
+   "type": "fighter",
+   "base": "ankara"
+  },
+  {
+   "owner": "SPA",
+   "name": "Ejército del Aire",
+   "type": "fighter",
+   "base": "toledo_iii"
+  },
+  {
+   "owner": "SPA",
+   "name": "Grupo de Bombardeo",
+   "type": "tactical",
+   "base": "toledo_iii"
+  },
+  {
+   "owner": "POR",
+   "name": "Aeronáutica Militar",
+   "type": "fighter",
+   "base": "lisbon"
   }
  ]
 }

@@ -1,4 +1,4 @@
-import { shipSpriteUrl } from "./shipSprites.js";
+import { planeSpriteUrl, shipSpriteUrl } from "./shipSprites.js";
 import { useState } from "react";
 import {
   buildBlocker,
@@ -17,6 +17,7 @@ import {
   type Order,
   BUILDINGS,
   shipyard,
+  airfield,
 } from "@otw/sim";
 
 /** IC från handel per dag (positivt för export, negativt för import). */
@@ -193,7 +194,8 @@ export function ProductionPanel({
         <ul className="prodqueue">
           {queue.map((q, i) => {
             const t = q.attachTo || q.building ? undefined : state.unitTypes[q.type];
-            const ship = !q.attachTo && !q.building ? state.shipTypes?.[q.type] : undefined;
+            const ship = !q.attachTo && !q.building ? (state.shipTypes?.[q.type] ?? state.airTypes?.[q.type]) : undefined;
+            const isAir = !!(!q.attachTo && !q.building && state.airTypes?.[q.type]);
             const b = q.attachTo ? state.brigadeTypes?.[q.type] : q.brigade ? state.brigadeTypes?.[q.brigade] : undefined;
             const { cost } = itemCost(state, q, you);
             const left = Math.max(0, cost - q.progress);
@@ -203,7 +205,7 @@ export function ProductionPanel({
                 {q.building ? (
                   <span className={`buildicon b-${q.building.kind}`} aria-hidden />
                 ) : ship ? (
-                  <span className={`shiprole r-${ship.role}`}>{ship.short}</span>
+                  <span className={`shiprole ${isAir ? "air-" : "r-"}${ship.role}`}>{ship.short}</span>
                 ) : (
                   <SymbolIcon symbol={t?.symbol ?? state.unitTypes[state.units[q.attachTo ?? ""]?.type ?? ""]?.symbol ?? "infantry"} color={color} />
                 )}
@@ -318,6 +320,38 @@ export function ProductionPanel({
             <p className="prodnote">You have no naval base to build ships in.</p>
           )}
           <p className="prodnote">New ships are launched in {shipyard(state, you) ? state.provinces[shipyard(state, you)!]?.name : "–"} as a fleet of their own.</p>
+        </>
+      )}
+      {state.airTypes && (
+        <>
+          <h3>Air wings</h3>
+          {airfield(state, you) ? (
+            <ul className="prodtypes">
+              {Object.values(state.airTypes).map((t) => {
+                const c = itemCost(state, { type: t.id }, you);
+                const blocked = buildBlocker(state, you, t.id);
+                const short = blocked ?? (manpower < c.manpower ? `Not enough manpower (${c.manpower}k needed)` : undefined);
+                return (
+                  <li key={t.id}>
+                    <span className={`shiprole air-${t.role}`} title={t.name}>
+                      {t.short}
+                    </span>
+                    <img className="shipsil planesil" src={planeSpriteUrl(t.id)} alt="" />
+                    <span className="qname">{t.name}</span>
+                    <span className="tcost" title="Cost in IC-days · manpower · shortest build time">
+                      {Math.round(c.cost)} IC·d · {c.manpower}k men · min {Math.round(c.days)} d
+                    </span>
+                    <button disabled={!!short} title={short} onClick={() => onOrder({ type: "queueProduction", unitType: t.id, count: 1 })}>
+                      +1
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="prodnote">You have no air base to station new wings at. Build one from a province.</p>
+          )}
+          {airfield(state, you) && <p className="prodnote">New wings are stationed at {state.provinces[airfield(state, you)!]?.name}, your largest air base.</p>}
         </>
       )}
       <label className="prodnote showlocked">

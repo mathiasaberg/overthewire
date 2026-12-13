@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Army, Battle, Fleet, SeaBattle, SeaControl, DiploRequest, Faction, GameState, NationResearch, Pact, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
+import type { Army, Battle, Fleet, SeaBattle, SeaControl, Wing, DiploRequest, Faction, GameState, NationResearch, Pact, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
 
 /** Meddelanden klient → server. Allt som kommer in valideras med Zod på servern. */
 export const ClientMessageSchema = z.discriminatedUnion("type", [
@@ -57,12 +57,14 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("addToArmy"), armyId: z.string().max(20), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
       z.object({ type: z.literal("removeFromArmy"), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
       z.object({ type: z.literal("setArmyLeader"), armyId: z.string().max(20), leaderId: z.string().max(40).nullable() }),
-      z.object({ type: z.literal("queueBuilding"), kind: z.enum(["fort", "infra", "industry"]), province: z.string().max(64) }),
+      z.object({ type: z.literal("queueBuilding"), kind: z.enum(["fort", "infra", "industry", "airbase"]), province: z.string().max(64) }),
       z.object({ type: z.literal("moveFleet"), fleetId: z.string().max(20), to: z.string().max(64) }),
       z.object({ type: z.literal("haltFleet"), fleetId: z.string().max(20) }),
       z.object({ type: z.literal("setFleetMission"), fleetId: z.string().max(20), mission: z.enum(["patrol", "raid", "escort", "port"]) }),
       z.object({ type: z.literal("renameFleet"), fleetId: z.string().max(20), name: z.string().max(60) }),
       z.object({ type: z.literal("mergeFleets"), fleetId: z.string().max(20), intoId: z.string().max(20) }),
+      z.object({ type: z.literal("rebaseWing"), wingId: z.string().max(20), to: z.string().max(64) }),
+      z.object({ type: z.literal("renameWing"), wingId: z.string().max(20), name: z.string().max(60) }),
       z.object({ type: z.literal("embark"), fleetId: z.string().max(20), unitIds: z.array(z.string().max(20)).min(1).max(200) }),
       z.object({ type: z.literal("disembark"), fleetId: z.string().max(20), province: z.string().max(64) }),
       z.object({
@@ -115,10 +117,13 @@ export interface StatePatch {
   /** Fraktioner, neutralitet, krigsorsaker och diplomatiska förfrågningar (skickas tillsammans). */
   diplomacy?: DiplomacyPatch;
   /** Provinser vars befästning, infrastruktur eller industri ändrats. */
-  buildings?: { id: ProvinceId; fort: number; infra: number; industry: number }[];
+  buildings?: { id: ProvinceId; fort: number; infra: number; industry: number; airBase?: number }[];
   /** Flottor som ändrats, och id:n för flottor som försvunnit. */
   fleets?: Fleet[];
   fleetsRemoved?: string[];
+  /** Ändrade flygflottiljer och borttagna (förlorade). */
+  wings?: Wing[];
+  wingsRemoved?: string[];
   /** Alla pågående sjöslag (skickas när något ändrats). */
   seaBattles?: Record<ProvinceId, SeaBattle>;
   /** Sjöherravälde per havszon (räknas om dagligen). */
@@ -212,10 +217,16 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
     next.provinces = next.provinces === state.provinces ? { ...state.provinces } : next.provinces;
     for (const b of patch.buildings) {
       const cur = next.provinces[b.id];
-      if (cur) next.provinces[b.id] = { ...cur, fort: b.fort, infra: b.infra, industry: b.industry };
+      if (cur) next.provinces[b.id] = { ...cur, fort: b.fort, infra: b.infra, industry: b.industry, ...(b.airBase ? { airBase: b.airBase } : {}) };
     }
   }
   if (patch.armies) next.armies = patch.armies;
+  if (patch.wings?.length || patch.wingsRemoved?.length) {
+    const wings = { ...(state.wings ?? {}) };
+    for (const w of patch.wings ?? []) wings[w.id] = w;
+    for (const id of patch.wingsRemoved ?? []) delete wings[id];
+    next.wings = wings;
+  }
   if (patch.fleets?.length || patch.fleetsRemoved?.length) {
     const fleets = { ...(state.fleets ?? {}) };
     for (const f of patch.fleets ?? []) fleets[f.id] = f;

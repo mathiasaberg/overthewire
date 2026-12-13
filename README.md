@@ -215,6 +215,18 @@ Panelen **Diplomacy** (N) visar neutralitet, fraktioner och alla nationer. Kartl
   - industri +1 IC: 500 IC-dagar, minst 120 dagar (högst 15 IC per provins)
 - Förloras provinsen innan bygget är klart är investeringen förlorad. AI:n bygger inte provinsbyggen än. Luftvärn och radar kommer med flyget.
 
+## Flyget
+
+Flyget byggs i steg (se `plan/design-flotta-flyg.md` § 2). Steg 1 är klart: flygbaser, flygflottiljer, ombasering och produktion. Uppdrag och luftstrid kommer i nästa steg.
+
+- **Flygbaser** nivå 1–10 (`Province.airBase`): 87 historiska baser 1939 (Berlin, Köln, Uxbridge, Duxford, Le Bourget, Rom, Moskva, Tokyo, Langley …) och fler som provinsbygge (*Air base +1* i provinspanelen, 120 IC-dagar). Varje nivå rymmer en flottilj med full återhämtning; står fler där återhämtar de organisation långsammare (nivå ÷ antal).
+- **Flygtyper** (`packages/data/air_types.json`): jakt, tung jakt, störtbombare, bombare, tung bombare, sjöbombare och transportplan, med luft-, mark-, sjö- och strategiskt anfall, luft- och ytförsvar, fart och räckvidd.
+- **Flottiljer 1939** (`tools/scenarios/world_air.py`): 126 flottiljer för de flesta flygvapnen (se `SOURCES.md`).
+- **Ombasering:** välj flottiljerna (klick på flygcountern, klick igen bläddrar) och högerklicka på en annan flygbas inom räckvidd; flygtiden är avstånd ÷ fart plus en timme. Faller basen flyger flottiljen till närmaste vänliga bas, eller upplöses om ingen finns.
+- **Återhämtning:** organisation +2/h på basen (gånger kapacitetsfaktorn), styrka +2 %/dag.
+- **Produktion:** *Air wings* i produktionspanelen; nya flottiljer ställs på nationens största flygbas med halv organisation.
+- **Kartan och panelen:** flygcounters snett ovanför provinsens divisioner med flygplanssiluett ovanifrån (`apps/web/public/sprites/planes`, genererade av `tools/sprites/planes.py`), antal flottiljer och styrka; flygpanelen visar basen, flottiljerna och en vald flottiljs värden.
+
 ## Flottan
 
 Flottan byggs i steg (se `plan/design-flotta-flyg.md`). Alla fem stegen är klara: flottor som kan seglas, byggas och organiseras, sjöslag, sjöherravälde med konvojer och blockad, trupptransporter och landstigning, samt marin AI. Flyget är nästa stora del.

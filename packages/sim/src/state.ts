@@ -38,6 +38,8 @@ export interface Province {
   fort?: number;
   /** Marinbas 0–10 (flottor kan ligga och repareras här; se naval.ts). */
   navalBase?: number;
+  /** Flygbas, nivå 1–10: rymmer så många flygflottiljer fullt. */
+  airBase?: number;
   /** Var flottor i hamnen ritas: havspunkt vid kusten och riktning ut mot havet (x, y, dx, dy). */
   harbor?: [number, number, number, number];
   /** Angränsande havszoner (kustprovinser). */
@@ -410,7 +412,7 @@ export interface ProductionItem {
 }
 
 /** Provinsbyggen i produktionskön. */
-export type BuildingKind = "fort" | "infra" | "industry";
+export type BuildingKind = "fort" | "infra" | "industry" | "airbase";
 
 /** Råvaror: kol (energi), malm (metall), olja och strategiska material. Se resources.ts. */
 export type Resource = "coal" | "ore" | "oil" | "rare";
@@ -510,6 +512,56 @@ export interface SeaZone {
 
 /** Fartygstypens roll (styr symbol, strid och vad den kan göra). */
 export type ShipRole = "capital" | "carrier" | "cruiser" | "screen" | "submarine" | "transport";
+
+export type AirRole = "fighter" | "heavy_fighter" | "cas" | "tactical" | "strategic" | "naval_bomber" | "transport";
+
+/** En flygplanstyp (flottilj), från air_types.json. */
+export interface AirType {
+  id: string;
+  name: string;
+  /** Kort beteckning på countern, t.ex. FTR. */
+  short: string;
+  role: AirRole;
+  /** Mot andra plan. */
+  airAttack: number;
+  /** Mot mjuka och hårda markmål. */
+  softAttack: number;
+  hardAttack: number;
+  /** Mot fartyg. */
+  navalAttack: number;
+  /** Mot industri och infrastruktur. */
+  strategicAttack: number;
+  /** Mot plan respektive luftvärn. */
+  airDefense: number;
+  surfaceDefense: number;
+  /** km/h och km (räckvidd från basen). */
+  speed: number;
+  range: number;
+  maxOrg: number;
+  cost: number;
+  buildDays: number;
+  manpower: number;
+  /** Olja per insatsdag. */
+  oilUse: number;
+  /** Transportplan: last (senare fallskärmsjägare). */
+  capacity?: number;
+  requires?: string;
+}
+
+/** En flygflottilj (t.ex. JG 26 eller No. 11 Group): en enhet på en flygbas. */
+export interface Wing {
+  id: string;
+  owner: NationTag;
+  name: string;
+  type: string;
+  /** Flygbasen (provins) flottiljen står på. */
+  base: ProvinceId;
+  strength: number;
+  org: number;
+  experience?: number;
+  /** Ombasering pågår: ny bas och när den är framme. */
+  rebase?: { to: ProvinceId; arriveTick: number };
+}
 
 /** En fartygstyp (flottilj), från ship_types.json. */
 export interface ShipType {
@@ -717,4 +769,7 @@ export interface GameState {
   nextFleetSeq?: number;
   seaBattles?: Record<ProvinceId, SeaBattle>;
   seaControl?: SeaControl;
+  airTypes?: Record<string, AirType>;
+  wings?: Record<string, Wing>;
+  nextWingSeq?: number;
 }
