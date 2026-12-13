@@ -36,6 +36,7 @@ import { buildStacks, drawFleetCounter, leadShipType, COUNTER_H, COUNTER_W, draw
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
 import { formatHours, stackActivity, supplyText, unitStatus } from "../status.js";
 import { buildBorders, warBorderPath, landBorderPaths } from "./borders.js";
+import { Minimap, type MinimapHandle } from "./Minimap.js";
 import { computeCountryLabels, drawCities, drawCountryLabels, drawForts, type CountryLabel } from "./labels.js";
 import { MapRenderer, type Camera } from "./renderer.js";
 
@@ -506,6 +507,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   const lastMapIdRef = useRef<string | null>(null);
   const camRef = useRef<Camera>({ cx: 1450, cy: 2850, zoom: 0.6 });
   const sizeRef = useRef({ w: 1, h: 1, dpr: 1 });
+  const minimapRef = useRef<MinimapHandle>(null);
   const hitsRef = useRef<Hit[]>([]);
   const frameRef = useRef(0);
 
@@ -604,6 +606,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       ed.drawOverlay(ctx, editorApi());
       ctx.restore();
     }
+    minimapRef.current?.redraw();
     if (animRef.current) frameRef.current = requestAnimationFrame(draw);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map]);
@@ -1247,6 +1250,24 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       <canvas ref={glRef} className="maplayer" />
       <canvas ref={overlayRef} className="maplayer overlay" />
       <div ref={boxRef} className="selectbox" />
+      {map && !editor && (
+        <Minimap
+          ref={minimapRef}
+          map={map}
+          state={state}
+          view={() => {
+            const cam = camRef.current, { w, h } = sizeRef.current;
+            return { cx: cam.cx, cy: cam.cy, w: w / cam.zoom, h: h / cam.zoom };
+          }}
+          onJump={(x, y) => {
+            camRef.current.cx = x;
+            camRef.current.cy = y;
+            const { w, h } = sizeRef.current;
+            clampCamera(map, camRef.current, w, h);
+            requestDraw();
+          }}
+        />
+      )}
       {!map && !error && <div className="maploading">Loading map…</div>}
       {error && <div className="maploading error">{error}</div>}
       {moveMode && (
