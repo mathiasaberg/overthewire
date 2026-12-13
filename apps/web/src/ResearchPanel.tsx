@@ -60,11 +60,12 @@ export function ResearchPanel({
   };
 
   return (
-    <div className="prodpanel researchpanel" role="dialog" aria-label="Research">
+    <div className="prodpanel mainpanel researchpanel" role="dialog" aria-label="Research">
       <button className="closex" onClick={onClose} aria-label="Close">
         ×
       </button>
       <h2>Research</h2>
+      <div className="panelbody">
       <div className="icline">
         <strong>
           {r.active.length} / {slots} slots
@@ -171,6 +172,7 @@ export function ResearchPanel({
           );
         })}
       </ul>
+      </div>
     </div>
   );
 }

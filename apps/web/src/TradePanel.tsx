@@ -59,11 +59,12 @@ export function TradePanel({
   });
 
   return (
-    <div className="prodpanel" role="dialog" aria-label="Resources and trade">
+    <div className="prodpanel mainpanel" role="dialog" aria-label="Resources and trade">
       <button className="closex" onClick={onClose} aria-label="Close">
         ×
       </button>
       <h2>Resources &amp; trade</h2>
+      <div className="panelbody">
       {econ && (econ.industryFactor ?? 1) < 0.999 && (
         <p className="prodnote warn">
           Industry runs at {Math.round((econ.industryFactor ?? 1) * 100)}%: not enough{" "}
@@ -216,6 +217,7 @@ export function TradePanel({
         hold (see the Naval map, B); enemy raiders on the way sink part of the cargo. Without a sea route it goes overland,
         through land not held by either side&apos;s enemies. War between the partners ends the agreement.
       </p>
+      </div>
     </div>
   );
 }

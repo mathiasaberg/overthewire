@@ -19,6 +19,22 @@ export function App() {
   // Valet på kartan (för Armies-fönstret) och begäran om att välja divisioner därifrån.
   const [selection, setSelection] = useState<UnitId[]>([]);
   const [help, setHelp] = useState(false);
+  // Stora fönster: produktion, forskning, handel, diplomati och arméer fyller kartytan (sparas).
+  const [bigPanels, setBigPanelsState] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("otw.bigPanels") !== "0";
+    } catch {
+      return true;
+    }
+  });
+  const setBigPanels = (on: boolean) => {
+    setBigPanelsState(on);
+    try {
+      localStorage.setItem("otw.bigPanels", on ? "1" : "0");
+    } catch {
+      /* ignorera */
+    }
+  };
   const [selectRequest, setSelectRequest] = useState<{ ids: UnitId[]; n: number } | null>(null);
   const armiesOpen = panel === "armies";
   const prodOpen = panel === "production";
@@ -110,9 +126,9 @@ export function App() {
   const enemies = state.wars.filter(([a, b]) => a === you.nation || b === you.nation).map(([a, b]) => (a === you.nation ? b : a));
   const hasEvent = state.pendingEvents.some((p) => p.nation === you.nation);
   return (
-    <div className="game">
+    <div className={`game${bigPanels ? " bigpanels" : ""}`}>
       <header className="topbar">
-        <GameMenu onSave={() => game.send({ type: "save" })} onHelp={() => setHelp(true)} />
+        <GameMenu onSave={() => game.send({ type: "save" })} onHelp={() => setHelp(true)} bigPanels={bigPanels} onBigPanels={setBigPanels} />
         <span className="nation">
           <span className="flag" style={{ background: state.nations[you.nation]?.color }} />
           <strong>{state.nations[you.nation]?.name}</strong>
@@ -341,7 +357,7 @@ function Clock({
 }
 
 /** Spelmenyn bakom en ikon längst till vänster: spara, kortkommandon och lämna spelet. */
-function GameMenu({ onSave, onHelp }: { onSave: () => void; onHelp: () => void }) {
+function GameMenu({ onSave, onHelp, bigPanels, onBigPanels }: { onSave: () => void; onHelp: () => void; bigPanels: boolean; onBigPanels: (on: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -363,6 +379,9 @@ function GameMenu({ onSave, onHelp }: { onSave: () => void; onHelp: () => void }
         <div className="menudrop" role="menu">
           <button role="menuitem" onClick={() => (onSave(), setOpen(false))}>
             Save game
+          </button>
+          <button role="menuitemcheckbox" aria-checked={bigPanels} onClick={() => (onBigPanels(!bigPanels), setOpen(false))} title="Production, research, trade, diplomacy and armies fill the map area">
+            {bigPanels ? "✓ " : ""}Large windows
           </button>
           <button role="menuitem" onClick={() => (onHelp(), setOpen(false))}>
             Keyboard shortcuts

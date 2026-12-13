@@ -163,11 +163,12 @@ export function ArmiesPanel({
   };
 
   return (
-    <div className="prodpanel armiespanel" role="dialog" aria-label="Armies">
+    <div className="prodpanel mainpanel armiespanel" role="dialog" aria-label="Armies">
       <button className="closex" onClick={onClose} aria-label="Close">
         ×
       </button>
       <h2>Armies</h2>
+      <div className="panelbody">
       <p className="prodnote">
         A general gives his army +{Math.round(SKILL_BONUS * 100)}% fire and protection per skill level, plus his traits. Corps commanders lead{" "}
         {COMMAND_LIMIT[1]} divisions at full effect, army commanders {COMMAND_LIMIT[2]} and army group commanders {COMMAND_LIMIT[3]}; beyond that the
@@ -228,6 +229,7 @@ export function ArmiesPanel({
           </tbody>
         </table>
       )}
+      </div>
     </div>
   );
 }

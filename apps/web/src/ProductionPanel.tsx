@@ -76,11 +76,12 @@ export function ProductionPanel({
   const targetDays = econ?.supplyTargetDays ?? 30;
 
   return (
-    <div className="prodpanel" role="dialog" aria-label="Production">
+    <div className="prodpanel mainpanel" role="dialog" aria-label="Production">
       <button className="closex" onClick={onClose} aria-label="Close">
         ×
       </button>
       <h2>Production</h2>
+      <div className="panelbody">
 
       <div className="icline">
         <strong>{ic} IC</strong>
@@ -361,6 +362,7 @@ export function ProductionPanel({
         Each order takes at most cost ÷ build time IC per day, so several divisions are built in parallel. New divisions
         deploy in {where ? state.provinces[where]?.name : "– (no safe province!)"} and need a few days to organise.
       </p>
+      </div>
     </div>
   );
 }

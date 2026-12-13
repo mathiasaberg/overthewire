@@ -71,11 +71,12 @@ export function DiplomacyPanel({
     });
 
   return (
-    <div className="prodpanel diplopanel" role="dialog" aria-label="Diplomacy">
+    <div className="prodpanel mainpanel diplopanel" role="dialog" aria-label="Diplomacy">
       <button className="closex" onClick={onClose} aria-label="Close">
         ×
       </button>
       <h2>Diplomacy</h2>
+      <div className="panelbody">
 
       <div className="diplome">
         <div>
@@ -273,6 +274,7 @@ export function DiplomacyPanel({
           })}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

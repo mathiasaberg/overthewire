@@ -616,6 +616,7 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
   .mapwrap:has(.sidepanel) .maptools, .mapwrap:has(.sidepanel) .supplylegend { left: 308px; }
   .mapwrap:has(.sidepanel) .unitview, .mapwrap:has(.sidepanel) .battleview { left: 312px; right: auto; }
   .mainarea:has(.sidepanel) > .prodpanel { left: 312px; width: min(520px, calc(100% - 324px)); }
+  .game.bigpanels .mainarea:has(.sidepanel) > .mainpanel { left: 312px; width: auto; }
 }
 
 /* --- Arméer och generaler -------------------------------------------------- */
@@ -726,3 +727,11 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 
 /* Samordnad ankomst i sidopanelen. */
 .synccheck { display: flex; align-items: center; gap: 6px; margin: 0 10px 6px; font-size: 0.9em; cursor: pointer; }
+
+/* Stora fönster (spelmenyn): huvudpanelerna fyller kartytan och innehållet flödar i spalter. */
+.game.bigpanels .mainarea > .mainpanel {
+  left: 12px; right: 12px; top: 8px; bottom: 12px; width: auto; max-height: none;
+}
+.game.bigpanels .mainarea > .mainpanel .panelbody { column-width: 520px; column-gap: 32px; column-rule: 1px solid rgba(43, 42, 36, 0.15); }
+.game.bigpanels .mainarea > .mainpanel .panelbody > * { break-inside: avoid; }
+.game.bigpanels .mainarea > .mainpanel .panelbody > h3 { break-after: avoid; }
