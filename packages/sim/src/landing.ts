@@ -1,0 +1,206 @@
+/**
+ * Flottan, steg 4: trupptransporter och landstigning.
+ *
+ * - **Lastning** (embark): divisioner i en hamn där en egen flotta med transporter ligger går
+ *   ombord, en division per transportflottilj (kapaciteten). Ombord finns de i fleet.cargo och
+ *   inte i state.units – de strider inte, förbrukar inget och syns som en siffra på countern.
+ * - **Lossning** (disembark): i hamnen, eller från en havszon till en angränsande kustprovins.
+ *   - Egen, allierad eller med passage: divisionerna går iland (organisationen ×0,7 från havet).
+ *   - Fientlig men tom: landstigningen tar provinsen direkt (organisationen ×0,5).
+ *   - Fientlig med försvarare: divisionerna ligger kvar i havszonen och anfaller kusten
+ *     (Unit.landing). Striden är en vanlig strid med straff för anfall från havet
+ *     (AMPHIBIOUS_FACTOR, mindre för bergsdivisioner) och stöd av kustbombardemang från egna
+ *     fartyg i zonen (se combat.ts). Vinner de går de iland; stannar anfallet går de ombord
+ *     igen om flottan är kvar, annars går de förlorade.
+ * - En transportflotta som förlorar fartyg i sjöslag förlorar lasten som inte längre får plats.
+ *   Medan trupper landstiger kan flottan inte segla iväg.
+ */
+import { atWar, hasAccess } from "./diplomacy.js";
+import { allied } from "./factions.js";
+import { inBattle } from "./combat.js";
+import { isSeaZone, shipTypeOf } from "./naval.js";
+import { captureIfHostile, type SimEvent } from "./tick.js";
+import type { Fleet, GameState, NationTag, ProvinceId, Unit, UnitId } from "./state.js";
+
+/** Anfallarnas eld vid landstigning (bergsdivisioner, vana vid svår terräng, något bättre). */
+export const AMPHIBIOUS_FACTOR = 0.5;
+export const AMPHIBIOUS_FACTOR_MOUNTAIN = 0.65;
+/** Organisation kvar efter landstigning på vänlig respektive tom fientlig kust. */
+const LAND_ORG_FRIENDLY = 0.7;
+const LAND_ORG_HOSTILE = 0.5;
+/** Kustbombardemangets andel av fartygens värde (läggs till anfallarnas eld). */
+export const SHORE_BOMBARD_FACTOR = 0.5;
+
+/** Antal divisioner flottan kan bära (transportflottiljer med styrka kvar). */
+export function fleetCapacity(state: GameState, f: Fleet): number {
+  let c = 0;
+  for (const s of f.ships) if (s.strength > 0) c += shipTypeOf(state, s)?.capacity ?? 0;
+  return c;
+}
+
+export function amphibiousFactor(state: GameState, u: Unit): number {
+  return state.unitTypes[u.type]?.symbol === "mountain" ? AMPHIBIOUS_FACTOR_MOUNTAIN : AMPHIBIOUS_FACTOR;
+}
+
+/** Kustbombardemang för en anfallande sida från egna (och allierade) fartyg i zonerna anfallet kommer från. */
+export function shoreBombardment(state: GameState, attackers: Unit[]): number {
+  const zones = new Set(attackers.filter((u) => u.landing).map((u) => u.location));
+  if (zones.size === 0) return 0;
+  const side = attackers[0]!.owner;
+  let sum = 0;
+  for (const f of Object.values(state.fleets ?? {})) {
+    if (!zones.has(f.location) || f.retreating || !(f.owner === side || allied(state, f.owner, side))) continue;
+    for (const s of f.ships) sum += (shipTypeOf(state, s)?.shoreBombard ?? 0) * (s.strength / 100);
+  }
+  return sum * SHORE_BOMBARD_FACTOR;
+}
+
+/** Kustprovinser flottan kan lossa i härifrån: hamnen den ligger i, eller zonens kuster. */
+export function landingTargets(state: GameState, f: Fleet): ProvinceId[] {
+  if (!isSeaZone(state, f.location)) return [f.location];
+  return [...(state.seaZones?.[f.location]?.coasts ?? [])].filter((p) => state.provinces[p]).sort();
+}
+
+function ownFleet(state: GameState, tag: NationTag, id: string): Fleet | string {
+  const f = state.fleets?.[id];
+  if (!f) return "Unknown fleet";
+  if (f.owner !== tag) return "That fleet is not yours";
+  return f;
+}
+
+/** Divisioner som går iland från flottan i zonen just nu. */
+export function landingUnits(state: GameState, f: Fleet): Unit[] {
+  return Object.values(state.units).filter((u) => u.landing?.fleet === f.id && u.location === f.location);
+}
+
+/** Lastning: divisionerna i hamnen går ombord. */
+export function embark(state: GameState, tag: NationTag, fleetId: string, unitIds: UnitId[]): string | null {
+  const f = ownFleet(state, tag, fleetId);
+  if (typeof f === "string") return f;
+  if (isSeaZone(state, f.location)) return "The fleet must be in port to take troops aboard";
+  if (inSeaBattleLike(state, f)) return "The fleet is in battle";
+  const units = [...new Set(unitIds)].map((id) => state.units[id]);
+  if (units.length === 0 || units.some((u) => !u)) return "Unknown division";
+  for (const u of units as Unit[]) {
+    if (u.owner !== tag) return "That division is not yours";
+    if (u.location !== f.location) return `${u.name} is not in ${state.provinces[f.location]?.name ?? "port"}`;
+    if (inBattle(state, u.id)) return `${u.name} is in battle`;
+  }
+  const room = fleetCapacity(state, f) - (f.cargo?.length ?? 0);
+  if (room <= 0) return fleetCapacity(state, f) === 0 ? "The fleet has no transports" : "The transports are full";
+  if (units.length > room) return `Room for ${room} more division${room === 1 ? "" : "s"}`;
+  f.cargo ??= [];
+  for (const u of units as Unit[]) {
+    u.path = [];
+    u.progress = 0;
+    u.entrench = 0;
+    delete state.units[u.id];
+    f.cargo.push(u);
+  }
+  f.cargo.sort((a, b) => (a.id < b.id ? -1 : 1));
+  return null;
+}
+
+function inSeaBattleLike(state: GameState, f: Fleet): boolean {
+  return !!state.seaBattles?.[f.location] && !f.retreating;
+}
+
+/** Varför flottan inte kan lossa i provinsen, eller null. */
+export function disembarkBlocker(state: GameState, f: Fleet, province: ProvinceId): string | null {
+  if (!f.cargo?.length) return "There are no troops aboard";
+  if (f.path.length > 0) return "Stop the fleet first";
+  if (inSeaBattleLike(state, f)) return "The fleet is in battle";
+  const p = state.provinces[province];
+  if (!p) return "Unknown province";
+  if (!landingTargets(state, f).includes(province)) return `${p.name} is not on this coast`;
+  const c = p.controller;
+  const friendly = c === f.owner || allied(state, f.owner, c) || hasAccess(state, f.owner, c);
+  if (!friendly && !atWar(state, f.owner, c)) return `We are not at war with ${state.nations[c]?.name ?? c}`;
+  return null;
+}
+
+/** Lossning eller landstigning. */
+export function disembark(state: GameState, tag: NationTag, fleetId: string, province: ProvinceId, events: SimEvent[]): string | null {
+  const f = ownFleet(state, tag, fleetId);
+  if (typeof f === "string") return f;
+  const blocked = disembarkBlocker(state, f, province);
+  if (blocked) return blocked;
+  const p = state.provinces[province]!;
+  const troops = f.cargo!;
+  f.cargo = undefined;
+  const hostile = atWar(state, tag, p.controller);
+  const defended = Object.values(state.units).some((u) => u.location === province && atWar(state, tag, u.owner));
+  if (hostile && defended) {
+    // Anfall från havet: divisionerna ligger i zonen och anfaller kusten.
+    for (const u of troops) {
+      u.location = f.location;
+      u.path = [province];
+      u.progress = 0;
+      u.landing = { fleet: f.id };
+      state.units[u.id] = u;
+    }
+    return null;
+  }
+  for (const u of troops) {
+    const maxOrg = state.unitTypes[u.type]?.maxOrg ?? u.org;
+    const inPort = !isSeaZone(state, f.location);
+    u.org = Math.min(u.org, maxOrg) * (inPort ? 1 : hostile ? LAND_ORG_HOSTILE : LAND_ORG_FRIENDLY);
+    u.location = province;
+    u.path = [];
+    u.progress = 0;
+    state.units[u.id] = u;
+  }
+  if (hostile) captureIfHostile(state, tag, p, events);
+  return null;
+}
+
+/**
+ * Varje timme, före förflyttningen: divisioner som landstiger går iland när kusten är fri,
+ * och går ombord igen (eller går förlorade) när anfallet stannat.
+ */
+export function processLandings(state: GameState, events: SimEvent[]) {
+  for (const id of Object.keys(state.units).sort()) {
+    const u = state.units[id];
+    if (!u?.landing) continue;
+    const target = u.path[0];
+    const fleet = state.fleets?.[u.landing.fleet];
+    if (target === undefined) {
+      // Anfallet har stannat: tillbaka ombord om flottan är kvar och har plats.
+      delete state.units[id];
+      u.landing = undefined;
+      if (fleet && fleet.location === u.location && (fleet.cargo?.length ?? 0) < fleetCapacity(state, fleet)) {
+        (fleet.cargo ??= []).push(u);
+      } else {
+        events.push({ type: "unitDestroyed", unitId: id, owner: u.owner, name: u.name, province: u.location });
+      }
+      continue;
+    }
+    const enemies = Object.values(state.units).some((o) => o.location === target && !o.landing && atWar(state, u.owner, o.owner));
+    if (enemies) continue;
+    const p = state.provinces[target];
+    if (!p) continue;
+    const from = u.location;
+    u.location = target;
+    u.path = [];
+    u.progress = 0;
+    u.landing = undefined;
+    events.push({ type: "unitMoved", unitId: id, from, to: target });
+    captureIfHostile(state, u.owner, p, events);
+  }
+}
+
+/** Efter förluster i sjöslag: last som inte längre får plats går förlorad. */
+export function loseExcessCargo(state: GameState, f: Fleet, events: { push(e: SimEvent): unknown }, sunk = false) {
+  if (!f.cargo?.length) return;
+  const keep = sunk ? 0 : fleetCapacity(state, f);
+  while (f.cargo.length > keep) {
+    const u = f.cargo.pop()!;
+    events.push({ type: "unitDestroyed", unitId: u.id, owner: u.owner, name: u.name, province: f.location });
+  }
+  if (f.cargo.length === 0) f.cargo = undefined;
+}
+
+/** Landstiger trupper från flottan just nu (då kan den inte segla iväg)? */
+export function troopsLanding(state: GameState, f: Fleet): boolean {
+  return landingUnits(state, f).length > 0;
+}

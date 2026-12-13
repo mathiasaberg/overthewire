@@ -11,6 +11,10 @@ import {
   step,
   warScore,
   newFleet,
+  fleetCapacity,
+  loseExcessCargo,
+  SHORE_BOMBARD_FACTOR,
+  fireAt,
   computeSeaControl,
   blockaded,
   seaRoute,
@@ -1629,6 +1633,88 @@ describe("flottan: grund", () => {
     s.provinces.b!.controller = "POL";
     run(s, 24);
     for (const f of Object.values(s.fleets!)) expect(f.location).toBe("S1");
+  });
+
+  describe("transporter och landstigning", () => {
+    const transport = { id: "transport", name: "Transport Flotilla", short: "TP", role: "transport" as const, seaAttack: 0, subAttack: 0, convoyAttack: 0, shoreBombard: 0, airAttack: 1, seaDefense: 2, airDefense: 1, detection: 1, visibility: 20, speed: 30, range: 4000, maxOrg: 20, cost: 300, buildDays: 90, manpower: 0.2, oilUse: 0.5, capacity: 1 };
+    function landState() {
+      const s = navalState();
+      s.shipTypes!.transport = transport;
+      s.humanNations = ["GER", "POL"];
+      s.wars = [["GER", "POL"]];
+      const f = Object.values(s.fleets!)[0]!;
+      f.ships.push({ id: "t1", type: "transport", name: "Transporter 1", strength: 100, org: 20 }, { id: "t2", type: "transport", name: "Transporter 2", strength: 100, org: 20 });
+      addUnit(s, "g1", "GER", "b");
+      addUnit(s, "g2", "GER", "b");
+      addUnit(s, "g3", "GER", "b");
+      return { s, f };
+    }
+
+    it("lastning efter kapacitet; ombord finns divisionerna inte på kartan", () => {
+      const { s, f } = landState();
+      expect(fleetCapacity(s, f)).toBe(2);
+      expect(applyOrder(s, "GER", { type: "embark", fleetId: f.id, unitIds: ["g1", "g2", "g3"] }).ok).toBe(false);
+      expect(applyOrder(s, "GER", { type: "embark", fleetId: f.id, unitIds: ["g1", "g2"] }).ok).toBe(true);
+      expect(s.units.g1).toBeUndefined();
+      expect(f.cargo!.map((u) => u.id)).toEqual(["g1", "g2"]);
+      // Transporterna kan inte delas av med trupper ombord.
+      expect(applyOrder(s, "GER", { type: "splitFleet", fleetId: f.id, shipIds: ["t1"] }).ok).toBe(false);
+    });
+
+    it("landstigning på tom fientlig kust tar provinsen", () => {
+      const { s, f } = landState();
+      applyOrder(s, "GER", { type: "embark", fleetId: f.id, unitIds: ["g1"] });
+      f.location = "S2";
+      expect(applyOrder(s, "GER", { type: "disembark", fleetId: f.id, province: "b" }).ok).toBe(false); // inte vid den kusten
+      expect(applyOrder(s, "GER", { type: "disembark", fleetId: f.id, province: "y" }).ok).toBe(true);
+      expect(s.units.g1!.location).toBe("y");
+      expect(s.units.g1!.org).toBeCloseTo(30, 5); // halva organisationen
+      expect(s.provinces.y!.controller).toBe("GER");
+    });
+
+    it("landstigning mot försvarare: strid från havet med straff och kustbombardemang; vinnaren går iland", () => {
+      const { s, f } = landState();
+      applyOrder(s, "GER", { type: "embark", fleetId: f.id, unitIds: ["g1", "g2"] });
+      f.location = "S2";
+      const pol = addUnit(s, "p1", "POL", "y");
+      pol.strength = 20;
+      pol.org = 5;
+      expect(applyOrder(s, "GER", { type: "disembark", fleetId: f.id, province: "y" }).ok).toBe(true);
+      expect(s.units.g1!.location).toBe("S2");
+      expect(s.units.g1!.landing).toEqual({ fleet: f.id });
+      expect(f.cargo).toBeUndefined();
+      // Flottan kan inte segla iväg medan trupperna landstiger.
+      expect(applyOrder(s, "GER", { type: "moveFleet", fleetId: f.id, to: "S1" }).ok).toBe(false);
+      step(s);
+      const b = s.battles.y!;
+      expect(b.attackers).toEqual(["g1", "g2"]);
+      const r = battleReport(s, b);
+      expect(r.attackers.units[0]!.fire).toBeLessThan(fireAt(s, s.units.g1!, 1) * 0.6);
+      expect(r.attackers.bombard).toBeCloseTo((6 + 1) * SHORE_BOMBARD_FACTOR, 5); // slagskeppet och jagarna i zonen
+      run(s, 48);
+      expect(s.units.p1?.location === "y").toBe(false);
+      expect(s.units.g1!.location).toBe("y");
+      expect(s.units.g1!.landing).toBeUndefined();
+      expect(s.provinces.y!.controller).toBe("GER");
+    });
+
+    it("ett anfall som stannar går ombord igen; en sänkt transportflotta tar lasten med sig", () => {
+      const { s, f } = landState();
+      applyOrder(s, "GER", { type: "embark", fleetId: f.id, unitIds: ["g1"] });
+      f.location = "S2";
+      const pol = addUnit(s, "p1", "POL", "y");
+      pol.strength = 100;
+      applyOrder(s, "GER", { type: "disembark", fleetId: f.id, province: "y" });
+      s.units.g1!.org = 0.1;
+      run(s, 3);
+      expect(s.units.g1).toBeUndefined();
+      expect(f.cargo?.map((u) => u.id)).toEqual(["g1"]);
+      const events: SimEvent[] = [];
+      f.ships = f.ships.filter((x) => x.type !== "transport");
+      loseExcessCargo(s, f, events);
+      expect(f.cargo).toBeUndefined();
+      expect(events.some((e) => e.type === "unitDestroyed")).toBe(true);
+    });
   });
 
   describe("sjöslag", () => {

@@ -18407,6 +18407,127 @@
      "name": "Sri Ayudhya-klassen"
     }
    ]
+  },
+  {
+   "owner": "ENG",
+   "name": "Sea Transport Service",
+   "base": "portsmouth",
+   "ships": [
+    {
+     "type": "transport",
+     "name": "1st Transport Flotilla"
+    },
+    {
+     "type": "transport",
+     "name": "2nd Transport Flotilla"
+    },
+    {
+     "type": "transport",
+     "name": "3rd Transport Flotilla"
+    },
+    {
+     "type": "transport",
+     "name": "4th Transport Flotilla"
+    }
+   ]
+  },
+  {
+   "owner": "GER",
+   "name": "Seetransportflottille",
+   "base": "flensburg",
+   "ships": [
+    {
+     "type": "transport",
+     "name": "1. Seetransportstaffel"
+    },
+    {
+     "type": "transport",
+     "name": "2. Seetransportstaffel"
+    },
+    {
+     "type": "transport",
+     "name": "3. Seetransportstaffel"
+    }
+   ]
+  },
+  {
+   "owner": "JAP",
+   "name": "Senpaku Butai",
+   "base": "hiroshima",
+   "ships": [
+    {
+     "type": "transport",
+     "name": "Dai-ichi Yusō Sentai"
+    },
+    {
+     "type": "transport",
+     "name": "Dai-ni Yusō Sentai"
+    },
+    {
+     "type": "transport",
+     "name": "Dai-san Yusō Sentai"
+    },
+    {
+     "type": "transport",
+     "name": "Dai-yon Yusō Sentai"
+    }
+   ]
+  },
+  {
+   "owner": "USA",
+   "name": "Naval Transportation Service",
+   "base": "washington_d_c",
+   "ships": [
+    {
+     "type": "transport",
+     "name": "Transport Division 1"
+    },
+    {
+     "type": "transport",
+     "name": "Transport Division 2"
+    }
+   ]
+  },
+  {
+   "owner": "ITA",
+   "name": "Trasporti Militari",
+   "base": "naples",
+   "ships": [
+    {
+     "type": "transport",
+     "name": "1° Gruppo Trasporti"
+    },
+    {
+     "type": "transport",
+     "name": "2° Gruppo Trasporti"
+    }
+   ]
+  },
+  {
+   "owner": "FRA",
+   "name": "Transports Maritimes",
+   "base": "marseille",
+   "ships": [
+    {
+     "type": "transport",
+     "name": "1re Flottille de Transport"
+    },
+    {
+     "type": "transport",
+     "name": "2e Flottille de Transport"
+    }
+   ]
+  },
+  {
+   "owner": "SOV",
+   "name": "Transportny Otryad",
+   "base": "sevastopol",
+   "ships": [
+    {
+     "type": "transport",
+     "name": "1-y Transportny Otryad"
+    }
+   ]
   }
  ]
 }

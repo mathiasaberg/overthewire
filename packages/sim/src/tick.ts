@@ -2,6 +2,7 @@ import { runAI } from "./ai.js";
 import { checkCapitulations } from "./capitulation.js";
 import { leaderOrgRecovery, maintainArmies, runAIArmies } from "./leaders.js";
 import { evictFleets, moveFleets } from "./naval.js";
+import { processLandings } from "./landing.js";
 import { computeSeaControl } from "./seacontrol.js";
 import { recoverShips, repairShips, resolveSeaBattles, type SeaEvent } from "./seabattle.js";
 import { brigadeOf, ENTRENCH_DAYS, inBattle, resolveBattles } from "./combat.js";
@@ -12,7 +13,7 @@ import { atWar, canEnter, isHostile } from "./diplomacy.js";
 import { allied, processDiplo } from "./factions.js";
 import { stepHours } from "./pathfinding.js";
 import { statsOf } from "./research.js";
-import type { DiploRequest, GameState, NationTag, ProvinceId, Trade, UnitId, BuildingKind } from "./state.js";
+import type { DiploRequest, GameState, NationTag, Province, ProvinceId, Trade, UnitId, BuildingKind } from "./state.js";
 import { HOURS_PER_DAY } from "./time.js";
 import { computeSupply, supplyAt } from "./supply.js";
 
@@ -55,6 +56,19 @@ export type SimEvent =
   | SeaEvent
   | { type: "newDay"; tick: number };
 
+/** Tar provinsen om den är fientlig (en allierads land som befrias återgår till ägaren). */
+export function captureIfHostile(state: GameState, by: NationTag, target: Province, events: SimEvent[]) {
+  if (!isHostile(state, by, target)) return;
+  const previous = target.controller;
+  const owner = target.owner;
+  target.controller = owner !== by && !state.capitulated.includes(owner) && allied(state, owner, by) ? owner : by;
+  events.push({ type: "provinceCaptured", province: target.id, by, from: previous });
+  // Den som förlorar eget land släpper (icke-fast) återhållsamhet mot angriparen.
+  if (target.owner === previous && state.aiHold?.length) {
+    state.aiHold = state.aiHold.filter((h) => h.firm || h.defensive || !(h.nation === previous && h.against === by));
+  }
+}
+
 /** Organisation som återhämtas per timme utanför strid, vid full försörjning. */
 const ORG_RECOVERY = 1.5;
 /** Organisation som går förlorad per timme helt utan försörjning. */
@@ -77,6 +91,9 @@ export function step(state: GameState): SimEvent[] {
   // 1. Strider.
   resolveBattles(state, events);
 
+  // 1b. Landstigningar: trupper går iland när kusten är fri, eller ombord igen.
+  processLandings(state, events);
+
   // 2a. Flottorna rör sig mellan havszoner och hamnar.
   moveFleets(state);
   // 2b. Sjöslag: upptäckt och strid i havszonerna, sedan återhämtning utanför strid.
@@ -96,7 +113,7 @@ export function step(state: GameState): SimEvent[] {
   for (const u of Object.values(state.units)) addOccupant(u.location, u.owner, 1);
   for (const id of Object.keys(state.units).sort()) {
     const unit = state.units[id];
-    if (!unit) continue;
+    if (!unit || unit.landing) continue; // landstigning sköts av processLandings
     const next = unit.path[0];
     if (next === undefined) continue;
     const from = state.provinces[unit.location];
@@ -121,20 +138,7 @@ export function step(state: GameState): SimEvent[] {
     unit.path.shift();
     unit.progress = 0;
     events.push({ type: "unitMoved", unitId: id, from: from.id, to: next });
-    if (isHostile(state, unit.owner, target)) {
-      const previous = target.controller;
-      // En allierads land som befrias återgår till ägaren.
-      const owner = target.owner;
-      target.controller =
-        owner !== unit.owner && !state.capitulated.includes(owner) && allied(state, owner, unit.owner)
-          ? owner
-          : unit.owner;
-      events.push({ type: "provinceCaptured", province: next, by: unit.owner, from: previous });
-      // Den som förlorar eget land släpper (icke-fast) återhållsamhet mot angriparen.
-      if (target.owner === previous && state.aiHold?.length) {
-        state.aiHold = state.aiHold.filter((h) => h.firm || h.defensive || !(h.nation === previous && h.against === unit.owner));
-      }
-    }
+    captureIfHostile(state, unit.owner, target, events);
   }
 
   // 3. Försörjning: återhämtning, påfyllning och förslitning.

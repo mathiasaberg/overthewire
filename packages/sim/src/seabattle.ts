@@ -18,6 +18,7 @@ import { atWar } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { canDock, findSeaPath, isSeaZone, nearestBase, shipTypeOf } from "./naval.js";
 import { nextRandom } from "./rng.js";
+import { loseExcessCargo } from "./landing.js";
 import type { Fleet, GameState, NationTag, ProvinceId, SeaBattle, Ship } from "./state.js";
 
 /** Nämnaren i upptäcktschansen (upptäckt × synlighet / DETECT_DIVISOR). */
@@ -227,6 +228,8 @@ export function resolveSeaBattles(state: GameState, events: { push(e: SeaEvent):
             }
           }
           f.ships = f.ships.filter((s) => s.strength > 0);
+          // Sänkta transporter tar med sig lasten som inte längre får plats.
+          loseExcessCargo(state, f, events as { push(e: never): unknown }, f.ships.length === 0);
           if (f.ships.length === 0) delete state.fleets![f.id];
           else if (fleetOrg(state, f) < SEA_RETREAT_ORG) {
             retreat(state, f);

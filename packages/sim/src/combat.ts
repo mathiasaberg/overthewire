@@ -12,6 +12,7 @@
  * - Försvarare med slut på organisation retirerar till en egen grannprovins. Finns ingen
  *   sådan är de inringade och förintas. Anfallare med slut på organisation avbryter anfallet.
  */
+import { amphibiousFactor, shoreBombardment } from "./landing.js";
 import { leaderFire, leaderProtection } from "./leaders.js";
 import { atWar, hasAccess } from "./diplomacy.js";
 import { nextRandom } from "./rng.js";
@@ -166,6 +167,8 @@ export interface SideReport {
   combinedArms: boolean;
   /** Eld efter alla modifierare. */
   fire: number;
+  /** Kustbombardemang från egna fartyg (landstigning), ingår i fire. */
+  bombard: number;
 }
 
 export interface BattleReport {
@@ -208,7 +211,7 @@ export function battleReport(state: GameState, b: Battle): BattleReport {
   const side = (units: Unit[], targetSoftness: number, attacking: boolean) => {
     const list = units.map((u) => {
       const river = attacking && crossesRiver(state, u.location, b.province);
-      const riverFactor = river ? 1 - (1 - RIVER_ATTACK_FACTOR) * (brigadeOf(state, u)?.riverFactor ?? 1) : 1;
+      const riverFactor = river ? 1 - (1 - RIVER_ATTACK_FACTOR) * (brigadeOf(state, u)?.riverFactor ?? 1) : u.landing && attacking ? amphibiousFactor(state, u) : 1;
       const t = statsOf(state, u);
       return {
         id: u.id,
@@ -220,8 +223,10 @@ export function battleReport(state: GameState, b: Battle): BattleReport {
     });
     const rawFire = list.reduce((s, x) => s + x.fire, 0);
     const mods = sideModifiers(state, units);
-    const fire = rawFire * mods.stacking * (mods.combinedArms ? 1 + COMBINED_ARMS_BONUS : 1);
-    return { units: list, softness: attacking ? softA : softD, rawFire, fire, ...mods };
+    // Kustbombardemang från egna fartyg stöder en landstigning.
+    const bombard = attacking ? shoreBombardment(state, units) : 0;
+    const fire = rawFire * mods.stacking * (mods.combinedArms ? 1 + COMBINED_ARMS_BONUS : 1) + bombard;
+    return { units: list, softness: attacking ? softA : softD, rawFire, fire, bombard, ...mods };
   };
   const A = side(attackers, softD, true);
   const D = side(defenders, softA, false);

@@ -25,6 +25,8 @@ import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
 /** Nivå som funktion av antal steg från hemlandet. */
 const LEVEL_BY_HOPS = [1, 1, 1, 0.85, 0.7, 0.55, 0.4];
 const FAR_LEVEL = 0.3;
+/** Försörjning för divisioner som landstiger (från fartygen). */
+export const LANDING_SUPPLY = 0.5;
 /** Tak för försörjningen om huvudstaden är förlorad. */
 const NO_CAPITAL_CAP = 0.6;
 
@@ -209,6 +211,8 @@ function nationSupply(
 
 /** Försörjningsnivå 0–1 där enheten står (0 om den står på mark nationen inte kontrollerar). */
 export function supplyAt(state: GameState, unit: Unit): number {
+  // Landstigning: försörjs från fartygen, halvt.
+  if (unit.landing) return LANDING_SUPPLY;
   const level = state.supply?.[unit.owner]?.[unit.location] ?? 0;
   if (level <= 0) return 0;
   // Räcker inte nationens förnödenhetslager når bara en del fram (lägst 25 %: enheterna

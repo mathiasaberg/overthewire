@@ -1827,6 +1827,7 @@ function drawOverlay(
         inPort: !state.seaZones?.[loc],
         submarine: lead?.role === "submarine",
         sprite: lead ? shipSprite(lead.id) : undefined,
+        troops: fleets.reduce((n, f) => n + (f.cargo?.length ?? 0), 0),
       });
       // Pil mot nästa nod för flottor på väg (egna och allierade alltid, andra intill egna enheter).
       const moving = fleets.find((f) => f.path.length > 0);

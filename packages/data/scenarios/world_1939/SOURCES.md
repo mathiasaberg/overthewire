@@ -43,6 +43,7 @@ Startdatum 1 september 1939. Stridsordningen genereras av `tools/scenarios/world
 - Kapitalfartyg (slagskepp, slagkryssare) och hangarfartyg är egna namngivna flottiljer med den status de hade i september 1939. Fartyg som togs i tjänst senare (Bismarck, Tirpitz, Littorio, Vittorio Veneto, Yamato, Shōkaku, Wasp …) finns inte från start.
 - Kryssare är grupperade i eskadrar, jagare och ubåtar i flottiljer; antalet flottiljer är avvägt mot flottornas storlek (Royal Navy och US Navy störst, sedan Japan, Frankrike och Italien), inte ett fartyg per flottilj.
 - Fördelningen på baser följer huvuddragen (Home Fleet i Scapa Flow, Mediterranean Fleet i Alexandria, US Battle Force på västkusten, Rengō Kantai i Kure osv.) och är förenklad. Tyska fickslagskepp räknas som tunga kryssare; svenska, finska och norska pansarskepp likaså.
+- Trupptransporter (en division per flottilj) är representativa, inte historiska enheter: de stora sjömakterna kunde 1939 snabbt rekvirera handelstonnage (BEF över Kanalen, japanska landstigningar i Kina, Weserübung 1940). Storbritannien och Japan 4, Tyskland 3, USA, Italien och Frankrike 2, Sovjet 1.
 
 ## Källor
 

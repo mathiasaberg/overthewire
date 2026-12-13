@@ -63,6 +63,8 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("setFleetMission"), fleetId: z.string().max(20), mission: z.enum(["patrol", "raid", "escort", "port"]) }),
       z.object({ type: z.literal("renameFleet"), fleetId: z.string().max(20), name: z.string().max(60) }),
       z.object({ type: z.literal("mergeFleets"), fleetId: z.string().max(20), intoId: z.string().max(20) }),
+      z.object({ type: z.literal("embark"), fleetId: z.string().max(20), unitIds: z.array(z.string().max(20)).min(1).max(200) }),
+      z.object({ type: z.literal("disembark"), fleetId: z.string().max(20), province: z.string().max(64) }),
       z.object({
         type: z.literal("splitFleet"),
         fleetId: z.string().max(20),

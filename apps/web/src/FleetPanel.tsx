@@ -4,6 +4,11 @@ import {
   fleetRange,
   fleetSpeed,
   inSeaBattle,
+  atWar,
+  disembarkBlocker,
+  fleetCapacity,
+  landingTargets,
+  landingUnits,
   seaStepHours,
   type Fleet,
   type FleetMission,
@@ -32,6 +37,72 @@ const MISSION_HELP: Record<FleetMission, string> = {
   escort: "Protects our convoys against raiders in its zone; in port it covers the waters within 900 km.",
   port: "Avoids battle and does not hold the sea.",
 };
+
+/** Trupper ombord och lossning/landstigning. */
+function Cargo({ state, you, fleet, onOrder }: { state: GameState; you: NationTag; fleet: Fleet; onOrder: (o: Order) => void }) {
+  const own = fleet.owner === you;
+  const cargo = fleet.cargo ?? [];
+  const cap = fleetCapacity(state, fleet);
+  const targets = landingTargets(state, fleet);
+  const [target, setTarget] = useState<string>("");
+  const landing = landingUnits(state, fleet);
+  const label = (pid: string) => {
+    const p = state.provinces[pid]!;
+    const c = p.controller;
+    if (!atWar(state, you, c)) return c === you ? p.name : `${p.name} (${state.nations[c]?.name ?? c})`;
+    const defended = Object.values(state.units).some((u) => u.location === pid && atWar(state, you, u.owner));
+    return `${p.name} – enemy${defended ? ", defended" : ", undefended"}`;
+  };
+  const pick = targets.includes(target) ? target : (targets[0] ?? "");
+  const blocked = pick ? disembarkBlocker(state, fleet, pick) : "No coast to land on";
+  return (
+    <>
+      <h4>
+        Troops aboard ({cargo.length}/{cap})
+      </h4>
+      {cargo.length === 0 ? (
+        <p className="sidenote">
+          {landing.length > 0
+            ? `${landing.length} division${landing.length > 1 ? "s" : ""} landing at ${placeName(state, landing[0]!.path[0] ?? fleet.location)}`
+            : own
+              ? state.seaZones?.[fleet.location]
+                ? "Take troops aboard in a port: select the divisions there and press Embark (one division per transport)."
+                : "Select divisions in this port and press Embark (one division per transport)."
+              : "No troops aboard."}
+        </p>
+      ) : (
+        <>
+          <ul className="cargolist">
+            {cargo.map((u) => (
+              <li key={u.id}>
+                {u.name} <span className="icsub">{Math.round(u.strength)}%</span>
+              </li>
+            ))}
+          </ul>
+          {own && (
+            <div className="sideactions">
+              <select value={pick} onChange={(e) => setTarget(e.target.value)} aria-label="Where to land">
+                {targets.map((pid) => (
+                  <option key={pid} value={pid}>
+                    {label(pid)}
+                  </option>
+                ))}
+              </select>
+              <button
+                className="small"
+                disabled={!!blocked}
+                title={blocked ?? "Land the troops. Against a defended coast they attack from the sea at a heavy penalty, supported by our ships' guns."}
+                onClick={() => onOrder({ type: "disembark", fleetId: fleet.id, province: pick })}
+              >
+                {state.seaZones?.[fleet.location] ? "Land" : "Unload"}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </>
+  );
+}
 
 export function placeName(state: GameState, id: string): string {
   return state.seaZones?.[id]?.name ?? state.provinces[id]?.name ?? id;
@@ -111,6 +182,7 @@ function FleetDetails({ state, you, fleet, onOrder, onShipDetails, onSeaBattle }
         </div>
       )}
       {own && <p className="sidenote missionhelp">{MISSION_HELP[fleet.mission]}</p>}
+      {fleetCapacity(state, fleet) > 0 && <Cargo state={state} you={you} fleet={fleet} onOrder={onOrder} />}
       <h4>
         Ships ({fleet.ships.length}){own && fleet.ships.length > 1 && " · tick ships to detach"}
       </h4>

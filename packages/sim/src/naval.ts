@@ -13,6 +13,7 @@
 import { hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { inSeaBattle } from "./seabattle.js";
+import { fleetCapacity, troopsLanding } from "./landing.js";
 import type { Fleet, FleetMission, GameState, NationTag, ProvinceId, Ship, ShipType } from "./state.js";
 
 const MISSIONS: FleetMission[] = ["patrol", "raid", "escort", "port"];
@@ -235,6 +236,7 @@ function ownFleet(state: GameState, tag: NationTag, id: string): Fleet | string 
 export function moveFleet(state: GameState, tag: NationTag, fleetId: string, to: ProvinceId): string | null {
   const f = ownFleet(state, tag, fleetId);
   if (typeof f === "string") return f;
+  if (troopsLanding(state, f)) return "Troops are landing from this fleet";
   const blocked = seaPathBlocker(state, f, to);
   if (blocked) return blocked;
   const path = findSeaPath(state, f, to);
@@ -279,6 +281,7 @@ export function mergeFleets(state: GameState, tag: NationTag, fromId: string, in
   if (a.id === b.id) return "Pick another fleet";
   if (a.location !== b.location) return "The fleets must be in the same place";
   b.ships.push(...a.ships);
+  if (a.cargo?.length) b.cargo = [...(b.cargo ?? []), ...a.cargo];
   b.path = [];
   b.progress = 0;
   delete state.fleets![a.id];
@@ -292,6 +295,9 @@ export function splitFleet(state: GameState, tag: NationTag, fleetId: string, sh
   const moving = f.ships.filter((s) => shipIds.includes(s.id));
   if (moving.length === 0) return "No ships selected";
   if (moving.length === f.ships.length) return "Leave at least one ship in the fleet";
+  if (f.cargo?.length && fleetCapacity(state, { ...f, ships: f.ships.filter((s) => !shipIds.includes(s.id)) }) < f.cargo.length) {
+    return "Unload the troops before detaching their transports";
+  }
   f.ships = f.ships.filter((s) => !shipIds.includes(s.id));
   const nf = newFleet(state, tag, name?.trim() || `${f.name} (detached)`, f.location, f.base, moving);
   nf.mission = f.mission;

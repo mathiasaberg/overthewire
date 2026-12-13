@@ -1,4 +1,5 @@
 import { haltFleet, mergeFleets, moveFleet, renameFleet, setFleetMission, splitFleet } from "./naval.js";
+import { disembark, embark } from "./landing.js";
 import { addToArmy, createArmy, disbandArmy, removeFromArmy, renameArmy, setArmyLeader } from "./leaders.js";
 import {
   cancelPact,
@@ -64,7 +65,9 @@ export type Order =
   | { type: "setFleetMission"; fleetId: string; mission: FleetMission }
   | { type: "renameFleet"; fleetId: string; name: string }
   | { type: "mergeFleets"; fleetId: string; intoId: string }
-  | { type: "splitFleet"; fleetId: string; shipIds: string[]; name?: string };
+  | { type: "splitFleet"; fleetId: string; shipIds: string[]; name?: string }
+  | { type: "embark"; fleetId: string; unitIds: UnitId[] }
+  | { type: "disembark"; fleetId: string; province: ProvinceId };
 
 export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reason: string };
 
@@ -133,6 +136,15 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
                 ? mergeFleets(state, issuer, order.fleetId, order.intoId)
                 : splitFleet(state, issuer, order.fleetId, order.shipIds, order.name);
     return err ? { ok: false, reason: err } : { ok: true, events: [] };
+  }
+  if (order.type === "embark") {
+    const err = embark(state, issuer, order.fleetId, order.unitIds);
+    return err ? { ok: false, reason: err } : { ok: true, events: [] };
+  }
+  if (order.type === "disembark") {
+    const events: SimEvent[] = [];
+    const err = disembark(state, issuer, order.fleetId, order.province, events);
+    return err ? { ok: false, reason: err } : { ok: true, events };
   }
   if (order.type === "queueBuilding") {
     const err = queueBuilding(state, issuer, order.kind, order.province);

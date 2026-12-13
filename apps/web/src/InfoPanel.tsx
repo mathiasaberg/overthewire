@@ -1,6 +1,7 @@
 import {
   allied,
   armyOf,
+  fleetCapacity,
   atWar,
   condition,
   OCCUPIED_IC_SHARE,
@@ -97,6 +98,29 @@ function UnitCard({ state, you, unit, onDetails }: { state: GameState; you: Nati
         ))}
       </dl>
     </div>
+  );
+}
+
+/** Lastning: valda egna divisioner i en hamn där en egen flotta med lediga transporter ligger. */
+function EmbarkButton({ state, you, units, onOrder }: { state: GameState; you: NationTag; units: Unit[]; onOrder: (o: Order) => void }) {
+  const own = units.filter((u) => u.owner === you && !u.landing);
+  if (own.length === 0 || new Set(own.map((u) => u.location)).size !== 1) return null;
+  const port = own[0]!.location;
+  const fleets = Object.values(state.fleets ?? {})
+    .filter((f) => f.owner === you && f.location === port && fleetCapacity(state, f) > 0)
+    .sort((a, b) => fleetCapacity(state, b) - (b.cargo?.length ?? 0) - (fleetCapacity(state, a) - (a.cargo?.length ?? 0)));
+  const f = fleets[0];
+  if (!f) return null;
+  const room = fleetCapacity(state, f) - (f.cargo?.length ?? 0);
+  const blocked = room <= 0 ? "The transports are full" : own.length > room ? `Room for ${room} more division${room === 1 ? "" : "s"}` : undefined;
+  return (
+    <button
+      disabled={!!blocked}
+      title={blocked ?? `Take the selected divisions aboard ${f.name} (${room} free)`}
+      onClick={() => onOrder({ type: "embark", fleetId: f.id, unitIds: own.map((u) => u.id) })}
+    >
+      Embark
+    </button>
   );
 }
 
@@ -243,6 +267,7 @@ export function UnitPanel({
         <button onClick={onHalt} title="Halt (H)">
           Halt
         </button>
+        <EmbarkButton state={state} you={you} units={units} onOrder={onOrder} />
       </div>
       <ArmyPicker state={state} you={you} units={units} onOrder={onOrder} />
       {/* Fälld panel (bara på smal skärm) döljer innehållet med CSS. */}

@@ -32,6 +32,7 @@ export interface Stack {
 export function buildStacks(state: GameState): Stack[] {
   const map = new Map<string, Stack>();
   for (const u of Object.values(state.units)) {
+    if (u.landing) continue; // landstigande divisioner ligger i havszonen (syns i stridsmarkören)
     const key = `${u.location}|${u.owner}`;
     let s = map.get(key);
     if (!s) map.set(key, (s = { province: u.location, owner: u.owner, units: [] }));
@@ -392,7 +393,7 @@ export function drawFleetCounter(
   ctx: CanvasRenderingContext2D,
   ox: number,
   oy: number,
-  style: { scale: number; color: string; short: string; ships: number; fleets: number; strength: number; selected: boolean; own: boolean; inPort: boolean; submarine: boolean; sprite?: HTMLImageElement },
+  style: { scale: number; color: string; short: string; ships: number; fleets: number; strength: number; selected: boolean; own: boolean; inPort: boolean; submarine: boolean; sprite?: HTMLImageElement; troops?: number },
 ) {
   ctx.save();
   ctx.translate(ox, oy);
@@ -460,6 +461,19 @@ export function drawFleetCounter(
   ctx.fillRect(32, 15, 10, 2.5);
   ctx.fillStyle = style.strength > 0.6 ? "#7fc46a" : style.strength > 0.3 ? "#e0c04a" : "#d0573f";
   ctx.fillRect(32, 15, 10 * Math.max(0, Math.min(1, style.strength)), 2.5);
+  // Trupper ombord: liten divisionsruta med antal nere till vänster.
+  if (style.troops) {
+    ctx.fillStyle = "#f3ecd8";
+    ctx.strokeStyle = "#1d1b16";
+    ctx.lineWidth = 1;
+    ctx.fillRect(-5, H - 9, 14, 10);
+    ctx.strokeRect(-5, H - 9, 14, 10);
+    ctx.fillStyle = "#1d1b16";
+    ctx.font = "bold 8px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(style.troops), 2, H - 3.8);
+  }
   if (style.fleets > 1) {
     ctx.beginPath();
     ctx.arc(W - 2, -2, 7, 0, Math.PI * 2);

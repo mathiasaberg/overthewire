@@ -184,6 +184,8 @@ export interface Unit {
   experience?: number;
   /** Brigad som sitter på divisionen. */
   brigade?: BrigadeTypeId;
+  /** Landstigning: divisionen ligger i en havszon (location) och anfaller kusten från flottan. */
+  landing?: { fleet: string };
 }
 
 export interface Battle {
@@ -582,6 +584,8 @@ export interface Fleet {
   ships: Ship[];
   /** Drar sig tillbaka mot basen efter ett sjöslag; deltar inte i nya slag förrän i hamn. */
   retreating?: boolean;
+  /** Divisioner ombord (hela enheterna; de finns inte i state.units under tiden). */
+  cargo?: Unit[];
 }
 
 /** Närvaro, räder och eskort per havszon och nation (se seacontrol.ts). Räknas om dagligen. */
