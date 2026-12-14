@@ -29,7 +29,7 @@ import {
 import { useEffect, useState } from "react";
 import { warNote } from "./DiplomacyPanel.js";
 import { ResourceIcon, SymbolIcon, TERRAIN_NAMES } from "./map/MapCanvas.js";
-import { supplyText, unitStatus } from "./status.js";
+import { knownTo, supplyText, unitStatus } from "./status.js";
 import { CommandLine, Meter } from "./UnitView.js";
 import { stackOrder } from "./map/counters.js";
 
@@ -258,6 +258,26 @@ function ArmyActions({ state, you, units, onOrder, onSelectMany }: { state: Game
   );
 }
 
+/** Det man ser av främmande divisioner: nation och typer med antal. */
+function ForeignUnits({ state, units }: { state: GameState; units: Unit[] }) {
+  const types = new Map<string, number>();
+  for (const u of units) types.set(u.type, (types.get(u.type) ?? 0) + 1);
+  const owners = [...new Set(units.map((u) => u.owner))];
+  return (
+    <>
+      <h4>Sighted · {owners.map((o) => state.nations[o]?.name ?? o).join(", ")}</h4>
+      <ul className="foreignships">
+        {[...types].map(([t, n]) => (
+          <li key={t}>
+            <SymbolIcon symbol={state.unitTypes[t]?.symbol ?? "infantry"} color={state.nations[owners[0]!]?.color ?? "#777"} /> {n} × {state.unitTypes[t]?.name ?? t}
+          </li>
+        ))}
+      </ul>
+      <p className="sidehint">Names, strength, organisation and values of foreign troops are not known.</p>
+    </>
+  );
+}
+
 /** Summering för flera divisioner: sammanlagd eldkraft och svagaste länken. */
 function GroupSummary({ state, units }: { state: GameState; units: Unit[] }) {
   let sa = 0,
@@ -353,6 +373,8 @@ export function UnitPanel({
   const nearby = Object.values(state.units).filter((u) => u.owner === you && locations.includes(u.location));
   const single = units.length === 1 ? units[0]! : undefined;
   const where = locations.length === 1 ? state.provinces[locations[0]!]?.name : `${locations.length} provinces`;
+  // Främmande trupper (varken egna eller allierades): bara typ och antal.
+  const foreign = units.length > 0 && units.every((u) => !knownTo(state, you, u.owner));
 
   return (
     <aside className={`sidepanel ${open ? "" : "collapsed"}`} aria-label="Selected units">
@@ -361,7 +383,7 @@ export function UnitPanel({
           {open ? "▾" : "▴"}
         </button>
         <div className="sidetitle" onClick={() => onOpen(!open)}>
-          <strong>{single ? single.name : `${units.length} divisions`}</strong>
+          <strong>{single && !foreign ? single.name : `${units.length} ${units.length === 1 ? "division" : "divisions"}`}</strong>
           <span>{where}</span>
         </div>
         <button onClick={onDeselect} title="Deselect (Esc)" aria-label="Deselect">
@@ -402,7 +424,9 @@ export function UnitPanel({
             />
           </>
         )}
-        {single ? (
+        {foreign ? (
+          <ForeignUnits state={state} units={units} />
+        ) : single ? (
           <>
             {nearby.length > 1 && <h4>Selected division</h4>}
             <UnitCard state={state} you={you} unit={single} onDetails={onDetails} />
@@ -756,6 +780,8 @@ export function UnitChips({
         const org = t ? u.org / t.maxOrg : 0;
         const brigade = u.brigade ? state.brigadeTypes?.[u.brigade] : undefined;
         const st = unitStatus(state, u);
+        // Främmande divisioner: bara typen, inte namn, styrka eller organisation.
+        const known = knownTo(state, you, u.owner);
         return (
           <div className="chipwrap" key={u.id}>
             <button
@@ -767,8 +793,8 @@ export function UnitChips({
               <SymbolIcon symbol={t?.symbol ?? "infantry"} color={state.nations[u.owner]?.color ?? "#777"} />
               <span className="chiptext">
                 <span className="chipname">
-                  {u.name}
-                  {brigade && (
+                  {known ? u.name : (state.unitTypes[u.type]?.name ?? "Division")}
+                  {known && brigade && (
                     <span className="chipbrigade" title={brigade.name}>
                       {" "}
                       +{brigade.short}
@@ -784,13 +810,15 @@ export function UnitChips({
                   </span>
                 )}
               </span>
-              <span className="chipstat">{Math.round(u.strength)}%</span>
-              <span className="duobar" title={`Strength ${Math.round(u.strength)}% · organisation ${Math.round(org * 100)}%`}>
-                <span style={{ width: `${Math.round(u.strength)}%` }} />
-                <span className="org" style={{ width: `${Math.round(org * 100)}%` }} />
-              </span>
+              {known && <span className="chipstat">{Math.round(u.strength)}%</span>}
+              {known && (
+                <span className="duobar" title={`Strength ${Math.round(u.strength)}% · organisation ${Math.round(org * 100)}%`}>
+                  <span style={{ width: `${Math.round(u.strength)}%` }} />
+                  <span className="org" style={{ width: `${Math.round(org * 100)}%` }} />
+                </span>
+              )}
             </button>
-            {onDetails && (
+            {onDetails && known && (
               <button className="chipinfo" onClick={() => onDetails(u.id)} title="Combat values (I)" aria-label={`Details for ${u.name}`}>
                 i
               </button>

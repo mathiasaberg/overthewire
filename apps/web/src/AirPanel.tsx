@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MISSIONS_BY_ROLE, MISSION_NAMES, MAX_MISSION_DAYS, airTypeOf, baseCapacityFactor, missionBlocker, wingsAt, type AirMissionType, type GameState, type NationTag, type Order, type Wing } from "@otw/sim";
+import { MISSIONS_BY_ROLE, allied, MISSION_NAMES, MAX_MISSION_DAYS, airTypeOf, baseCapacityFactor, missionBlocker, wingsAt, type AirMissionType, type GameState, type NationTag, type Order, type Wing } from "@otw/sim";
 import { placeName } from "./FleetPanel.js";
 import { planeSpriteUrl } from "./shipSprites.js";
 import { Meter } from "./UnitView.js";
@@ -58,6 +58,8 @@ export function AirPanel({
   const single = wings.length === 1 ? wings[0]! : undefined;
   const owner = wings[0]!.owner;
   const own = owner === you;
+  // Främmande flygvapen (varken egna eller allierades): bara flygplanstyper och antal.
+  const known = own || allied(state, you, owner);
   const base = wings[0]!.rebase?.to ?? wings[0]!.base;
   const p = state.provinces[base];
   const here = wingsAt(state, base).filter((w) => w.owner === owner);
@@ -81,7 +83,7 @@ export function AirPanel({
             />
           ) : (
             <strong onClick={() => single && own && setRenaming(single.name)} title={own && single ? "Click to rename" : undefined}>
-              {single ? single.name : `${wings.length} air wings`}
+              {single && known ? single.name : `${wings.length} air ${wings.length === 1 ? "wing" : "wings"}`}
             </strong>
           )}
           <span>
@@ -93,6 +95,10 @@ export function AirPanel({
         </button>
       </div>
       <div className="sidebody">
+        {!known ? (
+          <ForeignWings state={state} wings={here} />
+        ) : (
+        <>
         <dl className="sidestats">
           <div title="Each level holds one wing at full organisation recovery">
             <dt>Air base</dt>
@@ -131,8 +137,33 @@ export function AirPanel({
           })}
         </ul>
         {own && <p className="sidehint">Right-click an air base to rebase · click the counter again to cycle wings</p>}
+        </>
+        )}
       </div>
     </aside>
+  );
+}
+
+/** Det man ser av ett främmande flygvapen på en bas: flygplanstyper och antal. */
+function ForeignWings({ state, wings }: { state: GameState; wings: Wing[] }) {
+  const types = new Map<string, number>();
+  for (const w of wings) types.set(w.type, (types.get(w.type) ?? 0) + 1);
+  return (
+    <>
+      <h4>Sighted</h4>
+      <ul className="foreignships">
+        {[...types].map(([t, n]) => {
+          const at = state.airTypes?.[t];
+          return (
+            <li key={t}>
+              <span className={`shiprole air-${at?.role ?? "fighter"}`}>{at?.short ?? "?"}</span>
+              <img className="shipsil planesil" src={planeSpriteUrl(t)} alt="" /> {n} × {at?.name ?? t}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="sidehint">Names, strength and values of foreign air wings are not known.</p>
+    </>
   );
 }
 

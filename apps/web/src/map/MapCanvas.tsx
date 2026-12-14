@@ -34,7 +34,7 @@ import { AirCombatView, AirPanel } from "../AirPanel.js";
 import { onShipSpriteLoaded, planeSprite, shipSprite } from "../shipSprites.js";
 import { buildStacks, drawFleetCounter, leadShipType, COUNTER_H, COUNTER_W, drawBattleMarker, drawCounter, drawSymbol, orderStack, stackOrder, type Stack } from "./counters.js";
 import { loadMap, provinceAt, type LoadedMap } from "./mapData.js";
-import { formatHours, stackActivity, supplyText, unitStatus } from "../status.js";
+import { formatHours, knownTo, stackActivity, supplyText, unitStatus } from "../status.js";
 import { buildBorders, warBorderPath, landBorderPaths } from "./borders.js";
 import { Minimap, type MinimapHandle } from "./Minimap.js";
 import { computeCountryLabels, drawCities, drawCountryLabels, drawForts, type CountryLabel } from "./labels.js";
@@ -1386,7 +1386,9 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       )}
 
       {detailUnit && (
-        <UnitView state={state} you={you} unitId={detailUnit} onOrder={onOrder} onClose={() => setDetailUnit(null)} />
+        state.units[detailUnit] && knownTo(state, you, state.units[detailUnit]!.owner) ? (
+          <UnitView state={state} you={you} unitId={detailUnit} onOrder={onOrder} onClose={() => setDetailUnit(null)} />
+        ) : null
       )}
       {airPlace && !detailShip && !detailUnit && <AirCombatView state={state} you={you} place={airPlace} onClose={() => setAirPlace(null)} />}
       {detailShip && !detailUnit && <ShipView state={state} you={you} shipId={detailShip} onClose={() => setDetailShip(null)} />}
@@ -1488,7 +1490,13 @@ function StackTooltip({ state, you, ids }: { state: GameState; you: string; ids:
         const show = own || st.activity === "attacking" || st.activity === "defending";
         return (
           <div key={u.id}>
-            <strong>{u.name}</strong> <span>{Math.round(u.strength)}%</span>
+            {knownTo(state, you, u.owner) ? (
+              <>
+                <strong>{u.name}</strong> <span>{Math.round(u.strength)}%</span>
+              </>
+            ) : (
+              <strong>{state.unitTypes[u.type]?.name ?? "Division"}</strong>
+            )}
             {show && <em className={`st-${st.activity}`}> {st.text}</em>}
             {own && supplyText(state, u) && <em className={supplyAt(state, u) <= 0 ? "nosupply" : "lowsupply"}> · {supplyText(state, u)}</em>}
           </div>
@@ -2025,6 +2033,7 @@ function drawOverlay(
       activity,
       provinces: it.provinces.length,
       supply: own ? Math.min(...stack.units.map((u) => supplyAt(state, u))) : null,
+      known: knownTo(state, you, stack.owner),
     });
     // Pilhuvuden mot nästa provins för de divisioner vars rörelser man ser (se intel.ts).
     if (it.provinces.length === 1) {
@@ -2233,7 +2242,8 @@ function drawOverlay(
         short: lead?.short ?? "?",
         ships: wings.length,
         fleets: 1,
-        strength: wings.reduce((n, w) => n + w.strength, 0) / wings.length / 100,
+        // Främmande flygvapens styrka är okänd.
+        strength: knownTo(state, you, owner) ? wings.reduce((n, w) => n + w.strength, 0) / wings.length / 100 : -1,
         selected: wings.some((w) => selectedWings.includes(w.id)),
         own: owner === you,
         inPort: false,

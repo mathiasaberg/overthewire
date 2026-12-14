@@ -2,7 +2,7 @@
  * Vad en enhet håller på med – härlett ur state. Används för statusikoner,
  * panelen och tooltips. Texterna visas för spelaren och är därför på engelska.
  */
-import { nextStepHours, stepHours, supplyAt, unitTypeOf, type GameState, type ProvinceId, type Unit } from "@otw/sim";
+import { allied, nextStepHours, stepHours, supplyAt, unitTypeOf, type GameState, type ProvinceId, type Unit } from "@otw/sim";
 
 export type UnitActivity = "attacking" | "defending" | "moving" | "retreated" | "reorganizing" | "idle";
 
@@ -77,4 +77,13 @@ export function unitStatus(state: GameState, u: Unit): UnitStatus {
 const PRIORITY: UnitActivity[] = ["attacking", "defending", "retreated", "moving", "reorganizing", "idle"];
 export function stackActivity(statuses: UnitStatus[]): UnitActivity {
   return PRIORITY.find((a) => statuses.some((s) => s.activity === a)) ?? "idle";
+}
+
+/**
+ * Om spelaren känner till detaljerna (styrka, organisation, värden, namn på fartyg) för en
+ * nations trupper: egna och allierades. Andra länders land-, sjö- och flygtrupper visas bara
+ * som typ och antal (underrättelser kan ge mer senare). Krigsdimman på servern kommer senare.
+ */
+export function knownTo(state: GameState, you: string, owner: string): boolean {
+  return owner === you || allied(state, you, owner);
 }

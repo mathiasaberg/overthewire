@@ -180,6 +180,8 @@ export interface CounterStyle {
   provinces: number;
   /** Lägsta försörjning i stapeln (0–1), eller null om den inte ska visas (fiender). */
   supply: number | null;
+  /** Styrka och organisation kända (egna och allierades); annars inga staplar. */
+  known: boolean;
 }
 
 /** Ritar en counter för en stapel med övre vänstra hörnet i (x, y). */
@@ -234,6 +236,7 @@ export function drawCounter(ctx: CanvasRenderingContext2D, state: GameState, sta
   // Styrka (snitt) och organisation som staplar längst ner, som i divisionslistan.
   const barW = COUNTER_W - 8;
   const avgStrength = strength / Math.max(1, stack.units.length) / 100;
+  if (style.known) {
   ctx.fillStyle = "rgba(0,0,0,0.45)";
   ctx.fillRect(x + 4, y + COUNTER_H - 9, barW, 2.5);
   ctx.fillStyle = "#e9dfb8";
@@ -242,6 +245,7 @@ export function drawCounter(ctx: CanvasRenderingContext2D, state: GameState, sta
   ctx.fillRect(x + 4, y + COUNTER_H - 6, barW, 3);
   ctx.fillStyle = orgRatio > 0.6 ? "#7fc46a" : orgRatio > 0.3 ? "#e0c04a" : "#d0573f";
   ctx.fillRect(x + 4, y + COUNTER_H - 6, barW * Math.max(0, Math.min(1, orgRatio)), 3);
+  }
 
   // Framsteg mot nästa provins.
   if (style.progress !== null) {
