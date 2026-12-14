@@ -5,6 +5,8 @@ import {
   exclusiveChoice,
   exclusiveRoot,
   RESEARCH_SLOT_IC,
+  researchCost,
+  researchOutlook,
   researchBlocker,
   researchSlots,
   TECH_AREA_NAMES,
@@ -37,10 +39,11 @@ interface Layout {
 
 /** Placerar en kategoris tekniker: år som kolumner, grenar som rader. */
 function layoutArea(state: GameState, techs: Technology[]): Layout {
-  const minYear = Math.min(...techs.map((t) => t.year), 1936);
+  // Åren 1936– som sammanhängande kolumner; tidigare år (t.ex. 1918) får en egen kolumn utan glapp.
   const maxYear = Math.max(...techs.map((t) => t.year), 1945);
-  const years: number[] = [];
-  for (let y = minYear; y <= maxYear; y++) years.push(y);
+  const years = [...new Set(techs.map((t) => t.year).filter((y) => y < 1936))].sort((a, b) => a - b);
+  for (let y = 1936; y <= maxYear; y++) years.push(y);
+  const col = (y: number) => years.indexOf(y);
   // Grenarnas ordning: efter första teknikens år och sedan namn.
   const lines = new Map<string, Technology[]>();
   for (const t of techs) {
@@ -77,7 +80,7 @@ function layoutArea(state: GameState, techs: Technology[]): Layout {
       let lane = lanes.findIndex((ys) => !ys.includes(t.year));
       if (lane < 0) lane = lanes.push([]) - 1;
       lanes[lane]!.push(t.year);
-      pos.set(t.id, { x: LABEL_W + (t.year - minYear) * COL_W + (COL_W - BOX_W) / 2, y: top + lane * LANE_H + (LANE_H - BOX_H) / 2 });
+      pos.set(t.id, { x: LABEL_W + col(t.year) * COL_W + (COL_W - BOX_W) / 2, y: top + lane * LANE_H + (LANE_H - BOX_H) / 2 });
     }
     const height = Math.max(1, lanes.length) * LANE_H;
     const school = list.find((t) => t.exclusive);
@@ -119,6 +122,7 @@ export function ResearchPanel({
     );
   }
   const funding = r.funding ?? 1;
+  const outlook = researchOutlook(state, you);
   const eta = (id: string) => {
     const d = daysLeft(state, you, id);
     return Number.isFinite(d) && funding >= 0.05 ? Math.ceil(d / funding) : null;
@@ -147,16 +151,23 @@ export function ResearchPanel({
               {r.active.length} / {slots} slots
             </strong>
             <span className="icsub">
-              {RESEARCH_SLOT_IC} IC per slot per day
+              {researchCost(Math.max(1, r.active.length))} IC per day
               {(r.icSpent ?? 0) > 0 && ` · ${r.icSpent} IC yesterday`}
               {funding < 0.999 && ` · only ${Math.round(funding * 100)}% funded`}
             </span>
           </div>
           {slots === 0 && <p className="prodnote warn">Research needs at least 10 IC.</p>}
           <p className="prodnote">
-            One slot per 30 IC (up to 5). Technologies take longer before their year and less time after it.
+            One slot per 30 IC (up to 5). Each extra slot costs more: {Array.from({ length: Math.max(1, slots) }, (_, i) => RESEARCH_SLOT_IC * (i + 1)).join(" + ")} IC per
+            day. Technologies take longer before their year and less time after it.
             {strengths.length > 0 && <> National strengths: {strengths.map(([a, v]) => `${TECH_AREA_NAMES[a]} +${Math.round(v * 100)}%`).join(", ")}.</>}
           </p>
+          {outlook.remaining > 0 && (
+            <p className="prodnote outlook">
+              With all slots busy you can finish about <strong>{outlook.possible}</strong> of the <strong>{outlook.remaining}</strong> technologies up to
+              1945. Choose what matters.
+            </p>
+          )}
           <h3>Researching</h3>
           {r.active.length === 0 ? (
             <p className="prodnote">{slots > 0 ? "Nothing – pick a technology in the tree." : "Nothing."}</p>
@@ -217,6 +228,7 @@ export function ResearchPanel({
             <div className="techcanvas" style={{ width: layout.width, height: layout.height + 26 }}>
               {/* Årsaxeln. */}
               <div className="techyears" style={{ width: layout.width }}>
+                <span className="techcorner" style={{ width: LABEL_W - 8 }} />
                 {layout.years.map((y, i) => (
                   <span key={y} style={{ left: LABEL_W + i * COL_W, width: COL_W }}>
                     {y}
@@ -224,6 +236,8 @@ export function ResearchPanel({
                 ))}
               </div>
               <div className="techbody" style={{ top: 26 }}>
+                {/* Fryst kolumn bakom radernas namn (täcker även glappen mellan raderna). */}
+                <div className="techgutter" style={{ width: LABEL_W - 8, height: layout.height }} />
                 {/* Grenarna (rader) med namn; skolor markeras. */}
                 {layout.rows.map((row) => {
                   const chosen = row.school ? r.done.includes(row.school.id) || r.active.includes(row.school.id) || r.queue.includes(row.school.id) : false;

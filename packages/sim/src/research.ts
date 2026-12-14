@@ -2,9 +2,10 @@
  * Forskning.
  *
  * - Teknikträdet ligger i data (`technologies.yaml`): område, historiskt år, grundtid, krav och effekter.
- * - Forskningsplatser: 1 + IC ÷ 30, högst 5 (ingen forskning under 10 IC). Varje aktiv plats kostar
- *   2 IC per dag, som tas efter förnödenheterna men före produktionskön. Räcker IC inte forskar
- *   alla platser långsammare.
+ * - Forskningsplatser: 1 + IC ÷ 30, högst 5 (ingen forskning under 10 IC). Platserna blir dyrare ju
+ *   fler som används: den första kostar 2 IC per dag, den andra 4, … den femte 10 (alla fem 30 IC).
+ *   Kostnaden tas efter förnödenheterna men före produktionskön. Räcker IC inte forskar alla
+ *   platser långsammare. Med drygt 400 tekniker hinner ingen allt: forskningen är en prioritering.
  * - Tid: grundtiden gäller under teknikens år. Före året blir den 30 % längre per år i förväg,
  *   efter året 10 % kortare per år (högst 40 %). Nationella styrkor gör ett område snabbare.
  * - Effekter gäller alla enheter direkt när tekniken blir klar (modifierare per nation, cachade
@@ -15,8 +16,13 @@ import type { AirMissionType, AirType, GameState, NationResearch, NationTag, Shi
 import type { SimEvent } from "./tick.js";
 import { dateAt } from "./time.js";
 
-/** IC per dag för en aktiv forskningsplats. */
+/** IC per dag för den första aktiva forskningsplatsen; plats n kostar n gånger så mycket. */
 export const RESEARCH_SLOT_IC = 2;
+
+/** IC per dag för n aktiva platser: 2 + 4 + … + 2n. */
+export function researchCost(n: number): number {
+  return (RESEARCH_SLOT_IC * n * (n + 1)) / 2;
+}
 /** IC per forskningsplats (1 + IC ÷ 30). */
 const IC_PER_SLOT = 30;
 export const MAX_RESEARCH_SLOTS = 5;
@@ -507,6 +513,23 @@ export function yearFactor(tech: Technology, year: number): number {
   return diff > 0 ? 1 + AHEAD_PER_YEAR * diff : Math.max(BEHIND_FLOOR, 1 + BEHIND_PER_YEAR * diff);
 }
 
+/**
+ * Ungefär hur många tekniker nationen hinner till slutet av 1945 med alla platser i bruk, och hur
+ * många som återstår till dess (för forskningsfönstret: man hinner inte allt).
+ */
+export function researchOutlook(state: GameState, tag: NationTag): { possible: number; remaining: number } {
+  const r = state.research?.[tag];
+  const all = Object.values(state.technologies ?? {});
+  if (!r) return { possible: 0, remaining: 0 };
+  const done = new Set(r.done);
+  const left = all.filter((t) => !done.has(t.id) && t.year <= 1945 && !exclusiveChoice(state, tag, t));
+  if (left.length === 0) return { possible: 0, remaining: 0 };
+  const avg = left.reduce((n, t) => n + t.days, 0) / left.length;
+  const days = Math.max(0, (1946 - yearNow(state)) * 365);
+  const possible = Math.floor((researchSlots(state, tag) * days * techFactor(state, tag, "research")) / avg);
+  return { possible: Math.min(possible, left.length), remaining: left.length };
+}
+
 /** Dagar med en full plats för teknikens återstående del, i dag. */
 export function daysLeft(state: GameState, tag: NationTag, id: string): number {
   const tech = state.technologies?.[id];
@@ -657,7 +680,7 @@ export function runResearch(state: GameState, tag: NationTag, available: number,
     r.funding = 1;
     return available;
   }
-  const cost = r.active.length * RESEARCH_SLOT_IC;
+  const cost = researchCost(r.active.length);
   const spend = Math.max(0, Math.min(cost, available));
   const funding = cost > 0 ? spend / cost : 1;
   r.icSpent = Math.round(spend * 10) / 10;

@@ -196,7 +196,7 @@ export const TechnologySchema = z
     id: z.string().regex(/^[a-z0-9_]+$/),
     name: z.string().min(1),
     area: TechAreaSchema,
-    year: z.number().int().min(1930).max(1950),
+    year: z.number().int().min(1914).max(1950),
     days: z.number().positive(),
     requires: z.array(z.string()).default([]),
     effects: z.array(TechEffectSchema).min(1),

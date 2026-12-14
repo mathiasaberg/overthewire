@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEscape } from "./escape.js";
 import { dateAt, researchSlots, type Order, type Speed, type UnitId } from "@otw/sim";
 import { ArmiesPanel } from "./ArmiesPanel.js";
 import { DiplomacyPanel, IncomingDiplo } from "./DiplomacyPanel.js";
@@ -66,6 +67,11 @@ export function App() {
         setPanel((o) => (o === "armies" ? null : "armies"));
       } else if (e.key === "n" || e.key === "N") {
         setPanel((o) => (o === "diplomacy" ? null : "diplomacy"));
+      } else if (e.key === "Escape") {
+        // Esc stänger alla fönster ovanpå kartan (kartans egna vyer och val stängs i MapCanvas).
+        setPanel(null);
+        setHelp(false);
+        setPeaceWith(null);
       } else if (["1", "2", "3", "4", "5"].includes(e.key)) {
         send({ type: "setSpeed", speed: Number(e.key) as Speed });
       }
@@ -244,6 +250,7 @@ function Wars({
   onPeace: (t: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  useEscape(open, closeMenu(setOpen));
   const sorted = [...enemies].sort((a, b) => names(a).localeCompare(names(b)));
   return (
     <span className={`wars ${enemies.length > 2 ? "many" : ""}`}>
@@ -363,6 +370,7 @@ function Clock({
 /** Spelmenyn bakom en ikon längst till vänster: spara, kortkommandon och lämna spelet. */
 function GameMenu({ onSave, onHelp, bigPanels, onBigPanels }: { onSave: () => void; onHelp: () => void; bigPanels: boolean; onBigPanels: (on: boolean) => void }) {
   const [open, setOpen] = useState(false);
+  useEscape(open, closeMenu(setOpen));
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -431,7 +439,7 @@ const SHORTCUTS: [string, string][] = [
   ["Shift+drag", "Select with a box (divisions, fleets or air wings)"],
   ["Right-click", "Move, attack or rebase"],
   ["W A S D / arrows", "Pan the map"],
-  ["Esc", "Cancel / deselect"],
+  ["Esc", "Close all windows / deselect"],
 ];
 
 /**
@@ -456,6 +464,7 @@ function EventLog({
   onChat: (text: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  useEscape(open, closeMenu(setOpen));
   const [tab, setTab] = useState<"events" | "chat">("events");
   const [text, setText] = useState("");
   const [seenChat, setSeenChat] = useState(0);
@@ -540,4 +549,12 @@ function EventLog({
 function shortDate(startDate: string, tick: number) {
   const d = dateAt(startDate, tick);
   return `${d.day}/${d.month}`;
+}
+
+/** Stabil stängfunktion för useEscape (setOpen ändras aldrig). */
+const closers = new WeakMap<object, () => void>();
+function closeMenu(setOpen: (v: boolean) => void): () => void {
+  let c = closers.get(setOpen);
+  if (!c) closers.set(setOpen, (c = () => setOpen(false)));
+  return c;
 }

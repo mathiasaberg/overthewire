@@ -18,6 +18,7 @@ import {
   exclusiveChoice,
   researchBlocker,
   runUpgrades,
+  researchCost,
   pathHours,
   paradropBlocker,
   runParadropAI,
@@ -1305,6 +1306,8 @@ describe("forskning", () => {
     const r = s.research!.GER!;
     expect(r.active).toEqual(["rifles"]); // mg väntar på rifles
     expect(r.icSpent).toBe(2);
+    // Platserna blir dyrare ju fler som används: 2 + 4 + … + 10.
+    expect([1, 2, 3, 5].map(researchCost)).toEqual([2, 6, 12, 30]);
     run(s, 9 * 24);
     expect(r.done).toEqual(["rifles"]);
     // Anfall +50 %; max-organisation 70, så den nuvarande organisationen (60) räknas som 6/7.

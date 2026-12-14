@@ -70,6 +70,7 @@ def chain(prefix, area, line, steps, model_types=None, kind="units", first_req=(
 # =====================================================================================
 FOOT = ["infantry"]
 chain("inf_model", "infantry", "Infantry", [
+    (1918, "Infantry 1918", {}, "Great War rifle infantry: bolt-action rifles, Maxim guns and light field guns."),
     (1936, "Infantry 1936", {"soft_attack": 8, "defense": 6}, "Light machine guns at section level (MG 34, Bren), modern mortars."),
     (1939, "Infantry 1939", {"soft_attack": 8, "defense": 6, "hard_attack": 10}, "Standardised squad weapons, 37 mm anti-tank guns at regiment level."),
     (1941, "Infantry 1941", {"soft_attack": 10, "defense": 6}, "Submachine guns (MP 40, PPSh-41) and semi-automatic rifles (M1 Garand)."),
@@ -95,6 +96,7 @@ chain("mil_model", "infantry", "Militia and garrison", [
     (1944, "Reserve Equipment 1944", {"soft_attack": 6, "hard_attack": 30, "defense": 8}, "Volkssturm-style anti-tank weapons for second-line troops."),
 ], ["militia", "garrison"])
 chain("cav_model", "infantry", "Cavalry", [
+    (1918, "Cavalry 1918", {}, "Great War cavalry: lance, carbine and horse artillery."),
     (1936, "Cavalry 1936", {"soft_attack": 6, "defense": 6}, "Modernised cavalry with machine-gun squadrons."),
     (1939, "Cavalry 1939", {"soft_attack": 6, "speed": 5}, "Horse artillery and armoured car detachments."),
     (1942, "Cavalry 1942", {"soft_attack": 8, "defense": 6}, "Cavalry-mechanised groups (Soviet KMG)."),
@@ -593,6 +595,273 @@ tech("sec_reactor_1942", "Nuclear Reactor", SEC, 1942, "Nuclear", [{"research": 
 tech("sec_isotope_1943", "Isotope Separation", SEC, 1943, "Nuclear", [{"research": 1}], ["sec_reactor_1942"], desc="Oak Ridge and Hanford.")
 tech("sec_atomic_bomb_1945", "Atomic Bomb", SEC, 1945, "Nuclear", [{"air_mission": "strategic_bombing", "value": 25}], ["sec_isotope_1943"], days=400, desc="Trinity, July 1945. (No separate weapon yet: boosts strategic bombing.)")
 
+
+# =====================================================================================
+# Utökning efter HoI2:s teknikträd (hoi2.paradoxwikis.com, 2026-12-14): fler grenar och
+# fler steg, så att man inte hinner med allt och måste prioritera.
+# =====================================================================================
+BY_ID = {t["id"]: t for t in T}
+
+
+def patch(id, line=None, req=()):
+    """Ändrar en befintlig teknik: ny gren och/eller fler krav."""
+    t = BY_ID[id]
+    if line:
+        t["line"] = line
+    for q in req:
+        t.setdefault("requires", [])
+        if q not in t["requires"]:
+            t["requires"].append(q)
+
+
+def add(id, name, area, year, line, effects, req=(), **kw):
+    tech(id, name, area, year, line, effects, req, **kw)
+    BY_ID[id] = T[-1]
+
+
+INF_ALL = ["infantry", "mountain", "militia", "garrison", "paratrooper"]
+LINE_INF = ["infantry", "mountain", "paratrooper"]
+
+# --- Infanteri: kavalleri, landstigningstrupper, underhåll, infanterivapen -------------------
+add("cav_semimot_1938", "Semi-Motorized Cavalry", "infantry", 1938, "Cavalry",
+    [{"units": ["cavalry"], "speed": 5, "soft_attack": 4}], ["cav_model_1936"], desc="Cavalry with lorried artillery and support echelons.")
+add("cav_armored_1945", "Armoured Cavalry", "infantry", 1945, "Cavalry",
+    [{"units": ["cavalry"], "soft_attack": 10, "defense": 10, "speed": 10}], ["cav_model_1942", "mech_model_1943"],
+    desc="Cavalry regiments converted to armoured cars and halftracks.")
+add("inf_marines_1937", "Naval Infantry", "infantry", 1937, "Marines and landings", [{"landing": 8}], ["inf_model_1936"],
+    desc="Marine corps trained for opposed landings (USMC, Rikusentai).")
+add("inf_marines_1939", "Amphibious Tractors", "infantry", 1939, "Marines and landings", [{"landing": 8}], ["inf_marines_1937"],
+    desc="Tracked landing vehicles that cross reefs (LVT 'Alligator').")
+add("inf_marines_1941", "Amphibious Assault Training", "infantry", 1941, "Marines and landings",
+    [{"landing": 8}, {"units": ["infantry"], "defense": 2}], ["inf_marines_1939"], desc="Combined training of landing teams, shore parties and beachmasters.")
+add("inf_marines_1944", "Amphibious Trucks", "infantry", 1944, "Marines and landings", [{"landing": 12}], ["inf_marines_1941"],
+    desc="DUKW and armoured amphtracs (LVT(A)) for the beach and beyond.")
+add("inf_supply_1936", "Rear Area Supply Dumps", "infantry", 1936, "Supply services", [{"units": "all", "supply": -3}],
+    desc="Planned depots behind the front.")
+add("inf_supply_1940", "Deep Logistic Organization", "infantry", 1940, "Supply services", [{"units": "all", "supply": -4}], ["inf_supply_1936"],
+    desc="Supply priorities set by the operation, not by the depot.")
+add("inf_supply_1942", "Frontline Supply Service", "infantry", 1942, "Supply services", [{"units": "all", "supply": -4, "org": 2}], ["inf_supply_1940"],
+    desc="Supply companies down to regiment level.")
+add("inf_repair_1937", "Rear Area Vehicle Repair", "infantry", 1937, "Supply services", [{"reinforce": -4}], ["inf_supply_1936"],
+    desc="Repair shops for lorries and guns behind the front.")
+add("inf_repair_1941", "Deep Vehicle Repair Organization", "infantry", 1941, "Supply services", [{"reinforce": -4}], ["inf_repair_1937", "inf_supply_1940"],
+    desc="Mobile workshops following the armies.")
+add("inf_repair_1943", "Frontline Vehicle Repair", "infantry", 1943, "Supply services", [{"reinforce": -5}], ["inf_repair_1941", "inf_supply_1942"],
+    desc="Recovery and repair teams at the front.")
+add("inf_mortars_1938", "Heavy Mortars", "infantry", 1938, "Infantry weapons", [{"units": LINE_INF, "soft_attack": 4}], ["inf_model_1936"],
+    desc="81–120 mm mortars at battalion and regiment.")
+add("inf_at_rifles_1939", "Anti-Tank Rifles", "infantry", 1939, "Infantry weapons", [{"units": LINE_INF, "hard_attack": 8}], ["inf_mortars_1938"],
+    desc="Boys, PTRD and Panzerbüchse: a stopgap against light tanks.")
+add("inf_rifle_grenades_1941", "Rifle Grenades", "infantry", 1941, "Infantry weapons", [{"units": LINE_INF, "soft_attack": 3, "hard_attack": 5}], ["inf_at_rifles_1939"],
+    desc="Hollow-charge grenades fired from the rifle.")
+add("inf_mines_1942", "Mine Warfare", "infantry", 1942, "Infantry weapons", [{"units": INF_ALL, "defense": 5}], ["inf_at_rifles_1939"],
+    desc="Minefields by the hundred thousand (El Alamein, Kursk).")
+
+# --- Pansar: pansarbilar, pansarvärnskanonvagnar, supertunga -------------------------------
+add("arm_ac_1937", "Armoured Cars", "armor", 1937, "Armoured cars", [{"units": ["cavalry", "motorized"], "soft_attack": 4, "speed": 3}],
+    desc="Reconnaissance armoured cars (Sd.Kfz. 222, BA-10).")
+add("arm_ac_1941", "Improved Armoured Cars", "armor", 1941, "Armoured cars", [{"units": ["cavalry", "motorized", "mechanized"], "soft_attack": 4, "defense": 3}], ["arm_ac_1937"],
+    desc="Eight-wheeled armoured cars with cannon.")
+add("arm_ac_1944", "Heavy Armoured Cars", "armor", 1944, "Armoured cars", [{"units": ["cavalry", "motorized", "mechanized"], "soft_attack": 4, "hard_attack": 6}], ["arm_ac_1941"],
+    desc="Puma and Staghound: armoured cars with tank guns.")
+add("arm_td_1940", "Tank Destroyers", "armor", 1940, "Tank destroyers", [{"brigades": ["anti_tank"], "hard_attack": 10}], ["arm_light_1938", "art_at_1940"],
+    desc="Anti-tank guns on tank chassis (Panzerjäger I, Marder).")
+add("arm_td_1942", "Turreted Tank Destroyers", "armor", 1942, "Tank destroyers", [{"brigades": ["anti_tank"], "hard_attack": 10, "defense": 5}], ["arm_td_1940"],
+    desc="M10 Wolverine and the US tank-destroyer doctrine.")
+add("arm_td_1944", "Heavy Tank Destroyers", "armor", 1944, "Tank destroyers", [{"brigades": ["anti_tank"], "hard_attack": 15, "defense": 5}], ["arm_td_1942", "arm_medium_1943"],
+    desc="Jagdpanther, SU-100 and Archer.")
+add("arm_superheavy_1944", "Super-Heavy Tank", "armor", 1944, "Heavy tanks", [{"units": ["heavy_armor"], "defense": 10, "toughness": 15, "speed": -10, "oil": 10}],
+    ["arm_heavy_1944"], days=220, desc="Maus and the E-100: nearly invulnerable, nearly immobile.")
+add("arm_engines_1938", "High-Power Tank Engines", "armor", 1938, "Automotive", [{"units": ARMOR, "speed": 4}], ["arm_suspension_1937"],
+    desc="Maybach HL 120 and similar 300 hp engines.")
+add("arm_engines_1944", "Improved Tank Engines", "armor", 1944, "Automotive", [{"units": ARMOR, "speed": 4}], ["arm_engines_1938", "arm_transmission_1943"],
+    desc="Ford GAA and V-2 developments.")
+add("arm_cast_hulls_1942", "Cast Hulls and Turrets", "armor", 1942, "Armour and guns", [{"units": ARMOR, "toughness": 4}], ["arm_sloped_1940"],
+    desc="Cast armour, quicker to make and free of weak rivets.")
+add("arm_flame_1943", "Flame Tanks", "armor", 1943, "Armour and guns", [{"units": ["armor", "heavy_armor"], "soft_attack": 6}], ["arm_sloped_1940", "inf_flamethrower_1942"],
+    desc="Churchill Crocodile and OT-34 against bunkers.")
+
+# --- Artilleri ------------------------------------------------------------------------------
+add("art_heavy_1939", "Heavy Howitzers", "artillery", 1939, "Artillery", [{"brigades": ["artillery"], "soft_attack": 8}], ["art_model_1936"],
+    desc="150–155 mm howitzers at corps level.")
+add("art_infantry_guns_1936", "Infantry Guns", "artillery", 1936, "Light guns", [{"units": ["infantry"], "soft_attack": 3}],
+    desc="Light guns with the infantry regiments.")
+add("art_mountain_guns_1937", "Mountain Guns", "artillery", 1937, "Light guns", [{"units": ["mountain"], "soft_attack": 6}], ["art_infantry_guns_1936"],
+    desc="Pack howitzers that break down for mules.")
+add("art_recoilless_1944", "Recoilless Guns", "artillery", 1944, "Light guns", [{"units": ["paratrooper", "mountain"], "hard_attack": 15}], ["art_mountain_guns_1937"],
+    desc="Light recoilless rifles for airborne and mountain troops.")
+add("art_fdc_1942", "Fire Direction Centres", "artillery", 1942, "Fire control", [{"brigades": ["artillery", "sp_artillery"], "soft_attack": 8}], ["art_spotter_1941"],
+    desc="Massed fire from every battery within range at one call.")
+add("art_counterbattery_1944", "Counter-Battery Radar", "artillery", 1944, "Fire control", [{"brigades": ["artillery"], "soft_attack": 6}], ["art_fdc_1942", "elc_centimetric_1942"],
+    desc="Mortar-locating radar and flash spotting combined.")
+add("art_sp_rockets_1943", "Self-Propelled Rocket Launchers", "artillery", 1943, "Rocket artillery", [{"brigades": ["rocket_artillery"], "soft_attack": 8, "defense": 5}],
+    ["art_rockets_1941", "arm_light_1938"], desc="Katyushas on lorries and tracks (Panzerwerfer, Calliope).")
+add("art_aa_1945", "Quick-Firing AA Guns", "artillery", 1945, "Anti-aircraft", [{"aa_effect": 15}], ["art_aa_1944"],
+    desc="Automatic heavy AA guns with radar laying.")
+
+# --- Flottan ----------------------------------------------------------------------------------
+add("nav_frigates_1941", "Frigates and Corvettes", "naval", 1941, "Anti-submarine warfare",
+    [{"ships": ["destroyer"], "sub_attack": 10}, {"convoy_defense": 5}], ["nav_depth_charges_1939"], desc="Flower-class corvettes and River-class frigates in numbers.")
+add("nav_escort_carriers_1942", "Escort Carriers", "naval", 1942, "Anti-submarine warfare", [{"convoy_defense": 10}], ["cv_model_1939", "nav_frigates_1941"],
+    desc="Small carriers on merchant hulls close the mid-Atlantic gap.")
+add("nav_surface_radar_1941", "Surface Search Radar", "naval", 1941, "Sensors", [{"ships": SURFACE, "detection": 15}], ["elc_radar_1937"],
+    desc="Type 271 and SG sets: seeing ships and surfaced U-boats at night.")
+add("nav_sonobuoys_1944", "Sonobuoys", "naval", 1944, "Sensors", [{"convoy_defense": 5}, {"ships": ESCORTS, "detection": 10}], ["nav_surface_radar_1941"],
+    desc="Air-dropped listening buoys.")
+add("nav_mines_1938", "Naval Mines", "naval", 1938, "Mine warfare", [{"convoy_defense": 4}], desc="Defensive minefields and minelayers.")
+add("nav_degaussing_1940", "Degaussing", "naval", 1940, "Mine warfare", [{"convoy_defense": 4}, {"ships": SURFACE, "sea_defense": 3}], ["nav_mines_1938"],
+    desc="Countering magnetic mines by demagnetising hulls.")
+add("nav_shipyards_1938", "Shipyard Expansion", "naval", 1938, "Shipbuilding", [{"naval_build": -5}], desc="New slipways and dry docks.")
+patch("nav_welded_hulls_1940", req=["nav_shipyards_1938"])
+add("nav_modular_1944", "Modular Construction", "naval", 1944, "Shipbuilding", [{"naval_build": -10}], ["nav_prefab_1942"],
+    desc="Whole hull blocks built inland (Type XXI).")
+add("nav_rwr_1942", "Radar Warning Receivers", "naval", 1942, "Submarine equipment", [{"ships": ["submarine"], "visibility": -10}], ["elc_radar_1937"],
+    desc="Metox and Naxos warn U-boats of radar.")
+add("nav_anechoic_1944", "Anechoic Coating", "naval", 1944, "Submarine equipment", [{"ships": ["submarine"], "visibility": -10}], ["nav_rwr_1942"],
+    desc="Alberich rubber tiles against sonar.")
+add("nav_tdc_1941", "Torpedo Data Computer", "naval", 1941, "Torpedoes", [{"ships": ["submarine"], "convoy_attack": 8, "sea_attack": 8}], ["nav_torpedo_1939"],
+    desc="Analogue computer that tracks the target and sets the torpedo.")
+
+# --- Flyget -----------------------------------------------------------------------------------
+add("air_turrets_1940", "Power-Operated Turrets", "aircraft", 1940, "Weapons", [{"air": ["tactical", "strategic"], "air_defense": 8}], ["air_bombsight_1939"],
+    desc="Hydraulic gun turrets on bombers.")
+add("air_gunsight_1943", "Gyro Gunsights", "aircraft", 1943, "Weapons", [{"air": ["fighter", "heavy_fighter"], "air_attack": 6}], ["air_cannon_1940"],
+    desc="Computing gunsights that lead the target.")
+add("air_pressurised_1942", "Pressurised Cabins", "aircraft", 1942, "Engines and airframes", [{"air": ["strategic"], "range": 10, "air_defense": 5}], ["air_engines_1940"],
+    desc="High-altitude bombing without oxygen masks.")
+add("air_runways_1938", "Hard-Surface Runways", "aircraft", 1938, "Air bases", [{"air": ALL_AIR, "org": 3}], desc="Concrete runways for heavy aircraft all year round.")
+add("air_psp_1942", "Pierced Steel Planking", "aircraft", 1942, "Air bases", [{"air": ALL_AIR, "org": 3, "range": 5}], ["air_runways_1938"],
+    desc="Forward airstrips laid in days.")
+add("air_carrier_groups_1938", "Carrier Air Groups", "aircraft", 1938, "Carrier aviation", [{"ships": ["carrier"], "sea_attack": 8}], ["cv_model_1936"],
+    desc="Fighters, dive and torpedo bombers in one air group.")
+add("air_carrier_night_1943", "Night Carrier Operations", "aircraft", 1943, "Carrier aviation", [{"ships": ["carrier"], "sea_attack": 8, "aa": 5}],
+    ["air_carrier_groups_1938", "air_radar_1941"], desc="Radar-equipped night fighters and strike aircraft at sea.")
+
+# --- Industri -----------------------------------------------------------------------------------
+add("ind_agri_1936", "Modern Agriculture", "industry", 1936, "Agriculture", [{"manpower": 3}], desc="Scientific farming frees labour.")
+patch("ind_agriculture_1937", line="Agriculture", req=["ind_agri_1936"])
+add("ind_agri_1939", "Agrichemistry", "industry", 1939, "Agriculture", [{"manpower": 3}], ["ind_agriculture_1937"], desc="Synthetic fertilisers and pesticides.")
+add("ind_agri_1941", "Agricultural Production", "industry", 1941, "Agriculture", [{"manpower": 3}], ["ind_agri_1939"],
+    desc="Refrigeration, dehydration and industrial food processing.")
+add("ind_construction_1936", "Construction Engineering", "industry", 1936, "Construction", [{"build_time": -3}],
+    desc="Standardised building methods for factories and military works.")
+add("ind_construction_1938", "Improved Construction Engineering", "industry", 1938, "Construction", [{"build_time": -3}], ["ind_construction_1936"],
+    desc="Prefabricated plants and quality control.")
+add("ind_construction_1940", "Advanced Construction Engineering", "industry", 1940, "Construction", [{"build_time": -4}], ["ind_construction_1938"],
+    desc="Construction battalions (Seabees, Organisation Todt).")
+add("ind_production_control_1939", "Production Control", "industry", 1939, "Assembly lines", [{"industry": 2}], ["ind_machine_tools_1937", "ind_construction_1938"],
+    desc="Scientific management and continuous improvement.")
+add("ind_production_planning_1939", "Production Planning", "industry", 1939, "Assembly lines", [{"build_cost": -3}], ["ind_machine_tools_1937", "ind_construction_1938"],
+    desc="Planning of inventory, resources and shifts.")
+add("ind_al_experiment_1940", "Assembly Line Experimentation", "industry", 1940, "Assembly lines", [{"industry": 3}],
+    ["ind_production_control_1939", "ind_production_planning_1939"], desc="Modular design and sectional assembly.")
+add("ind_al_aircraft_1940", "Aircraft Assembly Lines", "industry", 1940, "Assembly lines", [{"build_time": -4}], ["ind_al_experiment_1940"],
+    desc="Aircraft built in modules on moving lines.")
+add("ind_al_ship_1940", "Ship Assembly Lines", "industry", 1940, "Assembly lines", [{"naval_build": -10}], ["ind_al_experiment_1940"],
+    desc="Hull sections built in series.")
+add("ind_al_vehicle_1940", "Vehicle Assembly Lines", "industry", 1940, "Assembly lines", [{"build_time": -4}], ["ind_al_experiment_1940"],
+    desc="Tanks and lorries built like cars.")
+add("ind_al_small_arms_1940", "Small Arms Assembly Lines", "industry", 1940, "Assembly lines", [{"build_cost": -3}], ["ind_al_experiment_1940"],
+    desc="Stamped and welded weapons (Sten, PPS, MG 42).")
+add("ind_refining_1936", "Basic Oil Refining", "industry", 1936, "Oil refining", [{"units": "all", "oil": -3}], desc="Cracking and distillation.")
+add("ind_refining_1938", "Improved Oil Refining", "industry", 1938, "Oil refining", [{"units": "all", "oil": -4}], ["ind_refining_1936"],
+    desc="Catalytic cracking and high-octane fuel.")
+add("ind_refining_1940", "Advanced Oil Refining", "industry", 1940, "Oil refining", [{"units": "all", "oil": -4}], ["ind_refining_1938"],
+    desc="100-octane aviation fuel and isomerisation.")
+patch("ind_hydrogenation_1941", req=["ind_refining_1938"])
+add("ind_synthetic_plants_1942", "Improved Synthetic Oil Plants", "industry", 1942, "Synthetics", [{"synthetic_oil": 2}], ["ind_hydrogenation_1941", "ind_refining_1940"],
+    desc="Better catalysts and larger reactors (Leuna, Pölitz).")
+add("ind_synthetic_plants_1943", "Advanced Synthetic Oil Plants", "industry", 1943, "Synthetics", [{"synthetic_oil": 2}], ["ind_synthetic_plants_1942"],
+    desc="Synthetic plants at full scale.")
+
+# --- Elektronik: beräkning, kryptografi, radar ---------------------------------------------------
+add("elc_tabulating_1936", "Census Tabulating Machines", "electronics", 1936, "Computing", [{"research": 2}], desc="Punched-card machines (Hollerith).")
+add("elc_computing_1937", "Basic Computing Machines", "electronics", 1937, "Computing", [{"research": 2}], ["elc_tabulating_1936"],
+    desc="Relay calculators and applied mathematics.")
+add("elc_computing_1939", "Improved Computing Machines", "electronics", 1939, "Computing", [{"research": 2}], ["elc_computing_1937"],
+    desc="Programmable relay machines (Zuse Z2, Bell Model I).")
+add("elc_computing_1941", "Advanced Computing Machines", "electronics", 1941, "Computing", [{"research": 2}], ["elc_computing_1939"],
+    desc="Zuse Z3 (May 1941), the Harvard Mark I.")
+patch("elc_computing_1944", line="Computing", req=["elc_computing_1941"])
+patch("elc_transistor_1947", line="Computing")
+add("elc_computing_1946", "Stored-Program Computers", "electronics", 1946, "Computing", [{"research": 3}], ["elc_computing_1944"],
+    desc="EDVAC design, Manchester Baby (1948).")
+patch("elc_codebreaking_1940", req=["elc_computing_1937"])
+add("elc_encryption_1940", "Improved Cipher Machines", "electronics", 1940, "Cryptography", [{"units": "all", "org": 1}, {"convoy_defense": 3}], ["elc_encryption_1937"],
+    desc="More rotors and better key discipline.")
+add("elc_one_time_pads_1942", "One-Time Pads", "electronics", 1942, "Cryptography", [{"units": "all", "defense": 1}, {"convoy_defense": 5}], ["elc_encryption_1940"],
+    desc="Unbreakable ciphers for the most secret traffic.")
+add("elc_bombes_1942", "Bombes and Ultra", "electronics", 1942, "Cryptography", [{"convoy_defense": 10}, {"units": "all", "soft_attack": 2}],
+    ["elc_codebreaking_1940", "elc_computing_1939"], desc="Electromechanical bombes read Enigma daily; convoys routed around the wolfpacks.")
+add("elc_radar_1939", "Improved Radar Warning", "electronics", 1939, "Radar", [{"radar_effect": 10}], ["elc_radar_1937"],
+    desc="Chain Home Low and Würzburg against low-flying aircraft.")
+patch("elc_gci_1940", req=["elc_radar_1939"])
+add("elc_centimetric_1943", "Improved Centimetric Radar", "electronics", 1943, "Radar", [{"radar_effect": 10}, {"ships": SURFACE, "detection": 10}], ["elc_centimetric_1942"],
+    desc="3 cm (X-band) sets.")
+add("elc_centimetric_1944", "Advanced Centimetric Radar", "electronics", 1944, "Radar", [{"radar_effect": 15}], ["elc_centimetric_1943"],
+    desc="Microwave early warning (MEW) and transportable radar.")
+
+# --- Landdoktriner: fler steg och sidogrenar i varje skola ----------------------------------------
+add("ldoc_mountain_1939", "Mountain Warfare", LAND, 1939, "Common", [{"units": ["mountain"], "soft_attack": 5, "defense": 5}], ["ldoc_infantry_1937"],
+    desc="Fighting in Norway and the Alps.")
+add("ldoc_desert_1941", "Desert Warfare", LAND, 1941, "Common", [{"units": MOBILE, "supply": -5, "oil": -5}], ["ldoc_logistics_1940"],
+    desc="Lessons of North Africa: water, fuel and navigation.")
+SIDE = [
+    # Mobile Warfare (som HoI2:s Mobility Focus)
+    ("ldoc_mob_spearhead_1937", "Spearhead", 1937, "Mobile Warfare", [{"units": MOBILE, "speed": 3, "soft_attack": 3}], ["ldoc_mob_1936"], "Tanks lead, infantry follows."),
+    ("ldoc_mob_delay_1939", "Delay Doctrine", 1939, "Mobile Warfare", [{"units": INF, "defense": 4}], ["ldoc_mob_spearhead_1937"], "Trading space for time with mobile rearguards."),
+    ("ldoc_mob_firebrigade_1943", "Firebrigade", 1943, "Mobile Warfare", [{"units": MOBILE, "defense": 4, "org": 3}], ["ldoc_mob_1941"], "Panzer divisions rushed to every crisis."),
+    ("ldoc_mob_hq_1944", "Spearhead HQs", 1944, "Mobile Warfare", [{"units": MOBILE, "soft_attack": 4, "hard_attack": 4, "speed": 3}], ["ldoc_mob_1941"], "Command from the front in armoured command vehicles."),
+    # Superior Firepower
+    ("ldoc_fire_standoff_1939", "Stand Off Doctrine", 1939, "Superior Firepower", [{"brigades": ["artillery"], "soft_attack": 6}], ["ldoc_fire_1938"], "Destroy the enemy before closing."),
+    ("ldoc_fire_integrated_1940", "Integrated Support", 1940, "Superior Firepower", [{"units": "all", "org": 2, "soft_attack": 3}], ["ldoc_fire_standoff_1939"], "Support weapons pooled at division."),
+    ("ldoc_fire_rct_1942", "Regimental Combat Teams", 1942, "Superior Firepower", [{"units": "all", "org": 3, "defense": 3}], ["ldoc_fire_1941", "ldoc_fire_integrated_1940"], "Self-contained regiments with their own guns and engineers."),
+    ("ldoc_fire_defence_1944", "Combined Arms Defence", 1944, "Superior Firepower", [{"units": "all", "defense": 5}], ["ldoc_fire_rct_1942"], "Defence in depth with tanks, guns and air."),
+    # Mass Assault
+    ("ldoc_mass_front_1937", "Large Front", 1937, "Mass Assault", [{"units": INF, "org": 3}], ["ldoc_mass_1936"], "Broad-front offensives that overload the defence."),
+    ("ldoc_mass_pocket_1939", "Pocket Defence", 1939, "Mass Assault", [{"units": INF, "defense": 4}], ["ldoc_mass_1936"], "Encircled units fight on."),
+    ("ldoc_mass_echelon_1941", "Echeloned Defence", 1941, "Mass Assault", [{"units": INF, "defense": 4, "toughness": 3}], ["ldoc_mass_pocket_1939"], "Belts of anti-tank strongpoints (Kursk)."),
+    ("ldoc_mass_infiltration_1942", "Infiltration Assault", 1942, "Mass Assault", [{"units": INF, "soft_attack": 5}], ["ldoc_mass_1939"], "Small groups seep through the line at night."),
+    ("ldoc_mass_stages_1942", "Operational Stages", 1942, "Mass Assault", [{"units": MOBILE, "org": 3, "speed": 3}], ["ldoc_mass_1938"], "Tank corps committed in successive echelons."),
+    # Grand Battle Plan
+    ("ldoc_plan_preplanned_1940", "Pre-planned Defence", 1940, "Grand Battle Plan", [{"units": INF, "defense": 5}], ["ldoc_plan_1938"], "Every position, fire plan and counter-attack prepared."),
+    ("ldoc_plan_central_1942", "Central Planning", 1942, "Grand Battle Plan", [{"units": "all", "org": 4}], ["ldoc_plan_preplanned_1940"], "Army-level control of every operation."),
+    ("ldoc_plan_attrition_1942", "Attritional Containment", 1942, "Grand Battle Plan", [{"brigades": ["artillery"], "soft_attack": 8}], ["ldoc_plan_1939"], "Wear the enemy down with guns before attacking."),
+    ("ldoc_plan_assault_1944", "Assault Breakthrough", 1944, "Grand Battle Plan", [{"units": "all", "soft_attack": 5}], ["ldoc_plan_central_1942", "ldoc_plan_attrition_1942"], "Set-piece breakthrough battles (Alamein, Cobra)."),
+]
+for id, name, year, school, eff, req, desc in SIDE:
+    add(id, name, LAND, year, school, eff, req, desc=desc)
+patch("ldoc_mob_1938", req=["ldoc_mob_spearhead_1937"])
+
+# --- Sjödoktriner --------------------------------------------------------------------------------
+add("ndoc_mines_1938", "Mine Warfare Doctrine", NAV, 1938, "Common", [{"convoy_defense": 5}], ["ndoc_fleet_1936"], desc="Defensive mine barrages and swept channels.")
+add("ndoc_gunfire_support_1941", "Naval Gunfire Support", NAV, 1941, "Common", [{"ships": SURFACE, "shore": 15}], ["ndoc_fleet_1936"], desc="Fire control parties ashore.")
+NSIDE = [
+    ("ndoc_bb_being_1937", "Fleet in Being", 1937, "Battleship Fleet", [{"ships": ["battleship", "battlecruiser"], "sea_defense": 6}], ["ndoc_bb_1936"], "A fleet that ties down the enemy by existing."),
+    ("ndoc_bb_decisive_1940", "Decisive Battle", 1940, "Battleship Fleet", [{"ships": ["battleship", "battlecruiser"], "sea_attack": 8}], ["ndoc_bb_1938"], "Everything staked on one great fleet action."),
+    ("ndoc_bb_radar_1943", "Radar Gunnery Doctrine", 1943, "Battleship Fleet", [{"ships": ["battleship", "battlecruiser", "heavy_cruiser"], "sea_attack": 10}], ["ndoc_bb_1941"], "Blind gunnery at night and in fog."),
+    ("ndoc_cv_training_1937", "Carrier Air Group Training", 1937, "Carrier Fleet", [{"ships": ["carrier"], "sea_attack": 6}], ["ndoc_cv_1936"], "Deck crews and aircrew trained as a team."),
+    ("ndoc_cv_deck_park_1940", "Deck Park", 1940, "Carrier Fleet", [{"ships": ["carrier"], "sea_attack": 8}], ["ndoc_cv_1939"], "Aircraft parked on deck to enlarge the air group."),
+    ("ndoc_cv_escort_1942", "Escort Carrier Groups", 1942, "Carrier Fleet", [{"convoy_defense": 10}], ["ndoc_cv_1941"], "Hunter-killer groups around escort carriers."),
+    ("ndoc_ss_night_1937", "Night Surface Attack", 1937, "Submarine Warfare", [{"ships": ["submarine"], "convoy_attack": 8, "visibility": -5}], ["ndoc_ss_1936"], "Attacking surfaced at night, inside the convoy."),
+    ("ndoc_ss_patrols_1940", "Long-Range Patrols", 1940, "Submarine Warfare", [{"ships": ["submarine"], "range": 15}], ["ndoc_ss_1938"], "Patrols off distant coasts (Drumbeat)."),
+    ("ndoc_ss_fleet_1942", "Fleet Submarine Operations", 1942, "Submarine Warfare", [{"ships": ["submarine"], "sea_attack": 12}], ["ndoc_ss_1939"], "Submarines scouting and striking for the battle fleet."),
+]
+for id, name, year, school, eff, req, desc in NSIDE:
+    add(id, name, NAV, year, school, eff, req, desc=desc)
+
+# --- Hemliga vapen ---------------------------------------------------------------------------------
+add("sec_rocket_interceptor_1943", "Rocket Interceptor", SEC, 1943, "Rockets", [{"air_mission": "intercept", "value": 10}], ["sec_rocket_research_1938", "ftr_model_1941"],
+    desc="Me 163 Komet: minutes of fuel, unmatched climb.")
+add("sec_multistage_1947", "Multi-Stage Rockets", SEC, 1947, "Rockets", [{"air_mission": "strategic_bombing", "value": 5}], ["sec_v2_1944"],
+    desc="Bumper-WAC and the road to intercontinental missiles.")
+add("sec_atomic_labs_1936", "Atomic Research Laboratories", SEC, 1936, "Nuclear", [{"research": 1}], desc="Cyclotrons and radiation laboratories.")
+patch("sec_nuclear_1940", req=["sec_atomic_labs_1936"])
+add("sec_nuclear_fuel_1941", "Nuclear Fuel Analysis", SEC, 1941, "Nuclear", [{"research": 1}], ["sec_nuclear_1940"], desc="Uranium 235, plutonium and heavy water.")
+patch("sec_reactor_1942", req=["sec_nuclear_fuel_1941"])
+add("sec_nuclear_power_1946", "Nuclear Power", SEC, 1946, "Nuclear", [{"research": 2}], ["sec_reactor_1942"], desc="Power reactors and naval propulsion studies.")
+add("sec_helicopter_assault_1947", "Helicopter Assault", SEC, 1947, "Jet propulsion", [{"units": ["cavalry", "paratrooper"], "speed": 10, "org": 5}],
+    ["sec_helicopter_1944"], desc="Air cavalry: troops landed by helicopter.")
 
 class NoAliases(yaml.SafeDumper):
     """Inga YAML-ankare (&id001) – samma lista får skrivas ut flera gånger."""

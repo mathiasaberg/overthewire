@@ -22,12 +22,23 @@
 #   { aa_effect } { radar_effect } { convoy_defense } { landing } { upgrade_cost }
 #   { air_mission: <uppdrag>, value } { synthetic_oil } { synthetic_rare }
 
+- id: inf_model_1918
+  name: Infantry 1918
+  area: infantry
+  year: 1918
+  line: Infantry
+  days: 90
+  model: true
+  effects:
+  - units: [infantry]
+  description: 'Great War rifle infantry: bolt-action rifles, Maxim guns and light field guns.'
 - id: inf_model_1936
   name: Infantry 1936
   area: infantry
   year: 1936
   line: Infantry
   days: 102
+  requires: [inf_model_1918]
   model: true
   effects:
   - units: [infantry]
@@ -248,12 +259,23 @@
     hard_attack: 30
     defense: 8
   description: Volkssturm-style anti-tank weapons for second-line troops.
+- id: cav_model_1918
+  name: Cavalry 1918
+  area: infantry
+  year: 1918
+  line: Cavalry
+  days: 90
+  model: true
+  effects:
+  - units: [cavalry]
+  description: 'Great War cavalry: lance, carbine and horse artillery.'
 - id: cav_model_1936
   name: Cavalry 1936
   area: infantry
   year: 1936
   line: Cavalry
   days: 102
+  requires: [cav_model_1918]
   model: true
   effects:
   - units: [cavalry]
@@ -1518,6 +1540,7 @@
   effects:
   - {naval_build: -10}
   description: Welding instead of riveting.
+  requires: [nav_shipyards_1938]
 - id: nav_prefab_1942
   name: Prefabricated Ships
   area: naval
@@ -2135,7 +2158,7 @@
   year: 1941
   line: Synthetics
   days: 132
-  requires: [ind_hydrogenation_1938]
+  requires: [ind_hydrogenation_1938, ind_refining_1938]
   effects:
   - {synthetic_oil: 3}
   description: Synthetic fuel from coal gas.
@@ -2273,11 +2296,12 @@
   name: Agricultural Mechanisation
   area: industry
   year: 1937
-  line: Manpower
+  line: Agriculture
   days: 108
   effects:
   - {manpower: 5}
   description: Tractors free farm labour for the army.
+  requires: [ind_agri_1936]
 - id: ind_women_1941
   name: Women in Industry
   area: industry
@@ -2334,7 +2358,7 @@
   year: 1940
   line: Radar
   days: 126
-  requires: [elc_radar_1937]
+  requires: [elc_radar_1937, elc_radar_1939]
   effects:
   - {radar_effect: 20}
   - {air_mission: intercept, value: 10}
@@ -2420,7 +2444,7 @@
   year: 1940
   line: Cryptography
   days: 126
-  requires: [elc_encryption_1937]
+  requires: [elc_encryption_1937, elc_computing_1937]
   effects:
   - {convoy_defense: 10}
   - {units: all, defense: 2}
@@ -2429,9 +2453,9 @@
   name: Electronic Computing
   area: electronics
   year: 1944
-  line: Fuzes and computing
+  line: Computing
   days: 150
-  requires: [elc_codebreaking_1940]
+  requires: [elc_codebreaking_1940, elc_computing_1941]
   effects:
   - {research: 10}
   description: Colossus (1944) and ENIAC (1945).
@@ -2451,7 +2475,7 @@
   name: Transistor
   area: electronics
   year: 1947
-  line: Fuzes and computing
+  line: Computing
   days: 168
   requires: [elc_computing_1944]
   effects:
@@ -2538,7 +2562,7 @@
   year: 1938
   line: Mobile Warfare
   days: 114
-  requires: [ldoc_mob_1936]
+  requires: [ldoc_mob_1936, ldoc_mob_spearhead_1937]
   effects:
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     soft_attack: 5
@@ -3621,13 +3645,14 @@
   effects:
   - {research: 2}
   description: Fission discovered (Hahn and Strassmann, December 1938).
+  requires: [sec_atomic_labs_1936]
 - id: sec_reactor_1942
   name: Nuclear Reactor
   area: secret
   year: 1942
   line: Nuclear
   days: 138
-  requires: [sec_nuclear_1940]
+  requires: [sec_nuclear_1940, sec_nuclear_fuel_1941]
   effects:
   - {research: 2}
   description: Chicago Pile-1, December 1942.
@@ -3651,3 +3676,1271 @@
   effects:
   - {air_mission: strategic_bombing, value: 25}
   description: 'Trinity, July 1945. (No separate weapon yet: boosts strategic bombing.)'
+- id: cav_semimot_1938
+  name: Semi-Motorized Cavalry
+  area: infantry
+  year: 1938
+  line: Cavalry
+  days: 114
+  requires: [cav_model_1936]
+  effects:
+  - units: [cavalry]
+    speed: 5
+    soft_attack: 4
+  description: Cavalry with lorried artillery and support echelons.
+- id: cav_armored_1945
+  name: Armoured Cavalry
+  area: infantry
+  year: 1945
+  line: Cavalry
+  days: 156
+  requires: [cav_model_1942, mech_model_1943]
+  effects:
+  - units: [cavalry]
+    soft_attack: 10
+    defense: 10
+    speed: 10
+  description: Cavalry regiments converted to armoured cars and halftracks.
+- id: inf_marines_1937
+  name: Naval Infantry
+  area: infantry
+  year: 1937
+  line: Marines and landings
+  days: 108
+  requires: [inf_model_1936]
+  effects:
+  - {landing: 8}
+  description: Marine corps trained for opposed landings (USMC, Rikusentai).
+- id: inf_marines_1939
+  name: Amphibious Tractors
+  area: infantry
+  year: 1939
+  line: Marines and landings
+  days: 120
+  requires: [inf_marines_1937]
+  effects:
+  - {landing: 8}
+  description: Tracked landing vehicles that cross reefs (LVT 'Alligator').
+- id: inf_marines_1941
+  name: Amphibious Assault Training
+  area: infantry
+  year: 1941
+  line: Marines and landings
+  days: 132
+  requires: [inf_marines_1939]
+  effects:
+  - {landing: 8}
+  - units: [infantry]
+    defense: 2
+  description: Combined training of landing teams, shore parties and beachmasters.
+- id: inf_marines_1944
+  name: Amphibious Trucks
+  area: infantry
+  year: 1944
+  line: Marines and landings
+  days: 150
+  requires: [inf_marines_1941]
+  effects:
+  - {landing: 12}
+  description: DUKW and armoured amphtracs (LVT(A)) for the beach and beyond.
+- id: inf_supply_1936
+  name: Rear Area Supply Dumps
+  area: infantry
+  year: 1936
+  line: Supply services
+  days: 102
+  effects:
+  - {units: all, supply: -3}
+  description: Planned depots behind the front.
+- id: inf_supply_1940
+  name: Deep Logistic Organization
+  area: infantry
+  year: 1940
+  line: Supply services
+  days: 126
+  requires: [inf_supply_1936]
+  effects:
+  - {units: all, supply: -4}
+  description: Supply priorities set by the operation, not by the depot.
+- id: inf_supply_1942
+  name: Frontline Supply Service
+  area: infantry
+  year: 1942
+  line: Supply services
+  days: 138
+  requires: [inf_supply_1940]
+  effects:
+  - {units: all, supply: -4, org: 2}
+  description: Supply companies down to regiment level.
+- id: inf_repair_1937
+  name: Rear Area Vehicle Repair
+  area: infantry
+  year: 1937
+  line: Supply services
+  days: 108
+  requires: [inf_supply_1936]
+  effects:
+  - {reinforce: -4}
+  description: Repair shops for lorries and guns behind the front.
+- id: inf_repair_1941
+  name: Deep Vehicle Repair Organization
+  area: infantry
+  year: 1941
+  line: Supply services
+  days: 132
+  requires: [inf_repair_1937, inf_supply_1940]
+  effects:
+  - {reinforce: -4}
+  description: Mobile workshops following the armies.
+- id: inf_repair_1943
+  name: Frontline Vehicle Repair
+  area: infantry
+  year: 1943
+  line: Supply services
+  days: 144
+  requires: [inf_repair_1941, inf_supply_1942]
+  effects:
+  - {reinforce: -5}
+  description: Recovery and repair teams at the front.
+- id: inf_mortars_1938
+  name: Heavy Mortars
+  area: infantry
+  year: 1938
+  line: Infantry weapons
+  days: 114
+  requires: [inf_model_1936]
+  effects:
+  - units: [infantry, mountain, paratrooper]
+    soft_attack: 4
+  description: 81–120 mm mortars at battalion and regiment.
+- id: inf_at_rifles_1939
+  name: Anti-Tank Rifles
+  area: infantry
+  year: 1939
+  line: Infantry weapons
+  days: 120
+  requires: [inf_mortars_1938]
+  effects:
+  - units: [infantry, mountain, paratrooper]
+    hard_attack: 8
+  description: 'Boys, PTRD and Panzerbüchse: a stopgap against light tanks.'
+- id: inf_rifle_grenades_1941
+  name: Rifle Grenades
+  area: infantry
+  year: 1941
+  line: Infantry weapons
+  days: 132
+  requires: [inf_at_rifles_1939]
+  effects:
+  - units: [infantry, mountain, paratrooper]
+    soft_attack: 3
+    hard_attack: 5
+  description: Hollow-charge grenades fired from the rifle.
+- id: inf_mines_1942
+  name: Mine Warfare
+  area: infantry
+  year: 1942
+  line: Infantry weapons
+  days: 138
+  requires: [inf_at_rifles_1939]
+  effects:
+  - units: [infantry, mountain, militia, garrison, paratrooper]
+    defense: 5
+  description: Minefields by the hundred thousand (El Alamein, Kursk).
+- id: arm_ac_1937
+  name: Armoured Cars
+  area: armor
+  year: 1937
+  line: Armoured cars
+  days: 108
+  effects:
+  - units: [cavalry, motorized]
+    soft_attack: 4
+    speed: 3
+  description: Reconnaissance armoured cars (Sd.Kfz. 222, BA-10).
+- id: arm_ac_1941
+  name: Improved Armoured Cars
+  area: armor
+  year: 1941
+  line: Armoured cars
+  days: 132
+  requires: [arm_ac_1937]
+  effects:
+  - units: [cavalry, motorized, mechanized]
+    soft_attack: 4
+    defense: 3
+  description: Eight-wheeled armoured cars with cannon.
+- id: arm_ac_1944
+  name: Heavy Armoured Cars
+  area: armor
+  year: 1944
+  line: Armoured cars
+  days: 150
+  requires: [arm_ac_1941]
+  effects:
+  - units: [cavalry, motorized, mechanized]
+    soft_attack: 4
+    hard_attack: 6
+  description: 'Puma and Staghound: armoured cars with tank guns.'
+- id: arm_td_1940
+  name: Tank Destroyers
+  area: armor
+  year: 1940
+  line: Tank destroyers
+  days: 126
+  requires: [arm_light_1938, art_at_1940]
+  effects:
+  - brigades: [anti_tank]
+    hard_attack: 10
+  description: Anti-tank guns on tank chassis (Panzerjäger I, Marder).
+- id: arm_td_1942
+  name: Turreted Tank Destroyers
+  area: armor
+  year: 1942
+  line: Tank destroyers
+  days: 138
+  requires: [arm_td_1940]
+  effects:
+  - brigades: [anti_tank]
+    hard_attack: 10
+    defense: 5
+  description: M10 Wolverine and the US tank-destroyer doctrine.
+- id: arm_td_1944
+  name: Heavy Tank Destroyers
+  area: armor
+  year: 1944
+  line: Tank destroyers
+  days: 150
+  requires: [arm_td_1942, arm_medium_1943]
+  effects:
+  - brigades: [anti_tank]
+    hard_attack: 15
+    defense: 5
+  description: Jagdpanther, SU-100 and Archer.
+- id: arm_superheavy_1944
+  name: Super-Heavy Tank
+  area: armor
+  year: 1944
+  line: Heavy tanks
+  days: 220
+  requires: [arm_heavy_1944]
+  effects:
+  - units: [heavy_armor]
+    defense: 10
+    toughness: 15
+    speed: -10
+    oil: 10
+  description: 'Maus and the E-100: nearly invulnerable, nearly immobile.'
+- id: arm_engines_1938
+  name: High-Power Tank Engines
+  area: armor
+  year: 1938
+  line: Automotive
+  days: 114
+  requires: [arm_suspension_1937]
+  effects:
+  - units: [light_armor, armor, heavy_armor]
+    speed: 4
+  description: Maybach HL 120 and similar 300 hp engines.
+- id: arm_engines_1944
+  name: Improved Tank Engines
+  area: armor
+  year: 1944
+  line: Automotive
+  days: 150
+  requires: [arm_engines_1938, arm_transmission_1943]
+  effects:
+  - units: [light_armor, armor, heavy_armor]
+    speed: 4
+  description: Ford GAA and V-2 developments.
+- id: arm_cast_hulls_1942
+  name: Cast Hulls and Turrets
+  area: armor
+  year: 1942
+  line: Armour and guns
+  days: 138
+  requires: [arm_sloped_1940]
+  effects:
+  - units: [light_armor, armor, heavy_armor]
+    toughness: 4
+  description: Cast armour, quicker to make and free of weak rivets.
+- id: arm_flame_1943
+  name: Flame Tanks
+  area: armor
+  year: 1943
+  line: Armour and guns
+  days: 144
+  requires: [arm_sloped_1940, inf_flamethrower_1942]
+  effects:
+  - units: [armor, heavy_armor]
+    soft_attack: 6
+  description: Churchill Crocodile and OT-34 against bunkers.
+- id: art_heavy_1939
+  name: Heavy Howitzers
+  area: artillery
+  year: 1939
+  line: Artillery
+  days: 120
+  requires: [art_model_1936]
+  effects:
+  - brigades: [artillery]
+    soft_attack: 8
+  description: 150–155 mm howitzers at corps level.
+- id: art_infantry_guns_1936
+  name: Infantry Guns
+  area: artillery
+  year: 1936
+  line: Light guns
+  days: 102
+  effects:
+  - units: [infantry]
+    soft_attack: 3
+  description: Light guns with the infantry regiments.
+- id: art_mountain_guns_1937
+  name: Mountain Guns
+  area: artillery
+  year: 1937
+  line: Light guns
+  days: 108
+  requires: [art_infantry_guns_1936]
+  effects:
+  - units: [mountain]
+    soft_attack: 6
+  description: Pack howitzers that break down for mules.
+- id: art_recoilless_1944
+  name: Recoilless Guns
+  area: artillery
+  year: 1944
+  line: Light guns
+  days: 150
+  requires: [art_mountain_guns_1937]
+  effects:
+  - units: [paratrooper, mountain]
+    hard_attack: 15
+  description: Light recoilless rifles for airborne and mountain troops.
+- id: art_fdc_1942
+  name: Fire Direction Centres
+  area: artillery
+  year: 1942
+  line: Fire control
+  days: 138
+  requires: [art_spotter_1941]
+  effects:
+  - brigades: [artillery, sp_artillery]
+    soft_attack: 8
+  description: Massed fire from every battery within range at one call.
+- id: art_counterbattery_1944
+  name: Counter-Battery Radar
+  area: artillery
+  year: 1944
+  line: Fire control
+  days: 150
+  requires: [art_fdc_1942, elc_centimetric_1942]
+  effects:
+  - brigades: [artillery]
+    soft_attack: 6
+  description: Mortar-locating radar and flash spotting combined.
+- id: art_sp_rockets_1943
+  name: Self-Propelled Rocket Launchers
+  area: artillery
+  year: 1943
+  line: Rocket artillery
+  days: 144
+  requires: [art_rockets_1941, arm_light_1938]
+  effects:
+  - brigades: [rocket_artillery]
+    soft_attack: 8
+    defense: 5
+  description: Katyushas on lorries and tracks (Panzerwerfer, Calliope).
+- id: art_aa_1945
+  name: Quick-Firing AA Guns
+  area: artillery
+  year: 1945
+  line: Anti-aircraft
+  days: 156
+  requires: [art_aa_1944]
+  effects:
+  - {aa_effect: 15}
+  description: Automatic heavy AA guns with radar laying.
+- id: nav_frigates_1941
+  name: Frigates and Corvettes
+  area: naval
+  year: 1941
+  line: Anti-submarine warfare
+  days: 132
+  requires: [nav_depth_charges_1939]
+  effects:
+  - ships: [destroyer]
+    sub_attack: 10
+  - {convoy_defense: 5}
+  description: Flower-class corvettes and River-class frigates in numbers.
+- id: nav_escort_carriers_1942
+  name: Escort Carriers
+  area: naval
+  year: 1942
+  line: Anti-submarine warfare
+  days: 138
+  requires: [cv_model_1939, nav_frigates_1941]
+  effects:
+  - {convoy_defense: 10}
+  description: Small carriers on merchant hulls close the mid-Atlantic gap.
+- id: nav_surface_radar_1941
+  name: Surface Search Radar
+  area: naval
+  year: 1941
+  line: Sensors
+  days: 132
+  requires: [elc_radar_1937]
+  effects:
+  - ships: [battleship, battlecruiser, heavy_cruiser, light_cruiser, destroyer, carrier]
+    detection: 15
+  description: 'Type 271 and SG sets: seeing ships and surfaced U-boats at night.'
+- id: nav_sonobuoys_1944
+  name: Sonobuoys
+  area: naval
+  year: 1944
+  line: Sensors
+  days: 150
+  requires: [nav_surface_radar_1941]
+  effects:
+  - {convoy_defense: 5}
+  - ships: [destroyer, light_cruiser]
+    detection: 10
+  description: Air-dropped listening buoys.
+- id: nav_mines_1938
+  name: Naval Mines
+  area: naval
+  year: 1938
+  line: Mine warfare
+  days: 114
+  effects:
+  - {convoy_defense: 4}
+  description: Defensive minefields and minelayers.
+- id: nav_degaussing_1940
+  name: Degaussing
+  area: naval
+  year: 1940
+  line: Mine warfare
+  days: 126
+  requires: [nav_mines_1938]
+  effects:
+  - {convoy_defense: 4}
+  - ships: [battleship, battlecruiser, heavy_cruiser, light_cruiser, destroyer, carrier]
+    sea_defense: 3
+  description: Countering magnetic mines by demagnetising hulls.
+- id: nav_shipyards_1938
+  name: Shipyard Expansion
+  area: naval
+  year: 1938
+  line: Shipbuilding
+  days: 114
+  effects:
+  - {naval_build: -5}
+  description: New slipways and dry docks.
+- id: nav_modular_1944
+  name: Modular Construction
+  area: naval
+  year: 1944
+  line: Shipbuilding
+  days: 150
+  requires: [nav_prefab_1942]
+  effects:
+  - {naval_build: -10}
+  description: Whole hull blocks built inland (Type XXI).
+- id: nav_rwr_1942
+  name: Radar Warning Receivers
+  area: naval
+  year: 1942
+  line: Submarine equipment
+  days: 138
+  requires: [elc_radar_1937]
+  effects:
+  - ships: [submarine]
+    visibility: -10
+  description: Metox and Naxos warn U-boats of radar.
+- id: nav_anechoic_1944
+  name: Anechoic Coating
+  area: naval
+  year: 1944
+  line: Submarine equipment
+  days: 150
+  requires: [nav_rwr_1942]
+  effects:
+  - ships: [submarine]
+    visibility: -10
+  description: Alberich rubber tiles against sonar.
+- id: nav_tdc_1941
+  name: Torpedo Data Computer
+  area: naval
+  year: 1941
+  line: Torpedoes
+  days: 132
+  requires: [nav_torpedo_1939]
+  effects:
+  - ships: [submarine]
+    convoy_attack: 8
+    sea_attack: 8
+  description: Analogue computer that tracks the target and sets the torpedo.
+- id: air_turrets_1940
+  name: Power-Operated Turrets
+  area: aircraft
+  year: 1940
+  line: Weapons
+  days: 126
+  requires: [air_bombsight_1939]
+  effects:
+  - air: [tactical, strategic]
+    air_defense: 8
+  description: Hydraulic gun turrets on bombers.
+- id: air_gunsight_1943
+  name: Gyro Gunsights
+  area: aircraft
+  year: 1943
+  line: Weapons
+  days: 144
+  requires: [air_cannon_1940]
+  effects:
+  - air: [fighter, heavy_fighter]
+    air_attack: 6
+  description: Computing gunsights that lead the target.
+- id: air_pressurised_1942
+  name: Pressurised Cabins
+  area: aircraft
+  year: 1942
+  line: Engines and airframes
+  days: 138
+  requires: [air_engines_1940]
+  effects:
+  - air: [strategic]
+    range: 10
+    air_defense: 5
+  description: High-altitude bombing without oxygen masks.
+- id: air_runways_1938
+  name: Hard-Surface Runways
+  area: aircraft
+  year: 1938
+  line: Air bases
+  days: 114
+  effects:
+  - air: [fighter, heavy_fighter, cas, tactical, strategic, naval_bomber, transport_plane]
+    org: 3
+  description: Concrete runways for heavy aircraft all year round.
+- id: air_psp_1942
+  name: Pierced Steel Planking
+  area: aircraft
+  year: 1942
+  line: Air bases
+  days: 138
+  requires: [air_runways_1938]
+  effects:
+  - air: [fighter, heavy_fighter, cas, tactical, strategic, naval_bomber, transport_plane]
+    org: 3
+    range: 5
+  description: Forward airstrips laid in days.
+- id: air_carrier_groups_1938
+  name: Carrier Air Groups
+  area: aircraft
+  year: 1938
+  line: Carrier aviation
+  days: 114
+  requires: [cv_model_1936]
+  effects:
+  - ships: [carrier]
+    sea_attack: 8
+  description: Fighters, dive and torpedo bombers in one air group.
+- id: air_carrier_night_1943
+  name: Night Carrier Operations
+  area: aircraft
+  year: 1943
+  line: Carrier aviation
+  days: 144
+  requires: [air_carrier_groups_1938, air_radar_1941]
+  effects:
+  - ships: [carrier]
+    sea_attack: 8
+    aa: 5
+  description: Radar-equipped night fighters and strike aircraft at sea.
+- id: ind_agri_1936
+  name: Modern Agriculture
+  area: industry
+  year: 1936
+  line: Agriculture
+  days: 102
+  effects:
+  - {manpower: 3}
+  description: Scientific farming frees labour.
+- id: ind_agri_1939
+  name: Agrichemistry
+  area: industry
+  year: 1939
+  line: Agriculture
+  days: 120
+  requires: [ind_agriculture_1937]
+  effects:
+  - {manpower: 3}
+  description: Synthetic fertilisers and pesticides.
+- id: ind_agri_1941
+  name: Agricultural Production
+  area: industry
+  year: 1941
+  line: Agriculture
+  days: 132
+  requires: [ind_agri_1939]
+  effects:
+  - {manpower: 3}
+  description: Refrigeration, dehydration and industrial food processing.
+- id: ind_construction_1936
+  name: Construction Engineering
+  area: industry
+  year: 1936
+  line: Construction
+  days: 102
+  effects:
+  - {build_time: -3}
+  description: Standardised building methods for factories and military works.
+- id: ind_construction_1938
+  name: Improved Construction Engineering
+  area: industry
+  year: 1938
+  line: Construction
+  days: 114
+  requires: [ind_construction_1936]
+  effects:
+  - {build_time: -3}
+  description: Prefabricated plants and quality control.
+- id: ind_construction_1940
+  name: Advanced Construction Engineering
+  area: industry
+  year: 1940
+  line: Construction
+  days: 126
+  requires: [ind_construction_1938]
+  effects:
+  - {build_time: -4}
+  description: Construction battalions (Seabees, Organisation Todt).
+- id: ind_production_control_1939
+  name: Production Control
+  area: industry
+  year: 1939
+  line: Assembly lines
+  days: 120
+  requires: [ind_machine_tools_1937, ind_construction_1938]
+  effects:
+  - {industry: 2}
+  description: Scientific management and continuous improvement.
+- id: ind_production_planning_1939
+  name: Production Planning
+  area: industry
+  year: 1939
+  line: Assembly lines
+  days: 120
+  requires: [ind_machine_tools_1937, ind_construction_1938]
+  effects:
+  - {build_cost: -3}
+  description: Planning of inventory, resources and shifts.
+- id: ind_al_experiment_1940
+  name: Assembly Line Experimentation
+  area: industry
+  year: 1940
+  line: Assembly lines
+  days: 126
+  requires: [ind_production_control_1939, ind_production_planning_1939]
+  effects:
+  - {industry: 3}
+  description: Modular design and sectional assembly.
+- id: ind_al_aircraft_1940
+  name: Aircraft Assembly Lines
+  area: industry
+  year: 1940
+  line: Assembly lines
+  days: 126
+  requires: [ind_al_experiment_1940]
+  effects:
+  - {build_time: -4}
+  description: Aircraft built in modules on moving lines.
+- id: ind_al_ship_1940
+  name: Ship Assembly Lines
+  area: industry
+  year: 1940
+  line: Assembly lines
+  days: 126
+  requires: [ind_al_experiment_1940]
+  effects:
+  - {naval_build: -10}
+  description: Hull sections built in series.
+- id: ind_al_vehicle_1940
+  name: Vehicle Assembly Lines
+  area: industry
+  year: 1940
+  line: Assembly lines
+  days: 126
+  requires: [ind_al_experiment_1940]
+  effects:
+  - {build_time: -4}
+  description: Tanks and lorries built like cars.
+- id: ind_al_small_arms_1940
+  name: Small Arms Assembly Lines
+  area: industry
+  year: 1940
+  line: Assembly lines
+  days: 126
+  requires: [ind_al_experiment_1940]
+  effects:
+  - {build_cost: -3}
+  description: Stamped and welded weapons (Sten, PPS, MG 42).
+- id: ind_refining_1936
+  name: Basic Oil Refining
+  area: industry
+  year: 1936
+  line: Oil refining
+  days: 102
+  effects:
+  - {units: all, oil: -3}
+  description: Cracking and distillation.
+- id: ind_refining_1938
+  name: Improved Oil Refining
+  area: industry
+  year: 1938
+  line: Oil refining
+  days: 114
+  requires: [ind_refining_1936]
+  effects:
+  - {units: all, oil: -4}
+  description: Catalytic cracking and high-octane fuel.
+- id: ind_refining_1940
+  name: Advanced Oil Refining
+  area: industry
+  year: 1940
+  line: Oil refining
+  days: 126
+  requires: [ind_refining_1938]
+  effects:
+  - {units: all, oil: -4}
+  description: 100-octane aviation fuel and isomerisation.
+- id: ind_synthetic_plants_1942
+  name: Improved Synthetic Oil Plants
+  area: industry
+  year: 1942
+  line: Synthetics
+  days: 138
+  requires: [ind_hydrogenation_1941, ind_refining_1940]
+  effects:
+  - {synthetic_oil: 2}
+  description: Better catalysts and larger reactors (Leuna, Pölitz).
+- id: ind_synthetic_plants_1943
+  name: Advanced Synthetic Oil Plants
+  area: industry
+  year: 1943
+  line: Synthetics
+  days: 144
+  requires: [ind_synthetic_plants_1942]
+  effects:
+  - {synthetic_oil: 2}
+  description: Synthetic plants at full scale.
+- id: elc_tabulating_1936
+  name: Census Tabulating Machines
+  area: electronics
+  year: 1936
+  line: Computing
+  days: 102
+  effects:
+  - {research: 2}
+  description: Punched-card machines (Hollerith).
+- id: elc_computing_1937
+  name: Basic Computing Machines
+  area: electronics
+  year: 1937
+  line: Computing
+  days: 108
+  requires: [elc_tabulating_1936]
+  effects:
+  - {research: 2}
+  description: Relay calculators and applied mathematics.
+- id: elc_computing_1939
+  name: Improved Computing Machines
+  area: electronics
+  year: 1939
+  line: Computing
+  days: 120
+  requires: [elc_computing_1937]
+  effects:
+  - {research: 2}
+  description: Programmable relay machines (Zuse Z2, Bell Model I).
+- id: elc_computing_1941
+  name: Advanced Computing Machines
+  area: electronics
+  year: 1941
+  line: Computing
+  days: 132
+  requires: [elc_computing_1939]
+  effects:
+  - {research: 2}
+  description: Zuse Z3 (May 1941), the Harvard Mark I.
+- id: elc_computing_1946
+  name: Stored-Program Computers
+  area: electronics
+  year: 1946
+  line: Computing
+  days: 162
+  requires: [elc_computing_1944]
+  effects:
+  - {research: 3}
+  description: EDVAC design, Manchester Baby (1948).
+- id: elc_encryption_1940
+  name: Improved Cipher Machines
+  area: electronics
+  year: 1940
+  line: Cryptography
+  days: 126
+  requires: [elc_encryption_1937]
+  effects:
+  - {units: all, org: 1}
+  - {convoy_defense: 3}
+  description: More rotors and better key discipline.
+- id: elc_one_time_pads_1942
+  name: One-Time Pads
+  area: electronics
+  year: 1942
+  line: Cryptography
+  days: 138
+  requires: [elc_encryption_1940]
+  effects:
+  - {units: all, defense: 1}
+  - {convoy_defense: 5}
+  description: Unbreakable ciphers for the most secret traffic.
+- id: elc_bombes_1942
+  name: Bombes and Ultra
+  area: electronics
+  year: 1942
+  line: Cryptography
+  days: 138
+  requires: [elc_codebreaking_1940, elc_computing_1939]
+  effects:
+  - {convoy_defense: 10}
+  - {units: all, soft_attack: 2}
+  description: Electromechanical bombes read Enigma daily; convoys routed around the wolfpacks.
+- id: elc_radar_1939
+  name: Improved Radar Warning
+  area: electronics
+  year: 1939
+  line: Radar
+  days: 120
+  requires: [elc_radar_1937]
+  effects:
+  - {radar_effect: 10}
+  description: Chain Home Low and Würzburg against low-flying aircraft.
+- id: elc_centimetric_1943
+  name: Improved Centimetric Radar
+  area: electronics
+  year: 1943
+  line: Radar
+  days: 144
+  requires: [elc_centimetric_1942]
+  effects:
+  - {radar_effect: 10}
+  - ships: [battleship, battlecruiser, heavy_cruiser, light_cruiser, destroyer, carrier]
+    detection: 10
+  description: 3 cm (X-band) sets.
+- id: elc_centimetric_1944
+  name: Advanced Centimetric Radar
+  area: electronics
+  year: 1944
+  line: Radar
+  days: 150
+  requires: [elc_centimetric_1943]
+  effects:
+  - {radar_effect: 15}
+  description: Microwave early warning (MEW) and transportable radar.
+- id: ldoc_mountain_1939
+  name: Mountain Warfare
+  area: land_doctrine
+  year: 1939
+  line: Common
+  days: 120
+  requires: [ldoc_infantry_1937]
+  effects:
+  - units: [mountain]
+    soft_attack: 5
+    defense: 5
+  description: Fighting in Norway and the Alps.
+- id: ldoc_desert_1941
+  name: Desert Warfare
+  area: land_doctrine
+  year: 1941
+  line: Common
+  days: 132
+  requires: [ldoc_logistics_1940]
+  effects:
+  - units: [light_armor, armor, heavy_armor, motorized, mechanized]
+    supply: -5
+    oil: -5
+  description: 'Lessons of North Africa: water, fuel and navigation.'
+- id: ldoc_mob_spearhead_1937
+  name: Spearhead
+  area: land_doctrine
+  year: 1937
+  line: Mobile Warfare
+  days: 108
+  requires: [ldoc_mob_1936]
+  effects:
+  - units: [light_armor, armor, heavy_armor, motorized, mechanized]
+    speed: 3
+    soft_attack: 3
+  description: Tanks lead, infantry follows.
+- id: ldoc_mob_delay_1939
+  name: Delay Doctrine
+  area: land_doctrine
+  year: 1939
+  line: Mobile Warfare
+  days: 120
+  requires: [ldoc_mob_spearhead_1937]
+  effects:
+  - units: [infantry, mountain, militia, garrison, paratrooper]
+    defense: 4
+  description: Trading space for time with mobile rearguards.
+- id: ldoc_mob_firebrigade_1943
+  name: Firebrigade
+  area: land_doctrine
+  year: 1943
+  line: Mobile Warfare
+  days: 144
+  requires: [ldoc_mob_1941]
+  effects:
+  - units: [light_armor, armor, heavy_armor, motorized, mechanized]
+    defense: 4
+    org: 3
+  description: Panzer divisions rushed to every crisis.
+- id: ldoc_mob_hq_1944
+  name: Spearhead HQs
+  area: land_doctrine
+  year: 1944
+  line: Mobile Warfare
+  days: 150
+  requires: [ldoc_mob_1941]
+  effects:
+  - units: [light_armor, armor, heavy_armor, motorized, mechanized]
+    soft_attack: 4
+    hard_attack: 4
+    speed: 3
+  description: Command from the front in armoured command vehicles.
+- id: ldoc_fire_standoff_1939
+  name: Stand Off Doctrine
+  area: land_doctrine
+  year: 1939
+  line: Superior Firepower
+  days: 120
+  requires: [ldoc_fire_1938]
+  effects:
+  - brigades: [artillery]
+    soft_attack: 6
+  description: Destroy the enemy before closing.
+- id: ldoc_fire_integrated_1940
+  name: Integrated Support
+  area: land_doctrine
+  year: 1940
+  line: Superior Firepower
+  days: 126
+  requires: [ldoc_fire_standoff_1939]
+  effects:
+  - {units: all, org: 2, soft_attack: 3}
+  description: Support weapons pooled at division.
+- id: ldoc_fire_rct_1942
+  name: Regimental Combat Teams
+  area: land_doctrine
+  year: 1942
+  line: Superior Firepower
+  days: 138
+  requires: [ldoc_fire_1941, ldoc_fire_integrated_1940]
+  effects:
+  - {units: all, org: 3, defense: 3}
+  description: Self-contained regiments with their own guns and engineers.
+- id: ldoc_fire_defence_1944
+  name: Combined Arms Defence
+  area: land_doctrine
+  year: 1944
+  line: Superior Firepower
+  days: 150
+  requires: [ldoc_fire_rct_1942]
+  effects:
+  - {units: all, defense: 5}
+  description: Defence in depth with tanks, guns and air.
+- id: ldoc_mass_front_1937
+  name: Large Front
+  area: land_doctrine
+  year: 1937
+  line: Mass Assault
+  days: 108
+  requires: [ldoc_mass_1936]
+  effects:
+  - units: [infantry, mountain, militia, garrison, paratrooper]
+    org: 3
+  description: Broad-front offensives that overload the defence.
+- id: ldoc_mass_pocket_1939
+  name: Pocket Defence
+  area: land_doctrine
+  year: 1939
+  line: Mass Assault
+  days: 120
+  requires: [ldoc_mass_1936]
+  effects:
+  - units: [infantry, mountain, militia, garrison, paratrooper]
+    defense: 4
+  description: Encircled units fight on.
+- id: ldoc_mass_echelon_1941
+  name: Echeloned Defence
+  area: land_doctrine
+  year: 1941
+  line: Mass Assault
+  days: 132
+  requires: [ldoc_mass_pocket_1939]
+  effects:
+  - units: [infantry, mountain, militia, garrison, paratrooper]
+    defense: 4
+    toughness: 3
+  description: Belts of anti-tank strongpoints (Kursk).
+- id: ldoc_mass_infiltration_1942
+  name: Infiltration Assault
+  area: land_doctrine
+  year: 1942
+  line: Mass Assault
+  days: 138
+  requires: [ldoc_mass_1939]
+  effects:
+  - units: [infantry, mountain, militia, garrison, paratrooper]
+    soft_attack: 5
+  description: Small groups seep through the line at night.
+- id: ldoc_mass_stages_1942
+  name: Operational Stages
+  area: land_doctrine
+  year: 1942
+  line: Mass Assault
+  days: 138
+  requires: [ldoc_mass_1938]
+  effects:
+  - units: [light_armor, armor, heavy_armor, motorized, mechanized]
+    org: 3
+    speed: 3
+  description: Tank corps committed in successive echelons.
+- id: ldoc_plan_preplanned_1940
+  name: Pre-planned Defence
+  area: land_doctrine
+  year: 1940
+  line: Grand Battle Plan
+  days: 126
+  requires: [ldoc_plan_1938]
+  effects:
+  - units: [infantry, mountain, militia, garrison, paratrooper]
+    defense: 5
+  description: Every position, fire plan and counter-attack prepared.
+- id: ldoc_plan_central_1942
+  name: Central Planning
+  area: land_doctrine
+  year: 1942
+  line: Grand Battle Plan
+  days: 138
+  requires: [ldoc_plan_preplanned_1940]
+  effects:
+  - {units: all, org: 4}
+  description: Army-level control of every operation.
+- id: ldoc_plan_attrition_1942
+  name: Attritional Containment
+  area: land_doctrine
+  year: 1942
+  line: Grand Battle Plan
+  days: 138
+  requires: [ldoc_plan_1939]
+  effects:
+  - brigades: [artillery]
+    soft_attack: 8
+  description: Wear the enemy down with guns before attacking.
+- id: ldoc_plan_assault_1944
+  name: Assault Breakthrough
+  area: land_doctrine
+  year: 1944
+  line: Grand Battle Plan
+  days: 150
+  requires: [ldoc_plan_central_1942, ldoc_plan_attrition_1942]
+  effects:
+  - {units: all, soft_attack: 5}
+  description: Set-piece breakthrough battles (Alamein, Cobra).
+- id: ndoc_mines_1938
+  name: Mine Warfare Doctrine
+  area: naval_doctrine
+  year: 1938
+  line: Common
+  days: 114
+  requires: [ndoc_fleet_1936]
+  effects:
+  - {convoy_defense: 5}
+  description: Defensive mine barrages and swept channels.
+- id: ndoc_gunfire_support_1941
+  name: Naval Gunfire Support
+  area: naval_doctrine
+  year: 1941
+  line: Common
+  days: 132
+  requires: [ndoc_fleet_1936]
+  effects:
+  - ships: [battleship, battlecruiser, heavy_cruiser, light_cruiser, destroyer, carrier]
+    shore: 15
+  description: Fire control parties ashore.
+- id: ndoc_bb_being_1937
+  name: Fleet in Being
+  area: naval_doctrine
+  year: 1937
+  line: Battleship Fleet
+  days: 108
+  requires: [ndoc_bb_1936]
+  effects:
+  - ships: [battleship, battlecruiser]
+    sea_defense: 6
+  description: A fleet that ties down the enemy by existing.
+- id: ndoc_bb_decisive_1940
+  name: Decisive Battle
+  area: naval_doctrine
+  year: 1940
+  line: Battleship Fleet
+  days: 126
+  requires: [ndoc_bb_1938]
+  effects:
+  - ships: [battleship, battlecruiser]
+    sea_attack: 8
+  description: Everything staked on one great fleet action.
+- id: ndoc_bb_radar_1943
+  name: Radar Gunnery Doctrine
+  area: naval_doctrine
+  year: 1943
+  line: Battleship Fleet
+  days: 144
+  requires: [ndoc_bb_1941]
+  effects:
+  - ships: [battleship, battlecruiser, heavy_cruiser]
+    sea_attack: 10
+  description: Blind gunnery at night and in fog.
+- id: ndoc_cv_training_1937
+  name: Carrier Air Group Training
+  area: naval_doctrine
+  year: 1937
+  line: Carrier Fleet
+  days: 108
+  requires: [ndoc_cv_1936]
+  effects:
+  - ships: [carrier]
+    sea_attack: 6
+  description: Deck crews and aircrew trained as a team.
+- id: ndoc_cv_deck_park_1940
+  name: Deck Park
+  area: naval_doctrine
+  year: 1940
+  line: Carrier Fleet
+  days: 126
+  requires: [ndoc_cv_1939]
+  effects:
+  - ships: [carrier]
+    sea_attack: 8
+  description: Aircraft parked on deck to enlarge the air group.
+- id: ndoc_cv_escort_1942
+  name: Escort Carrier Groups
+  area: naval_doctrine
+  year: 1942
+  line: Carrier Fleet
+  days: 138
+  requires: [ndoc_cv_1941]
+  effects:
+  - {convoy_defense: 10}
+  description: Hunter-killer groups around escort carriers.
+- id: ndoc_ss_night_1937
+  name: Night Surface Attack
+  area: naval_doctrine
+  year: 1937
+  line: Submarine Warfare
+  days: 108
+  requires: [ndoc_ss_1936]
+  effects:
+  - ships: [submarine]
+    convoy_attack: 8
+    visibility: -5
+  description: Attacking surfaced at night, inside the convoy.
+- id: ndoc_ss_patrols_1940
+  name: Long-Range Patrols
+  area: naval_doctrine
+  year: 1940
+  line: Submarine Warfare
+  days: 126
+  requires: [ndoc_ss_1938]
+  effects:
+  - ships: [submarine]
+    range: 15
+  description: Patrols off distant coasts (Drumbeat).
+- id: ndoc_ss_fleet_1942
+  name: Fleet Submarine Operations
+  area: naval_doctrine
+  year: 1942
+  line: Submarine Warfare
+  days: 138
+  requires: [ndoc_ss_1939]
+  effects:
+  - ships: [submarine]
+    sea_attack: 12
+  description: Submarines scouting and striking for the battle fleet.
+- id: sec_rocket_interceptor_1943
+  name: Rocket Interceptor
+  area: secret
+  year: 1943
+  line: Rockets
+  days: 144
+  requires: [sec_rocket_research_1938, ftr_model_1941]
+  effects:
+  - {air_mission: intercept, value: 10}
+  description: 'Me 163 Komet: minutes of fuel, unmatched climb.'
+- id: sec_multistage_1947
+  name: Multi-Stage Rockets
+  area: secret
+  year: 1947
+  line: Rockets
+  days: 168
+  requires: [sec_v2_1944]
+  effects:
+  - {air_mission: strategic_bombing, value: 5}
+  description: Bumper-WAC and the road to intercontinental missiles.
+- id: sec_atomic_labs_1936
+  name: Atomic Research Laboratories
+  area: secret
+  year: 1936
+  line: Nuclear
+  days: 102
+  effects:
+  - {research: 1}
+  description: Cyclotrons and radiation laboratories.
+- id: sec_nuclear_fuel_1941
+  name: Nuclear Fuel Analysis
+  area: secret
+  year: 1941
+  line: Nuclear
+  days: 132
+  requires: [sec_nuclear_1940]
+  effects:
+  - {research: 1}
+  description: Uranium 235, plutonium and heavy water.
+- id: sec_nuclear_power_1946
+  name: Nuclear Power
+  area: secret
+  year: 1946
+  line: Nuclear
+  days: 162
+  requires: [sec_reactor_1942]
+  effects:
+  - {research: 2}
+  description: Power reactors and naval propulsion studies.
+- id: sec_helicopter_assault_1947
+  name: Helicopter Assault
+  area: secret
+  year: 1947
+  line: Jet propulsion
+  days: 168
+  requires: [sec_helicopter_1944]
+  effects:
+  - units: [cavalry, paratrooper]
+    speed: 10
+    org: 5
+  description: 'Air cavalry: troops landed by helicopter.'
