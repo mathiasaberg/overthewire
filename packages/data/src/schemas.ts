@@ -7,7 +7,7 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const terrain = z.enum(["plains", "forest", "hills", "mountain", "marsh", "urban", "desert", "jungle"]);
 
 /** En karta genererad av tools/mapgen (packages/data/maps/<id>/provinces.json). */
-const TechAreaSchema = z.enum(["infantry", "armor", "artillery", "industry", "doctrine", "secret"]);
+const TechAreaSchema = z.enum(["infantry", "armor", "artillery", "naval", "aircraft", "industry", "electronics", "land_doctrine", "naval_doctrine", "air_doctrine", "secret"]);
 
 export const MapSchema = z.object({
   id: z.string(),
@@ -136,6 +136,51 @@ export const TechEffectSchema = z.union([
       oil: z.number().optional(),
     })
     .strict(),
+  z.object({ brigades: z.array(z.string()).min(1), soft_attack: z.number().optional(), hard_attack: z.number().optional(), defense: z.number().optional() }).strict(),
+  z
+    .object({
+      ships: z.array(z.string()).min(1),
+      sea_attack: z.number().optional(),
+      sub_attack: z.number().optional(),
+      convoy_attack: z.number().optional(),
+      shore: z.number().optional(),
+      aa: z.number().optional(),
+      sea_defense: z.number().optional(),
+      air_defense: z.number().optional(),
+      detection: z.number().optional(),
+      visibility: z.number().optional(),
+      speed: z.number().optional(),
+      range: z.number().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      air: z.array(z.string()).min(1),
+      air_attack: z.number().optional(),
+      soft_attack: z.number().optional(),
+      hard_attack: z.number().optional(),
+      naval_attack: z.number().optional(),
+      strategic_attack: z.number().optional(),
+      air_defense: z.number().optional(),
+      surface_defense: z.number().optional(),
+      speed: z.number().optional(),
+      range: z.number().optional(),
+      org: z.number().optional(),
+    })
+    .strict(),
+  z.object({ aa_effect: z.number() }).strict(),
+  z.object({ radar_effect: z.number() }).strict(),
+  z.object({ convoy_defense: z.number() }).strict(),
+  z.object({ landing: z.number() }).strict(),
+  z.object({ upgrade_cost: z.number() }).strict(),
+  z.object({ research: z.number() }).strict(),
+  z.object({ naval_build: z.number() }).strict(),
+  z
+    .object({
+      air_mission: z.enum(["air_superiority", "intercept", "escort", "ground_support", "interdiction", "strategic_bombing", "airbase_strike", "naval_strike"]),
+      value: z.number(),
+    })
+    .strict(),
   z.object({ industry: z.number() }).strict(),
   z.object({ resource_use: z.number() }).strict(),
   z.object({ manpower: z.number() }).strict(),
@@ -156,6 +201,12 @@ export const TechnologySchema = z
     requires: z.array(z.string()).default([]),
     effects: z.array(TechEffectSchema).min(1),
     description: z.string().optional(),
+    /** Raden i forskningsfönstrets tidslinje. */
+    line: z.string().optional(),
+    /** Modellteknik (generation). */
+    model: z.boolean().optional(),
+    /** Valgrupp (doktrinskola). */
+    exclusive: z.string().optional(),
   })
   .strict();
 export type TechnologyData = z.infer<typeof TechnologySchema>;

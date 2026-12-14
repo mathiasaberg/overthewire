@@ -22,6 +22,7 @@
  * Kostnader är i "IC-dagar": en division som kostar 450 tar 450 IC under en dag, eller
  * 15 IC per dag i 30 dagar.
  */
+import { runUpgrades } from "./upgrades.js";
 import { fleetOilUse, launchShip, shipyard } from "./naval.js";
 import { airfield, deployWing } from "./air.js";
 import { wingOilUse } from "./airwar.js";
@@ -197,7 +198,7 @@ export function itemCost(state: GameState, item: Pick<ProductionItem, "type" | "
     return { cost: b.cost * costFactor, days: Math.max(1, b.days * timeFactor), manpower: 0 };
   }
   const ship = state.shipTypes?.[item.type];
-  if (ship && !item.attachTo) return { cost: ship.cost * costFactor, days: Math.max(1, ship.buildDays * timeFactor), manpower: ship.manpower };
+  if (ship && !item.attachTo) return { cost: ship.cost * costFactor, days: Math.max(1, ship.buildDays * timeFactor * techFactor(state, tag, "navalBuild")), manpower: ship.manpower };
   const air = state.airTypes?.[item.type];
   if (air && !item.attachTo) return { cost: air.cost * costFactor, days: Math.max(1, air.buildDays * timeFactor), manpower: air.manpower };
   if (item.attachTo) {
@@ -402,6 +403,9 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     econ.supplies = Math.max(0, econ.supplies - need * econ.reinforceFunding);
     econ.manpower = Math.max(0, econ.manpower - needMp * econ.reinforceFunding);
     econ.reinforce = round1(need * econ.reinforceFunding);
+
+    // 4b. Uppgraderingar till nya generationer (upgrades.ts), högst en femtedel av IC.
+    rest = runUpgrades(state, tag, ic, rest);
 
     // 5. AI fyller på kön.
     let left = rest;

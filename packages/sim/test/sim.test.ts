@@ -13,6 +13,11 @@ import {
   newFleet,
   newWing,
   missionBlocker,
+  nationModel,
+  modelOf,
+  exclusiveChoice,
+  researchBlocker,
+  runUpgrades,
   pathHours,
   paradropBlocker,
   runParadropAI,
@@ -2159,5 +2164,57 @@ describe("samordnad ankomst", () => {
     expect(near.waitUntil).toBeDefined();
     applyOrder(s, "GER", { type: "halt", unitId: "near" });
     expect(near.waitUntil).toBeUndefined();
+  });
+});
+
+describe("forskning 2.0: generationer och doktrinval", () => {
+  function gen(s: GameState) {
+    for (const p of Object.values(s.provinces)) if (p.owner === "GER") p.industry = 15; // GER 45 IC
+    s.nations.GER!.capital = "a";
+    s.technologies = {
+      inf36: { id: "inf36", name: "Infantry 1936", area: "infantry", year: 1936, days: 5, requires: [], model: true, effects: [{ units: ["infantry"], soft_attack: 50 }] },
+      inf39: { id: "inf39", name: "Infantry 1939", area: "infantry", year: 1939, days: 5, requires: ["inf36"], model: true, effects: [{ units: ["infantry"], soft_attack: 50 }] },
+      mob: { id: "mob", name: "Mobile Warfare", area: "land_doctrine", year: 1936, days: 5, requires: [], line: "Mobile", exclusive: "school", effects: [{ units: "all", org: 5 }] },
+      mob2: { id: "mob2", name: "Blitzkrieg", area: "land_doctrine", year: 1937, days: 5, requires: ["mob"], line: "Mobile", effects: [{ units: "all", org: 5 }] },
+      mass: { id: "mass", name: "Mass Assault", area: "land_doctrine", year: 1936, days: 5, requires: [], line: "Mass", exclusive: "school", effects: [{ manpower: 5 }] },
+      mass2: { id: "mass2", name: "Deep Battle", area: "land_doctrine", year: 1937, days: 5, requires: ["mass"], line: "Mass", effects: [{ manpower: 5 }] },
+    };
+    s.research = { GER: { done: ["inf36"], active: [], queue: [], progress: {} } };
+  }
+
+  it("ny generation: gamla divisioner behåller modellen och uppgraderas mot IC, nya får den direkt", () => {
+    const s = makeState();
+    gen(s);
+    const old = addUnit(s, "g1", "GER", "a");
+    s.supply = { GER: { a: 1, b: 1, c: 1 } };
+    expect(modelOf(s, old)).toBe(1);
+    const sa1 = statsOf(s, old).softAttack;
+    applyOrder(s, "GER", { type: "queueResearch", tech: "inf39" });
+    run(s, 24 * 10);
+    expect(s.research!.GER!.done).toContain("inf39");
+    expect(nationModel(s, "GER", "infantry")).toBe(2);
+    // Den gamla divisionen fick behålla nivå 1 när tekniken blev klar …
+    const fresh = addUnit(s, "g2", "GER", "a");
+    expect(modelOf(s, fresh)).toBe(2);
+    expect(statsOf(s, fresh).softAttack).toBeGreaterThan(sa1);
+    // … och uppgraderas sedan mot IC (minst 15 dagar).
+    s.supply = { GER: { a: 1, b: 1, c: 1 } };
+    let rest = 0;
+    for (let d = 0; d < 20; d++) rest = runUpgrades(s, "GER", 45, 45);
+    expect(rest).toBe(45); // inget kvar att uppgradera
+    expect(old.model).toBeUndefined();
+    expect(modelOf(s, old)).toBe(2);
+  });
+
+  it("doktrinskolor utesluter varandra när en har påbörjats", () => {
+    const s = makeState();
+    gen(s);
+    expect(applyOrder(s, "GER", { type: "queueResearch", tech: "mob" }).ok).toBe(true);
+    expect(researchBlocker(s, "GER", "mass")).toMatch(/Ruled out/);
+    expect(exclusiveChoice(s, "GER", s.technologies!.mass2!)).toBe("mob");
+    run(s, 24 * 10);
+    expect(s.research!.GER!.done).toContain("mob");
+    expect(applyOrder(s, "GER", { type: "queueResearch", tech: "mass" }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "queueResearch", tech: "mob2" }).ok).toBe(true);
   });
 });

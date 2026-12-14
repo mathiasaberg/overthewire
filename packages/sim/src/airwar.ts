@@ -28,8 +28,8 @@ import { isSeaZone, seaDistanceKm, shipTypeOf } from "./naval.js";
 import { nextRandom } from "./rng.js";
 import { damageUnit, mitigation } from "./combat.js";
 import { loseExcessCargo } from "./landing.js";
-import { statsOf } from "./research.js";
-import type { AirCombat, AirMissionType, AirRole, GameState, NationTag, ProvinceId, Wing } from "./state.js";
+import { airMissionFactor, statsOf, techFactor } from "./research.js";
+import type { AirCombat, AirMissionType, AirRole, GameState, NationTag, ProvinceId, Unit, Wing } from "./state.js";
 
 export const SORTIE_HOURS = 4;
 export const SORTIE_ORG = 3;
@@ -181,12 +181,13 @@ export function wingOilUse(state: GameState, tag: NationTag): number {
 function aaAgainst(state: GameState, tag: NationTag, place: ProvinceId): number {
   const p = state.provinces[place];
   let aa = 0;
-  if (p && atWar(state, tag, p.controller)) aa += (p.aa ?? 0) * AA_DAMAGE;
+  // Luftvärnstekniker (aa_effect) hos den som skjuter.
+  if (p && atWar(state, tag, p.controller)) aa += (p.aa ?? 0) * AA_DAMAGE * techFactor(state, p.controller, "aaEffect");
   for (const f of Object.values(state.fleets ?? {})) {
     if (f.location !== place || !atWar(state, tag, f.owner)) continue;
     for (const s of f.ships) {
       const t = shipTypeOf(state, s);
-      aa += ((t?.airAttack ?? 0) + (t?.role === "carrier" ? CARRIER_AA : 0)) * (s.strength / 100) * SHIP_AA;
+      aa += ((t?.airAttack ?? 0) + (t?.role === "carrier" ? CARRIER_AA : 0)) * (s.strength / 100) * SHIP_AA * techFactor(state, f.owner, "aaEffect");
     }
   }
   return aa;
@@ -195,7 +196,8 @@ function aaAgainst(state: GameState, tag: NationTag, place: ProvinceId): number 
 /** Radarnivån som hjälper `tag` över platsen (egen eller allierad provins). */
 function radarFor(state: GameState, tag: NationTag, place: ProvinceId): number {
   const p = state.provinces[place];
-  return p && friendly(state, tag, p.controller) ? (p.radar ?? 0) : 0;
+  // Radartekniker (radar_effect) hos den som äger radarn.
+  return p && friendly(state, tag, p.controller) ? (p.radar ?? 0) * techFactor(state, p.controller, "radarEffect") : 0;
 }
 
 /**
@@ -300,7 +302,8 @@ export function runAirWar(state: GameState, events: { push(e: AirWarEvent): unkn
           const tt = airTypeOf(state, target);
           if (!tt) continue;
           const ready = 0.4 + (0.6 * w.org) / t.maxOrg;
-          const shot = t.airAttack * (w.strength / 100) * ready * (1 + (w.experience ?? 0) / 200) * (0.5 + nextRandom(state));
+          // Luftdoktriner för jaktens uppdrag (luftöverlägsenhet, avvärjning, eskort).
+          const shot = t.airAttack * (w.strength / 100) * ready * (1 + (w.experience ?? 0) / 200) * (0.5 + nextRandom(state)) * airMissionFactor(state, w.owner, w.mission!.type);
           const def = Math.max(1, tt.airDefense);
           hit(target, (shot * AIR_STRENGTH_DAMAGE) / def, (shot * AIR_ORG_DAMAGE) / def, w.owner);
           if (fighter && !FIGHTER_MISSIONS.includes(target.mission!.type)) {
@@ -376,6 +379,19 @@ function runStrikes(state: GameState, events: { push(e: AirWarEvent): unknown },
     if (!r) reports.push((r = { tick: state.tick, place, sides: [] }));
     (r.strikes ??= []).push({ tag: w.owner, wing: w.name, mission: w.mission!.type, text });
   };
+  // Divisioner per provins, en gång per pass (markstöd och förbindelser).
+  let unitsAt: Map<ProvinceId, Unit[]> | null = null;
+  const unitsIn = (pid: ProvinceId) => {
+    if (!unitsAt) {
+      unitsAt = new Map();
+      for (const u of Object.values(state.units)) {
+        const list = unitsAt.get(u.location);
+        if (list) list.push(u);
+        else unitsAt.set(u.location, [u]);
+      }
+    }
+    return unitsAt.get(pid) ?? [];
+  };
   for (const id of Object.keys(state.wings ?? {}).sort()) {
     const w = state.wings![id]!;
     const m = w.mission;
@@ -384,16 +400,18 @@ function runStrikes(state: GameState, events: { push(e: AirWarEvent): unknown },
     if (!t) continue;
     const target = m.target;
     const p = state.provinces[target];
-    const aaLevel = p && atWar(state, w.owner, p.controller) ? (p.aa ?? 0) : 0;
+    const aaLevel = p && atWar(state, w.owner, p.controller) ? (p.aa ?? 0) * techFactor(state, p.controller, "aaEffect") : 0;
     const f =
       (w.strength / 100) *
       (0.4 + (0.6 * w.org) / t.maxOrg) *
       (1 + (w.experience ?? 0) / 200) *
       (harassed.get(id) ?? 1) *
       (1 / (1 + AA_ACCURACY * aaLevel)) *
-      (0.75 + 0.5 * nextRandom(state));
+      (0.75 + 0.5 * nextRandom(state)) *
+      // Luftdoktriner för uppdraget.
+      airMissionFactor(state, w.owner, m.type);
     if (m.type === "ground_support" && p) {
-      const foes = Object.values(state.units).filter((u) => u.location === target && atWar(state, w.owner, u.owner));
+      const foes = unitsIn(target).filter((u) => atWar(state, w.owner, u.owner));
       if (foes.length === 0) continue;
       const total = foes.reduce((n, u) => n + u.strength, 0) || 1;
       const soft = foes.reduce((n, u) => n + statsOf(state, u).softness * u.strength, 0) / total;
@@ -425,7 +443,7 @@ function runStrikes(state: GameState, events: { push(e: AirWarEvent): unknown },
       add(target, v);
       for (const n of p.neighbors) if (state.provinces[n]) add(n, v / 2);
       // Kolonner på väg tar också organisationsförluster.
-      for (const u of Object.values(state.units)) if (u.location === target && atWar(state, w.owner, u.owner)) u.org = Math.max(0, u.org - v * 20);
+      for (const u of unitsIn(target)) if (atWar(state, w.owner, u.owner)) u.org = Math.max(0, u.org - v * 20);
       note(target, w, `Interdiction: enemy supply −${pct(v)} here, −${pct(v / 2)} around`);
     } else if (m.type === "strategic_bombing" && p && atWar(state, w.owner, p.controller)) {
       const before = p.bombed ?? 0;

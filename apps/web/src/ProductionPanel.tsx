@@ -144,6 +144,12 @@ export function ProductionPanel({
         Industry makes supplies first (what the troops use, plus a tenth of what is missing to the stockpile target);
         the rest goes to production. Reinforcement takes supplies and manpower.
       </p>
+      {econ && (econ.upgradeWaiting ?? 0) > 0 && (
+        <p className="prodnote">
+          Upgrading {econ.upgradeWaiting} {econ.upgradeWaiting === 1 ? "unit" : "units"} to new generations: {econ.upgradeIc ?? 0} IC yesterday (up to a fifth of
+          your IC). Units in battle, without supply or on air missions wait.
+        </p>
+      )}
       {econ && (econ.supplyFactor ?? 1) < 0.999 && (
         <p className="prodnote warn">
           Supplies have run out: the troops receive only {Math.round((econ.supplyFactor ?? 0) * 100)}% of what they need.

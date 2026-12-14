@@ -28,3 +28,4 @@ export * from "./air.js";
 export * from "./airwar.js";
 export * from "./airai.js";
 export * from "./paradrop.js";
+export * from "./upgrades.js";

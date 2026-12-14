@@ -2,7 +2,7 @@ import { useState } from "react";
 import { MISSIONS_BY_ROLE, allied, MISSION_NAMES, MAX_MISSION_DAYS, airTypeOf, baseCapacityFactor, missionBlocker, wingsAt, type AirMissionType, type GameState, type NationTag, type Order, type Wing } from "@otw/sim";
 import { placeName } from "./FleetPanel.js";
 import { planeSpriteUrl } from "./shipSprites.js";
-import { Meter } from "./UnitView.js";
+import { Meter, ModelLine } from "./UnitView.js";
 
 /*
  * Sidopanelen för valda flygflottiljer (samma plats som divisionernas och flottornas).
@@ -171,13 +171,13 @@ function WingDetails({ state, wing }: { state: GameState; wing: Wing }) {
   const t = airTypeOf(state, wing);
   if (!t) return null;
   const rows: [string, string, string][] = [
-    ["Air attack", String(t.airAttack), "Against other aircraft"],
-    ["Soft / hard attack", `${t.softAttack} / ${t.hardAttack}`, "Against infantry and armour"],
-    ["Naval attack", String(t.navalAttack), "Against ships"],
-    ["Strategic attack", String(t.strategicAttack), "Against industry and infrastructure"],
-    ["Air / ground defence", `${t.airDefense} / ${t.surfaceDefense}`, "Against fighters and anti-aircraft fire"],
-    ["Speed", `${t.speed} km/h`, "Flight time when rebasing and reaching targets"],
-    ["Range", `${t.range.toLocaleString("en")} km`, "How far from its base the wing can fly"],
+    ["Air attack", `${r1(t.airAttack)}`, "Against other aircraft"],
+    ["Soft / hard attack", `${r1(t.softAttack)} / ${r1(t.hardAttack)}`, "Against infantry and armour"],
+    ["Naval attack", `${r1(t.navalAttack)}`, "Against ships"],
+    ["Strategic attack", `${r1(t.strategicAttack)}`, "Against industry and infrastructure"],
+    ["Air / ground defence", `${r1(t.airDefense)} / ${r1(t.surfaceDefense)}`, "Against fighters and anti-aircraft fire"],
+    ["Speed", `${Math.round(t.speed)} km/h`, "Flight time when rebasing and reaching targets"],
+    ["Range", `${Math.round(t.range).toLocaleString("en")} km`, "How far from its base the wing can fly"],
     ["Oil", `${r1(t.oilUse)}/day`, "Per day of missions"],
   ];
   return (
@@ -185,9 +185,10 @@ function WingDetails({ state, wing }: { state: GameState; wing: Wing }) {
       <p className="sidenote">
         {ROLE_NAMES[t.role] ?? t.role} · {status(state, wing)}
       </p>
+      <ModelLine state={state} owner={wing.owner} x={wing} />
       <div className="unitnow" style={{ gridTemplateColumns: "1fr" }}>
         <Meter label="Strength" value={wing.strength / 100} text={`${Math.round(wing.strength)}%`} />
-        <Meter label="Organisation" value={wing.org / t.maxOrg} text={`${Math.round(wing.org)} / ${t.maxOrg}`} />
+        <Meter label="Organisation" value={wing.org / t.maxOrg} text={`${Math.round(wing.org)} / ${Math.round(t.maxOrg)}`} />
       </div>
       <table className="restable stattable wingstats">
         <tbody>

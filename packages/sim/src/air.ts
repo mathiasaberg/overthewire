@@ -15,6 +15,7 @@
 import { hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { seaDistanceKm } from "./naval.js";
+import { airStats } from "./research.js";
 import type { AirType, GameState, NationTag, ProvinceId, Wing } from "./state.js";
 
 export const WING_ORG_PER_HOUR = 2;
@@ -22,8 +23,9 @@ export const WING_REPAIR_PER_DAY = 2;
 /** Nya flottiljer börjar med halv organisation. */
 const NEW_WING_ORG = 0.5;
 
-export function airTypeOf(state: GameState, w: Pick<Wing, "type">): AirType | undefined {
-  return state.airTypes?.[w.type];
+export function airTypeOf(state: GameState, w: Pick<Wing, "type"> & { owner?: NationTag; model?: number }): AirType | undefined {
+  // Med ägarens tekniker och flottiljens modell (research.ts).
+  return airStats(state, w);
 }
 
 /** Avstånd i km mellan två provinser (storcirkel). */

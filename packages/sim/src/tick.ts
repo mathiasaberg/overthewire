@@ -112,6 +112,8 @@ export function step(state: GameState): SimEvent[] {
   recoverShips(state);
   // 2c. Flyget: ombaseringar och återhämtning på baserna.
   moveWings(state);
+  // Fartygen vet sin ägare (tekniker per nation, se research.ts: shipStats).
+  for (const f of Object.values(state.fleets ?? {})) for (const sh of f.ships) if (sh.owner !== f.owner) sh.owner = f.owner;
   runAirWar(state, events);
   // 2d. Fallskärmshopp som når fram.
   runParadrops(state, events);

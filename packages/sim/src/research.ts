@@ -11,7 +11,7 @@
  *   på listan med färdiga tekniker). Syntetbränsle och syntetiska material läggs till en gång.
  * - AI fyller sina platser med den tidigaste tillgängliga tekniken, styrkor först.
  */
-import type { GameState, NationResearch, NationTag, TechArea, Technology, UnitType, UnitTypeId } from "./state.js";
+import type { AirMissionType, AirType, GameState, NationResearch, NationTag, Ship, ShipType, TechArea, Technology, UnitType, UnitTypeId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 import { dateAt } from "./time.js";
 
@@ -29,15 +29,44 @@ const BEHIND_FLOOR = 0.6;
 /** Längsta kö. */
 const MAX_RESEARCH_QUEUE = 20;
 /** AI:ns ordning mellan områden när åren är lika. */
-const AREA_ORDER: Record<TechArea, number> = { industry: 0, infantry: 1, artillery: 2, armor: 3, doctrine: 4, secret: 5 };
+const AREA_ORDER: Record<TechArea, number> = {
+  industry: 0,
+  infantry: 1,
+  artillery: 2,
+  armor: 3,
+  land_doctrine: 4,
+  electronics: 5,
+  aircraft: 6,
+  air_doctrine: 7,
+  naval: 8,
+  naval_doctrine: 9,
+  secret: 10,
+};
 
-export const TECH_AREAS: TechArea[] = ["infantry", "armor", "artillery", "industry", "doctrine", "secret"];
+export const TECH_AREAS: TechArea[] = [
+  "infantry",
+  "armor",
+  "artillery",
+  "naval",
+  "aircraft",
+  "industry",
+  "electronics",
+  "land_doctrine",
+  "naval_doctrine",
+  "air_doctrine",
+  "secret",
+];
 export const TECH_AREA_NAMES: Record<TechArea, string> = {
   infantry: "Infantry",
-  armor: "Armour & motorised",
+  armor: "Armour",
   artillery: "Artillery",
+  naval: "Naval",
+  aircraft: "Aircraft",
   industry: "Industry",
-  doctrine: "Land doctrine",
+  electronics: "Electronics",
+  land_doctrine: "Land doctrine",
+  naval_doctrine: "Naval doctrine",
+  air_doctrine: "Air doctrine",
   secret: "Secret weapons",
 };
 
@@ -55,124 +84,407 @@ export interface UnitMods {
   oil: number;
 }
 
+export interface BrigadeMods {
+  softAttack: number;
+  hardAttack: number;
+  defense: number;
+}
+
+export interface ShipMods {
+  seaAttack: number;
+  subAttack: number;
+  convoyAttack: number;
+  shore: number;
+  aa: number;
+  seaDefense: number;
+  airDefense: number;
+  detection: number;
+  visibility: number;
+  speed: number;
+  range: number;
+}
+
+export interface AirMods {
+  airAttack: number;
+  softAttack: number;
+  hardAttack: number;
+  navalAttack: number;
+  strategicAttack: number;
+  airDefense: number;
+  surfaceDefense: number;
+  speed: number;
+  range: number;
+  org: number;
+}
+
 export interface TechMods {
   unit: Record<UnitTypeId, UnitMods>;
+  brigade: Record<string, BrigadeMods>;
+  ship: Record<string, ShipMods>;
+  air: Record<string, AirMods>;
   industry: number;
   resourceUse: number;
   manpower: number;
   reinforce: number;
   buildCost: number;
   buildTime: number;
+  navalBuild: number;
+  research: number;
+  aaEffect: number;
+  radarEffect: number;
+  convoyDefense: number;
+  landing: number;
+  upgradeCost: number;
+  airMission: Partial<Record<AirMissionType, number>>;
 }
 
+type ScalarMod = Exclude<keyof TechMods, "unit" | "brigade" | "ship" | "air" | "airMission">;
+
 const modsCache = new WeakMap<string[], TechMods>();
-const typeCache = new WeakMap<TechMods, Map<UnitTypeId, UnitType>>();
 const NO_DONE: string[] = [];
 
 function emptyUnitMods(): UnitMods {
   return { softAttack: 0, hardAttack: 0, defense: 0, toughness: 0, morale: 0, org: 0, speed: 0, supply: 0, oil: 0 };
 }
+function emptyShipMods(): ShipMods {
+  return { seaAttack: 0, subAttack: 0, convoyAttack: 0, shore: 0, aa: 0, seaDefense: 0, airDefense: 0, detection: 0, visibility: 0, speed: 0, range: 0 };
+}
+function emptyAirMods(): AirMods {
+  return { airAttack: 0, softAttack: 0, hardAttack: 0, navalAttack: 0, strategicAttack: 0, airDefense: 0, surfaceDefense: 0, speed: 0, range: 0, org: 0 };
+}
+function emptyMods(): TechMods {
+  return {
+    unit: {},
+    brigade: {},
+    ship: {},
+    air: {},
+    industry: 0,
+    resourceUse: 0,
+    manpower: 0,
+    reinforce: 0,
+    buildCost: 0,
+    buildTime: 0,
+    navalBuild: 0,
+    research: 0,
+    aaEffect: 0,
+    radarEffect: 0,
+    convoyDefense: 0,
+    landing: 0,
+    upgradeCost: 0,
+    airMission: {},
+  };
+}
 
-/** Summan av effekterna från nationens färdiga tekniker. */
+/** Lägger en tekniks effekter till modifierarna (enhets-, fartygs- och flygeffekter bara om `withTypes`). */
+function addEffects(m: TechMods, state: GameState, tech: Technology, withTypes: boolean, withScalars: boolean) {
+  for (const e of tech.effects) {
+    if ("units" in e) {
+      if (!withTypes) continue;
+      for (const ut of e.units === "all" ? Object.keys(state.unitTypes) : e.units) {
+        const u = (m.unit[ut] ??= emptyUnitMods());
+        u.softAttack += (e.attack ?? 0) + (e.soft_attack ?? 0);
+        u.hardAttack += (e.attack ?? 0) + (e.hard_attack ?? 0);
+        u.defense += e.defense ?? 0;
+        u.toughness += e.toughness ?? 0;
+        u.morale += e.morale ?? 0;
+        u.org += e.org ?? 0;
+        u.speed += e.speed ?? 0;
+        u.supply += e.supply ?? 0;
+        u.oil += e.oil ?? 0;
+      }
+    } else if ("brigades" in e) {
+      if (!withTypes) continue;
+      for (const b of e.brigades) {
+        const x = (m.brigade[b] ??= { softAttack: 0, hardAttack: 0, defense: 0 });
+        x.softAttack += e.soft_attack ?? 0;
+        x.hardAttack += e.hard_attack ?? 0;
+        x.defense += e.defense ?? 0;
+      }
+    } else if ("ships" in e) {
+      if (!withTypes) continue;
+      for (const st of e.ships) {
+        const x = (m.ship[st] ??= emptyShipMods());
+        x.seaAttack += e.sea_attack ?? 0;
+        x.subAttack += e.sub_attack ?? 0;
+        x.convoyAttack += e.convoy_attack ?? 0;
+        x.shore += e.shore ?? 0;
+        x.aa += e.aa ?? 0;
+        x.seaDefense += e.sea_defense ?? 0;
+        x.airDefense += e.air_defense ?? 0;
+        x.detection += e.detection ?? 0;
+        x.visibility += e.visibility ?? 0;
+        x.speed += e.speed ?? 0;
+        x.range += e.range ?? 0;
+      }
+    } else if ("air" in e) {
+      if (!withTypes) continue;
+      for (const at of e.air) {
+        const x = (m.air[at] ??= emptyAirMods());
+        x.airAttack += e.air_attack ?? 0;
+        x.softAttack += e.soft_attack ?? 0;
+        x.hardAttack += e.hard_attack ?? 0;
+        x.navalAttack += e.naval_attack ?? 0;
+        x.strategicAttack += e.strategic_attack ?? 0;
+        x.airDefense += e.air_defense ?? 0;
+        x.surfaceDefense += e.surface_defense ?? 0;
+        x.speed += e.speed ?? 0;
+        x.range += e.range ?? 0;
+        x.org += e.org ?? 0;
+      }
+    } else if (!withScalars) continue;
+    else if ("air_mission" in e) m.airMission[e.air_mission] = (m.airMission[e.air_mission] ?? 0) + e.value;
+    else if ("industry" in e) m.industry += e.industry;
+    else if ("resource_use" in e) m.resourceUse += e.resource_use;
+    else if ("manpower" in e) m.manpower += e.manpower;
+    else if ("reinforce" in e) m.reinforce += e.reinforce;
+    else if ("build_cost" in e) m.buildCost += e.build_cost;
+    else if ("build_time" in e) m.buildTime += e.build_time;
+    else if ("naval_build" in e) m.navalBuild += e.naval_build;
+    else if ("research" in e) m.research += e.research;
+    else if ("aa_effect" in e) m.aaEffect += e.aa_effect;
+    else if ("radar_effect" in e) m.radarEffect += e.radar_effect;
+    else if ("convoy_defense" in e) m.convoyDefense += e.convoy_defense;
+    else if ("landing" in e) m.landing += e.landing;
+    else if ("upgrade_cost" in e) m.upgradeCost += e.upgrade_cost;
+  }
+}
+
+/**
+ * Summan av effekterna från nationens färdiga tekniker, utom modellteknikernas enhetseffekter
+ * (de beror på varje enhets modell, se modelMods). Cachad på listan med färdiga tekniker.
+ */
 export function techMods(state: GameState, tag: NationTag): TechMods {
   const done = state.research?.[tag]?.done ?? NO_DONE;
   const hit = modsCache.get(done);
   if (hit) return hit;
-  const m: TechMods = { unit: {}, industry: 0, resourceUse: 0, manpower: 0, reinforce: 0, buildCost: 0, buildTime: 0 };
-  const types = Object.keys(state.unitTypes);
+  const m = emptyMods();
   for (const id of done) {
     const t = state.technologies?.[id];
-    if (!t) continue;
-    for (const e of t.effects) {
-      if ("units" in e) {
-        for (const ut of e.units === "all" ? types : e.units) {
-          const u = (m.unit[ut] ??= emptyUnitMods());
-          u.softAttack += (e.attack ?? 0) + (e.soft_attack ?? 0);
-          u.hardAttack += (e.attack ?? 0) + (e.hard_attack ?? 0);
-          u.defense += e.defense ?? 0;
-          u.toughness += e.toughness ?? 0;
-          u.morale += e.morale ?? 0;
-          u.org += e.org ?? 0;
-          u.speed += e.speed ?? 0;
-          u.supply += e.supply ?? 0;
-          u.oil += e.oil ?? 0;
-        }
-      } else if ("industry" in e) m.industry += e.industry;
-      else if ("resource_use" in e) m.resourceUse += e.resource_use;
-      else if ("manpower" in e) m.manpower += e.manpower;
-      else if ("reinforce" in e) m.reinforce += e.reinforce;
-      else if ("build_cost" in e) m.buildCost += e.build_cost;
-      else if ("build_time" in e) m.buildTime += e.build_time;
-    }
+    if (t) addEffects(m, state, t, !t.model, true);
   }
   modsCache.set(done, m);
   return m;
 }
 
-const pct = (v: number) => Math.max(0.1, 1 + v / 100);
+// --- Generationer (modeller) ----------------------------------------------------
 
-/** Enhetstypen med nationens tekniker: anfall, försvar, organisation, fart, förnödenheter och olja. */
-export function unitTypeOf(state: GameState, owner: NationTag, typeId: UnitTypeId): UnitType {
-  const base = state.unitTypes[typeId]!;
-  if (!state.research?.[owner]?.done.length) return base;
-  const mods = techMods(state, owner);
-  let cache = typeCache.get(mods);
-  if (!cache) typeCache.set(mods, (cache = new Map()));
-  const hit = cache.get(typeId);
-  if (hit) return hit;
-  const u = mods.unit[typeId];
-  const t: UnitType = u
-    ? {
-        ...base,
-        softAttack: base.softAttack * pct(u.softAttack),
-        hardAttack: base.hardAttack * pct(u.hardAttack),
-        defense: base.defense * pct(u.defense),
-        toughness: base.toughness * pct(u.toughness),
-        morale: base.morale * pct(u.morale),
-        maxOrg: base.maxOrg + u.org,
-        speed: base.speed * pct(u.speed),
-        supplyUse: (base.supplyUse ?? 0) * pct(u.supply),
-        oilUse: (base.oilUse ?? 0) * pct(u.oil),
+const chainCache = new WeakMap<object, Map<string, Technology[]>>();
+
+/** Modellteknikerna för en enhets-, fartygs- eller flygtyp i ordning (år, sedan id). */
+export function modelChain(state: GameState, typeId: string): Technology[] {
+  const techs = state.technologies;
+  if (!techs) return [];
+  let byType = chainCache.get(techs);
+  if (!byType) {
+    byType = new Map();
+    for (const t of Object.values(techs)) {
+      if (!t.model) continue;
+      for (const e of t.effects) {
+        const ids = "units" in e ? (e.units === "all" ? [] : e.units) : "ships" in e ? e.ships : "air" in e ? e.air : [];
+        for (const id of ids) {
+          const list = byType.get(id) ?? [];
+          if (!list.includes(t)) list.push(t);
+          byType.set(id, list);
+        }
       }
-    : base;
-  cache.set(typeId, t);
-  return t;
+    }
+    for (const list of byType.values()) list.sort((a, b) => a.year - b.year || (a.id < b.id ? -1 : 1));
+    chainCache.set(techs, byType);
+  }
+  return byType.get(typeId) ?? [];
 }
 
-/**
- * En divisions värden: typen med nationens tekniker plus brigaden (fasta tillägg till attack,
- * försvar och tålighet, faktor på farten, egen förbrukning).
- */
-export function statsOf(state: GameState, u: { owner: NationTag; type: UnitTypeId; brigade?: string }): UnitType {
-  const t = unitTypeOf(state, u.owner, u.type);
-  const b = u.brigade ? state.brigadeTypes?.[u.brigade] : undefined;
-  if (!b) return t;
-  const mods = state.research?.[u.owner]?.done.length ? techMods(state, u.owner) : NO_MODS;
-  let cache = typeCache.get(mods);
-  if (!cache) typeCache.set(mods, (cache = new Map()));
-  const key = `${u.type}+${b.id}`;
+/** Nationens senaste modellnivå för typen (antal färdiga modelltekniker i kedjan). */
+const levelCache = new WeakMap<string[], Map<string, number>>();
+
+export function nationModel(state: GameState, tag: NationTag, typeId: string): number {
+  const done = state.research?.[tag]?.done;
+  if (!done || done.length === 0) return 0;
+  // Cachad på listan med färdiga tekniker (ny lista vid varje ändring).
+  let cache = levelCache.get(done);
+  if (!cache) levelCache.set(done, (cache = new Map()));
+  const hit = cache.get(typeId);
+  if (hit !== undefined) return hit;
+  const set = new Set(done);
+  let n = 0;
+  for (const t of modelChain(state, typeId)) if (set.has(t.id)) n++;
+  cache.set(typeId, n);
+  return n;
+}
+
+/** Enhetens modellnivå: sin egen, annars nationens nuvarande. */
+export function modelOf(state: GameState, x: { owner?: NationTag; type: string; model?: number }): number {
+  return x.model ?? (x.owner ? nationModel(state, x.owner, x.type) : 0);
+}
+
+/** Namnet på modellen (t.ex. "Infantry 1941"), eller null för grundmodellen. */
+export function modelName(state: GameState, typeId: string, level: number): string | null {
+  if (level <= 0) return null;
+  return modelChain(state, typeId)[level - 1]?.name ?? null;
+}
+
+const modelCache = new WeakMap<object, Map<string, TechMods>>();
+
+/** Summan av modellteknikernas effekter för typen upp till och med nivån. */
+function modelMods(state: GameState, typeId: string, level: number): TechMods | null {
+  if (level <= 0 || !state.technologies) return null;
+  let cache = modelCache.get(state.technologies);
+  if (!cache) modelCache.set(state.technologies, (cache = new Map()));
+  const key = `${typeId}@${level}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const out: UnitType = {
-    ...t,
-    softAttack: t.softAttack + (b.softAttack ?? 0),
-    hardAttack: t.hardAttack + (b.hardAttack ?? 0),
-    defense: t.defense + (b.defense ?? 0),
-    toughness: t.toughness + (b.toughness ?? 0),
-    speed: t.speed * (b.speedFactor ?? 1),
-    supplyUse: (t.supplyUse ?? 0) + b.supplyUse,
-    oilUse: (t.oilUse ?? 0) + (b.oilUse ?? 0),
-  };
-  cache.set(key, out);
+  const m = emptyMods();
+  for (const t of modelChain(state, typeId).slice(0, level)) addEffects(m, state, t, true, false);
+  cache.set(key, m);
+  return m;
+}
+
+const pct = (v: number) => Math.max(0.1, 1 + v / 100);
+const typeCache = new WeakMap<TechMods, Map<string, Map<string, Map<number | string, unknown>>>>();
+const NO_MODS: TechMods = emptyMods();
+
+/** Cache per modifierare → slag (u, b, s, a) → typ → nivå (utan att bygga strängnycklar i varje anrop). */
+function cached<T>(mods: TechMods, kind: string, type: string, level: number | string, make: () => T): T {
+  let byKind = typeCache.get(mods);
+  if (!byKind) typeCache.set(mods, (byKind = new Map()));
+  let byType = byKind.get(kind);
+  if (!byType) byKind.set(kind, (byType = new Map()));
+  let byLevel = byType.get(type);
+  if (!byLevel) byType.set(type, (byLevel = new Map()));
+  const hit = byLevel.get(level);
+  if (hit !== undefined) return hit as T;
+  const v = make();
+  byLevel.set(level, v);
+  return v;
+}
+
+function sumUnitMods(a: UnitMods | undefined, b: UnitMods | undefined): UnitMods | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  const out = emptyUnitMods();
+  for (const k of Object.keys(out) as (keyof UnitMods)[]) out[k] = a[k] + b[k];
   return out;
 }
 
-const NO_MODS: TechMods = { unit: {}, industry: 0, resourceUse: 0, manpower: 0, reinforce: 0, buildCost: 0, buildTime: 0 };
+/**
+ * Enhetstypen med nationens tekniker och en modellnivå (standard: nationens senaste): anfall,
+ * försvar, organisation, fart, förnödenheter och olja.
+ */
+export function unitTypeOf(state: GameState, owner: NationTag, typeId: UnitTypeId, level?: number): UnitType {
+  const base = state.unitTypes[typeId]!;
+  if (!state.research?.[owner]?.done.length) return base;
+  const lvl = level ?? nationModel(state, owner, typeId);
+  const mods = techMods(state, owner);
+  return cached(mods, "u", typeId, lvl, () => {
+    const u = sumUnitMods(mods.unit[typeId], modelMods(state, typeId, lvl)?.unit[typeId]);
+    return u
+      ? {
+          ...base,
+          softAttack: base.softAttack * pct(u.softAttack),
+          hardAttack: base.hardAttack * pct(u.hardAttack),
+          defense: base.defense * pct(u.defense),
+          toughness: base.toughness * pct(u.toughness),
+          morale: base.morale * pct(u.morale),
+          maxOrg: base.maxOrg + u.org,
+          speed: base.speed * pct(u.speed),
+          supplyUse: (base.supplyUse ?? 0) * pct(u.supply),
+          oilUse: (base.oilUse ?? 0) * pct(u.oil),
+        }
+      : base;
+  });
+}
+
+/**
+ * En divisions värden: typen med nationens tekniker och divisionens modell, plus brigaden
+ * (fasta tillägg till attack, försvar och tålighet med brigadteknikerna, faktor på farten,
+ * egen förbrukning).
+ */
+export function statsOf(state: GameState, u: { owner: NationTag; type: UnitTypeId; brigade?: string; model?: number }): UnitType {
+  const t = unitTypeOf(state, u.owner, u.type, u.model);
+  const b = u.brigade ? state.brigadeTypes?.[u.brigade] : undefined;
+  if (!b) return t;
+  const mods = state.research?.[u.owner]?.done.length ? techMods(state, u.owner) : NO_MODS;
+  return cached(mods, "b" + b.id, u.type, u.model ?? "n", () => {
+    const bm = mods.brigade[b.id];
+    return {
+      ...t,
+      softAttack: t.softAttack + (b.softAttack ?? 0) * pct(bm?.softAttack ?? 0),
+      hardAttack: t.hardAttack + (b.hardAttack ?? 0) * pct(bm?.hardAttack ?? 0),
+      defense: t.defense + (b.defense ?? 0) * pct(bm?.defense ?? 0),
+      toughness: t.toughness + (b.toughness ?? 0),
+      speed: t.speed * (b.speedFactor ?? 1),
+      supplyUse: (t.supplyUse ?? 0) + b.supplyUse,
+      oilUse: (t.oilUse ?? 0) + (b.oilUse ?? 0),
+    };
+  });
+}
+
+/** Fartygstypen med ägarens tekniker och fartygets modell. */
+export function shipStats(state: GameState, ship: Ship, owner?: NationTag): ShipType | undefined {
+  const base = state.shipTypes?.[ship.type];
+  const tag = owner ?? ship.owner;
+  if (!base || !tag || !state.research?.[tag]?.done.length) return base;
+  const lvl = ship.model ?? nationModel(state, tag, ship.type);
+  const mods = techMods(state, tag);
+  return cached(mods, "s", ship.type, lvl, () => {
+    const a = mods.ship[ship.type];
+    const b = modelMods(state, ship.type, lvl)?.ship[ship.type];
+    if (!a && !b) return base;
+    const v = (k: keyof ShipMods) => pct((a?.[k] ?? 0) + (b?.[k] ?? 0));
+    return {
+      ...base,
+      seaAttack: base.seaAttack * v("seaAttack"),
+      subAttack: base.subAttack * v("subAttack"),
+      convoyAttack: base.convoyAttack * v("convoyAttack"),
+      shoreBombard: base.shoreBombard * v("shore"),
+      airAttack: base.airAttack * v("aa"),
+      seaDefense: base.seaDefense * v("seaDefense"),
+      airDefense: base.airDefense * v("airDefense"),
+      detection: base.detection * v("detection"),
+      visibility: base.visibility * v("visibility"),
+      speed: base.speed * v("speed"),
+      range: base.range * v("range"),
+    };
+  });
+}
+
+/** Flygtypen med ägarens tekniker och flottiljens modell. */
+export function airStats(state: GameState, w: { type: string; owner?: NationTag; model?: number }): AirType | undefined {
+  const base = state.airTypes?.[w.type];
+  if (!base || !w.owner || !state.research?.[w.owner]?.done.length) return base;
+  const lvl = w.model ?? nationModel(state, w.owner, w.type);
+  const mods = techMods(state, w.owner);
+  return cached(mods, "a", w.type, lvl, () => {
+    const a = mods.air[w.type];
+    const b = modelMods(state, w.type, lvl)?.air[w.type];
+    if (!a && !b) return base;
+    const v = (k: keyof AirMods) => pct((a?.[k] ?? 0) + (b?.[k] ?? 0));
+    return {
+      ...base,
+      airAttack: base.airAttack * v("airAttack"),
+      softAttack: base.softAttack * v("softAttack"),
+      hardAttack: base.hardAttack * v("hardAttack"),
+      navalAttack: base.navalAttack * v("navalAttack"),
+      strategicAttack: base.strategicAttack * v("strategicAttack"),
+      airDefense: base.airDefense * v("airDefense"),
+      surfaceDefense: base.surfaceDefense * v("surfaceDefense"),
+      speed: base.speed * v("speed"),
+      range: base.range * v("range"),
+      maxOrg: base.maxOrg + (a?.org ?? 0) + (b?.org ?? 0),
+    };
+  });
+}
 
 /** Faktor (1 + procent ÷ 100) för en nationsmodifierare. */
-export function techFactor(state: GameState, tag: NationTag, key: Exclude<keyof TechMods, "unit">): number {
+export function techFactor(state: GameState, tag: NationTag, key: ScalarMod): number {
   if (!state.research?.[tag]?.done.length) return 1;
   return pct(techMods(state, tag)[key]);
+}
+
+/** Faktor för ett flyguppdrag (doktriner). */
+export function airMissionFactor(state: GameState, tag: NationTag, mission: AirMissionType): number {
+  if (!state.research?.[tag]?.done.length) return 1;
+  return pct(techMods(state, tag).airMission[mission] ?? 0);
 }
 
 // --- Platser, tid och framsteg -------------------------------------------------
@@ -200,7 +512,7 @@ export function daysLeft(state: GameState, tag: NationTag, id: string): number {
   const tech = state.technologies?.[id];
   const r = state.research?.[tag];
   if (!tech || !r) return Infinity;
-  const speed = 1 + (r.bonus?.[tech.area] ?? 0);
+  const speed = (1 + (r.bonus?.[tech.area] ?? 0)) * techFactor(state, tag, "research");
   return ((1 - (r.progress[id] ?? 0)) * tech.days * yearFactor(tech, yearNow(state))) / speed;
 }
 
@@ -239,9 +551,46 @@ export function researchBlocker(state: GameState, tag: NationTag, id: string): s
   if (r.done.includes(id)) return "Already researched";
   if (r.active.includes(id) || r.queue.includes(id)) return "Already being researched";
   if (r.active.length + r.queue.length >= MAX_RESEARCH_QUEUE + MAX_RESEARCH_SLOTS) return "The research queue is full";
+  const chosen = exclusiveChoice(state, tag, tech);
+  if (chosen) return `Ruled out: ${state.technologies?.[chosen]?.name ?? chosen} was chosen instead`;
   const planned = new Set([...r.done, ...r.active, ...r.queue]);
   const missing = tech.requires.filter((q) => !planned.has(q));
   if (missing.length > 0) return `Requires ${missing.map((q) => state.technologies?.[q]?.name ?? q).join(", ")}`;
+  return null;
+}
+
+/**
+ * Valgrupper (doktrinskolor): den tekniker i samma grupp som nationen redan valt – klar,
+ * påbörjad (framsteg > 0) eller i kön – eller null. En tekniks väg följer kraven bakåt till
+ * gruppens rot, så att även senare steg i en annan skola räknas som uteslutna.
+ */
+export function exclusiveChoice(state: GameState, tag: NationTag, tech: Technology): string | null {
+  const root = exclusiveRoot(state, tech);
+  if (!root?.exclusive) return null;
+  const r = state.research?.[tag];
+  if (!r) return null;
+  for (const t of Object.values(state.technologies ?? {})) {
+    if (t.exclusive !== root.exclusive || t.id === root.id) continue;
+    if (r.done.includes(t.id) || (r.progress[t.id] ?? 0) > 0 || r.active.includes(t.id) || r.queue.includes(t.id)) return t.id;
+  }
+  return null;
+}
+
+/** Valgruppens rot för en teknik: den själv eller närmaste krav bakåt som har en valgrupp. */
+export function exclusiveRoot(state: GameState, tech: Technology): Technology | null {
+  const seen = new Set<string>();
+  const stack = [tech];
+  while (stack.length) {
+    const t = stack.pop()!;
+    if (seen.has(t.id)) continue;
+    seen.add(t.id);
+    if (t.exclusive) return t;
+    // Bara inom samma område och rad (skolans kedja), inte gemensamma rötter.
+    for (const q of t.requires) {
+      const p = state.technologies?.[q];
+      if (p && p.area === tech.area && p.line === tech.line) stack.push(p);
+    }
+  }
   return null;
 }
 
@@ -316,10 +665,11 @@ export function runResearch(state: GameState, tag: NationTag, available: number,
   const year = yearNow(state);
   const finished: string[] = [];
   const progress = { ...r.progress };
+  const general = techFactor(state, tag, "research");
   for (const id of r.active) {
     const tech = state.technologies[id];
     if (!tech) continue;
-    const speed = (1 + (r.bonus?.[tech.area] ?? 0)) * funding;
+    const speed = (1 + (r.bonus?.[tech.area] ?? 0)) * funding * general;
     progress[id] = Math.min(1, (progress[id] ?? 0) + speed / (tech.days * yearFactor(tech, year)));
     if (progress[id]! >= 1 - 1e-9) finished.push(id);
   }
@@ -339,6 +689,7 @@ export function runResearch(state: GameState, tag: NationTag, available: number,
 
 /** Engångseffekter när en teknik blir klar. */
 function completeEffects(state: GameState, tag: NationTag, tech: Technology) {
+  if (tech.model) pinModels(state, tag, tech);
   const econ = state.economy?.[tag];
   if (!econ) return;
   for (const e of tech.effects) {
@@ -347,12 +698,36 @@ function completeEffects(state: GameState, tag: NationTag, tech: Technology) {
   }
 }
 
+/**
+ * En ny generation är klar: enheter, flottiljer och fartyg av typerna som inte har en egen
+ * modell (= hade nationens nivå) får behålla den gamla nivån. Divisioner och flygflottiljer
+ * uppgraderas sedan gradvis (production.ts: runUpgrades); fartyg behåller sin modell.
+ */
+function pinModels(state: GameState, tag: NationTag, tech: Technology) {
+  const types = new Set<string>();
+  for (const e of tech.effects) {
+    if ("units" in e && e.units !== "all") e.units.forEach((x) => types.add(x));
+    else if ("ships" in e) e.ships.forEach((x) => types.add(x));
+    else if ("air" in e) e.air.forEach((x) => types.add(x));
+  }
+  for (const type of types) {
+    const before = nationModel(state, tag, type) - 1;
+    if (before < 0) continue;
+    for (const u of Object.values(state.units)) if (u.owner === tag && u.type === type && u.model === undefined) u.model = before;
+    for (const w of Object.values(state.wings ?? {})) if (w.owner === tag && w.type === type && w.model === undefined) w.model = before;
+    for (const f of Object.values(state.fleets ?? {})) {
+      if (f.owner !== tag) continue;
+      for (const sh of f.ships) if (sh.type === type && sh.model === undefined) sh.model = before;
+    }
+  }
+}
+
 /** Tekniker som kan startas nu (krav klara, inte gjorda eller planerade), i id-ordning. */
 export function availableTechs(state: GameState, tag: NationTag): Technology[] {
   const r = researchOf(state, tag);
   const planned = new Set([...r.done, ...r.active, ...r.queue]);
   return Object.values(state.technologies ?? {})
-    .filter((t) => !planned.has(t.id) && prerequisitesDone(r, t))
+    .filter((t) => !planned.has(t.id) && prerequisitesDone(r, t) && !exclusiveChoice(state, tag, t))
     .sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 
@@ -362,15 +737,23 @@ function planAIResearch(state: GameState, tag: NationTag, r: NationResearch) {
   const want = Math.min(researchSlots(state, tag), 1 + Math.floor(ic / 40));
   if (r.active.length + r.queue.length >= want) return;
   const year = yearNow(state);
+  // Generationer för typer nationen har går först (ett och ett halvt år), styrkor tre kvarts år.
+  const owned = new Set<string>();
+  for (const u of Object.values(state.units)) if (u.owner === tag) owned.add(u.type);
+  for (const w of Object.values(state.wings ?? {})) if (w.owner === tag) owned.add(w.type);
+  for (const f of Object.values(state.fleets ?? {})) if (f.owner === tag) for (const sh of f.ships) owned.add(sh.type);
+  const score = (t: Technology) => {
+    let v = t.year - ((r.bonus?.[t.area] ?? 0) > 0 ? 0.75 : 0) + AREA_ORDER[t.area] * 0.1;
+    if (t.model && t.effects.some((e) => ("units" in e && e.units !== "all" ? e.units : "ships" in e ? e.ships : "air" in e ? e.air : []).some((x) => owned.has(x)))) v -= 1.5;
+    return v;
+  };
   const options = availableTechs(state, tag)
     .filter((t) => t.year <= year + 1)
-    .sort((a, b) => {
-      const sa = a.year - ((r.bonus?.[a.area] ?? 0) > 0 ? 0.75 : 0) + AREA_ORDER[a.area] * 0.1;
-      const sb = b.year - ((r.bonus?.[b.area] ?? 0) > 0 ? 0.75 : 0) + AREA_ORDER[b.area] * 0.1;
-      return sa - sb || (a.id < b.id ? -1 : 1);
-    });
+    .sort((a, b) => score(a) - score(b) || (a.id < b.id ? -1 : 1));
   for (const t of options) {
     if (r.active.length + r.queue.length >= want) break;
+    // Valgrupper: bara en skola (den andra är utesluten när den första står i kön).
+    if (exclusiveChoice(state, tag, t)) continue;
     r.queue = [...r.queue, t.id];
   }
 }
@@ -394,6 +777,46 @@ export function describeEffect(state: GameState, e: Technology["effects"][number
     if (e.oil) parts.push(`fuel use ${sign(e.oil)}%`);
     return `${who}: ${parts.join(", ")}`;
   }
+  if ("brigades" in e || "ships" in e || "air" in e) {
+    const ids = "brigades" in e ? e.brigades : "ships" in e ? e.ships : e.air;
+    const names = ids.map((x) =>
+      ("brigades" in e ? state.brigadeTypes?.[x]?.name : "ships" in e ? state.shipTypes?.[x]?.name : state.airTypes?.[x]?.name)?.replace(/ (Brigade|Wing|Flotilla)$/, "") ?? x,
+    );
+    const labels: Record<string, string> = {
+      soft_attack: "soft attack",
+      hard_attack: "hard attack",
+      defense: "defence",
+      sea_attack: "sea attack",
+      sub_attack: "anti-submarine attack",
+      convoy_attack: "convoy attack",
+      shore: "shore bombardment",
+      aa: "anti-aircraft",
+      sea_defense: "sea defence",
+      air_defense: "air defence",
+      detection: "detection",
+      visibility: "visibility",
+      speed: "speed",
+      range: "range",
+      air_attack: "air attack",
+      naval_attack: "naval attack",
+      strategic_attack: "strategic attack",
+      surface_defense: "surface defence",
+    };
+    const parts: string[] = [];
+    for (const [k, v] of Object.entries(e)) {
+      if (typeof v !== "number" || !v) continue;
+      parts.push(k === "org" ? `organisation ${sign(v)}` : `${labels[k] ?? k} ${sign(v)}%`);
+    }
+    return `${names.join(", ")}: ${parts.join(", ")}`;
+  }
+  if ("air_mission" in e) return `${AIR_MISSION_WORDS[e.air_mission] ?? e.air_mission} ${sign(e.value)}%`;
+  if ("aa_effect" in e) return `Anti-aircraft fire ${sign(e.aa_effect)}%`;
+  if ("radar_effect" in e) return `Radar ${sign(e.radar_effect)}%`;
+  if ("convoy_defense" in e) return `Convoy losses ${sign(-e.convoy_defense)}%`;
+  if ("landing" in e) return `Amphibious assault ${sign(e.landing)}%`;
+  if ("upgrade_cost" in e) return `Upgrade cost ${sign(e.upgrade_cost)}%`;
+  if ("research" in e) return `Research speed ${sign(e.research)}%`;
+  if ("naval_build" in e) return `Ship build time ${sign(e.naval_build)}%`;
   if ("industry" in e) return `Industry ${sign(e.industry)}%`;
   if ("resource_use" in e) return `Raw material use ${sign(e.resource_use)}%`;
   if ("manpower" in e) return `Recruitment ${sign(e.manpower)}%`;
@@ -403,3 +826,14 @@ export function describeEffect(state: GameState, e: Technology["effects"][number
   if ("synthetic_oil" in e) return `Synthetic fuel capacity ${sign(e.synthetic_oil)} per day`;
   return `Synthetic materials capacity ${sign(e.synthetic_rare)} per day`;
 }
+
+const AIR_MISSION_WORDS: Record<string, string> = {
+  air_superiority: "Air superiority missions",
+  intercept: "Interception",
+  escort: "Escort missions",
+  ground_support: "Ground support",
+  interdiction: "Interdiction",
+  strategic_bombing: "Strategic bombing",
+  airbase_strike: "Air base strikes",
+  naval_strike: "Naval strikes",
+};

@@ -237,6 +237,9 @@ export function checkScenario({ scenario, events, map, unitTypes, technologies =
     }
     for (const e of t.effects) {
       if ("units" in e && e.units !== "all") for (const u of e.units) if (!unitIds.has(u)) errors.push(`${t.id}: okänd enhetstyp ${u}`);
+      if ("ships" in e) for (const x of e.ships) if (!shipTypes.some((st) => st.id === x)) errors.push(`${t.id}: okänd fartygstyp ${x}`);
+      if ("air" in e) for (const x of e.air) if (!airTypes.some((at) => at.id === x)) errors.push(`${t.id}: okänd flygtyp ${x}`);
+      if ("brigades" in e) for (const x of e.brigades) if (!brigadeTypes.some((bt) => bt.id === x)) errors.push(`${t.id}: okänd brigadtyp ${x}`);
     }
   }
   for (const n of scenario.nations) {

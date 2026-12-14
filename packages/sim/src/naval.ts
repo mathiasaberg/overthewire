@@ -14,6 +14,7 @@ import { hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { inSeaBattle } from "./seabattle.js";
 import { fleetCapacity, troopsLanding } from "./landing.js";
+import { shipStats } from "./research.js";
 import type { Fleet, FleetMission, GameState, NationTag, ProvinceId, Ship, ShipType } from "./state.js";
 
 const MISSIONS: FleetMission[] = ["patrol", "raid", "escort", "port"];
@@ -60,7 +61,8 @@ function seaNeighbors(state: GameState, id: ProvinceId): ProvinceId[] {
 }
 
 export function shipTypeOf(state: GameState, ship: Ship): ShipType | undefined {
-  return state.shipTypes?.[ship.type];
+  // Med ägarens tekniker och fartygets modell (research.ts).
+  return shipStats(state, ship);
 }
 
 /** Flottans fart (km/h): den långsammaste flottiljens. */

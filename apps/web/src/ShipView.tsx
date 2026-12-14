@@ -1,4 +1,4 @@
-import { seaBattleSides, type Fleet, type GameState, type NationTag, type Ship, type ShipType } from "@otw/sim";
+import { modelName, modelOf, seaBattleSides, shipTypeOf, type Fleet, type GameState, type NationTag, type Ship, type ShipType } from "@otw/sim";
 import { placeName } from "./FleetPanel.js";
 import { shipSpriteUrl } from "./shipSprites.js";
 import { Meter } from "./UnitView.js";
@@ -50,7 +50,8 @@ export function findShip(state: GameState, shipId: string): { ship: Ship; fleet:
 
 export function ShipView({ state, you, shipId, onClose }: { state: GameState; you: NationTag; shipId: string; onClose: () => void }) {
   const found = findShip(state, shipId);
-  const t = found ? state.shipTypes?.[found.ship.type] : undefined;
+  // Med ägarens tekniker och fartygets modell (generation).
+  const t = found ? shipTypeOf(state, { ...found.ship, owner: found.fleet.owner }) : undefined;
   if (!found || !t) {
     return (
       <div className="prodpanel unitview" role="dialog" aria-label="Ship">
@@ -66,7 +67,7 @@ export function ShipView({ state, you, shipId, onClose }: { state: GameState; yo
   const nation = state.nations[fleet.owner];
   const share = (key: ShipStat) => {
     // Flottans samlade värde räknas med styrka, som i strid.
-    const total = fleet.ships.reduce((n, s) => n + ((state.shipTypes?.[s.type]?.[key] as number | undefined) ?? 0) * (s.strength / 100), 0);
+    const total = fleet.ships.reduce((n, s) => n + ((shipTypeOf(state, { ...s, owner: fleet.owner })?.[key] as number | undefined) ?? 0) * (s.strength / 100), 0);
     return { total, mine: value(t, key) * (ship.strength / 100) };
   };
   const fire = SHIP_ROWS.filter((r) => r.fire && value(t, r.key) > 0);
@@ -85,11 +86,16 @@ export function ShipView({ state, you, shipId, onClose }: { state: GameState; yo
       </h2>
       <p className="prodnote">
         {t.name} · {nation?.name} · {fleet.name} · {placeName(state, fleet.location)}
+        {(() => {
+          const lvl = modelOf(state, { owner: fleet.owner, type: ship.type, model: ship.model });
+          const n = modelName(state, ship.type, lvl);
+          return n ? ` · ${n}` : "";
+        })()}
       </p>
 
       <div className="unitnow">
         <Meter label="Strength" value={ship.strength / 100} text={`${Math.round(ship.strength)}%`} />
-        <Meter label="Organisation" value={ship.org / t.maxOrg} text={`${Math.round(ship.org)} / ${t.maxOrg}`} />
+        <Meter label="Organisation" value={ship.org / t.maxOrg} text={`${Math.round(ship.org)} / ${Math.round(t.maxOrg)}`} />
         <Meter label="Experience" value={(ship.experience ?? 0) / 100} text={`${Math.round(ship.experience ?? 0)}`} />
       </div>
 

@@ -19,6 +19,7 @@ import { atWar, hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { inBattle } from "./combat.js";
 import { isSeaZone, shipTypeOf } from "./naval.js";
+import { techFactor } from "./research.js";
 import { captureIfHostile, type SimEvent } from "./tick.js";
 import type { Fleet, GameState, NationTag, ProvinceId, Unit, UnitId } from "./state.js";
 
@@ -41,7 +42,9 @@ export function fleetCapacity(state: GameState, f: Fleet): number {
 }
 
 export function amphibiousFactor(state: GameState, u: Unit): number {
-  return state.unitTypes[u.type]?.symbol === "mountain" ? AMPHIBIOUS_FACTOR_MOUNTAIN : AMPHIBIOUS_FACTOR;
+  // Landstigningsdoktriner (landing) gör anfallet från havet starkare (högst full eld).
+  const base = state.unitTypes[u.type]?.symbol === "mountain" ? AMPHIBIOUS_FACTOR_MOUNTAIN : AMPHIBIOUS_FACTOR;
+  return Math.min(1, base * techFactor(state, u.owner, "landing"));
 }
 
 /** Kustbombardemang för en anfallande sida från egna (och allierade) fartyg i zonerna anfallet kommer från. */

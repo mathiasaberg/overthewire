@@ -180,6 +180,10 @@ export interface Unit {
   owner: NationTag;
   name: string;
   type: UnitTypeId;
+  /** Modellnivå (generation, se research.ts); saknas = nationens nuvarande. */
+  model?: number;
+  /** Uppgradering till nationens senaste modell, 0–1. */
+  upgrade?: number;
   location: ProvinceId;
   /** Styrka 0–100 (manskap och materiel). 0 = förintad. */
   strength: number;
@@ -227,7 +231,18 @@ export interface Faction {
 
 // --- Forskning ---------------------------------------------------------------
 
-export type TechArea = "infantry" | "armor" | "artillery" | "industry" | "doctrine" | "secret";
+export type TechArea =
+  | "infantry"
+  | "armor"
+  | "artillery"
+  | "naval"
+  | "aircraft"
+  | "industry"
+  | "electronics"
+  | "land_doctrine"
+  | "naval_doctrine"
+  | "air_doctrine"
+  | "secret";
 
 /**
  * En teknikeffekt. Procent utom `org` (fast tillägg till max-organisation).
@@ -250,6 +265,44 @@ export type TechEffect =
       supply?: number;
       oil?: number;
     }
+  | { brigades: string[]; soft_attack?: number; hard_attack?: number; defense?: number }
+  | {
+      ships: string[];
+      sea_attack?: number;
+      sub_attack?: number;
+      convoy_attack?: number;
+      shore?: number;
+      /** Luftvärn (fartygets airAttack). */
+      aa?: number;
+      sea_defense?: number;
+      air_defense?: number;
+      detection?: number;
+      visibility?: number;
+      speed?: number;
+      range?: number;
+    }
+  | {
+      air: string[];
+      air_attack?: number;
+      soft_attack?: number;
+      hard_attack?: number;
+      naval_attack?: number;
+      strategic_attack?: number;
+      air_defense?: number;
+      surface_defense?: number;
+      speed?: number;
+      range?: number;
+      /** Fast tillägg till max-organisationen. */
+      org?: number;
+    }
+  | { aa_effect: number }
+  | { radar_effect: number }
+  | { convoy_defense: number }
+  | { landing: number }
+  | { upgrade_cost: number }
+  | { research: number }
+  | { naval_build: number }
+  | { air_mission: AirMissionType; value: number }
   | { industry: number }
   | { resource_use: number }
   | { manpower: number }
@@ -270,6 +323,15 @@ export interface Technology {
   requires: string[];
   effects: TechEffect[];
   description?: string;
+  /** Raden (grenen) i forskningsfönstrets tidslinje. */
+  line?: string;
+  /**
+   * Modellteknik (generation): effekterna gäller bara enheter med den modellen eller senare.
+   * Nya enheter får nationens senaste modell; divisioner och flygflottiljer uppgraderas mot IC.
+   */
+  model?: boolean;
+  /** Valgrupp (doktrinskola): den första som påbörjas utesluter de andra för alltid. */
+  exclusive?: string;
 }
 
 export interface NationResearch {
@@ -466,6 +528,9 @@ export interface NationEconomy {
   /** Andel av påfyllningen som arbetskraften räckte till senaste dagen (0–1). */
   manpowerFunding?: number;
   /** Förnödenhetslager (1 IC under en dag tillverkar 1 förnödenhet). */
+  /** IC till uppgraderingar senaste dagen och antal enheter som väntar på uppgradering. */
+  upgradeIc?: number;
+  upgradeWaiting?: number;
   supplies?: number;
   /** Lagermål i dagars förbrukning; IC går till förnödenheter tills målet nås. */
   supplyTargetDays?: number;
@@ -580,6 +645,10 @@ export interface Wing {
   rebase?: { to: ProvinceId; arriveTick: number };
   /** Pågående uppdrag mot en provins eller havszon, till och med endTick. */
   mission?: { type: AirMissionType; target: ProvinceId; endTick: number };
+  /** Modellnivå (generation); saknas = nationens nuvarande. */
+  model?: number;
+  /** Uppgradering till nationens senaste modell, 0–1. */
+  upgrade?: number;
 }
 
 export type AirMissionType =
@@ -652,6 +721,10 @@ export interface Ship {
   id: string;
   type: string;
   name: string;
+  /** Ägaren (samma som flottans; sätts i tick om den saknas). */
+  owner?: NationTag;
+  /** Modellnivå (generation) som fartyget byggdes med; saknas = nationens nuvarande. */
+  model?: number;
   /** Styrka 0–100. */
   strength: number;
   org: number;

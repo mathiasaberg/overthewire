@@ -30,7 +30,7 @@ import { useEffect, useState } from "react";
 import { warNote } from "./DiplomacyPanel.js";
 import { ResourceIcon, SymbolIcon, TERRAIN_NAMES } from "./map/MapCanvas.js";
 import { knownTo, supplyText, unitStatus } from "./status.js";
-import { CommandLine, Meter } from "./UnitView.js";
+import { CommandLine, Meter, ModelLine } from "./UnitView.js";
 import { stackOrder } from "./map/counters.js";
 
 /*
@@ -73,6 +73,7 @@ function UnitCard({ state, you, unit, onDetails }: { state: GameState; you: Nati
             {type?.name ?? unit.type}
             {brigade && <> · +{brigade.name}</>}
           </div>
+          <ModelLine state={state} owner={unit.owner} x={unit} />
         </div>
         <button className="chipinfo big" onClick={() => onDetails(unit.id)} title="All combat values (I)" aria-label={`Details for ${unit.name}`}>
           i

@@ -20,6 +20,7 @@
 import { atWar } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { baseDistances, canDock, isSeaZone, seaDistanceKm, shipTypeOf } from "./naval.js";
+import { techFactor } from "./research.js";
 import type { Fleet, GameState, NationTag, ProvinceId, SeaControl } from "./state.js";
 
 export const PROJECTION_KM = 900;
@@ -283,7 +284,9 @@ export function routeLoss(state: GameState, route: ProvinceId[], receiver: Natio
     for (const [t, r] of Object.entries(c.raid)) if (atWar(state, receiver, t)) raid += r;
     if (raid <= 0) continue;
     for (const [t, e] of Object.entries(c.escort ?? {})) if (friendly(state, receiver, t)) escort += e;
-    kept *= 1 - Math.min(RAID_LOSS_MAX, Math.max(0, raid - escort) * RAID_LOSS);
+    // Konvojskydd (convoy_defense: konvojsystem, HF/DF, kodknäckning) minskar förlusterna.
+    const defence = Math.min(0.9, (techFactor(state, receiver, "convoyDefense") - 1));
+    kept *= 1 - Math.min(RAID_LOSS_MAX, Math.max(0, raid - escort) * RAID_LOSS * (1 - defence));
   }
   return 1 - kept;
 }

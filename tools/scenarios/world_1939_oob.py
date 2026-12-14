@@ -642,43 +642,45 @@ STOCK_DAYS = {"GER": {"rare": 360}}
 # Forskning: färdiga tekniker vid start, som det senaste året per område (alla tekniker i området
 # fram till och med det året, om kraven finns) plus uttryckligen valda doktriner. Ungefärligt läge
 # hösten 1939. Övriga nationer: småstater 1936 (bara grunderna).
+# Teknisk nivå 1939 per område (år): alla tekniker i området till och med året är klara.
+# Områdena följer forskning 2.0 (tools/tech/build_techs.py, plan/design-forskning.md).
 TECH_LEVELS = {
-    "GER": {"infantry": 1939, "armor": 1939, "artillery": 1939, "industry": 1939},
-    "ENG": {"infantry": 1938, "armor": 1939, "artillery": 1939, "industry": 1939},
-    "FRA": {"infantry": 1938, "armor": 1938, "artillery": 1938, "industry": 1938},
-    "USA": {"infantry": 1938, "armor": 1936, "artillery": 1938, "industry": 1939},
-    "SOV": {"infantry": 1938, "armor": 1938, "artillery": 1939, "industry": 1938},
-    "ITA": {"infantry": 1938, "armor": 1936, "artillery": 1937, "industry": 1937},
-    "JAP": {"infantry": 1938, "armor": 1936, "artillery": 1937, "industry": 1938},
-    "POL": {"infantry": 1937, "armor": 1936, "artillery": 1938, "industry": 1937},
-    "CHI": {"infantry": 1937, "artillery": 1936},
+    "GER": {"infantry": 1939, "armor": 1939, "artillery": 1939, "naval": 1939, "aircraft": 1939, "industry": 1939, "electronics": 1938, "land_doctrine": 1939, "naval_doctrine": 1939, "air_doctrine": 1939, "secret": 1938},
+    "ENG": {"infantry": 1938, "armor": 1938, "artillery": 1939, "naval": 1939, "aircraft": 1939, "industry": 1939, "electronics": 1939, "land_doctrine": 1938, "naval_doctrine": 1939, "air_doctrine": 1939},
+    "FRA": {"infantry": 1938, "armor": 1938, "artillery": 1939, "naval": 1938, "aircraft": 1937, "industry": 1938, "electronics": 1937, "land_doctrine": 1939, "naval_doctrine": 1938, "air_doctrine": 1937},
+    "USA": {"infantry": 1938, "armor": 1937, "artillery": 1938, "naval": 1939, "aircraft": 1939, "industry": 1939, "electronics": 1938, "land_doctrine": 1937, "naval_doctrine": 1939, "air_doctrine": 1938},
+    "SOV": {"infantry": 1938, "armor": 1938, "artillery": 1939, "naval": 1937, "aircraft": 1938, "industry": 1938, "electronics": 1936, "land_doctrine": 1938, "naval_doctrine": 1937, "air_doctrine": 1938},
+    "ITA": {"infantry": 1937, "armor": 1936, "artillery": 1937, "naval": 1939, "aircraft": 1938, "industry": 1937, "electronics": 1936, "land_doctrine": 1937, "naval_doctrine": 1938, "air_doctrine": 1937},
+    "JAP": {"infantry": 1938, "armor": 1936, "artillery": 1937, "naval": 1939, "aircraft": 1939, "industry": 1938, "electronics": 1936, "land_doctrine": 1938, "naval_doctrine": 1939, "air_doctrine": 1938},
+    "POL": {"infantry": 1937, "armor": 1936, "artillery": 1938, "naval": 1937, "aircraft": 1937, "industry": 1937, "land_doctrine": 1936, "air_doctrine": 1936},
+    "CHI": {"infantry": 1936, "artillery": 1936, "land_doctrine": 1936},
 }
 SECOND_TIER = {"BEL", "HOL", "SWE", "SWI", "FIN", "CAN", "AST", "NZL", "SAF", "HUN", "ROM", "YUG", "DEN", "NOR",
                "SPA", "POR", "GRE", "TUR", "BUL", "SLK", "MAN", "EST", "LAT", "LIT", "IRE"}
-SECOND_TIER_LEVELS = {"infantry": 1937, "armor": 1936, "artillery": 1937, "industry": 1936}
+SECOND_TIER_LEVELS = {"infantry": 1937, "armor": 1936, "artillery": 1937, "naval": 1936, "aircraft": 1936, "industry": 1936, "land_doctrine": 1936}
 MINOR_LEVELS = {"infantry": 1936}
-DOCTRINES = {
-    "GER": ["doc_staff_1937", "doc_mobile_1936", "doc_blitzkrieg_1939", "doc_defence_1936"],
-    "ENG": ["doc_staff_1937", "doc_defence_1936", "doc_superior_firepower_1938"],
-    # Frankrikes "metodiska slag": försvar och planering, inte rörlig krigföring.
-    "FRA": ["doc_staff_1937", "doc_defence_1936"],
-    "USA": ["doc_defence_1936"],
-    "SOV": ["doc_mobile_1936", "doc_mass_assault_1938", "doc_defence_1936"],
-    "ITA": ["doc_defence_1936", "doc_mobile_1936"],
-    "JAP": ["doc_staff_1937", "doc_mass_assault_1938"],
-    "POL": ["doc_defence_1936"],
-    "CHI": ["doc_defence_1936"],
+# Doktrinskolor 1939 (valgrupperna i forskningen): land, sjö och jakt. Övriga väljer själva.
+SCHOOLS = {
+    "GER": {"land_school": "Mobile Warfare", "naval_school": "Submarine Warfare", "fighter_school": "First strike"},
+    "ENG": {"land_school": "Superior Firepower", "naval_school": "Battleship Fleet", "fighter_school": "Perimeter defence"},
+    "FRA": {"land_school": "Grand Battle Plan", "naval_school": "Battleship Fleet"},
+    "USA": {"land_school": "Superior Firepower", "naval_school": "Battleship Fleet"},
+    "SOV": {"land_school": "Mass Assault", "naval_school": "Submarine Warfare"},
+    "ITA": {"land_school": "Grand Battle Plan", "naval_school": "Battleship Fleet"},
+    "JAP": {"land_school": "Mass Assault", "naval_school": "Carrier Fleet"},
+    "POL": {"land_school": "Grand Battle Plan"},
+    "CHI": {"land_school": "Mass Assault"},
 }
 # Syntetbränsle och syntetgummi som tekniker bara för den som har kapaciteten från start.
 SYNTH_TECHS = {"ind_hydrogenation_1938": "syntheticOil", "ind_synthetic_rubber_1940": "syntheticRare"}
 # Nationella styrkor: snabbare forskning per område.
 RESEARCH_BONUS = {
-    "GER": {"armor": 0.2, "doctrine": 0.2, "secret": 0.1},
+    "GER": {"armor": 0.2, "land_doctrine": 0.2, "secret": 0.1},
     "USA": {"industry": 0.2, "armor": 0.1},
     "SOV": {"artillery": 0.2, "armor": 0.1},
-    "ENG": {"secret": 0.2, "industry": 0.1},
+    "ENG": {"electronics": 0.2, "industry": 0.1, "naval": 0.1},
     "FRA": {"artillery": 0.2},
-    "JAP": {"infantry": 0.2},
+    "JAP": {"infantry": 0.2, "naval": 0.1},
     "ITA": {"infantry": 0.1},
 }
 
@@ -691,17 +693,46 @@ def start_techs(tag, nation):
     import yaml
     techs = yaml.safe_load(open(os.path.join(ROOT, "packages", "data", "technologies.yaml")))
     levels = TECH_LEVELS.get(tag) or (SECOND_TIER_LEVELS if tag in SECOND_TIER else MINOR_LEVELS)
-    done = set(DOCTRINES.get(tag, []))
-    for t in sorted(techs, key=lambda t: (t["year"], t["id"])):
-        if t["area"] == "doctrine" or t["year"] > levels.get(t["area"], 0):
-            continue
-        if t["id"] in SYNTH_TECHS and not nation.get(SYNTH_TECHS[t["id"]]):
-            continue
-        # Fallskärmstrupper fanns 1939 bara i några länder.
-        if t["id"] == "inf_airborne_1938" and tag not in AIRBORNE_1939:
-            continue
-        if all(q in done for q in t.get("requires", [])):
-            done.add(t["id"])
+    schools = SCHOOLS.get(tag, {})
+    by_id = {t["id"]: t for t in techs}
+
+    def group_of(t):
+        """Valgruppen för teknikens skola (roten bakåt längs samma rad), eller None."""
+        seen = set()
+        stack = [t]
+        while stack:
+            x = stack.pop()
+            if x["id"] in seen:
+                continue
+            seen.add(x["id"])
+            if x.get("exclusive"):
+                return x["exclusive"], x["line"]
+            for q in x.get("requires", []):
+                p = by_id[q]
+                if p["area"] == t["area"] and p.get("line") == t.get("line"):
+                    stack.append(p)
+        return None
+
+    done = set()
+    # Flera varv tills inget mer tillkommer (kraven kommer inte alltid före i sorteringen).
+    changed = True
+    while changed:
+        changed = False
+        for t in sorted(techs, key=lambda t: (t["year"], t["id"])):
+            if t["id"] in done or t["year"] > levels.get(t["area"], 0):
+                continue
+            g = group_of(t)
+            # Skolor: bara den nationen valt 1939 (andra väljer själva under spelet).
+            if g and schools.get(g[0]) != g[1]:
+                continue
+            if t["id"] in SYNTH_TECHS and not nation.get(SYNTH_TECHS[t["id"]]):
+                continue
+            # Fallskärmstrupper fanns 1939 bara i några länder.
+            if t["id"] == "para_model_1938" and tag not in AIRBORNE_1939:
+                continue
+            if all(q in done for q in t.get("requires", [])):
+                done.add(t["id"])
+                changed = True
     return sorted(done)
 
 
