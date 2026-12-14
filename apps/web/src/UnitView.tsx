@@ -316,6 +316,9 @@ export function BattleView({
           )}
           {s.bombard > 0 && <span title="Shore bombardment from our ships in the sea zone">naval guns +{r1(s.bombard)}</span>}
           {(s.air ?? 0) > 0 && <span title="Ground support from friendly air wings over the province">air support +{r1(s.air)}</span>}
+          {(s.surprise ?? 1) > 1.001 && (
+            <span title="Codebreaking advantage over the enemy: we read their signals">surprise +{Math.round(((s.surprise ?? 1) - 1) * 100)}%</span>
+          )}
           {attacking && (s.weather ?? 1) < 0.999 && (
             <span className="lossy" title="Weather and ground weaken the attack (rain, storm, snow, mud)">
               weather ×{(s.weather ?? 1).toFixed(2)}

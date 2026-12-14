@@ -12,6 +12,7 @@
  * - Försvarare med slut på organisation retirerar till en egen grannprovins. Finns ingen
  *   sådan är de inringade och förintas. Anfallare med slut på organisation avbryter anfallet.
  */
+import { surpriseFactor } from "./intel.js";
 import { weatherAttackFactor } from "./weather.js";
 import { amphibiousFactor, shoreBombardment } from "./landing.js";
 import { leaderFire, leaderProtection } from "./leaders.js";
@@ -184,6 +185,8 @@ export interface SideReport {
   air: number;
   /** Väder och mark (bara anfallarna; 1 = ingen påverkan), ingår i fire. */
   weather: number;
+  /** Överraskning av kryptoövertag (1 = ingen; intel.ts), ingår i fire. */
+  surprise: number;
 }
 
 export interface BattleReport {
@@ -244,8 +247,10 @@ export function battleReport(state: GameState, b: Battle): BattleReport {
     const air = units.length ? groundSupportFor(state, b.province, units[0]!.owner) : 0;
     // Väder och mark försvagar anfallet (weather.ts).
     const weather = attacking ? weatherAttackFactor(state, b.province) : 1;
-    const fire = (rawFire * mods.stacking * (mods.combinedArms ? 1 + COMBINED_ARMS_BONUS : 1) + bombard + air) * weather;
-    return { units: list, softness: attacking ? softA : softD, rawFire, fire, bombard, air, weather, ...mods };
+    const foe = (attacking ? defenders : attackers)[0]?.owner;
+    const surprise = surpriseFactor(state, units[0]?.owner, foe);
+    const fire = (rawFire * mods.stacking * (mods.combinedArms ? 1 + COMBINED_ARMS_BONUS : 1) + bombard + air) * weather * surprise;
+    return { units: list, softness: attacking ? softA : softD, rawFire, fire, bombard, air, weather, surprise, ...mods };
   };
   const A = side(attackers, softD, true);
   const D = side(defenders, softA, false);

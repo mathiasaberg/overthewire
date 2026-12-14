@@ -250,6 +250,54 @@ function regionXY(state: GameState): Map<string, { x: number; y: number }> {
   return xy;
 }
 
+/**
+ * Observationer (krigsdimma, intel.ts nivå 1): en "?"-counter i ägarens färg per plats och slag.
+ * "??" betyder många. Flottor och flyg får en liten etikett under.
+ */
+function drawSightings(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+  toScreen: (x: number, y: number) => { x: number; y: number },
+  visible: (s: { x: number; y: number }, m?: number) => boolean,
+  scale: number,
+) {
+  if (!state.sightings?.length) return;
+  ctx.save();
+  const slots = new Map<string, number>();
+  const w = 26 * scale, h = 18 * scale;
+  for (const s of state.sightings) {
+    const pos = state.provinces[s.place] ?? state.seaZones?.[s.place];
+    if (!pos) continue;
+    const slot = slots.get(s.place) ?? 0;
+    slots.set(s.place, slot + 1);
+    const c = toScreen(pos.x, pos.y);
+    const x = c.x - w / 2 + slot * (w + 4 * scale), y = c.y - h / 2 - (s.kind === "land" ? 0 : 22 * scale);
+    if (!visible({ x, y }, 40)) continue;
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = state.nations[s.owner]?.color ?? "#777";
+    ctx.strokeStyle = "rgba(30, 30, 26, 0.85)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 2]);
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#fbf6e6";
+    ctx.font = `bold ${Math.round(12 * scale)}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(s.size === "many" ? "??" : "?", x + w / 2, y + h / 2 + 1);
+    if (s.kind !== "land" && scale >= 0.7) {
+      ctx.font = `bold ${Math.round(8 * scale)}px system-ui, sans-serif`;
+      ctx.fillStyle = "rgba(30, 30, 26, 0.85)";
+      ctx.fillText(s.kind === "sea" ? "SHIPS" : "AIR", x + w / 2, y + h + 6 * scale);
+    }
+  }
+  ctx.restore();
+}
+
 /** Vädret som skyltar per region (regn, storm, snö, snöstorm). */
 function drawWeather(
   ctx: CanvasRenderingContext2D,
@@ -1478,7 +1526,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       )}
 
       {detailUnit && (
-        state.units[detailUnit] && knownTo(state, you, state.units[detailUnit]!.owner) ? (
+        state.units[detailUnit] && knownTo(state, you, state.units[detailUnit]!.owner, state.units[detailUnit]!.seen) ? (
           <UnitView state={state} you={you} unitId={detailUnit} onOrder={onOrder} onClose={() => setDetailUnit(null)} />
         ) : null
       )}
@@ -1582,7 +1630,7 @@ function StackTooltip({ state, you, ids }: { state: GameState; you: string; ids:
         const show = own || st.activity === "attacking" || st.activity === "defending";
         return (
           <div key={u.id}>
-            {knownTo(state, you, u.owner) ? (
+            {knownTo(state, you, u.owner, u.seen) ? (
               <>
                 <strong>{u.name}</strong> <span>{Math.round(u.strength)}%</span>
               </>
@@ -2125,7 +2173,7 @@ function drawOverlay(
       activity,
       provinces: it.provinces.length,
       supply: own ? Math.min(...stack.units.map((u) => supplyAt(state, u))) : null,
-      known: knownTo(state, you, stack.owner),
+      known: stack.units.every((u) => knownTo(state, you, stack.owner, u.seen)),
     });
     // Pilhuvuden mot nästa provins för de divisioner vars rörelser man ser (se intel.ts).
     if (it.provinces.length === 1) {
@@ -2210,7 +2258,7 @@ function drawOverlay(
       const x = c.x - CW / 2 + slot * (CW + 8 * scale), y = c.y - CH / 2;
       const ships = fleets.reduce((n, f) => n + f.ships.length, 0);
       // Främmande flottors styrka är okänd (bara egna och allierades visas).
-      const known = owner === you || allied(state, you, owner);
+      const known = fleets.every((f) => knownTo(state, you, owner, f.seen));
       const strength = known ? fleets.reduce((n, f) => n + f.ships.reduce((m, s) => m + s.strength, 0), 0) / Math.max(1, ships) / 100 : -1;
       const lead = leadShipType(state, fleets);
       drawFleetCounter(ctx, x, y, {
@@ -2335,7 +2383,7 @@ function drawOverlay(
         ships: wings.length,
         fleets: 1,
         // Främmande flygvapens styrka är okänd.
-        strength: knownTo(state, you, owner) ? wings.reduce((n, w) => n + w.strength, 0) / wings.length / 100 : -1,
+        strength: wings.every((w) => knownTo(state, you, owner, w.seen)) ? wings.reduce((n, w) => n + w.strength, 0) / wings.length / 100 : -1,
         selected: wings.some((w) => selectedWings.includes(w.id)),
         own: owner === you,
         inPort: false,
@@ -2376,6 +2424,8 @@ function drawOverlay(
   if (mapMode === "naval") drawNaval(ctx, state, you, toScreen, visible, map.wrapX ? MW : 0);
   if (mapMode === "air") drawAirDefences(ctx, state, toScreen, visible, nz);
   if (mapMode === "weather") drawWeather(ctx, state, toScreen, visible, nz);
+  // Krigsdimma: observationer som inte identifierats ("?" i ägarens färg).
+  if (mapMode !== "resources") drawSightings(ctx, state, toScreen, visible, scale);
 
   // Stridsmarkörer ovanför provinsen.
   for (const b of Object.values(state.battles)) {

@@ -19,7 +19,7 @@
 #   { ships: [...], sea_attack, sub_attack, convoy_attack, shore, aa, sea_defense, air_defense, detection, visibility, speed, range }
 #   { air: [...], air_attack, soft_attack, hard_attack, naval_attack, strategic_attack, air_defense, surface_defense, speed, range, org }
 #   { industry } { resource_use } { manpower } { reinforce } { build_cost } { build_time } { naval_build } { research }
-#   { aa_effect } { radar_effect } { convoy_defense } { landing } { upgrade_cost }
+#   { aa_effect } { radar_effect } { convoy_defense } { landing } { upgrade_cost } { encryption } { decryption }
 #   { air_mission: <uppdrag>, value } { synthetic_oil } { synthetic_rare }
 
 - id: inf_model_1918
@@ -2436,6 +2436,7 @@
   line: Cryptography
   days: 108
   effects:
+  - {encryption: 1}
   - {units: all, org: 1}
   description: Rotor cipher machines (Enigma, Typex, SIGABA).
 - id: elc_codebreaking_1940
@@ -2446,6 +2447,7 @@
   days: 126
   requires: [elc_encryption_1937, elc_computing_1937]
   effects:
+  - {decryption: 1}
   - {convoy_defense: 10}
   - {units: all, defense: 2}
   description: Bletchley Park and Ultra; Magic in the Pacific.
@@ -2457,6 +2459,7 @@
   days: 150
   requires: [elc_codebreaking_1940, elc_computing_1941]
   effects:
+  - {decryption: 1}
   - {research: 10}
   description: Colossus (1944) and ENIAC (1945).
 - id: elc_fire_control_1944
@@ -4494,6 +4497,7 @@
   days: 126
   requires: [elc_encryption_1937]
   effects:
+  - {encryption: 1}
   - {units: all, org: 1}
   - {convoy_defense: 3}
   description: More rotors and better key discipline.
@@ -4505,6 +4509,7 @@
   days: 138
   requires: [elc_encryption_1940]
   effects:
+  - {encryption: 1}
   - {units: all, defense: 1}
   - {convoy_defense: 5}
   description: Unbreakable ciphers for the most secret traffic.
@@ -4516,6 +4521,7 @@
   days: 138
   requires: [elc_codebreaking_1940, elc_computing_1939]
   effects:
+  - {decryption: 1}
   - {convoy_defense: 10}
   - {units: all, soft_attack: 2}
   description: Electromechanical bombes read Enigma daily; convoys routed around the wolfpacks.

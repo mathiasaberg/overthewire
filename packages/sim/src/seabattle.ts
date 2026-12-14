@@ -14,6 +14,7 @@
  * - **Återhämtning:** organisation +2/h i vänlig hamn, +0,5/h till sjöss utanför strid.
  *   Reparation i vänlig marinbas: styrka +2 % + 0,3 % per basnivå och dag.
  */
+import { surpriseFactor } from "./intel.js";
 import { stormAt } from "./weather.js";
 import { atWar } from "./diplomacy.js";
 import { allied } from "./factions.js";
@@ -139,6 +140,8 @@ function fire(state: GameState, shooters: Fleet[], targets: Fleet[], dmg: Map<Sh
   const weights = ships.map((s) => Math.max(1, shipTypeOf(state, s)?.visibility ?? 10));
   const total = weights.reduce((a, b) => a + b, 0);
   let sum = 0;
+  // Kryptoövertag ger överraskning (intel.ts).
+  const surprise = surpriseFactor(state, shooters[0]?.owner, targets[0]?.owner);
   for (const f of shooters) {
     for (const s of live(f)) {
       const t = shipTypeOf(state, s);
@@ -150,7 +153,7 @@ function fire(state: GameState, shooters: Fleet[], targets: Fleet[], dmg: Map<Sh
       if (base <= 0) continue;
       const ready = 0.4 + (0.6 * s.org) / t.maxOrg;
       const exp = 1 + (s.experience ?? 0) / 200;
-      const shot = base * (s.strength / 100) * ready * exp * (0.5 + nextRandom(state));
+      const shot = base * (s.strength / 100) * ready * exp * surprise * (0.5 + nextRandom(state));
       sum += shot;
       const def = Math.max(1, tt.seaDefense);
       const d = dmg.get(target) ?? { str: 0, org: 0 };

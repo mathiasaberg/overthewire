@@ -59,7 +59,7 @@ export function AirPanel({
   const owner = wings[0]!.owner;
   const own = owner === you;
   // Främmande flygvapen (varken egna eller allierades): bara flygplanstyper och antal.
-  const known = own || allied(state, you, owner);
+  const known = own || allied(state, you, owner) || wings.every((w) => w.seen === 3);
   const base = wings[0]!.rebase?.to ?? wings[0]!.base;
   const p = state.provinces[base];
   const here = wingsAt(state, base).filter((w) => w.owner === owner);

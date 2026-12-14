@@ -80,10 +80,10 @@ export function stackActivity(statuses: UnitStatus[]): UnitActivity {
 }
 
 /**
- * Om spelaren känner till detaljerna (styrka, organisation, värden, namn på fartyg) för en
- * nations trupper: egna och allierades. Andra länders land-, sjö- och flygtrupper visas bara
- * som typ och antal (underrättelser kan ge mer senare). Krigsdimman på servern kommer senare.
+ * Om spelaren känner till detaljerna (styrka, organisation, värden, namn) för trupper: egna och
+ * allierades, och främmande som underrättelserna ser helt (`seen` 3, kodknäckningsövertag).
+ * Övriga främmande syns som typ och antal; servern skickar bara det (krigsdimma, intel.ts).
  */
-export function knownTo(state: GameState, you: string, owner: string): boolean {
-  return owner === you || allied(state, you, owner);
+export function knownTo(state: GameState, you: string, owner: string, seen?: number): boolean {
+  return owner === you || allied(state, you, owner) || seen === 3;
 }

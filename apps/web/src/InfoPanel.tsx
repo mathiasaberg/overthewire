@@ -380,7 +380,7 @@ export function UnitPanel({
   const single = units.length === 1 ? units[0]! : undefined;
   const where = locations.length === 1 ? state.provinces[locations[0]!]?.name : `${locations.length} provinces`;
   // Främmande trupper (varken egna eller allierades): bara typ och antal.
-  const foreign = units.length > 0 && units.every((u) => !knownTo(state, you, u.owner));
+  const foreign = units.length > 0 && units.every((u) => !knownTo(state, you, u.owner, u.seen));
 
   return (
     <aside className={`sidepanel ${open ? "" : "collapsed"}`} aria-label="Selected units">
@@ -529,6 +529,17 @@ export function ProvincePanel({
             <dt>Infrastructure</dt>
             <dd>{pct(p.infra)}</dd>
           </div>
+          {(state.sightings ?? []).some((x) => x.place === p.id) && (
+            <div title="Detected but not identified: our intelligence knows something is there, not what. Get closer, fly over it or read their codes.">
+              <dt>Sighted</dt>
+              <dd>
+                {(state.sightings ?? [])
+                  .filter((x) => x.place === p.id)
+                  .map((x) => `${state.nations[x.owner]?.name ?? x.owner} ${x.kind === "land" ? "troops" : x.kind === "sea" ? "ships" : "aircraft"} (${x.size === "many" ? "many" : "a few"})`)
+                  .join(", ")}
+              </dd>
+            </div>
+          )}
           {wx && (
             <div title={`${CLIMATE_NAMES[wx.climate]} climate. Rain, storms, snow and mud slow movement and weaken attacks; storms and blizzards ground aircraft.`}>
               <dt>Weather</dt>
@@ -796,7 +807,7 @@ export function UnitChips({
         const brigade = u.brigade ? state.brigadeTypes?.[u.brigade] : undefined;
         const st = unitStatus(state, u);
         // Främmande divisioner: bara typen, inte namn, styrka eller organisation.
-        const known = knownTo(state, you, u.owner);
+        const known = knownTo(state, you, u.owner, u.seen);
         return (
           <div className="chipwrap" key={u.id}>
             <button

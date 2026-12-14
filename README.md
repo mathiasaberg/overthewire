@@ -197,6 +197,27 @@ Panelen **Research** (knapp eller F) visar platser, pågående forskning och kö
 - **Startteknik 1939** per nation (scenariots `techs`, genereras av `world_1939_oob.py` med nivå per kategori) och doktrinskolor: Tyskland Mobile Warfare, Submarine Warfare och First Strike; Storbritannien Superior Firepower, Battleship Fleet och Perimeter Defence; Frankrike och Italien Grand Battle Plan och Battleship Fleet; Sovjet Mass Assault och Submarine Warfare; USA Superior Firepower och Battleship Fleet; Japan Mass Assault och Carrier Fleet.
 - **AI:n** håller 1 + IC ÷ 40 platser fulla med den tidigaste tillgängliga tekniken; generationer för enhetstyper den har går först, sedan nationella styrkor, högst ett år i förväg, och den väljer bara en skola per valgrupp. Diagnos: `pnpm --filter @otw/data exec tsx src/techdiag.ts [dagar]`.
 
+## Väder
+
+Se `plan/design-vader-underrattelser.md` § 1 och `packages/sim/src/weather.ts`.
+
+- **Klimatzoner** ur läge och terräng: polar, kontinental (Östeuropa, Sovjet, Nordamerikas inland, Manchuriet), tempererad, medelhav, öken, tropisk och monsun. Södra halvklotet har årstiderna förskjutna ett halvår.
+- **Väderregioner** om 6° × 6°: dagligt väder (klart, mulet, regn, storm, snö, snöstorm) efter zon och månad, med minne (vädret hänger kvar några dagar, stormar blåser över). Slumpen tas ur matchens RNG.
+- **Mark:** torr, lera, frusen eller snötäckt. Regn blöter upp, klart väder torkar, tövädret och den kontinentala zonens lerperioder (april och oktober) ger lera; kyla fryser marken och snöfall täcker den.
+- **Effekter:** marschtid (regn ×1,2, storm och snö ×1,3, snöstorm ×1,8; lera ×1,6 och för motoriserat och pansar ×2, snötäckt ×1,25); frusna floder är inget hinder; anfallarens eld (regn ×0,9, storm och snö ×0,85, snöstorm ×0,6, lera ×0,8, snötäckt ×0,9); flyguppdrag (mulet ×0,8, regn och snö ×0,5, storm och snöstorm: planen står på marken); storm till sjöss halverar upptäckten, stoppar landstigningar mot fientlig kust och håller hangarfartygens plan på däck.
+- **Vinterförluster:** i snöstorm eller polar och kontinental vinter med snötäckt mark förlorar divisioner 0,3 % styrka per dag (*Winter Warfare Equipment* tar bort två tredjedelar, utan försörjning dubbelt).
+- **Kartläget Weather (E)** färgar marken och havszonernas väder och visar regn, storm och snö som skyltar. Provinspanelen visar väder och mark, stridsvyn väderfaktorn.
+
+## Underrättelser och krigsdimma
+
+Se `plan/design-vader-underrattelser.md` § 2 och `packages/sim/src/intel.ts`.
+
+- **Servern skickar bara det spelaren ser.** Egna och allierades enheter syns helt. Främmande (neutrala och fiender) har en nivå per plats: 0 inget, 1 *observation* (ett "?" i ägarens färg, "??" om många; för flotta och flyg med etikett), 2 *identifierad* (typ, antal och nästa marschsteg, men inte namn, styrka eller organisation), 3 *fullständig*.
+- **Kontakt** (nivå 2): provinser som man själv eller en allierad kontrollerar eller har divisioner i, pågående strider, havszoner med egna flottor, målen för egna flyguppdrag (spaning) och grannarna till allt detta. En flotta ser grannzonerna men inte kusten.
+- **Radar** ser fiendens flyg och fartyg inom 120 km per nivå (nivå 1). En flottilj som bara syns i luften visas över målet, inte vid sin bas.
+- **Kryptering och kodknäckning:** 1 + tekniker (Cipher Machines, Improved Cipher Machines, One-Time Pads; Codebreaking, Bombes and Ultra, Electronic Computing). Övertag = egen kodknäckning − motpartens kryptering: från 2 syns kontakt helt (nivå 3); bakom fronten syns motpartens trupper på nivå 1 ett steg in från övertag 1, två steg från 2 och tre från 3 (nivå 2 ett steg in från 3, två från 4); i strid och sjöslag +3 % eld per poäng (högst +9 %).
+- AI-nationerna ser allt. Strider, sjöslag, arméer och loggens händelser filtreras på samma sätt. Lobbyn (utan nation) ser hela läget.
+
 ## Fraktioner och diplomati
 
 Panelen **Diplomacy** (N) visar neutralitet, fraktioner och alla nationer. Kartläget **Factions** (G) färgar länderna efter fraktion.

@@ -210,6 +210,8 @@ export interface Unit {
   waitUntil?: number;
   /** När divisionen senast landade med fallskärm (luftburen försörjning de första dygnen). */
   droppedAt?: number;
+  /** Bara i spelarens vy av en främmande division: underrättelsenivån (2 = typ, 3 = allt; intel.ts). */
+  seen?: 2 | 3;
 }
 
 export interface Battle {
@@ -302,6 +304,9 @@ export type TechEffect =
   | { landing: number }
   | { upgrade_cost: number }
   | { research: number }
+  /** Kryptering och kodknäckning (intel.ts): +1 per teknik. */
+  | { encryption: number }
+  | { decryption: number }
   | { naval_build: number }
   | { air_mission: AirMissionType; value: number }
   | { industry: number }
@@ -650,6 +655,8 @@ export interface Wing {
   model?: number;
   /** Uppgradering till nationens senaste modell, 0–1. */
   upgrade?: number;
+  /** Bara i spelarens vy av en främmande flottilj: underrättelsenivån (intel.ts). */
+  seen?: 2 | 3;
 }
 
 export type AirMissionType =
@@ -753,6 +760,8 @@ export interface Fleet {
   retreating?: boolean;
   /** Divisioner ombord (hela enheterna; de finns inte i state.units under tiden). */
   cargo?: Unit[];
+  /** Bara i spelarens vy av en främmande flotta: underrättelsenivån (intel.ts). */
+  seen?: 2 | 3;
 }
 
 /** Närvaro, räder och eskort per havszon och nation (se seacontrol.ts). Räknas om dagligen. */
@@ -798,7 +807,18 @@ export interface Army {
   units: UnitId[];
 }
 
+/** Observation på nivå 1 (intel.ts): något av nationen finns på platsen, men inte vad. Bara i spelarens vy. */
+export interface Sighting {
+  place: ProvinceId;
+  owner: NationTag;
+  kind: "land" | "sea" | "air";
+  /** Ungefärlig storlek: "few" (1–3) eller "many". */
+  size: "few" | "many";
+}
+
 export interface GameState {
+  /** Bara i spelarens vy: observationer av främmande trupper som inte identifierats (krigsdimma). */
+  sightings?: Sighting[];
   /** Vädret per väderregion (weather.ts). Sätts första timmen. */
   weather?: Record<string, RegionWeather>;
   /** Antal spelade timmar sedan scenariots start. 1 tick = 1 timme. */

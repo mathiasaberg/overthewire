@@ -20,6 +20,11 @@ import {
   runUpgrades,
   researchCost,
   climateAt,
+  visionOf,
+  fogView,
+  landLevel,
+  surpriseFactor,
+  cryptoAdvantage,
   weatherMoveFactor,
   weatherAttackFactor,
   weatherAirFactor,
@@ -2268,5 +2273,43 @@ describe("väder", () => {
     expect(run()).toBe(run());
     const w = JSON.parse(run()) as Record<string, { cold?: boolean; snow: number }>;
     expect(Object.values(w)[0]!.cold).toBe(true);
+  });
+});
+
+describe("underrättelser (krigsdimma)", () => {
+  function setup() {
+    const s = makeState();
+    addUnit(s, "g1", "GER", "b");
+    addUnit(s, "p1", "POL", "x"); // granne till tyskt land: kontakt
+    addUnit(s, "p2", "POL", "y"); // ett steg bakom kontakten
+    return s;
+  }
+
+  it("utan kodknäckningsövertag: kontakt ger typ men inte namn eller styrka, bakom fronten syns inget", () => {
+    const s = setup();
+    const v = visionOf(s, "GER");
+    expect(landLevel(s, v, "POL", "x")).toBe(2);
+    expect(landLevel(s, v, "POL", "y")).toBe(0);
+    const view = fogView(s, "GER", v);
+    expect(view.units.g1).toBe(s.units.g1); // egna helt
+    expect(view.units.p1!.name).toBe("");
+    expect(view.units.p1!.seen).toBe(2);
+    expect(view.units.p1!.type).toBe("infantry");
+    expect(view.units.p2).toBeUndefined();
+    expect(view.sightings).toEqual([]);
+  });
+
+  it("kodknäckning ger detaljer vid fronten, observationer bakom den och överraskning i strid", () => {
+    const s = setup();
+    s.technologies = { code: { id: "code", name: "Code", area: "electronics", year: 1939, days: 10, requires: [], effects: [{ decryption: 2 }] } };
+    s.research = { GER: { done: ["code"], active: [], queue: [], progress: {} } } as unknown as GameState["research"];
+    expect(cryptoAdvantage(s, "GER", "POL")).toBe(2);
+    const view = fogView(s, "GER");
+    expect(view.units.p1!.seen).toBe(3);
+    expect(view.units.p1!.name).toBe("p1");
+    expect(view.units.p2).toBeUndefined();
+    expect(view.sightings).toEqual([{ place: "y", owner: "POL", kind: "land", size: "few" }]);
+    expect(surpriseFactor(s, "GER", "POL")).toBeCloseTo(1.06);
+    expect(surpriseFactor(s, "POL", "GER")).toBe(1);
   });
 });

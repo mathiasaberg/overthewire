@@ -174,6 +174,8 @@ export const TechEffectSchema = z.union([
   z.object({ landing: z.number() }).strict(),
   z.object({ upgrade_cost: z.number() }).strict(),
   z.object({ research: z.number() }).strict(),
+  z.object({ encryption: z.number() }).strict(),
+  z.object({ decryption: z.number() }).strict(),
   z.object({ naval_build: z.number() }).strict(),
   z
     .object({

@@ -19,7 +19,7 @@ Effekterna anges i procent (org läggs till max-organisationen):
   { ships: [...], sea_attack, sub_attack, convoy_attack, shore, aa, sea_defense, air_defense, detection, visibility, speed, range }
   { air: [...], air_attack, soft_attack, hard_attack, naval_attack, strategic_attack, air_defense, surface_defense, speed, range, org }
   { industry } { resource_use } { manpower } { reinforce } { build_cost } { build_time } { naval_build } { research }
-  { aa_effect } { radar_effect } { convoy_defense } { landing } { upgrade_cost }
+  { aa_effect } { radar_effect } { convoy_defense } { landing } { upgrade_cost } { encryption } { decryption }
   { air_mission: <uppdrag>, value } { synthetic_oil } { synthetic_rare }
 """
 import os
@@ -420,9 +420,9 @@ tech("elc_hfdf_1941", "HF/DF", "electronics", 1941, "Radar", [{"convoy_defense":
 tech("elc_proximity_1943", "Proximity Fuze", "electronics", 1943, "Fuzes and computing", [{"aa_effect": 25}, {"brigades": ["artillery"], "soft_attack": 8}], ["elc_magnetron_1940"], desc="VT fuze, first used in January 1943.")
 tech("elc_navigation_1942", "Radio Navigation", "electronics", 1942, "Navigation", [{"air": ["strategic", "tactical"], "strategic_attack": 12}], ["elc_vhf_1939"], desc="Gee, Oboe and Knickebein beams.")
 tech("elc_jamming_1943", "Radar Countermeasures", "electronics", 1943, "Navigation", [{"air": ["strategic", "tactical"], "air_defense": 10}], ["elc_navigation_1942"], desc="Window (chaff) and jammers.")
-tech("elc_encryption_1937", "Cipher Machines", "electronics", 1937, "Cryptography", [{"units": "all", "org": 1}], desc="Rotor cipher machines (Enigma, Typex, SIGABA).")
-tech("elc_codebreaking_1940", "Codebreaking", "electronics", 1940, "Cryptography", [{"convoy_defense": 10}, {"units": "all", "defense": 2}], ["elc_encryption_1937"], desc="Bletchley Park and Ultra; Magic in the Pacific.")
-tech("elc_computing_1944", "Electronic Computing", "electronics", 1944, "Fuzes and computing", [{"research": 10}], ["elc_codebreaking_1940"], desc="Colossus (1944) and ENIAC (1945).")
+tech("elc_encryption_1937", "Cipher Machines", "electronics", 1937, "Cryptography", [{"encryption": 1}, {"units": "all", "org": 1}], desc="Rotor cipher machines (Enigma, Typex, SIGABA).")
+tech("elc_codebreaking_1940", "Codebreaking", "electronics", 1940, "Cryptography", [{"decryption": 1}, {"convoy_defense": 10}, {"units": "all", "defense": 2}], ["elc_encryption_1937"], desc="Bletchley Park and Ultra; Magic in the Pacific.")
+tech("elc_computing_1944", "Electronic Computing", "electronics", 1944, "Fuzes and computing", [{"decryption": 1}, {"research": 10}], ["elc_codebreaking_1940"], desc="Colossus (1944) and ENIAC (1945).")
 tech("elc_fire_control_1944", "Analogue Fire Control", "electronics", 1944, "Fuzes and computing", [{"aa_effect": 15}, {"ships": SURFACE, "sea_attack": 5}], ["elc_proximity_1943"], desc="M9 gun director and radar-linked predictors.")
 tech("elc_transistor_1947", "Transistor", "electronics", 1947, "Fuzes and computing", [{"research": 10}], ["elc_computing_1944"], desc="Bell Labs, December 1947.")
 
@@ -787,11 +787,11 @@ patch("elc_transistor_1947", line="Computing")
 add("elc_computing_1946", "Stored-Program Computers", "electronics", 1946, "Computing", [{"research": 3}], ["elc_computing_1944"],
     desc="EDVAC design, Manchester Baby (1948).")
 patch("elc_codebreaking_1940", req=["elc_computing_1937"])
-add("elc_encryption_1940", "Improved Cipher Machines", "electronics", 1940, "Cryptography", [{"units": "all", "org": 1}, {"convoy_defense": 3}], ["elc_encryption_1937"],
+add("elc_encryption_1940", "Improved Cipher Machines", "electronics", 1940, "Cryptography", [{"encryption": 1}, {"units": "all", "org": 1}, {"convoy_defense": 3}], ["elc_encryption_1937"],
     desc="More rotors and better key discipline.")
-add("elc_one_time_pads_1942", "One-Time Pads", "electronics", 1942, "Cryptography", [{"units": "all", "defense": 1}, {"convoy_defense": 5}], ["elc_encryption_1940"],
+add("elc_one_time_pads_1942", "One-Time Pads", "electronics", 1942, "Cryptography", [{"encryption": 1}, {"units": "all", "defense": 1}, {"convoy_defense": 5}], ["elc_encryption_1940"],
     desc="Unbreakable ciphers for the most secret traffic.")
-add("elc_bombes_1942", "Bombes and Ultra", "electronics", 1942, "Cryptography", [{"convoy_defense": 10}, {"units": "all", "soft_attack": 2}],
+add("elc_bombes_1942", "Bombes and Ultra", "electronics", 1942, "Cryptography", [{"decryption": 1}, {"convoy_defense": 10}, {"units": "all", "soft_attack": 2}],
     ["elc_codebreaking_1940", "elc_computing_1939"], desc="Electromechanical bombes read Enigma daily; convoys routed around the wolfpacks.")
 add("elc_radar_1939", "Improved Radar Warning", "electronics", 1939, "Radar", [{"radar_effect": 10}], ["elc_radar_1937"],
     desc="Chain Home Low and Würzburg against low-flying aircraft.")

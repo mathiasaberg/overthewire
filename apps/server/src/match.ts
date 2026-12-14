@@ -1,4 +1,4 @@
-import { applyOrder, SPEED_MS_PER_TICK, step, type GameState, type SimEvent, type Speed, type Unit } from "@otw/sim";
+import { allied, applyOrder, fogView, SPEED_MS_PER_TICK, step, visionOf, type FogView, type GameState, type SimEvent, type Speed, type Unit, type Vision } from "@otw/sim";
 import { diplomacyOf, type ClientMessage, type PlayerInfo, type ServerMessage, type StatePatch } from "@otw/protocol";
 import { saveName, writeSave } from "./saves.js";
 
@@ -36,9 +36,7 @@ export class Match {
   private broadcastTimer: NodeJS.Timeout;
 
   // Det som senast skickades, för att räkna ut patchar.
-  private sentUnits = new Map<string, string>();
   private sentControllers = new Map<string, string>();
-  private sentBattles = "";
   private sentWars = "";
   private sentOwners = new Map<string, string>();
   private sentPending = "";
@@ -49,17 +47,18 @@ export class Match {
   private sentNations = "";
   private sentDiplomacy = "";
   private sentResearch = "";
-  private sentArmies = "";
   private sentBuildings = new Map<string, string>();
-  private sentFleets = new Map<string, string>();
-  private sentWings = new Map<string, string>();
   private sentAirLog: unknown = undefined;
   private sentAirSupport: unknown = undefined;
-  private sentSeaBattles = "{}";
   private sentSeaControl: unknown = null;
   private sentWeather: unknown = null;
   private sentSupply = new Map<string, Record<string, number>>();
   private sentTick = -1;
+  /** Det som senast skickades av den del som skiljer sig mellan spelarna (krigsdimma), per vy. */
+  private viewers = new Map<string, ViewerSent>();
+  /** Vyerna räknas om när tiden gått eller en order getts. */
+  private viewCache = new Map<string, { tick: number; version: number; view: FogView; vision: Vision | null }>();
+  private orderVersion = 0;
 
   constructor(
     private state: GameState,
@@ -112,6 +111,7 @@ export class Match {
         if (!conn.player) return conn.send({ type: "orderRejected", reason: "Choose a nation first" });
         const result = applyOrder(this.state, conn.player.nation, msg.order);
         if (!result.ok) return conn.send({ type: "orderRejected", reason: result.reason });
+        this.orderVersion += 1; // t.ex. ett flyguppdrag spanar direkt
         if (result.events) this.pending.push(...result.events);
         this.flush(); // visa ordern direkt, även när spelet är pausat
         return;
@@ -168,10 +168,7 @@ export class Match {
   }
 
   private markAllSent() {
-    this.sentUnits = new Map(Object.values(this.state.units).map((u) => [u.id, unitSignature(u)]));
     this.sentControllers = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.controller]));
-    this.sentBattles = JSON.stringify(this.state.battles);
-    this.sentSeaBattles = JSON.stringify(this.state.seaBattles ?? {});
     this.sentSeaControl = this.state.seaControl;
     this.sentWeather = this.state.weather;
     this.sentWars = JSON.stringify(this.state.wars);
@@ -184,9 +181,6 @@ export class Match {
     this.sentNations = JSON.stringify(this.state.nations);
     this.sentDiplomacy = JSON.stringify(diplomacyOf(this.state));
     this.sentResearch = JSON.stringify(this.state.research ?? {});
-    this.sentArmies = JSON.stringify(this.state.armies ?? {});
-    this.sentFleets = new Map(Object.values(this.state.fleets ?? {}).map((f) => [f.id, JSON.stringify(f)]));
-    this.sentWings = new Map(Object.values(this.state.wings ?? {}).map((w) => [w.id, wingSignature(w)]));
     this.sentBuildings = new Map(Object.values(this.state.provinces).map((p) => [p.id, buildingSignature(p)]));
     this.sentSupply = new Map(Object.entries(this.state.supply ?? {}));
     this.sentTick = this.state.tick;
@@ -194,19 +188,6 @@ export class Match {
 
   private makePatch(): StatePatch | null {
     const patch: StatePatch = { tick: this.state.tick, units: [], removedUnits: [], provinces: [], events: this.pending };
-    for (const u of Object.values(this.state.units)) {
-      const json = unitSignature(u);
-      if (this.sentUnits.get(u.id) !== json) {
-        patch.units.push(u);
-        this.sentUnits.set(u.id, json);
-      }
-    }
-    for (const id of [...this.sentUnits.keys()]) {
-      if (!this.state.units[id]) {
-        patch.removedUnits.push(id);
-        this.sentUnits.delete(id);
-      }
-    }
     for (const p of Object.values(this.state.provinces)) {
       if (this.sentControllers.get(p.id) !== p.controller) {
         patch.provinces.push({ id: p.id, controller: p.controller });
@@ -222,16 +203,6 @@ export class Match {
     if (this.state.seaControl !== this.sentSeaControl) {
       patch.seaControl = this.state.seaControl ?? {};
       this.sentSeaControl = this.state.seaControl;
-    }
-    const seaBattles = JSON.stringify(this.state.seaBattles ?? {});
-    if (seaBattles !== this.sentSeaBattles) {
-      patch.seaBattles = this.state.seaBattles ?? {};
-      this.sentSeaBattles = seaBattles;
-    }
-    const battles = JSON.stringify(this.state.battles);
-    if (battles !== this.sentBattles) {
-      patch.battles = this.state.battles;
-      this.sentBattles = battles;
     }
     const wars = JSON.stringify(this.state.wars);
     if (wars !== this.sentWars) {
@@ -287,34 +258,6 @@ export class Match {
         this.sentBuildings.set(p.id, sig);
       }
     }
-    const fleets = this.state.fleets ?? {};
-    for (const f of Object.values(fleets)) {
-      const sig = JSON.stringify(f);
-      if (this.sentFleets.get(f.id) !== sig) {
-        (patch.fleets ??= []).push(f);
-        this.sentFleets.set(f.id, sig);
-      }
-    }
-    for (const id of [...this.sentFleets.keys()]) {
-      if (!fleets[id]) {
-        (patch.fleetsRemoved ??= []).push(id);
-        this.sentFleets.delete(id);
-      }
-    }
-    const wings = this.state.wings ?? {};
-    for (const w of Object.values(wings)) {
-      const sig = wingSignature(w);
-      if (this.sentWings.get(w.id) !== sig) {
-        (patch.wings ??= []).push(w);
-        this.sentWings.set(w.id, sig);
-      }
-    }
-    for (const id of [...this.sentWings.keys()]) {
-      if (!wings[id]) {
-        (patch.wingsRemoved ??= []).push(id);
-        this.sentWings.delete(id);
-      }
-    }
     if (this.state.airSupport !== this.sentAirSupport) {
       patch.airEffects = { airSupport: this.state.airSupport ?? {}, interdiction: this.state.interdiction ?? {} };
       this.sentAirSupport = this.state.airSupport;
@@ -322,11 +265,6 @@ export class Match {
     if (this.state.airLog !== this.sentAirLog) {
       patch.airLog = this.state.airLog ?? [];
       this.sentAirLog = this.state.airLog;
-    }
-    const armiesJson = JSON.stringify(this.state.armies ?? {});
-    if (armiesJson !== this.sentArmies) {
-      patch.armies = this.state.armies ?? {};
-      this.sentArmies = armiesJson;
     }
     const diplomacy = diplomacyOf(this.state);
     const diplomacyJson = JSON.stringify(diplomacy);
@@ -361,21 +299,12 @@ export class Match {
       patch.nations !== undefined ||
       patch.diplomacy !== undefined ||
       patch.research !== undefined ||
-      patch.armies !== undefined ||
       patch.buildings !== undefined ||
-      patch.fleets !== undefined ||
-      patch.fleetsRemoved !== undefined ||
-      patch.wings !== undefined ||
-      patch.wingsRemoved !== undefined ||
       patch.airLog !== undefined ||
       patch.airEffects !== undefined ||
-      patch.seaBattles !== undefined ||
       patch.seaControl !== undefined ||
       patch.weather !== undefined ||
-      patch.units.length > 0 ||
-      patch.removedUnits.length > 0 ||
       patch.provinces.length > 0 ||
-      patch.battles !== undefined ||
       patch.wars !== undefined ||
       patch.events.length > 0 ||
       this.sentTick !== this.state.tick;
@@ -384,18 +313,170 @@ export class Match {
   }
 
   private flush() {
-    const patch = this.makePatch();
+    const base = this.makePatch();
+    const events = this.pending;
     this.pending = [];
-    if (patch) this.broadcast({ type: "patch", ...patch });
+    const keys = new Set([...this.connections.values()].map(viewKey));
+    for (const k of [...this.viewers.keys()]) if (!keys.has(k)) this.viewers.delete(k);
+    for (const key of keys) {
+      const part = this.viewerPart(key);
+      const evs = this.visibleEvents(key, events);
+      if (!base && !part && evs.length === 0) continue;
+      const msg: ServerMessage = {
+        type: "patch",
+        ...(base ?? { tick: this.state.tick, provinces: [] }),
+        units: [],
+        removedUnits: [],
+        ...(part ?? {}),
+        events: evs,
+      };
+      for (const c of this.connections.values()) if (viewKey(c) === key) c.send(msg);
+    }
+  }
+
+  /** Vyn för en spelad nation (krigsdimma) eller hela läget ("*": lobbyn utan nation). */
+  private viewFor(key: string): { view: FogView; vision: Vision | null } {
+    const hit = this.viewCache.get(key);
+    if (hit && hit.tick === this.state.tick && hit.version === this.orderVersion) return hit;
+    let out: { view: FogView; vision: Vision | null };
+    if (key === "*") {
+      out = {
+        view: {
+          units: this.state.units,
+          fleets: this.state.fleets ?? {},
+          wings: this.state.wings ?? {},
+          sightings: [],
+          battles: this.state.battles,
+          seaBattles: this.state.seaBattles ?? {},
+        },
+        vision: null,
+      };
+    } else {
+      const vision = visionOf(this.state, key);
+      out = { view: fogView(this.state, key, vision), vision };
+    }
+    this.viewCache.set(key, { tick: this.state.tick, version: this.orderVersion, ...out });
+    return out;
+  }
+
+  /** Arméerna som vyn får se: egna och allierades. */
+  private armiesFor(key: string): NonNullable<GameState["armies"]> {
+    const all = this.state.armies ?? {};
+    if (key === "*") return all;
+    return Object.fromEntries(Object.entries(all).filter(([, a]) => a.owner === key || allied(this.state, key, a.owner)));
+  }
+
+  /** Ändringar i vyns enheter, flottor, flottiljer, strider, sjöslag, observationer och arméer. */
+  private viewerPart(key: string): Partial<StatePatch> | null {
+    const { view } = this.viewFor(key);
+    let sent = this.viewers.get(key);
+    if (!sent) this.viewers.set(key, (sent = emptySent()));
+    const part: Partial<StatePatch> & { units: Unit[]; removedUnits: string[] } = { units: [], removedUnits: [] };
+    let changed = false;
+    for (const u of Object.values(view.units)) {
+      const sig = unitSignature(u);
+      if (sent.units.get(u.id) !== sig) {
+        part.units.push(u);
+        sent.units.set(u.id, sig);
+      }
+    }
+    for (const id of [...sent.units.keys()]) {
+      if (!view.units[id]) {
+        part.removedUnits.push(id);
+        sent.units.delete(id);
+      }
+    }
+    for (const f of Object.values(view.fleets)) {
+      const sig = JSON.stringify(f);
+      if (sent.fleets.get(f.id) !== sig) {
+        (part.fleets ??= []).push(f);
+        sent.fleets.set(f.id, sig);
+      }
+    }
+    for (const id of [...sent.fleets.keys()]) {
+      if (!view.fleets[id]) {
+        (part.fleetsRemoved ??= []).push(id);
+        sent.fleets.delete(id);
+      }
+    }
+    for (const w of Object.values(view.wings)) {
+      const sig = wingSignature(w);
+      if (sent.wings.get(w.id) !== sig) {
+        (part.wings ??= []).push(w);
+        sent.wings.set(w.id, sig);
+      }
+    }
+    for (const id of [...sent.wings.keys()]) {
+      if (!view.wings[id]) {
+        (part.wingsRemoved ??= []).push(id);
+        sent.wings.delete(id);
+      }
+    }
+    const battles = JSON.stringify(view.battles);
+    if (battles !== sent.battles) {
+      part.battles = view.battles;
+      sent.battles = battles;
+      changed = true;
+    }
+    const seaBattles = JSON.stringify(view.seaBattles);
+    if (seaBattles !== sent.seaBattles) {
+      part.seaBattles = view.seaBattles;
+      sent.seaBattles = seaBattles;
+      changed = true;
+    }
+    const sightings = JSON.stringify(view.sightings);
+    if (sightings !== sent.sightings) {
+      part.sightings = view.sightings;
+      sent.sightings = sightings;
+      changed = true;
+    }
+    const armies = this.armiesFor(key);
+    const armiesJson = JSON.stringify(armies);
+    if (armiesJson !== sent.armies) {
+      part.armies = armies;
+      sent.armies = armiesJson;
+      changed = true;
+    }
+    changed ||= part.units.length > 0 || part.removedUnits.length > 0 || !!part.fleets || !!part.fleetsRemoved || !!part.wings || !!part.wingsRemoved;
+    return changed ? part : null;
+  }
+
+  /** Händelser som vyn får se: egna och allierades, och främmande där man har kontakt eller ser enheten. */
+  private visibleEvents(key: string, events: SimEvent[]): SimEvent[] {
+    if (key === "*" || events.length === 0) return events;
+    const { view, vision } = this.viewFor(key);
+    const friend = (t: string) => t === key || allied(this.state, key, t);
+    return events.filter((e) => {
+      const x = e as { owner?: string; nation?: string; unitId?: string; province?: string; place?: string };
+      const who = x.owner ?? x.nation;
+      if (who && friend(who)) return true;
+      if (x.unitId) return !!view.units[x.unitId] || this.state.units[x.unitId] === undefined && !!x.province && vision?.dist.get(x.province) === 0;
+      const where = x.province ?? x.place;
+      if (where && vision) return vision.dist.get(where) === 0 || vision.radar.has(where);
+      return true;
+    });
   }
 
   private sendWelcome(conn: Connection) {
     this.flush(); // så att snapshot och efterföljande patchar hänger ihop
+    // Krigsdimma: snapshot och patchar för spelarens nation innehåller bara det den ser.
+    const key = viewKey(conn);
+    const { view } = this.viewFor(key);
+    const armies = this.armiesFor(key);
+    this.viewers.set(key, {
+      units: new Map(Object.values(view.units).map((u) => [u.id, unitSignature(u)])),
+      fleets: new Map(Object.values(view.fleets).map((f) => [f.id, JSON.stringify(f)])),
+      wings: new Map(Object.values(view.wings).map((w) => [w.id, wingSignature(w)])),
+      battles: JSON.stringify(view.battles),
+      seaBattles: JSON.stringify(view.seaBattles),
+      sightings: JSON.stringify(view.sightings),
+      armies: JSON.stringify(armies),
+    });
     conn.send({
       type: "welcome",
       mapId: this.mapId,
       you: conn.player,
-      snapshot: this.state,
+      snapshot: { ...this.state, units: view.units, fleets: view.fleets, wings: view.wings, battles: view.battles, seaBattles: view.seaBattles, sightings: view.sightings, armies },
       speed: this.speed,
       paused: this.pausedBy.size > 0,
       players: this.players(),
@@ -422,6 +503,25 @@ export class Match {
     if (this.tickTimer) clearInterval(this.tickTimer);
     clearInterval(this.broadcastTimer);
   }
+}
+
+/** Vilken vy en anslutning får: spelarens nation, eller hela läget i lobbyn. */
+function viewKey(c: Connection): string {
+  return c.player?.nation ?? "*";
+}
+
+interface ViewerSent {
+  units: Map<string, string>;
+  fleets: Map<string, string>;
+  wings: Map<string, string>;
+  battles: string;
+  seaBattles: string;
+  sightings: string;
+  armies: string;
+}
+
+function emptySent(): ViewerSent {
+  return { units: new Map(), fleets: new Map(), wings: new Map(), battles: "", seaBattles: "", sightings: "", armies: "" };
 }
 
 /** Det som provinsbyggen ändrar (för patcharna). */

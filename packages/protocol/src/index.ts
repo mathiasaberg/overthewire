@@ -144,6 +144,8 @@ export interface StatePatch {
   seaControl?: SeaControl;
   /** Vädret per väderregion (nytt en gång per dag). */
   weather?: GameState["weather"];
+  /** Krigsdimma: observationer av främmande trupper som inte identifierats (per spelare). */
+  sightings?: GameState["sightings"];
   /** Alla arméer (skickas när något ändrats). */
   armies?: Record<string, Army>;
   /** Händelser för notiser och logg. */
@@ -224,6 +226,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   if (patch.seaBattles) next.seaBattles = patch.seaBattles;
   if (patch.seaControl) next.seaControl = patch.seaControl;
   if (patch.weather) next.weather = patch.weather;
+  if (patch.sightings) next.sightings = patch.sightings;
   if (patch.wars) next.wars = patch.wars;
   if (patch.warStart) next.warStart = patch.warStart;
   if (patch.peaceOffers) next.peaceOffers = patch.peaceOffers;

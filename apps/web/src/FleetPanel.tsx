@@ -171,7 +171,7 @@ function FleetDetails({ state, you, fleet, onOrder, onShipDetails, onSeaBattle }
   const h = dest ? hoursLeft(state, fleet) : 0;
   // Främmande flottor (varken egna eller allierades): bara ungefär vad som syns – fartygsslag och
   // antal, inte namn, styrka eller värden. Underrättelser kan ge mer senare.
-  if (!own && !allied(state, you, fleet.owner)) return <ForeignFleet state={state} fleet={fleet} onSeaBattle={onSeaBattle} />;
+  if (!own && !allied(state, you, fleet.owner) && fleet.seen !== 3) return <ForeignFleet state={state} fleet={fleet} onSeaBattle={onSeaBattle} />;
   return (
     <>
       <dl className="sidestats">

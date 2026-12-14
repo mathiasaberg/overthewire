@@ -839,6 +839,8 @@ export function describeEffect(state: GameState, e: Technology["effects"][number
   if ("landing" in e) return `Amphibious assault ${sign(e.landing)}%`;
   if ("upgrade_cost" in e) return `Upgrade cost ${sign(e.upgrade_cost)}%`;
   if ("research" in e) return `Research speed ${sign(e.research)}%`;
+  if ("encryption" in e) return `Encryption ${sign(e.encryption)} (enemy intelligence sees less of us)`;
+  if ("decryption" in e) return `Codebreaking ${sign(e.decryption)} (we see more of the enemy)`;
   if ("naval_build" in e) return `Ship build time ${sign(e.naval_build)}%`;
   if ("industry" in e) return `Industry ${sign(e.industry)}%`;
   if ("resource_use" in e) return `Raw material use ${sign(e.resource_use)}%`;
