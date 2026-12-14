@@ -1,4 +1,9 @@
 import {
+  CLIMATE_NAMES,
+  GROUND_NAMES,
+  groundOf,
+  WEATHER_NAMES,
+  weatherAt,
   allied,
   armyOf,
   isAirborne,
@@ -483,6 +488,7 @@ export function ProvincePanel({
   const canDeclare = c !== you && !atWar(state, you, c) && !allied(state, you, c) && !state.capitulated.includes(c);
   const blocker = canDeclare ? warBlocker(state, you, c) : null;
 
+  const wx = weatherAt(state, p);
   return (
     <aside className="sidepanel" aria-label={p.name}>
       <div className="sidehead">
@@ -523,6 +529,14 @@ export function ProvincePanel({
             <dt>Infrastructure</dt>
             <dd>{pct(p.infra)}</dd>
           </div>
+          {wx && (
+            <div title={`${CLIMATE_NAMES[wx.climate]} climate. Rain, storms, snow and mud slow movement and weaken attacks; storms and blizzards ground aircraft.`}>
+              <dt>Weather</dt>
+              <dd>
+                {WEATHER_NAMES[wx.weather]} <span className="dim">· {GROUND_NAMES[groundOf(wx)]}</span>
+              </dd>
+            </div>
+          )}
           <div title={occupied ? `The occupier gets ${pct(OCCUPIED_IC_SHARE)} of it` : "Industrial capacity"}>
             <dt>Industry</dt>
             <dd>

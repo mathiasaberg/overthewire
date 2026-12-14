@@ -19,6 +19,14 @@ import {
   researchBlocker,
   runUpgrades,
   researchCost,
+  climateAt,
+  weatherMoveFactor,
+  weatherAttackFactor,
+  weatherAirFactor,
+  harshWinter,
+  regionOf,
+  groundOf,
+  updateWeather,
   pathHours,
   paradropBlocker,
   runParadropAI,
@@ -2219,5 +2227,46 @@ describe("forskning 2.0: generationer och doktrinval", () => {
     expect(s.research!.GER!.done).toContain("mob");
     expect(applyOrder(s, "GER", { type: "queueResearch", tech: "mass" }).ok).toBe(false);
     expect(applyOrder(s, "GER", { type: "queueResearch", tech: "mob2" }).ok).toBe(true);
+  });
+});
+
+describe("väder", () => {
+  it("klimatzoner efter läge och terräng", () => {
+    expect(climateAt(55.7, 37.6, 0)).toBe("continental"); // Moskva
+    expect(climateAt(48.9, 2.3, 0)).toBe("temperate"); // Paris
+    expect(climateAt(41.9, 12.5, 0)).toBe("mediterranean"); // Rom
+    expect(climateAt(30, 31, 0.8)).toBe("desert");
+    expect(climateAt(22.5, 88.3, 0)).toBe("monsoon"); // Calcutta
+    expect(climateAt(69, 33, 0)).toBe("polar"); // Murmansk
+  });
+
+  it("lera och snöstorm gör marschen långsammare och anfallet svagare; storm håller flyget på marken", () => {
+    const s = makeState();
+    for (const p of Object.values(s.provinces)) Object.assign(p, { lat: 52, lon: 20 });
+    const region = regionOf(s.provinces.a)!;
+    s.weather = { [region]: { climate: "continental", weather: "clear", wet: 0, snow: 0 } };
+    expect(weatherMoveFactor(s, s.provinces.b!)).toBe(1);
+    expect(weatherAttackFactor(s, "b")).toBe(1);
+    s.weather[region] = { climate: "continental", weather: "rain", wet: 8, snow: 0 };
+    expect(groundOf(s.weather[region]!)).toBe("mud");
+    expect(weatherMoveFactor(s, s.provinces.b!)).toBeCloseTo(1.2 * 1.6);
+    expect(weatherAttackFactor(s, "b")).toBeCloseTo(0.9 * 0.8);
+    expect(weatherAirFactor(s, "b")).toBe(0.5);
+    s.weather[region] = { climate: "continental", weather: "blizzard", wet: 0, snow: 6, cold: true };
+    expect(weatherAirFactor(s, "b")).toBe(0);
+    expect(harshWinter(s, "b")).toBe(true);
+  });
+
+  it("dagligt väder är deterministiskt och följer årstiden", () => {
+    const run = () => {
+      const s = makeState();
+      for (const p of Object.values(s.provinces)) Object.assign(p, { lat: 55, lon: 37 });
+      s.startDate = "1940-01-01";
+      updateWeather(s);
+      return JSON.stringify(s.weather);
+    };
+    expect(run()).toBe(run());
+    const w = JSON.parse(run()) as Record<string, { cold?: boolean; snow: number }>;
+    expect(Object.values(w)[0]!.cold).toBe(true);
   });
 });

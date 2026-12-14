@@ -1,3 +1,4 @@
+import type { RegionWeather } from "./weather.js";
 /**
  * Kärntyper för spelets tillstånd.
  *
@@ -798,6 +799,8 @@ export interface Army {
 }
 
 export interface GameState {
+  /** Vädret per väderregion (weather.ts). Sätts första timmen. */
+  weather?: Record<string, RegionWeather>;
   /** Antal spelade timmar sedan scenariots start. 1 tick = 1 timme. */
   tick: number;
   /** ISO-datum för scenariots start, t.ex. "1939-09-01". */

@@ -12,6 +12,7 @@
  * - Försvarare med slut på organisation retirerar till en egen grannprovins. Finns ingen
  *   sådan är de inringade och förintas. Anfallare med slut på organisation avbryter anfallet.
  */
+import { weatherAttackFactor } from "./weather.js";
 import { amphibiousFactor, shoreBombardment } from "./landing.js";
 import { leaderFire, leaderProtection } from "./leaders.js";
 import { atWar, hasAccess } from "./diplomacy.js";
@@ -181,6 +182,8 @@ export interface SideReport {
   bombard: number;
   /** Markstöd från egna och allierade flottiljer över provinsen, ingår i fire. */
   air: number;
+  /** Väder och mark (bara anfallarna; 1 = ingen påverkan), ingår i fire. */
+  weather: number;
 }
 
 export interface BattleReport {
@@ -239,8 +242,10 @@ export function battleReport(state: GameState, b: Battle): BattleReport {
     const bombard = attacking ? shoreBombardment(state, units) : 0;
     // Markstöd från flyget (satt av insatspassen, se airwar.ts).
     const air = units.length ? groundSupportFor(state, b.province, units[0]!.owner) : 0;
-    const fire = rawFire * mods.stacking * (mods.combinedArms ? 1 + COMBINED_ARMS_BONUS : 1) + bombard + air;
-    return { units: list, softness: attacking ? softA : softD, rawFire, fire, bombard, air, ...mods };
+    // Väder och mark försvagar anfallet (weather.ts).
+    const weather = attacking ? weatherAttackFactor(state, b.province) : 1;
+    const fire = (rawFire * mods.stacking * (mods.combinedArms ? 1 + COMBINED_ARMS_BONUS : 1) + bombard + air) * weather;
+    return { units: list, softness: attacking ? softA : softD, rawFire, fire, bombard, air, weather, ...mods };
   };
   const A = side(attackers, softD, true);
   const D = side(defenders, softA, false);

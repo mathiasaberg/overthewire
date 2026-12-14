@@ -142,6 +142,8 @@ export interface StatePatch {
   seaBattles?: Record<ProvinceId, SeaBattle>;
   /** Sjöherravälde per havszon (räknas om dagligen). */
   seaControl?: SeaControl;
+  /** Vädret per väderregion (nytt en gång per dag). */
+  weather?: GameState["weather"];
   /** Alla arméer (skickas när något ändrats). */
   armies?: Record<string, Army>;
   /** Händelser för notiser och logg. */
@@ -221,6 +223,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   if (patch.battles) next.battles = patch.battles;
   if (patch.seaBattles) next.seaBattles = patch.seaBattles;
   if (patch.seaControl) next.seaControl = patch.seaControl;
+  if (patch.weather) next.weather = patch.weather;
   if (patch.wars) next.wars = patch.wars;
   if (patch.warStart) next.warStart = patch.warStart;
   if (patch.peaceOffers) next.peaceOffers = patch.peaceOffers;

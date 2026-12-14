@@ -431,7 +431,7 @@ const SHORTCUTS: [string, string][] = [
   ["Space", "Pause / resume"],
   ["1–5", "Game speed"],
   ["P · T · F · N · O", "Production · Trade · Research · Diplomacy · Armies"],
-  ["V · R · G · B · L", "Supply · Resources · Factions · Naval · Air map"],
+  ["V · R · G · B · L · E", "Supply · Resources · Factions · Naval · Air · Weather map"],
   ["M", "Move the selected divisions"],
   ["H", "Halt"],
   ["I", "Details for the selected unit"],

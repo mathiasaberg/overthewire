@@ -25,6 +25,12 @@ import {
   zoneController,
   seaRoute,
   routeLoss,
+  groundOf,
+  regionOf,
+  weatherAt,
+  GROUND_NAMES,
+  type Ground,
+  type WeatherKind,
 } from "@otw/sim";
 import { BattleView, UnitView } from "../UnitView.js";
 import { ProvincePanel, UnitPanel } from "../InfoPanel.js";
@@ -40,7 +46,7 @@ import { Minimap, type MinimapHandle } from "./Minimap.js";
 import { computeCountryLabels, drawCities, drawCountryLabels, drawForts, type CountryLabel } from "./labels.js";
 import { MapRenderer, type Camera } from "./renderer.js";
 
-export type MapMode = "political" | "supply" | "resources" | "diplomacy" | "naval" | "air";
+export type MapMode = "political" | "supply" | "resources" | "diplomacy" | "naval" | "air" | "weather";
 
 interface Props {
   mapId: string;
@@ -213,6 +219,67 @@ function airCoverColor(own: number, enemy: number, hostile: boolean): string {
 }
 
 /** Kartläget Air: luftvärn, radar och bombskada per provins (små etiketter under provinsens mitt). */
+/** Kartläget Weather: markens färg per provins och vädrets färg per havszon. */
+const GROUND_COLOR: Record<Ground, string> = { dry: "#d6cba3", mud: "#8b6a43", frozen: "#b9cfdc", snow: "#f3f5f7" };
+const SEA_WEATHER_COLOR: Record<WeatherKind, string> = { clear: "#7fa6c2", overcast: "#6f8ea8", rain: "#56708c", storm: "#34404f", snow: "#c3d0da", blizzard: "#8d9aa6" };
+const WEATHER_BADGE: Partial<Record<WeatherKind, { text: string; bg: string; fg: string }>> = {
+  rain: { text: "Rain", bg: "rgba(48, 84, 128, 0.88)", fg: "#eef3f8" },
+  storm: { text: "Storm", bg: "rgba(28, 30, 38, 0.9)", fg: "#f3d36b" },
+  snow: { text: "Snow", bg: "rgba(240, 244, 248, 0.92)", fg: "#2d3a46" },
+  blizzard: { text: "Blizzard", bg: "rgba(205, 220, 232, 0.95)", fg: "#1d2a36" },
+};
+
+/** Regionernas mitt i kartkoordinater (snitt av platserna i regionen), cachad per karta. */
+let regionXYCache: { provinces: unknown; xy: Map<string, { x: number; y: number }> } | null = null;
+function regionXY(state: GameState): Map<string, { x: number; y: number }> {
+  if (regionXYCache && regionXYCache.provinces === state.seaZones) return regionXYCache.xy;
+  const acc = new Map<string, { x: number; y: number; n: number }>();
+  const add = (p: { x: number; y: number; lat?: number; lon?: number }) => {
+    const id = regionOf(p);
+    if (!id) return;
+    const a = acc.get(id) ?? { x: 0, y: 0, n: 0 };
+    a.x += p.x;
+    a.y += p.y;
+    a.n += 1;
+    acc.set(id, a);
+  };
+  for (const p of Object.values(state.provinces)) add(p as { x: number; y: number; lat?: number; lon?: number });
+  for (const z of Object.values(state.seaZones ?? {})) add(z);
+  const xy = new Map([...acc].map(([id, a]) => [id, { x: a.x / a.n, y: a.y / a.n }]));
+  regionXYCache = { provinces: state.seaZones, xy };
+  return xy;
+}
+
+/** Vädret som skyltar per region (regn, storm, snö, snöstorm). */
+function drawWeather(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+  toScreen: (x: number, y: number) => { x: number; y: number },
+  visible: (s: { x: number; y: number }, m?: number) => boolean,
+  zoom: number,
+) {
+  if (!state.weather || zoom < 0.15) return;
+  ctx.save();
+  ctx.font = "bold 10px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const [id, xy] of regionXY(state)) {
+    const r = state.weather[id];
+    const badge = r && WEATHER_BADGE[r.weather];
+    if (!badge) continue;
+    const c = toScreen(xy.x, xy.y);
+    if (!visible(c, 40)) continue;
+    const w = ctx.measureText(badge.text).width + 10;
+    ctx.fillStyle = badge.bg;
+    ctx.beginPath();
+    ctx.roundRect(c.x - w / 2, c.y - 8, w, 16, 8);
+    ctx.fill();
+    ctx.fillStyle = badge.fg;
+    ctx.fillText(badge.text, c.x, c.y + 1);
+  }
+  ctx.restore();
+}
+
 function drawAirDefences(
   ctx: CanvasRenderingContext2D,
   state: GameState,
@@ -723,6 +790,10 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         const c = cover.get(id);
         return airCoverColor(c?.own ?? 0, c?.enemy ?? 0, atWar(state, you, p.controller));
       }
+      if (mapMode === "weather") {
+        const w = weatherAt(state, p);
+        return w ? GROUND_COLOR[groundOf(w)] : "#aaa592";
+      }
       if (mapMode === "supply") {
         if (p.controller !== you) return atWar(state, you, p.controller) ? "#8a8274" : "#aaa592";
         return supplyColor(mySupply[id] ?? 0);
@@ -737,7 +808,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
     (id) => state.provinces[id]?.terrain === "urban",
     (id) => {
       const p = state.provinces[id];
-      if (!p || p.controller === p.owner || mapMode === "supply" || mapMode === "resources" || mapMode === "air") return undefined;
+      if (!p || p.controller === p.owner || mapMode === "supply" || mapMode === "resources" || mapMode === "air" || mapMode === "weather") return undefined;
       if (mapMode === "diplomacy") {
         const a = factionColor.get(p.owner) ?? NEUTRAL_COLOR, b = factionColor.get(p.controller) ?? NEUTRAL_COLOR;
         return a === b ? undefined : b;
@@ -745,13 +816,17 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       return state.nations[p.controller]?.color;
     },
     (id) => {
+      if (mapMode === "weather") {
+        const w = weatherAt(state, id);
+        return w ? SEA_WEATHER_COLOR[w.weather] : undefined;
+      }
       if (mapMode !== "naval") return undefined;
       const c = zoneController(state, id);
       if (!c) return undefined;
       return c === you || allied(state, you, c) ? NAVAL_OWN : atWar(state, you, c) ? NAVAL_ENEMY : NAVAL_OTHER;
     });
     requestDraw();
-  }, [map, state.provinces, state.nations, state.supply, state.wars, state.factions, state.seaControl, airCoverMap, selectedProvince, highlight, mapMode, you, requestDraw]);
+  }, [map, state.provinces, state.nations, state.supply, state.wars, state.factions, state.seaControl, state.weather, airCoverMap, selectedProvince, highlight, mapMode, you, requestDraw]);
 
   useEffect(() => onSelectionChange?.(selected), [selected, onSelectionChange]);
   // Flottor som slagits ihop eller sänkts försvinner ur valet.
@@ -1188,6 +1263,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       else if (k === "g") setMapMode((m) => (m === "diplomacy" ? "political" : "diplomacy"));
       else if (k === "b") setMapMode((m) => (m === "naval" ? "political" : "naval"));
       else if (k === "l") setMapMode((m) => (m === "air" ? "political" : "air"));
+      else if (k === "e") setMapMode((m) => (m === "weather" ? "political" : "weather"));
       else if (k === "h") latest.current.selected.forEach((id) => onOrder({ type: "halt", unitId: id }));
       else if (k === "i") {
         const sel = latest.current.selected;
@@ -1310,6 +1386,9 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
             <button className={mapMode === "naval" ? "active" : ""} onClick={() => setMapMode("naval")} title="Naval map: sea control, raiders and our convoy routes (B)">
               Naval
             </button>
+            <button className={mapMode === "weather" ? "active" : ""} onClick={() => setMapMode("weather")} title="Weather map: ground and today's weather (E)">
+              Weather
+            </button>
             <button className={mapMode === "air" ? "active" : ""} onClick={() => setMapMode("air")} title="Air map: fighter cover, anti-aircraft, radar and bomb damage (L)">
               Air
             </button>
@@ -1376,6 +1455,19 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
             <span style={{ background: AIR_NONE }} /> No fighters in range
           </span>
           <span className="reslegend">AA · R = anti-aircraft and radar level</span>
+        </div>
+      )}
+      {mapMode === "weather" && !moveMode && (
+        <div className="supplylegend reslegendbar">
+          {(Object.keys(GROUND_COLOR) as Ground[]).map((g) => (
+            <span key={g} className="reslegend">
+              <span style={{ background: GROUND_COLOR[g] }} /> {GROUND_NAMES[g]}
+            </span>
+          ))}
+          <span className="reslegend" title="Sea zones are coloured by today's weather; storms halve detection and stop landings">
+            <span style={{ background: SEA_WEATHER_COLOR.storm }} /> Storm at sea
+          </span>
+          <span className="reslegend">Mud and snow slow movement and weaken attacks; storms ground aircraft</span>
         </div>
       )}
       {mapMode === "supply" && !moveMode && (
@@ -2283,6 +2375,7 @@ function drawOverlay(
   // Kartläget Naval: fientliga och egna rädare per zon, och våra handelsvägar över havet.
   if (mapMode === "naval") drawNaval(ctx, state, you, toScreen, visible, map.wrapX ? MW : 0);
   if (mapMode === "air") drawAirDefences(ctx, state, toScreen, visible, nz);
+  if (mapMode === "weather") drawWeather(ctx, state, toScreen, visible, nz);
 
   // Stridsmarkörer ovanför provinsen.
   for (const b of Object.values(state.battles)) {

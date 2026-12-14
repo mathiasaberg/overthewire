@@ -14,6 +14,7 @@
  * - **Återhämtning:** organisation +2/h i vänlig hamn, +0,5/h till sjöss utanför strid.
  *   Reparation i vänlig marinbas: styrka +2 % + 0,3 % per basnivå och dag.
  */
+import { stormAt } from "./weather.js";
 import { atWar } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { canDock, findSeaPath, isSeaZone, nearestBase, shipTypeOf } from "./naval.js";
@@ -86,7 +87,8 @@ export function detectChance(state: GameState, a: Fleet, b: Fleet): number {
   let det = 0;
   for (const s of live(a)) det = Math.max(det, shipTypeOf(state, s)?.detection ?? 0);
   const vis = ships.reduce((n, s) => n + (shipTypeOf(state, s)?.visibility ?? 10), 0) / ships.length;
-  return Math.min(DETECT_MAX, (det * vis) / DETECT_DIVISOR);
+  // Storm i zonen halverar upptäckten (weather.ts).
+  return Math.min(DETECT_MAX, (det * vis) / DETECT_DIVISOR) * (stormAt(state, a.location) ? 0.5 : 1);
 }
 
 /** Vill flottan `a` ta strid med `b` när den upptäcker den? */
@@ -217,7 +219,8 @@ export function resolveSeaBattles(state: GameState, events: { push(e: SeaEvent):
     const sides = seaBattleSides(state, b);
     if (sides.attackers.length > 0 && sides.defenders.length > 0) {
       const dmg = new Map<Ship, { str: number; org: number }>();
-      const carrierAir = state.tick - b.startedTick < CARRIER_STRIKE_HOURS;
+      // Hangarfartygens plan står på däck i storm (weather.ts).
+      const carrierAir = state.tick - b.startedTick < CARRIER_STRIKE_HOURS && !stormAt(state, zone);
       b.fire.attackers = fire(state, sides.attackers, sides.defenders, dmg, carrierAir);
       b.fire.defenders = fire(state, sides.defenders, sides.attackers, dmg, carrierAir);
       for (const side of ["attackers", "defenders"] as const) {

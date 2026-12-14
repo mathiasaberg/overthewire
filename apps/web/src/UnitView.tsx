@@ -316,6 +316,11 @@ export function BattleView({
           )}
           {s.bombard > 0 && <span title="Shore bombardment from our ships in the sea zone">naval guns +{r1(s.bombard)}</span>}
           {(s.air ?? 0) > 0 && <span title="Ground support from friendly air wings over the province">air support +{r1(s.air)}</span>}
+          {attacking && (s.weather ?? 1) < 0.999 && (
+            <span className="lossy" title="Weather and ground weaken the attack (rain, storm, snow, mud)">
+              weather ×{(s.weather ?? 1).toFixed(2)}
+            </span>
+          )}
           {!attacking && r.fort > 0 && (
             <span title={`Fortifications level ${r.fort}: defenders' protection ×${r.fortFactor.toFixed(2)}, attackers lose more`}>
               fortifications {r.fort} (×{r.fortFactor.toFixed(2)})

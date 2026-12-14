@@ -1,3 +1,4 @@
+import { isMud, MUD_MOBILE, riversFrozen, weatherMoveFactor } from "./weather.js";
 import { canEnter, hasAccess, isHostile } from "./diplomacy.js";
 import { oilEffect } from "./resources.js";
 import { statsOf } from "./research.js";
@@ -39,8 +40,10 @@ export function distanceKm(state: GameState, a: Province, b: Province): number {
 export const RIVER_MOVE_FACTOR = 1.25;
 
 export function moveHours(state: GameState, speedKmh: number, from: Province, to: Province): number {
-  const river = from.rivers?.includes(to.id) ? RIVER_MOVE_FACTOR : 1;
-  const hours = (distanceKm(state, from, to) / speedKmh) * TERRAIN_MOVE[to.terrain] * infraFactor(to.infra * (1 - 0.5 * (to.bombed ?? 0))) * river;
+  // Frusna floder är inget hinder; väder och mark gör marschen långsammare (weather.ts).
+  const river = from.rivers?.includes(to.id) && !riversFrozen(state, to) ? RIVER_MOVE_FACTOR : 1;
+  const hours =
+    (distanceKm(state, from, to) / speedKmh) * TERRAIN_MOVE[to.terrain] * infraFactor(to.infra * (1 - 0.5 * (to.bombed ?? 0))) * river * weatherMoveFactor(state, to);
   return Math.max(1, Math.ceil(hours));
 }
 
@@ -52,7 +55,9 @@ export function stepHours(state: GameState, unit: Unit, from: Province, to: Prov
   const type = state.unitTypes[unit.type] ? statsOf(state, unit) : undefined;
   if (!type) return null;
   // Utan olja går motoriserade förband och pansar långsammare (ned till halva farten).
-  const base = moveHours(state, type.speed * oilEffect(state, unit, 0.5), from, to);
+  // Motoriserat och pansar (de som drar olja) fastnar mer i leran.
+  const mud = (type.oilUse ?? 0) > 0 && isMud(state, to) ? MUD_MOBILE : 1;
+  const base = moveHours(state, (type.speed * oilEffect(state, unit, 0.5)) / mud, from, to);
   return isHostile(state, unit.owner, to) ? Math.ceil(base * HOSTILE_MOVE_FACTOR) : base;
 }
 

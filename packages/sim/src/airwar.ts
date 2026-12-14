@@ -21,6 +21,7 @@
  *   skadar basen och flottiljer på marken, sjöanfall träffar fartyg i zonen eller hamnen.
  *   Jaktanfall och luftvärn sänker verkan. Skadorna repareras dagligen.
  */
+import { weatherAirFactor } from "./weather.js";
 import { atWar } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { airDistanceKm, airTypeOf, canBaseAt, wingRange } from "./air.js";
@@ -228,6 +229,8 @@ export function runAirWar(state: GameState, events: { push(e: AirWarEvent): unkn
   for (const id of Object.keys(state.wings).sort()) {
     const w = state.wings[id]!;
     if (!w.mission) continue;
+    // Storm eller snöstorm över målet: planen står på marken detta pass (weather.ts).
+    if (weatherAirFactor(state, w.mission.target) <= 0) continue;
     for (const place of coverage(state, w)) {
       const list = over.get(place);
       if (list) list.push(w);
@@ -399,6 +402,8 @@ function runStrikes(state: GameState, events: { push(e: AirWarEvent): unknown },
     const t = airTypeOf(state, w);
     if (!t) continue;
     const target = m.target;
+    const flying = weatherAirFactor(state, target);
+    if (flying <= 0) continue;
     const p = state.provinces[target];
     const aaLevel = p && atWar(state, w.owner, p.controller) ? (p.aa ?? 0) * techFactor(state, p.controller, "aaEffect") : 0;
     const f =
@@ -406,6 +411,7 @@ function runStrikes(state: GameState, events: { push(e: AirWarEvent): unknown },
       (0.4 + (0.6 * w.org) / t.maxOrg) *
       (1 + (w.experience ?? 0) / 200) *
       (harassed.get(id) ?? 1) *
+      flying *
       (1 / (1 + AA_ACCURACY * aaLevel)) *
       (0.75 + 0.5 * nextRandom(state)) *
       // Luftdoktriner för uppdraget.

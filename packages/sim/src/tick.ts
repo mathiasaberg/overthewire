@@ -1,3 +1,4 @@
+import { harshWinter, updateWeather, WINTER_ATTRITION, WINTER_TECH } from "./weather.js";
 import { runAI } from "./ai.js";
 import { checkCapitulations } from "./capitulation.js";
 import { leaderOrgRecovery, maintainArmies, runAIArmies } from "./leaders.js";
@@ -88,6 +89,8 @@ const ATTRITION_UNSUPPLIED = 0.08;
 export function step(state: GameState): SimEvent[] {
   const events: SimEvent[] = [];
   state.tick += 1;
+  // Vädret: en gång per dag (och första gången).
+  if (!state.weather || state.tick % HOURS_PER_DAY === 1) updateWeather(state);
   // Sjöherraväldet räknas om en gång per dag (och första gången).
   if (!state.seaControl || state.tick % HOURS_PER_DAY === 1) computeSeaControl(state);
 
@@ -169,6 +172,11 @@ export function step(state: GameState): SimEvent[] {
     const unit = state.units[id]!;
     const type = statsOf(state, unit);
     const s = supplyAt(state, unit);
+    // Vinterförluster i hård vinter (weather.ts): vinterutrustning tar bort två tredjedelar, utan försörjning dubbelt.
+    if (state.weather && !unit.landing && harshWinter(state, unit.location)) {
+      const gear = state.research?.[unit.owner]?.done.includes(WINTER_TECH) ? 1 / 3 : 1;
+      unit.strength = Math.max(0.5, unit.strength - (WINTER_ATTRITION / HOURS_PER_DAY) * gear * (s <= 0 ? 2 : 1));
+    }
     if (s <= 0) {
       // Utan försörjning: organisation och styrka nöts ned, även i strid.
       unit.org = Math.max(0, unit.org - ORG_DECAY_UNSUPPLIED);

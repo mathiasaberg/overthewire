@@ -15,6 +15,7 @@
  * - En transportflotta som förlorar fartyg i sjöslag förlorar lasten som inte längre får plats.
  *   Medan trupper landstiger kan flottan inte segla iväg.
  */
+import { stormAt } from "./weather.js";
 import { atWar, hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { inBattle } from "./combat.js";
@@ -125,6 +126,8 @@ export function disembarkBlocker(state: GameState, f: Fleet, province: ProvinceI
   const c = p.controller;
   const friendly = c === f.owner || allied(state, f.owner, c) || hasAccess(state, f.owner, c);
   if (!friendly && !atWar(state, f.owner, c)) return `We are not at war with ${state.nations[c]?.name ?? c}`;
+  // Storm i havszonen: ingen landstigning mot fientlig kust (lossning i vänlig hamn går).
+  if (!friendly && stormAt(state, f.location)) return "A storm prevents landings";
   return null;
 }
 

@@ -14,7 +14,7 @@ import {
   manpowerGrowthAll,
   MOBILIZATION,
   supplyUseOf,
-  statsOf,
+  statsOf, updateWeather,
   type Fleet,
   type GameState,
   type Province,
@@ -536,6 +536,8 @@ export function createInitialState({
   }
   // Startteknik höjer max-organisationen: enheterna börjar fulla.
   if (state.research) for (const u of Object.values(state.units)) u.org = statsOf(state, u).maxOrg;
+  // Vädret finns från början (kartan visar det redan när spelet står pausat).
+  updateWeather(state);
   return state;
 }
 
