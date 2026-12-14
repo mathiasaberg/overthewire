@@ -26,7 +26,7 @@ import {
   type Unit,
   type UnitId,
 } from "@otw/sim";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { warNote } from "./DiplomacyPanel.js";
 import { ResourceIcon, SymbolIcon, TERRAIN_NAMES } from "./map/MapCanvas.js";
 import { supplyText, unitStatus } from "./status.js";
@@ -660,25 +660,54 @@ function BuildSection({ state, you, provinceId, onOrder }: { state: GameState; y
     { kind: "aa", label: "Anti-air +1", help: "Shoots at enemy aircraft over the province (max 10)" },
     { kind: "radar", label: "Radar +1", help: "Our fighters find enemy aircraft over the area more often (max 10)" },
   ];
+  // Byggen ligger bakom en egen knapp och kräver två klick (önskemål: lätt hänt att man råkar
+  // lägga ett bygge i kön när man bara vill se detaljer).
+  const [open, setOpen] = useState(false);
+  const [armed, setArmed] = useState<BuildingKind | null>(null);
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(null), 3000);
+    return () => clearTimeout(t);
+  }, [armed]);
+  useEffect(() => {
+    setOpen(false);
+    setArmed(null);
+  }, [provinceId]);
+  const queuedHere = queue.filter((q) => q.building?.province === provinceId).length;
   return (
     <>
-      <h4>Build here</h4>
-      <div className="sidebuild">
-        {kinds.map(({ kind, label, help }) => {
-          const queued = queue.filter((q) => q.building?.kind === kind && q.building.province === provinceId).length;
-          const blocked = buildingBlocker(state, you, kind, provinceId);
-          const c = itemCost(state, { type: kind, building: { kind, province: provinceId } }, you);
-          return (
-            <button key={kind} disabled={!!blocked} title={blocked ?? `${help} · ${Math.round(c.cost)} IC-days, at least ${Math.round(c.days)} days`} onClick={() => onOrder({ type: "queueBuilding", kind, province: provinceId })}>
-              <span className={`buildicon b-${kind}`} aria-hidden />
-              <span className="blabel">{label}</span>
-              <span className="bcost">
-                {Math.round(c.cost)} IC·d{queued > 0 && <strong> · {queued} queued</strong>}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <button className="buildtoggle" aria-expanded={open} onClick={() => (setOpen((o) => !o), setArmed(null))}>
+        {open ? "▾" : "▸"} Build in this province{queuedHere > 0 ? ` (${queuedHere} queued)` : ""}
+      </button>
+      {open && (
+        <div className="sidebuild">
+          {kinds.map(({ kind, label, help }) => {
+            const queued = queue.filter((q) => q.building?.kind === kind && q.building.province === provinceId).length;
+            const blocked = buildingBlocker(state, you, kind, provinceId);
+            const c = itemCost(state, { type: kind, building: { kind, province: provinceId } }, you);
+            const isArmed = armed === kind;
+            return (
+              <button
+                key={kind}
+                className={isArmed ? "armed" : undefined}
+                disabled={!!blocked}
+                title={blocked ?? `${help} · ${Math.round(c.cost)} IC-days, at least ${Math.round(c.days)} days · click twice to queue`}
+                onClick={() => {
+                  if (!isArmed) return setArmed(kind);
+                  onOrder({ type: "queueBuilding", kind, province: provinceId });
+                  setArmed(null);
+                }}
+              >
+                <span className={`buildicon b-${kind}`} aria-hidden />
+                <span className="blabel">{isArmed ? "Click again to queue" : label}</span>
+                <span className="bcost">
+                  {Math.round(c.cost)} IC·d{queued > 0 && <strong> · {queued} queued</strong>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </>
   );
 }

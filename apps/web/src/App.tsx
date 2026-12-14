@@ -217,9 +217,13 @@ export function App() {
           <PeaceDialog key={peaceWith} state={state} you={you.nation} target={peaceWith} onOrder={onOrder} onClose={() => setPeaceWith(null)} />
         )}
         {state.capitulated.includes(you.nation) && <div className="capitulated">{state.nations[you.nation]?.name} has capitulated.</div>}
+        {/* Felmeddelandet ligger i kartytan (inte som egen rad i .game-rutnätet, där det tryckte ihop kartan så att den flimrade). */}
+        {game.lastError && (
+          <div className="toast" role="status">
+            {game.lastError}
+          </div>
+        )}
       </div>
-
-      {game.lastError && <div className="toast">{game.lastError}</div>}
     </div>
   );
 }
