@@ -4,7 +4,7 @@ import { signPeace } from "../src/peace.js";
 import { gaugeMismatch, LOAD_HOURS, railCapacity, railUsed, REGAUGE_DAYS, runRailways, runRegauging } from "../src/railway.js";
 import { DISMANTLE_DAYS, RESTART_DAYS, runEvacuations, TRANSIT_LOSS } from "../src/evacuation.js";
 import { dailyCooperation, militaryAI } from "../src/cooperation.js";
-import { initPublicBuildings, knownBuildingsAt, rememberBuildings } from "../src/intel.js";
+import { economyView, initPublicBuildings, knownBuildingsAt, rememberBuildings, researchView } from "../src/intel.js";
 import { hasAccess } from "../src/diplomacy.js";
 import {
   applyOrder,
@@ -2623,5 +2623,33 @@ describe("logistik: strategisk omgruppering, spårvidd och evakuering", () => {
     runEvacuations(s, ev);
     expect(ev.some((e) => e.type === "evacuationLost")).toBe(true);
     expect(s.provinces.a!.industry).toBeCloseTo(5.5 - 5 / DISMANTLE_DAYS);
+  });
+});
+
+describe("handel mellan spelare och dold ekonomi", () => {
+  it("förslag till en spelare går som förfrågan med eget pris; ja ger avtalet", () => {
+    const s = makeState();
+    s.humanNations = ["GER", "SWE"];
+    s.wars = [];
+    const r = applyOrder(s, "GER", { type: "proposeTrade", partner: "SWE", resource: "ore", amount: 10, buy: true, price: 0.5 });
+    expect(r.ok).toBe(true);
+    const req = s.diploRequests!.find((x) => x.kind === "trade")!;
+    expect(req.trade).toEqual({ resource: "ore", amount: 10, buy: true, price: 0.5 });
+    expect(applyOrder(s, "SWE", { type: "respondDiplo", requestId: req.id, accept: true }).ok).toBe(true);
+    expect(s.trades).toEqual([expect.objectContaining({ exporter: "SWE", importer: "GER", resource: "ore", amount: 10, price: 0.5 })]);
+  });
+
+  it("andras ekonomi och forskning är dolda utom för allierade och vid kodknäckningsövertag", () => {
+    const s = makeState();
+    const econ = (ic: number) => ({ queue: [{ id: "q" }], ic, stock: { oil: 100 }, reinforce: 0, production: 0, unused: 0, reinforceFunding: 1, nextItem: 1, built: {} });
+    s.economy = { GER: econ(165.4), POL: econ(30.2) } as unknown as GameState["economy"];
+    s.research = { POL: { done: ["t1"], active: ["t2"], queue: [], progress: { t2: 0.5 } } };
+    const v = economyView(s, "GER");
+    expect(v.GER!.stock).toEqual({ oil: 100 });
+    expect(v.POL).toEqual(expect.objectContaining({ ic: 30, hidden: true, queue: [] }));
+    expect(v.POL!.stock).toBeUndefined();
+    expect(researchView(s, "GER").POL).toEqual({ done: ["t1"], active: [], queue: [], progress: {}, hidden: true });
+    s.factions = [{ id: "axis", name: "Axis", leader: "GER", members: ["GER", "POL"], color: "#555555" }];
+    expect(economyView(s, "GER").POL!.hidden).toBeUndefined();
   });
 });

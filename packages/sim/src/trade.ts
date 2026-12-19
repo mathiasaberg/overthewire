@@ -9,6 +9,10 @@
  * - Avtalet bryts om parterna hamnar i krig med varandra eller handelsvägen försvinner.
  * - AI-nationer säljer det de har över och köper det de saknar, en gång i veckan.
  *   En spelare föreslår köp eller försäljning till en AI-nation, som svarar direkt.
+ * - Mellan spelare: förslaget (med valfritt pris, 0 = gåva) går som en diplomatisk förfrågan
+ *   (kind "trade") som den andra spelaren svarar på inom 14 dagar (factions.ts).
+ * - Marknaden: vad AI-nationerna kan sälja och vill köpa är offentligt (marketOf), även när
+ *   deras ekonomi i övrigt är dold.
  */
 import { atWar } from "./diplomacy.js";
 import { routeLoss, seaRoute } from "./seacontrol.js";
@@ -160,7 +164,7 @@ export function proposeTrade(
   if (partner === from || !state.nations[partner]) return "Unknown trade partner";
   if (state.capitulated.includes(partner)) return "That nation has capitulated";
   if (!(amount >= MIN_TRADE)) return `The smallest trade is ${MIN_TRADE} per day`;
-  if (state.humanNations.includes(partner)) return "Trade with other players is not possible yet";
+  if (state.humanNations.includes(partner)) return "Propose trades with other players through diplomacy";
   const exporter = buy ? partner : from, importer = buy ? from : partner;
   if (!tradeRoute(state, exporter, importer)) return "There is no trade route (war or blockade)";
   const name = state.nations[partner]!.name;
@@ -184,7 +188,7 @@ export function proposeTrade(
   return null;
 }
 
-function addTrade(state: GameState, exporter: NationTag, importer: NationTag, resource: Resource, amount: number, events: SimEvent[]) {
+export function addTrade(state: GameState, exporter: NationTag, importer: NationTag, resource: Resource, amount: number, events: SimEvent[], price?: number) {
   state.trades ??= [];
   state.nextTrade ??= 1;
   const t: Trade = {
@@ -193,7 +197,7 @@ function addTrade(state: GameState, exporter: NationTag, importer: NationTag, re
     importer,
     resource,
     amount: Math.round(amount * 10) / 10,
-    price: Math.round(amount * TRADE_PRICE[resource] * 100) / 100,
+    price: Math.round((price ?? amount * TRADE_PRICE[resource]) * 100) / 100,
     since: state.tick,
   };
   state.trades.push(t);
@@ -310,4 +314,32 @@ export function runAITrade(state: GameState, events: SimEvent[]) {
       }
     }
   }
+}
+
+/** Det offentliga utbudet: vad varje AI-nation kan sälja och vill köpa per dag (minst MIN_TRADE). */
+export function marketOf(state: GameState): NonNullable<GameState["market"]> {
+  const out: NonNullable<GameState["market"]> = {};
+  for (const tag of Object.keys(state.nations).sort()) {
+    if (state.capitulated.includes(tag) || state.humanNations.includes(tag)) continue;
+    const row: Partial<Record<Resource, { sell: number; want: number }>> = {};
+    for (const r of RESOURCES) {
+      const sell = Math.round(exportable(state, tag, r) * 10) / 10;
+      const want = Math.round(Math.max(0, -resourceBalance(state, tag, r)) * 10) / 10;
+      if (sell >= MIN_TRADE || want >= MIN_TRADE) row[r] = { sell, want };
+    }
+    if (Object.keys(row).length) out[tag] = row;
+  }
+  return out;
+}
+
+/** Varför ett handelsförslag mellan spelare inte går (engelska), eller null. */
+export function playerTradeBlocker(state: GameState, from: NationTag, partner: NationTag, resource: Resource, amount: number, buy: boolean, price: number): string | null {
+  if (!RESOURCES.includes(resource)) return "Unknown resource";
+  if (partner === from || !state.nations[partner] || state.capitulated.includes(partner)) return "Unknown trade partner";
+  if (!state.humanNations.includes(partner)) return "That nation is not played by anyone";
+  if (!(amount >= MIN_TRADE)) return `The smallest trade is ${MIN_TRADE} per day`;
+  if (!(price >= 0) || price > 1000) return "Invalid price";
+  const exporter = buy ? partner : from, importer = buy ? from : partner;
+  if (!tradeRoute(state, exporter, importer)) return "There is no trade route (war or blockade)";
+  return null;
 }

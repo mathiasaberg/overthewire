@@ -29,8 +29,9 @@ import {
 } from "./relations.js";
 import { afterTerritoryChange, ownedValue, provinceValue } from "./peace.js";
 import { grantBlocker, grantTech, researchOf } from "./research.js";
+import { addTrade, playerTradeBlocker } from "./trade.js";
 import { cede, claimableProvinces, masterOf, puppetBlocker, puppetsOf, puppetsOnEliminated, puppetTargetBlocker, spreadWar } from "./puppets.js";
-import type { DiploRequest, Faction, GameState, NationTag, Pact } from "./state.js";
+import type { DiploRequest, Faction, GameState, NationTag, Pact, Resource } from "./state.js";
 import type { SimEvent } from "./tick.js";
 import { HOURS_PER_DAY } from "./time.js";
 
@@ -467,6 +468,13 @@ function answer(state: GameState, r: DiploRequest, accept: boolean, events: SimE
     if (accept && r.tech) grantTech(state, r.from, r.tech, events);
     return;
   }
+  if (r.kind === "trade") {
+    if (accept && r.trade) {
+      const t = r.trade;
+      addTrade(state, t.buy ? r.to : r.from, t.buy ? r.from : r.to, t.resource, t.amount, events, t.price);
+    }
+    return;
+  }
   if (r.kind === "demand") {
     if (accept) {
       cede(state, (r.provinces ?? []).filter((id) => state.provinces[id]?.owner === r.to), r.from, events);
@@ -503,6 +511,7 @@ function alive(state: GameState, ...tags: NationTag[]): boolean {
 
 function requestValid(state: GameState, r: DiploRequest): boolean {
   if (r.kind === "alliance") return allianceBlocker(state, r.from, r.to) === null;
+  if (r.kind === "trade") return !!r.trade && playerTradeBlocker(state, r.from, r.to, r.trade.resource, r.trade.amount, r.trade.buy, r.trade.price) === null;
   if (r.kind === "blueprint") return requestBlueprintBlocker(state, r.from, r.to, r.tech ?? "", true) === null;
   if (r.kind === "demand") return alive(state, r.from, r.to) && !atWar(state, r.from, r.to) && !!r.provinces?.some((id) => state.provinces[id]?.owner === r.to);
   if (r.kind === "access") return alive(state, r.from, r.to) && !hasAccess(state, r.from, r.to) && !atWar(state, r.from, r.to);
@@ -802,5 +811,23 @@ export function requestBlueprint(state: GameState, issuer: NationTag, target: Na
   const err = requestBlueprintBlocker(state, issuer, target, tech) ?? diploCostBlocker(state, issuer, target, "blueprint");
   if (err) return err;
   send(state, newRequest(state, { kind: "blueprint", from: issuer, to: target, faction: "", tech }), events, "blueprint");
+  return null;
+}
+
+/** Order: föreslå ett handelsavtal till en annan spelare (pris i IC per dag, 0 = gåva). */
+export function requestPlayerTrade(
+  state: GameState,
+  issuer: NationTag,
+  partner: NationTag,
+  resource: Resource,
+  amount: number,
+  buy: boolean,
+  price: number,
+  events: SimEvent[],
+): string | null {
+  const err = playerTradeBlocker(state, issuer, partner, resource, amount, buy, price);
+  if (err) return err;
+  const trade = { resource, amount: Math.round(amount * 10) / 10, buy, price: Math.round(price * 100) / 100 };
+  send(state, newRequest(state, { kind: "trade", from: issuer, to: partner, faction: "", trade }), events);
   return null;
 }

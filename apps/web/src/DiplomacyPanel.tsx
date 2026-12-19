@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react";
 import { RelationBar, useOpenNation } from "./NationDialog.js";
-import {
+import { RESOURCE_NAMES,
   atWar,
   factionOf,
   hasAccess,
@@ -365,6 +365,15 @@ export function IncomingDiplo({ state, you, onOrder }: { state: GameState; you: 
       : `${name(req.from)} has declared war on ${name(req.enemy!)} and asks the ${faction?.name ?? "faction"} to join.`;
     yes = `Declare war on ${name(req.enemy!)}`;
     no = "Stay out";
+  } else if (req.kind === "trade" && req.trade) {
+    const t = req.trade;
+    const what = `${t.amount} ${RESOURCE_NAMES[t.resource].toLowerCase()} per day`;
+    title = `${name(req.from)} proposes a trade`;
+    body = t.buy
+      ? `${name(req.from)} wants to buy ${what} from us and pay ${t.price} IC per day${t.price === 0 ? " (nothing)" : ""}.`
+      : `${name(req.from)} offers to sell us ${what} for ${t.price} IC per day${t.price === 0 ? " (a gift)" : ""}.`;
+    yes = "Accept";
+    no = "Decline";
   } else if (req.kind === "blueprint") {
     const tech = req.tech ? (state.technologies?.[req.tech]?.name ?? req.tech) : "a technology";
     title = `${name(req.from)} asks for a blueprint`;

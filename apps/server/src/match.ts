@@ -1,4 +1,4 @@
-import { allied, applyOrder, buildingsOf, fogView, knownBuildingsAt, rememberBuildings, SPEED_MS_PER_TICK, step, visionOf, type FogView, type GameState, type KnownBuildings, type Province, type SimEvent, type Speed, type Unit, type Vision } from "@otw/sim";
+import { allied, applyOrder, buildingsOf, economyView, marketOf, researchView, fogView, knownBuildingsAt, rememberBuildings, SPEED_MS_PER_TICK, step, visionOf, type FogView, type GameState, type KnownBuildings, type Province, type SimEvent, type Speed, type Unit, type Vision } from "@otw/sim";
 import { diplomacyOf, type ClientMessage, type PlayerInfo, type ServerMessage, type StatePatch } from "@otw/protocol";
 import { saveName, writeSave } from "./saves.js";
 
@@ -43,10 +43,12 @@ export class Match {
   private sentCapitulated = "";
   private sentPeace = "";
   private sentTrades = "";
-  private sentEconomy = "";
+  private market: NonNullable<GameState["market"]> = {};
+  private marketDay = -1;
+  private sentHumans = "";
+  private sentMarket = "";
   private sentNations = "";
   private sentDiplomacy = "";
-  private sentResearch = "";
   private sentAirLog: unknown = undefined;
   private sentAirSupport: unknown = undefined;
   private sentSeaControl: unknown = null;
@@ -176,10 +178,12 @@ export class Match {
     this.sentCapitulated = JSON.stringify(this.state.capitulated);
     this.sentPeace = JSON.stringify(this.state.peaceOffers);
     this.sentTrades = JSON.stringify(this.state.trades ?? []);
-    this.sentEconomy = JSON.stringify(this.state.economy);
+    this.market = marketOf(this.state);
+    this.marketDay = Math.floor(this.state.tick / 24);
+    this.sentHumans = this.state.humanNations.join(",");
+    this.sentMarket = JSON.stringify(this.market);
     this.sentNations = JSON.stringify(this.state.nations);
     this.sentDiplomacy = JSON.stringify(diplomacyOf(this.state));
-    this.sentResearch = JSON.stringify(this.state.research ?? {});
     this.sentSupply = new Map(Object.entries(this.state.supply ?? {}));
     this.sentTick = this.state.tick;
   }
@@ -234,20 +238,26 @@ export class Match {
       patch.trades = this.state.trades ?? [];
       this.sentTrades = trades;
     }
-    const economy = JSON.stringify(this.state.economy);
-    if (economy !== this.sentEconomy) {
-      patch.economy = this.state.economy;
-      this.sentEconomy = economy;
+    const humans = this.state.humanNations.join(",");
+    if (humans !== this.sentHumans) {
+      patch.humanNations = this.state.humanNations;
+      this.sentHumans = humans;
+    }
+    // Marknaden (offentligt utbud och efterfrågan) räknas om en gång per speldag.
+    const day = Math.floor(this.state.tick / 24);
+    if (day !== this.marketDay) {
+      this.marketDay = day;
+      this.market = marketOf(this.state);
+      const json = JSON.stringify(this.market);
+      if (json !== this.sentMarket) {
+        patch.market = this.market;
+        this.sentMarket = json;
+      }
     }
     const nations = JSON.stringify(this.state.nations);
     if (nations !== this.sentNations) {
       patch.nations = this.state.nations;
       this.sentNations = nations;
-    }
-    const researchJson = JSON.stringify(this.state.research ?? {});
-    if (researchJson !== this.sentResearch) {
-      patch.research = this.state.research ?? {};
-      this.sentResearch = researchJson;
     }
     if (this.state.airSupport !== this.sentAirSupport) {
       patch.airEffects = { airSupport: this.state.airSupport ?? {}, interdiction: this.state.interdiction ?? {} };
@@ -286,10 +296,10 @@ export class Match {
       patch.capitulated !== undefined ||
       patch.peaceOffers !== undefined ||
       patch.trades !== undefined ||
-      patch.economy !== undefined ||
+      patch.market !== undefined ||
+      patch.humanNations !== undefined ||
       patch.nations !== undefined ||
       patch.diplomacy !== undefined ||
-      patch.research !== undefined ||
       patch.airLog !== undefined ||
       patch.airEffects !== undefined ||
       patch.seaControl !== undefined ||
@@ -431,6 +441,18 @@ export class Match {
         changed = true;
       }
     }
+    // Ekonomi och forskning: hela för egna, allierade och dem man läser med kodknäckning.
+    const econ = this.economyFor(key);
+    if (econ.economyJson !== sent.economy) {
+      part.economy = econ.economy;
+      sent.economy = econ.economyJson;
+      changed = true;
+    }
+    if (econ.researchJson !== sent.research) {
+      part.research = econ.research;
+      sent.research = econ.researchJson;
+      changed = true;
+    }
     const logistics = this.logisticsFor(key);
     const logisticsJson = JSON.stringify(logistics);
     if (logisticsJson !== sent.logistics) {
@@ -447,6 +469,19 @@ export class Match {
     }
     changed ||= part.units.length > 0 || part.removedUnits.length > 0 || !!part.fleets || !!part.fleetsRemoved || !!part.wings || !!part.wingsRemoved;
     return changed ? part : null;
+  }
+
+  private econCache = new Map<string, { tick: number; version: number; economy: NonNullable<GameState["economy"]>; research: NonNullable<GameState["research"]>; economyJson: string; researchJson: string }>();
+
+  /** Ekonomi och forskning som vyn ser (intel.ts), cachat per tick. */
+  private economyFor(key: string) {
+    const hit = this.econCache.get(key);
+    if (hit && hit.tick === this.state.tick && hit.version === this.orderVersion) return hit;
+    const economy = key === "*" ? (this.state.economy ?? {}) : economyView(this.state, key);
+    const research = key === "*" ? (this.state.research ?? {}) : researchView(this.state, key);
+    const out = { tick: this.state.tick, version: this.orderVersion, economy, research, economyJson: JSON.stringify(economy), researchJson: JSON.stringify(research) };
+    this.econCache.set(key, out);
+    return out;
   }
 
   /** Järnväg och evakuering för vyn: egna och allierades tåg, egna evakueringar, alla spårbyten. */
@@ -488,6 +523,8 @@ export class Match {
     this.viewers.set(key, {
       buildings: new Map([...buildings].map(([id, b]) => [id, buildingSig(b)])),
       logistics: JSON.stringify(this.logisticsFor(key)),
+      economy: this.economyFor(key).economyJson,
+      research: this.economyFor(key).researchJson,
       units: new Map(Object.values(view.units).map((u) => [u.id, unitSignature(u)])),
       fleets: new Map(Object.values(view.fleets).map((f) => [f.id, JSON.stringify(f)])),
       wings: new Map(Object.values(view.wings).map((w) => [w.id, wingSignature(w)])),
@@ -500,7 +537,7 @@ export class Match {
       type: "welcome",
       mapId: this.mapId,
       you: conn.player,
-      snapshot: { ...this.state, provinces, knownBuildings: undefined, ...this.logisticsFor(key), units: view.units, fleets: view.fleets, wings: view.wings, battles: view.battles, seaBattles: view.seaBattles, sightings: view.sightings, armies },
+      snapshot: { ...this.state, provinces, knownBuildings: undefined, ...this.logisticsFor(key), economy: this.economyFor(key).economy, research: this.economyFor(key).research, market: this.market, units: view.units, fleets: view.fleets, wings: view.wings, battles: view.battles, seaBattles: view.seaBattles, sightings: view.sightings, armies },
       speed: this.speed,
       paused: this.pausedBy.size > 0,
       players: this.players(),
@@ -535,6 +572,8 @@ function viewKey(c: Connection): string {
 }
 
 interface ViewerSent {
+  economy: string;
+  research: string;
   logistics: string;
   buildings: Map<string, string>;
   units: Map<string, string>;
@@ -547,7 +586,7 @@ interface ViewerSent {
 }
 
 function emptySent(): ViewerSent {
-  return { logistics: "", buildings: new Map(), units: new Map(), fleets: new Map(), wings: new Map(), battles: "", seaBattles: "", sightings: "", armies: "" };
+  return { economy: "", research: "", logistics: "", buildings: new Map(), units: new Map(), fleets: new Map(), wings: new Map(), battles: "", seaBattles: "", sightings: "", armies: "" };
 }
 
 /** En provins byggen som vyn ser dem (patchen `buildings`). */

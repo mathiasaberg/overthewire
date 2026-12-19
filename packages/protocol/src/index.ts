@@ -37,6 +37,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
         resource: z.enum(["coal", "ore", "oil", "rare"]),
         amount: z.number().positive().max(10000),
         buy: z.boolean(),
+        price: z.number().min(0).max(1000).optional(),
       }),
       z.object({ type: z.literal("cancelTrade"), tradeId: z.string().max(40) }),
       z.object({ type: z.literal("joinFaction"), faction: z.string().max(40) }),
@@ -145,6 +146,10 @@ export interface StatePatch {
   /** Byggen som vyn ser dem; `seen` = tick då främmande byggen senast sågs (0 = förkrigsuppgifter, saknas = aktuellt). */
   buildings?: { id: ProvinceId; fort: number; infra: number; industry: number; airBase?: number; aa?: number; radar?: number; bombed?: number; airBaseHit?: number; seen?: number; gauge?: Gauge }[];
   /** Järnväg och evakuering för vyn: egna och allierades tåg, egna evakueringar, spårbyten (alla). */
+  /** Offentligt utbud och efterfrågan hos AI-nationerna (trade.ts: marketOf), en gång per dag. */
+  market?: NonNullable<GameState["market"]>;
+  /** Nationer som spelas av människor (ändras när spelare ansluter eller lämnar). */
+  humanNations?: NationTag[];
   logistics?: { railTransit: Record<string, RailTransit>; evacuations: Evacuation[]; regauge: NonNullable<GameState["regauge"]> };
   /** Flottor som ändrats, och id:n för flottor som försvunnit. */
   fleets?: Fleet[];
@@ -273,6 +278,8 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
     }
   }
   if (patch.armies) next.armies = patch.armies;
+  if (patch.market) next.market = patch.market;
+  if (patch.humanNations) next.humanNations = patch.humanNations;
   if (patch.logistics) {
     next.railTransit = patch.logistics.railTransit;
     next.evacuations = patch.logistics.evacuations;

@@ -41,9 +41,15 @@ export function TradePanel({
     const out: { tag: NationTag; name: string; amount: number; route: string }[] = [];
     for (const tag of Object.keys(state.nations).sort()) {
       if (tag === you || state.capitulated.includes(tag) || state.humanNations.includes(tag)) continue;
-      const amount = buy
-        ? exportable(state, tag, resource)
-        : Math.max(0, -resourceBalance(state, tag, resource));
+      // Med dold ekonomi kommer utbudet från serverns offentliga marknad.
+      const m = state.market?.[tag]?.[resource];
+      const amount = state.market
+        ? buy
+          ? (m?.sell ?? 0)
+          : (m?.want ?? 0)
+        : buy
+          ? exportable(state, tag, resource)
+          : Math.max(0, -resourceBalance(state, tag, resource));
       if (amount < MIN_TRADE) continue;
       const route = buy ? tradeRoute(state, tag, you) : tradeRoute(state, you, tag);
       if (!route) continue;
@@ -212,6 +218,7 @@ export function TradePanel({
           })}
         </ul>
       )}
+      <PlayerTrade state={state} you={you} onOrder={onOrder} />
       <p className="prodnote">
         The buyer pays in industrial goods (IC per day). Trade goes by sea along a route through waters the enemy does not
         hold (see the Naval map, B); enemy raiders on the way sink part of the cargo. Without a sea route it goes overland,
@@ -219,5 +226,53 @@ export function TradePanel({
       </p>
       </div>
     </div>
+  );
+}
+
+/** Handel med andra spelare: förslag med eget pris (0 = gåva), som den andra spelaren svarar på. */
+function PlayerTrade({ state, you, onOrder }: { state: GameState; you: NationTag; onOrder: (o: Order) => void }) {
+  const players = state.humanNations.filter((t) => t !== you && !state.capitulated.includes(t)).sort();
+  const [partner, setPartner] = useState("");
+  const [resource, setResource] = useState<Resource>("oil");
+  const [buy, setBuy] = useState(true);
+  const [amount, setAmount] = useState("5");
+  const [price, setPrice] = useState("");
+  if (players.length === 0) return null;
+  const n = Number(amount);
+  const market = Number.isFinite(n) ? Math.round(n * TRADE_PRICE[resource] * 100) / 100 : 0;
+  const p = price === "" ? market : Number(price);
+  const to = partner || players[0]!;
+  const route = buy ? tradeRoute(state, to, you) : tradeRoute(state, you, to);
+  const err = !(n >= MIN_TRADE) ? `The smallest trade is ${MIN_TRADE} per day` : !(p >= 0) ? "Invalid price" : !route ? "There is no trade route (war or blockade)" : null;
+  return (
+    <>
+      <h3>Trade with players</h3>
+      <div className="playertrade">
+        <select value={to} onChange={(e) => setPartner(e.target.value)} aria-label="Player">
+          {players.map((t) => (
+            <option key={t} value={t}>
+              {state.nations[t]?.name ?? t}
+            </option>
+          ))}
+        </select>
+        <button className="small" onClick={() => setBuy((b) => !b)} title="Switch between buying and selling">
+          {buy ? "Buy" : "Sell"}
+        </button>
+        <input className="tradeamt" type="number" min={MIN_TRADE} step="0.5" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount per day" />
+        <select value={resource} onChange={(e) => setResource(e.target.value as Resource)} aria-label="Resource">
+          {RESOURCES.map((r) => (
+            <option key={r} value={r}>
+              {RESOURCE_NAMES[r].toLowerCase()}
+            </option>
+          ))}
+        </select>
+        <span>per day for</span>
+        <input className="tradeamt" type="number" min={0} step="0.1" placeholder={String(market)} value={price} onChange={(e) => setPrice(e.target.value)} aria-label="Price in IC per day" title={`IC per day; empty = market price (${market}); 0 = a gift`} />
+        <span>IC/d</span>
+        <button disabled={!!err} title={err ?? `They have 14 days to answer${route ? ` · by ${route}` : ""}`} onClick={() => onOrder({ type: "proposeTrade", partner: to, resource, amount: n, buy, price: p })}>
+          Propose
+        </button>
+      </div>
+    </>
   );
 }

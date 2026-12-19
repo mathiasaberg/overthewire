@@ -322,6 +322,12 @@ export function NationDialog({
       <p className="prodnote">
         {f ? `${f.name}${f.leader === target ? " (leader)" : ""}` : lean ? `Leans towards the ${factionById(state, lean)?.name ?? lean}` : "No faction"}
         {ic !== undefined && ` · ${Math.round(ic)} IC`}
+        {state.economy?.[target]?.hidden && (
+          <span className="dim" title="Their production, stockpiles and research are hidden. Allies share theirs; a codebreaking lead of 2 over their encryption reveals them.">
+            {" "}
+            · economy unknown
+          </span>
+        )}
       </p>
       <div className="nstats">
         {!self && (
@@ -472,6 +478,7 @@ const REQUEST_NAMES: Record<DiploRequest["kind"], string> = {
   alliance: "alliance",
   demand: "territorial demand",
   blueprint: "blueprint request",
+  trade: "trade offer",
 };
 
 function asked(pending: DiploRequest[], kind: DiploRequest["kind"]): string | null {
@@ -519,6 +526,7 @@ const TITLES: Record<DiploRequest["kind"], [string, string]> = {
   alliance: ["accepts our alliance", "declines our alliance"],
   demand: ["gives in to our demands", "rejects our demands"],
   blueprint: ["shares the blueprint", "keeps the blueprint to itself"],
+  trade: ["accepts our trade offer", "declines our trade offer"],
 };
 
 export function DiploResultDialog({ state, result, onClose }: { state: GameState; result: DiploResult; onClose: () => void }) {

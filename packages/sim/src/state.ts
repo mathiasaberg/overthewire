@@ -373,6 +373,8 @@ export interface NationResearch {
   /** Senaste dagens IC till forskning och finansierad andel. */
   icSpent?: number;
   funding?: number;
+  /** Bara i en spelares vy: bara klara tekniker är kända (främmande nation, intel.ts). */
+  hidden?: boolean;
 }
 
 /** Icke-angreppspakt mellan a och b (a < b). Uppsagd pakt upphör vid `endsTick`. */
@@ -431,7 +433,9 @@ export interface KnownBuildings {
 
 export interface DiploRequest {
   id: string;
-  kind: "call" | "join" | "invite" | "access" | "pact" | "alliance" | "demand" | "blueprint";
+  kind: "call" | "join" | "invite" | "access" | "pact" | "alliance" | "demand" | "blueprint" | "trade";
+  /** Handel mellan spelare: `from` köper (buy) eller säljer `amount` per dag för `price` IC per dag. */
+  trade?: { resource: Resource; amount: number; buy: boolean; price: number };
   /** Be om ritning: tekniken `from` vill ha av `to`. */
   tech?: string;
   /** Krav på territorium: provinserna `to` ska lämna till `from`. */
@@ -640,6 +644,8 @@ export interface NationEconomy {
   nextItem: number;
   /** Antal byggda divisioner per typ (för numrering). */
   built: Record<UnitTypeId, number>;
+  /** Bara i en spelares vy: ekonomin är dold (främmande nation, intel.ts); bara IC och mobilisering är kända. */
+  hidden?: boolean;
 }
 
 export interface GameSettings {
@@ -946,6 +952,8 @@ export interface GameState {
   railTransit?: Record<UnitId, RailTransit>;
   /** Spårbyte i provinser med fel spårvidd för den som håller dem: vem och hur långt (0–1). */
   regauge?: Record<ProvinceId, { by: NationTag; progress: number }>;
+  /** Bara i en spelares vy: vad AI-nationer kan sälja och vill köpa per dag (trade.ts: marketOf). */
+  market?: Record<NationTag, Partial<Record<Resource, { sell: number; want: number }>>>;
   /** Pågående evakueringar av industri (evacuation.ts). */
   evacuations?: Evacuation[];
   /** Militär kontroll: AI-nation → den som styr dess divisioner, flottor och flyg (cooperation.ts). */

@@ -386,3 +386,47 @@ export function knownBuildingsAt(state: GameState, v: Vision, p: Province): Know
   if (mem) return mem;
   return { ...(state.publicBuildings?.[p.id] ?? {}), tick: 0 };
 }
+
+// --- Ekonomi och forskning: dold för andra ------------------------------------------------------
+
+/** Kodknäckningsövertag som räcker för att läsa en annan nations ekonomi och forskning. */
+export const ECONOMY_INTEL_ADVANTAGE = 2;
+
+/** Ser `viewer` hela ekonomin och forskningen hos `target`? Egen, allierades, eller med övertag i kodknäckning. */
+export function economyVisible(state: GameState, viewer: NationTag, target: NationTag): boolean {
+  return viewer === target || allied(state, viewer, target) || cryptoAdvantage(state, viewer, target) >= ECONOMY_INTEL_ADVANTAGE;
+}
+
+/**
+ * Ekonomin som `viewer` ser: hela för sig själv, allierade och dem man läser med kodknäckning;
+ * för övriga bara det offentliga (IC avrundad till hela tal och mobiliseringslag), med `hidden`.
+ */
+export function economyView(state: GameState, viewer: NationTag): NonNullable<GameState["economy"]> {
+  const out: NonNullable<GameState["economy"]> = {};
+  for (const [tag, e] of Object.entries(state.economy ?? {})) {
+    if (economyVisible(state, viewer, tag)) out[tag] = e;
+    else
+      out[tag] = {
+        queue: [],
+        ic: Math.round(e.ic),
+        ...(e.mobilization ? { mobilization: e.mobilization } : {}),
+        reinforce: 0,
+        production: 0,
+        unused: 0,
+        reinforceFunding: 1,
+        nextItem: 0,
+        built: {},
+        hidden: true,
+      };
+  }
+  return out;
+}
+
+/** Forskningen som `viewer` ser: hela, eller bara klara tekniker (behövs för enheternas värden). */
+export function researchView(state: GameState, viewer: NationTag): NonNullable<GameState["research"]> {
+  const out: NonNullable<GameState["research"]> = {};
+  for (const [tag, r] of Object.entries(state.research ?? {})) {
+    out[tag] = economyVisible(state, viewer, tag) ? r : { done: r.done, active: [], queue: [], progress: {}, hidden: true };
+  }
+  return out;
+}

@@ -871,3 +871,6 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .evacuate { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
 .evacuate select { flex: 1; min-width: 0; }
 .raillist { margin: 4px 0 10px; padding-left: 18px; }
+
+/* Handel med spelare. */
+.playertrade { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 10px; }

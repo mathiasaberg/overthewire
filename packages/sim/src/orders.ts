@@ -16,7 +16,7 @@ import {
   respondDiplo,
   revokeAccess,
   revokeGuarantee,
-  warBlocker, influenceNation, offerAlliance, demandTerritory, requestBlueprint } from "./factions.js";
+  warBlocker, influenceNation, offerAlliance, demandTerritory, requestBlueprint, requestPlayerTrade } from "./factions.js";
 import { liberateNation, releasePuppet } from "./puppets.js";
 import { cancelEvacuation, evacuateIndustry } from "./evacuation.js";
 import { orderRail } from "./railway.js";
@@ -27,7 +27,7 @@ import { findPath, pathHours } from "./pathfinding.js";
 import { proposePeace, respondPeace } from "./peace.js";
 import { cancelProduction, prioritizeProduction, queueBrigade, queueBuilding, queueProduction, setSupplyTarget } from "./production.js";
 import { setMobilization } from "./manpower.js";
-import { cancelTrade, proposeTrade } from "./trade.js";
+import { cancelTrade, proposeTrade, TRADE_PRICE } from "./trade.js";
 import type { AirMissionType, BuildingKind, FleetMission, GameState, MobilizationLaw, NationTag, ProvinceId, Resource, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -47,7 +47,7 @@ export type Order =
   | { type: "prioritizeProduction"; itemId: string }
   | { type: "setMobilization"; law: MobilizationLaw }
   | { type: "setSupplyTarget"; days: number }
-  | { type: "proposeTrade"; partner: NationTag; resource: Resource; amount: number; buy: boolean }
+  | { type: "proposeTrade"; partner: NationTag; resource: Resource; amount: number; buy: boolean; /** Bara mellan spelare: IC per dag (0 = gåva); standard marknadspris. */ price?: number }
   | { type: "cancelTrade"; tradeId: string }
   | { type: "joinFaction"; faction: string }
   | { type: "inviteFaction"; target: NationTag }
@@ -258,7 +258,9 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
     const events: SimEvent[] = [];
     const err =
       order.type === "proposeTrade"
-        ? proposeTrade(state, issuer, order.partner, order.resource, order.amount, order.buy, events)
+        ? state.humanNations.includes(order.partner)
+          ? requestPlayerTrade(state, issuer, order.partner, order.resource, order.amount, order.buy, order.price ?? order.amount * TRADE_PRICE[order.resource], events)
+          : proposeTrade(state, issuer, order.partner, order.resource, order.amount, order.buy, events)
         : cancelTrade(state, issuer, order.tradeId, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
   }
