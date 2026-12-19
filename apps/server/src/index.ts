@@ -45,6 +45,14 @@ if (LOAD) {
       if (cur && n.evacuationSpeed && !cur.evacuationSpeed) cur.evacuationSpeed = n.evacuationSpeed;
     }
   }
+  // Äldre sparfiler saknar livsmedel: provinsernas jordbruk hämtas från scenariot.
+  if (Object.values(state.provinces).every((p) => p.resources?.food === undefined)) {
+    const fresh = createInitialState(loadScenario(scenarioId));
+    for (const p of Object.values(state.provinces)) {
+      const food = fresh.provinces[p.id]?.resources?.food;
+      if (food) p.resources = { ...(p.resources ?? {}), food };
+    }
+  }
   console.log(`Laddade sparfil ${LOAD} (${save.savedAt})`);
 } else {
   const loaded = loadScenario(SCENARIO);

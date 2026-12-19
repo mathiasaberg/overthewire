@@ -93,12 +93,18 @@ export function TradePanel({
           move and fight worse.
         </p>
       )}
+      {econ && (econ.foodFactor ?? 1) < 0.999 && (
+        <p className="prodnote warn">
+          Food is short: only {Math.round((econ.foodFactor ?? 1) * 100)}% of the population is fed. Fewer recruits come
+          forward, and a long famine shrinks the population.
+        </p>
+      )}
       <table className="restable">
         <thead>
           <tr>
             <th />
             <th title="Produced per day in our provinces (and occupied land at half)">Made</th>
-            <th title="Used per day: industry, or fuel for motorized and armored divisions">Used</th>
+            <th title="Used per day: industry, fuel for motorized and armored divisions, or food for the population">Used</th>
             <th title="Imports minus exports per day">Trade</th>
             <th>Stock</th>
           </tr>
@@ -140,7 +146,8 @@ export function TradePanel({
       </table>
       <p className="prodnote">
         Industry uses per IC and day: 1 coal, 0.5 iron ore, 0.1 strategic materials. Oil fuels motorized and armored
-        divisions. Resources come from provinces connected to the homeland.
+        divisions. Food feeds the population: one unit per million people and day. Resources come from provinces
+        connected to the homeland.
       </p>
 
       <h3>Trade agreements</h3>

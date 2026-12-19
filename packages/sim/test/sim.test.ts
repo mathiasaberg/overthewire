@@ -81,6 +81,7 @@ import {
   industryOf,
   economyOf,
   TRADE_PRICE,
+  ownNeed,
   tradeRoute,
   stepHours,
   supplyAt,
@@ -2726,5 +2727,46 @@ describe("dag och natt", () => {
     expect(daylight(s, "a")).toBe(1);
     // Provinser utan koordinater: alltid dag.
     expect(daylight(s, "b")).toBe(1);
+  });
+});
+
+describe("livsmedel", () => {
+  it("befolkningen äter, brist sänker rekryteringen och lång svält krymper befolkningen", () => {
+    const s = makeState();
+    s.nations.GER!.capital = "a";
+    for (const id of ["a", "b", "c"]) s.provinces[id]!.population = 10000; // 30 miljoner
+    s.provinces.a!.resources = { food: 10 };
+    const econ = economyOf(s, "GER");
+    run(s, 24);
+    // Startlager 120 dagars förbrukning, behov 30 per dag.
+    expect(econ.foodNeed).toBeCloseTo(30, 5);
+    expect(econ.foodFactor).toBe(1);
+    expect(econ.stock!.food).toBeCloseTo(30 * 120 + 10 - 30, 5);
+    const fedGrowth = econ.manpowerGrowth!;
+    // Lagret tömt: bara produktionen (10 av 30) räcker.
+    econ.stock!.food = 0;
+    run(s, 24);
+    expect(econ.foodFactor).toBeCloseTo(1 / 3, 2);
+    expect(econ.manpowerGrowth!).toBeLessThan(fedGrowth);
+    expect(s.provinces.b!.population!).toBeLessThan(10000);
+    // Ockuperade provinser äter inte ur ockupantens lager.
+    s.provinces.x!.population = 20000;
+    s.provinces.x!.controller = "GER";
+    run(s, 24);
+    expect(econ.foodNeed).toBeLessThan(31);
+  });
+
+  it("livsmedel kan handlas som andra råvaror", () => {
+    const s = makeState();
+    s.nations.GER!.capital = "a";
+    s.nations.SWE!.capital = "n";
+    s.provinces.a!.population = 10000;
+    s.provinces.n!.population = 1000;
+    s.provinces.n!.resources = { food: 20 };
+    economyOf(s, "GER");
+    economyOf(s, "SWE");
+    run(s, 24);
+    expect(ownNeed(s, "GER", "food")).toBeCloseTo(10, 5);
+    expect(TRADE_PRICE.food).toBeGreaterThan(0);
   });
 });

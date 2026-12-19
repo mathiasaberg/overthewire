@@ -90,6 +90,8 @@ export const NationSchema = z.object({
   gauge: z.enum(["standard", "broad", "iberian"]).optional(),
   /** Hur fort industri evakueras (evacuation.ts), standard 1. */
   evacuationSpeed: z.number().min(0.5).max(3).optional(),
+  /** Självförsörjning med livsmedel 1938–39 (produktion ÷ förbrukning), standard 1,05. */
+  foodSelfSufficiency: z.number().min(0.1).max(4).optional(),
   /** Befolkning i tusental: kärnlandet, eller hela landet om colonialPopulation saknas. */
   population: z.number().min(0).optional(),
   /** Befolkning i kolonierna, i tusental. */

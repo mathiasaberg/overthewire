@@ -26,7 +26,7 @@ import type { GameState, NationTag, Resource, Trade } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
 /** Pris i IC per enhet och dag. */
-export const TRADE_PRICE: Record<Resource, number> = { coal: 0.05, ore: 0.08, oil: 0.3, rare: 0.4 };
+export const TRADE_PRICE: Record<Resource, number> = { coal: 0.05, ore: 0.08, oil: 0.3, rare: 0.4, food: 0.1 };
 /** AI-exportörer behåller så här många dagars förbrukning i lager innan de säljer. */
 const EXPORT_RESERVE_DAYS = 60;
 /** AI-importörer köper när lagret räcker kortare än så här... */
@@ -43,6 +43,7 @@ export function ownNeed(state: GameState, tag: NationTag, r: Resource): number {
   const econ = state.economy?.[tag];
   if (!econ) return 0;
   if (r === "oil") return econ.oilNeed ?? 0;
+  if (r === "food") return econ.foodNeed ?? 0;
   return (econ.icBase ?? econ.ic ?? 0) * INDUSTRY_USE[r] * techFactor(state, tag, "resourceUse");
 }
 

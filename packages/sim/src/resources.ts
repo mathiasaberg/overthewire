@@ -8,21 +8,32 @@
  *   lagret inte sjunker den användbara IC:n efter den råvara som är knappast (lägst 25 %).
  * - Olja förbrukas av motoriserade förband och pansar, dubbelt när de rör sig eller strider.
  *   Utan olja blir de långsammare och svagare.
+ * - Livsmedel (1 = mat för en miljon människor ett dygn) produceras i jordbruksprovinser och äts av
+ *   befolkningen i nationens egna provinser. Brist sänker rekryteringen (och ger missnöje).
  * - Nationer med syntetbränsleverk omvandlar överskottskol till olja (3 kol → 1 olja) när
  *   oljelagret är lågt.
  */
 import { statsOf } from "./research.js";
 import type { GameState, NationEconomy, NationTag, Resource, Unit } from "./state.js";
 
-export const RESOURCES: Resource[] = ["coal", "ore", "oil", "rare"];
+export const RESOURCES: Resource[] = ["coal", "ore", "oil", "rare", "food"];
 export const RESOURCE_NAMES: Record<Resource, string> = {
   coal: "Coal",
   ore: "Iron ore",
   oil: "Oil",
   rare: "Strategic materials",
+  food: "Food",
 };
+/** Tom tabell med alla råvaror. */
+export function noResources(): Record<Resource, number> {
+  return { coal: 0, ore: 0, oil: 0, rare: 0, food: 0 };
+}
 /** Industrins förbrukning per IC och dag. */
-export const INDUSTRY_USE: Record<Exclude<Resource, "oil">, number> = { coal: 1, ore: 0.5, rare: 0.1 };
+export const INDUSTRY_USE: Record<"coal" | "ore" | "rare", number> = { coal: 1, ore: 0.5, rare: 0.1 };
+/** Livsmedel startar med så här många dagars förbrukning i lager. */
+export const FOOD_START_DAYS = 120;
+/** Livsmedelsbehov per tusen invånare och dag (provinsbefolkningen anges i tusental). */
+export const FOOD_PER_THOUSAND = 1e-3;
 /** Andel av en ockuperad provins råvaror som ockupanten får. */
 export const OCCUPIED_RESOURCE_SHARE = 0.5;
 /** Användbar andel av IC när en råvara är helt slut (lägsta värdet av INDUSTRY_FLOORS). */
@@ -32,7 +43,7 @@ export const INDUSTRY_FLOOR = 0.25;
  * ersätta (snålare legeringar, återvinning, ersatz), så brist på dem slår hårdare mot kvaliteten
  * än mot mängden: industrin går då på 60 %, inte 25 %.
  */
-export const INDUSTRY_FLOORS: Record<Exclude<Resource, "oil">, number> = { coal: 0.25, ore: 0.25, rare: 0.6 };
+export const INDUSTRY_FLOORS: Record<"coal" | "ore" | "rare", number> = { coal: 0.25, ore: 0.25, rare: 0.6 };
 /**
  * Lagret rymmer högst så här många dagars förbrukning (överskottet går förlorat), men minst
  * 60 dagars egen produktion så att exportörer har något att sälja.
@@ -59,7 +70,7 @@ export function resourceProductionAll(state: GameState): Map<NationTag, Record<R
     if ((state.supply?.[c]?.[id] ?? 0) <= 0) continue; // ingen förbindelse med hemlandet
     const share = p.owner === c ? 1 : OCCUPIED_RESOURCE_SHARE;
     let r = out.get(c);
-    if (!r) out.set(c, (r = { coal: 0, ore: 0, oil: 0, rare: 0 }));
+    if (!r) out.set(c, (r = noResources()));
     for (const res of RESOURCES) r[res] += (p.resources[res] ?? 0) * share;
   }
   return out;
@@ -90,6 +101,8 @@ export function runResources(
   oilNeed: number,
   /** Råvaruförbrukning per IC jämfört med grundvärdet (tekniker). */
   useFactor = 1,
+  /** Livsmedelsbehov (befolkningen i egna provinser, miljoner). */
+  foodNeed = 0,
 ): number {
   // Saknas lager (äldre sparfiler, testlägen) börjar nationen med ett halvårs förbrukning.
   const stock = (econ.stock ??= {
@@ -98,7 +111,8 @@ export function runResources(
     rare: ic * INDUSTRY_USE.rare * 180,
     oil: oilNeed * 90,
   });
-  const prod = produced ?? { coal: 0, ore: 0, oil: 0, rare: 0 };
+  if (stock.food === undefined) stock.food = foodNeed * FOOD_START_DAYS;
+  const prod = produced ?? noResources();
   for (const r of RESOURCES) stock[r] = (stock[r] ?? 0) + prod[r];
   econ.resProduced = Object.fromEntries(RESOURCES.map((r) => [r, round2(prod[r])])) as Record<Resource, number>;
 
@@ -134,7 +148,7 @@ export function runResources(
     share[r] = need[r]! > 0 ? Math.max(0, Math.min(1, stock[r]! / need[r]!)) : 1;
     factor = Math.min(factor, INDUSTRY_FLOORS[r] + (1 - INDUSTRY_FLOORS[r]) * share[r]!);
   }
-  const used: Record<Resource, number> = { coal: 0, ore: 0, oil: 0, rare: 0 };
+  const used: Record<Resource, number> = noResources();
   for (const r of ["coal", "ore", "rare"] as const) {
     // Industrin går på `factor`; den knappa råvaran förbrukas så långt den räcker.
     used[r] = need[r]! * Math.min(factor, share[r]!);
@@ -152,6 +166,15 @@ export function runResources(
   const oilCap = Math.max(oilNeed * STOCK_CAP_DAYS, prod.oil * 60);
   if (oilCap > 0 && stock.oil > oilCap) stock.oil = oilCap;
   econ.oilFactor = round2(of);
+
+  // Befolkningens livsmedel.
+  const ff = foodNeed > 0 ? Math.min(1, stock.food! / foodNeed) : 1;
+  used.food = foodNeed * ff;
+  stock.food = Math.max(0, stock.food! - used.food);
+  const foodCap = Math.max(foodNeed * STOCK_CAP_DAYS, prod.food * 60);
+  if (foodCap > 0 && stock.food > foodCap) stock.food = foodCap;
+  econ.foodFactor = round2(ff);
+  econ.foodNeed = round2(foodNeed);
   econ.resUsed = Object.fromEntries(RESOURCES.map((r) => [r, round2(used[r])])) as Record<Resource, number>;
   econ.oilNeed = round2(oilNeed);
   return ic * econ.industryFactor;

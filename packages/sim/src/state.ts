@@ -567,7 +567,7 @@ export interface ProductionItem {
 export type BuildingKind = "fort" | "infra" | "industry" | "airbase" | "aa" | "radar";
 
 /** Råvaror: kol (energi), malm (metall), olja och strategiska material. Se resources.ts. */
-export type Resource = "coal" | "ore" | "oil" | "rare";
+export type Resource = "coal" | "ore" | "oil" | "rare" | "food";
 
 /** Handelsavtal: en råvara per dag från exportör till importör, betalt i IC per dag. */
 export interface Trade {
@@ -621,6 +621,9 @@ export interface NationEconomy {
   resUsed?: Record<Resource, number>;
   /** Oljebehov senaste dagen. */
   oilNeed?: number;
+  /** Livsmedelsbehov senaste dagen (befolkning i miljoner) och andelen som räckte (0–1). */
+  foodNeed?: number;
+  foodFactor?: number;
   /** Användbar andel av IC efter råvarutillgången (0,25–1). */
   industryFactor?: number;
   /** Andel av förbandens oljebehov som lagret räckte till (0–1). */

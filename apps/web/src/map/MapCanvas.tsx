@@ -1477,7 +1477,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       )}
       {mapMode === "resources" && !moveMode && (
         <div className="supplylegend reslegendbar">
-          {RESOURCES.map((r) => (
+          {RESOURCES.filter((r) => r !== "food").map((r) => (
             <span key={r} className="reslegend">
               <ResourceIcon resource={r} /> {RESOURCE_NAMES[r]}
             </span>
@@ -2604,11 +2604,12 @@ function drawProvinceNames(
 }
 
 /** Färg och form per råvara (kartan, panelerna och teckenförklaringen). */
-const RESOURCE_STYLE: Record<Resource, { color: string; shape: "square" | "triangle" | "drop" | "diamond" }> = {
+const RESOURCE_STYLE: Record<Resource, { color: string; shape: "square" | "triangle" | "drop" | "diamond" | "circle" }> = {
   coal: { color: "#2b2a26", shape: "square" },
   ore: { color: "#9b4a22", shape: "triangle" },
   oil: { color: "#1f3f5e", shape: "drop" },
   rare: { color: "#2f7a4f", shape: "diamond" },
+  food: { color: "#c49a2c", shape: "circle" },
 };
 
 function resourcePath(ctx: CanvasRenderingContext2D | Path2D, r: Resource, x: number, y: number, s: number) {
@@ -2620,6 +2621,9 @@ function resourcePath(ctx: CanvasRenderingContext2D | Path2D, r: Resource, x: nu
     ctx.lineTo(x + s * 1.15, y + s);
     ctx.lineTo(x - s * 1.15, y + s);
     ctx.closePath();
+  } else if (shape === "circle") {
+    ctx.moveTo(x + s, y);
+    ctx.arc(x, y, s, 0, Math.PI * 2);
   } else if (shape === "diamond") {
     ctx.moveTo(x, y - s * 1.25);
     ctx.lineTo(x + s * 1.1, y);
@@ -2643,6 +2647,7 @@ export function ResourceIcon({ resource, size = 12 }: { resource: Resource; size
   let d = "";
   if (st.shape === "square") d = `M${c - s},${c - s}h${2 * s}v${2 * s}h${-2 * s}z`;
   else if (st.shape === "triangle") d = `M${c},${c - s * 1.15}L${c + s * 1.15},${c + s}L${c - s * 1.15},${c + s}z`;
+  else if (st.shape === "circle") d = `M${c + s},${c}A${s},${s} 0 1 1 ${c - s},${c}A${s},${s} 0 1 1 ${c + s},${c}z`;
   else if (st.shape === "diamond") d = `M${c},${c - s * 1.25}L${c + s * 1.1},${c}L${c},${c + s * 1.25}L${c - s * 1.1},${c}z`;
   else d = `M${c},${c - s * 1.3}Q${c + s * 1.1},${c} ${c + s * 0.9},${c + s * 0.45}A${s * 0.9},${s * 0.9} 0 0 1 ${c - s * 0.9},${c + s * 0.45}Q${c - s * 1.1},${c} ${c},${c - s * 1.3}z`;
   return (
@@ -2672,7 +2677,8 @@ function drawResources(
     const [lx, ly] = m?.label?.[0] ?? [p.x, p.y];
     const c = toScreen(lx!, ly!);
     if (!visible(c)) continue;
-    const list = RESOURCES.filter((r) => (p.resources![r] ?? 0) >= 0.05);
+    // Livsmedel finns nästan överallt: bara de fyra industriråvarorna ritas på kartan.
+    const list = RESOURCES.filter((r) => r !== "food" && (p.resources![r] ?? 0) >= 0.05);
     const items = list.map((r) => ({ r, text: nz >= 0.35 ? fmtAmount(p.resources![r]!) : "" }));
     const widths = items.map((it) => 2 * s + 3 + (it.text ? ctx.measureText(it.text).width + 6 : 2));
     let x = c.x - widths.reduce((a, b) => a + b, 0) / 2;

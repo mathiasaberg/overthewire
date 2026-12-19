@@ -17,6 +17,7 @@
 import { addWar } from "./diplomacy.js";
 import { addMember, allied, factionOf, removeMember } from "./factions.js";
 import { afterTerritoryChange } from "./peace.js";
+import { noResources } from "./resources.js";
 import { BELLIGERENCE, changeBelligerence, changeRelation, setRelation } from "./relations.js";
 import type { GameState, NationTag, ProvinceId, Resource } from "./state.js";
 import type { SimEvent } from "./tick.js";
@@ -202,7 +203,7 @@ export function applyTribute(state: GameState, prod: Map<NationTag, Record<Resou
     const from = prod.get(p);
     if (!from) continue;
     let to = prod.get(m);
-    if (!to) prod.set(m, (to = { coal: 0, ore: 0, oil: 0, rare: 0 }));
+    if (!to) prod.set(m, (to = noResources()));
     for (const r of Object.keys(from) as Resource[]) {
       const t = from[r] * PUPPET_TRIBUTE;
       from[r] -= t;

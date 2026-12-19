@@ -632,6 +632,13 @@ BELLIGERENCE = {"GER": 40, "ITA": 25, "JAP": 30, "SOV": 10}
 # Spårvidd (railway.ts): rysk bred spårvidd och iberisk.
 GAUGE = {"SOV": "broad", "FIN": "broad", "EST": "broad", "LAT": "broad", "LIT": "broad", "MON": "broad", "TAN": "broad",
          "SPA": "iberian", "POR": "iberian"}
+# Självförsörjning med livsmedel 1938–39 (produktion ÷ förbrukning; ungefärliga värden).
+FOOD = {
+    "ENG": 0.35, "BEL": 0.6, "HOL": 0.7, "NOR": 0.55, "SWI": 0.6, "GRE": 0.7, "FIN": 0.85, "SWE": 0.95, "DEN": 1.6, "IRE": 1.3,
+    "JAP": 0.8, "GER": 0.85, "ITA": 0.95, "FRA": 0.95, "SPA": 0.95, "POR": 0.85,
+    "SOV": 1.05, "POL": 1.1, "ROM": 1.25, "HUN": 1.25, "YUG": 1.15, "BUL": 1.2, "LIT": 1.15, "LAT": 1.15, "EST": 1.1,
+    "USA": 1.15, "CAN": 1.8, "ARG": 2.0, "AST": 1.8, "NZL": 1.7, "SAF": 1.1, "CHI": 0.98, "MAN": 1.3,
+}
 # Evakuering av industri: Sovjets evakueringsråd 1941 (evacuation.ts).
 EVACUATION_SPEED = {"SOV": 1.5}
 
@@ -1041,7 +1048,7 @@ def main():
             n["belligerence"] = BELLIGERENCE[t]
         else:
             n.pop("belligerence", None)
-        for key, table in (("gauge", GAUGE), ("evacuationSpeed", EVACUATION_SPEED)):
+        for key, table in (("gauge", GAUGE), ("evacuationSpeed", EVACUATION_SPEED), ("foodSelfSufficiency", FOOD)):
             if t in table:
                 n[key] = table[t]
             else:

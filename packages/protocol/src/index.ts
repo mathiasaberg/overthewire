@@ -34,11 +34,11 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({
         type: z.literal("proposeTrade"),
         partner: z.string().max(8),
-        resource: z.enum(["coal", "ore", "oil", "rare"]),
+        resource: z.enum(["coal", "ore", "oil", "rare", "food"]),
         amount: z.number().positive().max(10000),
         buy: z.boolean(),
         price: z.number().min(0).max(1000).optional(),
-        payResource: z.enum(["coal", "ore", "oil", "rare"]).optional(),
+        payResource: z.enum(["coal", "ore", "oil", "rare", "food"]).optional(),
         payAmount: z.number().positive().max(10000).optional(),
       }),
       z.object({ type: z.literal("cancelTrade"), tradeId: z.string().max(40) }),

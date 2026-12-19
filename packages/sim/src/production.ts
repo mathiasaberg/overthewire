@@ -29,7 +29,13 @@ import { airfield, deployWing } from "./air.js";
 import { wingOilUse } from "./airwar.js";
 import { hasAccess, isHostile } from "./diplomacy.js";
 import { lawOf, manpowerCost, manpowerGrowthAll, MOBILIZATION } from "./manpower.js";
-import { oilUseOf, resourceProductionAll, runResources } from "./resources.js";
+import { FOOD_PER_THOUSAND, oilUseOf, resourceProductionAll, runResources } from "./resources.js";
+
+/** Rekryteringen när maten är helt slut (andel av den vanliga). */
+export const FOOD_RECRUIT_FLOOR = 0.3;
+/** Svält: under denna andel mättade minskar befolkningen med FAMINE_RATE × bristen per dag. */
+export const FAMINE_BELOW = 0.75;
+export const FAMINE_RATE = 0.001;
 import { applyTribute } from "./puppets.js";
 import { runAITrade, runTrade } from "./trade.js";
 import { runResearch, statsOf, techFactor, unitTypeOf } from "./research.js";
@@ -332,6 +338,17 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     if (list) list.push(u);
     else unitsOf.set(u.owner, [u]);
   }
+  // Befolkningen i egna provinser (äter livsmedel).
+  const popOf = new Map<NationTag, number>();
+  const fedOf = new Map<NationTag, string[]>();
+  for (const id of Object.keys(state.provinces).sort()) {
+    const p = state.provinces[id]!;
+    if (p.owner !== p.controller || !p.population || p.colonial) continue;
+    popOf.set(p.owner, (popOf.get(p.owner) ?? 0) + p.population);
+    const l = fedOf.get(p.owner);
+    if (l) l.push(id);
+    else fedOf.set(p.owner, [id]);
+  }
   for (const tag of Object.keys(state.nations).sort()) {
     if (state.capitulated.includes(tag)) {
       if (state.economy?.[tag]) delete state.economy[tag];
@@ -352,7 +369,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     }
     for (const f of Object.values(state.fleets ?? {})) if (f.owner === tag) oilNeed += fleetOilUse(state, f);
     oilNeed += wingOilUse(state, tag);
-    const ic = runResources(state, econ, icBase, resOf.get(tag), oilNeed, techFactor(state, tag, "resourceUse"));
+    const ic = runResources(state, econ, icBase, resOf.get(tag), oilNeed, techFactor(state, tag, "resourceUse"), (popOf.get(tag) ?? 0) * FOOD_PER_THOUSAND);
     econ.ic = round1(ic);
 
     // Total mobilisering gäller bara i krig.
@@ -360,8 +377,17 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       econ.mobilization = "extensive";
     }
 
-    // 0. Nya rekryter.
-    const growth = growthOf.get(tag) ?? 0;
+    // Svält: långvarig brist krymper befolkningen i egna provinser.
+    const fed = econ.foodFactor ?? 1;
+    if (fed < FAMINE_BELOW) {
+      const k = 1 - FAMINE_RATE * (1 - fed);
+      for (const id of fedOf.get(tag) ?? []) {
+        const p = state.provinces[id]!;
+        p.population = Math.round(p.population! * k * 1000) / 1000;
+      }
+    }
+    // 0. Nya rekryter (färre när maten inte räcker).
+    const growth = (growthOf.get(tag) ?? 0) * (FOOD_RECRUIT_FLOOR + (1 - FOOD_RECRUIT_FLOOR) * (econ.foodFactor ?? 1));
     econ.manpowerGrowth = Math.round(growth * 100) / 100;
     econ.manpower = (econ.manpower ?? 0) + growth;
 

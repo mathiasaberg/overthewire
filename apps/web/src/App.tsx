@@ -154,8 +154,8 @@ export function App() {
           </MenuItem>
           <MenuItem active={tradeOpen} onClick={() => togglePanel("trade")} title="Resources and trade (T)">
             Trade
-            {((state.economy?.[you.nation]?.industryFactor ?? 1) < 0.999 || (state.economy?.[you.nation]?.oilFactor ?? 1) < 0.999) && (
-              <span className="idle short" title="Short of raw materials" />
+            {((state.economy?.[you.nation]?.industryFactor ?? 1) < 0.999 || (state.economy?.[you.nation]?.oilFactor ?? 1) < 0.999 || (state.economy?.[you.nation]?.foodFactor ?? 1) < 0.999) && (
+              <span className="idle short" title="Short of raw materials or food" />
             )}
           </MenuItem>
           <MenuItem active={researchOpen} onClick={() => togglePanel("research")} title="Research (F)">

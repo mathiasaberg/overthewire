@@ -9,6 +9,7 @@ import {
   DEFAULT_SUPPLY_DAYS,
   economyOf,
   INDUSTRY_USE,
+  FOOD_START_DAYS,
   oilUseOf,
   industryOf,
   manpowerGrowthAll,
@@ -44,6 +45,11 @@ import {
   type MapData,
   type ScenarioData,
 } from "./schemas.js";
+
+/** Självförsörjning med livsmedel för nationer som scenariot inte anger. */
+const DEFAULT_FOOD_SELF_SUFFICIENCY = 1.05;
+/** Hur mycket jordbruk terrängen bär (vikt per befolkning). */
+const FOOD_TERRAIN: Record<string, number> = { plains: 1, forest: 0.6, hills: 0.7, jungle: 0.5, marsh: 0.3, mountain: 0.3, desert: 0.15, urban: 0.15 };
 
 export * from "./schemas.js";
 
@@ -544,6 +550,33 @@ export function createInitialState({
   for (const p of Object.values(state.provinces)) {
     const g = state.nations[p.owner]?.gauge;
     if (g && g !== "standard") p.gauge = g;
+  }
+  // Livsmedel: varje nations produktion kalibreras mot dess självförsörjning och fördelas på
+  // provinserna efter terräng och befolkning (kolonier räknas varken som producenter eller ätare).
+  const selfSuff = new Map(scenario.nations.map((n) => [n.tag, n.foodSelfSufficiency ?? DEFAULT_FOOD_SELF_SUFFICIENCY]));
+  const foodWeight = new Map<string, number>();
+  const weightSum = new Map<string, number>();
+  const popSum = new Map<string, number>();
+  for (const p of Object.values(state.provinces)) {
+    if (p.colonial || !p.population) continue;
+    const w = (FOOD_TERRAIN[p.terrain] ?? 0.5) * Math.pow(p.population, 0.7);
+    foodWeight.set(p.id, w);
+    weightSum.set(p.owner, (weightSum.get(p.owner) ?? 0) + w);
+    popSum.set(p.owner, (popSum.get(p.owner) ?? 0) + p.population);
+  }
+  for (const [id, w] of foodWeight) {
+    const p = state.provinces[id]!;
+    const total = ((popSum.get(p.owner) ?? 0) / 1000) * (selfSuff.get(p.owner) ?? DEFAULT_FOOD_SELF_SUFFICIENCY);
+    const amount = Math.round((total * w) / (weightSum.get(p.owner) || 1) * 1000) / 1000;
+    if (amount > 0) p.resources = { ...(p.resources ?? {}), food: amount };
+  }
+  for (const [tag, pop] of popSum) {
+    const econ = state.economy?.[tag];
+    if (!econ?.stock) continue;
+    const need = Math.round(pop) / 1000;
+    econ.foodNeed = Math.round(need * 100) / 100;
+    econ.foodFactor = 1;
+    econ.stock.food ??= Math.round(need * FOOD_START_DAYS);
   }
   // Byggen som var kända av alla vid start (underrättelser om byggen, intel.ts).
   initPublicBuildings(state);
