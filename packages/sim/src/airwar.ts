@@ -21,6 +21,7 @@
  *   skadar basen och flottiljer på marken, sjöanfall träffar fartyg i zonen eller hamnen.
  *   Jaktanfall och luftvärn sänker verkan. Skadorna repareras dagligen.
  */
+import { daylight, nightMissionFactor } from "./daylight.js";
 import { weatherAirFactor } from "./weather.js";
 import { atWar } from "./diplomacy.js";
 import { allied } from "./factions.js";
@@ -281,7 +282,9 @@ export function runAirWar(state: GameState, events: { push(e: AirWarEvent): unkn
       for (const w of wings) if (FIGHTER_MISSIONS.includes(w.mission!.type)) radar = Math.max(radar, radarFor(state, w.owner, place));
       // En flottilj som mött fienden här (hittat den eller inte) söker inte strid på fler platser detta pass.
       for (const w of wings) if (enemies(w).length > 0) engaged.add(w.id);
-      if (nextRandom(state) < Math.min(0.95, DETECT_BASE + RADAR_DETECT * radar)) {
+      // I mörker hittar jakten fienden mycket sämre utan radar (daylight.ts).
+      const light = daylight(state, place);
+      if (nextRandom(state) < Math.min(0.95, DETECT_BASE * (0.3 + 0.7 * light) + RADAR_DETECT * radar)) {
         fought = true;
         for (const w of wings) {
           const t = airTypeOf(state, w);
@@ -415,7 +418,9 @@ function runStrikes(state: GameState, events: { push(e: AirWarEvent): unknown },
       (1 / (1 + AA_ACCURACY * aaLevel)) *
       (0.75 + 0.5 * nextRandom(state)) *
       // Luftdoktriner för uppdraget.
-      airMissionFactor(state, w.owner, m.type);
+      airMissionFactor(state, w.owner, m.type) *
+      // Mörker: sämre träff (daylight.ts).
+      nightMissionFactor(state, target, m.type);
     if (m.type === "ground_support" && p) {
       const foes = unitsIn(target).filter((u) => atWar(state, w.owner, u.owner));
       if (foes.length === 0) continue;

@@ -12,6 +12,7 @@
  * - Försvarare med slut på organisation retirerar till en egen grannprovins. Finns ingen
  *   sådan är de inringade och förintas. Anfallare med slut på organisation avbryter anfallet.
  */
+import { nightAttackFactor } from "./daylight.js";
 import { surpriseFactor } from "./intel.js";
 import { weatherAttackFactor } from "./weather.js";
 import { amphibiousFactor, shoreBombardment } from "./landing.js";
@@ -246,7 +247,8 @@ export function battleReport(state: GameState, b: Battle): BattleReport {
     // Markstöd från flyget (satt av insatspassen, se airwar.ts).
     const air = units.length ? groundSupportFor(state, b.province, units[0]!.owner) : 0;
     // Väder och mark försvagar anfallet (weather.ts).
-    const weather = attacking ? weatherAttackFactor(state, b.province) : 1;
+    // Mörker försvagar också anfallet (daylight.ts).
+    const weather = attacking ? weatherAttackFactor(state, b.province) * nightAttackFactor(state, b.province) : 1;
     const foe = (attacking ? defenders : attackers)[0]?.owner;
     const surprise = surpriseFactor(state, units[0]?.owner, foe);
     const fire = (rawFire * mods.stacking * (mods.combinedArms ? 1 + COMBINED_ARMS_BONUS : 1) + bombard + air) * weather * surprise;

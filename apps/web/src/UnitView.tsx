@@ -328,7 +328,7 @@ export function BattleView({
                 const wx = weatherAt(state, province);
                 return wx ? <WeatherIcon symbol={symbolOf(wx)} size={13} /> : null;
               })()}{" "}
-              weather ×{(s.weather ?? 1).toFixed(2)}
+              weather and light ×{(s.weather ?? 1).toFixed(2)}
             </span>
           )}
           {!attacking && r.fort > 0 && (

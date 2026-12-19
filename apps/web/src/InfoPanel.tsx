@@ -1,7 +1,7 @@
 import { NationLink } from "./NationDialog.js";
 import { ArrivalPicker, tickLabel, type Arrival } from "./arrival.js";
 import { SYMBOL_NAMES, symbolOf, WeatherIcon } from "./weatherSymbols.js";
-import { canCommand, DISMANTLE_DAYS, distanceKm, evacuable, evacuationBlocker, gaugeMismatch, MIN_EVACUATION, partners, railCapacity, railUsed, recallBlocker, RESTART_DAYS, TRANSIT_LOSS,
+import { canCommand, daylight, lightName, DISMANTLE_DAYS, distanceKm, evacuable, evacuationBlocker, gaugeMismatch, MIN_EVACUATION, partners, railCapacity, railUsed, recallBlocker, RESTART_DAYS, TRANSIT_LOSS,
   CLIMATE_NAMES,
   GROUND_NAMES,
   groundAt,
@@ -628,6 +628,15 @@ export function ProvincePanel({
               <dt>Weather</dt>
               <dd>
                 <WeatherIcon symbol={symbolOf(wx)} size={15} /> {SYMBOL_NAMES[symbolOf(wx)]} <span className="dim">· {GROUND_NAMES[groundAt(state, p) ?? groundOf(wx)]}</span>
+                {(() => {
+                  const l = lightName(daylight(state, provinceId));
+                  return l === "day" ? null : (
+                    <span className="dim" title="Darkness: attacks on land are weaker, most air missions hit far less and fighters find the enemy only with radar; at sea, ships are found less often and torpedoes count for more">
+                      {" "}
+                      · {l === "night" ? "Night" : "Dusk"}
+                    </span>
+                  );
+                })()}
               </dd>
             </div>
           )}

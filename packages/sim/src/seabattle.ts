@@ -17,6 +17,7 @@
  * - **Återhämtning:** organisation +2/h i vänlig hamn, +0,5/h till sjöss utanför strid.
  *   Reparation i vänlig marinbas: styrka +2 % + 0,3 % per basnivå och dag.
  */
+import { daylight, NIGHT_GUNS, NIGHT_SEA_DETECT, NIGHT_TORPEDO } from "./daylight.js";
 import { surpriseFactor } from "./intel.js";
 import { stormAt } from "./weather.js";
 import { atWar } from "./diplomacy.js";
@@ -92,7 +93,9 @@ export function detectChance(state: GameState, a: Fleet, b: Fleet): number {
   for (const s of live(a)) det = Math.max(det, shipTypeOf(state, s)?.detection ?? 0);
   const vis = ships.reduce((n, s) => n + (shipTypeOf(state, s)?.visibility ?? 10), 0) / ships.length;
   // Storm i zonen halverar upptäckten (weather.ts).
-  return Math.min(DETECT_MAX, (det * vis) / DETECT_DIVISOR) * (stormAt(state, a.location) ? 0.5 : 1);
+  // Mörker halverar också upptäckten (daylight.ts).
+  const light = daylight(state, a.location);
+  return Math.min(DETECT_MAX, (det * vis) / DETECT_DIVISOR) * (stormAt(state, a.location) ? 0.5 : 1) * (1 - (1 - NIGHT_SEA_DETECT) * (1 - light));
 }
 
 /** Vill flottan `a` ta strid med `b` när den upptäcker den? */
@@ -145,6 +148,8 @@ function fire(state: GameState, shooters: Fleet[], targets: Fleet[], dmg: Map<Sh
   let sum = 0;
   // Kryptoövertag ger överraskning (intel.ts).
   const surprise = surpriseFactor(state, shooters[0]?.owner, targets[0]?.owner);
+  // Natt: torpeder (jagare, ubåtar) bättre, kanoner sämre.
+  const dark = 1 - (shooters[0] ? daylight(state, shooters[0].location) : 1);
   for (const f of shooters) {
     for (const s of live(f)) {
       const t = shipTypeOf(state, s);
@@ -156,7 +161,8 @@ function fire(state: GameState, shooters: Fleet[], targets: Fleet[], dmg: Map<Sh
       if (base <= 0) continue;
       const ready = 0.4 + (0.6 * s.org) / t.maxOrg;
       const exp = 1 + (s.experience ?? 0) / 200;
-      const shot = base * (s.strength / 100) * ready * exp * surprise * (0.5 + nextRandom(state));
+      const night = dark > 0 ? 1 + ((t.role === "screen" || t.role === "submarine" ? NIGHT_TORPEDO : NIGHT_GUNS) - 1) * dark : 1;
+      const shot = base * (s.strength / 100) * ready * exp * surprise * night * (0.5 + nextRandom(state));
       sum += shot;
       const def = Math.max(1, tt.seaDefense);
       const d = dmg.get(target) ?? { str: 0, org: 0 };
@@ -275,7 +281,7 @@ export function resolveSeaBattles(state: GameState, events: { push(e: SeaEvent):
     if (sides.attackers.length > 0 && sides.defenders.length > 0) {
       const dmg = new Map<Ship, { str: number; org: number }>();
       // Hangarfartygens plan står på däck i storm (weather.ts).
-      const carrierAir = state.tick - b.startedTick < CARRIER_STRIKE_HOURS && !stormAt(state, zone);
+      const carrierAir = state.tick - b.startedTick < CARRIER_STRIKE_HOURS && !stormAt(state, zone) && daylight(state, zone) > 0.5;
       b.fire.attackers = fire(state, sides.attackers, sides.defenders, dmg, carrierAir);
       b.fire.defenders = fire(state, sides.defenders, sides.attackers, dmg, carrierAir);
       for (const side of ["attackers", "defenders"] as const) {

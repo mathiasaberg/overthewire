@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
 import { signPeace } from "../src/peace.js";
+import { daylight, NIGHT_LAND_ATTACK, nightAttackFactor } from "../src/daylight.js";
 import { raiseLocation } from "../src/production.js";
 import { computeSupply } from "../src/supply.js";
 import { gaugeMismatch, LOAD_HOURS, railCapacity, railUsed, REGAUGE_DAYS, runRailways, runRegauging } from "../src/railway.js";
@@ -2703,5 +2704,27 @@ describe("nya divisioner: hemområde och samlingsplats", () => {
     expect(s.economy!.GER!.rallyPoint).toBe("c");
     expect(applyOrder(s, "GER", { type: "setRallyPoint", province: null }).ok).toBe(true);
     expect(s.economy!.GER!.rallyPoint).toBeUndefined();
+  });
+});
+
+describe("dag och natt", () => {
+  it("solhöjden följer klockslag, longitud och årstid", () => {
+    const s = makeState(); // start 1 september, tick 0 = midnatt i Greenwich
+    s.provinces.a!.lat = 52; // Berlin
+    s.provinces.a!.lon = 13;
+    expect(daylight(s, "a")).toBe(0); // natt
+    s.tick = 11; // 11:00 GMT = runt 12 lokal soltid
+    expect(daylight(s, "a")).toBe(1);
+    expect(nightAttackFactor(s, "a")).toBe(1);
+    s.tick = 23;
+    expect(nightAttackFactor(s, "a")).toBeCloseTo(NIGHT_LAND_ATTACK);
+    // Midnattssol vid midsommar långt i norr.
+    s.startDate = "1940-06-21";
+    s.tick = 23;
+    s.provinces.a!.lat = 70;
+    s.provinces.a!.lon = 20;
+    expect(daylight(s, "a")).toBe(1);
+    // Provinser utan koordinater: alltid dag.
+    expect(daylight(s, "b")).toBe(1);
   });
 });
