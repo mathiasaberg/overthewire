@@ -1,5 +1,5 @@
 import { symbolOf, WeatherIcon } from "./weatherSymbols.js";
-import { canCommand,
+import { allied, modelLabel, canCommand,
   weatherAt,
   modelName,
   modelOf,
@@ -109,7 +109,7 @@ export function UnitView({
         {own && ` · ${unitStatus(state, u).text}`}
         {u.lentFrom && ` · expeditionary force from ${state.nations[u.lentFrom]?.name ?? u.lentFrom}`}
       </p>
-      <ModelLine state={state} owner={u.owner} x={u} />
+      <ModelLine state={state} owner={u.owner} x={u} you={you} />
 
       <div className="unitnow">
         <Meter label="Strength" value={u.strength / 100} text={`${Math.round(u.strength)}%`} />
@@ -475,11 +475,12 @@ export function TypeComparison({ state, you }: { state: GameState; you: NationTa
 export type { Unit };
 
 /** Modellen (generationen) och en pågående uppgradering, för divisioner och flygflottiljer. */
-export function ModelLine({ state, owner, x }: { state: GameState; owner: NationTag; x: { type: string; model?: number; upgrade?: number } }) {
+export function ModelLine({ state, owner, x, you }: { state: GameState; owner: NationTag; x: { type: string; model?: number; upgrade?: number }; you?: NationTag }) {
+  // Versionen visas för egna och allierades enheter (främmande är underrättelser).
+  if (you && owner !== you && !allied(state, you, owner)) return null;
   const level = modelOf(state, { owner, type: x.type, model: x.model });
   const latest = nationModel(state, owner, x.type);
-  const name = modelName(state, x.type, level) ?? "Early model";
-  if (latest === 0) return null;
+  const name = modelLabel(state, x.type, level);
   return (
     <div className="ucsub modelline" title="Generation of equipment. New generations come from research; older units are upgraded gradually with IC.">
       {name}

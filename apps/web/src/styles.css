@@ -887,3 +887,4 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 @keyframes popin { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .popupcat { display: block; margin: 6px 0; }
 .paywith { display: block; margin: 6px 0; }
+.chipmodel { display: block; font-size: 0.8em; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

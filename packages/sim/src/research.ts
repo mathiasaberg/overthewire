@@ -329,6 +329,23 @@ export function modelName(state: GameState, typeId: string, level: number): stri
   return modelChain(state, typeId)[level - 1]?.name ?? null;
 }
 
+/**
+ * Modellens namn för gränssnittet, alltid med en version: "Infantry 1939", eller för grundmodellen
+ * (före den första modelltekniken i kedjan) t.ex. "Infantry (pre-1918)".
+ */
+export function modelLabel(state: GameState, typeId: string, level: number): string {
+  const named = modelName(state, typeId, level);
+  if (named) return named;
+  const type = state.unitTypes[typeId]?.name ?? state.shipTypes?.[typeId]?.name ?? state.airTypes?.[typeId]?.name ?? typeId;
+  const first = modelChain(state, typeId)[0];
+  return first ? `${type.replace(/ Division$/, "")} (pre-${first.year})` : type;
+}
+
+/** En divisions, flottiljs eller flygflottiljs modellnamn (se modelLabel). */
+export function unitModelLabel(state: GameState, x: { owner?: NationTag; type: string; model?: number }): string {
+  return modelLabel(state, x.type, modelOf(state, x));
+}
+
 const modelCache = new WeakMap<object, Map<string, TechMods>>();
 
 /** Summan av modellteknikernas effekter för typen upp till och med nivån. */

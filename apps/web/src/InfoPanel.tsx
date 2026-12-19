@@ -1,7 +1,7 @@
 import { NationLink } from "./NationDialog.js";
 import { ArrivalPicker, tickLabel, type Arrival } from "./arrival.js";
 import { SYMBOL_NAMES, symbolOf, WeatherIcon } from "./weatherSymbols.js";
-import { canCommand, daylight, lightName, DISMANTLE_DAYS, distanceKm, evacuable, evacuationBlocker, gaugeMismatch, MIN_EVACUATION, partners, railCapacity, railUsed, recallBlocker, RESTART_DAYS, TRANSIT_LOSS,
+import { unitModelLabel, modelOf, nationModel, canCommand, daylight, lightName, DISMANTLE_DAYS, distanceKm, evacuable, evacuationBlocker, gaugeMismatch, MIN_EVACUATION, partners, railCapacity, railUsed, recallBlocker, RESTART_DAYS, TRANSIT_LOSS,
   CLIMATE_NAMES,
   GROUND_NAMES,
   groundAt,
@@ -83,7 +83,7 @@ function UnitCard({ state, you, unit, onDetails }: { state: GameState; you: Nati
           </div>
           {unit.lentFrom && <div className="ucsub dim">Expeditionary force from {state.nations[unit.lentFrom]?.name ?? unit.lentFrom}</div>}
           {unit.owner !== you && state.militaryControl?.[unit.owner] === you && <div className="ucsub dim">Under our military control</div>}
-          <ModelLine state={state} owner={unit.owner} x={unit} />
+          <ModelLine state={state} owner={unit.owner} x={unit} you={you} />
         </div>
         <button className="chipinfo big" onClick={() => onDetails(unit.id)} title="All combat values (I)" aria-label={`Details for ${unit.name}`}>
           i
@@ -1014,6 +1014,12 @@ export function UnitChips({
                     </span>
                   )}
                 </span>
+                {(u.owner === you || allied(state, you, u.owner)) && (
+                  <span className="chipmodel" title="Generation of equipment">
+                    {unitModelLabel(state, u)}
+                    {modelOf(state, u) < nationModel(state, u.owner, u.type) && <span className="lowsupply"> · upgrading</span>}
+                  </span>
+                )}
                 {(canCommand(state, you, u.owner) || st.activity === "attacking" || st.activity === "defending") && (
                   <span className={`chipstatus st-${st.activity}`}>
                     {st.text}
