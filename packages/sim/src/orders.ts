@@ -49,7 +49,7 @@ export type Order =
   | { type: "prioritizeProduction"; itemId: string }
   | { type: "setMobilization"; law: MobilizationLaw }
   | { type: "setSupplyTarget"; days: number }
-  | { type: "proposeTrade"; partner: NationTag; resource: Resource; amount: number; buy: boolean; /** Bara mellan spelare: IC per dag (0 = gåva); standard marknadspris. */ price?: number }
+  | { type: "proposeTrade"; partner: NationTag; resource: Resource; amount: number; buy: boolean; /** Bara mellan spelare: IC per dag (0 = gåva); standard marknadspris. */ price?: number; /** Byteshandel: betala med en annan råvara. */ payResource?: Resource; payAmount?: number }
   | { type: "cancelTrade"; tradeId: string }
   | { type: "joinFaction"; faction: string }
   | { type: "inviteFaction"; target: NationTag }
@@ -265,8 +265,8 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
     const err =
       order.type === "proposeTrade"
         ? state.humanNations.includes(order.partner)
-          ? requestPlayerTrade(state, issuer, order.partner, order.resource, order.amount, order.buy, order.price ?? order.amount * TRADE_PRICE[order.resource], events)
-          : proposeTrade(state, issuer, order.partner, order.resource, order.amount, order.buy, events)
+          ? requestPlayerTrade(state, issuer, order.partner, order.resource, order.amount, order.buy, order.price ?? order.amount * TRADE_PRICE[order.resource], events, barterOf(order))
+          : proposeTrade(state, issuer, order.partner, order.resource, order.amount, order.buy, events, barterOf(order))
         : cancelTrade(state, issuer, order.tradeId, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
   }
@@ -362,4 +362,9 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
       return { ok: true };
     }
   }
+}
+
+/** Byteshandelns betalning i en handelsorder, om den finns. */
+function barterOf(o: { payResource?: Resource; payAmount?: number }): { resource: Resource; amount: number } | undefined {
+  return o.payResource && o.payAmount ? { resource: o.payResource, amount: o.payAmount } : undefined;
 }

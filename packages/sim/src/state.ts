@@ -435,7 +435,7 @@ export interface DiploRequest {
   id: string;
   kind: "call" | "join" | "invite" | "access" | "pact" | "alliance" | "demand" | "blueprint" | "trade";
   /** Handel mellan spelare: `from` köper (buy) eller säljer `amount` per dag för `price` IC per dag. */
-  trade?: { resource: Resource; amount: number; buy: boolean; price: number };
+  trade?: { resource: Resource; amount: number; buy: boolean; price: number; payResource?: Resource; payAmount?: number };
   /** Be om ritning: tekniken `from` vill ha av `to`. */
   tech?: string;
   /** Krav på territorium: provinserna `to` ska lämna till `from`. */
@@ -577,8 +577,11 @@ export interface Trade {
   resource: Resource;
   /** Enheter per dag. */
   amount: number;
-  /** IC per dag som importören betalar. */
+  /** IC per dag som importören betalar (0 vid byteshandel). */
   price: number;
+  /** Byteshandel: importören betalar med en annan råvara, så här mycket per dag. */
+  payResource?: Resource;
+  payAmount?: number;
   /** Tick då avtalet slöts. */
   since: number;
   /** Levererat senaste dagen. */

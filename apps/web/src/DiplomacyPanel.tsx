@@ -369,9 +369,10 @@ export function IncomingDiplo({ state, you, onOrder }: { state: GameState; you: 
     const t = req.trade;
     const what = `${t.amount} ${RESOURCE_NAMES[t.resource].toLowerCase()} per day`;
     title = `${name(req.from)} proposes a trade`;
+    const payment = t.payResource && t.payAmount ? `${t.payAmount} ${RESOURCE_NAMES[t.payResource].toLowerCase()} per day` : `${t.price} IC per day${t.price === 0 ? " (nothing)" : ""}`;
     body = t.buy
-      ? `${name(req.from)} wants to buy ${what} from us and pay ${t.price} IC per day${t.price === 0 ? " (nothing)" : ""}.`
-      : `${name(req.from)} offers to sell us ${what} for ${t.price} IC per day${t.price === 0 ? " (a gift)" : ""}.`;
+      ? `${name(req.from)} wants to buy ${what} from us and pay ${payment}.`
+      : `${name(req.from)} offers to sell us ${what} for ${payment}.`;
     yes = "Accept";
     no = "Decline";
   } else if (req.kind === "blueprint") {

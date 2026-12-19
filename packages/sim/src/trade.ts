@@ -11,6 +11,10 @@
  *   En spelare föreslår köp eller försäljning till en AI-nation, som svarar direkt.
  * - Mellan spelare: förslaget (med valfritt pris, 0 = gåva) går som en diplomatisk förfrågan
  *   (kind "trade") som den andra spelaren svarar på inom 14 dagar (factions.ts).
+ * - Byteshandel (som de historiska clearingavtalen: svensk malm mot tyskt kol, sovjetisk olja
+ *   mot tyska maskiner): importören betalar med en annan råvara i stället för IC. Betalningen
+ *   skickas samma väg och kan sänkas av rädare. En AI-nation godtar ett byte om det den får är
+ *   värt minst lika mycket efter marknadspris, om den behöver det och har det den ger över.
  * - Marknaden: vad AI-nationerna kan sälja och vill köpa är offentligt (marketOf), även när
  *   deras ekonomi i övrigt är dold.
  */
@@ -50,9 +54,15 @@ export function resourceBalance(state: GameState, tag: NationTag, r: Resource): 
     (r === "oil" ? (econ?.synthProduced ?? 0) : r === "rare" ? (econ?.synthRareProduced ?? 0) : 0) -
     ownNeed(state, tag, r);
   for (const t of state.trades ?? []) {
-    if (t.resource !== r) continue;
-    if (t.importer === tag) b += t.amount;
-    if (t.exporter === tag) b -= t.amount;
+    if (t.resource === r) {
+      if (t.importer === tag) b += t.amount;
+      if (t.exporter === tag) b -= t.amount;
+    }
+    // Byteshandel: betalningen går åt andra hållet.
+    if (t.payResource === r && t.payAmount) {
+      if (t.importer === tag) b -= t.payAmount;
+      if (t.exporter === tag) b += t.payAmount;
+    }
   }
   return b;
 }
@@ -159,9 +169,11 @@ export function proposeTrade(
   amount: number,
   buy: boolean,
   events: SimEvent[],
+  pay?: { resource: Resource; amount: number },
 ): string | null {
   if (!RESOURCES.includes(resource)) return "Unknown resource";
   if (partner === from || !state.nations[partner]) return "Unknown trade partner";
+  if (pay && (!RESOURCES.includes(pay.resource) || pay.resource === resource || !(pay.amount >= MIN_TRADE))) return "Invalid barter";
   if (state.capitulated.includes(partner)) return "That nation has capitulated";
   if (!(amount >= MIN_TRADE)) return `The smallest trade is ${MIN_TRADE} per day`;
   if (state.humanNations.includes(partner)) return "Propose trades with other players through diplomacy";
@@ -184,11 +196,34 @@ export function proposeTrade(
       return `${name} would buy at most ${Math.floor(Math.max(want, MIN_TRADE) * 10) / 10} per day`;
     }
   }
-  addTrade(state, exporter, importer, resource, amount, events);
+  if (pay) {
+    // Byteshandel: AI:n måste få minst lika mycket värde och behöva det (köper vi) eller ha det över (säljer vi).
+    const ours = amount * TRADE_PRICE[resource], theirs = pay.amount * TRADE_PRICE[pay.resource];
+    const what = RESOURCE_NAMES[pay.resource].toLowerCase();
+    if (buy) {
+      if (theirs < ours * 0.999) return `${name} wants goods worth at least ${Math.round(ours * 100) / 100} IC a day for that`;
+      const want = -resourceBalance(state, partner, pay.resource);
+      const days = (state.economy?.[partner]?.stock?.[pay.resource] ?? 0) / Math.max(1e-6, ownNeed(state, partner, pay.resource));
+      if (want < MIN_TRADE && days > IMPORT_BELOW_DAYS) return `${name} does not need ${what}`;
+    } else {
+      if (theirs > ours * 1.001) return `${name} will give at most ${Math.round((ours / TRADE_PRICE[pay.resource]) * 10) / 10} ${what} a day for that`;
+      if (exportable(state, partner, pay.resource) < pay.amount - 1e-6) return `${name} has not that much ${what} to spare`;
+    }
+  }
+  addTrade(state, exporter, importer, resource, amount, events, undefined, pay);
   return null;
 }
 
-export function addTrade(state: GameState, exporter: NationTag, importer: NationTag, resource: Resource, amount: number, events: SimEvent[], price?: number) {
+export function addTrade(
+  state: GameState,
+  exporter: NationTag,
+  importer: NationTag,
+  resource: Resource,
+  amount: number,
+  events: SimEvent[],
+  price?: number,
+  pay?: { resource: Resource; amount: number },
+) {
   state.trades ??= [];
   state.nextTrade ??= 1;
   const t: Trade = {
@@ -197,7 +232,8 @@ export function addTrade(state: GameState, exporter: NationTag, importer: Nation
     importer,
     resource,
     amount: Math.round(amount * 10) / 10,
-    price: Math.round((price ?? amount * TRADE_PRICE[resource]) * 100) / 100,
+    price: pay ? 0 : Math.round((price ?? amount * TRADE_PRICE[resource]) * 100) / 100,
+    ...(pay ? { payResource: pay.resource, payAmount: Math.round(pay.amount * 10) / 10 } : {}),
     since: state.tick,
   };
   state.trades.push(t);
@@ -252,6 +288,14 @@ export function runTrade(state: GameState, events: SimEvent[]): Map<NationTag, n
     const pay = t.amount > 0 ? (t.price * delivered) / t.amount : 0;
     icDelta.set(t.importer, (icDelta.get(t.importer) ?? 0) - pay);
     icDelta.set(t.exporter, (icDelta.get(t.exporter) ?? 0) + pay);
+    // Byteshandel: importören skickar sin betalning i proportion till det som kom fram.
+    if (t.payResource && t.payAmount) {
+      const due = t.amount > 0 ? (t.payAmount * delivered) / t.amount : 0;
+      const sent = Math.min(due, to.stock[t.payResource] ?? 0);
+      to.stock[t.payResource] = (to.stock[t.payResource] ?? 0) - sent;
+      const back = route === "sea" ? routeLoss(state, seaRoute(state, t.importer, t.exporter) ?? [], t.exporter) : 0;
+      from[t.payResource] = (from[t.payResource] ?? 0) + sent * (1 - back);
+    }
   }
   return icDelta;
 }
@@ -333,7 +377,8 @@ export function marketOf(state: GameState): NonNullable<GameState["market"]> {
 }
 
 /** Varför ett handelsförslag mellan spelare inte går (engelska), eller null. */
-export function playerTradeBlocker(state: GameState, from: NationTag, partner: NationTag, resource: Resource, amount: number, buy: boolean, price: number): string | null {
+export function playerTradeBlocker(state: GameState, from: NationTag, partner: NationTag, resource: Resource, amount: number, buy: boolean, price: number, pay?: { resource: Resource; amount: number }): string | null {
+  if (pay && (!RESOURCES.includes(pay.resource) || pay.resource === resource || !(pay.amount >= MIN_TRADE))) return "Invalid barter";
   if (!RESOURCES.includes(resource)) return "Unknown resource";
   if (partner === from || !state.nations[partner] || state.capitulated.includes(partner)) return "Unknown trade partner";
   if (!state.humanNations.includes(partner)) return "That nation is not played by anyone";

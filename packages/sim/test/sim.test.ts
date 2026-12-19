@@ -709,6 +709,22 @@ describe("handel", () => {
     expect(s.trades).toEqual([]);
   });
 
+  it("byteshandel: malm mot kol till samma marknadsvärde, betalningen går åt andra hållet", () => {
+    const s = tradeState();
+    economyOf(s, "SWE").stock!.coal = 0; // Sverige behöver kol
+    run(s, 24);
+    const value = (20 * TRADE_PRICE.ore) / TRADE_PRICE.coal; // 32 kol
+    expect(applyOrder(s, "GER", { type: "proposeTrade", partner: "SWE", resource: "ore", amount: 20, buy: true, payResource: "coal", payAmount: value - 5 }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "proposeTrade", partner: "SWE", resource: "ore", amount: 20, buy: true, payResource: "coal", payAmount: value }).ok).toBe(true);
+    const t = s.trades![0]!;
+    expect(t.price).toBe(0);
+    const coalBefore = economyOf(s, "SWE").stock!.coal ?? 0;
+    run(s, 24);
+    expect(t.delivered).toBe(20);
+    // Sveriges kol: +32 från Tyskland, minus en dags egen förbrukning.
+    expect((economyOf(s, "SWE").stock!.coal ?? 0) - coalBefore).toBeGreaterThan(value - 15);
+  });
+
   /** Havszon S1 mellan tyska a och svenska n, och en polsk flotta. */
   function seaTradeState() {
     const s = tradeState();

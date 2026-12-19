@@ -32,6 +32,8 @@ export function TradePanel({
   const econ = state.economy?.[you];
   const [resource, setResource] = useState<Resource>("ore");
   const [buy, setBuy] = useState(true);
+  // Byteshandel: betala (eller få betalt) med en annan råvara i stället för IC.
+  const [payWith, setPayWith] = useState<Resource | "ic">("ic");
   const [amounts, setAmounts] = useState<Record<string, string>>({});
   const trades = state.trades ?? [];
   const day = Math.floor(state.tick / 24);
@@ -59,6 +61,13 @@ export function TradePanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day, resource, buy, you, trades.length]);
 
+  const barter = payWith !== "ic" && payWith !== resource ? payWith : null;
+  // Samma marknadsvärde, avrundat uppåt (köper vi) eller nedåt (säljer vi) till en tiondel.
+  const barterAmount = (n: number) => {
+    if (!barter) return 0;
+    const v = (n * TRADE_PRICE[resource]) / TRADE_PRICE[barter];
+    return buy ? Math.ceil(v * 10 - 1e-9) / 10 : Math.floor(v * 10 + 1e-9) / 10;
+  };
   const short = (["coal", "ore", "rare"] as const).filter((r) => {
     const need = ownNeed(state, you, r);
     return need > 0 && (econ?.stock?.[r] ?? 0) < need;
@@ -158,10 +167,17 @@ export function TradePanel({
                       </span>
                     )}
                   </span>
-                  <span className="tcost" title={imp ? "We pay in industrial goods" : "They pay in industrial goods"}>
-                    {imp ? "−" : "+"}
-                    {t.price} IC
-                  </span>
+                  {t.payResource ? (
+                    <span className="tcost" title={imp ? "Barter: we pay with raw materials" : "Barter: they pay with raw materials"}>
+                      {imp ? "−" : "+"}
+                      {fmt(t.payAmount ?? 0)} {RESOURCE_NAMES[t.payResource].toLowerCase()}
+                    </span>
+                  ) : (
+                    <span className="tcost" title={imp ? "We pay in industrial goods" : "They pay in industrial goods"}>
+                      {imp ? "−" : "+"}
+                      {t.price} IC
+                    </span>
+                  )}
                   <button title="Cancel agreement" onClick={() => onOrder({ type: "cancelTrade", tradeId: t.id })}>
                     ✕
                   </button>
@@ -182,6 +198,17 @@ export function TradePanel({
           {buy ? "Buying" : "Selling"}
         </button>
       </div>
+      <label className="paywith" title="Barter, like the clearing agreements of the time: pay (or be paid) with another raw material of the same market value instead of industrial goods">
+        {buy ? "Pay with" : "Be paid in"}{" "}
+        <select value={payWith} onChange={(e) => setPayWith(e.target.value as Resource | "ic")}>
+          <option value="ic">industrial goods (IC)</option>
+          {RESOURCES.filter((r) => r !== resource).map((r) => (
+            <option key={r} value={r}>
+              {RESOURCE_NAMES[r].toLowerCase()}
+            </option>
+          ))}
+        </select>
+      </label>
       {partners.length === 0 ? (
         <p className="prodnote">
           {buy ? "Nobody we can reach has" : "Nobody we can reach needs"} {RESOURCE_NAMES[resource].toLowerCase()}
@@ -206,10 +233,18 @@ export function TradePanel({
                   onChange={(e) => setAmounts((a) => ({ ...a, [p.tag]: e.target.value }))}
                   aria-label="Amount per day"
                 />
-                <span className="tcost">{Number.isFinite(n) ? Math.round(n * TRADE_PRICE[resource] * 100) / 100 : "–"} IC/d</span>
+                <span className="tcost">
+                  {!Number.isFinite(n)
+                    ? "–"
+                    : barter
+                      ? `${fmt(barterAmount(n))} ${RESOURCE_NAMES[barter].toLowerCase()}/d`
+                      : `${Math.round(n * TRADE_PRICE[resource] * 100) / 100} IC/d`}
+                </span>
                 <button
                   disabled={!(n >= MIN_TRADE)}
-                  onClick={() => onOrder({ type: "proposeTrade", partner: p.tag, resource, amount: n, buy })}
+                  onClick={() =>
+                    onOrder({ type: "proposeTrade", partner: p.tag, resource, amount: n, buy, ...(barter ? { payResource: barter, payAmount: barterAmount(n) } : {}) })
+                  }
                 >
                   {buy ? "Buy" : "Sell"}
                 </button>
@@ -237,7 +272,9 @@ function PlayerTrade({ state, you, onOrder }: { state: GameState; you: NationTag
   const [buy, setBuy] = useState(true);
   const [amount, setAmount] = useState("5");
   const [price, setPrice] = useState("");
+  const [payWith, setPayWith] = useState<Resource | "ic">("ic");
   if (players.length === 0) return null;
+  const barter = payWith !== "ic" && payWith !== resource ? payWith : null;
   const n = Number(amount);
   const market = Number.isFinite(n) ? Math.round(n * TRADE_PRICE[resource] * 100) / 100 : 0;
   const p = price === "" ? market : Number(price);
@@ -267,9 +304,34 @@ function PlayerTrade({ state, you, onOrder }: { state: GameState; you: NationTag
           ))}
         </select>
         <span>per day for</span>
-        <input className="tradeamt" type="number" min={0} step="0.1" placeholder={String(market)} value={price} onChange={(e) => setPrice(e.target.value)} aria-label="Price in IC per day" title={`IC per day; empty = market price (${market}); 0 = a gift`} />
-        <span>IC/d</span>
-        <button disabled={!!err} title={err ?? `They have 14 days to answer${route ? ` · by ${route}` : ""}`} onClick={() => onOrder({ type: "proposeTrade", partner: to, resource, amount: n, buy, price: p })}>
+        <input
+          className="tradeamt"
+          type="number"
+          min={0}
+          step="0.1"
+          placeholder={String(barter ? Math.round((market / TRADE_PRICE[barter]) * 10) / 10 : market)}
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          aria-label="Price per day"
+          title={barter ? "Amount per day; empty = same market value" : `IC per day; empty = market price (${market}); 0 = a gift`}
+        />
+        <select value={payWith} onChange={(e) => setPayWith(e.target.value as Resource | "ic")} aria-label="Paid in">
+          <option value="ic">IC</option>
+          {RESOURCES.filter((r) => r !== resource).map((r) => (
+            <option key={r} value={r}>
+              {RESOURCE_NAMES[r].toLowerCase()}
+            </option>
+          ))}
+        </select>
+        <span>/d</span>
+        <button
+          disabled={!!err}
+          title={err ?? `They have 14 days to answer${route ? ` · by ${route}` : ""}`}
+          onClick={() => {
+            const payAmount = price === "" ? Math.round((market / TRADE_PRICE[barter ?? resource]) * 10) / 10 : Number(price);
+            onOrder({ type: "proposeTrade", partner: to, resource, amount: n, buy, ...(barter ? { payResource: barter, payAmount } : { price: p }) });
+          }}
+        >
           Propose
         </button>
       </div>

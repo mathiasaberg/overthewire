@@ -471,7 +471,7 @@ function answer(state: GameState, r: DiploRequest, accept: boolean, events: SimE
   if (r.kind === "trade") {
     if (accept && r.trade) {
       const t = r.trade;
-      addTrade(state, t.buy ? r.to : r.from, t.buy ? r.from : r.to, t.resource, t.amount, events, t.price);
+      addTrade(state, t.buy ? r.to : r.from, t.buy ? r.from : r.to, t.resource, t.amount, events, t.price, payOf(t));
     }
     return;
   }
@@ -511,7 +511,7 @@ function alive(state: GameState, ...tags: NationTag[]): boolean {
 
 function requestValid(state: GameState, r: DiploRequest): boolean {
   if (r.kind === "alliance") return allianceBlocker(state, r.from, r.to) === null;
-  if (r.kind === "trade") return !!r.trade && playerTradeBlocker(state, r.from, r.to, r.trade.resource, r.trade.amount, r.trade.buy, r.trade.price) === null;
+  if (r.kind === "trade") return !!r.trade && playerTradeBlocker(state, r.from, r.to, r.trade.resource, r.trade.amount, r.trade.buy, r.trade.price, payOf(r.trade)) === null;
   if (r.kind === "blueprint") return requestBlueprintBlocker(state, r.from, r.to, r.tech ?? "", true) === null;
   if (r.kind === "demand") return alive(state, r.from, r.to) && !atWar(state, r.from, r.to) && !!r.provinces?.some((id) => state.provinces[id]?.owner === r.to);
   if (r.kind === "access") return alive(state, r.from, r.to) && !hasAccess(state, r.from, r.to) && !atWar(state, r.from, r.to);
@@ -824,10 +824,22 @@ export function requestPlayerTrade(
   buy: boolean,
   price: number,
   events: SimEvent[],
+  pay?: { resource: Resource; amount: number },
 ): string | null {
-  const err = playerTradeBlocker(state, issuer, partner, resource, amount, buy, price);
+  const err = playerTradeBlocker(state, issuer, partner, resource, amount, buy, price, pay);
   if (err) return err;
-  const trade = { resource, amount: Math.round(amount * 10) / 10, buy, price: Math.round(price * 100) / 100 };
+  const trade = {
+    resource,
+    amount: Math.round(amount * 10) / 10,
+    buy,
+    price: pay ? 0 : Math.round(price * 100) / 100,
+    ...(pay ? { payResource: pay.resource, payAmount: Math.round(pay.amount * 10) / 10 } : {}),
+  };
   send(state, newRequest(state, { kind: "trade", from: issuer, to: partner, faction: "", trade }), events);
   return null;
+}
+
+/** Byteshandelns betalning i en förfrågan, om den finns. */
+function payOf(t: NonNullable<DiploRequest["trade"]>): { resource: Resource; amount: number } | undefined {
+  return t.payResource && t.payAmount ? { resource: t.payResource, amount: t.payAmount } : undefined;
 }
