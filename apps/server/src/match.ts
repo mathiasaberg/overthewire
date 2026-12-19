@@ -431,6 +431,13 @@ export class Match {
         changed = true;
       }
     }
+    const logistics = this.logisticsFor(key);
+    const logisticsJson = JSON.stringify(logistics);
+    if (logisticsJson !== sent.logistics) {
+      part.logistics = logistics;
+      sent.logistics = logisticsJson;
+      changed = true;
+    }
     const armies = this.armiesFor(key);
     const armiesJson = JSON.stringify(armies);
     if (armiesJson !== sent.armies) {
@@ -440,6 +447,18 @@ export class Match {
     }
     changed ||= part.units.length > 0 || part.removedUnits.length > 0 || !!part.fleets || !!part.fleetsRemoved || !!part.wings || !!part.wingsRemoved;
     return changed ? part : null;
+  }
+
+  /** Järnväg och evakuering för vyn: egna och allierades tåg, egna evakueringar, alla spårbyten. */
+  private logisticsFor(key: string): NonNullable<StatePatch["logistics"]> {
+    const friend = (t: string) => key === "*" || t === key || allied(this.state, key, t);
+    const railTransit: NonNullable<StatePatch["logistics"]>["railTransit"] = {};
+    for (const [id, t] of Object.entries(this.state.railTransit ?? {})) if (friend(t.unit.owner)) railTransit[id] = t;
+    return {
+      railTransit,
+      evacuations: (this.state.evacuations ?? []).filter((e) => key === "*" || e.owner === key),
+      regauge: this.state.regauge ?? {},
+    };
   }
 
   /** Händelser som vyn får se: egna och allierades, och främmande där man har kontakt eller ser enheten. */
@@ -468,6 +487,7 @@ export class Match {
     for (const [id, p] of Object.entries(this.state.provinces)) provinces[id] = withBuildings(p, buildings.get(id)!);
     this.viewers.set(key, {
       buildings: new Map([...buildings].map(([id, b]) => [id, buildingSig(b)])),
+      logistics: JSON.stringify(this.logisticsFor(key)),
       units: new Map(Object.values(view.units).map((u) => [u.id, unitSignature(u)])),
       fleets: new Map(Object.values(view.fleets).map((f) => [f.id, JSON.stringify(f)])),
       wings: new Map(Object.values(view.wings).map((w) => [w.id, wingSignature(w)])),
@@ -480,7 +500,7 @@ export class Match {
       type: "welcome",
       mapId: this.mapId,
       you: conn.player,
-      snapshot: { ...this.state, provinces, knownBuildings: undefined, units: view.units, fleets: view.fleets, wings: view.wings, battles: view.battles, seaBattles: view.seaBattles, sightings: view.sightings, armies },
+      snapshot: { ...this.state, provinces, knownBuildings: undefined, ...this.logisticsFor(key), units: view.units, fleets: view.fleets, wings: view.wings, battles: view.battles, seaBattles: view.seaBattles, sightings: view.sightings, armies },
       speed: this.speed,
       paused: this.pausedBy.size > 0,
       players: this.players(),
@@ -515,6 +535,7 @@ function viewKey(c: Connection): string {
 }
 
 interface ViewerSent {
+  logistics: string;
   buildings: Map<string, string>;
   units: Map<string, string>;
   fleets: Map<string, string>;
@@ -526,7 +547,7 @@ interface ViewerSent {
 }
 
 function emptySent(): ViewerSent {
-  return { buildings: new Map(), units: new Map(), fleets: new Map(), wings: new Map(), battles: "", seaBattles: "", sightings: "", armies: "" };
+  return { logistics: "", buildings: new Map(), units: new Map(), fleets: new Map(), wings: new Map(), battles: "", seaBattles: "", sightings: "", armies: "" };
 }
 
 /** En provins byggen som vyn ser dem (patchen `buildings`). */
@@ -551,13 +572,14 @@ function buildingEntries(state: GameState, vision: Vision | null): Map<string, B
       ...(p.bombed ? { bombed: p.bombed } : {}),
       ...(p.airBaseHit ? { airBaseHit: p.airBaseHit } : {}),
       ...(k.tick !== undefined ? { seen: k.tick } : {}),
+      ...(p.gauge ? { gauge: p.gauge } : {}),
     });
   }
   return out;
 }
 
 function buildingSig(b: BuildingEntry): string {
-  return `${b.fort}|${b.infra}|${b.industry}|${b.airBase ?? 0}|${b.aa ?? 0}|${b.radar ?? 0}|${b.bombed ?? 0}|${b.airBaseHit ?? 0}|${b.seen ?? ""}`;
+  return `${b.fort}|${b.infra}|${b.industry}|${b.airBase ?? 0}|${b.aa ?? 0}|${b.radar ?? 0}|${b.bombed ?? 0}|${b.airBaseHit ?? 0}|${b.seen ?? ""}|${b.gauge ?? ""}`;
 }
 
 /** Provinsen med vyns byggen (för snapshoten). */

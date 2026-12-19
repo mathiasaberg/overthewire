@@ -31,6 +31,16 @@ pnpm typecheck
 Testa på mobil: anslut telefonen till samma wifi och öppna `http://<datorns-ip>:5173`.
 Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 
+## Järnväg och evakuering
+
+Se `plan/design-logistik.md`, `packages/sim/src/railway.ts` och `packages/sim/src/evacuation.ts`.
+
+- **Strategisk omgruppering:** divisionen väntar på tåg, lastar ett dygn, rullar utanför kartan genom land som du eller dina allierade kontrollerar och lastar av ett dygn i en provins du själv kontrollerar. Under resan kan den inte anfallas och syns inte för andra; den kommer fram med 60 % av organisationen och utan nedgrävning. Tågen går 20 km/h vid full infrastruktur (cirka 480 km per dygn); fel spårvidd (en femtedel av farten), bombskador och fiendens förbindelseanfall bromsar. Hannover–Stuttgart tar drygt tre dygn, mot över en vecka till fots.
+- **Järnvägskapacitet:** 2 + IC/20 divisioner kan lasta eller rulla samtidigt (Tyskland och Sovjet cirka 10). En pågående evakuering tar en plats. Övriga väntar i turordning. Arméfönstret (O) listar tågen med mål och framkomst; statusraden visar väntan, lastning och framkomst.
+- **Spårvidd:** Sovjet, Finland, Baltikum, Mongoliet och Tannu Tuva har bred (rysk) spårvidd; Spanien och Portugal iberisk. I en erövrad provins med fel spårvidd går tågen med en femtedel av farten och försörjningen blir 20 % sämre. Den som håller provinsen bygger om spåren på 20 dagar, men bara utifrån från provinser med rätt spårvidd, så spårbytet följer fronten med en eftersläpning, som 1941. Provinspanelen visar fel spårvidd och hur långt ombyggnaden kommit.
+- **Evakuering av industri:** i en egen provins med minst 1 IC över grundnivån (0,5) väljer du ett mål bland dina kärnprovinser (längst bort överst). Industrin monteras ned under 21 dagar, en fjärdedel går förlorad på vägen, och resten startar om gradvis i målet med full kapacitet efter 120 dagar. Faller provinsen innan nedmonteringen är klar förloras resten; faller målet innan en last kommit fram förloras lasten. Sovjet går 1,5 gånger fortare (14 och 80 dagar; evakueringsrådet 1941). Ett mål tar högst 15 IC.
+- AI:n använder inte järnvägen eller evakueringen än (väntar på AI-förbättringarna).
+
 ## Styrning
 
 | | Desktop | Touch |
@@ -38,6 +48,7 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 | Välj enheter | Vänsterklick på counter (shift = lägg till), shift+drag = ruta (divisioner, annars flottor, annars flygflottiljer) | Tryck på counters (varje tryck lägger till/tar bort), **Area select** + drag = ruta |
 | Ankomst | **Arrive** i sidopanelen: *ASAP*, *Together* (flera divisioner: närmare väntar så att alla når målet med den långsammaste) eller *At time* (datum och timme: divisionerna väntar och avgår så att de når fram då; de som inte hinner går direkt, och ett besked säger hur många). Förhandsvisningen visar ankomsten eller att målet är för långt bort | Samma |
 | Flytta / anfalla | **Högerklick** på provins, eller **M** och sedan klick | **Move** och sedan tryck på målet, eller långt tryck på provinsen |
+| Strategisk omgruppering (järnväg) | **By rail…** i sidopanelen och sedan klick på en egen provins, eller **Ctrl + högerklick** (Alt/Option + högerklick på Mac) | **By rail…** och sedan tryck på målet |
 | Avmarkera, stäng fönster | Vänsterklick på provins; Esc stänger alla fönster och val (inte kartan) | Tryck på provins, ✕ |
 | Stoppa | H | Halt |
 | Panorera / zooma | Dra, piltangenter/WASD / hjul, +/− | Dra / nyp |

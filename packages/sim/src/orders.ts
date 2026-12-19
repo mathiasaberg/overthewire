@@ -18,6 +18,8 @@ import {
   revokeGuarantee,
   warBlocker, influenceNation, offerAlliance, demandTerritory, requestBlueprint } from "./factions.js";
 import { liberateNation, releasePuppet } from "./puppets.js";
+import { cancelEvacuation, evacuateIndustry } from "./evacuation.js";
+import { orderRail } from "./railway.js";
 import { giveBlueprint, lendUnits, recallUnits, releaseControl, takeControl } from "./cooperation.js";
 import { prioritizeResearch, queueResearch, unqueueResearch } from "./research.js";
 import { chooseEventOption } from "./events.js";
@@ -32,6 +34,9 @@ import type { SimEvent } from "./tick.js";
 export type Order =
   | { type: "move"; unitId: UnitId; target: ProvinceId; /** Samordnad ankomst: tick då enheten ska nå målet. */ arriveTick?: number }
   | { type: "halt"; unitId: UnitId }
+  | { type: "railMove"; unitId: UnitId; target: ProvinceId }
+  | { type: "evacuateIndustry"; province: ProvinceId; to: ProvinceId }
+  | { type: "cancelEvacuation"; id: string }
   | { type: "declareWar"; target: NationTag }
   | { type: "eventChoice"; key: string; option: string }
   | { type: "proposePeace"; target: NationTag; demands: ProvinceId[]; concessions: ProvinceId[]; forFaction?: boolean; puppet?: boolean }
@@ -98,7 +103,7 @@ export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reaso
  */
 /** Militära ordrar (divisioner, arméer, flottor, flyg) som kan ges under militär kontroll. */
 const MILITARY_ORDERS = new Set<Order["type"]>([
-  "move", "halt", "paradrop", "createArmy", "renameArmy", "disbandArmy", "addToArmy", "removeFromArmy", "setArmyLeader",
+  "move", "halt", "railMove", "paradrop", "createArmy", "renameArmy", "disbandArmy", "addToArmy", "removeFromArmy", "setArmyLeader",
   "moveFleet", "haltFleet", "setFleetMission", "renameFleet", "mergeFleets", "splitFleet", "embark", "disembark",
   "rebaseWing", "renameWing", "airMission", "recallWing",
 ]);
@@ -120,6 +125,15 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
     if (subject && subject !== issuer && state.militaryControl[subject] === issuer) return applyOrder(state, subject, order);
   }
   if (state.capitulated.includes(issuer)) return { ok: false, reason: "Your nation has capitulated" };
+  if (order.type === "railMove") {
+    const err = orderRail(state, issuer, order.unitId, order.target);
+    return err ? { ok: false, reason: err } : { ok: true };
+  }
+  if (order.type === "evacuateIndustry" || order.type === "cancelEvacuation") {
+    const events: SimEvent[] = [];
+    const err = order.type === "evacuateIndustry" ? evacuateIndustry(state, issuer, order.province, order.to, events) : cancelEvacuation(state, issuer, order.id);
+    return err ? { ok: false, reason: err } : { ok: true, events };
+  }
   if (order.type === "lendUnits" || order.type === "recallUnits") {
     const events: SimEvent[] = [];
     const err = order.type === "lendUnits" ? lendUnits(state, issuer, order.to, order.unitIds, events) : recallUnits(state, issuer, order.unitIds, events);
@@ -321,12 +335,14 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
   switch (order.type) {
     case "halt":
       unit.airdrop = undefined; // avbryter ett fallskärmshopp som inte hunnit iväg
+      delete unit.rail; // avbryter en strategisk omgruppering som inte hunnit rulla iväg
       unit.waitUntil = undefined;
       unit.path = [];
       unit.progress = 0;
       return { ok: true };
     case "move": {
       if (unit.airdrop) return { ok: false, reason: "The division is boarding transport planes (halt to cancel the drop)" };
+      delete unit.rail; // en vanlig marschorder ersätter en omgruppering som inte rullat iväg
       const path = findPath(state, unit, order.target);
       if (!path) return { ok: false, reason: "No route there" };
       // Samordnad ankomst: vänta med avfärden så att enheten når fram vid arriveTick.

@@ -1,4 +1,6 @@
 import { dailyRelations } from "./relations.js";
+import { runEvacuations } from "./evacuation.js";
+import { runRailways, runRegauging } from "./railway.js";
 import { dailyCooperation } from "./cooperation.js";
 import { harshWinter, updateWeather, WINTER_ATTRITION, WINTER_TECH } from "./weather.js";
 import { runAI } from "./ai.js";
@@ -61,6 +63,11 @@ export type SimEvent =
     }
   | { type: "influenced"; from: NationTag; to: NationTag; change: number; relation: number }
   | { type: "unitsLent"; from: NationTag; to: NationTag; count: number }
+  | { type: "railArrived"; unitId: UnitId; owner: NationTag; name: string; province: ProvinceId }
+  | { type: "railCancelled"; unitId: UnitId; owner: NationTag; name: string; to: ProvinceId }
+  | { type: "evacuationStarted"; owner: NationTag; from: ProvinceId; to: ProvinceId; ic: number }
+  | { type: "evacuationLost"; owner: NationTag; province: ProvinceId; ic: number }
+  | { type: "evacuationDone"; owner: NationTag; from: ProvinceId; to: ProvinceId }
   | { type: "unitsRecalled"; from: NationTag; to: NationTag; count: number }
   | { type: "controlChanged"; nation: NationTag; controller: NationTag | null }
   | { type: "blueprintGiven"; from: NationTag; to: NationTag; tech: string }
@@ -122,6 +129,9 @@ export function step(state: GameState): SimEvent[] {
 
   // 1. Strider.
   resolveBattles(state, events);
+
+  // 1a. Järnvägen: avgångar, köer och framkomster för strategisk omgruppering.
+  runRailways(state, events);
 
   // 1b. Landstigningar: trupper går iland när kusten är fri, eller ombord igen.
   processLandings(state, events);
@@ -227,6 +237,8 @@ export function step(state: GameState): SimEvent[] {
   if (newDay) {
     dailyRelations(state);
     dailyCooperation(state, events);
+    runRegauging(state);
+    runEvacuations(state, events);
     maintainArmies(state);
     evictFleets(state);
     repairShips(state);

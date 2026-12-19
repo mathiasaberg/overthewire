@@ -141,6 +141,16 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       }
       return null;
     }
+    case "railArrived":
+      return e.owner === you ? entry(`${e.name} has arrived by rail in ${province(e.province)}`, "info") : null;
+    case "railCancelled":
+      return e.owner === you ? entry(`${e.name} could not leave by rail for ${province(e.to)}: the line is cut or the division is fighting`, "bad") : null;
+    case "evacuationStarted":
+      return e.owner === you ? entry(`Evacuating ${Math.round(e.ic * 10) / 10} IC of industry from ${province(e.from)} to ${province(e.to)}`, "info") : null;
+    case "evacuationLost":
+      return e.owner === you ? entry(`${province(e.province)} fell before its factories were moved: ${e.ic} IC lost`, "bad") : null;
+    case "evacuationDone":
+      return e.owner === you ? entry(`The factories from ${province(e.from)} are back in full production in ${province(e.to)}`, "good") : null;
     case "unitsLent":
       if (e.from === you) return entry(`We lent ${e.count} division${e.count === 1 ? "" : "s"} to ${nation(e.to)}`, "info");
       if (e.to === you) return entry(`${nation(e.from)} lent us ${e.count} division${e.count === 1 ? "" : "s"} as an expeditionary force`, "good");

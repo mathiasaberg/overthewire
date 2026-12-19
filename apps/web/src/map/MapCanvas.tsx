@@ -49,6 +49,9 @@ import { Minimap, type MinimapHandle } from "./Minimap.js";
 import { computeCountryLabels, drawCities, drawCountryLabels, drawForts, type CountryLabel } from "./labels.js";
 import { MapRenderer, type Camera } from "./renderer.js";
 
+/** På Mac är Ctrl + klick högerklick, så där används Alt/Option för järnvägsordern. */
+const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
 export type MapMode = "political" | "supply" | "resources" | "diplomacy" | "naval" | "air" | "weather";
 
 interface Props {
@@ -958,7 +961,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   useEffect(() => {
     const el = overlayRef.current;
     if (!el || !map) return;
-    type Ptr = { x: number; y: number; sx: number; sy: number; t: number; button: number; shift: boolean; touch: boolean; moved: boolean; editor?: boolean };
+    type Ptr = { x: number; y: number; sx: number; sy: number; t: number; button: number; shift: boolean; ctrl?: boolean; touch: boolean; moved: boolean; editor?: boolean };
     const pointers = new Map<number, Ptr>();
     let pinch: { dist: number; zoom: number; wx: number; wy: number } | null = null;
     let longPress: ReturnType<typeof setTimeout> | null = null;
@@ -1151,7 +1154,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       el.setPointerCapture(e.pointerId);
       const p = local(e);
       const touch = e.pointerType !== "mouse";
-      pointers.set(e.pointerId, { x: p.x, y: p.y, sx: p.x, sy: p.y, t: performance.now(), button: e.button, shift: e.shiftKey, touch, moved: false });
+      pointers.set(e.pointerId, { x: p.x, y: p.y, sx: p.x, sy: p.y, t: performance.now(), button: e.button, shift: e.shiftKey, ctrl: e.altKey || (e.ctrlKey && !IS_MAC), touch, moved: false });
       longPressed = false;
       const ed = editorRef.current;
       if (ed?.pointerDown && pointers.size === 1 && e.button === 0 && ed.pointerDown(toWorld(p.x, p.y), e, editorApi())) {
@@ -1269,8 +1272,15 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           if (id) for (const f of fleets) onOrderRef.current({ type: "moveFleet", fleetId: f, to: id });
           return;
         }
-        // Högerklick: flytta/anfalla med valda enheter.
+        // Ctrl + högerklick (Alt/Option + högerklick, på Mac där Ctrl + klick redan är högerklick):
+        // strategisk omgruppering med järnväg (som i HoI2).
         const target = provinceAtScreen(ptr.x, ptr.y);
+        if (target && ptr.ctrl && latest.current.selected.length > 0) {
+          const { selected: sel, state: st, you: me } = latest.current;
+          for (const id of sel) if (st.units[id] && canCommand(st, me, st.units[id]!.owner)) onOrderRef.current({ type: "railMove", unitId: id, target });
+          return;
+        }
+        // Högerklick: flytta/anfalla med valda enheter.
         if (target && latest.current.selected.length > 0) orderMove(target);
         return;
       }

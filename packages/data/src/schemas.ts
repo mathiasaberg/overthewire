@@ -86,6 +86,10 @@ export const NationSchema = z.object({
   capital: provinceId.optional(),
   /** Truppernas kvalitet som faktor på stridskraften (standard 1). */
   quality: z.number().min(0.2).max(2).optional(),
+  /** Spårvidd (railway.ts): bred (rysk) eller iberisk; standard om den saknas. */
+  gauge: z.enum(["standard", "broad", "iberian"]).optional(),
+  /** Hur fort industri evakueras (evacuation.ts), standard 1. */
+  evacuationSpeed: z.number().min(0.5).max(3).optional(),
   /** Befolkning i tusental: kärnlandet, eller hela landet om colonialPopulation saknas. */
   population: z.number().min(0).optional(),
   /** Befolkning i kolonierna, i tusental. */

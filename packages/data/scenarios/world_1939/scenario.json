@@ -720,6 +720,7 @@
     "tp_model_1936",
     "tra_model_1936"
    ],
+   "gauge": "broad",
    "population": 1134
   },
   {
@@ -766,6 +767,7 @@
     "tp_model_1936",
     "tra_model_1936"
    ],
+   "gauge": "broad",
    "population": 3700,
    "mobilization": "extensive"
   },
@@ -1604,6 +1606,7 @@
     "tp_model_1936",
     "tra_model_1936"
    ],
+   "gauge": "broad",
    "population": 1995
   },
   {
@@ -1672,6 +1675,7 @@
    "claims": [
     "wilno"
    ],
+   "gauge": "broad",
    "population": 2575
   },
   {
@@ -1779,6 +1783,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "gauge": "broad",
    "population": 819
   },
   {
@@ -2116,6 +2121,7 @@
     "tp_model_1936",
     "tra_model_1936"
    ],
+   "gauge": "iberian",
    "population": 7700,
    "colonialPopulation": 10895
   },
@@ -2485,6 +2491,8 @@
     "stanislawow",
     "drohobycz"
    ],
+   "gauge": "broad",
+   "evacuationSpeed": 1.5,
    "population": 170919,
    "manpower": 3000,
    "mobilization": "extensive"
@@ -2533,6 +2541,7 @@
     "tp_model_1936",
     "tra_model_1936"
    ],
+   "gauge": "iberian",
    "population": 25800,
    "colonialPopulation": 1023
   },
@@ -2645,6 +2654,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "gauge": "broad",
    "population": 80
   },
   {

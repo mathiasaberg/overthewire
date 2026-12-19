@@ -864,3 +864,10 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .nactions.blueprints li { grid-template-columns: 230px auto auto; }
 .nactions.blueprints select { width: 100%; }
 .lendpicker { margin: 6px 0; }
+
+/* Järnväg och evakuering i provinspanelen och arméfönstret. */
+.railsection { margin: 6px 0; }
+.railsection .sidenote button { margin-left: 6px; }
+.evacuate { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+.evacuate select { flex: 1; min-width: 0; }
+.raillist { margin: 4px 0 10px; padding-left: 18px; }

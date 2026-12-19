@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Army, Battle, Fleet, SeaBattle, SeaControl, Wing, AirCombat, DiploRequest, Faction, GameState, NationResearch, Pact, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
+import type { Army, Battle, Evacuation, Fleet, Gauge, RailTransit, SeaBattle, SeaControl, Wing, AirCombat, DiploRequest, Faction, GameState, NationResearch, Pact, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
 
 /** Meddelanden klient → server. Allt som kommer in valideras med Zod på servern. */
 export const ClientMessageSchema = z.discriminatedUnion("type", [
@@ -46,6 +46,9 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("demandTerritory"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("releasePuppet"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("liberate"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("railMove"), unitId: z.string().max(20), target: z.string().max(80) }),
+      z.object({ type: z.literal("evacuateIndustry"), province: z.string().max(80), to: z.string().max(80) }),
+      z.object({ type: z.literal("cancelEvacuation"), id: z.string().max(40) }),
       z.object({ type: z.literal("lendUnits"), to: z.string().regex(/^[A-Z]{3}$/), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
       z.object({ type: z.literal("recallUnits"), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
       z.object({ type: z.literal("takeControl"), target: z.string().regex(/^[A-Z]{3}$/) }),
@@ -140,7 +143,9 @@ export interface StatePatch {
   diplomacy?: DiplomacyPatch;
   /** Provinser vars befästning, infrastruktur eller industri ändrats. */
   /** Byggen som vyn ser dem; `seen` = tick då främmande byggen senast sågs (0 = förkrigsuppgifter, saknas = aktuellt). */
-  buildings?: { id: ProvinceId; fort: number; infra: number; industry: number; airBase?: number; aa?: number; radar?: number; bombed?: number; airBaseHit?: number; seen?: number }[];
+  buildings?: { id: ProvinceId; fort: number; infra: number; industry: number; airBase?: number; aa?: number; radar?: number; bombed?: number; airBaseHit?: number; seen?: number; gauge?: Gauge }[];
+  /** Järnväg och evakuering för vyn: egna och allierades tåg, egna evakueringar, spårbyten (alla). */
+  logistics?: { railTransit: Record<string, RailTransit>; evacuations: Evacuation[]; regauge: NonNullable<GameState["regauge"]> };
   /** Flottor som ändrats, och id:n för flottor som försvunnit. */
   fleets?: Fleet[];
   fleetsRemoved?: string[];
@@ -264,10 +269,15 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
     next.provinces = next.provinces === state.provinces ? { ...state.provinces } : next.provinces;
     for (const b of patch.buildings) {
       const cur = next.provinces[b.id];
-      if (cur) next.provinces[b.id] = { ...cur, fort: b.fort, infra: b.infra, industry: b.industry, airBase: b.airBase, aa: b.aa, radar: b.radar, bombed: b.bombed, airBaseHit: b.airBaseHit, seenTick: b.seen };
+      if (cur) next.provinces[b.id] = { ...cur, fort: b.fort, infra: b.infra, industry: b.industry, airBase: b.airBase, aa: b.aa, radar: b.radar, bombed: b.bombed, airBaseHit: b.airBaseHit, seenTick: b.seen, gauge: b.gauge };
     }
   }
   if (patch.armies) next.armies = patch.armies;
+  if (patch.logistics) {
+    next.railTransit = patch.logistics.railTransit;
+    next.evacuations = patch.logistics.evacuations;
+    next.regauge = patch.logistics.regauge;
+  }
   if (patch.airLog) next.airLog = patch.airLog;
   if (patch.airEffects) {
     next.airSupport = patch.airEffects.airSupport;

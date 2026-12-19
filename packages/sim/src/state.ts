@@ -61,6 +61,8 @@ export interface Province {
   colonial?: boolean;
   /** Bara i spelarens vy: tick då byggena i en främmande provins senast sågs (0 = förkrigsuppgifter, saknas = aktuellt). */
   seenTick?: number;
+  /** Spårvidd på provinsens järnväg (saknas = standard). Byts av den som håller provinsen (railway.ts). */
+  gauge?: Gauge;
   /** Kärnprovins för denna nation (ägaren vid scenariots start, inte kolonier). Den kan kräva och befria den. */
   core?: NationTag;
   /** Nationer med anspråk på provinsen (scenariot), t.ex. Ungern på norra Transsylvanien. */
@@ -87,7 +89,14 @@ export interface Nation {
    * T.ex. Kina 1939: lätt beväpnade divisioner utan artilleri. Ersätts senare av forskning.
    */
   quality?: number;
+  /** Spårvidd på nationens järnvägar (railway.ts); standard om den saknas. */
+  gauge?: Gauge;
+  /** Faktor på hur fort industri monteras ned och startas om vid evakuering (evacuation.ts), standard 1. */
+  evacuationSpeed?: number;
 }
+
+/** Spårvidd: standard (1 435 mm), bred (rysk, 1 524 mm) eller iberisk (1 668 mm). */
+export type Gauge = "standard" | "broad" | "iberian";
 
 /**
  * AI:n för `nation` anfaller inte provinser som `against` kontrollerar, t.ex. "låtsaskriget" i väst
@@ -214,6 +223,8 @@ export interface Unit {
   airdrop?: { wing: string; target: ProvinceId; arriveTick: number };
   /** Samordnad ankomst: divisionen står kvar med sin marschorder till denna tick. */
   waitUntil?: number;
+  /** Strategisk omgruppering: väntar på tåg eller lastar (departTick satt) för resan till `to`. */
+  rail?: { to: ProvinceId; queued: number; departTick?: number };
   /** Expeditionsstyrka: divisionen är utlånad av denna nation (ägaren styr och försörjer den; cooperation.ts). */
   lentFrom?: NationTag;
   /** När divisionen senast landade med fallskärm (luftburen försörjning de första dygnen). */
@@ -380,6 +391,34 @@ export interface Pact {
  *  - `pact`: `from` föreslår en icke-angreppspakt.
  * En kallelse med `guarantee` kommer från en garanti, inte en fraktion (`faction` är då tom).
  */
+/** En division på järnvägen. */
+export interface RailTransit {
+  unit: Unit;
+  from: ProvinceId;
+  to: ProvinceId;
+  departTick: number;
+  arriveTick: number;
+}
+
+/** Evakuering av industri från en provins till en annan (evacuation.ts). */
+export interface Evacuation {
+  id: string;
+  owner: NationTag;
+  from: ProvinceId;
+  to: ProvinceId;
+  /** IC som ännu inte monterats ned. */
+  remaining: number;
+  /** IC som monteras ned per dag. */
+  perDay: number;
+  /** Restid i timmar för det nedmonterade. */
+  travelHours: number;
+  /** Dagar från framkomst till full kapacitet. */
+  restartDays: number;
+  /** Nedmonterade laster: IC (efter förluster), framkomst och hur mycket som redan byggts upp. */
+  shipments: { ic: number; arriveTick: number; applied: number }[];
+  startTick: number;
+}
+
 /** Byggen som underrättelserna gäller (intel.ts): nivåer, och när de senast sågs. */
 export interface KnownBuildings {
   fort?: number;
@@ -903,6 +942,12 @@ export interface GameState {
   publicBuildings?: Record<ProvinceId, KnownBuildings>;
   /** Senast kända byggen i främmande provinser, per spelad nation (bara där de skiljer sig från det offentliga). */
   knownBuildings?: Record<NationTag, Record<ProvinceId, KnownBuildings>>;
+  /** Divisioner på järnvägen (borta från kartan tills de kommer fram; railway.ts). */
+  railTransit?: Record<UnitId, RailTransit>;
+  /** Spårbyte i provinser med fel spårvidd för den som håller dem: vem och hur långt (0–1). */
+  regauge?: Record<ProvinceId, { by: NationTag; progress: number }>;
+  /** Pågående evakueringar av industri (evacuation.ts). */
+  evacuations?: Evacuation[];
   /** Militär kontroll: AI-nation → den som styr dess divisioner, flottor och flyg (cooperation.ts). */
   militaryControl?: Record<NationTag, NationTag>;
   /** Lydstater: lydstat → herre (se puppets.ts). */

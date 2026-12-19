@@ -20,6 +20,7 @@
 import { atWar, canEnter } from "./diplomacy.js";
 import { factionOf, onNationEliminated, removeMember } from "./factions.js";
 import { returnLentUnits } from "./cooperation.js";
+import { railOnEliminated } from "./railway.js";
 import { blocOf, makePuppet, masterOf, PUPPET_PEACE_COST, puppetBlocker } from "./puppets.js";
 import type { GameState, NationTag, PeaceOffer, Province, ProvinceId } from "./state.js";
 import type { SimEvent } from "./tick.js";
@@ -360,6 +361,7 @@ export function eliminateNation(state: GameState, tag: NationTag, by: NationTag 
   if (state.capitulated.includes(tag)) return;
   // Utlånade divisioner går hem till långivaren i stället för att försvinna.
   returnLentUnits(state, tag);
+  railOnEliminated(state, tag);
   for (const id of Object.keys(state.units).sort()) {
     if (state.units[id]!.owner === tag) delete state.units[id];
   }

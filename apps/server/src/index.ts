@@ -30,13 +30,19 @@ if (LOAD) {
     }
   }
   // Äldre sparfiler saknar det offentliga byggläget, kärnprovinser och anspråk: hämta dem från scenariot.
-  if (!state.publicBuildings || Object.values(state.provinces).every((p) => p.core === undefined)) {
+  if (!state.publicBuildings || Object.values(state.provinces).every((p) => p.core === undefined) || Object.values(state.provinces).every((p) => p.gauge === undefined)) {
     const fresh = createInitialState(loadScenario(scenarioId));
     state.publicBuildings ??= fresh.publicBuildings;
     for (const p of Object.values(state.provinces)) {
       const f = fresh.provinces[p.id];
       if (p.core === undefined && f?.core) p.core = f.core;
       if (!p.claims && f?.claims) p.claims = f.claims;
+      if (p.gauge === undefined && f?.gauge) p.gauge = f.gauge;
+    }
+    for (const [tag, n] of Object.entries(fresh.nations)) {
+      const cur = state.nations[tag];
+      if (cur && n.gauge && !cur.gauge) cur.gauge = n.gauge;
+      if (cur && n.evacuationSpeed && !cur.evacuationSpeed) cur.evacuationSpeed = n.evacuationSpeed;
     }
   }
   console.log(`Laddade sparfil ${LOAD} (${save.savedAt})`);

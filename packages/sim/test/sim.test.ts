@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
 import { signPeace } from "../src/peace.js";
+import { gaugeMismatch, LOAD_HOURS, railCapacity, railUsed, REGAUGE_DAYS, runRailways, runRegauging } from "../src/railway.js";
+import { DISMANTLE_DAYS, RESTART_DAYS, runEvacuations, TRANSIT_LOSS } from "../src/evacuation.js";
 import { dailyCooperation, militaryAI } from "../src/cooperation.js";
 import { initPublicBuildings, knownBuildingsAt, rememberBuildings } from "../src/intel.js";
 import { hasAccess } from "../src/diplomacy.js";
@@ -2545,5 +2547,81 @@ describe("diplomati 2.0: expeditionsstyrkor, militär kontroll och ritningar", (
     const r = applyOrder(s, "ITA", { type: "requestBlueprint", target: "GER", tech: "t2" });
     expect(r.ok).toBe(true);
     expect(s.research.ITA!.done).toEqual(["t1", "t2"]);
+  });
+});
+
+describe("logistik: strategisk omgruppering, spårvidd och evakuering", () => {
+  it("tåget: kö efter kapacitet, lastning, resa utanför kartan och framkomst", () => {
+    const s = makeState();
+    for (const id of ["g1", "g2", "g3"]) addUnit(s, id, "GER", "a");
+    expect(applyOrder(s, "GER", { type: "railMove", unitId: "g1", target: "x" }).ok).toBe(false); // inte vår provins
+    for (const id of ["g1", "g2", "g3"]) expect(applyOrder(s, "GER", { type: "railMove", unitId: id, target: "c" }).ok).toBe(true);
+    expect(railCapacity(s, "GER")).toBe(2);
+    runRailways(s, []);
+    expect(s.units.g1!.rail!.departTick).toBe(s.tick + LOAD_HOURS);
+    expect(s.units.g3!.rail!.departTick).toBeUndefined(); // väntar på tåg
+    s.tick += LOAD_HOURS;
+    runRailways(s, []);
+    expect(s.units.g1).toBeUndefined();
+    expect(s.railTransit!.g1!.to).toBe("c");
+    expect(s.units.g3!.rail!.departTick).toBeUndefined(); // båda platserna rullar
+    const arrive = s.railTransit!.g1!.arriveTick;
+    s.tick = arrive;
+    const ev: SimEvent[] = [];
+    runRailways(s, ev);
+    expect(s.units.g1!.location).toBe("c");
+    expect(s.units.g1!.org).toBe(36);
+    expect(ev.some((e) => e.type === "railArrived")).toBe(true);
+    expect(s.units.g3!.rail!.departTick).toBe(s.tick + LOAD_HOURS); // nu finns plats
+  });
+
+  it("spårvidd: ockuperad bred spårvidd byggs om utifrån, en provins i taget", () => {
+    const s = makeState();
+    s.nations.POL!.gauge = "broad";
+    s.provinces.x!.gauge = "broad";
+    s.provinces.y!.gauge = "broad";
+    for (const id of ["x", "y"]) s.provinces[id]!.controller = "GER";
+    expect(gaugeMismatch(s, s.provinces.x!, "GER")).toBe(true);
+    for (let d = 0; d < REGAUGE_DAYS - 1; d++) runRegauging(s);
+    expect(s.provinces.x!.gauge).toBe("broad");
+    expect(s.regauge!.y).toBeUndefined(); // y gränsar bara till x, som ännu har fel spårvidd
+    runRegauging(s);
+    expect(s.provinces.x!.gauge).toBeUndefined();
+    runRegauging(s);
+    expect(s.regauge!.y!.progress).toBeCloseTo(1 / REGAUGE_DAYS);
+  });
+
+  it("evakuering: nedmontering, förlust på vägen och gradvis omstart", () => {
+    const s = makeState();
+    s.provinces.a!.industry = 5.5;
+    s.provinces.c!.industry = 1;
+    expect(applyOrder(s, "GER", { type: "evacuateIndustry", province: "a", to: "c" }).ok).toBe(true);
+    expect(railUsed(s, "GER")).toBe(1);
+    for (let d = 0; d < DISMANTLE_DAYS; d++) {
+      s.tick += 24;
+      runEvacuations(s, []);
+    }
+    expect(s.provinces.a!.industry).toBeCloseTo(0.5);
+    expect(railUsed(s, "GER")).toBe(0);
+    for (let d = 0; d < RESTART_DAYS + 5; d++) {
+      s.tick += 24;
+      runEvacuations(s, []);
+    }
+    expect(s.provinces.c!.industry).toBeCloseTo(1 + 5 * (1 - TRANSIT_LOSS), 1);
+    expect(s.evacuations).toEqual([]);
+  });
+
+  it("evakuering: det som inte hunnit monteras ned går förlorat när provinsen faller", () => {
+    const s = makeState();
+    s.provinces.a!.industry = 5.5;
+    applyOrder(s, "GER", { type: "evacuateIndustry", province: "a", to: "c" });
+    s.tick += 24;
+    runEvacuations(s, []);
+    s.provinces.a!.controller = "POL";
+    const ev: SimEvent[] = [];
+    s.tick += 24;
+    runEvacuations(s, ev);
+    expect(ev.some((e) => e.type === "evacuationLost")).toBe(true);
+    expect(s.provinces.a!.industry).toBeCloseTo(5.5 - 5 / DISMANTLE_DAYS);
   });
 });

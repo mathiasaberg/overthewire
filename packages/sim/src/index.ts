@@ -33,3 +33,5 @@ export * from "./weather.js";
 export * from "./relations.js";
 export * from "./puppets.js";
 export * from "./cooperation.js";
+export * from "./railway.js";
+export * from "./evacuation.js";

@@ -484,7 +484,7 @@ export function createInitialState({
     supply: {},
     economy: {},
     provinces,
-    nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable, capital: n.capital, ...(n.quality !== undefined ? { quality: n.quality } : {}) }])),
+    nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable, capital: n.capital, ...(n.quality !== undefined ? { quality: n.quality } : {}), ...(n.gauge && n.gauge !== "standard" ? { gauge: n.gauge } : {}), ...(n.evacuationSpeed !== undefined ? { evacuationSpeed: n.evacuationSpeed } : {}) }])),
     units,
     nextUnitSeq: scenario.units.length + 1,
     nextFleetSeq: scenario.fleets.length + 1,
@@ -540,6 +540,11 @@ export function createInitialState({
   if (state.research) for (const u of Object.values(state.units)) u.org = statsOf(state, u).maxOrg;
   // Vädret finns från början (kartan visar det redan när spelet står pausat).
   updateWeather(state);
+  // Spårvidd: provinsen har ägarens spårvidd från start (railway.ts).
+  for (const p of Object.values(state.provinces)) {
+    const g = state.nations[p.owner]?.gauge;
+    if (g && g !== "standard") p.gauge = g;
+  }
   // Byggen som var kända av alla vid start (underrättelser om byggen, intel.ts).
   initPublicBuildings(state);
   // Relationer, aggressivitet och diplomatiska poäng (bara när scenariot har fraktioner och neutralitet).

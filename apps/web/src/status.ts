@@ -2,7 +2,7 @@
  * Vad en enhet håller på med – härlett ur state. Används för statusikoner,
  * panelen och tooltips. Texterna visas för spelaren och är därför på engelska.
  */
-import { allied, nextStepHours, stepHours, supplyAt, unitTypeOf, type GameState, type ProvinceId, type Unit } from "@otw/sim";
+import { LOAD_HOURS, railEta, allied, nextStepHours, stepHours, supplyAt, unitTypeOf, type GameState, type ProvinceId, type Unit } from "@otw/sim";
 
 export type UnitActivity = "attacking" | "defending" | "moving" | "retreated" | "reorganizing" | "idle";
 
@@ -55,6 +55,14 @@ export function unitStatus(state: GameState, u: Unit): UnitStatus {
   if (u.airdrop) {
     const eta = Math.max(0, u.airdrop.arriveTick - state.tick);
     return { activity: "moving", target: u.airdrop.target, eta, text: `Paradrop on ${name(u.airdrop.target)} · ${formatHours(eta)}` };
+  }
+  if (u.rail) {
+    const to = u.rail.to;
+    if (u.rail.departTick === undefined) return { activity: "moving", target: to, text: `Waiting for a train to ${name(to)}` };
+    const left = Math.max(0, u.rail.departTick - state.tick);
+    const full = railEta(state, u, to);
+    const eta = full === null ? undefined : full - state.tick - (LOAD_HOURS - left);
+    return { activity: "moving", target: to, eta, text: `Loading for ${name(to)} by rail · departs in ${formatHours(left)}${eta !== undefined ? `, arrives in ${formatHours(eta)}` : ""}` };
   }
   if (u.path.length > 0) {
     const target = u.path[u.path.length - 1]!;

@@ -1,5 +1,6 @@
+import { tickLabel } from "./arrival.js";
 import { useState } from "react";
-import {
+import { railCapacity, railUsed,
   availableLeaders,
   COMMAND_LIMIT,
   commandFactor,
@@ -195,6 +196,8 @@ export function ArmiesPanel({
         </ul>
       )}
 
+      <RailList state={state} you={you} />
+
       <h3>Generals</h3>
       {all.length === 0 ? (
         <p className="prodnote">Your nation has no named generals.</p>
@@ -231,5 +234,37 @@ export function ArmiesPanel({
       )}
       </div>
     </div>
+  );
+}
+
+/** Divisioner på järnvägen (strategisk omgruppering), med mål och framkomst. */
+function RailList({ state, you }: { state: GameState; you: NationTag }) {
+  const moving = Object.values(state.railTransit ?? {})
+    .filter((t) => t.unit.owner === you)
+    .sort((a, b) => a.arriveTick - b.arriveTick || a.unit.id.localeCompare(b.unit.id));
+  const waiting = Object.values(state.units).filter((u) => u.owner === you && u.rail);
+  if (moving.length === 0 && waiting.length === 0) return null;
+  const pname = (id: string) => state.provinces[id]?.name ?? id;
+  return (
+    <>
+      <h3>
+        On the railways{" "}
+        <span className="dim">
+          ({railUsed(state, you)} / {railCapacity(state, you)} trains in use)
+        </span>
+      </h3>
+      <ul className="raillist">
+        {moving.map((t) => (
+          <li key={t.unit.id}>
+            {t.unit.name}: {pname(t.from)} → {pname(t.to)}, arrives {tickLabel(state, t.arriveTick)}
+          </li>
+        ))}
+        {waiting.map((u) => (
+          <li key={u.id}>
+            {u.name}: {u.rail!.departTick === undefined ? `waiting for a train to ${pname(u.rail!.to)}` : `loading in ${pname(u.location)} for ${pname(u.rail!.to)}`}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

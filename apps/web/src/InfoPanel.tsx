@@ -1,7 +1,7 @@
 import { NationLink } from "./NationDialog.js";
 import { ArrivalPicker, tickLabel, type Arrival } from "./arrival.js";
 import { SYMBOL_NAMES, symbolOf, WeatherIcon } from "./weatherSymbols.js";
-import { canCommand, partners, recallBlocker,
+import { canCommand, DISMANTLE_DAYS, distanceKm, evacuable, evacuationBlocker, gaugeMismatch, MIN_EVACUATION, partners, railCapacity, railUsed, recallBlocker, RESTART_DAYS, TRANSIT_LOSS,
   CLIMATE_NAMES,
   GROUND_NAMES,
   groundAt,
@@ -34,7 +34,7 @@ import { canCommand, partners, recallBlocker,
   type Unit,
   type UnitId,
 } from "@otw/sim";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { warNote } from "./DiplomacyPanel.js";
 import { ResourceIcon, SymbolIcon, TERRAIN_NAMES } from "./map/MapCanvas.js";
 import { knownTo, supplyText, unitStatus } from "./status.js";
@@ -215,6 +215,26 @@ function LendPicker({ state, you, units, onOrder }: { state: GameState; you: Nat
         ))}
       </select>
     </label>
+  );
+}
+
+/** Strategisk omgruppering: välj en egen provins, divisionerna åker tåg dit. */
+function RailButton({ state, you, units, onOrder, onPickTarget }: { state: GameState; you: NationTag; units: Unit[]; onOrder: (o: Order) => void; onPickTarget?: (cb: (place: string) => void, label: string) => void }) {
+  const own = units.filter((u) => canCommand(state, you, u.owner) && !u.landing && !u.airdrop);
+  if (!onPickTarget || own.length === 0) return null;
+  const owner = own[0]!.owner;
+  const cap = railCapacity(state, owner), used = railUsed(state, owner);
+  return (
+    <button
+      title={`Strategic redeployment: the divisions load (1 day), travel off the map through friendly territory and unload (1 day). Rail capacity ${used} / ${cap}; others wait for a train. Ctrl + right-click (Alt/Option + right-click on a Mac) also orders it.`}
+      onClick={() =>
+        onPickTarget((place) => {
+          for (const u of own) onOrder({ type: "railMove", unitId: u.id, target: place });
+        }, "the destination for the redeployment by rail (a province you control)")
+      }
+    >
+      By rail…
+    </button>
   );
 }
 
@@ -451,6 +471,7 @@ export function UnitPanel({
         </button>
         <EmbarkButton state={state} you={you} units={units} onOrder={onOrder} />
         <ParadropButton state={state} you={you} units={units} onOrder={onOrder} onPickTarget={onPickTarget} />
+        <RailButton state={state} you={you} units={units} onOrder={onOrder} onPickTarget={onPickTarget} />
       </div>
       {onArrival && arrival && units.some((u) => canCommand(state, you, u.owner)) && (
         <ArrivalPicker state={state} arrival={arrival} several={units.filter((u) => canCommand(state, you, u.owner)).length > 1} onChange={onArrival} />
@@ -708,6 +729,7 @@ export function ProvincePanel({
           <p className="sidenote">River towards {p.rivers!.map((r) => state.provinces[r]?.name ?? r).join(", ")} – attacks across it are weakened.</p>
         )}
 
+        <RailwaySection state={state} you={you} provinceId={provinceId} onOrder={onOrder} />
         {p.owner === you && p.controller === you && <BuildSection state={state} you={you} provinceId={provinceId} onOrder={onOrder} />}
 
         {battle && (
@@ -771,6 +793,75 @@ export function ProvincePanel({
 }
 
 /** Provinsbyggen: befästning, infrastruktur och industri, med pris och vad som redan står i kön. */
+/**
+ * Järnväg och industri i provinsen: spårvidd och spårbyte, tåg på väg hit, pågående evakuering
+ * och ordern att evakuera industrin.
+ */
+function RailwaySection({ state, you, provinceId, onOrder }: { state: GameState; you: NationTag; provinceId: string; onOrder: (o: Order) => void }) {
+  const p = state.provinces[provinceId]!;
+  const [dest, setDest] = useState("");
+  const gauge = p.gauge ?? "standard";
+  const mismatch = gaugeMismatch(state, p, p.controller);
+  const regauge = state.regauge?.[provinceId];
+  const arriving = Object.values(state.railTransit ?? {}).filter((t) => t.to === provinceId);
+  const evacs = (state.evacuations ?? []).filter((e) => e.from === provinceId || e.to === provinceId);
+  const mine = p.owner === you && p.controller === you;
+  const amount = mine ? evacuable(state, provinceId) : 0;
+  const targets = useMemo(() => {
+    if (!mine || amount < MIN_EVACUATION) return [];
+    return Object.values(state.provinces)
+      .filter((q) => q.id !== provinceId && q.owner === you && q.controller === you && q.core === you)
+      .map((q) => ({ q, km: distanceKm(state, p, q) }))
+      .sort((a, b) => b.km - a.km)
+      .slice(0, 40);
+  }, [state.provinces, provinceId, you, mine, amount]);
+  const gaugeName = { standard: "standard gauge", broad: "broad (Russian) gauge", iberian: "Iberian gauge" }[gauge];
+  const err = dest ? evacuationBlocker(state, you, provinceId, dest) : "Choose a destination";
+  if (!mismatch && !regauge && arriving.length === 0 && evacs.length === 0 && amount < MIN_EVACUATION) return null;
+  return (
+    <div className="railsection">
+      {(mismatch || regauge) && <p className="sidenote" title="Trains run at a fifth of the speed on the wrong gauge, and supply in occupied land suffers until the tracks are converted (20 days, outward from provinces with the right gauge)">
+        Railway: {gaugeName}
+        {mismatch && <span className="lossy"> – wrong gauge for {state.nations[p.controller]?.name ?? p.controller}</span>}
+        {regauge && ` · converting ${Math.round(regauge.progress * 100)}%`}
+      </p>}
+      {arriving.length > 0 && (
+        <p className="sidenote">
+          Arriving by rail: {arriving.length} division{arriving.length === 1 ? "" : "s"}, the first {tickLabel(state, Math.min(...arriving.map((t) => t.arriveTick)))}
+        </p>
+      )}
+      {evacs.map((e) => (
+        <p key={e.id} className="sidenote">
+          {e.from === provinceId
+            ? `Evacuating industry to ${state.provinces[e.to]?.name ?? e.to}: ${e.remaining > 0 ? `${r1(e.remaining)} IC still to dismantle` : "dismantled"}`
+            : `Industry from ${state.provinces[e.from]?.name ?? e.from} restarting here`}
+          {e.shipments.length > 0 && ` · ${r1(e.shipments.reduce((s2, x) => s2 + x.ic - x.applied, 0))} IC on the way or restarting`}
+          {e.from === provinceId && e.remaining > 0 && e.owner === you && (
+            <button className="small" onClick={() => onOrder({ type: "cancelEvacuation", id: e.id })}>
+              Stop
+            </button>
+          )}
+        </p>
+      ))}
+      {amount >= MIN_EVACUATION && targets.length > 0 && (
+        <div className="evacuate" title={`Dismantle ${r1(amount)} IC over ${Math.round(DISMANTLE_DAYS / (state.nations[you]?.evacuationSpeed ?? 1))} days; ${Math.round(TRANSIT_LOSS * 100)}% is lost on the way, the rest restarts at the destination over ${Math.round(RESTART_DAYS / (state.nations[you]?.evacuationSpeed ?? 1))} days. Uses one place of rail capacity while dismantling.`}>
+          <select value={dest} onChange={(e) => setDest(e.target.value)}>
+            <option value="">Evacuate {r1(amount)} IC to…</option>
+            {targets.map(({ q, km }) => (
+              <option key={q.id} value={q.id}>
+                {q.name} ({r1(q.industry ?? 0.5)} IC, {Math.round(km)} km)
+              </option>
+            ))}
+          </select>
+          <button className="small" disabled={!!err} title={err ?? undefined} onClick={() => { onOrder({ type: "evacuateIndustry", province: provinceId, to: dest }); setDest(""); }}>
+            Evacuate
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function BuildSection({ state, you, provinceId, onOrder }: { state: GameState; you: NationTag; provinceId: string; onOrder: (o: Order) => void }) {
   const queue = state.economy?.[you]?.queue ?? [];
   const kinds: { kind: BuildingKind; label: string; help: string }[] = [

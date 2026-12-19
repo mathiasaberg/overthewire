@@ -629,6 +629,12 @@ FACTIONS = [
 # Etiopien och Albanien; Japan efter kriget i Kina; Sovjet efter gränskrigen i öst.
 BELLIGERENCE = {"GER": 40, "ITA": 25, "JAP": 30, "SOV": 10}
 
+# Spårvidd (railway.ts): rysk bred spårvidd och iberisk.
+GAUGE = {"SOV": "broad", "FIN": "broad", "EST": "broad", "LAT": "broad", "LIT": "broad", "MON": "broad", "TAN": "broad",
+         "SPA": "iberian", "POR": "iberian"}
+# Evakuering av industri: Sovjets evakueringsråd 1941 (evacuation.ts).
+EVACUATION_SPEED = {"SOV": 1.5}
+
 # Historiska anspråk (design-diplomati-2 § 6): provinser som kan krävas med diplomati.
 CLAIMS = {
     # Korridoren, Posen och Övre Schlesien; Elsass-Lothringen.
@@ -1035,6 +1041,11 @@ def main():
             n["belligerence"] = BELLIGERENCE[t]
         else:
             n.pop("belligerence", None)
+        for key, table in (("gauge", GAUGE), ("evacuationSpeed", EVACUATION_SPEED)):
+            if t in table:
+                n[key] = table[t]
+            else:
+                n.pop(key, None)
         if t in CLAIMS:
             n["claims"] = CLAIMS[t]
         else:
