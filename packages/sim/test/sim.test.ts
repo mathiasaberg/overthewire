@@ -1624,6 +1624,17 @@ describe("flottan: grund", () => {
     return s;
   }
 
+  it("patrull i hamn går ut mot en fiende som upptäcks i zonen utanför", () => {
+    const s = navalState();
+    const f = Object.values(s.fleets!)[0]!;
+    f.mission = "patrol";
+    s.wars = [["GER", "POL"]];
+    s.humanNations = ["GER", "POL"];
+    newFleet(s, "POL", "Polish", "S1", "x", [{ id: "p1", type: "destroyer", name: "ORP Burza", strength: 100, org: 30 }]);
+    const events = run(s, 48);
+    expect(events.some((e) => e.type === "seaBattleStarted")).toBe(true);
+  });
+
   it("flottan går över havet till en zon inom räckvidd, inte in i fientliga eller baslösa hamnar", () => {
     const s = navalState();
     const f = Object.values(s.fleets!)[0]!;

@@ -10,7 +10,7 @@ import { IncomingPeace, PeaceDialog } from "./PeaceDialog.js";
 import { formatManpower, ProductionPanel } from "./ProductionPanel.js";
 import { TradePanel } from "./TradePanel.js";
 import { MapCanvas } from "./map/MapCanvas.js";
-import { useGame, type ChatEntry, type LogEntry } from "./useGame.js";
+import { DEFAULT_POPUPS, LOG_CATEGORIES, useGame, type ChatEntry, type LogCategory, type LogEntry } from "./useGame.js";
 
 export function App() {
   const game = useGame();
@@ -486,7 +486,48 @@ function EventLog({
 }) {
   const [open, setOpen] = useState(false);
   useEscape(open, closeMenu(setOpen));
-  const [tab, setTab] = useState<"events" | "chat">("events");
+  const [tab, setTab] = useState<"events" | "chat" | "popups">("events");
+  // Vilka typer av händelser som också visas som popup (sparas i webbläsaren).
+  const [popupCats, setPopupCats] = useState<LogCategory[]>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem("otw.logPopups") ?? "null");
+      return Array.isArray(v) ? v : DEFAULT_POPUPS;
+    } catch {
+      return DEFAULT_POPUPS;
+    }
+  });
+  const togglePopup = (c: LogCategory) =>
+    setPopupCats((cur) => {
+      const next = cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c];
+      try {
+        localStorage.setItem("otw.logPopups", JSON.stringify(next));
+      } catch {
+        /* privat läge: valet gäller bara den här sessionen */
+      }
+      return next;
+    });
+  // Popupnotiser för nya poster av de valda typerna; försvinner efter åtta sekunder.
+  const [popups, setPopups] = useState<LogEntry[]>([]);
+  const lastSeen = useRef<number>(entries[0]?.id ?? 0);
+  useEffect(() => {
+    const fresh = entries.filter((e) => e.id > lastSeen.current && e.cat && popupCats.includes(e.cat));
+    if (entries[0]) lastSeen.current = Math.max(lastSeen.current, entries[0].id);
+    if (fresh.length === 0) return;
+    setPopups((p) => [...fresh.slice(0, 4).reverse(), ...p].slice(0, 4));
+    const ids = new Set(fresh.map((e) => e.id));
+    const t = setTimeout(() => setPopups((p) => p.filter((e) => !ids.has(e.id))), 8000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entries]);
+  const popupView = popups.length > 0 && (
+    <div className="logpopups">
+      {popups.map((e) => (
+        <div key={e.id} className={`logpopup ${e.tone}`} onClick={() => setPopups((p) => p.filter((x) => x.id !== e.id))} title="Click to dismiss">
+          <span className="logdate">{shortDate(startDate, e.tick)}</span> {e.text}
+        </div>
+      ))}
+    </div>
+  );
   const [text, setText] = useState("");
   const [seenChat, setSeenChat] = useState(0);
   const unread = open && tab === "chat" ? 0 : chat.filter((c) => c.id > seenChat).length;
@@ -494,8 +535,10 @@ function EventLog({
     if (open && tab === "chat" && chat[0]) setSeenChat(chat[0].id);
   }, [open, tab, chat]);
   if (!open) {
-    if (entries.length === 0 && chat.length === 0) return null;
+    if (entries.length === 0 && chat.length === 0) return popupView || null;
     return (
+      <>
+      {popupView}
       <div className="eventlog" onClick={() => setOpen(true)} title="Open the log">
         {entries.slice(0, 3).map((e) => (
           <div key={e.id} className={`logentry ${e.tone} ${tick - e.tick > 48 ? "old" : ""}`}>
@@ -508,6 +551,7 @@ function EventLog({
           </div>
         )}
       </div>
+      </>
     );
   }
   const send = () => {
@@ -525,11 +569,23 @@ function EventLog({
         <button className={tab === "chat" ? "active" : ""} onClick={() => setTab("chat")}>
           Chat{unread > 0 ? ` (${unread})` : ""}
         </button>
+        <button className={tab === "popups" ? "active" : ""} onClick={() => setTab("popups")} title="Choose which events also pop up on the map">
+          Popups
+        </button>
         <button className="closex" onClick={() => setOpen(false)} aria-label="Close the log">
           ×
         </button>
       </div>
-      {tab === "events" ? (
+      {tab === "popups" ? (
+        <div className="loglist">
+          <p className="prodnote">Everything goes to the log. Ticked kinds of events also pop up on the map for a few seconds.</p>
+          {LOG_CATEGORIES.map((c) => (
+            <label key={c.id} className="popupcat">
+              <input type="checkbox" checked={popupCats.includes(c.id)} onChange={() => togglePopup(c.id)} /> {c.name}
+            </label>
+          ))}
+        </div>
+      ) : tab === "events" ? (
         <div className="loglist">
           {entries.length === 0 && <p className="prodnote">Nothing has happened yet.</p>}
           {entries.map((e) => (
@@ -569,7 +625,7 @@ function EventLog({
 
 function shortDate(startDate: string, tick: number) {
   const d = dateAt(startDate, tick);
-  return `${d.day}/${d.month}`;
+  return `${d.day}/${d.month} ${String(d.hour).padStart(2, "0")}:00`;
 }
 
 /** Stabil stängfunktion för useEscape (setOpen ändras aldrig). */

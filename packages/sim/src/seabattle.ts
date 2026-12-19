@@ -11,6 +11,9 @@
  *   × slump 0,5–1,5. Skadan delas med målets sjöförsvar. Styrka 0 sänker flottiljen.
  * - **Reträtt:** en flotta vars organisation är under 15 % drar sig tillbaka mot sin bas och
  *   deltar inte i nya slag förrän den nått hamn. Slaget slutar när en sida saknar flottor kvar.
+ * - **Utfall från hamn:** en flotta i vänlig hamn med uppdraget patrull (och minst halv
+ *   organisation) som upptäcker en fientlig flotta i en havszon intill hamnen går ut och anfaller.
+ *   Upptäckten räknas som till sjöss (kustbevakningen hjälper inte mer än fartygen själva).
  * - **Återhämtning:** organisation +2/h i vänlig hamn, +0,5/h till sjöss utanför strid.
  *   Reparation i vänlig marinbas: styrka +2 % + 0,3 % per basnivå och dag.
  */
@@ -213,9 +216,39 @@ function detect(state: GameState, events: { push(e: SeaEvent): unknown }) {
   }
 }
 
+/** Lägsta organisation (andel) för att gå ut från hamn mot en upptäckt fiende. */
+export const PORT_SORTIE_ORG = 0.5;
+
+/**
+ * Patrullerande flottor i hamn går ut mot fiender de upptäcker i havszonerna intill hamnen.
+ * Flottan får en väg till zonen; slaget börjar när den är där och upptäcker fienden igen.
+ */
+function sortie(state: GameState) {
+  for (const id of Object.keys(state.fleets ?? {}).sort()) {
+    const f = state.fleets![id]!;
+    if (f.mission !== "patrol" || f.retreating || f.path.length > 0 || isSeaZone(state, f.location) || live(f).length === 0) continue;
+    if (fleetSeaAttack(state, f) <= 0 || fleetOrg(state, f) < PORT_SORTIE_ORG) continue;
+    for (const z of Object.keys(state.seaZones ?? {}).sort()) {
+      const zone = state.seaZones![z]!;
+      if (!zone.coasts.includes(f.location)) continue;
+      const foe = Object.values(state.fleets!)
+        .filter((e) => e.location === z && !e.retreating && live(e).length > 0 && atWar(state, f.owner, e.owner))
+        .sort((a, b) => a.id.localeCompare(b.id))
+        .find((e) => wantsBattle(state, f, e) && nextRandom(state) < detectChance(state, f, e));
+      if (!foe) continue;
+      const path = findSeaPath(state, f, z);
+      if (!path) continue;
+      f.path = path;
+      f.progress = 0;
+      break;
+    }
+  }
+}
+
 /** Varje timme: upptäckt, strid, sänkningar, reträtter och slagens slut. */
 export function resolveSeaBattles(state: GameState, events: { push(e: SeaEvent): unknown }) {
   if (!state.fleets) return;
+  sortie(state);
   detect(state, events);
   for (const zone of Object.keys(state.seaBattles ?? {}).sort()) {
     const b = state.seaBattles![zone]!;

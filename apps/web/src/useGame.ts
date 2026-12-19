@@ -33,6 +33,37 @@ export interface LogEntry {
   text: string;
   /** "good" = bra för spelaren, "bad" = dåligt, "info" = neutralt. */
   tone: "good" | "bad" | "info";
+  /** Typ av händelse (för valet popup eller bara logg). */
+  cat?: LogCategory;
+}
+
+/** Typer av händelser i loggen; spelaren väljer vilka som också visas som popup. */
+export type LogCategory = "war" | "land" | "naval" | "air" | "production" | "research" | "economy" | "logistics" | "other";
+export const LOG_CATEGORIES: { id: LogCategory; name: string }[] = [
+  { id: "war", name: "War and diplomacy" },
+  { id: "land", name: "Land combat" },
+  { id: "naval", name: "Naval" },
+  { id: "air", name: "Air" },
+  { id: "production", name: "Production" },
+  { id: "research", name: "Research" },
+  { id: "economy", name: "Trade and industry" },
+  { id: "logistics", name: "Railways" },
+  { id: "other", name: "Other" },
+];
+/** Standard: krig och diplomati som popup, resten bara i loggen. */
+export const DEFAULT_POPUPS: LogCategory[] = ["war"];
+
+/** Vilken typ en simhändelse hör till. */
+export function categoryOf(type: string): LogCategory {
+  if (/^(warDeclared|faction|diplo|influenced|puppet|nationLiberated|nationAnnexed|peace|pact|guarantee|access|controlChanged|unitsLent|unitsRecalled|blueprintGiven|capitulated|eventResolved)/.test(type)) return "war";
+  if (/^(battle|unitDestroyed|unitRetreated|provinceCaptured|provinceTransferred|attackStalled|airdrop)/.test(type)) return "land";
+  if (/^(seaBattle|ship|fleet)/.test(type)) return "naval";
+  if (/^(air|wing)/.test(type)) return "air";
+  if (/^(unitDeployed|buildingCompleted)/.test(type)) return "production";
+  if (/^tech/.test(type)) return "research";
+  if (/^(trade|evacuation)/.test(type)) return "economy";
+  if (/^rail/.test(type)) return "logistics";
+  return "other";
 }
 
 export interface ChatEntry {
@@ -335,7 +366,12 @@ export function useGame(): GameView {
               }
             }
             if (results.length) setDiploResults((r) => [...r, ...results]);
-            const entries = msg.events.flatMap((e) => describe(next, s, youRef.current, e) ?? []).reverse();
+            const entries = msg.events
+              .flatMap((e) => {
+                const x = describe(next, s, youRef.current, e);
+                return x ? [{ ...x, cat: categoryOf(e.type) }] : [];
+              })
+              .reverse();
             if (entries.length) setLog((l) => [...entries, ...l].slice(0, LOG_MAX));
             break;
           }

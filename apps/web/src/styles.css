@@ -549,6 +549,9 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 }
 .sidehead button { min-height: 34px; min-width: 34px; padding: 0 8px; background: #efe6cf; }
 .sidehead .collapse { font-size: 16px; padding: 0; }
+/* Landsnamnet i rubriken är en länk, inte en knapp: ljus text på den mörka rubriken. */
+.sidehead .nationlink { min-height: 0; min-width: 0; padding: 0; background: none; border: 0; color: #efe6cf; }
+.sidehead .nationlink:hover { color: #e8c547; background: none; }
 .sidetitle { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; cursor: default; }
 .sidetitle strong { font-size: 1.1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sidetitle > span { font-size: 0.85em; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -608,16 +611,16 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 @media (max-width: 799px) { .sidepanel.collapsed .sidebody { display: none; } }
 @media (min-width: 800px) {
   .sidepanel {
-    left: 0; top: 0; bottom: 0; right: auto; width: 300px; max-height: none; background: #efe6cf;
+    left: 0; top: 0; bottom: 0; right: auto; width: 360px; max-height: none; background: #efe6cf;
     border-width: 0 2px 0 0; border-radius: 0; box-shadow: 4px 0 14px rgba(0, 0, 0, 0.3);
   }
   .sidepanel .collapse { display: none; }
   /* Det som annars ligger i vänsterkanten flyttar åt höger när panelen är öppen. */
-  .mainarea:has(.sidepanel) .eventlog, .mainarea:has(.sidepanel) .logwindow { left: 308px; }
-  .mapwrap:has(.sidepanel) .maptools, .mapwrap:has(.sidepanel) .supplylegend { left: 308px; }
-  .mapwrap:has(.sidepanel) .unitview, .mapwrap:has(.sidepanel) .battleview { left: 312px; right: auto; }
-  .mainarea:has(.sidepanel) > .prodpanel { left: 312px; width: min(520px, calc(100% - 324px)); }
-  .game.bigpanels .mainarea:has(.sidepanel) > .mainpanel { left: 312px; width: auto; }
+  .mainarea:has(.sidepanel) .eventlog, .mainarea:has(.sidepanel) .logwindow { left: 368px; }
+  .mapwrap:has(.sidepanel) .maptools, .mapwrap:has(.sidepanel) .supplylegend { left: 368px; }
+  .mapwrap:has(.sidepanel) .unitview, .mapwrap:has(.sidepanel) .battleview { left: 372px; right: auto; }
+  .mainarea:has(.sidepanel) > .prodpanel { left: 372px; width: min(520px, calc(100% - 384px)); }
+  .game.bigpanels .mainarea:has(.sidepanel) > .mainpanel { left: 372px; width: auto; }
 }
 
 /* --- Arméer och generaler -------------------------------------------------- */
@@ -874,3 +877,12 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 
 /* Handel med spelare. */
 .playertrade { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 10px; }
+
+/* Popupnotiser från loggen (valda typer av händelser). */
+.logpopups { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); z-index: 12; display: flex; flex-direction: column; gap: 6px; width: min(560px, calc(100% - 24px)); pointer-events: none; }
+.logpopup { pointer-events: auto; cursor: pointer; padding: 8px 12px; background: rgba(43, 42, 36, 0.94); color: #f3ecd6; border-left: 5px solid #b9ad8c; border-radius: 3px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35); animation: popin 0.2s ease-out; }
+.logpopup.good { border-left-color: #6f9a4f; }
+.logpopup.bad { border-left-color: #c0513b; }
+.logpopup .logdate { opacity: 0.7; margin-right: 4px; }
+@keyframes popin { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.popupcat { display: block; margin: 6px 0; }
