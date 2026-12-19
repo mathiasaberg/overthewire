@@ -1,3 +1,4 @@
+import { GenBadge } from "./generation.js";
 import { useState } from "react";
 import { canCommand, MISSIONS_BY_ROLE, allied, MISSION_NAMES, MAX_MISSION_DAYS, airTypeOf, baseCapacityFactor, missionBlocker, wingsAt, type AirMissionType, type GameState, type NationTag, type Order, type Wing } from "@otw/sim";
 import { placeName } from "./FleetPanel.js";
@@ -123,6 +124,7 @@ export function AirPanel({
                 <span className={`shiprole air-${t?.role ?? "fighter"}`} title={t?.name}>
                   {t?.short ?? "?"}
                 </span>
+                <GenBadge state={state} you={you} owner={w.owner} type={w.type} model={w.model} />
                 {t && <img className="shipsil planesil" src={planeSpriteUrl(t.id)} alt="" />}
                 <button className="linkbtn shipname" onClick={() => onSelect([w.id])} title={status(state, w)}>
                   {w.name}

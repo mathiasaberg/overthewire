@@ -1,4 +1,5 @@
-import { canCommand, modelName, modelOf, seaBattleSides, shipTypeOf, type Fleet, type GameState, type NationTag, type Ship, type ShipType } from "@otw/sim";
+import { GenBadge } from "./generation.js";
+import { allied, unitModelLabel, canCommand, seaBattleSides, shipTypeOf, type Fleet, type GameState, type NationTag, type Ship, type ShipType } from "@otw/sim";
 import { placeName } from "./FleetPanel.js";
 import { shipSpriteUrl } from "./shipSprites.js";
 import { Meter } from "./UnitView.js";
@@ -82,15 +83,12 @@ export function ShipView({ state, you, shipId, onClose }: { state: GameState; yo
         <span className="shipviewsil" style={{ borderColor: nation?.color ?? "#777" }}>
           <img src={shipSpriteUrl(t.id)} alt="" />
         </span>
+        <GenBadge state={state} you={you} owner={fleet.owner} type={ship.type} model={ship.model} />
         {ship.name}
       </h2>
       <p className="prodnote">
         {t.name} · {nation?.name} · {fleet.name} · {placeName(state, fleet.location)}
-        {(() => {
-          const lvl = modelOf(state, { owner: fleet.owner, type: ship.type, model: ship.model });
-          const n = modelName(state, ship.type, lvl);
-          return n ? ` · ${n}` : "";
-        })()}
+        {(own || allied(state, you, fleet.owner)) && ` · ${unitModelLabel(state, { owner: fleet.owner, type: ship.type, model: ship.model })}`}
       </p>
 
       <div className="unitnow">

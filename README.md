@@ -113,6 +113,8 @@ Nationer utan mänsklig spelare styrs av en enkel AI (`packages/sim/src/ai.ts`).
 
 ## Enheter och strid
 
+- **Generation:** egna och allierades divisioner, fartyg och flygflottiljer visar ett märke med romersk siffra (I för grundmodellen, II för den första modelltekniken och så vidare, som i HoI2) i listor och vyer. Titeln visar modellens namn (t.ex. "Battleship 1936"); rött märke = äldre än nationens senaste modell. Divisionslistan visar också modellnamnet under divisionens namn.
+
 Stridsmodellen liknar HoI2 (se `plan/design-enheter-strid.md` i projektet):
 
 - **Värden:** mjuk och hård attack (eld mot mjuka och hårda mål), försvar (minskar förlusterna när man försvarar), tålighet (när man anfaller), mjukhet (andel mjukt mål), organisation, moral (organisationens återhämtning), fart och förbrukning. Divisionstyperna ligger i `packages/data/unit_types.json`.

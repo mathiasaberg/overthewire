@@ -1,3 +1,4 @@
+import { GenBadge } from "./generation.js";
 import { symbolOf, WeatherIcon } from "./weatherSymbols.js";
 import { allied, modelLabel, canCommand,
   weatherAt,
@@ -102,6 +103,7 @@ export function UnitView({
       </button>
       <h2 className="unithead">
         <SymbolIcon symbol={base.symbol} color={state.nations[u.owner]?.color ?? "#777"} />
+        <GenBadge state={state} you={you} owner={u.owner} type={u.type} model={u.model} />
         {u.name}
       </h2>
       <p className="prodnote">

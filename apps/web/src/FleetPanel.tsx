@@ -1,3 +1,4 @@
+import { GenBadge } from "./generation.js";
 import { shipSpriteUrl } from "./shipSprites.js";
 import { canCommand,
   allied,
@@ -251,6 +252,7 @@ function FleetDetails({ state, you, fleet, onOrder, onShipDetails, onSeaBattle }
               <span className={`shiprole r-${t?.role ?? "screen"}`} title={t?.name}>
                 {t?.short ?? "?"}
               </span>
+              <GenBadge state={state} you={you} owner={fleet.owner} type={s.type} model={s.model} />
               {t && <img className="shipsil" src={shipSpriteUrl(t.id)} alt="" />}
               <span className="shipname" title={t?.name}>
                 {s.name}

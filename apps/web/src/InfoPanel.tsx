@@ -1,3 +1,4 @@
+import { GenBadge } from "./generation.js";
 import { NationLink } from "./NationDialog.js";
 import { ArrivalPicker, tickLabel, type Arrival } from "./arrival.js";
 import { SYMBOL_NAMES, symbolOf, WeatherIcon } from "./weatherSymbols.js";
@@ -1006,6 +1007,7 @@ export function UnitChips({
               <SymbolIcon symbol={t?.symbol ?? "infantry"} color={state.nations[u.owner]?.color ?? "#777"} />
               <span className="chiptext">
                 <span className="chipname">
+                  <GenBadge state={state} you={you} owner={u.owner} type={u.type} model={u.model} />
                   {known ? u.name : (state.unitTypes[u.type]?.name ?? "Division")}
                   {known && brigade && (
                     <span className="chipbrigade" title={brigade.name}>
