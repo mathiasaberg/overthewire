@@ -841,11 +841,14 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .nline { display: grid; grid-template-columns: 120px 1fr; gap: 8px; }
 .nlabel { font-weight: bold; font-size: 0.9em; }
 .nactions { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.nactions li { display: grid; grid-template-columns: 210px 52px 1fr; align-items: center; gap: 8px; }
+.nactions li { display: grid; grid-template-columns: 230px auto; justify-content: start; align-items: center; gap: 8px; }
 .nactions li button { text-align: left; }
-.nactions li.blocked .nnote { color: #8a3a2a; }
+.nactions li.blocked { cursor: help; }
+.nactions li.blocked button { pointer-events: none; }
 .ncost { font-size: 0.85em; color: #5b5546; text-align: right; }
 .nnote { font-size: 0.85em; color: #5b5546; }
+.dpointsline { margin: 2px 0 8px; font-size: 1.05em; }
+.dpointsline strong { font-size: 1.15em; }
 .dpoints { font-size: 0.75em; font-weight: normal; color: #5b5546; margin-left: 8px; }
 .eventdialog.diploresult.good h2 { color: #3d6a2c; }
 .eventdialog.diploresult.bad h2 { color: #8a3a2a; }

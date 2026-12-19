@@ -46,6 +46,7 @@ uniform ivec2 uTerrainSize;
 uniform float uZoom;         // skärmpixlar per kartpixel
 uniform vec3 uUrban[32];     // stadskärnor: x, y, radie (kartpixlar)
 uniform int uUrbanCount;
+uniform float uTerrainTint;  // 1 = terrängens färgton; 0 = bara mönstret (kartläget Weather: markens färg ska synas)
 in vec2 vTex;
 in vec2 vWorld;
 out vec4 outColor;
@@ -98,7 +99,7 @@ vec3 paintTerrain(vec3 col, int t, vec2 w) {
   // Mönstret syns från medelzoom; färgtonen tonas ner när man zoomar ut, så att
   // utzoomade länder behåller sin politiska färg i stället för att bli mörkare.
   float detail = smoothstep(0.16, 0.42, uZoom);
-  float tint = 0.25 + 0.75 * smoothstep(0.14, 0.4, uZoom);
+  float tint = (0.25 + 0.75 * smoothstep(0.14, 0.4, uZoom)) * uTerrainTint;
   if (t == T_FOREST) {
     col *= mix(vec3(1.0), vec3(0.88, 0.94, 0.82), tint);
     const float S = 15.0;
@@ -144,7 +145,7 @@ vec3 paintTerrain(vec3 col, int t, vec2 w) {
 /** Urban terräng: gråare ton och ett oregelbundet kvartersmönster. */
 vec3 paintUrban(vec3 col, vec2 w) {
   float detail = smoothstep(0.16, 0.42, uZoom);
-  float tint = 0.25 + 0.75 * smoothstep(0.14, 0.4, uZoom);
+  float tint = (0.25 + 0.75 * smoothstep(0.14, 0.4, uZoom)) * uTerrainTint;
   // Täthet: hög i stadskärnan, glesnar utåt med en ojämn (brusig) kant.
   float dens = 0.0;
   for (int i = 0; i < 32; i++) {
@@ -199,7 +200,7 @@ void main() {
   int meA = int(round(me.a * 255.0));
   int myNation = meA & 63;
   vec3 paper = vec3(0.86, 0.82, 0.70);
-  vec3 col = mix(paper, me.rgb, 0.78) + grain;
+  vec3 col = mix(paper, me.rgb, uTerrainTint > 0.5 ? 0.78 : 0.95) + grain;
   col = (meA & 64) != 0 ? paintUrban(col, wpos) : paintTerrain(col, terrainAt(wpos), wpos);
   // Ockupation: diagonala ränder i ockupantens färg över ägarens. Ränderna sitter fast i
   // kartkoordinater (flyttar inte vid panorering) och behåller ungefär samma bredd på skärmen.
@@ -287,7 +288,7 @@ export class MapRenderer {
     this.program = prog;
     for (const u of [
       "uSelected", "uIds", "uLookup", "uStep", "uTexSize", "uTileOrigin", "uTileSize", "uCenter", "uScale", "uTerrain",
-      "uTerrainScale", "uTerrainSize", "uZoom", "uUrban", "uUrbanCount", "uWorldW", "uTexScale", "uTexMargin", "uLine", "uStripes", "uLandBorders",
+      "uTerrainScale", "uTerrainSize", "uZoom", "uUrban", "uUrbanCount", "uTerrainTint", "uWorldW", "uTexScale", "uTexMargin", "uLine", "uStripes", "uLandBorders",
     ]) {
       this.uniforms[u] = gl.getUniformLocation(prog, u);
     }
@@ -328,6 +329,8 @@ export class MapRenderer {
   private stripeTex: WebGLTexture;
   /** Ritar shadern landgränserna (true) eller görs det med vektorer ovanpå (false)? */
   landBorders = true;
+  /** Terrängens färgton (av i kartläget Weather, där mönstren räcker). */
+  terrainTint = true;
   private stripeData: Uint8Array;
 
   /** Indexdata (RG8) till en ny textur i ett svep (för översikten, som är liten). */
@@ -455,6 +458,7 @@ export class MapRenderer {
     gl.bindTexture(gl.TEXTURE_2D, this.stripeTex);
     gl.uniform1i(u.uStripes!, 3);
     gl.uniform1i(u.uLandBorders!, this.landBorders ? 1 : 0);
+    gl.uniform1f(u.uTerrainTint!, this.terrainTint ? 1 : 0);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.lookupTex);
 

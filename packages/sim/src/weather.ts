@@ -207,7 +207,8 @@ function stepWeather(state: GameState) {
     else if (w === "clear") wet -= r.climate === "desert" || r.climate === "mediterranean" ? 3 : 2;
     // Sommaren torkar upp marken (utom i tropikerna och monsunen).
     if (m >= 5 && m <= 9 && r.climate !== "tropical" && r.climate !== "monsoon") wet -= 1;
-    if (r.climate === "continental" && (m === 4 || m === 10)) wet += 1.5; // rasputitsa
+    // Rasputitsa: snösmältning och höstregn gör vägarna bottenlösa – men bara där det faktiskt regnar.
+    if (r.climate === "continental" && (m === 4 || m === 10)) wet += w === "rain" || w === "storm" ? 1.5 : w === "overcast" ? 0.5 : 0;
     if (r.climate === "desert") wet = Math.min(wet, 2);
     let snow = r.snow;
     if (cold) snow += (w === "snow" ? 2 : w === "blizzard" ? 4 : 0) - (r.climate === "temperate" ? 1 : 0);
@@ -238,41 +239,84 @@ export function weatherAt(state: GameState, place: ProvinceId | { lat?: number; 
   return id ? (state.weather[id] ?? null) : null;
 }
 
-/** Markens tillstånd i regionen. */
-export function groundOf(r: RegionWeather): Ground {
+/**
+ * Lokal väta: regionens väta varierar inom regionen. Sankmark och skog håller vatten, höjder och
+ * städer dränerar, och regnet faller fläckvis (brus i rutor om 2° som skiftar var tredje dag).
+ * Därför blir leran fläckig i stället för att täcka hela regionen.
+ */
+const TERRAIN_WET: Record<string, number> = { marsh: 1.5, jungle: 1, forest: 0.5, plains: 0, hills: -1, urban: -1.5, mountain: -2, desert: -3 };
+/** Hur mycket regnfläckarna höjer eller sänker vätan (±). */
+export const LOCAL_WET_NOISE = 2.5;
+const NOISE_CELL = 2;
+const NOISE_DAYS = 3;
+
+function hash3(x: number, y: number, t: number): number {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(t | 0, 2147483647);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return ((h >>> 0) / 4294967295) * 2 - 1;
+}
+
+/** Mjukt brus −1…1 över läge och tid (bilinjärt i rummet, linjärt mellan perioder). */
+function patchNoise(lat: number, lon: number, day: number): number {
+  const gx = lon / NOISE_CELL, gy = lat / NOISE_CELL, gt = day / NOISE_DAYS;
+  const x0 = Math.floor(gx), y0 = Math.floor(gy), t0 = Math.floor(gt);
+  const fx = gx - x0, fy = gy - y0, ft = gt - t0;
+  const sm = (f: number) => f * f * (3 - 2 * f);
+  const at = (t: number) => {
+    const a = hash3(x0, y0, t), b = hash3(x0 + 1, y0, t), c = hash3(x0, y0 + 1, t), d = hash3(x0 + 1, y0 + 1, t);
+    const u = sm(fx), v = sm(fy);
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+  };
+  return at(t0) * (1 - ft) + at(t0 + 1) * ft;
+}
+
+/** Vätan i en viss provins: regionens väta plus terräng och regnfläckar. */
+export function localWet(state: GameState, r: RegionWeather, p: { lat?: number; lon?: number; terrain?: string }): number {
+  if (p.lat === undefined || p.lon === undefined) return r.wet;
+  const day = Math.floor(state.tick / 24);
+  return r.wet + (TERRAIN_WET[p.terrain ?? "plains"] ?? 0) + LOCAL_WET_NOISE * patchNoise(p.lat, p.lon, day);
+}
+
+/** Markens tillstånd i regionen (`wet` kan ersättas med en provins lokala väta). */
+export function groundOf(r: RegionWeather, wet = r.wet): Ground {
   if (r.snow >= 3) return "snow";
   if (r.cold && r.climate !== "temperate") return "frozen";
   if (r.weather === "snow" || r.weather === "blizzard") return "frozen";
-  if (r.wet >= 6 && r.climate !== "desert") return "mud";
+  if (wet >= 6 && r.climate !== "desert") return "mud";
   return "dry";
+}
+
+/** Markens tillstånd i en provins (lokal väta). */
+export function groundAt(state: GameState, p: Province): Ground | null {
+  const r = weatherAt(state, p);
+  return r ? groundOf(r, localWet(state, r, p)) : null;
 }
 
 /** Faktor på marschtiden in i provinsen (väder × mark). */
 export function weatherMoveFactor(state: GameState, to: Province): number {
   const r = weatherAt(state, to);
   if (!r) return 1;
-  return MOVE_WEATHER[r.weather] * MOVE_GROUND[groundOf(r)];
+  return MOVE_WEATHER[r.weather] * MOVE_GROUND[groundOf(r, localWet(state, r, to))];
 }
 
 /** Lera i provinsen (motoriserat och pansar fastnar mer). */
 export function isMud(state: GameState, p: Province): boolean {
-  const r = weatherAt(state, p);
-  return !!r && groundOf(r) === "mud";
+  return groundAt(state, p) === "mud";
 }
 
 /** Frusen eller snötäckt mark: floderna är frusna och inget hinder. */
 export function riversFrozen(state: GameState, p: Province): boolean {
-  const r = weatherAt(state, p);
-  if (!r) return false;
-  const g = groundOf(r);
+  const g = groundAt(state, p);
   return g === "frozen" || g === "snow";
 }
 
 /** Faktor på anfallarens eld i provinsen. */
 export function weatherAttackFactor(state: GameState, province: ProvinceId): number {
+  const p = state.provinces[province];
   const r = weatherAt(state, province);
   if (!r) return 1;
-  return ATTACK_WEATHER[r.weather] * ATTACK_GROUND[groundOf(r)];
+  return ATTACK_WEATHER[r.weather] * ATTACK_GROUND[p ? groundOf(r, localWet(state, r, p)) : groundOf(r)];
 }
 
 /** Flyguppdragens verkan över platsen (0 = inga uppdrag). */

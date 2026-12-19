@@ -97,10 +97,12 @@ export function DiplomacyPanel({
           Neutrality falls as other nations go to war and are annexed, and through events.
         </p>
         {state.diploPoints && (
-          <p className="prodnote">
-            <strong>{Math.floor(diploPointsOf(state, you))} diplomatic points</strong> (+{diploIncome(state, you).toFixed(1)} per day, up to 100). Click a nation for relations and
-            diplomatic actions.
-          </p>
+          <>
+            <p className="dpointsline" title={`+${diploIncome(state, you).toFixed(1)} per day (0.5 + IC/100), up to 100`}>
+              You have <strong>{Math.floor(diploPointsOf(state, you))}</strong> diplomatic points
+            </p>
+            <p className="prodnote">Click a nation for relations and diplomatic actions.</p>
+          </>
         )}
         {cbs.length > 0 && (
           <p className="prodnote">

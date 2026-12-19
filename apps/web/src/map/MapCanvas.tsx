@@ -25,6 +25,7 @@ import {
   zoneController,
   seaRoute,
   routeLoss,
+  groundAt,
   groundOf,
   regionOf,
   weatherAt,
@@ -828,6 +829,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
     const factionColor = new Map<string, string>();
     for (const f of state.factions ?? []) for (const m of f.members) factionColor.set(m, f.color);
     const cover = mapMode === "air" ? airCoverMap : null;
+    r.terrainTint = mapMode !== "weather";
     r.setProvinceColors((id) => {
       const p = state.provinces[id];
       if (!p) return undefined;
@@ -837,7 +839,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       }
       if (mapMode === "weather") {
         const w = weatherAt(state, p);
-        return w ? GROUND_COLOR[groundOf(w)] : "#aaa592";
+        return w ? GROUND_COLOR[groundAt(state, p) ?? groundOf(w)] : "#aaa592";
       }
       if (mapMode === "supply") {
         if (p.controller !== you) return atWar(state, you, p.controller) ? "#8a8274" : "#aaa592";

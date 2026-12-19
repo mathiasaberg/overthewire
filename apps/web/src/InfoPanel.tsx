@@ -4,6 +4,7 @@ import { SYMBOL_NAMES, symbolOf, WeatherIcon } from "./weatherSymbols.js";
 import {
   CLIMATE_NAMES,
   GROUND_NAMES,
+  groundAt,
   groundOf,
   weatherAt,
   allied,
@@ -561,7 +562,7 @@ export function ProvincePanel({
             <div title={`${CLIMATE_NAMES[wx.climate]} climate. Rain, storms, snow and mud slow movement and weaken attacks; storms and blizzards ground aircraft.`}>
               <dt>Weather</dt>
               <dd>
-                <WeatherIcon symbol={symbolOf(wx)} size={15} /> {SYMBOL_NAMES[symbolOf(wx)]} <span className="dim">· {GROUND_NAMES[groundOf(wx)]}</span>
+                <WeatherIcon symbol={symbolOf(wx)} size={15} /> {SYMBOL_NAMES[symbolOf(wx)]} <span className="dim">· {GROUND_NAMES[groundAt(state, p) ?? groundOf(wx)]}</span>
               </dd>
             </div>
           )}

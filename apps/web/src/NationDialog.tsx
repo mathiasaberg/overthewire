@@ -195,7 +195,7 @@ export function NationDialog({
     actions.push({
       name: "Influence nation",
       cost: DIPLO_COST.influence,
-      note: `Relation +${influenceGain(state, you, target)}; no answer needed`,
+      note: `Relation +${influenceGain(state, you, target)}`,
       blocker: influenceBlocker(state, you, target),
       run: () => onOrder({ type: "influence", target }),
     });
@@ -333,23 +333,23 @@ export function NationDialog({
 
       {!self && (
         <>
-          <h3>
-            Actions{" "}
-            <span className="dpoints" title={`+${diploIncome(state, you).toFixed(1)} per day (0.5 + IC/100), up to 100`}>
-              {Math.floor(diploPointsOf(state, you))} diplomatic points
-            </span>
-          </h3>
+          <h3>Actions</h3>
+          <p className="dpointsline" title={`+${diploIncome(state, you).toFixed(1)} per day (0.5 + IC/100), up to 100`}>
+            You have <strong>{Math.floor(diploPointsOf(state, you))}</strong> diplomatic points
+          </p>
           <ul className="nactions">
             {actions.map((a) => (
-              <li key={a.name} className={a.blocker ? "blocked" : ""}>
+              <li key={a.name} className={a.blocker ? "blocked" : ""} title={a.blocker ?? (a.note || undefined)}>
                 <button className="small" disabled={!!a.blocker} onClick={a.run}>
                   {a.name}
                 </button>
                 {a.cost > 0 && <span className="ncost">{a.cost} pts</span>}
-                <span className="nnote">{a.blocker ?? a.note}</span>
               </li>
             ))}
-            {!gone && <li className={war ? "" : warBlocker(state, you, target) ? "blocked" : ""}>
+            {!gone && <li
+              className={war ? "" : warBlocker(state, you, target) ? "blocked" : ""}
+              title={war ? "Offer or demand terms" : (warBlocker(state, you, target) ?? (warNote(state, you, target) || `Belligerence +20 without a casus belli; relations fall with everyone`))}
+            >
               {war ? (
                 <button className="small" onClick={() => onPeace(target)}>
                   Negotiate peace
@@ -369,10 +369,6 @@ export function NationDialog({
                   Declare war…
                 </button>
               )}
-              <span className="ncost" />
-              <span className="nnote">
-                {war ? "Offer or demand terms" : (warBlocker(state, you, target) ?? (warNote(state, you, target) || `Belligerence +20 without a casus belli; relations fall with everyone`))}
-              </span>
             </li>}
           </ul>
         </>
