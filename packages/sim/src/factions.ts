@@ -16,6 +16,17 @@
  *   garantier (garantimakten kallas in när den garanterade anfalls; gäller inte fraktionsmedlemmar).
  */
 import { addWar, atWar, hasAccess } from "./diplomacy.js";
+import {
+  BELLIGERENCE,
+  belligerenceOf,
+  changeBelligerence,
+  changeRelation,
+  diploCostBlocker,
+  payDiplo,
+  relationOf,
+  setRelation,
+  type DiploCostKind,
+} from "./relations.js";
 import { afterTerritoryChange } from "./peace.js";
 import type { DiploRequest, Faction, GameState, NationTag, Pact } from "./state.js";
 import type { SimEvent } from "./tick.js";
@@ -150,8 +161,10 @@ export function warBlocker(state: GameState, a: NationTag, b: NationTag): string
  */
 export function declareWar(state: GameState, a: NationTag, b: NationTag, events: SimEvent[], noCalls = false): boolean {
   if (state.capitulated.includes(a) || state.capitulated.includes(b)) return false;
+  const withCause = hasCasusBelli(state, a, b) || noCalls;
   if (!addWar(state, a, b)) return false;
   events.push({ type: "warDeclared", attacker: a, defender: b });
+  warRelations(state, a, b, withCause);
   if (state.casusBelli) state.casusBelli = state.casusBelli.filter(([x, y]) => !(x === a && y === b));
   // Kriget bryter pakter och garantier mellan parterna (events kan förklara krig trots pakt).
   if (state.pacts) state.pacts = state.pacts.filter((p) => !((p.a === a && p.b === b) || (p.a === b && p.b === a)));
@@ -169,6 +182,19 @@ export function declareWar(state: GameState, a: NationTag, b: NationTag, events:
   const fa = factionOf(state, a);
   if (fa && fa.leader === a) for (const m of fa.members) if (m !== a) issueCall(state, fa.id, a, m, b, false, events);
   return true;
+}
+
+/** Relationer och aggressivitet efter en krigsförklaring (design-diplomati-2 § 1). */
+function warRelations(state: GameState, a: NationTag, b: NationTag, withCause: boolean) {
+  if (!state.relations) return;
+  setRelation(state, a, b, Math.min(relationOf(state, a, b) - 150, -150));
+  const bFriends = new Set([...(factionOf(state, b)?.members ?? []), ...(state.guarantees ?? []).filter(([, t]) => t === b).map(([g]) => g)]);
+  const near = neighborNations(state, b);
+  for (const t of Object.keys(state.nations).sort()) {
+    if (t === a || t === b || state.capitulated.includes(t) || allied(state, t, a)) continue;
+    changeRelation(state, a, t, bFriends.has(t) ? -50 : near.has(t) ? -20 : -5);
+  }
+  changeBelligerence(state, a, withCause ? BELLIGERENCE.warWithCause : BELLIGERENCE.warNoCause);
 }
 
 function callValid(state: GameState, to: NationTag, enemy: NationTag): boolean {
@@ -202,28 +228,113 @@ function issueCall(
   send(state, newRequest(state, { kind: "call", from, to, faction, enemy, defensive, ...(guarantee ? { guarantee: true } : {}) }), events);
 }
 
+/** Ett skäl i AI:ns bedömning: text för spelaren och dess vikt (+ för ja, − för nej). */
+export interface DiploReason {
+  text: string;
+  value: number;
+}
+
+/**
+ * Hotas `tag` av en granne som fraktionen kan skydda det mot? En granne utanför fraktionen som är i
+ * krig med `tag`, eller en aggressiv granne (aggressivitet ≥ 25) med en relation på −50 eller sämre
+ * (så sökte Rumänien skydd mot Sovjet 1940). Att bara luta åt olika håll räcker inte.
+ */
+function threatenedBy(state: GameState, tag: NationTag, factionId: string): NationTag | null {
+  const f = factionById(state, factionId);
+  if (!f) return null;
+  for (const n of [...neighborNations(state, tag)].sort()) {
+    if (n === tag || f.members.includes(n)) continue;
+    if (atWar(state, tag, n) || (belligerenceOf(state, n) >= 25 && relationOf(state, tag, n) <= -50)) return n;
+  }
+  return null;
+}
+
+/**
+ * AI:ns bedömning av en förfrågan, som en summa av skäl (design-diplomati-2 § 3). Ja om summan är
+ * större än noll. Skälen visas för spelaren i svarsrutan.
+ */
+export function evaluate(state: GameState, r: DiploRequest): { accept: boolean; score: number; reasons: DiploReason[] } {
+  const reasons: DiploReason[] = [];
+  const add = (text: string, value: number) => {
+    if (value !== 0) reasons.push({ text, value: Math.round(value) });
+  };
+  const name = (t: NationTag) => state.nations[t]?.name ?? t;
+  const rel = relationOf(state, r.from, r.to);
+  const relText = `Relation ${rel > 0 ? "+" : ""}${Math.round(rel)}`;
+  const bell = belligerenceOf(state, r.from);
+  const lean = state.lean?.[r.to];
+  const done = (accept: boolean) => ({ accept, score: reasons.reduce((s, x) => s + x.value, 0), reasons });
+
+  if (r.kind === "call") {
+    if (r.defensive) {
+      add("Bound to defend an ally", 100);
+      return done(true);
+    }
+    const n = neutralityOf(state, r.to);
+    add(`Neutrality ${Math.round(n)}`, OFFENSIVE_CALL_NEUTRALITY - n + 1);
+    return done(n <= OFFENSIVE_CALL_NEUTRALITY);
+  }
+
+  if (r.kind === "invite" || r.kind === "join" || r.kind === "alliance") {
+    // Den som ska gå med (eller ledaren som tar emot en ansökan) väger skälen.
+    const joiner = r.kind === "join" ? r.from : r.to;
+    const block = r.kind === "alliance" ? allianceBlocker(state, r.from, r.to) : joinBlocker(state, joiner, r.faction);
+    if (block) {
+      add(block, -999);
+      return done(false);
+    }
+    add("Joining an alliance is a big step", -50);
+    add(relText, rel / 2);
+    const fid = r.kind === "alliance" ? undefined : r.faction;
+    if (r.kind === "join") {
+      const ln = state.lean?.[r.from];
+      add(ln === fid ? `${name(r.from)} leans towards us` : ln ? `${name(r.from)} leans towards another faction` : `${name(r.from)} has no leaning`, ln === fid ? 40 : ln ? -60 : 0);
+      add(`Belligerence of ${name(r.from)} ${Math.round(bell)}`, -bell / 2);
+      return done(reasons.reduce((s, x) => s + x.value, 0) > 0);
+    }
+    const sameSide = fid ? lean === fid : lean !== undefined && lean === state.lean?.[r.from];
+    add(sameSide ? "Leans towards this side" : lean ? `Leans towards ${factionById(state, lean)?.name ?? lean}` : "No leaning", sameSide ? 40 : lean ? -80 : 0);
+    const n = neutralityOf(state, r.to);
+    add(`Neutrality ${Math.round(n)}`, -(n - 30));
+    if (fid) {
+      const threat = threatenedBy(state, r.to, fid);
+      if (threat) add(`Threatened by ${name(threat)}`, 40);
+      else if (factionById(state, fid)?.members.some((m) => state.wars.some(([x, y]) => x === m || y === m))) add("Would be dragged into the faction's war", -30);
+    }
+    add(`Belligerence of ${name(r.from)} ${Math.round(bell)}`, -bell / 2);
+    return done(reasons.reduce((s, x) => s + x.value, 0) > 0);
+  }
+
+  if (r.kind === "access") {
+    // Aldrig den som är i krig med värdens garantimakt.
+    const g = (state.guarantees ?? []).find(([gg, t]) => t === r.to && atWar(state, gg, r.from));
+    if (g) {
+      add(`At war with ${name(g[0])}, who guarantees us`, -999);
+      return done(false);
+    }
+    add("Foreign troops on our soil", -20);
+    add(relText, rel / 2);
+    const f = factionOf(state, r.from);
+    add(f && lean === f.id ? "Leans towards their faction" : lean ? "Leans towards another faction" : "No leaning", f && lean === f.id ? 30 : lean ? -60 : 0);
+    const belligerent = state.wars.some(([a, b]) => a === r.from || b === r.from);
+    const n = neutralityOf(state, r.to);
+    if (belligerent) add(n <= ACCESS_WAR_NEUTRALITY ? "Ready to take sides in the war" : "Wants to stay out of their war", n <= ACCESS_WAR_NEUTRALITY ? 0 : -60);
+    add(`Belligerence of ${name(r.from)} ${Math.round(bell)}`, -bell / 2);
+    return done(reasons.reduce((s, x) => s + x.value, 0) > 0);
+  }
+
+  // Pakt: ja, om relationen inte är dålig och landet inte lutar åt en fraktion i krig med förslagsställaren.
+  add("Peace on the border is welcome", 20);
+  add(relText, rel / 4);
+  const leanFaction = lean ? factionById(state, lean) : undefined;
+  if (leanFaction?.members.some((m) => atWar(state, m, r.from))) add(`Leans towards ${leanFaction.name}, at war with ${name(r.from)}`, -100);
+  add(`Belligerence of ${name(r.from)} ${Math.round(bell)}`, -bell / 2);
+  return done(reasons.reduce((s, x) => s + x.value, 0) > 0);
+}
+
 /** AI:ns svar på en förfrågan. */
 export function aiAccepts(state: GameState, r: DiploRequest): boolean {
-  if (r.kind === "call") return !!r.defensive || neutralityOf(state, r.to) <= OFFENSIVE_CALL_NEUTRALITY;
-  if (r.kind === "join") return joinBlocker(state, r.from, r.faction) === null;
-  if (r.kind === "access") {
-    // Värden släpper in den som tillhör fraktionen den lutar åt, men en krigförande gäst bara om
-    // värden själv är nära att gå in i kriget (så höll t.ex. Ungern och Rumänien Polen utanför 1939),
-    // och aldrig den som är i krig med värdens garantimakt.
-    const f = factionOf(state, r.from);
-    if (!f || state.lean?.[r.to] !== f.id) return false;
-    if ((state.guarantees ?? []).some(([g, t]) => t === r.to && atWar(state, g, r.from))) return false;
-    const belligerent = state.wars.some(([a, b]) => a === r.from || b === r.from);
-    return !belligerent || neutralityOf(state, r.to) <= ACCESS_WAR_NEUTRALITY;
-  }
-  if (r.kind === "pact") {
-    // Ja, om den inte lutar åt en fraktion som är i krig med förslagsställaren.
-    const lean = state.lean?.[r.to];
-    const leanFaction = lean ? factionById(state, lean) : undefined;
-    return !leanFaction?.members.some((m) => atWar(state, m, r.from));
-  }
-  // Inbjudan: bara den som lutar åt fraktionen.
-  return state.lean?.[r.to] === r.faction && joinBlocker(state, r.to, r.faction) === null;
+  return evaluate(state, r).accept;
 }
 
 /** Varför `tag` inte kan gå med i fraktionen (engelska), eller null. */
@@ -286,12 +397,22 @@ export function onNationEliminated(state: GameState, tag: NationTag, by: NationT
   if (state.guarantees) state.guarantees = state.guarantees.filter(([g, t]) => g !== tag && t !== tag);
   if (state.access) state.access = state.access.filter(([g, h]) => g !== tag && h !== tag);
   drift(state, tag, by ? [by] : [], ANNEX_DRIFT_NEAR, ANNEX_DRIFT_FAR, close);
+  if (by && state.relations) {
+    changeBelligerence(state, by, BELLIGERENCE.annex);
+    for (const t of Object.keys(state.nations).sort()) if (t !== by && !state.capitulated.includes(t) && !allied(state, t, by)) changeRelation(state, by, t, -10);
+  }
 }
 
 /** Verkställer svaret på en förfrågan. */
-function answer(state: GameState, r: DiploRequest, accept: boolean, events: SimEvent[]) {
+function answer(state: GameState, r: DiploRequest, accept: boolean, events: SimEvent[], reasons?: DiploReason[]) {
   if (state.diploRequests) state.diploRequests = state.diploRequests.filter((x) => x.id !== r.id);
-  events.push({ type: "diploAnswered", request: r, accepted: accept });
+  // Accepterade förslag förbättrar relationen, avslagna försämrar den (inte kallelser).
+  let relationChange: number | undefined;
+  if (state.relations && r.kind !== "call") {
+    relationChange = accept ? 10 : -5;
+    changeRelation(state, r.from, r.to, relationChange);
+  }
+  events.push({ type: "diploAnswered", request: r, accepted: accept, ...(reasons ? { reasons } : {}), ...(relationChange !== undefined ? { relationChange, relation: relationOf(state, r.from, r.to) } : {}) });
   if (!accept) return;
   if (r.kind === "call") {
     if (callValid(state, r.to, r.enemy!)) declareWar(state, r.to, r.enemy!, events, true);
@@ -304,6 +425,8 @@ function answer(state: GameState, r: DiploRequest, accept: boolean, events: SimE
     }
   } else if (r.kind === "join") {
     if (joinBlocker(state, r.from, r.faction) === null) addMember(state, r.from, r.faction, events);
+  } else if (r.kind === "alliance") {
+    if (allianceBlocker(state, r.from, r.to) === null) createAlliance(state, r.from, r.to, events);
   } else if (joinBlocker(state, r.to, r.faction) === null) {
     addMember(state, r.to, r.faction, events);
   }
@@ -314,6 +437,7 @@ function alive(state: GameState, ...tags: NationTag[]): boolean {
 }
 
 function requestValid(state: GameState, r: DiploRequest): boolean {
+  if (r.kind === "alliance") return allianceBlocker(state, r.from, r.to) === null;
   if (r.kind === "access") return alive(state, r.from, r.to) && !hasAccess(state, r.from, r.to) && !atWar(state, r.from, r.to);
   if (r.kind === "pact") return alive(state, r.from, r.to) && !pactBetween(state, r.from, r.to) && !atWar(state, r.from, r.to) && !allied(state, r.from, r.to);
   if (r.kind === "call" && r.guarantee) return hasGuarantee(state, r.to, r.from) && callValid(state, r.to, r.enemy!);
@@ -343,7 +467,9 @@ export function requestJoin(state: GameState, issuer: NationTag, factionId: stri
   if (err) return err;
   const f = factionById(state, factionId)!;
   if (state.diploRequests?.some((r) => r.kind === "join" && r.from === issuer)) return "You have already asked to join";
-  send(state, newRequest(state, { kind: "join", from: issuer, to: f.leader, faction: f.id }), events);
+  const cost = diploCostBlocker(state, issuer, f.leader, "join");
+  if (cost) return cost;
+  send(state, newRequest(state, { kind: "join", from: issuer, to: f.leader, faction: f.id }), events, "join");
   return null;
 }
 
@@ -355,7 +481,9 @@ export function inviteToFaction(state: GameState, issuer: NationTag, target: Nat
   const err = joinBlocker(state, target, f.id);
   if (err) return err;
   if (state.diploRequests?.some((r) => r.kind === "invite" && r.to === target && r.faction === f.id)) return "Already invited";
-  send(state, newRequest(state, { kind: "invite", from: issuer, to: target, faction: f.id }), events);
+  const cost = diploCostBlocker(state, issuer, target, "invite");
+  if (cost) return cost;
+  send(state, newRequest(state, { kind: "invite", from: issuer, to: target, faction: f.id }), events, "invite");
   return null;
 }
 
@@ -370,10 +498,14 @@ export function leaveFaction(state: GameState, issuer: NationTag, events: SimEve
 }
 
 /** Skickar en förfrågan: AI svarar direkt, en människa får den i kön. */
-function send(state: GameState, req: DiploRequest, events: SimEvent[]) {
+function send(state: GameState, req: DiploRequest, events: SimEvent[], cost?: DiploCostKind) {
+  if (cost) payDiplo(state, req.from, req.to, cost);
   events.push({ type: "diploRequest", request: req });
   if (state.humanNations.includes(req.to)) (state.diploRequests ??= []).push(req);
-  else answer(state, req, aiAccepts(state, req), events);
+  else {
+    const e = evaluate(state, req);
+    answer(state, req, e.accept, events, e.reasons);
+  }
 }
 
 function pending(state: GameState, kind: DiploRequest["kind"], from: NationTag, to: NationTag): boolean {
@@ -386,7 +518,9 @@ export function requestAccess(state: GameState, issuer: NationTag, target: Natio
   if (atWar(state, issuer, target)) return "You are at war with them";
   if (hasAccess(state, issuer, target)) return "You already have military access";
   if (pending(state, "access", issuer, target)) return "You have already asked";
-  send(state, newRequest(state, { kind: "access", from: issuer, to: target, faction: "" }), events);
+  const cost = diploCostBlocker(state, issuer, target, "access");
+  if (cost) return cost;
+  send(state, newRequest(state, { kind: "access", from: issuer, to: target, faction: "" }), events, "access");
   return null;
 }
 
@@ -406,7 +540,9 @@ export function proposePact(state: GameState, issuer: NationTag, target: NationT
   if (allied(state, issuer, target)) return "You are in the same faction";
   if (pactBetween(state, issuer, target)) return "You already have a pact";
   if (pending(state, "pact", issuer, target)) return "You have already proposed a pact";
-  send(state, newRequest(state, { kind: "pact", from: issuer, to: target, faction: "" }), events);
+  const cost = diploCostBlocker(state, issuer, target, "pact");
+  if (cost) return cost;
+  send(state, newRequest(state, { kind: "pact", from: issuer, to: target, faction: "" }), events, "pact");
   return null;
 }
 
@@ -417,6 +553,10 @@ export function cancelPact(state: GameState, issuer: NationTag, target: NationTa
   if (pact.endsTick !== undefined) return "The pact has already been cancelled";
   pact.endsTick = state.tick + PACT_NOTICE_HOURS;
   drift(state, target, [issuer], PACT_DRIFT_NEAR, PACT_DRIFT_FAR);
+  if (state.relations) {
+    changeBelligerence(state, issuer, BELLIGERENCE.pactCancelled);
+    changeRelation(state, issuer, target, -40);
+  }
   events.push({ type: "pactCancelled", by: issuer, other: target, endsTick: pact.endsTick });
   return null;
 }
@@ -434,8 +574,10 @@ export function guaranteeBlocker(state: GameState, issuer: NationTag, target: Na
 
 /** Order: garantera en nations självständighet (ensidigt). */
 export function giveGuarantee(state: GameState, issuer: NationTag, target: NationTag, events: SimEvent[]): string | null {
-  const err = guaranteeBlocker(state, issuer, target);
+  const err = guaranteeBlocker(state, issuer, target) ?? diploCostBlocker(state, issuer, target, "guarantee");
   if (err) return err;
+  payDiplo(state, issuer, target, "guarantee");
+  if (state.relations) changeRelation(state, issuer, target, 30);
   (state.guarantees ??= []).push([issuer, target]);
   events.push({ type: "guaranteeChanged", guarantor: issuer, target, given: true });
   return null;
@@ -475,9 +617,72 @@ export function processDiplo(state: GameState, events: SimEvent[]) {
     if (!requestValid(state, r)) {
       state.diploRequests = state.diploRequests.filter((x) => x !== r);
     } else if (!state.humanNations.includes(r.to)) {
-      answer(state, r, aiAccepts(state, r), events);
+      const e = evaluate(state, r);
+      answer(state, r, e.accept, events, e.reasons);
     } else if (state.tick >= r.expiresTick) {
       answer(state, r, false, events);
     }
   }
+}
+
+/** Varför `issuer` inte kan påverka `target` (engelska), eller null. */
+export function influenceBlocker(state: GameState, issuer: NationTag, target: NationTag): string | null {
+  if (target === issuer || !alive(state, target)) return "Unknown nation";
+  if (!state.relations) return "Relations are not in use in this scenario";
+  if (atWar(state, issuer, target)) return "You are at war with them";
+  if (relationOf(state, issuer, target) >= 200) return "Relations cannot get any better";
+  return diploCostBlocker(state, issuer, target, "influence");
+}
+
+/** Hur mycket påverkan höjer relationen: mindre om landet lutar åt en fiende eller vi är aggressiva. */
+export function influenceGain(state: GameState, issuer: NationTag, target: NationTag): number {
+  const lean = state.lean?.[target];
+  const mine = factionOf(state, issuer)?.id ?? state.lean?.[issuer];
+  let g = 20;
+  if (lean && mine && lean === mine) g += 5;
+  else if (lean && mine && lean !== mine) g -= 10;
+  g -= belligerenceOf(state, issuer) / 10;
+  return Math.max(5, Math.round(g));
+}
+
+/** Order: påverka en nation (som i HoI2) – inget svar krävs, relationen förbättras. */
+export function influenceNation(state: GameState, issuer: NationTag, target: NationTag, events: SimEvent[]): string | null {
+  const err = influenceBlocker(state, issuer, target);
+  if (err) return err;
+  payDiplo(state, issuer, target, "influence");
+  const gain = influenceGain(state, issuer, target);
+  changeRelation(state, issuer, target, gain);
+  events.push({ type: "influenced", from: issuer, to: target, change: gain, relation: relationOf(state, issuer, target) });
+  return null;
+}
+
+/** Varför `a` inte kan bilda en ny allians med `b` (engelska), eller null. */
+export function allianceBlocker(state: GameState, a: NationTag, b: NationTag): string | null {
+  if (a === b || !alive(state, a, b)) return "Unknown nation";
+  if (factionOf(state, a)) return "You are already in a faction";
+  if (factionOf(state, b)) return `${state.nations[b]?.name ?? b} is already in a faction`;
+  if (atWar(state, a, b)) return "You are at war with them";
+  for (const t of [a, b]) {
+    const n = neutralityOf(state, t);
+    if (n > JOIN_NEUTRALITY) return `${t === a ? "Your" : `${state.nations[b]?.name ?? b}'s`} neutrality is ${Math.round(n)}; it must be ${JOIN_NEUTRALITY} or lower`;
+  }
+  return null;
+}
+
+/** Order: föreslå en ny allians (båda utan fraktion). Den som föreslår blir ledare. */
+export function offerAlliance(state: GameState, issuer: NationTag, target: NationTag, events: SimEvent[]): string | null {
+  const err = allianceBlocker(state, issuer, target) ?? diploCostBlocker(state, issuer, target, "alliance");
+  if (err) return err;
+  if (pending(state, "alliance", issuer, target)) return "You have already proposed an alliance";
+  send(state, newRequest(state, { kind: "alliance", from: issuer, to: target, faction: "" }), events, "alliance");
+  return null;
+}
+
+/** Bildar en ny fraktion med `leader` som ledare. */
+function createAlliance(state: GameState, leader: NationTag, other: NationTag, events: SimEvent[]) {
+  const id = `alliance_${leader.toLowerCase()}`;
+  const name = `${state.nations[leader]?.name ?? leader} Alliance`;
+  (state.factions ??= []).push({ id, name, leader, members: [leader, other].sort(), color: state.nations[leader]?.color ?? "#888" });
+  events.push({ type: "factionJoined", nation: leader, faction: id });
+  events.push({ type: "factionJoined", nation: other, faction: id });
 }

@@ -20,6 +20,11 @@ import {
   runUpgrades,
   researchCost,
   climateAt,
+  relationOf,
+  evaluate,
+  initRelations,
+  belligerenceOf,
+  diploPointsOf,
   visionOf,
   fogView,
   landLevel,
@@ -1133,6 +1138,7 @@ describe("fraktioner och neutralitet", () => {
     const s = makeState();
     s.factions = [{ id: "axis", name: "Axis", leader: "GER", members: ["GER"], color: "#555555" }];
     s.neutrality = { GER: 10, POL: 40, SWE: 80 };
+    s.lean = { POL: "axis" }; // ledaren tar bara emot den som lutar åt fraktionen
     s.humanNations = ["SWE", "POL"];
     expect(applyOrder(s, "SWE", { type: "joinFaction", faction: "axis" }).ok).toBe(false);
     expect(applyOrder(s, "POL", { type: "joinFaction", faction: "axis" }).ok).toBe(true);
@@ -2311,5 +2317,60 @@ describe("underrättelser (krigsdimma)", () => {
     expect(view.sightings).toEqual([{ place: "y", owner: "POL", kind: "land", size: "few" }]);
     expect(surpriseFactor(s, "GER", "POL")).toBeCloseTo(1.06);
     expect(surpriseFactor(s, "POL", "GER")).toBe(1);
+  });
+});
+
+describe("diplomati 2.0: relationer, aggressivitet och poäng", () => {
+  function setup() {
+    const s = makeState();
+    s.factions = [{ id: "axis", name: "Axis", leader: "GER", members: ["GER"], color: "#555555" }];
+    s.neutrality = { GER: 10, POL: 50, SWE: 50 };
+    s.lean = { POL: "axis" };
+    s.humanNations = ["GER"];
+    initRelations(s);
+    return s;
+  }
+
+  it("utgångsläge ur lutning; inbjudan kräver mer än samma lutning", () => {
+    const s = setup();
+    expect(relationOf(s, "GER", "POL")).toBe(60);
+    expect(relationOf(s, "GER", "SWE")).toBe(0);
+    const e = evaluate(s, { id: "x", kind: "invite", from: "GER", to: "POL", faction: "axis", createdTick: 0, expiresTick: 1 });
+    expect(e.accept).toBe(false); // −50 + 30 + 40 − 20 = 0
+    expect(e.reasons.map((r) => r.text)).toContain("Relation +60");
+  });
+
+  it("påverkan höjer relationen och kostar poäng; sedan går inbjudan igenom", () => {
+    const s = setup();
+    s.diploPoints = { GER: 100, POL: 0, SWE: 0 };
+    expect(applyOrder(s, "GER", { type: "influence", target: "POL" }).ok).toBe(true);
+    expect(relationOf(s, "GER", "POL")).toBe(85);
+    expect(diploPointsOf(s, "GER")).toBe(85);
+    // Väntan en vecka innan man kontaktar samma land igen.
+    expect(applyOrder(s, "GER", { type: "influence", target: "POL" }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "inviteFaction", target: "POL" }).ok).toBe(false);
+    s.tick += 7 * 24;
+    expect(applyOrder(s, "GER", { type: "inviteFaction", target: "POL" }).ok).toBe(true);
+    expect(s.factions![0]!.members).toEqual(["GER", "POL"]);
+    expect(relationOf(s, "GER", "POL")).toBe(95); // +10 för ett accepterat förslag
+  });
+
+  it("krigsförklaring utan krigsorsak: aggressivitet och sämre relationer", () => {
+    const s = setup();
+    applyOrder(s, "GER", { type: "declareWar", target: "SWE" });
+    expect(belligerenceOf(s, "GER")).toBe(20);
+    expect(relationOf(s, "GER", "SWE")).toBe(-150);
+    expect(relationOf(s, "GER", "POL")).toBeLessThan(60);
+  });
+
+  it("ny allians mellan två länder utan fraktion", () => {
+    const s = setup();
+    s.factions = [];
+    s.diploPoints = { GER: 100, POL: 0, SWE: 0 };
+    s.lean = {};
+    for (const t of ["SWE"]) s.relations![["GER", t].sort().join("|")] = 200;
+    expect(applyOrder(s, "GER", { type: "offerAlliance", target: "SWE" }).ok).toBe(true);
+    expect(s.factions![0]!.members).toEqual(["GER", "SWE"]);
+    expect(s.factions![0]!.leader).toBe("GER");
   });
 });

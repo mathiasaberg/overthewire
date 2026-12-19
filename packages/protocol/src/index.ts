@@ -40,6 +40,8 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("cancelTrade"), tradeId: z.string().max(40) }),
       z.object({ type: z.literal("joinFaction"), faction: z.string().max(40) }),
       z.object({ type: z.literal("inviteFaction"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("influence"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("offerAlliance"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("leaveFaction") }),
       z.object({ type: z.literal("respondDiplo"), requestId: z.string().max(60), accept: z.boolean() }),
       z.object({ type: z.literal("queueResearch"), tech: z.string().max(60) }),
@@ -160,6 +162,11 @@ export interface DiplomacyPatch {
   pacts: Pact[];
   guarantees: [NationTag, NationTag][];
   access: [NationTag, NationTag][];
+  /** Relationer, aggressivitet, diplomatiska poäng och väntan (relations.ts). */
+  relations?: Record<string, number>;
+  belligerence?: Record<NationTag, number>;
+  diploPoints?: Record<NationTag, number>;
+  diploCooldown?: Record<string, number>;
 }
 
 export function diplomacyOf(state: GameState): DiplomacyPatch {
@@ -171,6 +178,10 @@ export function diplomacyOf(state: GameState): DiplomacyPatch {
     pacts: state.pacts ?? [],
     guarantees: state.guarantees ?? [],
     access: state.access ?? [],
+    relations: state.relations,
+    belligerence: state.belligerence,
+    diploPoints: state.diploPoints,
+    diploCooldown: state.diploCooldown,
   };
 }
 
@@ -267,6 +278,10 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
     next.pacts = patch.diplomacy.pacts;
     next.guarantees = patch.diplomacy.guarantees;
     next.access = patch.diplomacy.access;
+    next.relations = patch.diplomacy.relations;
+    next.belligerence = patch.diplomacy.belligerence;
+    next.diploPoints = patch.diplomacy.diploPoints;
+    next.diploCooldown = patch.diplomacy.diploCooldown;
   }
   return next;
 }

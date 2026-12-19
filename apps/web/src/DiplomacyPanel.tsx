@@ -1,16 +1,18 @@
 import { Fragment, useState } from "react";
+import { RelationBar, useOpenNation } from "./NationDialog.js";
 import {
   atWar,
   factionOf,
-  guaranteeBlocker,
   hasAccess,
-  hasAccessGrant,
   hasGuarantee,
   pactBetween,
   HOURS_PER_DAY,
   JOIN_NEUTRALITY,
   joinBlocker,
   neutralityOf,
+  relationOf,
+  diploPointsOf,
+  diploIncome,
   WAR_NEUTRALITY,
   warBlocker,
   type DiploRequest,
@@ -44,7 +46,7 @@ export function DiplomacyPanel({
 }) {
   const [filter, setFilter] = useState("");
   const [confirmWar, setConfirmWar] = useState<NationTag | null>(null);
-  const [open, setOpen] = useState<NationTag | null>(null);
+  const openNation = useOpenNation();
   const name = (t: NationTag) => state.nations[t]?.name ?? t;
   const mine = factionOf(state, you);
   const leader = mine?.leader === you;
@@ -88,6 +90,12 @@ export function DiplomacyPanel({
             : `You may only declare war with a casus belli until neutrality falls to ${WAR_NEUTRALITY}.`}{" "}
           Neutrality falls as other nations go to war and are annexed, and through events.
         </p>
+        {state.diploPoints && (
+          <p className="prodnote">
+            <strong>{Math.floor(diploPointsOf(state, you))} diplomatic points</strong> (+{diploIncome(state, you).toFixed(1)} per day, up to 100). Click a nation for relations and
+            diplomatic actions.
+          </p>
+        )}
         {cbs.length > 0 && (
           <p className="prodnote">
             <strong>Casus belli</strong> against {cbs.map(([, b]) => name(b)).join(", ")}.
@@ -196,6 +204,7 @@ export function DiplomacyPanel({
           <tr>
             <th>Nation</th>
             <th>Faction</th>
+            <th>Relation</th>
             <th>Neutrality</th>
             <th />
           </tr>
@@ -216,15 +225,18 @@ export function DiplomacyPanel({
             ].filter(Boolean) as string[];
             return (
               <Fragment key={t}>
-                <tr className={`${war ? "atwar" : ""} ${open === t ? "open" : ""}`}>
+                <tr className={war ? "atwar" : ""}>
                   <td>
-                    <button className="dname" onClick={() => setOpen((o) => (o === t ? null : t))} title="Show relations and actions">
+                    <button className="dname" onClick={() => openNation(t)} title="Open diplomacy with this nation">
                       <span className="fchip" style={{ background: state.nations[t]?.color }} /> {name(t)}
                       {state.humanNations.includes(t) && <span className="human" title="Human player"> ●</span>}
                       {marks.length > 0 && <span className="dmarks"> · {marks.join(", ")}</span>}
                     </button>
                   </td>
                   <td>{f ? f.name : <span className="muted">–</span>}</td>
+                  <td className="drel">
+                    <RelationBar value={relationOf(state, you, t)} /> {Math.round(relationOf(state, you, t))}
+                  </td>
                   <td>{Math.round(neutralityOf(state, t))}</td>
                   <td className="dactions">
                     {war ? (
@@ -262,94 +274,12 @@ export function DiplomacyPanel({
                     )}
                   </td>
                 </tr>
-                {open === t && (
-                  <tr className="ddetail">
-                    <td colSpan={4}>
-                      <Relations state={state} you={you} target={t} onOrder={onOrder} waiting={waiting} />
-                    </td>
-                  </tr>
-                )}
               </Fragment>
             );
           })}
         </tbody>
       </table>
       </div>
-    </div>
-  );
-}
-
-/** Förbindelser med en nation och de handlingar som går att göra. */
-function Relations({
-  state,
-  you,
-  target,
-  onOrder,
-  waiting,
-}: {
-  state: GameState;
-  you: NationTag;
-  target: NationTag;
-  onOrder: (o: Order) => void;
-  waiting: DiploRequest[];
-}) {
-  const name = state.nations[target]?.name ?? target;
-  const war = atWar(state, you, target);
-  const pact = pactBetween(state, you, target);
-  const asked = (kind: DiploRequest["kind"]) => waiting.some((r) => r.kind === kind && r.to === target);
-  const sameFaction = !!factionOf(state, you) && factionOf(state, you) === factionOf(state, target);
-  const gBlock = guaranteeBlocker(state, you, target);
-  const lines: string[] = [];
-  if (sameFaction) lines.push("Faction ally: military access and shared supply.");
-  if (pact) {
-    lines.push(
-      pact.endsTick === undefined
-        ? "Non-aggression pact: neither side can declare war."
-        : `Non-aggression pact, cancelled: ends in ${Math.max(1, Math.ceil((pact.endsTick - state.tick) / HOURS_PER_DAY))} days.`,
-    );
-  }
-  if (hasGuarantee(state, you, target)) lines.push(`We guarantee ${name}: we are called to war if they are attacked.`);
-  if (hasGuarantee(state, target, you)) lines.push(`${name} guarantees our independence.`);
-  if (hasAccessGrant(state, you, target)) lines.push(`We have military access in ${name}.`);
-  if (hasAccessGrant(state, target, you)) lines.push(`${name} has military access in our land.`);
-  if (lines.length === 0 && !war) lines.push("No agreements.");
-  return (
-    <div className="relations">
-      {lines.map((l) => (
-        <div key={l}>{l}</div>
-      ))}
-      {!war && !sameFaction && (
-        <div className="relbuttons">
-          {hasAccessGrant(state, you, target) ? null : (
-            <button className="small" disabled={asked("access")} onClick={() => onOrder({ type: "requestAccess", target })} title="Units may enter and draw supply through their land">
-              {asked("access") ? "Access requested" : "Request military access"}
-            </button>
-          )}
-          {hasAccessGrant(state, target, you) && (
-            <button className="small" onClick={() => onOrder({ type: "revokeAccess", guest: target })}>
-              Revoke their access
-            </button>
-          )}
-          {!pact ? (
-            <button className="small" disabled={asked("pact")} onClick={() => onOrder({ type: "proposePact", target })}>
-              {asked("pact") ? "Pact proposed" : "Propose non-aggression pact"}
-            </button>
-          ) : pact.endsTick === undefined ? (
-            <button className="small" onClick={() => onOrder({ type: "cancelPact", target })} title="The pact ends after 30 days; the world grows less neutral">
-              Cancel pact (30 days)
-            </button>
-          ) : null}
-          {hasGuarantee(state, you, target) ? (
-            <button className="small" onClick={() => onOrder({ type: "revokeGuarantee", target })}>
-              Withdraw guarantee
-            </button>
-          ) : (
-            <button className="small" disabled={!!gBlock} title={gBlock ?? "We will be called to war if they are attacked"} onClick={() => onOrder({ type: "guarantee", target })}>
-              Guarantee independence
-            </button>
-          )}
-        </div>
-      )}
     </div>
   );
 }
@@ -400,6 +330,11 @@ export function IncomingDiplo({ state, you, onOrder }: { state: GameState; you: 
       : `${name(req.from)} has declared war on ${name(req.enemy!)} and asks the ${faction?.name ?? "faction"} to join.`;
     yes = `Declare war on ${name(req.enemy!)}`;
     no = "Stay out";
+  } else if (req.kind === "alliance") {
+    title = `${name(req.from)} offers an alliance`;
+    body = `${name(req.from)} proposes a new alliance with itself as leader. Members share military access and supply, and are called to each other's defence.`;
+    yes = "Form the alliance";
+    no = "Decline";
   } else if (req.kind === "join") {
     title = `${name(req.from)} asks to join`;
     body = `${name(req.from)} wants to join the ${faction?.name}. Members share military access and supply, and are called to each other's defence.`;

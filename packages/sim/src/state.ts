@@ -374,7 +374,7 @@ export interface Pact {
  */
 export interface DiploRequest {
   id: string;
-  kind: "call" | "join" | "invite" | "access" | "pact";
+  kind: "call" | "join" | "invite" | "access" | "pact" | "alliance";
   guarantee?: boolean;
   from: NationTag;
   to: NationTag;
@@ -861,6 +861,14 @@ export interface GameState {
   pacts?: Pact[];
   /** Garantier av självständighet: [garantimakt, garanterad]. */
   guarantees?: [NationTag, NationTag][];
+  /** Relation −200 … +200 per par, nyckel "A|B" (sorterat); se relations.ts. */
+  relations?: Record<string, number>;
+  /** Aggressivitet (belligerence) 0–100 per nation. */
+  belligerence?: Record<NationTag, number>;
+  /** Diplomatiska poäng per nation. */
+  diploPoints?: Record<NationTag, number>;
+  /** Väntan: nyckel "från|till" → tick då man får kontakta landet igen. */
+  diploCooldown?: Record<string, number>;
   /** Diplomatiska förfrågningar som väntar på svar från en människa. */
   diploRequests?: DiploRequest[];
   nextDiplo?: number;

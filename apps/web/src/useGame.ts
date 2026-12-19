@@ -1,3 +1,4 @@
+import type { DiploResult } from "./NationDialog.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { applyPatch, type ClientMessage, type PlayerInfo, type ServerMessage } from "@otw/protocol";
 import { allied, atWar, type GameState, type SimEvent } from "@otw/sim";
@@ -18,6 +19,9 @@ export interface GameView {
   /** Chatt mellan spelarna (nyast först). */
   chat: ChatEntry[];
   send: (msg: ClientMessage) => void;
+  /** Diplomatiska besked som väntar på att visas (svarsrutan). */
+  diploResults: DiploResult[];
+  dismissDiploResult: () => void;
 }
 
 const SERVER_URL =
@@ -226,6 +230,8 @@ export function useGame(): GameView {
   const [lastError, setLastError] = useState<string | null>(null);
   const [log, setLog] = useState<LogEntry[]>([]);
   const [chat, setChat] = useState<ChatEntry[]>([]);
+  // Diplomatiska besked till spelaren (svarsrutan, NationDialog.tsx), visas ett i taget.
+  const [diploResults, setDiploResults] = useState<DiploResult[]>([]);
   const youRef = useRef<string | null>(null);
   const stateRef = useRef<GameState | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
@@ -276,6 +282,18 @@ export function useGame(): GameView {
             const next = applyPatch(s, msg);
             stateRef.current = next;
             setState(next);
+            const me = youRef.current;
+            const results: DiploResult[] = [];
+            for (const e of msg.events) {
+              if (e.type === "diploAnswered" && e.request.from === me && e.request.kind !== "call") {
+                results.push({ id: ++logSeq, kind: "answer", request: e.request, accepted: e.accepted, reasons: e.reasons, relationChange: e.relationChange, relation: e.relation });
+              } else if (e.type === "influenced" && e.from === me) {
+                results.push({ id: ++logSeq, kind: "influenced", to: e.to, change: e.change, relation: e.relation });
+              } else if (e.type === "diploRequest" && e.request.from === me && e.request.kind !== "call" && next.humanNations.includes(e.request.to)) {
+                results.push({ id: ++logSeq, kind: "sent", request: e.request });
+              }
+            }
+            if (results.length) setDiploResults((r) => [...r, ...results]);
             const entries = msg.events.flatMap((e) => describe(next, s, youRef.current, e) ?? []).reverse();
             if (entries.length) setLog((l) => [...entries, ...l].slice(0, LOG_MAX));
             break;
@@ -325,5 +343,6 @@ export function useGame(): GameView {
     else setLastError("Not connected to the server – retrying…");
   }, []);
 
-  return { status, state, mapId, you, players, ...clock, lastError, log, chat, send };
+  const dismissDiploResult = useCallback(() => setDiploResults((r) => r.slice(1)), []);
+  return { status, state, mapId, you, players, ...clock, lastError, log, chat, send, diploResults, dismissDiploResult };
 }

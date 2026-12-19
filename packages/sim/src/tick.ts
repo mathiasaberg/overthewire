@@ -1,3 +1,4 @@
+import { dailyRelations } from "./relations.js";
 import { harshWinter, updateWeather, WINTER_ATTRITION, WINTER_TECH } from "./weather.js";
 import { runAI } from "./ai.js";
 import { checkCapitulations } from "./capitulation.js";
@@ -48,7 +49,16 @@ export type SimEvent =
   | { type: "nationAnnexed"; nation: NationTag; by: NationTag | null }
   | { type: "unitDeployed"; unitId: UnitId; owner: NationTag; name: string; province: ProvinceId }
   | { type: "diploRequest"; request: DiploRequest }
-  | { type: "diploAnswered"; request: DiploRequest; accepted: boolean }
+  | {
+      type: "diploAnswered";
+      request: DiploRequest;
+      accepted: boolean;
+      /** AI:ns skäl (för svarsrutan). */
+      reasons?: { text: string; value: number }[];
+      relationChange?: number;
+      relation?: number;
+    }
+  | { type: "influenced"; from: NationTag; to: NationTag; change: number; relation: number }
   | { type: "factionJoined"; nation: NationTag; faction: string }
   | { type: "factionLeft"; nation: NationTag; faction: string; reason: "left" | "separatePeace" }
   | { type: "pactCancelled"; by: NationTag; other: NationTag; endsTick: number }
@@ -207,6 +217,7 @@ export function step(state: GameState): SimEvent[] {
   processPeace(state, events);
   processDiplo(state, events);
   if (newDay) {
+    dailyRelations(state);
     maintainArmies(state);
     evictFleets(state);
     repairShips(state);

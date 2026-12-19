@@ -16,8 +16,7 @@ import {
   respondDiplo,
   revokeAccess,
   revokeGuarantee,
-  warBlocker,
-} from "./factions.js";
+  warBlocker, influenceNation, offerAlliance } from "./factions.js";
 import { prioritizeResearch, queueResearch, unqueueResearch } from "./research.js";
 import { chooseEventOption } from "./events.js";
 import { findPath, pathHours } from "./pathfinding.js";
@@ -45,6 +44,8 @@ export type Order =
   | { type: "cancelTrade"; tradeId: string }
   | { type: "joinFaction"; faction: string }
   | { type: "inviteFaction"; target: NationTag }
+  | { type: "influence"; target: NationTag }
+  | { type: "offerAlliance"; target: NationTag }
   | { type: "leaveFaction" }
   | { type: "respondDiplo"; requestId: string; accept: boolean }
   | { type: "queueResearch"; tech: string }
@@ -244,6 +245,11 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
               : order.type === "guarantee"
                 ? giveGuarantee(state, issuer, order.target, events)
                 : revokeGuarantee(state, issuer, order.target, events);
+    return err ? { ok: false, reason: err } : { ok: true, events };
+  }
+  if (order.type === "influence" || order.type === "offerAlliance") {
+    const events: SimEvent[] = [];
+    const err = order.type === "influence" ? influenceNation(state, issuer, order.target, events) : offerAlliance(state, issuer, order.target, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
   }
   if (order.type === "joinFaction" || order.type === "inviteFaction" || order.type === "leaveFaction" || order.type === "respondDiplo") {

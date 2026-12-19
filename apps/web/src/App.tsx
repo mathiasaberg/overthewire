@@ -3,6 +3,7 @@ import { useEscape } from "./escape.js";
 import { dateAt, researchSlots, type Order, type Speed, type UnitId } from "@otw/sim";
 import { ArmiesPanel } from "./ArmiesPanel.js";
 import { DiplomacyPanel, IncomingDiplo } from "./DiplomacyPanel.js";
+import { DiploResultDialog, NationDialog, NationProvider } from "./NationDialog.js";
 import { ResearchPanel } from "./ResearchPanel.js";
 import { EventDialog } from "./EventDialog.js";
 import { IncomingPeace, PeaceDialog } from "./PeaceDialog.js";
@@ -16,6 +17,8 @@ export function App() {
   const [name, setName] = useState("");
   const [joining, setJoining] = useState<string | null>(null);
   const [peaceWith, setPeaceWith] = useState<string | null>(null);
+  // Diplomatifönstret för ett land (öppnas när man klickar på ett landsnamn).
+  const [nationOpen, setNationOpen] = useState<string | null>(null);
   const [panel, setPanel] = useState<"production" | "trade" | "diplomacy" | "research" | "armies" | null>(null);
   // Valet på kartan (för Armies-fönstret) och begäran om att välja divisioner därifrån.
   const [selection, setSelection] = useState<UnitId[]>([]);
@@ -72,6 +75,7 @@ export function App() {
         setPanel(null);
         setHelp(false);
         setPeaceWith(null);
+        setNationOpen(null);
       } else if (["1", "2", "3", "4", "5"].includes(e.key)) {
         send({ type: "setSpeed", speed: Number(e.key) as Speed });
       }
@@ -132,6 +136,7 @@ export function App() {
   const enemies = state.wars.filter(([a, b]) => a === you.nation || b === you.nation).map(([a, b]) => (a === you.nation ? b : a));
   const hasEvent = state.pendingEvents.some((p) => p.nation === you.nation);
   return (
+    <NationProvider value={setNationOpen}>
     <div className={`game${bigPanels ? " bigpanels" : ""}`}>
       <header className="topbar">
         <GameMenu onSave={() => game.send({ type: "save" })} onHelp={() => setHelp(true)} bigPanels={bigPanels} onBigPanels={setBigPanels} />
@@ -168,7 +173,7 @@ export function App() {
           </MenuItem>
         </nav>
         {enemies.length > 0 && (
-          <Wars enemies={enemies} names={(t) => state.nations[t]?.name ?? t} colors={(t) => state.nations[t]?.color ?? "#777"} onPeace={setPeaceWith} />
+          <Wars enemies={enemies} names={(t) => state.nations[t]?.name ?? t} colors={(t) => state.nations[t]?.color ?? "#777"} onPeace={setNationOpen} />
         )}
         <Clock
           date={dateAt(state.startDate, state.tick)}
@@ -208,6 +213,21 @@ export function App() {
         {prodOpen && <ProductionPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
         {researchOpen && <ResearchPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
         {diploOpen && <DiplomacyPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
+        {nationOpen && state.nations[nationOpen] && (
+          <NationDialog
+            key={nationOpen}
+            state={state}
+            you={you.nation}
+            target={nationOpen}
+            onOrder={onOrder}
+            onPeace={(t) => {
+              setNationOpen(null);
+              setPeaceWith(t);
+            }}
+            onClose={() => setNationOpen(null)}
+          />
+        )}
+        {game.diploResults[0] && <DiploResultDialog key={game.diploResults[0].id} state={state} result={game.diploResults[0]} onClose={game.dismissDiploResult} />}
         {armiesOpen && (
           <ArmiesPanel
             state={state}
@@ -231,6 +251,7 @@ export function App() {
         )}
       </div>
     </div>
+    </NationProvider>
   );
 }
 
@@ -257,7 +278,7 @@ function Wars({
       <span className="warchips">
         <span className="warlabel">At war with</span>
         {sorted.map((t) => (
-          <button key={t} className="warchip" onClick={() => onPeace(t)} title={`Negotiate peace with ${names(t)}`}>
+          <button key={t} className="warchip" onClick={() => onPeace(t)} title={`Diplomacy with ${names(t)}: peace terms and more`}>
             {names(t)}
           </button>
         ))}

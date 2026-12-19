@@ -1014,6 +1014,7 @@
     "secret": 0.1
    },
    "experience": 10,
+   "belligerence": 40,
    "population": 86755,
    "manpower": 1200,
    "mobilization": "extensive",
@@ -1396,6 +1397,7 @@
     "infantry": 0.1
    },
    "experience": 5,
+   "belligerence": 25,
    "population": 44300,
    "colonialPopulation": 13297,
    "manpower": 700
@@ -1511,6 +1513,7 @@
     "naval": 0.1
    },
    "experience": 20,
+   "belligerence": 30,
    "population": 72000,
    "colonialPopulation": 28800,
    "manpower": 800,
@@ -2411,6 +2414,7 @@
     "armor": 0.1
    },
    "experience": 5,
+   "belligerence": 10,
    "population": 170919,
    "manpower": 3000,
    "mobilization": "extensive"

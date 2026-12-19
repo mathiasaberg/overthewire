@@ -114,6 +114,8 @@ export const NationSchema = z.object({
   researchBonus: z.record(TechAreaSchema, z.number().min(0).max(1)).optional(),
   /** Neutralitet 0–100 vid start (se factions.ts i @otw/sim). Standard 60 om scenariot har fraktioner. */
   neutrality: z.number().min(0).max(100).optional(),
+  /** Aggressivitet vid start (relations.ts). */
+  belligerence: z.number().min(0).max(100).optional(),
   /** Fraktion (id) som nationen lutar åt; styr AI:ns svar på inbjudningar. */
   lean: z.string().optional(),
   /** Mobiliseringslag vid start. */

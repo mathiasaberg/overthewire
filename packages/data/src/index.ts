@@ -14,7 +14,7 @@ import {
   manpowerGrowthAll,
   MOBILIZATION,
   supplyUseOf,
-  statsOf, updateWeather,
+  statsOf, updateWeather, initRelations,
   type Fleet,
   type GameState,
   type Province,
@@ -538,6 +538,11 @@ export function createInitialState({
   if (state.research) for (const u of Object.values(state.units)) u.org = statsOf(state, u).maxOrg;
   // Vädret finns från början (kartan visar det redan när spelet står pausat).
   updateWeather(state);
+  // Relationer, aggressivitet och diplomatiska poäng (bara när scenariot har fraktioner och neutralitet).
+  if (state.neutrality) {
+    initRelations(state);
+    for (const n of scenario.nations) if (n.belligerence) state.belligerence![n.tag] = n.belligerence;
+  }
   return state;
 }
 

@@ -625,6 +625,10 @@ FACTIONS = [
 # Neutralitet 0–100 (krigsförklaring kräver ≤ 40, fraktion ≤ 60). Ungefärlig opinion och politik
 # 1939. Kanada och Sydafrika över 50: de tackar nej till Storbritanniens kallelse och går in i
 # kriget på sina historiska datum (events). Övriga nationer: 70.
+# Aggressivitet 1939 (relations.ts): Tyskland efter Österrike, Tjeckoslovakien och Memel; Italien efter
+# Etiopien och Albanien; Japan efter kriget i Kina; Sovjet efter gränskrigen i öst.
+BELLIGERENCE = {"GER": 40, "ITA": 25, "JAP": 30, "SOV": 10}
+
 NEUTRALITY = {
     "GER": 10, "ITA": 30, "JAP": 30, "MAN": 30, "SLK": 45, "POL": 20, "CHI": 20, "SOV": 40, "MON": 30,
     "ENG": 40, "FRA": 40, "AST": 45, "NZL": 45, "CAN": 55, "SAF": 55,
@@ -1008,6 +1012,10 @@ def main():
     for n in scen["nations"]:
         t = n["tag"]
         n["neutrality"] = NEUTRALITY.get(t, DEFAULT_NEUTRALITY)
+        if t in BELLIGERENCE:
+            n["belligerence"] = BELLIGERENCE[t]
+        else:
+            n.pop("belligerence", None)
         if t in LEAN:
             n["lean"] = LEAN[t]
         else:

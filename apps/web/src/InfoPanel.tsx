@@ -1,3 +1,4 @@
+import { NationLink } from "./NationDialog.js";
 import { ArrivalPicker, type Arrival } from "./arrival.js";
 import { SYMBOL_NAMES, symbolOf, WeatherIcon } from "./weatherSymbols.js";
 import {
@@ -502,7 +503,7 @@ export function ProvincePanel({
             )}
           </strong>
           <span>
-            <Flag state={state} tag={p.owner} /> {state.nations[p.owner]?.name ?? p.owner}
+            <Flag state={state} tag={p.owner} /> <NationLink state={state} tag={p.owner} />
             {occupied && (
               <>
                 {" · occupied by "}
