@@ -16,8 +16,9 @@ import {
   respondDiplo,
   revokeAccess,
   revokeGuarantee,
-  warBlocker, influenceNation, offerAlliance, demandTerritory } from "./factions.js";
+  warBlocker, influenceNation, offerAlliance, demandTerritory, requestBlueprint } from "./factions.js";
 import { liberateNation, releasePuppet } from "./puppets.js";
+import { giveBlueprint, lendUnits, recallUnits, releaseControl, takeControl } from "./cooperation.js";
 import { prioritizeResearch, queueResearch, unqueueResearch } from "./research.js";
 import { chooseEventOption } from "./events.js";
 import { findPath, pathHours } from "./pathfinding.js";
@@ -51,6 +52,12 @@ export type Order =
   | { type: "releasePuppet"; target: NationTag }
   | { type: "liberate"; target: NationTag }
   | { type: "leaveFaction" }
+  | { type: "lendUnits"; unitIds: UnitId[]; to: NationTag }
+  | { type: "recallUnits"; unitIds: UnitId[] }
+  | { type: "takeControl"; target: NationTag }
+  | { type: "releaseControl"; target: NationTag }
+  | { type: "giveBlueprint"; target: NationTag; tech: string }
+  | { type: "requestBlueprint"; target: NationTag; tech: string }
   | { type: "respondDiplo"; requestId: string; accept: boolean }
   | { type: "queueResearch"; tech: string }
   | { type: "unqueueResearch"; tech: string }
@@ -89,8 +96,45 @@ export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reaso
  * Servern anropar detta när en spelare skickar en order; klienten skickar aldrig state, bara ordrar.
  * Meddelanden (reason) visas för spelaren och skrivs därför på engelska.
  */
+/** Militära ordrar (divisioner, arméer, flottor, flyg) som kan ges under militär kontroll. */
+const MILITARY_ORDERS = new Set<Order["type"]>([
+  "move", "halt", "paradrop", "createArmy", "renameArmy", "disbandArmy", "addToArmy", "removeFromArmy", "setArmyLeader",
+  "moveFleet", "haltFleet", "setFleetMission", "renameFleet", "mergeFleets", "splitFleet", "embark", "disembark",
+  "rebaseWing", "renameWing", "airMission", "recallWing",
+]);
+
+/** Ägaren till det en militär order gäller (division, armé, flotta eller flygflottilj). */
+function orderSubject(state: GameState, order: Order): NationTag | undefined {
+  const o = order as { unitId?: UnitId; unitIds?: UnitId[]; armyId?: string; fleetId?: string; wingId?: string };
+  if (o.fleetId) return state.fleets?.[o.fleetId]?.owner;
+  if (o.wingId) return state.wings?.[o.wingId]?.owner;
+  if (o.armyId) return state.armies?.[o.armyId]?.owner;
+  const u = o.unitId ?? o.unitIds?.[0];
+  return u ? state.units[u]?.owner : undefined;
+}
+
 export function applyOrder(state: GameState, issuer: NationTag, order: Order): OrderResult {
+  // Militär kontroll: ordern utförs i den kontrollerade nationens namn.
+  if (MILITARY_ORDERS.has(order.type) && state.militaryControl) {
+    const subject = orderSubject(state, order);
+    if (subject && subject !== issuer && state.militaryControl[subject] === issuer) return applyOrder(state, subject, order);
+  }
   if (state.capitulated.includes(issuer)) return { ok: false, reason: "Your nation has capitulated" };
+  if (order.type === "lendUnits" || order.type === "recallUnits") {
+    const events: SimEvent[] = [];
+    const err = order.type === "lendUnits" ? lendUnits(state, issuer, order.to, order.unitIds, events) : recallUnits(state, issuer, order.unitIds, events);
+    return err ? { ok: false, reason: err } : { ok: true, events };
+  }
+  if (order.type === "takeControl" || order.type === "releaseControl") {
+    const events: SimEvent[] = [];
+    const err = (order.type === "takeControl" ? takeControl : releaseControl)(state, issuer, order.target, events);
+    return err ? { ok: false, reason: err } : { ok: true, events };
+  }
+  if (order.type === "giveBlueprint" || order.type === "requestBlueprint") {
+    const events: SimEvent[] = [];
+    const err = (order.type === "giveBlueprint" ? giveBlueprint : requestBlueprint)(state, issuer, order.target, order.tech, events);
+    return err ? { ok: false, reason: err } : { ok: true, events };
+  }
   if (order.type === "eventChoice") {
     const events: SimEvent[] = [];
     const err = chooseEventOption(state, issuer, order.key, order.option, events);

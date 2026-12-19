@@ -1,5 +1,5 @@
 import { shipSpriteUrl } from "./shipSprites.js";
-import {
+import { canCommand,
   allied,
   fleetOilUse,
   fleetRange,
@@ -41,7 +41,7 @@ const MISSION_HELP: Record<FleetMission, string> = {
 
 /** Trupper ombord och lossning/landstigning. */
 function Cargo({ state, you, fleet, onOrder }: { state: GameState; you: NationTag; fleet: Fleet; onOrder: (o: Order) => void }) {
-  const own = fleet.owner === you;
+  const own = canCommand(state, you, fleet.owner);
   const cargo = fleet.cargo ?? [];
   const cap = fleetCapacity(state, fleet);
   const targets = landingTargets(state, fleet);
@@ -165,8 +165,8 @@ function ForeignFleet({ state, fleet, onSeaBattle }: { state: GameState; fleet: 
 
 function FleetDetails({ state, you, fleet, onOrder, onShipDetails, onSeaBattle }: { state: GameState; you: NationTag; fleet: Fleet; onOrder: (o: Order) => void; onShipDetails: (shipId: string) => void; onSeaBattle: (zone: string) => void }) {
   const [picked, setPicked] = useState<string[]>([]);
-  const own = fleet.owner === you;
-  const others = Object.values(state.fleets ?? {}).filter((f) => f.owner === you && f.id !== fleet.id && f.location === fleet.location);
+  const own = canCommand(state, you, fleet.owner);
+  const others = Object.values(state.fleets ?? {}).filter((f) => canCommand(state, you, f.owner) && f.id !== fleet.id && f.location === fleet.location);
   const dest = fleet.path.length ? fleet.path[fleet.path.length - 1]! : null;
   const h = dest ? hoursLeft(state, fleet) : 0;
   // Främmande flottor (varken egna eller allierades): bara ungefär vad som syns – fartygsslag och
@@ -320,7 +320,7 @@ export function FleetPanel({
   if (fleets.length === 0) return null;
   const single = fleets.length === 1 ? fleets[0]! : undefined;
   const owner = fleets[0]!.owner;
-  const own = owner === you;
+  const own = canCommand(state, you, owner);
   return (
     <aside className="sidepanel" aria-label="Fleets">
       <div className="sidehead">

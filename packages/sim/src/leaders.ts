@@ -9,6 +9,7 @@
  * - AI-nationer organiserar om sina arméer en gång i månaden: divisionerna delas upp väst–öst
  *   och de skickligaste generalerna får var sin del, så stor som deras befälsgräns.
  */
+import { militaryAI } from "./cooperation.js";
 import type { Army, GameState, Leader, LeaderTrait, NationTag, Terrain, Unit, UnitId } from "./state.js";
 import { dateAt } from "./time.js";
 import { statsOf } from "./research.js";
@@ -133,7 +134,7 @@ function ownUnits(state: GameState, issuer: NationTag, ids: UnitId[]): UnitId[] 
   return out;
 }
 
-function detach(state: GameState, ids: UnitId[]) {
+export function detach(state: GameState, ids: UnitId[]) {
   touch();
   const set = new Set(ids);
   for (const a of Object.values(state.armies ?? {})) a.units = a.units.filter((u) => !set.has(u));
@@ -259,7 +260,7 @@ export function runAIArmies(state: GameState) {
   const byNation = new Map<NationTag, Unit[]>();
   for (const id of Object.keys(state.units).sort()) {
     const u = state.units[id]!;
-    if (state.humanNations.includes(u.owner)) continue;
+    if (!militaryAI(state, u.owner)) continue;
     let list = byNation.get(u.owner);
     if (!list) byNation.set(u.owner, (list = []));
     list.push(u);

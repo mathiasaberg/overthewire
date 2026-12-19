@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
 import { signPeace } from "../src/peace.js";
+import { dailyCooperation, militaryAI } from "../src/cooperation.js";
 import { initPublicBuildings, knownBuildingsAt, rememberBuildings } from "../src/intel.js";
 import { hasAccess } from "../src/diplomacy.js";
 import {
@@ -2485,5 +2486,64 @@ describe("underrättelser om byggen: senast känt läge", () => {
     expect(knownBuildingsAt(s, v, s.provinces.y!)).toEqual({ fort: 5, radar: 1, tick: 100 });
     // Egna provinser syns alltid som de är.
     expect(knownBuildingsAt(s, v, s.provinces.a!).tick).toBeUndefined();
+  });
+});
+
+describe("diplomati 2.0: expeditionsstyrkor, militär kontroll och ritningar", () => {
+  function setup() {
+    const s = makeState();
+    s.nations.ITA = { tag: "ITA", name: "Italy", color: "#3a7a3a", capital: "y" } as GameState["nations"][string];
+    s.factions = [{ id: "axis", name: "Axis", leader: "GER", members: ["GER", "ITA"], color: "#555555" }];
+    s.neutrality = { GER: 10, POL: 50, ITA: 20 };
+    s.humanNations = ["GER"];
+    initRelations(s);
+    s.diploPoints = { GER: 100, ITA: 100, POL: 0 };
+    return s;
+  }
+
+  it("lånar ut och kallar hem divisioner; lånet upphör när alliansen gör det", () => {
+    const s = setup();
+    addUnit(s, "g1", "GER", "a");
+    expect(applyOrder(s, "GER", { type: "lendUnits", unitIds: ["g1"], to: "POL" }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "lendUnits", unitIds: ["g1"], to: "ITA" }).ok).toBe(true);
+    expect(s.units.g1!.owner).toBe("ITA");
+    expect(s.units.g1!.lentFrom).toBe("GER");
+    expect(applyOrder(s, "ITA", { type: "lendUnits", unitIds: ["g1"], to: "GER" }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "recallUnits", unitIds: ["g1"] }).ok).toBe(true);
+    expect(s.units.g1!.owner).toBe("GER");
+    applyOrder(s, "GER", { type: "lendUnits", unitIds: ["g1"], to: "ITA" });
+    s.factions![0]!.members = ["GER"];
+    dailyCooperation(s, []);
+    expect(s.units.g1!.owner).toBe("GER");
+    expect(s.units.g1!.lentFrom).toBeUndefined();
+  });
+
+  it("militär kontroll: ledaren styr en AI-medlems divisioner, AI:n släpper dem", () => {
+    const s = setup();
+    addUnit(s, "i1", "ITA", "b");
+    expect(applyOrder(s, "GER", { type: "move", unitId: "i1", target: "a" }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "takeControl", target: "ITA" }).ok).toBe(true);
+    expect(militaryAI(s, "ITA")).toBe(false);
+    expect(applyOrder(s, "GER", { type: "move", unitId: "i1", target: "a" }).ok).toBe(true);
+    // Italien får en spelare: kontrollen upphör.
+    s.humanNations = ["GER", "ITA"];
+    dailyCooperation(s, []);
+    expect(s.militaryControl).toEqual({});
+    expect(applyOrder(s, "GER", { type: "takeControl", target: "ITA" }).ok).toBe(false);
+  });
+
+  it("ritningar: ge direkt, eller be om en och få ja av en god allierad", () => {
+    const s = setup();
+    const tech = (id: string, requires: string[] = []) => ({ id, name: id, area: "industry", year: 1938, days: 100, requires, effects: [] });
+    s.technologies = { t1: tech("t1"), t2: tech("t2", ["t1"]) } as unknown as GameState["technologies"];
+    s.research = { GER: { done: ["t1", "t2"], active: [], queue: [], progress: {} }, ITA: { done: [], active: [], queue: [], progress: {} } };
+    expect(applyOrder(s, "GER", { type: "giveBlueprint", target: "ITA", tech: "t2" }).ok).toBe(false); // kräver t1
+    expect(applyOrder(s, "GER", { type: "giveBlueprint", target: "ITA", tech: "t1" }).ok).toBe(true);
+    expect(s.research.ITA!.done).toEqual(["t1"]);
+    expect(s.diploPoints!.GER).toBe(90);
+    s.humanNations = ["ITA"]; // en AI-giver svarar direkt
+    const r = applyOrder(s, "ITA", { type: "requestBlueprint", target: "GER", tech: "t2" });
+    expect(r.ok).toBe(true);
+    expect(s.research.ITA!.done).toEqual(["t1", "t2"]);
   });
 });

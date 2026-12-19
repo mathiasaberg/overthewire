@@ -28,6 +28,7 @@ import {
   type DiploCostKind,
 } from "./relations.js";
 import { afterTerritoryChange, ownedValue, provinceValue } from "./peace.js";
+import { grantBlocker, grantTech, researchOf } from "./research.js";
 import { cede, claimableProvinces, masterOf, puppetBlocker, puppetsOf, puppetsOnEliminated, puppetTargetBlocker, spreadWar } from "./puppets.js";
 import type { DiploRequest, Faction, GameState, NationTag, Pact } from "./state.js";
 import type { SimEvent } from "./tick.js";
@@ -311,6 +312,16 @@ export function evaluate(state: GameState, r: DiploRequest): { accept: boolean; 
     return done(reasons.reduce((s, x) => s + x.value, 0) > 0);
   }
 
+  if (r.kind === "blueprint") {
+    // Den som har ritningen väger: allierade delar med sig om relationen är god.
+    add("Sharing our secrets", -40);
+    add(relText, rel / 2);
+    if (allied(state, r.from, r.to)) add("We are allies", 30);
+    if (masterOf(state, r.to) === r.from) add("Our master demands it", 100);
+    if (state.wars.some(([a, b]) => (a === r.from || b === r.from) && state.wars.some(([c, d]) => (c === r.to && (d === a || d === b)) || (d === r.to && (c === a || c === b)))))
+      add("They fight our enemies", 20);
+    return done(reasons.reduce((s, x) => s + x.value, 0) > 0);
+  }
   if (r.kind === "demand") {
     // Målet väger: hur starka är de, vem skyddar oss, hur mycket förlorar vi?
     const ids = (r.provinces ?? []).filter((id) => state.provinces[id]?.owner === r.to);
@@ -452,6 +463,10 @@ function answer(state: GameState, r: DiploRequest, accept: boolean, events: SimE
     changeRelation(state, r.from, r.to, relationChange);
   }
   events.push({ type: "diploAnswered", request: r, accepted: accept, ...(reasons ? { reasons } : {}), ...(relationChange !== undefined ? { relationChange, relation: relationOf(state, r.from, r.to) } : {}) });
+  if (r.kind === "blueprint") {
+    if (accept && r.tech) grantTech(state, r.from, r.tech, events);
+    return;
+  }
   if (r.kind === "demand") {
     if (accept) {
       cede(state, (r.provinces ?? []).filter((id) => state.provinces[id]?.owner === r.to), r.from, events);
@@ -488,6 +503,7 @@ function alive(state: GameState, ...tags: NationTag[]): boolean {
 
 function requestValid(state: GameState, r: DiploRequest): boolean {
   if (r.kind === "alliance") return allianceBlocker(state, r.from, r.to) === null;
+  if (r.kind === "blueprint") return requestBlueprintBlocker(state, r.from, r.to, r.tech ?? "", true) === null;
   if (r.kind === "demand") return alive(state, r.from, r.to) && !atWar(state, r.from, r.to) && !!r.provinces?.some((id) => state.provinces[id]?.owner === r.to);
   if (r.kind === "access") return alive(state, r.from, r.to) && !hasAccess(state, r.from, r.to) && !atWar(state, r.from, r.to);
   if (r.kind === "pact") return alive(state, r.from, r.to) && !pactBetween(state, r.from, r.to) && !atWar(state, r.from, r.to) && !allied(state, r.from, r.to);
@@ -766,5 +782,25 @@ export function demandTerritory(state: GameState, issuer: NationTag, target: Nat
   const err = demandBlocker(state, issuer, target) ?? diploCostBlocker(state, issuer, target, "demand");
   if (err) return err;
   send(state, newRequest(state, { kind: "demand", from: issuer, to: target, faction: "", provinces: claimableProvinces(state, issuer, target) }), events, "demand");
+  return null;
+}
+
+/** Varför `issuer` inte kan be `target` om en ritning (engelska), eller null. */
+export function requestBlueprintBlocker(state: GameState, issuer: NationTag, target: NationTag, tech: string, ignoreCost = false): string | null {
+  if (target === issuer || !alive(state, target)) return "Unknown nation";
+  const partner = allied(state, issuer, target) || masterOf(state, issuer) === target || masterOf(state, target) === issuer;
+  if (!partner) return "Only allies and puppets share blueprints";
+  if (!researchOf(state, target).done.includes(tech)) return "They do not have that technology";
+  const err = grantBlocker(state, issuer, tech);
+  if (err) return err === "They already have it" ? "You already have it" : err;
+  if (!ignoreCost && pending(state, "blueprint", issuer, target)) return "You have already asked";
+  return null;
+}
+
+/** Order: be en allierad om en ritning. Ja: tekniken blir klar direkt. */
+export function requestBlueprint(state: GameState, issuer: NationTag, target: NationTag, tech: string, events: SimEvent[]): string | null {
+  const err = requestBlueprintBlocker(state, issuer, target, tech) ?? diploCostBlocker(state, issuer, target, "blueprint");
+  if (err) return err;
+  send(state, newRequest(state, { kind: "blueprint", from: issuer, to: target, faction: "", tech }), events, "blueprint");
   return null;
 }

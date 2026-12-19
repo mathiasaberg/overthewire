@@ -214,6 +214,8 @@ export interface Unit {
   airdrop?: { wing: string; target: ProvinceId; arriveTick: number };
   /** Samordnad ankomst: divisionen står kvar med sin marschorder till denna tick. */
   waitUntil?: number;
+  /** Expeditionsstyrka: divisionen är utlånad av denna nation (ägaren styr och försörjer den; cooperation.ts). */
+  lentFrom?: NationTag;
   /** När divisionen senast landade med fallskärm (luftburen försörjning de första dygnen). */
   droppedAt?: number;
   /** Bara i spelarens vy av en främmande division: underrättelsenivån (2 = typ, 3 = allt; intel.ts). */
@@ -390,7 +392,9 @@ export interface KnownBuildings {
 
 export interface DiploRequest {
   id: string;
-  kind: "call" | "join" | "invite" | "access" | "pact" | "alliance" | "demand";
+  kind: "call" | "join" | "invite" | "access" | "pact" | "alliance" | "demand" | "blueprint";
+  /** Be om ritning: tekniken `from` vill ha av `to`. */
+  tech?: string;
   /** Krav på territorium: provinserna `to` ska lämna till `from`. */
   provinces?: ProvinceId[];
   guarantee?: boolean;
@@ -899,6 +903,8 @@ export interface GameState {
   publicBuildings?: Record<ProvinceId, KnownBuildings>;
   /** Senast kända byggen i främmande provinser, per spelad nation (bara där de skiljer sig från det offentliga). */
   knownBuildings?: Record<NationTag, Record<ProvinceId, KnownBuildings>>;
+  /** Militär kontroll: AI-nation → den som styr dess divisioner, flottor och flyg (cooperation.ts). */
+  militaryControl?: Record<NationTag, NationTag>;
   /** Lydstater: lydstat → herre (se puppets.ts). */
   puppets?: Record<NationTag, NationTag>;
   /** Pågående strider, per provins. */

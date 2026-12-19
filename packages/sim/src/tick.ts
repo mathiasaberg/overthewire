@@ -1,4 +1,5 @@
 import { dailyRelations } from "./relations.js";
+import { dailyCooperation } from "./cooperation.js";
 import { harshWinter, updateWeather, WINTER_ATTRITION, WINTER_TECH } from "./weather.js";
 import { runAI } from "./ai.js";
 import { checkCapitulations } from "./capitulation.js";
@@ -59,6 +60,10 @@ export type SimEvent =
       relation?: number;
     }
   | { type: "influenced"; from: NationTag; to: NationTag; change: number; relation: number }
+  | { type: "unitsLent"; from: NationTag; to: NationTag; count: number }
+  | { type: "unitsRecalled"; from: NationTag; to: NationTag; count: number }
+  | { type: "controlChanged"; nation: NationTag; controller: NationTag | null }
+  | { type: "blueprintGiven"; from: NationTag; to: NationTag; tech: string }
   | { type: "puppetCreated"; puppet: NationTag; master: NationTag }
   | { type: "puppetReleased"; puppet: NationTag; master: NationTag }
   | { type: "nationLiberated"; nation: NationTag; by: NationTag }
@@ -221,6 +226,7 @@ export function step(state: GameState): SimEvent[] {
   processDiplo(state, events);
   if (newDay) {
     dailyRelations(state);
+    dailyCooperation(state, events);
     maintainArmies(state);
     evictFleets(state);
     repairShips(state);

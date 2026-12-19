@@ -21,6 +21,7 @@
  *   jakt tills den är minst hälften av flygvapnet, annars störtbombare (om nationen har sådana)
  *   eller bombare.
  */
+import { militaryAI } from "./cooperation.js";
 import { atWar } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { airDistanceKm, airTypeOf, canBaseAt, effectiveAirBase, rebaseBlocker, rebaseWing, wingRange, wingsAt } from "./air.js";
@@ -279,7 +280,8 @@ export function runAirAI(state: GameState) {
   const weekly = Math.floor(state.tick / 24) % 7 === 3;
   for (const tag of Object.keys(state.nations).sort()) {
     if (state.humanNations.includes(tag) || state.capitulated.includes(tag)) continue;
-    planAir(state, tag);
+    // Under en spelares militära kontroll: AI:n bygger flyg men styr det inte.
+    if (militaryAI(state, tag)) planAir(state, tag);
     if (weekly && state.wars.some(([a, b]) => a === tag || b === tag)) planWings(state, tag);
   }
 }

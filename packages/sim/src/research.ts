@@ -862,3 +862,40 @@ const AIR_MISSION_WORDS: Record<string, string> = {
   airbase_strike: "Air base strikes",
   naval_strike: "Naval strikes",
 };
+
+/** Varför `tag` inte kan få tekniken som ritning (engelska), eller null. */
+export function grantBlocker(state: GameState, tag: NationTag, id: string): string | null {
+  const tech = state.technologies?.[id];
+  if (!tech) return "Unknown technology";
+  const r = researchOf(state, tag);
+  if (r.done.includes(id)) return "They already have it";
+  const chosen = exclusiveChoice(state, tag, tech);
+  if (chosen) return `Ruled out by ${state.technologies?.[chosen]?.name ?? chosen}`;
+  const missing = tech.requires.filter((q) => !r.done.includes(q));
+  if (missing.length > 0) return `Requires ${missing.map((q) => state.technologies?.[q]?.name ?? q).join(", ")}`;
+  return null;
+}
+
+/** Ger tekniken klar direkt (ritning från en allierad). */
+export function grantTech(state: GameState, tag: NationTag, id: string, events: SimEvent[]): string | null {
+  const err = grantBlocker(state, tag, id);
+  if (err) return err;
+  const r = researchOf(state, tag);
+  r.active = r.active.filter((x) => x !== id);
+  r.queue = r.queue.filter((x) => x !== id);
+  delete r.progress[id];
+  r.done = [...r.done, id];
+  completeEffects(state, tag, state.technologies![id]!);
+  events.push({ type: "techResearched", nation: tag, tech: id });
+  fillSlots(state, tag, r);
+  return null;
+}
+
+/** Tekniker `from` har och `to` kan ta emot som ritning (krav klara), i namnordning. */
+export function blueprintsFor(state: GameState, from: NationTag, to: NationTag): Technology[] {
+  const have = researchOf(state, from).done;
+  return have
+    .map((id) => state.technologies?.[id])
+    .filter((t): t is Technology => !!t && grantBlocker(state, to, t.id) === null)
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}

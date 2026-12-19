@@ -46,6 +46,12 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("demandTerritory"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("releasePuppet"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("liberate"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("lendUnits"), to: z.string().regex(/^[A-Z]{3}$/), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
+      z.object({ type: z.literal("recallUnits"), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
+      z.object({ type: z.literal("takeControl"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("releaseControl"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("giveBlueprint"), target: z.string().regex(/^[A-Z]{3}$/), tech: z.string().max(80) }),
+      z.object({ type: z.literal("requestBlueprint"), target: z.string().regex(/^[A-Z]{3}$/), tech: z.string().max(80) }),
       z.object({ type: z.literal("leaveFaction") }),
       z.object({ type: z.literal("respondDiplo"), requestId: z.string().max(60), accept: z.boolean() }),
       z.object({ type: z.literal("queueResearch"), tech: z.string().max(60) }),
@@ -173,6 +179,7 @@ export interface DiplomacyPatch {
   diploPoints?: Record<NationTag, number>;
   diploCooldown?: Record<string, number>;
   puppets?: Record<NationTag, NationTag>;
+  militaryControl?: Record<NationTag, NationTag>;
 }
 
 export function diplomacyOf(state: GameState): DiplomacyPatch {
@@ -189,6 +196,7 @@ export function diplomacyOf(state: GameState): DiplomacyPatch {
     diploPoints: state.diploPoints,
     diploCooldown: state.diploCooldown,
     puppets: state.puppets,
+    militaryControl: state.militaryControl,
   };
 }
 
@@ -290,6 +298,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
     next.diploPoints = patch.diplomacy.diploPoints;
     next.diploCooldown = patch.diplomacy.diploCooldown;
     next.puppets = patch.diplomacy.puppets;
+    next.militaryControl = patch.diplomacy.militaryControl;
   }
   return next;
 }

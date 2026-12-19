@@ -1,7 +1,7 @@
 import { NationLink } from "./NationDialog.js";
 import { ArrivalPicker, tickLabel, type Arrival } from "./arrival.js";
 import { SYMBOL_NAMES, symbolOf, WeatherIcon } from "./weatherSymbols.js";
-import {
+import { canCommand, partners, recallBlocker,
   CLIMATE_NAMES,
   GROUND_NAMES,
   groundAt,
@@ -58,7 +58,7 @@ function UnitCard({ state, you, unit, onDetails }: { state: GameState; you: Nati
   const t = statsOf(state, unit);
   const type = state.unitTypes[unit.type];
   const brigade = unit.brigade ? state.brigadeTypes?.[unit.brigade] : undefined;
-  const own = unit.owner === you;
+  const own = canCommand(state, you, unit.owner);
   const supply = supplyAt(state, unit);
   const status = unitStatus(state, unit);
   const stats: [string, string, string][] = [
@@ -81,6 +81,8 @@ function UnitCard({ state, you, unit, onDetails }: { state: GameState; you: Nati
             {type?.name ?? unit.type}
             {brigade && <> · +{brigade.name}</>}
           </div>
+          {unit.lentFrom && <div className="ucsub dim">Expeditionary force from {state.nations[unit.lentFrom]?.name ?? unit.lentFrom}</div>}
+          {unit.owner !== you && state.militaryControl?.[unit.owner] === you && <div className="ucsub dim">Under our military control</div>}
           <ModelLine state={state} owner={unit.owner} x={unit} />
         </div>
         <button className="chipinfo big" onClick={() => onDetails(unit.id)} title="All combat values (I)" aria-label={`Details for ${unit.name}`}>
@@ -115,11 +117,11 @@ function UnitCard({ state, you, unit, onDetails }: { state: GameState; you: Nati
 
 /** Lastning: valda egna divisioner i en hamn där en egen flotta med lediga transporter ligger. */
 function EmbarkButton({ state, you, units, onOrder }: { state: GameState; you: NationTag; units: Unit[]; onOrder: (o: Order) => void }) {
-  const own = units.filter((u) => u.owner === you && !u.landing);
+  const own = units.filter((u) => canCommand(state, you, u.owner) && !u.landing);
   if (own.length === 0 || new Set(own.map((u) => u.location)).size !== 1) return null;
   const port = own[0]!.location;
   const fleets = Object.values(state.fleets ?? {})
-    .filter((f) => f.owner === you && f.location === port && fleetCapacity(state, f) > 0)
+    .filter((f) => canCommand(state, you, f.owner) && f.location === port && fleetCapacity(state, f) > 0)
     .sort((a, b) => fleetCapacity(state, b) - (b.cargo?.length ?? 0) - (fleetCapacity(state, a) - (a.cargo?.length ?? 0)));
   const f = fleets[0];
   if (!f) return null;
@@ -150,7 +152,7 @@ function ParadropButton({
   onOrder: (o: Order) => void;
   onPickTarget?: (cb: (place: string) => void, label: string) => void;
 }) {
-  const para = units.filter((u) => u.owner === you && isAirborne(state, u) && !u.airdrop);
+  const para = units.filter((u) => canCommand(state, you, u.owner) && isAirborne(state, u) && !u.airdrop);
   if (!onPickTarget || para.length === 0) return null;
   const at = para[0]!.location;
   const base = state.provinces[at];
@@ -175,12 +177,53 @@ function ParadropButton({
   );
 }
 
+/**
+ * Expeditionsstyrkor: låna ut de valda egna divisionerna till en allierad, eller kalla hem
+ * divisioner som vi lånat ut (de ägs då av mottagaren).
+ */
+function LendPicker({ state, you, units, onOrder }: { state: GameState; you: NationTag; units: Unit[]; onOrder: (o: Order) => void }) {
+  const own = units.filter((u) => u.owner === you && !u.lentFrom);
+  const lent = units.filter((u) => u.lentFrom === you);
+  const allies = Object.keys(state.nations)
+    .filter((t) => t !== you && !state.capitulated.includes(t) && partners(state, you, t))
+    .sort((a, b) => (state.nations[a]?.name ?? a).localeCompare(state.nations[b]?.name ?? b));
+  if (lent.length > 0) {
+    const err = recallBlocker(state, you, lent.map((u) => u.id));
+    return (
+      <div className="lendpicker">
+        <button className="small" disabled={!!err} title={err ?? "They return to our command where they stand"} onClick={() => onOrder({ type: "recallUnits", unitIds: lent.map((u) => u.id) })}>
+          Recall {lent.length === 1 ? lent[0]!.name : `${lent.length} divisions`}
+        </button>
+      </div>
+    );
+  }
+  if (own.length === 0 || allies.length === 0) return null;
+  const lend = (to: string) => {
+    if (!to) return;
+    // Felet (t.ex. en division i strid) kommer tillbaka från servern som ett meddelande.
+    onOrder({ type: "lendUnits", to, unitIds: own.map((u) => u.id) });
+  };
+  return (
+    <label className="armypicker" title="Expeditionary force: the ally commands, supplies and reinforces the divisions until we recall them">
+      <span>Lend to</span>
+      <select value="" onChange={(e) => lend(e.target.value)}>
+        <option value="">Choose an ally…</option>
+        {allies.map((t) => (
+          <option key={t} value={t}>
+            {state.nations[t]?.name ?? t}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 /** Välj armé för de valda divisionerna: ingen, en befintlig eller en ny. */
 function ArmyPicker({ state, you, units, onOrder }: { state: GameState; you: NationTag; units: Unit[]; onOrder: (o: Order) => void }) {
-  const own = units.filter((u) => u.owner === you);
+  const own = units.filter((u) => canCommand(state, you, u.owner));
   if (own.length === 0) return null;
   const armies = Object.values(state.armies ?? {})
-    .filter((a) => a.owner === you)
+    .filter((a) => a.owner === own[0]!.owner)
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   const ids = new Set(own.map((u) => armyOf(state, u.id)?.id ?? ""));
   const value = ids.size === 1 ? [...ids][0]! : "__mixed";
@@ -218,9 +261,9 @@ function ArmyPicker({ state, you, units, onOrder }: { state: GameState; you: Nat
  * armén för den valda divisionen.
  */
 function ArmyActions({ state, you, units, onOrder, onSelectMany }: { state: GameState; you: NationTag; units: Unit[]; onOrder: (o: Order) => void; onSelectMany?: (ids: UnitId[]) => void }) {
-  const own = units.filter((u) => u.owner === you);
+  const own = units.filter((u) => canCommand(state, you, u.owner));
   if (own.length === 0) return null;
-  const armies = Object.values(state.armies ?? {}).filter((a) => a.owner === you);
+  const armies = Object.values(state.armies ?? {}).filter((a) => a.owner === own[0]!.owner);
   const count = new Map<string, number>();
   for (const u of own) {
     const a = armyOf(state, u.id)?.id ?? "";
@@ -379,7 +422,7 @@ export function UnitPanel({
 }) {
   const units = selected.flatMap((id) => state.units[id] ?? []);
   const locations = [...new Set(units.map((u) => u.location))];
-  const nearby = Object.values(state.units).filter((u) => u.owner === you && locations.includes(u.location));
+  const nearby = Object.values(state.units).filter((u) => canCommand(state, you, u.owner) && locations.includes(u.location));
   const single = units.length === 1 ? units[0]! : undefined;
   const where = locations.length === 1 ? state.provinces[locations[0]!]?.name : `${locations.length} provinces`;
   // Främmande trupper (varken egna eller allierades): bara typ och antal.
@@ -409,11 +452,12 @@ export function UnitPanel({
         <EmbarkButton state={state} you={you} units={units} onOrder={onOrder} />
         <ParadropButton state={state} you={you} units={units} onOrder={onOrder} onPickTarget={onPickTarget} />
       </div>
-      {onArrival && arrival && units.some((u) => u.owner === you) && (
-        <ArrivalPicker state={state} arrival={arrival} several={units.filter((u) => u.owner === you).length > 1} onChange={onArrival} />
+      {onArrival && arrival && units.some((u) => canCommand(state, you, u.owner)) && (
+        <ArrivalPicker state={state} arrival={arrival} several={units.filter((u) => canCommand(state, you, u.owner)).length > 1} onChange={onArrival} />
       )}
       <ArmyPicker state={state} you={you} units={units} onOrder={onOrder} />
       <ArmyActions state={state} you={you} units={units} onOrder={onOrder} onSelectMany={onSelectMany} />
+      <LendPicker state={state} you={you} units={units} onOrder={onOrder} />
       {/* Fälld panel (bara på smal skärm) döljer innehållet med CSS. */}
       <div className="sidebody">
         {/* Listan ligger överst och i samma ordning hela tiden, så att den inte flyttar sig medan
@@ -854,10 +898,10 @@ export function UnitChips({
                     </span>
                   )}
                 </span>
-                {(u.owner === you || st.activity === "attacking" || st.activity === "defending") && (
+                {(canCommand(state, you, u.owner) || st.activity === "attacking" || st.activity === "defending") && (
                   <span className={`chipstatus st-${st.activity}`}>
                     {st.text}
-                    {u.owner === you && supplyText(state, u) && (
+                    {canCommand(state, you, u.owner) && supplyText(state, u) && (
                       <span className={supplyAt(state, u) <= 0 ? "nosupply" : "lowsupply"}> · {supplyText(state, u)}</span>
                     )}
                   </span>

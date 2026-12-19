@@ -16,6 +16,7 @@
  *   (ubåt om nationen redan har ubåtar och fienden har sjöhandel, annars jagare) om
  *   industrin räcker till (minst MIN_IC_FOR_SHIPS).
  */
+import { militaryAI } from "./cooperation.js";
 import { atWar } from "./diplomacy.js";
 import { baseDistances, fleetRange, isSeaZone, moveFleet, setFleetMission, shipTypeOf, shipyard } from "./naval.js";
 import { queueProduction, economyOf } from "./production.js";
@@ -229,7 +230,8 @@ export function runNavalAI(state: GameState) {
   const weekly = Math.floor(state.tick / 24) % 7 === 0;
   for (const tag of Object.keys(state.nations).sort()) {
     if (state.humanNations.includes(tag) || state.capitulated.includes(tag)) continue;
-    planNavy(state, tag);
+    // Under en spelares militära kontroll: AI:n bygger fartyg men styr inte flottan.
+    if (militaryAI(state, tag)) planNavy(state, tag);
     if (weekly && state.wars.some(([a, b]) => a === tag || b === tag)) planShips(state, tag);
   }
 }

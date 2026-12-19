@@ -859,3 +859,8 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .reasons tr.minus td:last-child { color: #8a3a2a; }
 .reasons tr.total td { border-top: 1px solid rgba(43, 42, 36, 0.5); border-bottom: 0; font-weight: bold; }
 .eventdialog.diploresult { z-index: 40; }
+
+/* Ritningar i landsfönstret: lista, knapp, kostnad. */
+.nactions.blueprints li { grid-template-columns: 230px auto auto; }
+.nactions.blueprints select { width: 100%; }
+.lendpicker { margin: 6px 0; }

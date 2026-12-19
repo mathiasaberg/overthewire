@@ -19,6 +19,7 @@
  */
 import { atWar, canEnter } from "./diplomacy.js";
 import { factionOf, onNationEliminated, removeMember } from "./factions.js";
+import { returnLentUnits } from "./cooperation.js";
 import { blocOf, makePuppet, masterOf, PUPPET_PEACE_COST, puppetBlocker } from "./puppets.js";
 import type { GameState, NationTag, PeaceOffer, Province, ProvinceId } from "./state.js";
 import type { SimEvent } from "./tick.js";
@@ -357,6 +358,8 @@ export function annexNation(state: GameState, tag: NationTag, by: NationTag, eve
 /** Nationen är ute ur spelet: enheter upplöses, krig, events och förslag försvinner. */
 export function eliminateNation(state: GameState, tag: NationTag, by: NationTag | null, events: SimEvent[], silent = false) {
   if (state.capitulated.includes(tag)) return;
+  // Utlånade divisioner går hem till långivaren i stället för att försvinna.
+  returnLentUnits(state, tag);
   for (const id of Object.keys(state.units).sort()) {
     if (state.units[id]!.owner === tag) delete state.units[id];
   }

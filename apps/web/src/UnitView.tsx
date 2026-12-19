@@ -1,5 +1,5 @@
 import { symbolOf, WeatherIcon } from "./weatherSymbols.js";
-import {
+import { canCommand,
   weatherAt,
   modelName,
   modelOf,
@@ -84,7 +84,7 @@ export function UnitView({
       </div>
     );
   }
-  const own = u.owner === you;
+  const own = canCommand(state, you, u.owner);
   const base = state.unitTypes[u.type]!;
   const tech = unitTypeOf(state, u.owner, u.type);
   const total = statsOf(state, u);
@@ -93,7 +93,7 @@ export function UnitView({
   const quality = state.nations[u.owner]?.quality ?? 1;
   const cond = condition(state, u);
   const pending = state.economy?.[you]?.queue.find((q) => q.attachTo === u.id);
-  const options = own && !u.brigade && !pending ? (base.brigades ?? []).filter((b) => state.brigadeTypes?.[b]) : [];
+  const options = u.owner === you && !u.brigade && !pending ? (base.brigades ?? []).filter((b) => state.brigadeTypes?.[b]) : [];
 
   return (
     <div className="prodpanel unitview" role="dialog" aria-label={u.name}>
@@ -107,6 +107,7 @@ export function UnitView({
       <p className="prodnote">
         {base.name} · {state.nations[u.owner]?.name} · {state.provinces[u.location]?.name}
         {own && ` · ${unitStatus(state, u).text}`}
+        {u.lentFrom && ` · expeditionary force from ${state.nations[u.lentFrom]?.name ?? u.lentFrom}`}
       </p>
       <ModelLine state={state} owner={u.owner} x={u} />
 

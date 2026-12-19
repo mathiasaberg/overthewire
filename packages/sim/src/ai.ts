@@ -19,6 +19,7 @@
  *
  * Allt är deterministiskt: sorterad iteration och ingen slump.
  */
+import { militaryAI } from "./cooperation.js";
 import { freeTransports, isAirborne } from "./paradrop.js";
 import { crossesRiver, power, RIVER_ATTACK_FACTOR } from "./combat.js";
 import { atWar, hasAccess, isHostile } from "./diplomacy.js";
@@ -52,7 +53,7 @@ export function runAI(state: GameState) {
   if (state.tick % AI_INTERVAL !== 0) return;
   let shared: Shared | null = null;
   for (const tag of Object.keys(state.nations).sort()) {
-    if (state.humanNations.includes(tag) || state.capitulated.includes(tag)) continue;
+    if (!militaryAI(state, tag)) continue;
     if (!state.wars.some(([a, b]) => a === tag || b === tag)) continue;
     shared ??= prepare(state);
     planNation(state, tag, shared);

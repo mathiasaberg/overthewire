@@ -126,6 +126,10 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       if (r.kind === "invite" && r.from === you && !e.accepted) return entry(`${nation(r.to)} declined our invitation`, "bad");
       if (r.kind === "access" && r.from === you)
         return entry(`${nation(r.to)} ${e.accepted ? "granted" : "refused"} us military access`, e.accepted ? "good" : "bad");
+      if (r.kind === "blueprint" && (r.from === you || r.to === you)) {
+        const t = r.tech ? (state.technologies?.[r.tech]?.name ?? r.tech) : "a technology";
+        return entry(`${nation(r.to)} ${e.accepted ? "shared" : "refused to share"} the blueprints for ${t} with ${nation(r.from)}`, e.accepted === (r.from === you) ? "good" : "info");
+      }
       if (r.kind === "demand" && (r.from === you || r.to === you)) {
         const n = r.provinces?.length ?? 0;
         if (e.accepted) return entry(`${nation(r.to)} gave in to the demands of ${nation(r.from)} (${n} province${n === 1 ? "" : "s"})`, r.from === you ? "good" : "bad");
@@ -137,6 +141,22 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       }
       return null;
     }
+    case "unitsLent":
+      if (e.from === you) return entry(`We lent ${e.count} division${e.count === 1 ? "" : "s"} to ${nation(e.to)}`, "info");
+      if (e.to === you) return entry(`${nation(e.from)} lent us ${e.count} division${e.count === 1 ? "" : "s"} as an expeditionary force`, "good");
+      return null;
+    case "unitsRecalled":
+      if (e.from === you) return entry(`${e.count} division${e.count === 1 ? "" : "s"} returned from ${nation(e.to)}`, "info");
+      if (e.to === you) return entry(`${nation(e.from)} recalled ${e.count} division${e.count === 1 ? "" : "s"} of its expeditionary force`, "bad");
+      return null;
+    case "controlChanged":
+      if (e.controller === you) return entry(`We now command the forces of ${nation(e.nation)}`, "good");
+      if (e.nation === you) return entry(e.controller ? `${nation(e.controller)} now commands our forces` : `We command our own forces again`, "info");
+      return null;
+    case "blueprintGiven":
+      if (e.from === you) return entry(`We gave ${nation(e.to)} the blueprints for ${state.technologies?.[e.tech]?.name ?? e.tech}`, "info");
+      if (e.to === you) return entry(`${nation(e.from)} gave us the blueprints for ${state.technologies?.[e.tech]?.name ?? e.tech}`, "good");
+      return null;
     case "puppetCreated":
       return entry(`${nation(e.puppet)} is now a puppet of ${nation(e.master)}`, e.master === you ? "good" : e.puppet === you ? "bad" : "info");
     case "puppetReleased":

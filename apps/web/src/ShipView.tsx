@@ -1,4 +1,4 @@
-import { modelName, modelOf, seaBattleSides, shipTypeOf, type Fleet, type GameState, type NationTag, type Ship, type ShipType } from "@otw/sim";
+import { canCommand, modelName, modelOf, seaBattleSides, shipTypeOf, type Fleet, type GameState, type NationTag, type Ship, type ShipType } from "@otw/sim";
 import { placeName } from "./FleetPanel.js";
 import { shipSpriteUrl } from "./shipSprites.js";
 import { Meter } from "./UnitView.js";
@@ -63,7 +63,7 @@ export function ShipView({ state, you, shipId, onClose }: { state: GameState; yo
     );
   }
   const { ship, fleet } = found;
-  const own = fleet.owner === you;
+  const own = canCommand(state, you, fleet.owner);
   const nation = state.nations[fleet.owner];
   const share = (key: ShipStat) => {
     // Flottans samlade värde räknas med styrka, som i strid.

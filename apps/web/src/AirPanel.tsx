@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MISSIONS_BY_ROLE, allied, MISSION_NAMES, MAX_MISSION_DAYS, airTypeOf, baseCapacityFactor, missionBlocker, wingsAt, type AirMissionType, type GameState, type NationTag, type Order, type Wing } from "@otw/sim";
+import { canCommand, MISSIONS_BY_ROLE, allied, MISSION_NAMES, MAX_MISSION_DAYS, airTypeOf, baseCapacityFactor, missionBlocker, wingsAt, type AirMissionType, type GameState, type NationTag, type Order, type Wing } from "@otw/sim";
 import { placeName } from "./FleetPanel.js";
 import { planeSpriteUrl } from "./shipSprites.js";
 import { Meter, ModelLine } from "./UnitView.js";
@@ -57,7 +57,7 @@ export function AirPanel({
   if (wings.length === 0) return null;
   const single = wings.length === 1 ? wings[0]! : undefined;
   const owner = wings[0]!.owner;
-  const own = owner === you;
+  const own = canCommand(state, you, owner);
   // Främmande flygvapen (varken egna eller allierades): bara flygplanstyper och antal.
   const known = own || allied(state, you, owner) || wings.every((w) => w.seen === 3);
   const base = wings[0]!.rebase?.to ?? wings[0]!.base;

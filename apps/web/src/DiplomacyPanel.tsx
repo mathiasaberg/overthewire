@@ -365,6 +365,12 @@ export function IncomingDiplo({ state, you, onOrder }: { state: GameState; you: 
       : `${name(req.from)} has declared war on ${name(req.enemy!)} and asks the ${faction?.name ?? "faction"} to join.`;
     yes = `Declare war on ${name(req.enemy!)}`;
     no = "Stay out";
+  } else if (req.kind === "blueprint") {
+    const tech = req.tech ? (state.technologies?.[req.tech]?.name ?? req.tech) : "a technology";
+    title = `${name(req.from)} asks for a blueprint`;
+    body = `${name(req.from)} asks us to share ${tech}. They would get the technology at once.`;
+    yes = "Share it";
+    no = "Refuse";
   } else if (req.kind === "demand") {
     const ids = req.provinces ?? [];
     title = `${name(req.from)} demands territory`;

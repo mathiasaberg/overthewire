@@ -16,6 +16,7 @@
  * - De första AIRDROP_SUPPLY_HOURS timmarna efter hoppet försörjs divisionen från luften (minst
  *   halv försörjning, se supply.ts) – sedan måste marktrupperna ha nått fram.
  */
+import { militaryAI } from "./cooperation.js";
 import { atWar, canEnter } from "./diplomacy.js";
 import { airDistanceKm, airTypeOf, flightHours, wingRange } from "./air.js";
 import { inBattle } from "./combat.js";
@@ -145,7 +146,7 @@ export function runParadropAI(state: GameState) {
   const ids = Object.keys(state.units).sort();
   for (const id of ids) {
     const u = state.units[id]!;
-    if (state.humanNations.includes(u.owner) || !isAirborne(state, u) || u.airdrop || u.path.length > 0) continue;
+    if (!militaryAI(state, u.owner) || !isAirborne(state, u) || u.airdrop || u.path.length > 0) continue;
     if (!state.wars.some(([a, b]) => a === u.owner || b === u.owner)) continue;
     if (!state.provinces[u.location]?.airBase || freeTransports(state, u).length === 0) continue;
     const ownAt = new Set(Object.values(state.units).filter((x) => x.owner === u.owner && x.id !== u.id).map((x) => x.location));

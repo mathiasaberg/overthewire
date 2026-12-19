@@ -12,6 +12,12 @@ import {
   belligerenceOf,
   BELLIGERENCE,
   claimableProvinces,
+  blueprintsFor,
+  controlBlocker,
+  giveBlueprintBlocker,
+  partners,
+  recallBlocker,
+  requestBlueprintBlocker,
   demandBlocker,
   diploCostBlocker,
   diploIncome,
@@ -132,6 +138,12 @@ export function NationDialog({
   if (ourClaims.length) withUs.push(`We claim ${ourClaims.length} of their provinces: ${pnames(ourClaims)}.`);
   if (theirClaims.length) withUs.push(`They claim ${theirClaims.length} of ours: ${pnames(theirClaims)}.`);
   if (state.casusBelli?.some(([a, b]) => a === you && b === target)) withUs.push(`We have a casus belli against them.`);
+  const lentOut = Object.values(state.units).filter((u) => u.owner === target && u.lentFrom === you);
+  const lentIn = Object.values(state.units).filter((u) => u.owner === you && u.lentFrom === target);
+  if (lentOut.length) withUs.push(`We have lent them ${lentOut.length} division${lentOut.length === 1 ? "" : "s"} (expeditionary force).`);
+  if (lentIn.length) withUs.push(`They have lent us ${lentIn.length} division${lentIn.length === 1 ? "" : "s"} (expeditionary force).`);
+  if (state.militaryControl?.[target] === you) withUs.push(`We command their army, navy and air force.`);
+  if (state.militaryControl?.[you] === target) withUs.push(`They command our army, navy and air force.`);
   if (state.casusBelli?.some(([a, b]) => a === target && b === you)) withUs.push(`They have a casus belli against us.`);
   for (const t of state.trades ?? []) {
     if ((t.importer === you && t.exporter === target) || (t.exporter === you && t.importer === target)) {
@@ -199,6 +211,28 @@ export function NationDialog({
       blocker: influenceBlocker(state, you, target),
       run: () => onOrder({ type: "influence", target }),
     });
+    if (partners(state, you, target)) {
+      if (state.militaryControl?.[target] === you) {
+        actions.push({ name: "Release military control", cost: 0, note: "The AI commands their forces again", blocker: null, run: () => onOrder({ type: "releaseControl", target }) });
+      } else {
+        actions.push({
+          name: "Take military control",
+          cost: 0,
+          note: "We command their divisions, fleets and air wings; the AI still runs their production, research and diplomacy",
+          blocker: controlBlocker(state, you, target),
+          run: () => onOrder({ type: "takeControl", target }),
+        });
+      }
+      if (lentOut.length) {
+        actions.push({
+          name: `Recall expeditionary force (${lentOut.length})`,
+          cost: 0,
+          note: "The divisions return to our command where they stand",
+          blocker: recallBlocker(state, you, lentOut.map((u) => u.id)),
+          run: () => onOrder({ type: "recallUnits", unitIds: lentOut.map((u) => u.id) }),
+        });
+      }
+    }
     if (mine && mine.leader === you && !f) {
       actions.push({
         name: `Invite to the ${mine.name}`,
@@ -371,9 +405,53 @@ export function NationDialog({
               )}
             </li>}
           </ul>
+          {partners(state, you, target) && <Blueprints state={state} you={you} target={target} onOrder={onOrder} />}
         </>
       )}
     </div>
+  );
+}
+
+/** Ritningar: ge en teknik vi har, eller be om en de har. */
+function Blueprints({ state, you, target, onOrder }: { state: GameState; you: NationTag; target: NationTag; onOrder: (o: Order) => void }) {
+  const [give, setGive] = useState("");
+  const [ask, setAsk] = useState("");
+  const giveList = blueprintsFor(state, you, target);
+  const askList = blueprintsFor(state, target, you);
+  const giveErr = give ? giveBlueprintBlocker(state, you, target, give) : "Choose a technology";
+  const askErr = ask ? (requestBlueprintBlocker(state, you, target, ask) ?? diploCostBlocker(state, you, target, "blueprint")) : "Choose a technology";
+  const row = (label: string, list: { id: string; name: string }[], value: string, set: (v: string) => void, err: string | null, run: () => void, title: string) => (
+    <li className={list.length === 0 ? "blocked" : ""} title={list.length === 0 ? "Nothing they could use right now" : title}>
+      <select value={value} onChange={(e) => set(e.target.value)} disabled={list.length === 0}>
+        <option value="">{list.length === 0 ? "None available" : `${label} (${list.length})…`}</option>
+        {list.map((t) => (
+          <option key={t.id} value={t.id}>
+            {t.name}
+          </option>
+        ))}
+      </select>
+      <button
+        className="small"
+        disabled={!!err}
+        title={err ?? undefined}
+        onClick={() => {
+          run();
+          set("");
+        }}
+      >
+        {label}
+      </button>
+      <span className="ncost">{DIPLO_COST.blueprint} pts</span>
+    </li>
+  );
+  return (
+    <>
+      <h3>Blueprints</h3>
+      <ul className="nactions blueprints">
+        {row("Give", giveList, give, setGive, giveErr, () => onOrder({ type: "giveBlueprint", target, tech: give }), `They get the technology at once`)}
+        {row("Ask for", askList, ask, setAsk, askErr, () => onOrder({ type: "requestBlueprint", target, tech: ask }), `If they agree we get the technology at once`)}
+      </ul>
+    </>
   );
 }
 
@@ -393,6 +471,7 @@ const REQUEST_NAMES: Record<DiploRequest["kind"], string> = {
   pact: "non-aggression pact",
   alliance: "alliance",
   demand: "territorial demand",
+  blueprint: "blueprint request",
 };
 
 function asked(pending: DiploRequest[], kind: DiploRequest["kind"]): string | null {
@@ -439,6 +518,7 @@ const TITLES: Record<DiploRequest["kind"], [string, string]> = {
   pact: ["signs the non-aggression pact", "declines the non-aggression pact"],
   alliance: ["accepts our alliance", "declines our alliance"],
   demand: ["gives in to our demands", "rejects our demands"],
+  blueprint: ["shares the blueprint", "keeps the blueprint to itself"],
 };
 
 export function DiploResultDialog({ state, result, onClose }: { state: GameState; result: DiploResult; onClose: () => void }) {
@@ -482,6 +562,7 @@ export function DiploResultDialog({ state, result, onClose }: { state: GameState
             </tbody>
           </table>
         )}
+        {r.kind === "blueprint" && result.accepted && r.tech && <p>We now have {state.technologies?.[r.tech]?.name ?? r.tech}.</p>}
         {r.kind === "demand" && (
           <p>
             {result.accepted

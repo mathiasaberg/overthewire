@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
+import { canCommand,
   airCover,
   allied,
   atWar,
@@ -1088,7 +1088,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         requestDraw();
         return;
       }
-      if (hit && hit.stack.owner === you) {
+      if (hit && canCommand(state, you, hit.stack.owner)) {
         const ids = hit.stack.units.map((u) => u.id);
         // På pekskärm lägger varje tryck till/tar bort stapeln (flerval utan shift).
         if (shift || latest.current.coarse) {
@@ -1121,11 +1121,11 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       const x0 = Math.min(box.x0, box.x1), x1 = Math.max(box.x0, box.x1);
       const y0 = Math.min(box.y0, box.y1), y1 = Math.max(box.y0, box.y1);
       const ids = hitsRef.current
-        .filter((h) => h.stack.owner === you && h.x + h.w > x0 && h.x < x1 && h.y + h.h > y0 && h.y < y1)
+        .filter((h) => canCommand(state, you, h.stack.owner) && h.x + h.w > x0 && h.x < x1 && h.y + h.h > y0 && h.y < y1)
         .flatMap((h) => h.stack.units.map((u) => u.id));
       // Flottor och flygflottiljer i rutan (egna). Divisioner går före, sedan flottor, sist flyget,
       // så att bara en sidopanel öppnas.
-      const inBox = fleetHitsRef.current.filter((h) => h.owner === you && !h.seaBattle && !h.airPlace && h.x + h.w > x0 && h.x < x1 && h.y + h.h > y0 && h.y < y1);
+      const inBox = fleetHitsRef.current.filter((h) => canCommand(state, you, h.owner) && !h.seaBattle && !h.airPlace && h.x + h.w > x0 && h.x < x1 && h.y + h.h > y0 && h.y < y1);
       const fleetIds = [...new Set(inBox.flatMap((h) => h.fleetIds))];
       const wingIds = [...new Set(inBox.flatMap((h) => h.wingIds ?? []))];
       if (ids.length > 0) {
@@ -1649,7 +1649,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
 function StackTooltip({ state, you, ids }: { state: GameState; you: string; ids: UnitId[] }) {
   const units = ids.flatMap((id) => state.units[id] ?? []);
   if (units.length === 0) return null;
-  const own = units[0]!.owner === you;
+  const own = canCommand(state, you, units[0]!.owner);
   return (
     <div className="stacktip">
       {units.map((u) => {
@@ -2080,7 +2080,7 @@ function drawOverlay(
   const drawn = new Set<string>();
   const etaByTarget = new Map<string, number>();
   const ownMoving = Object.values(state.units)
-    .filter((u) => u.owner === you && u.path.length > 0)
+    .filter((u) => canCommand(state, you, u.owner) && u.path.length > 0)
     .sort((a, b) => Number(selected.includes(a.id)) - Number(selected.includes(b.id)));
   const animating = anim && now - anim.start < ROUTE_GROW_MS ? anim : null;
   for (const u of ownMoving) {
@@ -2204,7 +2204,7 @@ function drawOverlay(
       ctx.arc(ax, ay, 2.5, 0, Math.PI * 2);
       ctx.fill();
     }
-    const own = stack.owner === you;
+    const own = canCommand(state, you, stack.owner);
     const statuses = stack.units.map((u) => unitStatus(state, u));
     let activity = stackActivity(statuses);
     // Fiendens marschmål visas inte – bara strid syns.
@@ -2317,7 +2317,7 @@ function drawOverlay(
         fleets: fleets.length,
         strength,
         selected: fleets.some((f) => selectedFleets.includes(f.id)),
-        own: owner === you,
+        own: canCommand(state, you, owner),
         inPort: !state.seaZones?.[loc],
         submarine: lead?.role === "submarine",
         sprite: lead ? shipSprite(lead.id) : undefined,
@@ -2433,7 +2433,7 @@ function drawOverlay(
         // Främmande flygvapens styrka är okänd.
         strength: wings.every((w) => knownTo(state, you, owner, w.seen)) ? wings.reduce((n, w) => n + w.strength, 0) / wings.length / 100 : -1,
         selected: wings.some((w) => selectedWings.includes(w.id)),
-        own: owner === you,
+        own: canCommand(state, you, owner),
         inPort: false,
         submarine: false,
         sprite: lead ? planeSprite(lead.id) : undefined,
