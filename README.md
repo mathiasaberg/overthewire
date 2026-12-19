@@ -36,7 +36,7 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 | | Desktop | Touch |
 |---|---|---|
 | Välj enheter | Vänsterklick på counter (shift = lägg till), shift+drag = ruta (divisioner, annars flottor, annars flygflottiljer) | Tryck på counters (varje tryck lägger till/tar bort), **Area select** + drag = ruta |
-| Samordnad ankomst | Kryssrutan **Arrive together** i sidopanelen (flera divisioner): närmare divisioner väntar så att alla når målet samtidigt | Samma |
+| Ankomst | **Arrive** i sidopanelen: *ASAP*, *Together* (flera divisioner: närmare väntar så att alla når målet med den långsammaste) eller *At time* (datum och timme: divisionerna väntar och avgår så att de når fram då; de som inte hinner går direkt, och ett besked säger hur många). Förhandsvisningen visar ankomsten eller att målet är för långt bort | Samma |
 | Flytta / anfalla | **Högerklick** på provins, eller **M** och sedan klick | **Move** och sedan tryck på målet, eller långt tryck på provinsen |
 | Avmarkera, stäng fönster | Vänsterklick på provins; Esc stänger alla fönster och val (inte kartan) | Tryck på provins, ✕ |
 | Stoppa | H | Halt |

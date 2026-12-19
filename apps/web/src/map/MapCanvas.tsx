@@ -33,6 +33,7 @@ import {
   type WeatherKind,
 } from "@otw/sim";
 import { drawWeatherSymbol, shownOnMap, symbolOf, SYMBOL_NAMES, WeatherIcon, type WeatherSymbol } from "../weatherSymbols.js";
+import { tickLabel, type Arrival } from "../arrival.js";
 import { BattleView, UnitView } from "../UnitView.js";
 import { ProvincePanel, UnitPanel } from "../InfoPanel.js";
 import { FleetPanel } from "../FleetPanel.js";
@@ -556,24 +557,32 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   const onOrderRef = useRef(onOrder);
   onOrderRef.current = onOrder;
   const [moveMode, setMoveMode] = useState(false);
-  // Samordnad ankomst för flera valda divisioner (som i HoI2). Valet sparas.
-  const [syncArrival, setSyncArrivalState] = useState<boolean>(() => {
+  // Ankomst för marschorder (som i HoI2): ASAP, tillsammans eller vid en vald tid. Läget sparas, tiden inte.
+  const [arrival, setArrivalState] = useState<Arrival>(() => {
     try {
-      return localStorage.getItem("otw.syncArrival") === "1";
+      const m = localStorage.getItem("otw.arrival");
+      return { mode: m === "together" || m === "at" ? m : localStorage.getItem("otw.syncArrival") === "1" ? "together" : "asap", at: null };
     } catch {
-      return false;
+      return { mode: "asap", at: null };
     }
   });
-  const setSyncArrival = (on: boolean) => {
-    setSyncArrivalState(on);
+  const setArrival = (a: Arrival) => {
+    setArrivalState(a);
     try {
-      localStorage.setItem("otw.syncArrival", on ? "1" : "0");
+      localStorage.setItem("otw.arrival", a.mode);
     } catch {
       /* ignorera */
     }
   };
-  const syncRef = useRef(syncArrival);
-  syncRef.current = syncArrival;
+  const arrivalRef = useRef(arrival);
+  arrivalRef.current = arrival;
+  // Kort besked efter en order med vald ankomsttid (t.ex. att några inte hinner).
+  const [arrivalNote, setArrivalNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (!arrivalNote) return;
+    const t = setTimeout(() => setArrivalNote(null), 5000);
+    return () => clearTimeout(t);
+  }, [arrivalNote]);
   const [hover, setHover] = useState<ProvinceId | null>(null);
   const [hoverStack, setHoverStack] = useState<UnitId[] | null>(null);
   const [areaMode, setAreaMode] = useState(false);
@@ -908,16 +917,34 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         setOrderedTarget(target);
         requestDraw();
       }
-      // Samordnad ankomst: alla når målet när den långsammaste gör det.
+      // Ankomst: tillsammans (alla når målet med den långsammaste) eller vid en vald tid.
       let arriveTick: number | undefined;
-      if (syncRef.current && sel.length > 1) {
-        let max = 0;
-        for (const id of sel) {
-          const u = st.units[id];
-          const path = u ? findPath(st, u, target) : null;
-          if (u && path) max = Math.max(max, pathHours(st, u, path));
-        }
+      const arr = arrivalRef.current;
+      const hours = new Map<string, number>();
+      for (const id of sel) {
+        const u = st.units[id];
+        const path = u && u.owner === me ? findPath(st, u, target) : null;
+        if (u && path) hours.set(id, pathHours(st, u, path));
+      }
+      if (arr.mode === "together" && hours.size > 1) {
+        const max = Math.max(...hours.values());
         if (max > 0) arriveTick = st.tick + Math.ceil(max);
+      } else if (arr.mode === "at" && arr.at !== null && arr.at > st.tick) {
+        arriveTick = arr.at;
+        const late = [...hours.values()].filter((h) => st.tick + Math.ceil(h) > arr.at!);
+        const when = tickLabel(st, arr.at);
+        if (hours.size === 0) setArrivalNote(null);
+        else if (late.length === 0) setArrivalNote(`${hours.size === 1 ? "The division" : `All ${hours.size} divisions`} will arrive ${when}.`);
+        else {
+          const latest = st.tick + Math.ceil(Math.max(...late));
+          const who =
+            late.length === hours.size
+              ? hours.size === 1
+                ? "The division cannot"
+                : `None of the ${hours.size} divisions can`
+              : `${late.length} of ${hours.size} divisions cannot`;
+          setArrivalNote(`!${who} arrive by ${when} – ${late.length === 1 ? "it leaves" : "they leave"} at once (the last arrives ${tickLabel(st, latest)}).`);
+        }
       }
       for (const id of sel) onOrder({ type: "move", unitId: id, target, ...(arriveTick !== undefined ? { arriveTick } : {}) });
       setMoveMode(false);
@@ -1493,6 +1520,11 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           <span className="reslegend">AA · R = anti-aircraft and radar level</span>
         </div>
       )}
+      {arrivalNote && (
+        <div className={`toast arrivalnote${arrivalNote.startsWith("!") ? "" : " ok"}`} role="status">
+          {arrivalNote.replace(/^!/, "")}
+        </div>
+      )}
       {mapMode === "weather" && !moveMode && (
         <div className="supplylegend reslegendbar">
           {(Object.keys(GROUND_COLOR) as Ground[]).map((g) => (
@@ -1535,7 +1567,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       {!coarse && (
         <div ref={tooltipRef} className="maptooltip">
           {hoverProvince && (!hoverStack || selected.length > 0) && (
-            <TooltipText state={state} you={you} province={hoverProvince.id} preview={preview} />
+            <TooltipText state={state} you={you} province={hoverProvince.id} preview={preview} arrival={arrival} />
           )}
           {hoverStack && selected.length === 0 && <StackTooltip state={state} you={you} ids={hoverStack} />}
         </div>
@@ -1558,9 +1590,9 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           onDeselect={() => setSelected([])}
           onOrder={onOrder}
           onPickTarget={(cb, label) => setPickTarget({ cb, label })}
-          syncArrival={syncArrival}
+          arrival={arrival}
           onSelectMany={setSelected}
-          onSyncArrival={setSyncArrival}
+          onArrival={setArrival}
         />
       )}
 
@@ -1639,7 +1671,19 @@ function StackTooltip({ state, you, ids }: { state: GameState; you: string; ids:
   );
 }
 
-function TooltipText({ state, you, province, preview }: { state: GameState; you: string; province: ProvinceId; preview: MovePreview | null }) {
+function TooltipText({
+  state,
+  you,
+  province,
+  preview,
+  arrival,
+}: {
+  state: GameState;
+  you: string;
+  province: ProvinceId;
+  preview: MovePreview | null;
+  arrival?: Arrival;
+}) {
   const p = state.provinces[province]!;
   const supply = p.controller === you ? state.supply?.[you]?.[province] : undefined;
   const owner = state.nations[p.controller]?.name ?? p.controller;
@@ -1655,7 +1699,16 @@ function TooltipText({ state, you, province, preview }: { state: GameState; you:
       </>
     );
   }
-  const eta = preview.hours !== null ? ` · ${formatHours(preview.hours)}` : "";
+  // Med vald ankomsttid: visa när divisionerna når fram, eller att de inte hinner.
+  const at = arrival?.mode === "at" && arrival.at !== null && arrival.at > state.tick ? arrival.at : null;
+  const eta =
+    preview.hours === null
+      ? ""
+      : at !== null
+        ? state.tick + Math.ceil(preview.hours) <= at
+          ? ` · arrive ${tickLabel(state, at)}`
+          : ` · too far for ${tickLabel(state, at)} (earliest ${tickLabel(state, state.tick + Math.ceil(preview.hours))})`
+        : ` · ${formatHours(preview.hours)}`;
   const line =
     preview.kind === "attack"
       ? `Attack ${p.name} (${preview.defenders} defending${preview.river ? ", across river" : ""})${eta}`

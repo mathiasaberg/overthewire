@@ -1,3 +1,4 @@
+import { ArrivalPicker, type Arrival } from "./arrival.js";
 import { SYMBOL_NAMES, symbolOf, WeatherIcon } from "./weatherSymbols.js";
 import {
   CLIMATE_NAMES,
@@ -348,8 +349,8 @@ export function UnitPanel({
   onDeselect,
   onOrder,
   onPickTarget,
-  syncArrival,
-  onSyncArrival,
+  arrival,
+  onArrival,
   onSelectMany,
 }: {
   state: GameState;
@@ -367,9 +368,9 @@ export function UnitPanel({
   onDeselect: () => void;
   /** Välj ett mål på kartan (fallskärmshopp). */
   onPickTarget?: (cb: (place: string) => void, label: string) => void;
-  /** Samordnad ankomst för flera divisioner. */
-  syncArrival?: boolean;
-  onSyncArrival?: (on: boolean) => void;
+  /** Ankomst för marschorder: ASAP, tillsammans eller vid en vald tid (arrival.tsx). */
+  arrival?: Arrival;
+  onArrival?: (a: Arrival) => void;
   /** Välj flera divisioner (hela armén). */
   onSelectMany?: (ids: UnitId[]) => void;
   onOrder: (o: Order) => void;
@@ -406,10 +407,8 @@ export function UnitPanel({
         <EmbarkButton state={state} you={you} units={units} onOrder={onOrder} />
         <ParadropButton state={state} you={you} units={units} onOrder={onOrder} onPickTarget={onPickTarget} />
       </div>
-      {onSyncArrival && units.filter((u) => u.owner === you).length > 1 && (
-        <label className="synccheck" title="Divisions that are closer wait, so that all reach the target together with the slowest (as in HoI2)">
-          <input type="checkbox" checked={!!syncArrival} onChange={(e) => onSyncArrival(e.target.checked)} /> Arrive together
-        </label>
+      {onArrival && arrival && units.some((u) => u.owner === you) && (
+        <ArrivalPicker state={state} arrival={arrival} several={units.filter((u) => u.owner === you).length > 1} onChange={onArrival} />
       )}
       <ArmyPicker state={state} you={you} units={units} onOrder={onOrder} />
       <ArmyActions state={state} you={you} units={units} onOrder={onOrder} onSelectMany={onSelectMany} />

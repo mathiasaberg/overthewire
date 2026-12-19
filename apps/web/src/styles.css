@@ -727,7 +727,6 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .prodtypes .shiprole { margin-right: 4px; }
 
 /* Samordnad ankomst i sidopanelen. */
-.synccheck { display: flex; align-items: center; gap: 6px; margin: 0 10px 6px; font-size: 0.9em; cursor: pointer; }
 
 /* Stora fönster (spelmenyn): huvudpanelerna fyller kartytan och innehållet flödar i spalter. */
 .game.bigpanels .mainarea > .mainpanel {
@@ -812,3 +811,13 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .wxicon { display: inline-block; vertical-align: -3px; }
 .wxlegend { gap: 4px; }
 .wxlegend .wxicon { background: #e9dfc3; border-radius: 3px; }
+.arrival { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 10px 6px; font-size: 0.85em; }
+.arrivallabel { font-weight: bold; }
+.arrival .seg { display: inline-flex; border: 1px solid rgba(43, 42, 36, 0.4); border-radius: 4px; overflow: hidden; }
+.arrival .seg button { border: 0; border-radius: 0; padding: 2px 8px; background: transparent; font-size: 1em; }
+.arrival .seg button + button { border-left: 1px solid rgba(43, 42, 36, 0.3); }
+.arrival .seg button.on { background: #2b2a24; color: #f3ecd6; }
+.arrivalat { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: 100%; }
+.arrivalat input, .arrivalat select { font: inherit; padding: 1px 4px; }
+.toast.arrivalnote { bottom: 70px; }
+.toast.arrivalnote.ok { background: #2b2a24; color: #f3ecd6; }
