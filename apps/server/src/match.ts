@@ -1,4 +1,4 @@
-import { allied, applyOrder, fogView, SPEED_MS_PER_TICK, step, visionOf, type FogView, type GameState, type SimEvent, type Speed, type Unit, type Vision } from "@otw/sim";
+import { allied, applyOrder, buildingsOf, fogView, knownBuildingsAt, rememberBuildings, SPEED_MS_PER_TICK, step, visionOf, type FogView, type GameState, type KnownBuildings, type Province, type SimEvent, type Speed, type Unit, type Vision } from "@otw/sim";
 import { diplomacyOf, type ClientMessage, type PlayerInfo, type ServerMessage, type StatePatch } from "@otw/protocol";
 import { saveName, writeSave } from "./saves.js";
 
@@ -47,7 +47,6 @@ export class Match {
   private sentNations = "";
   private sentDiplomacy = "";
   private sentResearch = "";
-  private sentBuildings = new Map<string, string>();
   private sentAirLog: unknown = undefined;
   private sentAirSupport: unknown = undefined;
   private sentSeaControl: unknown = null;
@@ -57,7 +56,7 @@ export class Match {
   /** Det som senast skickades av den del som skiljer sig mellan spelarna (krigsdimma), per vy. */
   private viewers = new Map<string, ViewerSent>();
   /** Vyerna räknas om när tiden gått eller en order getts. */
-  private viewCache = new Map<string, { tick: number; version: number; view: FogView; vision: Vision | null }>();
+  private viewCache = new Map<string, { tick: number; version: number; view: FogView; vision: Vision | null; buildings: Map<string, BuildingEntry> }>();
   private orderVersion = 0;
 
   constructor(
@@ -181,7 +180,6 @@ export class Match {
     this.sentNations = JSON.stringify(this.state.nations);
     this.sentDiplomacy = JSON.stringify(diplomacyOf(this.state));
     this.sentResearch = JSON.stringify(this.state.research ?? {});
-    this.sentBuildings = new Map(Object.values(this.state.provinces).map((p) => [p.id, buildingSignature(p)]));
     this.sentSupply = new Map(Object.entries(this.state.supply ?? {}));
     this.sentTick = this.state.tick;
   }
@@ -251,13 +249,6 @@ export class Match {
       patch.research = this.state.research ?? {};
       this.sentResearch = researchJson;
     }
-    for (const p of Object.values(this.state.provinces)) {
-      const sig = buildingSignature(p);
-      if (this.sentBuildings.get(p.id) !== sig) {
-        (patch.buildings ??= []).push({ id: p.id, fort: p.fort ?? 0, infra: p.infra, industry: p.industry ?? 0.5, ...(p.airBase ? { airBase: p.airBase } : {}), ...(p.aa ? { aa: p.aa } : {}), ...(p.radar ? { radar: p.radar } : {}), ...(p.bombed ? { bombed: p.bombed } : {}), ...(p.airBaseHit ? { airBaseHit: p.airBaseHit } : {}) });
-        this.sentBuildings.set(p.id, sig);
-      }
-    }
     if (this.state.airSupport !== this.sentAirSupport) {
       patch.airEffects = { airSupport: this.state.airSupport ?? {}, interdiction: this.state.interdiction ?? {} };
       this.sentAirSupport = this.state.airSupport;
@@ -299,7 +290,6 @@ export class Match {
       patch.nations !== undefined ||
       patch.diplomacy !== undefined ||
       patch.research !== undefined ||
-      patch.buildings !== undefined ||
       patch.airLog !== undefined ||
       patch.airEffects !== undefined ||
       patch.seaControl !== undefined ||
@@ -335,10 +325,10 @@ export class Match {
   }
 
   /** Vyn för en spelad nation (krigsdimma) eller hela läget ("*": lobbyn utan nation). */
-  private viewFor(key: string): { view: FogView; vision: Vision | null } {
+  private viewFor(key: string): { view: FogView; vision: Vision | null; buildings: Map<string, BuildingEntry> } {
     const hit = this.viewCache.get(key);
     if (hit && hit.tick === this.state.tick && hit.version === this.orderVersion) return hit;
-    let out: { view: FogView; vision: Vision | null };
+    let out: { view: FogView; vision: Vision | null; buildings: Map<string, BuildingEntry> };
     if (key === "*") {
       out = {
         view: {
@@ -350,10 +340,13 @@ export class Match {
           seaBattles: this.state.seaBattles ?? {},
         },
         vision: null,
+        buildings: buildingEntries(this.state, null),
       };
     } else {
       const vision = visionOf(this.state, key);
-      out = { view: fogView(this.state, key, vision), vision };
+      // Underrättelser om byggen: minns det spelaren ser, och visa senast känt läge för resten.
+      rememberBuildings(this.state, vision);
+      out = { view: fogView(this.state, key, vision), vision, buildings: buildingEntries(this.state, vision) };
     }
     this.viewCache.set(key, { tick: this.state.tick, version: this.orderVersion, ...out });
     return out;
@@ -430,6 +423,14 @@ export class Match {
       sent.sightings = sightings;
       changed = true;
     }
+    for (const [id, b] of this.viewFor(key).buildings) {
+      const sig = buildingSig(b);
+      if (sent.buildings.get(id) !== sig) {
+        (part.buildings ??= []).push(b);
+        sent.buildings.set(id, sig);
+        changed = true;
+      }
+    }
     const armies = this.armiesFor(key);
     const armiesJson = JSON.stringify(armies);
     if (armiesJson !== sent.armies) {
@@ -461,9 +462,12 @@ export class Match {
     this.flush(); // så att snapshot och efterföljande patchar hänger ihop
     // Krigsdimma: snapshot och patchar för spelarens nation innehåller bara det den ser.
     const key = viewKey(conn);
-    const { view } = this.viewFor(key);
+    const { view, buildings } = this.viewFor(key);
     const armies = this.armiesFor(key);
+    const provinces: Record<string, Province> = {};
+    for (const [id, p] of Object.entries(this.state.provinces)) provinces[id] = withBuildings(p, buildings.get(id)!);
     this.viewers.set(key, {
+      buildings: new Map([...buildings].map(([id, b]) => [id, buildingSig(b)])),
       units: new Map(Object.values(view.units).map((u) => [u.id, unitSignature(u)])),
       fleets: new Map(Object.values(view.fleets).map((f) => [f.id, JSON.stringify(f)])),
       wings: new Map(Object.values(view.wings).map((w) => [w.id, wingSignature(w)])),
@@ -476,7 +480,7 @@ export class Match {
       type: "welcome",
       mapId: this.mapId,
       you: conn.player,
-      snapshot: { ...this.state, units: view.units, fleets: view.fleets, wings: view.wings, battles: view.battles, seaBattles: view.seaBattles, sightings: view.sightings, armies },
+      snapshot: { ...this.state, provinces, knownBuildings: undefined, units: view.units, fleets: view.fleets, wings: view.wings, battles: view.battles, seaBattles: view.seaBattles, sightings: view.sightings, armies },
       speed: this.speed,
       paused: this.pausedBy.size > 0,
       players: this.players(),
@@ -511,6 +515,7 @@ function viewKey(c: Connection): string {
 }
 
 interface ViewerSent {
+  buildings: Map<string, string>;
   units: Map<string, string>;
   fleets: Map<string, string>;
   wings: Map<string, string>;
@@ -521,12 +526,51 @@ interface ViewerSent {
 }
 
 function emptySent(): ViewerSent {
-  return { units: new Map(), fleets: new Map(), wings: new Map(), battles: "", seaBattles: "", sightings: "", armies: "" };
+  return { buildings: new Map(), units: new Map(), fleets: new Map(), wings: new Map(), battles: "", seaBattles: "", sightings: "", armies: "" };
 }
 
-/** Det som provinsbyggen ändrar (för patcharna). */
-function buildingSignature(p: { fort?: number; infra: number; industry?: number; airBase?: number; aa?: number; radar?: number; bombed?: number; airBaseHit?: number }): string {
-  return `${p.fort ?? 0}|${p.infra}|${p.industry ?? 0.5}|${p.airBase ?? 0}|${p.aa ?? 0}|${p.radar ?? 0}|${p.bombed ?? 0}|${p.airBaseHit ?? 0}`;
+/** En provins byggen som vyn ser dem (patchen `buildings`). */
+type BuildingEntry = NonNullable<StatePatch["buildings"]>[number];
+
+/**
+ * Byggena per provins för vyn: infrastruktur, industri och bombskador som de är; befästningar,
+ * flygbaser, luftvärn och radar i främmande land som senast kända (`seen` = tick, 0 = förkrigsuppgifter).
+ */
+function buildingEntries(state: GameState, vision: Vision | null): Map<string, BuildingEntry> {
+  const out = new Map<string, BuildingEntry>();
+  for (const p of Object.values(state.provinces)) {
+    const k: KnownBuildings = vision ? knownBuildingsAt(state, vision, p) : buildingsOf(p);
+    out.set(p.id, {
+      id: p.id,
+      fort: k.fort ?? 0,
+      infra: p.infra,
+      industry: p.industry ?? 0.5,
+      ...(k.airBase ? { airBase: k.airBase } : {}),
+      ...(k.aa ? { aa: k.aa } : {}),
+      ...(k.radar ? { radar: k.radar } : {}),
+      ...(p.bombed ? { bombed: p.bombed } : {}),
+      ...(p.airBaseHit ? { airBaseHit: p.airBaseHit } : {}),
+      ...(k.tick !== undefined ? { seen: k.tick } : {}),
+    });
+  }
+  return out;
+}
+
+function buildingSig(b: BuildingEntry): string {
+  return `${b.fort}|${b.infra}|${b.industry}|${b.airBase ?? 0}|${b.aa ?? 0}|${b.radar ?? 0}|${b.bombed ?? 0}|${b.airBaseHit ?? 0}|${b.seen ?? ""}`;
+}
+
+/** Provinsen med vyns byggen (för snapshoten). */
+function withBuildings(p: Province, b: BuildingEntry): Province {
+  const { fort: _f, airBase: _a, aa: _aa, radar: _r, seenTick: _s, ...rest } = p;
+  return {
+    ...rest,
+    ...(b.fort ? { fort: b.fort } : {}),
+    ...(b.airBase ? { airBase: b.airBase } : {}),
+    ...(b.aa ? { aa: b.aa } : {}),
+    ...(b.radar ? { radar: b.radar } : {}),
+    ...(b.seen !== undefined ? { seenTick: b.seen } : {}),
+  };
 }
 
 /** Flottiljen skickas när organisation eller styrka ändrats med en hel enhet, eller annat ändrats. */

@@ -133,7 +133,8 @@ export interface StatePatch {
   /** Fraktioner, neutralitet, krigsorsaker och diplomatiska förfrågningar (skickas tillsammans). */
   diplomacy?: DiplomacyPatch;
   /** Provinser vars befästning, infrastruktur eller industri ändrats. */
-  buildings?: { id: ProvinceId; fort: number; infra: number; industry: number; airBase?: number; aa?: number; radar?: number; bombed?: number; airBaseHit?: number }[];
+  /** Byggen som vyn ser dem; `seen` = tick då främmande byggen senast sågs (0 = förkrigsuppgifter, saknas = aktuellt). */
+  buildings?: { id: ProvinceId; fort: number; infra: number; industry: number; airBase?: number; aa?: number; radar?: number; bombed?: number; airBaseHit?: number; seen?: number }[];
   /** Flottor som ändrats, och id:n för flottor som försvunnit. */
   fleets?: Fleet[];
   fleetsRemoved?: string[];
@@ -255,7 +256,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
     next.provinces = next.provinces === state.provinces ? { ...state.provinces } : next.provinces;
     for (const b of patch.buildings) {
       const cur = next.provinces[b.id];
-      if (cur) next.provinces[b.id] = { ...cur, fort: b.fort, infra: b.infra, industry: b.industry, ...(b.airBase ? { airBase: b.airBase } : {}), ...(b.aa ? { aa: b.aa } : {}), ...(b.radar ? { radar: b.radar } : {}), bombed: b.bombed, airBaseHit: b.airBaseHit };
+      if (cur) next.provinces[b.id] = { ...cur, fort: b.fort, infra: b.infra, industry: b.industry, airBase: b.airBase, aa: b.aa, radar: b.radar, bombed: b.bombed, airBaseHit: b.airBaseHit, seenTick: b.seen };
     }
   }
   if (patch.armies) next.armies = patch.armies;

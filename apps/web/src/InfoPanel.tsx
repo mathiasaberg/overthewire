@@ -1,5 +1,5 @@
 import { NationLink } from "./NationDialog.js";
-import { ArrivalPicker, type Arrival } from "./arrival.js";
+import { ArrivalPicker, tickLabel, type Arrival } from "./arrival.js";
 import { SYMBOL_NAMES, symbolOf, WeatherIcon } from "./weatherSymbols.js";
 import {
   CLIMATE_NAMES,
@@ -574,8 +574,17 @@ export function ProvincePanel({
           </div>
           <div title={`Fortifications 0–${MAX_FORT}: each level gives defenders +${Math.round(FORT_DEFENSE * 100)}% protection and costs attackers more losses`}>
             <dt>Fortifications</dt>
-            <dd>{p.fort ? `${p.fort} / ${MAX_FORT}` : "None"}</dd>
+            <dd>
+              {p.fort ? `${p.fort} / ${MAX_FORT}` : "None"}
+              {p.seenTick !== undefined && <span className="dim">?</span>}
+            </dd>
           </div>
+          {p.seenTick !== undefined && (
+            <div title="We have no eyes here: fortifications, air bases, anti-air and radar are shown as last seen. Contact, air reconnaissance or allied control reveals the current state.">
+              <dt>Intelligence</dt>
+              <dd className="dim">{p.seenTick === 0 ? "Pre-war information" : `Last seen ${tickLabel(state, p.seenTick).replace(/ \d\d:00$/, "")}`}</dd>
+            </div>
+          )}
           {(p.airBase ?? 0) > 0 && (
             <div title="Air base 0–10: each level holds one air wing at full organisation recovery">
               <dt>Air base</dt>

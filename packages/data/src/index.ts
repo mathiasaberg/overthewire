@@ -19,6 +19,7 @@ import {
   type GameState,
   type Province,
   type Unit,
+  initPublicBuildings,
 } from "@otw/sim";
 import {
   EventSchema,
@@ -539,6 +540,8 @@ export function createInitialState({
   if (state.research) for (const u of Object.values(state.units)) u.org = statsOf(state, u).maxOrg;
   // Vädret finns från början (kartan visar det redan när spelet står pausat).
   updateWeather(state);
+  // Byggen som var kända av alla vid start (underrättelser om byggen, intel.ts).
+  initPublicBuildings(state);
   // Relationer, aggressivitet och diplomatiska poäng (bara när scenariot har fraktioner och neutralitet).
   if (state.neutrality) {
     initRelations(state);

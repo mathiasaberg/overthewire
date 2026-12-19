@@ -29,6 +29,16 @@ if (LOAD) {
       t.buildDays ??= fresh.unitTypes[t.id]?.buildDays;
     }
   }
+  // Äldre sparfiler saknar det offentliga byggläget, kärnprovinser och anspråk: hämta dem från scenariot.
+  if (!state.publicBuildings || Object.values(state.provinces).every((p) => p.core === undefined)) {
+    const fresh = createInitialState(loadScenario(scenarioId));
+    state.publicBuildings ??= fresh.publicBuildings;
+    for (const p of Object.values(state.provinces)) {
+      const f = fresh.provinces[p.id];
+      if (p.core === undefined && f?.core) p.core = f.core;
+      if (!p.claims && f?.claims) p.claims = f.claims;
+    }
+  }
   console.log(`Laddade sparfil ${LOAD} (${save.savedAt})`);
 } else {
   const loaded = loadScenario(SCENARIO);

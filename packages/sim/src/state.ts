@@ -59,6 +59,8 @@ export interface Province {
   population?: number;
   /** Koloni: befolkningen räknas med en liten andel för rekrytering. */
   colonial?: boolean;
+  /** Bara i spelarens vy: tick då byggena i en främmande provins senast sågs (0 = förkrigsuppgifter, saknas = aktuellt). */
+  seenTick?: number;
   /** Kärnprovins för denna nation (ägaren vid scenariots start, inte kolonier). Den kan kräva och befria den. */
   core?: NationTag;
   /** Nationer med anspråk på provinsen (scenariot), t.ex. Ungern på norra Transsylvanien. */
@@ -376,6 +378,16 @@ export interface Pact {
  *  - `pact`: `from` föreslår en icke-angreppspakt.
  * En kallelse med `guarantee` kommer från en garanti, inte en fraktion (`faction` är då tom).
  */
+/** Byggen som underrättelserna gäller (intel.ts): nivåer, och när de senast sågs. */
+export interface KnownBuildings {
+  fort?: number;
+  airBase?: number;
+  aa?: number;
+  radar?: number;
+  /** Tick då byggena senast sågs (saknas i det offentliga läget). */
+  tick?: number;
+}
+
 export interface DiploRequest {
   id: string;
   kind: "call" | "join" | "invite" | "access" | "pact" | "alliance" | "demand";
@@ -880,6 +892,13 @@ export interface GameState {
   /** Diplomatiska förfrågningar som väntar på svar från en människa. */
   diploRequests?: DiploRequest[];
   nextDiplo?: number;
+  /**
+   * Byggen som var kända av alla vid scenariots start (befästningar och flygbaser; intel.ts).
+   * Radar och luftvärn är aldrig offentliga.
+   */
+  publicBuildings?: Record<ProvinceId, KnownBuildings>;
+  /** Senast kända byggen i främmande provinser, per spelad nation (bara där de skiljer sig från det offentliga). */
+  knownBuildings?: Record<NationTag, Record<ProvinceId, KnownBuildings>>;
   /** Lydstater: lydstat → herre (se puppets.ts). */
   puppets?: Record<NationTag, NationTag>;
   /** Pågående strider, per provins. */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
 import { signPeace } from "../src/peace.js";
+import { initPublicBuildings, knownBuildingsAt, rememberBuildings } from "../src/intel.js";
 import { hasAccess } from "../src/diplomacy.js";
 import {
   applyOrder,
@@ -2453,5 +2454,36 @@ describe("diplomati 2.0: anspråk, krav och lydstater", () => {
     expect(s.capitulated).toEqual([]);
     expect(s.provinces.y!.owner).toBe("POL");
     expect(s.puppets).toEqual({ POL: "GER" });
+  });
+});
+
+describe("underrättelser om byggen: senast känt läge", () => {
+  it("offentligt vid start, verkligt vid kontakt, minne efteråt; radar aldrig offentlig", () => {
+    const s = makeState();
+    s.provinces.y!.fort = 2;
+    s.provinces.y!.radar = 1;
+    initPublicBuildings(s);
+    expect(s.publicBuildings).toEqual({ y: { fort: 2 } });
+    // Tyskland ser inte y (bara x, som gränsar till b).
+    let v = visionOf(s, "GER");
+    expect(v.dist.get("y")).not.toBe(0);
+    expect(knownBuildingsAt(s, v, s.provinces.y!)).toEqual({ fort: 2, tick: 0 });
+    // Polen bygger ut i hemlighet.
+    s.provinces.y!.fort = 5;
+    expect(knownBuildingsAt(s, v, s.provinces.y!).fort).toBe(2);
+    // Kontakt (en tysk division i x ser grannen y): verkligt läge, som minns.
+    addUnit(s, "g1", "GER", "x");
+    s.wars = [["GER", "POL"]];
+    s.tick = 100;
+    v = visionOf(s, "GER");
+    expect(knownBuildingsAt(s, v, s.provinces.y!)).toEqual({ fort: 5, radar: 1 });
+    rememberBuildings(s, v);
+    delete s.units.g1;
+    s.tick = 200;
+    s.provinces.y!.fort = 7;
+    v = visionOf(s, "GER");
+    expect(knownBuildingsAt(s, v, s.provinces.y!)).toEqual({ fort: 5, radar: 1, tick: 100 });
+    // Egna provinser syns alltid som de är.
+    expect(knownBuildingsAt(s, v, s.provinces.a!).tick).toBeUndefined();
   });
 });

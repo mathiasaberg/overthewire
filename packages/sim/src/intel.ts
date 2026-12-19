@@ -16,9 +16,13 @@
  * (bara för den motpartens trupper) och en liten överraskningsbonus i strid.
  *
  * AI-nationerna ser allt; dimman gäller det som skickas till spelarna (servern filtrerar).
+ *
+ * Byggen (befästningar, flygbaser, luftvärn, radar) i främmande provinser: "senast känt läge".
+ * Det som fanns vid start är offentligt (utom radar och luftvärn). Där man har kontakt ser man det
+ * verkliga läget och minns det; annars visas det man såg senast, eller det offentliga läget.
  */
 import { allied } from "./factions.js";
-import type { Fleet, GameState, NationTag, ProvinceId, Sighting, Unit, Wing } from "./state.js";
+import type { Fleet, GameState, KnownBuildings, NationTag, Province, ProvinceId, Sighting, Unit, Wing } from "./state.js";
 
 /** Antal provinssteg från egna divisioner där man ser främmande divisioners rörelser (äldre klientregel). */
 export const INTEL_RANGE = 1;
@@ -319,4 +323,66 @@ export function fogView(state: GameState, viewer: NationTag, vision = visionOf(s
   const seaBattles: NonNullable<GameState["seaBattles"]> = {};
   for (const [z, b] of Object.entries(state.seaBattles ?? {})) if (vision.dist.get(z) === 0 || vision.radar.has(z) || friend(b.attacker) || friend(b.defender)) seaBattles[z] = b;
   return { units, fleets, wings, sightings, battles, seaBattles };
+}
+
+// --- Byggen: senast känt läge --------------------------------------------------------------------
+
+/** En provins byggen som underrättelserna gäller. */
+export function buildingsOf(p: Province): KnownBuildings {
+  const b: KnownBuildings = {};
+  if (p.fort) b.fort = p.fort;
+  if (p.airBase) b.airBase = p.airBase;
+  if (p.aa) b.aa = p.aa;
+  if (p.radar) b.radar = p.radar;
+  return b;
+}
+
+function sameBuildings(a: KnownBuildings, b: KnownBuildings): boolean {
+  return (a.fort ?? 0) === (b.fort ?? 0) && (a.airBase ?? 0) === (b.airBase ?? 0) && (a.aa ?? 0) === (b.aa ?? 0) && (a.radar ?? 0) === (b.radar ?? 0);
+}
+
+/** Sparar det offentliga läget (befästningar och flygbaser vid start). Anropas när läget skapas eller laddas. */
+export function initPublicBuildings(state: GameState) {
+  if (state.publicBuildings) return;
+  const out: Record<ProvinceId, KnownBuildings> = {};
+  for (const id of Object.keys(state.provinces).sort()) {
+    const p = state.provinces[id]!;
+    const b: KnownBuildings = {};
+    if (p.fort) b.fort = p.fort;
+    if (p.airBase) b.airBase = p.airBase;
+    if (b.fort || b.airBase) out[id] = b;
+  }
+  state.publicBuildings = out;
+}
+
+/** Ser `viewer` byggena i provinsen just nu? Egna och allierades alltid, främmande vid kontakt. */
+export function buildingsVisible(state: GameState, v: Vision, p: Province): boolean {
+  return p.controller === v.viewer || allied(state, v.viewer, p.controller) || v.dist.get(p.id) === 0;
+}
+
+/**
+ * Uppdaterar spelarens minne av främmande byggen där den har kontakt (servern anropar det för
+ * spelade nationer). Bara avvikelser från det offentliga läget sparas.
+ */
+export function rememberBuildings(state: GameState, v: Vision) {
+  const mem = ((state.knownBuildings ??= {})[v.viewer] ??= {});
+  for (const [id, d] of v.dist) {
+    if (d !== 0) continue;
+    const p = state.provinces[id];
+    if (!p || p.controller === v.viewer || allied(state, v.viewer, p.controller)) continue;
+    const now = buildingsOf(p);
+    if (sameBuildings(now, state.publicBuildings?.[id] ?? {})) delete mem[id];
+    else mem[id] = { ...now, tick: state.tick };
+  }
+}
+
+/**
+ * Byggena `viewer` ser i provinsen: verkliga om de syns, annars det senast sedda (med `tick`) eller
+ * det offentliga läget (`tick` 0 = förkrigsuppgifter).
+ */
+export function knownBuildingsAt(state: GameState, v: Vision, p: Province): KnownBuildings {
+  if (buildingsVisible(state, v, p)) return buildingsOf(p);
+  const mem = state.knownBuildings?.[v.viewer]?.[p.id];
+  if (mem) return mem;
+  return { ...(state.publicBuildings?.[p.id] ?? {}), tick: 0 };
 }
