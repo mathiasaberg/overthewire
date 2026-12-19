@@ -59,6 +59,10 @@ export interface Province {
   population?: number;
   /** Koloni: befolkningen räknas med en liten andel för rekrytering. */
   colonial?: boolean;
+  /** Kärnprovins för denna nation (ägaren vid scenariots start, inte kolonier). Den kan kräva och befria den. */
+  core?: NationTag;
+  /** Nationer med anspråk på provinsen (scenariot), t.ex. Ungern på norra Transsylvanien. */
+  claims?: NationTag[];
   /** Kartposition (provinsens mittpunkt) i kartpixlar. */
   x: number;
   y: number;
@@ -374,7 +378,9 @@ export interface Pact {
  */
 export interface DiploRequest {
   id: string;
-  kind: "call" | "join" | "invite" | "access" | "pact" | "alliance";
+  kind: "call" | "join" | "invite" | "access" | "pact" | "alliance" | "demand";
+  /** Krav på territorium: provinserna `to` ska lämna till `from`. */
+  provinces?: ProvinceId[];
   guarantee?: boolean;
   from: NationTag;
   to: NationTag;
@@ -474,6 +480,8 @@ export interface PeaceOffer {
   concessions: ProvinceId[];
   /** Ledaren sluter fred för hela fraktionen (alla medlemmar i krig med `to`). */
   forFaction?: boolean;
+  /** `to` blir lydstat (puppet) under `from`. */
+  puppet?: boolean;
   createdTick: number;
   /** Obesvarat efter denna tick = avböjt. */
   expiresTick: number;
@@ -872,6 +880,8 @@ export interface GameState {
   /** Diplomatiska förfrågningar som väntar på svar från en människa. */
   diploRequests?: DiploRequest[];
   nextDiplo?: number;
+  /** Lydstater: lydstat → herre (se puppets.ts). */
+  puppets?: Record<NationTag, NationTag>;
   /** Pågående strider, per provins. */
   battles: Record<ProvinceId, Battle>;
   /** Alla events i scenariot (statiskt). */

@@ -7,6 +7,8 @@ import {
   factionOf,
   HOURS_PER_DAY,
   judgePeace,
+  masterOf,
+  PUPPET_PEACE_COST,
   warScore,
   type GameState,
   type NationTag,
@@ -135,10 +137,13 @@ export function PeaceDialog({
     setter(next);
   };
 
-  const terms = { from: you, to: target, demands: [...demands], concessions: [...concessions] };
+  const [puppet, setPuppet] = useState(false);
+  const canPuppet = !masterOf(state, target) && !masterOf(state, you);
+  const terms = { from: you, to: target, demands: [...demands], concessions: [...concessions], ...(puppet && canPuppet ? { puppet: true } : {}) };
   const { cost, limit, accept: accepts, tooEarly } = judgePeace(state, terms);
   const human = state.humanNations.includes(target);
   const annex = theirs.length > 0 && theirs.every((p) => demands.has(p.id));
+  const puppetErr = puppet && annex ? "A puppet must keep some land" : null;
   const pending = state.peaceOffers.find((o) => (o.from === you && o.to === target) || (o.from === target && o.to === you));
   const cooldown = state.peaceCooldowns[`${you}>${target}`];
   const waitDays = cooldown !== undefined && cooldown > state.tick ? Math.ceil((cooldown - state.tick) / HOURS_PER_DAY) : 0;
@@ -158,11 +163,12 @@ export function PeaceDialog({
       demands: terms.demands,
       concessions: terms.concessions,
       ...(isLeader && forFaction ? { forFaction: true } : {}),
+      ...(terms.puppet ? { puppet: true } : {}),
     });
     onClose();
   };
 
-  const kind = annex ? "Annexation" : demands.size === 0 && concessions.size === 0 ? "White peace" : "Peace with terms";
+  const kind = annex ? "Annexation" : terms.puppet ? "Puppet state" : demands.size === 0 && concessions.size === 0 ? "White peace" : "Peace with terms";
 
   return (
     <div className="eventdialog peacedialog" role="dialog" aria-label={`Peace with ${them}`}>
@@ -244,6 +250,13 @@ export function PeaceDialog({
         </div>
       </div>
 
+      {canPuppet && (
+        <label className="peacefaction" title={`Costs ${PUPPET_PEACE_COST} war score`}>
+          <input type="checkbox" checked={puppet} onChange={(e) => setPuppet(e.target.checked)} />
+          Make {them} our puppet (+{PUPPET_PEACE_COST}): it keeps the rest of its land, follows us to war, grants access and pays us 20% of its resources
+          {puppetErr && <span className="bad"> – {puppetErr}</span>}
+        </label>
+      )}
       {isLeader && (
         <label className="peacefaction">
           <input type="checkbox" checked={forFaction} onChange={(e) => setForFaction(e.target.checked)} />
@@ -258,7 +271,7 @@ export function PeaceDialog({
 
       <div className="peaceactions">
         <button onClick={onClose}>Cancel</button>
-        <button className="primary" onClick={propose} disabled={!!pending || waitDays > 0}>
+        <button className="primary" onClick={propose} disabled={!!pending || waitDays > 0 || !!puppetErr}>
           {pending ? "Offer pending…" : waitDays > 0 ? `Refused – wait ${waitDays} d` : "Propose peace"}
         </button>
       </div>
@@ -302,6 +315,11 @@ export function IncomingPeace({ state, you, onOrder }: { state: GameState; you: 
           {offer.concessions.length > 0 && (
             <p>
               <strong>We receive:</strong> {names(offer.concessions).join(", ")}
+            </p>
+          )}
+          {offer.puppet && (
+            <p>
+              <strong>We become a puppet of {them}:</strong> they decide our foreign policy, we follow them to war and pay 20% of our resources.
             </p>
           )}
           <p>All other occupied land between us is returned to its owner.</p>

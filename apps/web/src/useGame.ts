@@ -126,12 +126,23 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       if (r.kind === "invite" && r.from === you && !e.accepted) return entry(`${nation(r.to)} declined our invitation`, "bad");
       if (r.kind === "access" && r.from === you)
         return entry(`${nation(r.to)} ${e.accepted ? "granted" : "refused"} us military access`, e.accepted ? "good" : "bad");
+      if (r.kind === "demand" && (r.from === you || r.to === you)) {
+        const n = r.provinces?.length ?? 0;
+        if (e.accepted) return entry(`${nation(r.to)} gave in to the demands of ${nation(r.from)} (${n} province${n === 1 ? "" : "s"})`, r.from === you ? "good" : "bad");
+        return entry(`${nation(r.to)} rejected the demands of ${nation(r.from)}; ${nation(r.from)} has a casus belli`, r.from === you ? "bad" : "info");
+      }
       if (r.kind === "pact" && (r.from === you || r.to === you)) {
         const other = r.from === you ? r.to : r.from;
         return e.accepted ? entry(`Non-aggression pact signed with ${nation(other)}`, "good") : r.from === you ? entry(`${nation(other)} declined a pact`, "bad") : null;
       }
       return null;
     }
+    case "puppetCreated":
+      return entry(`${nation(e.puppet)} is now a puppet of ${nation(e.master)}`, e.master === you ? "good" : e.puppet === you ? "bad" : "info");
+    case "puppetReleased":
+      return entry(`${nation(e.master)} released ${nation(e.puppet)} from its rule`, e.puppet === you ? "good" : "info");
+    case "nationLiberated":
+      return entry(`${nation(e.by)} liberated ${nation(e.nation)}`, e.by === you ? "good" : "info");
     case "techResearched":
       return e.nation === you ? entry(`Research complete: ${state.technologies?.[e.tech]?.name ?? e.tech}`, "good") : null;
     case "pactCancelled":

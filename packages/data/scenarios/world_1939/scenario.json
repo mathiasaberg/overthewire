@@ -243,6 +243,14 @@
     "tp_model_1936",
     "tra_model_1936"
    ],
+   "claims": [
+    "constanta",
+    "skopje",
+    "bitola",
+    "kavadartsi",
+    "anatoliki_makedonia_kai_thraki",
+    "kavala"
+   ],
    "population": 6458
   },
   {
@@ -1015,6 +1023,22 @@
    },
    "experience": 10,
    "belligerence": 40,
+   "claims": [
+    "gdingen",
+    "bydgoszcz",
+    "grudziadz",
+    "inowroclaw",
+    "poznan",
+    "greater_poland",
+    "greater_poland_ii",
+    "greater_poland_iii",
+    "katowice",
+    "strasbourg",
+    "bas_rhin",
+    "mulhouse",
+    "metz",
+    "moselle"
+   ],
    "population": 86755,
    "manpower": 1200,
    "mobilization": "extensive",
@@ -1222,6 +1246,16 @@
     "tp_model_1936",
     "tra_model_1936"
    ],
+   "claims": [
+    "oradea",
+    "cluj_napoca",
+    "baia_mare",
+    "bistrita",
+    "tirgu_mures",
+    "harghita",
+    "subotica",
+    "novi_sad"
+   ],
    "population": 9129
   },
   {
@@ -1398,6 +1432,13 @@
    },
    "experience": 5,
    "belligerence": 25,
+   "claims": [
+    "nice",
+    "savoie",
+    "ajaccio",
+    "split",
+    "zadar"
+   ],
    "population": 44300,
    "colonialPopulation": 13297,
    "manpower": 700
@@ -1627,6 +1668,9 @@
     "tac_model_1936",
     "tp_model_1936",
     "tra_model_1936"
+   ],
+   "claims": [
+    "wilno"
    ],
    "population": 2575
   },
@@ -2415,6 +2459,32 @@
    },
    "experience": 5,
    "belligerence": 10,
+   "claims": [
+    "chisinau",
+    "balti",
+    "orhei",
+    "izmayil",
+    "cernauti",
+    "viipuri",
+    "wilno",
+    "lida",
+    "grodno",
+    "molodeczno",
+    "baranowicze",
+    "pinsk",
+    "brest_ii",
+    "kowel",
+    "volyn",
+    "luck",
+    "rowne",
+    "rivne",
+    "lwow",
+    "l_viv",
+    "tarnopol",
+    "ternopil",
+    "stanislawow",
+    "drohobycz"
+   ],
    "population": 170919,
    "manpower": 3000,
    "mobilization": "extensive"

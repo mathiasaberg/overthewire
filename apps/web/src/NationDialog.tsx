@@ -10,6 +10,9 @@ import {
   allianceBlocker,
   atWar,
   belligerenceOf,
+  BELLIGERENCE,
+  claimableProvinces,
+  demandBlocker,
   diploCostBlocker,
   diploIncome,
   diploPointsOf,
@@ -24,7 +27,11 @@ import {
   influenceBlocker,
   influenceGain,
   joinBlocker,
+  liberateBlocker,
+  liberationProvinces,
+  masterOf,
   neutralityOf,
+  puppetsOf,
   pactBetween,
   relationLabel,
   relationOf,
@@ -117,6 +124,15 @@ export function NationDialog({
   if (hasAccessGrant(state, target, you)) withUs.push(`${n.name} has military access in our land.`);
   if (hasGuarantee(state, you, target)) withUs.push(`We guarantee their independence.`);
   if (hasGuarantee(state, target, you)) withUs.push(`They guarantee our independence.`);
+  if (masterOf(state, target) === you) withUs.push(`Our puppet: follows us to war, grants access and pays 20% of its resources.`);
+  if (masterOf(state, you) === target) withUs.push(`We are their puppet: they decide our foreign policy.`);
+  const ourClaims = claimableProvinces(state, you, target);
+  const theirClaims = claimableProvinces(state, target, you);
+  const pnames = (ids: string[]) => ids.slice(0, 4).map((id) => state.provinces[id]?.name ?? id).join(", ") + (ids.length > 4 ? ` and ${ids.length - 4} more` : "");
+  if (ourClaims.length) withUs.push(`We claim ${ourClaims.length} of their provinces: ${pnames(ourClaims)}.`);
+  if (theirClaims.length) withUs.push(`They claim ${theirClaims.length} of ours: ${pnames(theirClaims)}.`);
+  if (state.casusBelli?.some(([a, b]) => a === you && b === target)) withUs.push(`We have a casus belli against them.`);
+  if (state.casusBelli?.some(([a, b]) => a === target && b === you)) withUs.push(`They have a casus belli against us.`);
   for (const t of state.trades ?? []) {
     if ((t.importer === you && t.exporter === target) || (t.exporter === you && t.importer === target)) {
       withUs.push(`Trade: ${t.exporter === you ? "we sell" : "we buy"} ${t.amount} ${t.resource} per day for ${t.price} IC.`);
@@ -150,6 +166,10 @@ export function NationDialog({
   const gGot = (state.guarantees ?? []).filter(([, t]) => t === target).map(([g]) => g);
   if (gGiven.length) theirs.push(<Line key="gg" label="Guarantees" tags={gGiven} state={state} />);
   if (gGot.length) theirs.push(<Line key="gr" label="Guaranteed by" tags={gGot} state={state} />);
+  const master = masterOf(state, target);
+  if (master) theirs.push(<Line key="pm" label="Puppet of" tags={[master]} state={state} />);
+  const puppets = puppetsOf(state, target);
+  if (puppets.length) theirs.push(<Line key="pp" label="Puppets" tags={puppets} state={state} />);
   const pacts = (state.pacts ?? []).filter((p) => p.a === target || p.b === target).map((p) => (p.a === target ? p.b : p.a));
   if (pacts.length) theirs.push(<Line key="p" label="Pacts with" tags={pacts} state={state} />);
   const accIn = (state.access ?? []).filter(([g]) => g === target).map(([, h]) => h);
@@ -160,7 +180,18 @@ export function NationDialog({
 
   // Handlingar.
   const actions: Action[] = [];
-  if (!self) {
+  const gone = state.capitulated.includes(target);
+  if (gone && !self) {
+    const ids = liberationProvinces(state, you, target);
+    actions.push({
+      name: `Liberate ${n.name}`,
+      cost: 0,
+      note: `Returns ${ids.length} core province${ids.length === 1 ? "" : "s"}; they become our puppet; belligerence ${BELLIGERENCE.liberate}`,
+      blocker: liberateBlocker(state, you, target),
+      run: () => onOrder({ type: "liberate", target }),
+    });
+  }
+  if (!self && !gone) {
     actions.push({
       name: "Influence nation",
       cost: DIPLO_COST.influence,
@@ -218,6 +249,18 @@ export function NationDialog({
         });
       } else if (pact.endsTick === undefined) {
         actions.push({ name: "Cancel pact", cost: 0, note: "Ends after 30 days; belligerence +5, relation −40", blocker: null, run: () => onOrder({ type: "cancelPact", target }) });
+      }
+      if (ourClaims.length && !mine?.members.includes(target)) {
+        actions.push({
+          name: `Demand ${ourClaims.length === 1 ? (state.provinces[ourClaims[0]!]?.name ?? "territory") : `${ourClaims.length} provinces`}`,
+          cost: DIPLO_COST.demand,
+          note: `Yes: the land is ours, belligerence +${BELLIGERENCE.demandAccepted}. No: casus belli`,
+          blocker: demandBlocker(state, you, target) ?? diploCostBlocker(state, you, target, "demand"),
+          run: () => onOrder({ type: "demandTerritory", target }),
+        });
+      }
+      if (masterOf(state, target) === you) {
+        actions.push({ name: "Release puppet", cost: 0, note: `Independent again; relation +30, belligerence ${BELLIGERENCE.releasePuppet}`, blocker: null, run: () => onOrder({ type: "releasePuppet", target }) });
       }
       if (hasGuarantee(state, you, target)) {
         actions.push({ name: "Withdraw guarantee", cost: 0, note: "", blocker: null, run: () => onOrder({ type: "revokeGuarantee", target }) });
@@ -306,7 +349,7 @@ export function NationDialog({
                 <span className="nnote">{a.blocker ?? a.note}</span>
               </li>
             ))}
-            <li className={war ? "" : warBlocker(state, you, target) ? "blocked" : ""}>
+            {!gone && <li className={war ? "" : warBlocker(state, you, target) ? "blocked" : ""}>
               {war ? (
                 <button className="small" onClick={() => onPeace(target)}>
                   Negotiate peace
@@ -330,7 +373,7 @@ export function NationDialog({
               <span className="nnote">
                 {war ? "Offer or demand terms" : (warBlocker(state, you, target) ?? (warNote(state, you, target) || `Belligerence +20 without a casus belli; relations fall with everyone`))}
               </span>
-            </li>
+            </li>}
           </ul>
         </>
       )}
@@ -353,6 +396,7 @@ const REQUEST_NAMES: Record<DiploRequest["kind"], string> = {
   access: "military access",
   pact: "non-aggression pact",
   alliance: "alliance",
+  demand: "territorial demand",
 };
 
 function asked(pending: DiploRequest[], kind: DiploRequest["kind"]): string | null {
@@ -398,6 +442,7 @@ const TITLES: Record<DiploRequest["kind"], [string, string]> = {
   access: ["grants us military access", "refuses us military access"],
   pact: ["signs the non-aggression pact", "declines the non-aggression pact"],
   alliance: ["accepts our alliance", "declines our alliance"],
+  demand: ["gives in to our demands", "rejects our demands"],
 };
 
 export function DiploResultDialog({ state, result, onClose }: { state: GameState; result: DiploResult; onClose: () => void }) {
@@ -440,6 +485,13 @@ export function DiploResultDialog({ state, result, onClose }: { state: GameState
               )}
             </tbody>
           </table>
+        )}
+        {r.kind === "demand" && (
+          <p>
+            {result.accepted
+              ? `${r.provinces?.length ?? 0} province${r.provinces?.length === 1 ? "" : "s"} handed over: ${(r.provinces ?? []).map((id) => state.provinces[id]?.name ?? id).join(", ")}. Belligerence +${BELLIGERENCE.demandAccepted}.`
+              : `We now have a casus belli against ${name(r.to)}: we may declare war regardless of neutrality.`}
+          </p>
         )}
         {result.relationChange !== undefined && (
           <p className="prodnote">

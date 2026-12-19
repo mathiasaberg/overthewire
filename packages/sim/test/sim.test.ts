@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
+import { signPeace } from "../src/peace.js";
+import { hasAccess } from "../src/diplomacy.js";
 import {
   applyOrder,
   battleReport,
@@ -2372,5 +2375,83 @@ describe("diplomati 2.0: relationer, aggressivitet och poäng", () => {
     expect(applyOrder(s, "GER", { type: "offerAlliance", target: "SWE" }).ok).toBe(true);
     expect(s.factions![0]!.members).toEqual(["GER", "SWE"]);
     expect(s.factions![0]!.leader).toBe("GER");
+  });
+});
+
+describe("diplomati 2.0: anspråk, krav och lydstater", () => {
+  function setup() {
+    const s = makeState();
+    s.factions = [{ id: "axis", name: "Axis", leader: "GER", members: ["GER"], color: "#555555" }];
+    s.neutrality = { GER: 10, POL: 50, SWE: 50 };
+    s.humanNations = ["GER"];
+    for (const p of Object.values(s.provinces)) p.core = p.owner;
+    s.provinces.x!.claims = ["GER"];
+    s.economy = { GER: { ic: 100 }, POL: { ic: 20 }, SWE: { ic: 20 } } as unknown as GameState["economy"];
+    initRelations(s);
+    s.diploPoints = { GER: 100, POL: 0, SWE: 0 };
+    return s;
+  }
+
+  it("ett krav på anspråk: ja ger land och aggressivitet", () => {
+    const s = setup();
+    expect(claimableProvinces(s, "GER", "POL")).toEqual(["x"]);
+    expect(claimableProvinces(s, "GER", "SWE")).toEqual([]);
+    // Ett fredligt land som förlorar en liten del ger efter för en mycket starkare granne.
+    s.neutrality!.POL = 90;
+    s.provinces.y!.victoryPoints = 3;
+    expect(applyOrder(s, "GER", { type: "demandTerritory", target: "SWE" }).ok).toBe(false);
+    const r = applyOrder(s, "GER", { type: "demandTerritory", target: "POL" });
+    expect(r.ok).toBe(true);
+    const ans = r.ok ? r.events?.find((e) => e.type === "diploAnswered") : undefined;
+    expect(ans && ans.type === "diploAnswered" && ans.accepted).toBe(true); // stark granne, ingen beskyddare
+    expect(s.provinces.x!.owner).toBe("GER");
+    expect(belligerenceOf(s, "GER")).toBe(10);
+  });
+
+  it("ett avvisat krav ger casus belli", () => {
+    const s = setup();
+    s.guarantees = [["SWE", "POL"]];
+    s.economy!.SWE!.ic = 100;
+    applyOrder(s, "GER", { type: "demandTerritory", target: "POL" });
+    expect(s.provinces.x!.owner).toBe("POL");
+    expect(s.casusBelli).toEqual([["GER", "POL"]]);
+  });
+
+  it("lydstat genom fred: följer herren i krig, ger passage och tribut, kan släppas fri", () => {
+    const s = setup();
+    s.humanNations = ["GER", "POL", "SWE"];
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    s.provinces.x!.controller = "GER";
+    signPeace(s, { from: "GER", to: "POL", demands: ["x"], concessions: [], puppet: true }, []);
+    expect(s.puppets).toEqual({ POL: "GER" });
+    expect(s.factions![0]!.members).toEqual(["GER", "POL"]);
+    expect(hasAccess(s, "GER", "POL") && hasAccess(s, "POL", "GER")).toBe(true);
+    expect(applyOrder(s, "POL", { type: "declareWar", target: "SWE" }).ok).toBe(false);
+    // Anfaller någon herren hamnar lydstaten också i krig.
+    s.neutrality!.SWE = 0;
+    applyOrder(s, "SWE", { type: "declareWar", target: "GER" });
+    expect(atWar(s, "POL", "SWE")).toBe(true);
+    // Fred med herren gäller lydstaten.
+    signPeace(s, { from: "SWE", to: "GER", demands: [], concessions: [] }, []);
+    expect(atWar(s, "POL", "SWE")).toBe(false);
+    // Tribut.
+    const prod = new Map([["POL", { coal: 10, ore: 0, oil: 0, rare: 0 }]]);
+    applyTribute(s, prod as never);
+    expect(prod.get("POL")!.coal).toBe(8);
+    expect(prod.get("GER")!.coal).toBe(2);
+    expect(applyOrder(s, "GER", { type: "releasePuppet", target: "POL" }).ok).toBe(true);
+    expect(s.puppets).toEqual({});
+    expect(s.factions![0]!.members).toEqual(["GER"]);
+  });
+
+  it("befrielse återskapar en utplånad nation som lydstat", () => {
+    const s = setup();
+    for (const id of ["x", "y"]) s.provinces[id]!.owner = s.provinces[id]!.controller = "GER";
+    s.capitulated = ["POL"];
+    expect(liberatable(s, "GER")).toEqual(["POL"]);
+    expect(applyOrder(s, "GER", { type: "liberate", target: "POL" }).ok).toBe(true);
+    expect(s.capitulated).toEqual([]);
+    expect(s.provinces.y!.owner).toBe("POL");
+    expect(s.puppets).toEqual({ POL: "GER" });
   });
 });

@@ -17,6 +17,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
         demands: z.array(z.string().max(64)).max(2000),
         concessions: z.array(z.string().max(64)).max(2000),
         forFaction: z.boolean().optional(),
+        puppet: z.boolean().optional(),
       }),
       z.object({ type: z.literal("respondPeace"), offerId: z.string().max(100), accept: z.boolean() }),
       z.object({
@@ -42,6 +43,9 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("inviteFaction"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("influence"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("offerAlliance"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("demandTerritory"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("releasePuppet"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("liberate"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("leaveFaction") }),
       z.object({ type: z.literal("respondDiplo"), requestId: z.string().max(60), accept: z.boolean() }),
       z.object({ type: z.literal("queueResearch"), tech: z.string().max(60) }),
@@ -167,6 +171,7 @@ export interface DiplomacyPatch {
   belligerence?: Record<NationTag, number>;
   diploPoints?: Record<NationTag, number>;
   diploCooldown?: Record<string, number>;
+  puppets?: Record<NationTag, NationTag>;
 }
 
 export function diplomacyOf(state: GameState): DiplomacyPatch {
@@ -182,6 +187,7 @@ export function diplomacyOf(state: GameState): DiplomacyPatch {
     belligerence: state.belligerence,
     diploPoints: state.diploPoints,
     diploCooldown: state.diploCooldown,
+    puppets: state.puppets,
   };
 }
 
@@ -282,6 +288,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
     next.belligerence = patch.diplomacy.belligerence;
     next.diploPoints = patch.diplomacy.diploPoints;
     next.diploCooldown = patch.diplomacy.diploCooldown;
+    next.puppets = patch.diplomacy.puppets;
   }
   return next;
 }

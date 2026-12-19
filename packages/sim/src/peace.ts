@@ -10,6 +10,8 @@
  * - AI:n godtar ett förslag om "priset" (kravens värde minus eftergifternas) inte överstiger
  *   förslagsställarens krigspoäng, och inte under krigets första 30 dagar om ingen leder stort.
  *   Krav på land man inte håller kostar dubbelt. En människa får förslaget och svarar själv.
+ * - "Make puppet": motparten blir lydstat (puppets.ts); kostar PUPPET_PEACE_COST krigspoäng extra.
+ * - Herrar och lydstater sluter fred tillsammans.
  * - Kräver man allt motståndaren äger blir det annektering: nationen upphör.
  *
  * Kapitulation (capitulation.ts) är annektering genom erövring: landet delas mellan
@@ -17,6 +19,7 @@
  */
 import { atWar, canEnter } from "./diplomacy.js";
 import { factionOf, onNationEliminated, removeMember } from "./factions.js";
+import { blocOf, makePuppet, masterOf, PUPPET_PEACE_COST, puppetBlocker } from "./puppets.js";
 import type { GameState, NationTag, PeaceOffer, Province, ProvinceId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 import { HOURS_PER_DAY } from "./time.js";
@@ -70,6 +73,8 @@ export interface PeaceTerms {
   concessions: ProvinceId[];
   /** Bara fraktionsledaren: freden gäller alla medlemmar som är i krig med `to`. */
   forFaction?: boolean;
+  /** `to` blir lydstat under `from`. */
+  puppet?: boolean;
 }
 
 /**
@@ -88,6 +93,7 @@ export function peaceCost(state: GameState, t: PeaceTerms): number {
     const p = state.provinces[id];
     if (p) cost -= (100 * provinceValue(state, p) * (p.controller === t.to ? 1 : 2)) / vFrom;
   }
+  if (t.puppet) cost += PUPPET_PEACE_COST;
   return Math.round(cost);
 }
 
@@ -145,6 +151,12 @@ export function validatePeace(state: GameState, t: PeaceTerms): string | null {
   for (const id of t.demands) if (state.provinces[id]?.owner !== t.to) return `${state.provinces[id]?.name ?? id} is not theirs to give`;
   for (const id of t.concessions) if (state.provinces[id]?.owner !== t.from) return `${state.provinces[id]?.name ?? id} is not yours to give`;
   if (t.forFaction && factionOf(state, t.from)?.leader !== t.from) return "Only a faction leader can make peace for the faction";
+  const pb = puppetBlocker(state, t.from);
+  if (pb) return pb;
+  if (t.puppet) {
+    if (masterOf(state, t.to)) return `${state.nations[t.to]?.name ?? t.to} is already a puppet`;
+    if (!Object.values(state.provinces).some((p) => p.owner === t.to && !t.demands.includes(p.id))) return "A puppet must keep some land";
+  }
   return null;
 }
 
@@ -167,6 +179,7 @@ export function proposePeace(state: GameState, t: PeaceTerms, events: SimEvent[]
     demands: [...t.demands].sort(),
     concessions: [...t.concessions].sort(),
     ...(t.forFaction ? { forFaction: true } : {}),
+    ...(t.puppet ? { puppet: true } : {}),
     createdTick: state.tick,
     expiresTick: state.tick + PEACE_OFFER_HOURS,
   };
@@ -301,6 +314,13 @@ export function signPeace(state: GameState, t: PeaceTerms, events: SimEvent[], w
   state.peaceOffers = state.peaceOffers.filter((o) => !((o.from === a && o.to === b) || (o.from === b && o.to === a)));
   events.push({ type: "peaceSigned", from: t.from, to: t.to, gained: t.demands.length, lost: t.concessions.length });
 
+  // Herrar och lydstater sluter fred tillsammans (vitfred för övriga par mellan blocken).
+  for (const x of blocOf(state, t.from)) {
+    for (const y of blocOf(state, t.to)) {
+      if (atWar(state, x, y)) signPeace(state, { from: x, to: y, demands: [], concessions: [] }, events, true);
+    }
+  }
+
   // Separatfred: en medlem (inte ledaren) som sluter fred medan andra medlemmar fortsätter kriget
   // lämnar fraktionen.
   for (const [x, y] of withFaction ? [] : ([[t.from, t.to], [t.to, t.from]] as const)) {
@@ -312,6 +332,7 @@ export function signPeace(state: GameState, t: PeaceTerms, events: SimEvent[], w
     const other = tag === t.from ? t.to : t.from;
     if (!Object.values(state.provinces).some((p) => p.owner === tag)) eliminateNation(state, tag, other, events);
   }
+  if (t.puppet && !state.capitulated.includes(t.to)) makePuppet(state, t.to, t.from, events);
   afterTerritoryChange(state);
 }
 

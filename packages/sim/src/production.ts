@@ -29,6 +29,7 @@ import { wingOilUse } from "./airwar.js";
 import { hasAccess, isHostile } from "./diplomacy.js";
 import { lawOf, manpowerCost, manpowerGrowthAll, MOBILIZATION } from "./manpower.js";
 import { oilUseOf, resourceProductionAll, runResources } from "./resources.js";
+import { applyTribute } from "./puppets.js";
 import { runAITrade, runTrade } from "./trade.js";
 import { runResearch, statsOf, techFactor, unitTypeOf } from "./research.js";
 import type {
@@ -317,6 +318,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
   const icOf = industryAll(state);
   const growthOf = manpowerGrowthAll(state);
   const resOf = resourceProductionAll(state);
+  applyTribute(state, resOf);
   // Handel: leveranser in i lagren och betalning i IC.
   const tradeIc = runTrade(state, events);
   runAITrade(state, events);

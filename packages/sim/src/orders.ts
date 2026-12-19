@@ -16,7 +16,8 @@ import {
   respondDiplo,
   revokeAccess,
   revokeGuarantee,
-  warBlocker, influenceNation, offerAlliance } from "./factions.js";
+  warBlocker, influenceNation, offerAlliance, demandTerritory } from "./factions.js";
+import { liberateNation, releasePuppet } from "./puppets.js";
 import { prioritizeResearch, queueResearch, unqueueResearch } from "./research.js";
 import { chooseEventOption } from "./events.js";
 import { findPath, pathHours } from "./pathfinding.js";
@@ -32,7 +33,7 @@ export type Order =
   | { type: "halt"; unitId: UnitId }
   | { type: "declareWar"; target: NationTag }
   | { type: "eventChoice"; key: string; option: string }
-  | { type: "proposePeace"; target: NationTag; demands: ProvinceId[]; concessions: ProvinceId[]; forFaction?: boolean }
+  | { type: "proposePeace"; target: NationTag; demands: ProvinceId[]; concessions: ProvinceId[]; forFaction?: boolean; puppet?: boolean }
   | { type: "respondPeace"; offerId: string; accept: boolean }
   | { type: "queueProduction"; unitType: string; count: number; brigade?: string }
   | { type: "queueBrigade"; brigade: string; unitId: UnitId }
@@ -46,6 +47,9 @@ export type Order =
   | { type: "inviteFaction"; target: NationTag }
   | { type: "influence"; target: NationTag }
   | { type: "offerAlliance"; target: NationTag }
+  | { type: "demandTerritory"; target: NationTag }
+  | { type: "releasePuppet"; target: NationTag }
+  | { type: "liberate"; target: NationTag }
   | { type: "leaveFaction" }
   | { type: "respondDiplo"; requestId: string; accept: boolean }
   | { type: "queueResearch"; tech: string }
@@ -94,7 +98,7 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
   }
   if (order.type === "proposePeace") {
     const events: SimEvent[] = [];
-    const err = proposePeace(state, { from: issuer, to: order.target, demands: order.demands, concessions: order.concessions, ...(order.forFaction ? { forFaction: true } : {}) }, events);
+    const err = proposePeace(state, { from: issuer, to: order.target, demands: order.demands, concessions: order.concessions, ...(order.forFaction ? { forFaction: true } : {}), ...(order.puppet ? { puppet: true } : {}) }, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
   }
   if (order.type === "respondPeace") {
@@ -247,9 +251,10 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
                 : revokeGuarantee(state, issuer, order.target, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
   }
-  if (order.type === "influence" || order.type === "offerAlliance") {
+  if (order.type === "influence" || order.type === "offerAlliance" || order.type === "demandTerritory" || order.type === "releasePuppet" || order.type === "liberate") {
     const events: SimEvent[] = [];
-    const err = order.type === "influence" ? influenceNation(state, issuer, order.target, events) : offerAlliance(state, issuer, order.target, events);
+    const fn = { influence: influenceNation, offerAlliance, demandTerritory, releasePuppet, liberate: liberateNation }[order.type];
+    const err = fn(state, issuer, order.target, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
   }
   if (order.type === "joinFaction" || order.type === "inviteFaction" || order.type === "leaveFaction" || order.type === "respondDiplo") {

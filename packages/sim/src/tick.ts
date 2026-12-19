@@ -59,6 +59,9 @@ export type SimEvent =
       relation?: number;
     }
   | { type: "influenced"; from: NationTag; to: NationTag; change: number; relation: number }
+  | { type: "puppetCreated"; puppet: NationTag; master: NationTag }
+  | { type: "puppetReleased"; puppet: NationTag; master: NationTag }
+  | { type: "nationLiberated"; nation: NationTag; by: NationTag }
   | { type: "factionJoined"; nation: NationTag; faction: string }
   | { type: "factionLeft"; nation: NationTag; faction: string; reason: "left" | "separatePeace" }
   | { type: "pactCancelled"; by: NationTag; other: NationTag; endsTick: number }

@@ -33,8 +33,9 @@ function sameFaction(state: GameState, a: NationTag, b: NationTag): boolean {
  */
 export function hasAccess(state: GameState, guest: NationTag, host: NationTag): boolean {
   if (guest === host) return false;
+  const puppet = state.puppets?.[guest] === host || state.puppets?.[host] === guest;
   return (
-    (sameFaction(state, guest, host) || !!state.access?.some(([g, h]) => g === guest && h === host)) &&
+    (puppet || sameFaction(state, guest, host) || !!state.access?.some(([g, h]) => g === guest && h === host)) &&
     !atWar(state, guest, host)
   );
 }
@@ -44,6 +45,10 @@ export function accessHosts(state: GameState, tag: NationTag): NationTag[] {
   const out = new Set<NationTag>();
   for (const [g, h] of state.access ?? []) if (g === tag) out.add(h);
   for (const f of state.factions ?? []) if (f.members.includes(tag)) for (const m of f.members) out.add(m);
+  for (const [p, m] of Object.entries(state.puppets ?? {})) {
+    if (p === tag) out.add(m);
+    if (m === tag) out.add(p);
+  }
   out.delete(tag);
   return [...out].filter((h) => !state.capitulated.includes(h) && hasAccess(state, tag, h)).sort();
 }

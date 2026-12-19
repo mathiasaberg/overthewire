@@ -510,6 +510,23 @@ export function ProvincePanel({
                 <Flag state={state} tag={c} /> {state.nations[c]?.name ?? c}
               </>
             )}
+            {p.core && p.core !== p.owner && (
+              <span className="dim" title="Core province: the original owner can demand or liberate it">
+                {" · core of "}
+                <NationLink state={state} tag={p.core} />
+              </span>
+            )}
+            {p.claims?.length ? (
+              <span className="dim" title="Historical claim: can be demanded through diplomacy">
+                {" · claimed by "}
+                {p.claims.map((t, i) => (
+                  <span key={t}>
+                    {i > 0 && ", "}
+                    <NationLink state={state} tag={t} />
+                  </span>
+                ))}
+              </span>
+            ) : null}
           </span>
         </div>
         <button onClick={onClose} aria-label="Close">

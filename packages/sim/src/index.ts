@@ -31,3 +31,4 @@ export * from "./paradrop.js";
 export * from "./upgrades.js";
 export * from "./weather.js";
 export * from "./relations.js";
+export * from "./puppets.js";

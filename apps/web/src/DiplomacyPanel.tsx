@@ -9,7 +9,10 @@ import {
   HOURS_PER_DAY,
   JOIN_NEUTRALITY,
   joinBlocker,
+  liberatable,
+  masterOf,
   neutralityOf,
+  puppetsOf,
   relationOf,
   diploPointsOf,
   diploIncome,
@@ -60,7 +63,10 @@ export function DiplomacyPanel({
   const received = (state.guarantees ?? []).filter(([, t]) => t === you).map(([g]) => g);
   const accessIn = (state.access ?? []).filter(([g]) => g === you).map(([, h]) => h);
   const accessOut = (state.access ?? []).filter(([, h]) => h === you).map(([g]) => g);
-  const agreements = pacts.length + given.length + received.length + accessIn.length + accessOut.length;
+  const myPuppets = puppetsOf(state, you);
+  const myMaster = masterOf(state, you);
+  const freeable = liberatable(state, you);
+  const agreements = pacts.length + given.length + received.length + accessIn.length + accessOut.length + myPuppets.length + (myMaster ? 1 : 0) + freeable.length;
 
   const q = filter.trim().toLowerCase();
   const nations = Object.keys(state.nations)
@@ -128,6 +134,33 @@ export function DiplomacyPanel({
         <>
           <h3>Agreements</h3>
           <ul className="agreements">
+            {myMaster && (
+              <li>
+                We are a puppet of{" "}
+                <button className="nationlink" onClick={() => openNation(myMaster)}>
+                  {name(myMaster)}
+                </button>
+                : they decide our foreign policy
+              </li>
+            )}
+            {myPuppets.map((p) => (
+              <li key={`pp${p}`}>
+                Our puppet{" "}
+                <button className="nationlink" onClick={() => openNation(p)}>
+                  {name(p)}
+                </button>{" "}
+                – follows us to war and pays 20% of its resources
+              </li>
+            ))}
+            {freeable.map((t) => (
+              <li key={`lib${t}`}>
+                We hold core land of the fallen{" "}
+                <button className="nationlink" onClick={() => openNation(t)}>
+                  {name(t)}
+                </button>{" "}
+                – it can be liberated
+              </li>
+            ))}
             {pacts.map((p) => {
               const other = p.a === you ? p.b : p.a;
               return (
@@ -330,6 +363,12 @@ export function IncomingDiplo({ state, you, onOrder }: { state: GameState; you: 
       : `${name(req.from)} has declared war on ${name(req.enemy!)} and asks the ${faction?.name ?? "faction"} to join.`;
     yes = `Declare war on ${name(req.enemy!)}`;
     no = "Stay out";
+  } else if (req.kind === "demand") {
+    const ids = req.provinces ?? [];
+    title = `${name(req.from)} demands territory`;
+    body = `${name(req.from)} demands ${ids.map((id) => state.provinces[id]?.name ?? id).join(", ")}. If we refuse, they gain a casus belli against us.`;
+    yes = "Give in";
+    no = "Refuse";
   } else if (req.kind === "alliance") {
     title = `${name(req.from)} offers an alliance`;
     body = `${name(req.from)} proposes a new alliance with itself as leader. Members share military access and supply, and are called to each other's defence.`;

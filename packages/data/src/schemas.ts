@@ -116,6 +116,8 @@ export const NationSchema = z.object({
   neutrality: z.number().min(0).max(100).optional(),
   /** Aggressivitet vid start (relations.ts). */
   belligerence: z.number().min(0).max(100).optional(),
+  /** Historiska anspråk: provinser nationen kan kräva med diplomati (design-diplomati-2 § 6). */
+  claims: z.array(z.string()).optional(),
   /** Fraktion (id) som nationen lutar åt; styr AI:ns svar på inbjudningar. */
   lean: z.string().optional(),
   /** Mobiliseringslag vid start. */

@@ -629,6 +629,25 @@ FACTIONS = [
 # Etiopien och Albanien; Japan efter kriget i Kina; Sovjet efter gränskrigen i öst.
 BELLIGERENCE = {"GER": 40, "ITA": 25, "JAP": 30, "SOV": 10}
 
+# Historiska anspråk (design-diplomati-2 § 6): provinser som kan krävas med diplomati.
+CLAIMS = {
+    # Korridoren, Posen och Övre Schlesien; Elsass-Lothringen.
+    "GER": ["gdingen", "bydgoszcz", "grudziadz", "inowroclaw", "poznan", "greater_poland", "greater_poland_ii",
+            "greater_poland_iii", "katowice", "strasbourg", "bas_rhin", "mulhouse", "metz", "moselle"],
+    # Nice, Savojen och Korsika; Dalmatien.
+    "ITA": ["nice", "savoie", "ajaccio", "split", "zadar"],
+    # Bessarabien och norra Bukovina; Karelska näset; östra Polen (Kresy).
+    "SOV": ["chisinau", "balti", "orhei", "izmayil", "cernauti", "viipuri",
+            "wilno", "lida", "grodno", "molodeczno", "baranowicze", "pinsk", "brest_ii", "kowel", "volyn", "luck",
+            "rowne", "rivne", "lwow", "l_viv", "tarnopol", "ternopil", "stanislawow", "drohobycz"],
+    # Norra Transsylvanien (Wienskiljedomen 1940); Vojvodina.
+    "HUN": ["oradea", "cluj_napoca", "baia_mare", "bistrita", "tirgu_mures", "harghita", "subotica", "novi_sad"],
+    # Södra Dobrudja; Makedonien och västra Thrakien.
+    "BUL": ["constanta", "skopje", "bitola", "kavadartsi", "anatoliki_makedonia_kai_thraki", "kavala"],
+    # Vilnius.
+    "LIT": ["wilno"],
+}
+
 NEUTRALITY = {
     "GER": 10, "ITA": 30, "JAP": 30, "MAN": 30, "SLK": 45, "POL": 20, "CHI": 20, "SOV": 40, "MON": 30,
     "ENG": 40, "FRA": 40, "AST": 45, "NZL": 45, "CAN": 55, "SAF": 55,
@@ -1016,6 +1035,10 @@ def main():
             n["belligerence"] = BELLIGERENCE[t]
         else:
             n.pop("belligerence", None)
+        if t in CLAIMS:
+            n["claims"] = CLAIMS[t]
+        else:
+            n.pop("claims", None)
         if t in LEAN:
             n["lean"] = LEAN[t]
         else:

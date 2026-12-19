@@ -282,6 +282,7 @@ export function checkScenario({ scenario, events, map, unitTypes, technologies =
   if (typeIds.size !== unitTypes.length) errors.push("Dubbletter bland enhetstyper");
   for (const n of scenario.nations) {
     if (n.capital && !provinces.has(n.capital)) errors.push(`${n.tag}: okänd huvudstad ${n.capital}`);
+    for (const id of n.claims ?? []) if (!provinces.has(id)) errors.push(`${n.tag}: anspråk på okänd provins ${id}`);
   }
   for (const [a, b] of scenario.wars) {
     if (!tags.has(a) || !tags.has(b) || a === b) errors.push(`Ogiltigt krig: ${a}–${b}`);
@@ -370,7 +371,7 @@ export function createInitialState({
       coastal: p.coastal,
       ...(setup.port ? { port: true } : {}),
       industry: setup.industry ?? industryFor(p.cityPop, setup.infra ?? nations[owner]?.infra ?? 0.5),
-      ...(setup.colonial ? { colonial: true } : {}),
+      ...(setup.colonial ? { colonial: true } : { core: owner }),
       ...(setup.victoryPoints ? { victoryPoints: setup.victoryPoints } : {}),
       ...(setup.fort ? { fort: setup.fort } : {}),
       ...(setup.navalBase ? { navalBase: setup.navalBase } : {}),
@@ -542,6 +543,12 @@ export function createInitialState({
   if (state.neutrality) {
     initRelations(state);
     for (const n of scenario.nations) if (n.belligerence) state.belligerence![n.tag] = n.belligerence;
+  }
+  for (const n of scenario.nations) {
+    for (const id of n.claims ?? []) {
+      const p = state.provinces[id];
+      if (p && p.owner !== n.tag) p.claims = [...(p.claims ?? []), n.tag].sort();
+    }
   }
   return state;
 }
