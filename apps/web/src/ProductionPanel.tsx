@@ -144,6 +144,19 @@ export function ProductionPanel({
         Industry makes supplies first (what the troops use, plus a tenth of what is missing to the stockpile target);
         the rest goes to production. Reinforcement takes supplies and manpower.
       </p>
+      <p className="prodnote" title="New divisions are raised in home provinces where the manpower lives (most populous first, spread out), then go by rail to the rally point. Set it from a province's side panel.">
+        New divisions are raised in your home provinces and go by rail to{" "}
+        {econ?.rallyPoint ? (
+          <>
+            the rally point <strong>{state.provinces[econ.rallyPoint]?.name ?? econ.rallyPoint}</strong>{" "}
+            <button className="small" onClick={() => onOrder({ type: "setRallyPoint", province: null })}>
+              Clear
+            </button>
+          </>
+        ) : (
+          "a rally point (none set: they stay where they were raised). Choose one in a province's side panel."
+        )}
+      </p>
       {econ && (econ.upgradeWaiting ?? 0) > 0 && (
         <p className="prodnote">
           Upgrading {econ.upgradeWaiting} {econ.upgradeWaiting === 1 ? "unit" : "units"} to new generations: {econ.upgradeIc ?? 0} IC yesterday (up to a fifth of

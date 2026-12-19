@@ -22,6 +22,7 @@
  * Kostnader är i "IC-dagar": en division som kostar 450 tar 450 IC under en dag, eller
  * 15 IC per dag i 30 dagar.
  */
+import { railRoute } from "./railway.js";
 import { runUpgrades } from "./upgrades.js";
 import { fleetOilUse, launchShip, shipyard } from "./naval.js";
 import { airfield, deployWing } from "./air.js";
@@ -471,11 +472,21 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
         events.push({ type: "wingDeployed", wingId: wing.id, owner: tag, name: wing.name, province: wing.base });
         continue;
       }
-      const where = deployLocation(state, tag);
-      if (!where) break; // ingen plats att sätta in – vänta
+      // Divisionen sätts upp i ett hemområde efter befolkningen och åker sedan tåg till
+      // samlingsplatsen (spelare) eller fronten (AI). Når tåget inte fram stannar den hemma;
+      // en AI-nation sätter då in den direkt vid fronten som förut (t.ex. Japan i Korea).
+      const home = raiseLocation(state, tag);
+      if (!home) break; // ingen plats att sätta in – vänta
+      const human = state.humanNations.includes(tag);
+      const goal = human ? econ.rallyPoint : deployLocation(state, tag);
+      const goalOk = !!goal && state.provinces[goal]?.controller === tag && goal !== home;
+      const byRail = goalOk && !!railRoute(state, tag, home, goal!);
+      const where = !human && goalOk && !byRail ? goal! : home;
       econ.queue.splice(econ.queue.indexOf(item), 1);
+      (econ.raised ??= {})[home] = (econ.raised[home] ?? 0) + 1;
       const unit = createUnit(state, tag, item.type, where);
       if (item.brigade) unit.brigade = item.brigade;
+      if (byRail && where === home) unit.rail = { to: goal!, queued: state.tick };
       events.push({ type: "unitDeployed", unitId: unit.id, owner: tag, name: unit.name, province: where });
     }
   }
@@ -529,6 +540,48 @@ function frontDistances(state: GameState, tag: NationTag): Map<ProvinceId, numbe
     }
   }
   return dist;
+}
+
+/**
+ * Var en ny division sätts upp: en egen kärnprovins med god försörjning, inte vid fronten, vald
+ * efter befolkning (där arbetskraften finns). Uppsättningen sprids: varje provins väger
+ * befolkning ÷ (1 + antal divisioner som redan satts upp där). Som de tyska Wehrkreise.
+ */
+export function raiseLocation(state: GameState, tag: NationTag): ProvinceId | null {
+  const supply = state.supply?.[tag] ?? {};
+  const raised = state.economy?.[tag]?.raised ?? {};
+  const front = (p: Province) => p.neighbors.some((n) => state.provinces[n] && isHostile(state, tag, state.provinces[n]!));
+  let best: ProvinceId | null = null, bv = -1;
+  for (const id of Object.keys(state.provinces).sort()) {
+    const p = state.provinces[id]!;
+    if (p.owner !== tag || p.controller !== tag || (p.core !== undefined && p.core !== tag) || p.colonial) continue;
+    if ((supply[id] ?? 0) < 0.85 || front(p)) continue;
+    const v = (p.population ?? 1) / (1 + (raised[id] ?? 0));
+    if (v > bv) {
+      bv = v;
+      best = id;
+    }
+  }
+  return best ?? deployLocation(state, tag);
+}
+
+/** Varför provinsen inte kan bli samlingsplats (engelska), eller null. */
+export function rallyBlocker(state: GameState, tag: NationTag, province: ProvinceId | null): string | null {
+  if (province === null) return null;
+  const p = state.provinces[province];
+  if (!p) return "Unknown province";
+  if (p.controller !== tag) return "The rally point must be a province you control";
+  return null;
+}
+
+/** Order: sätt (eller ta bort, med null) samlingsplatsen för nya divisioner. */
+export function setRallyPoint(state: GameState, tag: NationTag, province: ProvinceId | null): string | null {
+  const err = rallyBlocker(state, tag, province);
+  if (err) return err;
+  const econ = economyOf(state, tag);
+  if (province) econ.rallyPoint = province;
+  else delete econ.rallyPoint;
+  return null;
 }
 
 /**

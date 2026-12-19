@@ -20,6 +20,7 @@ import {
 import { liberateNation, releasePuppet } from "./puppets.js";
 import { cancelEvacuation, evacuateIndustry } from "./evacuation.js";
 import { orderRail } from "./railway.js";
+import { setRallyPoint } from "./production.js";
 import { giveBlueprint, lendUnits, recallUnits, releaseControl, takeControl } from "./cooperation.js";
 import { prioritizeResearch, queueResearch, unqueueResearch } from "./research.js";
 import { chooseEventOption } from "./events.js";
@@ -35,6 +36,7 @@ export type Order =
   | { type: "move"; unitId: UnitId; target: ProvinceId; /** Samordnad ankomst: tick då enheten ska nå målet. */ arriveTick?: number }
   | { type: "halt"; unitId: UnitId }
   | { type: "railMove"; unitId: UnitId; target: ProvinceId }
+  | { type: "setRallyPoint"; province: ProvinceId | null }
   | { type: "evacuateIndustry"; province: ProvinceId; to: ProvinceId }
   | { type: "cancelEvacuation"; id: string }
   | { type: "declareWar"; target: NationTag }
@@ -125,6 +127,10 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
     if (subject && subject !== issuer && state.militaryControl[subject] === issuer) return applyOrder(state, subject, order);
   }
   if (state.capitulated.includes(issuer)) return { ok: false, reason: "Your nation has capitulated" };
+  if (order.type === "setRallyPoint") {
+    const err = setRallyPoint(state, issuer, order.province);
+    return err ? { ok: false, reason: err } : { ok: true };
+  }
   if (order.type === "railMove") {
     const err = orderRail(state, issuer, order.unitId, order.target);
     return err ? { ok: false, reason: err } : { ok: true };

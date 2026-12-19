@@ -644,6 +644,10 @@ export interface NationEconomy {
   nextItem: number;
   /** Antal byggda divisioner per typ (för numrering). */
   built: Record<UnitTypeId, number>;
+  /** Samlingsplats: nya divisioner åker tåg hit från provinsen där de sattes upp (production.ts). */
+  rallyPoint?: ProvinceId;
+  /** Antal divisioner som satts upp per provins (fördelar uppsättningen efter befolkning). */
+  raised?: Record<ProvinceId, number>;
   /** Bara i en spelares vy: ekonomin är dold (främmande nation, intel.ts); bara IC och mobilisering är kända. */
   hidden?: boolean;
 }

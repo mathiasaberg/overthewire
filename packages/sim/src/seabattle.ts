@@ -223,18 +223,37 @@ export const PORT_SORTIE_ORG = 0.5;
  * Patrullerande flottor i hamn går ut mot fiender de upptäcker i havszonerna intill hamnen.
  * Flottan får en väg till zonen; slaget börjar när den är där och upptäcker fienden igen.
  */
+const coastZones = new WeakMap<object, Map<ProvinceId, ProvinceId[]>>();
+/** Havszonerna intill varje kustprovins (cachat per uppsättning havszoner). */
+function zonesByCoast(state: GameState): Map<ProvinceId, ProvinceId[]> {
+  const zones = state.seaZones ?? {};
+  let m = coastZones.get(zones);
+  if (!m) {
+    m = new Map();
+    for (const z of Object.keys(zones).sort()) for (const c of zones[z]!.coasts) (m.get(c) ?? m.set(c, []).get(c)!).push(z);
+    coastZones.set(zones, m);
+  }
+  return m;
+}
+
 function sortie(state: GameState) {
-  for (const id of Object.keys(state.fleets ?? {}).sort()) {
-    const f = state.fleets![id]!;
-    if (f.mission !== "patrol" || f.retreating || f.path.length > 0 || isSeaZone(state, f.location) || live(f).length === 0) continue;
+  const ids = Object.keys(state.fleets ?? {}).sort();
+  const docked = ids.map((id) => state.fleets![id]!).filter((f) => f.mission === "patrol" && !f.retreating && f.path.length === 0 && !isSeaZone(state, f.location));
+  if (docked.length === 0) return;
+  const atSea = new Map<ProvinceId, Fleet[]>();
+  for (const id of ids) {
+    const e = state.fleets![id]!;
+    if (e.retreating || !isSeaZone(state, e.location) || live(e).length === 0) continue;
+    (atSea.get(e.location) ?? atSea.set(e.location, []).get(e.location)!).push(e);
+  }
+  if (atSea.size === 0) return;
+  const byCoast = zonesByCoast(state);
+  for (const f of docked) {
+    const zones = byCoast.get(f.location);
+    if (!zones || live(f).length === 0) continue;
     if (fleetSeaAttack(state, f) <= 0 || fleetOrg(state, f) < PORT_SORTIE_ORG) continue;
-    for (const z of Object.keys(state.seaZones ?? {}).sort()) {
-      const zone = state.seaZones![z]!;
-      if (!zone.coasts.includes(f.location)) continue;
-      const foe = Object.values(state.fleets!)
-        .filter((e) => e.location === z && !e.retreating && live(e).length > 0 && atWar(state, f.owner, e.owner))
-        .sort((a, b) => a.id.localeCompare(b.id))
-        .find((e) => wantsBattle(state, f, e) && nextRandom(state) < detectChance(state, f, e));
+    for (const z of zones) {
+      const foe = (atSea.get(z) ?? []).find((e) => atWar(state, f.owner, e.owner) && wantsBattle(state, f, e) && nextRandom(state) < detectChance(state, f, e));
       if (!foe) continue;
       const path = findSeaPath(state, f, z);
       if (!path) continue;

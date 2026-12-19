@@ -93,6 +93,8 @@ function prepare(state: GameState): Shared {
   }
   const fighting = new Set<string>();
   for (const b of Object.values(state.battles)) for (const id of [...b.attackers, ...b.defenders]) fighting.add(id);
+  // Divisioner som väntar på eller lastar på tåg (nya divisioner på väg till fronten) får inga order.
+  for (const u of Object.values(state.units)) if (u.rail) fighting.add(u.id);
   return { byController, unitsAt, unitsOf, fighting };
 }
 

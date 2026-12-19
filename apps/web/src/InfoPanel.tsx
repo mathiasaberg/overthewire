@@ -730,6 +730,22 @@ export function ProvincePanel({
         )}
 
         <RailwaySection state={state} you={you} provinceId={provinceId} onOrder={onOrder} />
+        {p.controller === you && (
+          <p className="sidenote">
+            {state.economy?.[you]?.rallyPoint === provinceId ? (
+              <>
+                Rally point for new divisions{" "}
+                <button className="small" onClick={() => onOrder({ type: "setRallyPoint", province: null })}>
+                  Clear
+                </button>
+              </>
+            ) : (
+              <button className="small" title="New divisions go here by rail from the home province where they are raised" onClick={() => onOrder({ type: "setRallyPoint", province: provinceId })}>
+                Make rally point for new divisions
+              </button>
+            )}
+          </p>
+        )}
         {p.owner === you && p.controller === you && <BuildSection state={state} you={you} provinceId={provinceId} onOrder={onOrder} />}
 
         {battle && (

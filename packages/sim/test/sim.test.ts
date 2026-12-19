@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
 import { signPeace } from "../src/peace.js";
+import { raiseLocation } from "../src/production.js";
+import { computeSupply } from "../src/supply.js";
 import { gaugeMismatch, LOAD_HOURS, railCapacity, railUsed, REGAUGE_DAYS, runRailways, runRegauging } from "../src/railway.js";
 import { DISMANTLE_DAYS, RESTART_DAYS, runEvacuations, TRANSIT_LOSS } from "../src/evacuation.js";
 import { dailyCooperation, militaryAI } from "../src/cooperation.js";
@@ -2662,5 +2664,28 @@ describe("handel mellan spelare och dold ekonomi", () => {
     expect(researchView(s, "GER").POL).toEqual({ done: ["t1"], active: [], queue: [], progress: {}, hidden: true });
     s.factions = [{ id: "axis", name: "Axis", leader: "GER", members: ["GER", "POL"], color: "#555555" }];
     expect(economyView(s, "GER").POL!.hidden).toBeUndefined();
+  });
+});
+
+describe("nya divisioner: hemområde och samlingsplats", () => {
+  it("sätts upp efter befolkning, spritt, inte vid fronten", () => {
+    const s = makeState();
+    s.wars = [["GER", "POL"]];
+    s.provinces.a!.population = 1000;
+    s.provinces.b!.population = 5000; // vid fronten mot x
+    s.provinces.c!.population = 400;
+    computeSupply(s);
+    expect(raiseLocation(s, "GER")).toBe("a");
+    economyOf(s, "GER").raised = { a: 2 };
+    expect(raiseLocation(s, "GER")).toBe("c");
+  });
+
+  it("samlingsplatsen kräver egen kontroll", () => {
+    const s = makeState();
+    expect(applyOrder(s, "GER", { type: "setRallyPoint", province: "x" }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "setRallyPoint", province: "c" }).ok).toBe(true);
+    expect(s.economy!.GER!.rallyPoint).toBe("c");
+    expect(applyOrder(s, "GER", { type: "setRallyPoint", province: null }).ok).toBe(true);
+    expect(s.economy!.GER!.rallyPoint).toBeUndefined();
   });
 });

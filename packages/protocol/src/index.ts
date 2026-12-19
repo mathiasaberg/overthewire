@@ -47,6 +47,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("demandTerritory"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("releasePuppet"), target: z.string().regex(/^[A-Z]{3}$/) }),
       z.object({ type: z.literal("liberate"), target: z.string().regex(/^[A-Z]{3}$/) }),
+      z.object({ type: z.literal("setRallyPoint"), province: z.string().max(80).nullable() }),
       z.object({ type: z.literal("railMove"), unitId: z.string().max(20), target: z.string().max(80) }),
       z.object({ type: z.literal("evacuateIndustry"), province: z.string().max(80), to: z.string().max(80) }),
       z.object({ type: z.literal("cancelEvacuation"), id: z.string().max(40) }),
