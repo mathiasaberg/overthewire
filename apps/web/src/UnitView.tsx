@@ -1,4 +1,6 @@
+import { symbolOf, WeatherIcon } from "./weatherSymbols.js";
 import {
+  weatherAt,
   modelName,
   modelOf,
   nationModel,
@@ -321,6 +323,10 @@ export function BattleView({
           )}
           {attacking && (s.weather ?? 1) < 0.999 && (
             <span className="lossy" title="Weather and ground weaken the attack (rain, storm, snow, mud)">
+              {(() => {
+                const wx = weatherAt(state, province);
+                return wx ? <WeatherIcon symbol={symbolOf(wx)} size={13} /> : null;
+              })()}{" "}
               weather ×{(s.weather ?? 1).toFixed(2)}
             </span>
           )}

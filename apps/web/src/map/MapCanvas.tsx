@@ -32,6 +32,7 @@ import {
   type Ground,
   type WeatherKind,
 } from "@otw/sim";
+import { drawWeatherSymbol, shownOnMap, symbolOf, SYMBOL_NAMES, WeatherIcon, type WeatherSymbol } from "../weatherSymbols.js";
 import { BattleView, UnitView } from "../UnitView.js";
 import { ProvincePanel, UnitPanel } from "../InfoPanel.js";
 import { FleetPanel } from "../FleetPanel.js";
@@ -222,12 +223,6 @@ function airCoverColor(own: number, enemy: number, hostile: boolean): string {
 /** Kartläget Weather: markens färg per provins och vädrets färg per havszon. */
 const GROUND_COLOR: Record<Ground, string> = { dry: "#d6cba3", mud: "#8b6a43", frozen: "#b9cfdc", snow: "#f3f5f7" };
 const SEA_WEATHER_COLOR: Record<WeatherKind, string> = { clear: "#7fa6c2", overcast: "#6f8ea8", rain: "#56708c", storm: "#34404f", snow: "#c3d0da", blizzard: "#8d9aa6" };
-const WEATHER_BADGE: Partial<Record<WeatherKind, { text: string; bg: string; fg: string }>> = {
-  rain: { text: "Rain", bg: "rgba(48, 84, 128, 0.88)", fg: "#eef3f8" },
-  storm: { text: "Storm", bg: "rgba(28, 30, 38, 0.9)", fg: "#f3d36b" },
-  snow: { text: "Snow", bg: "rgba(240, 244, 248, 0.92)", fg: "#2d3a46" },
-  blizzard: { text: "Blizzard", bg: "rgba(205, 220, 232, 0.95)", fg: "#1d2a36" },
-};
 
 /** Regionernas mitt i kartkoordinater (snitt av platserna i regionen), cachad per karta. */
 let regionXYCache: { provinces: unknown; xy: Map<string, { x: number; y: number }> } | null = null;
@@ -298,34 +293,27 @@ function drawSightings(
   ctx.restore();
 }
 
-/** Vädret som skyltar per region (regn, storm, snö, snöstorm). */
+/** Vädret som symboler per region (väderkartornas symboler; bara regn, storm, snö, snöstorm och sandstorm). */
 function drawWeather(
   ctx: CanvasRenderingContext2D,
   state: GameState,
   toScreen: (x: number, y: number) => { x: number; y: number },
   visible: (s: { x: number; y: number }, m?: number) => boolean,
   zoom: number,
+  scale: number,
 ) {
   if (!state.weather || zoom < 0.15) return;
-  ctx.save();
-  ctx.font = "bold 10px system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  // Ungefär lika stor som en bricka, så att symbolen syns bland trupperna.
+  const size = Math.max(22, Math.min(46, 36 * scale));
   for (const [id, xy] of regionXY(state)) {
     const r = state.weather[id];
-    const badge = r && WEATHER_BADGE[r.weather];
-    if (!badge) continue;
+    if (!r) continue;
+    const sym = symbolOf(r);
+    if (!shownOnMap(sym)) continue;
     const c = toScreen(xy.x, xy.y);
     if (!visible(c, 40)) continue;
-    const w = ctx.measureText(badge.text).width + 10;
-    ctx.fillStyle = badge.bg;
-    ctx.beginPath();
-    ctx.roundRect(c.x - w / 2, c.y - 8, w, 16, 8);
-    ctx.fill();
-    ctx.fillStyle = badge.fg;
-    ctx.fillText(badge.text, c.x, c.y + 1);
+    drawWeatherSymbol(ctx, sym, c.x, c.y, size * 0.8, { disc: true });
   }
-  ctx.restore();
 }
 
 function drawAirDefences(
@@ -1512,10 +1500,15 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
               <span style={{ background: GROUND_COLOR[g] }} /> {GROUND_NAMES[g]}
             </span>
           ))}
+          {(["rain", "storm", "snow", "blizzard", "sandstorm"] as WeatherSymbol[]).map((w) => (
+            <span key={w} className="reslegend wxlegend">
+              <WeatherIcon symbol={w} size={18} /> {SYMBOL_NAMES[w]}
+            </span>
+          ))}
           <span className="reslegend" title="Sea zones are coloured by today's weather; storms halve detection and stop landings">
             <span style={{ background: SEA_WEATHER_COLOR.storm }} /> Storm at sea
           </span>
-          <span className="reslegend">Mud and snow slow movement and weaken attacks; storms ground aircraft</span>
+          <span className="reslegend dim">Mud and snow slow movement and weaken attacks; storms ground aircraft</span>
         </div>
       )}
       {mapMode === "supply" && !moveMode && (
@@ -2423,7 +2416,7 @@ function drawOverlay(
   // Kartläget Naval: fientliga och egna rädare per zon, och våra handelsvägar över havet.
   if (mapMode === "naval") drawNaval(ctx, state, you, toScreen, visible, map.wrapX ? MW : 0);
   if (mapMode === "air") drawAirDefences(ctx, state, toScreen, visible, nz);
-  if (mapMode === "weather") drawWeather(ctx, state, toScreen, visible, nz);
+  if (mapMode === "weather") drawWeather(ctx, state, toScreen, visible, nz, scale);
   // Krigsdimma: observationer som inte identifierats ("?" i ägarens färg).
   if (mapMode !== "resources") drawSightings(ctx, state, toScreen, visible, scale);
 

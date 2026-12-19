@@ -206,7 +206,7 @@ Se `plan/design-vader-underrattelser.md` § 1 och `packages/sim/src/weather.ts`.
 - **Mark:** torr, lera, frusen eller snötäckt. Regn blöter upp, klart väder torkar, tövädret och den kontinentala zonens lerperioder (april och oktober) ger lera; kyla fryser marken och snöfall täcker den.
 - **Effekter:** marschtid (regn ×1,2, storm och snö ×1,3, snöstorm ×1,8; lera ×1,6 och för motoriserat och pansar ×2, snötäckt ×1,25); frusna floder är inget hinder; anfallarens eld (regn ×0,9, storm och snö ×0,85, snöstorm ×0,6, lera ×0,8, snötäckt ×0,9); flyguppdrag (mulet ×0,8, regn och snö ×0,5, storm och snöstorm: planen står på marken); storm till sjöss halverar upptäckten, stoppar landstigningar mot fientlig kust och håller hangarfartygens plan på däck.
 - **Vinterförluster:** i snöstorm eller polar och kontinental vinter med snötäckt mark förlorar divisioner 0,3 % styrka per dag (*Winter Warfare Equipment* tar bort två tredjedelar, utan försörjning dubbelt).
-- **Kartläget Weather (E)** färgar marken och havszonernas väder och visar regn, storm och snö som skyltar. Provinspanelen visar väder och mark, stridsvyn väderfaktorn.
+- **Kartläget Weather (E)** färgar marken och havszonernas väder och visar vädret med väderkartornas symboler (WMO:s stationsmodell, `apps/web/src/weatherSymbols.tsx`): två gröna prickar för regn, röd åskpil för storm, grön stjärna för snö, pil med tvärstreck för snöstorm och brunt S med pil för sandstorm, på en liten pappersrund per väderregion. Klart och mulet ritas inte på kartan. Samma symboler i teckenförklaringen, provinspanelen (väder och mark) och stridsvyn (väderfaktorn).
 
 ## Underrättelser och krigsdimma
 
