@@ -67,7 +67,7 @@ Se `plan/design-logistik.md`, `packages/sim/src/railway.ts` och `packages/sim/sr
 
 Med enheter valda visar muspekaren väg, restid och om det blir anfall innan man klickar.
 
-**Toppraden** har spelmenyn (ikonen), nationen, en menyrad (Production med IC och arbetskraft, Trade, Research, Diplomacy, Armies), krigen och klockan med paus, hastighet och datum. Med fler än två motståndare (och alltid på mobil) samlas krigen i menyn "At war (n)", där ett val öppnar fredsdialogen. Panelerna öppnas uppifrån under menyn; med *Large windows* (standard) fyller produktion, forskning, handel, diplomati och arméer kartytan med innehållet i spalter.
+**Toppraden** har spelmenyn (ikonen), nationen, en menyrad (Production med IC, Trade, Research, Diplomacy, Armies), lagren, krigen och klockan med paus, hastighet och datum. **Lagren** visar arbetskraft och de fem råvarorna med ikon, lager och förändring per dag (grönt plus, rött minus; orange lager räcker under 30 dagar); muspekaren ger produktion, förbrukning, handel och dagar kvar, och ett klick öppnar produktions- respektive handelsfönstret. Under 1 700 px bredd (och med fler än två motståndare) samlas krigen i menyn "At war (n)", där ett val öppnar fredsdialogen; under 1 380 px hamnar menyraden och lagren på en andra rad. Panelerna öppnas uppifrån under menyn; med *Large windows* (standard) fyller produktion, forskning, handel, diplomati och arméer kartytan med innehållet i spalter.
 
 **Sidopanelen** (som i HoI2) öppnas längs vänsterkanten när man väljer enheter eller en provins; på en smal skärm är den ett fällbart blad längst ner.
 

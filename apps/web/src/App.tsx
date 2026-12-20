@@ -7,7 +7,8 @@ import { DiploResultDialog, NationDialog, NationProvider } from "./NationDialog.
 import { ResearchPanel } from "./ResearchPanel.js";
 import { EventDialog } from "./EventDialog.js";
 import { IncomingPeace, PeaceDialog } from "./PeaceDialog.js";
-import { formatManpower, ProductionPanel } from "./ProductionPanel.js";
+import { ProductionPanel } from "./ProductionPanel.js";
+import { ResourceBar } from "./ResourceBar.js";
 import { TradePanel } from "./TradePanel.js";
 import { MapCanvas } from "./map/MapCanvas.js";
 import { DEFAULT_POPUPS, LOG_CATEGORIES, useGame, type ChatEntry, type LogCategory, type LogEntry } from "./useGame.js";
@@ -147,9 +148,6 @@ export function App() {
         <nav className="menubar" aria-label="Game menu">
           <MenuItem active={prodOpen} onClick={() => togglePanel("production")} title="Production (P)">
             Production <span className="ic">{state.economy?.[you.nation]?.ic ?? "–"} IC</span>
-            <span className="ic mp" title="Manpower">
-              {formatManpower(state.economy?.[you.nation]?.manpower ?? 0)}
-            </span>
             {(state.economy?.[you.nation]?.unused ?? 0) > 0.5 && <span className="idle" title="Industry is standing idle" />}
           </MenuItem>
           <MenuItem active={tradeOpen} onClick={() => togglePanel("trade")} title="Resources and trade (T)">
@@ -172,6 +170,7 @@ export function App() {
             Armies
           </MenuItem>
         </nav>
+        <ResourceBar state={state} you={you.nation} onTrade={() => togglePanel("trade")} onProduction={() => togglePanel("production")} />
         {enemies.length > 0 && (
           <Wars enemies={enemies} names={(t) => state.nations[t]?.name ?? t} colors={(t) => state.nations[t]?.color ?? "#777"} onPeace={setNationOpen} />
         )}
