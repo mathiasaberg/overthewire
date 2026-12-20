@@ -164,6 +164,11 @@ export function App() {
           </MenuItem>
           <MenuItem active={diploOpen} onClick={() => togglePanel("diplomacy")} title="Diplomacy (N)">
             Diplomacy
+            {enemies.length > 0 && (
+              <span className="warcount" title={`At war with ${enemies.map((t) => state.nations[t]?.name ?? t).sort().join(", ")}`}>
+                ⚔ {enemies.length}
+              </span>
+            )}
             {(state.diploRequests ?? []).some((r) => r.to === you.nation) && <span className="idle short" title="A request is waiting for your answer" />}
           </MenuItem>
           <MenuItem active={armiesOpen} onClick={() => togglePanel("armies")} title="Armies and generals (O)">
@@ -171,9 +176,6 @@ export function App() {
           </MenuItem>
         </nav>
         <ResourceBar state={state} you={you.nation} onTrade={() => togglePanel("trade")} onProduction={() => togglePanel("production")} />
-        {enemies.length > 0 && (
-          <Wars enemies={enemies} names={(t) => state.nations[t]?.name ?? t} colors={(t) => state.nations[t]?.color ?? "#777"} onPeace={setNationOpen} />
-        )}
         <Clock
           date={dateAt(state.startDate, state.tick)}
           paused={game.paused}
@@ -251,63 +253,6 @@ export function App() {
       </div>
     </div>
     </NationProvider>
-  );
-}
-
-/**
- * Krigen i toppraden. Med högst två motståndare visas de som knappar; annars (och alltid på
- * smal skärm) som en meny, så att raden inte trycks ihop. Ett val öppnar fredsdialogen.
- */
-function Wars({
-  enemies,
-  names,
-  colors,
-  onPeace,
-}: {
-  enemies: string[];
-  names: (t: string) => string;
-  colors: (t: string) => string;
-  onPeace: (t: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  useEscape(open, closeMenu(setOpen));
-  const sorted = [...enemies].sort((a, b) => names(a).localeCompare(names(b)));
-  return (
-    <span className={`wars ${enemies.length > 2 ? "many" : ""}`}>
-      <span className="warchips">
-        <span className="warlabel">At war with</span>
-        {sorted.map((t) => (
-          <button key={t} className="warchip" onClick={() => onPeace(t)} title={`Diplomacy with ${names(t)}: peace terms and more`}>
-            {names(t)}
-          </button>
-        ))}
-      </span>
-      <span className="wardrop">
-        <button className="warchip" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          At war ({enemies.length}) ▾
-        </button>
-        {open && (
-          <>
-            <span className="warbackdrop" onClick={() => setOpen(false)} />
-            <span className="warmenu" role="menu">
-              <span className="warmenuhead">Negotiate peace with</span>
-              {sorted.map((t) => (
-                <button
-                  key={t}
-                  role="menuitem"
-                  onClick={() => {
-                    setOpen(false);
-                    onPeace(t);
-                  }}
-                >
-                  <span className="sideflag" style={{ background: colors(t) }} /> {names(t)}
-                </button>
-              ))}
-            </span>
-          </>
-        )}
-      </span>
-    </span>
   );
 }
 

@@ -56,6 +56,10 @@ export function DiplomacyPanel({
   const neutrality = neutralityOf(state, you);
   const factions = state.factions ?? [];
   const cbs = (state.casusBelli ?? []).filter(([a]) => a === you);
+  const enemiesOf = state.wars
+    .filter(([a, b]) => a === you || b === you)
+    .map(([a, b]) => (a === you ? b : a))
+    .sort((a, b) => name(a).localeCompare(name(b)));
   const waiting = (state.diploRequests ?? []).filter((r) => r.from === you);
   const days = (tick: number) => Math.max(1, Math.ceil((tick - state.tick) / HOURS_PER_DAY));
   const pacts = (state.pacts ?? []).filter((p) => p.a === you || p.b === you);
@@ -103,6 +107,16 @@ export function DiplomacyPanel({
             </p>
             <p className="prodnote">Click a nation for relations and diplomatic actions.</p>
           </>
+        )}
+        {enemiesOf.length > 0 && (
+          <div className="atwar">
+            <span className="dlabel">At war with</span>{" "}
+            {enemiesOf.map((t) => (
+              <button key={t} className="warchip" onClick={() => openNation(t)} title={`${name(t)}: peace terms and diplomacy`}>
+                <span className="sideflag" style={{ background: state.nations[t]?.color }} /> {name(t)}
+              </button>
+            ))}
+          </div>
         )}
         {cbs.length > 0 && (
           <p className="prodnote">
