@@ -738,6 +738,11 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .game.bigpanels .mainarea > .mainpanel .panelbody { column-width: 520px; column-gap: 32px; column-rule: 1px solid rgba(43, 42, 36, 0.15); }
 .game.bigpanels .mainarea > .mainpanel .panelbody > * { break-inside: avoid; }
 .game.bigpanels .mainarea > .mainpanel .panelbody > h3 { break-after: avoid; }
+/* Handelsfönstret har fasta spalter i stället för flytande, så att kontrollerna står still. */
+.game.bigpanels .mainarea > .mainpanel .panelbody.tradecols { column-width: auto; columns: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+.game.bigpanels .mainarea > .mainpanel .panelbody.tradecols > .tradecol + .tradecol { border-left: 1px solid rgba(43, 42, 36, 0.15); padding-left: 24px; }
+.game.bigpanels .mainarea > .mainpanel .panelbody.tradecols > .tradecol > h3:first-child { margin-top: 0; }
+@media (max-width: 900px) { .game.bigpanels .mainarea > .mainpanel .panelbody.tradecols { grid-template-columns: minmax(0, 1fr); } .game.bigpanels .mainarea > .mainpanel .panelbody.tradecols > .tradecol + .tradecol { border-left: 0; padding-left: 0; } }
 
 /* Minikartan nere till höger. */
 .minimap { position: absolute; right: 10px; bottom: 10px; z-index: 3; border: 2px solid var(--ink); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); line-height: 0; background: #3d5a6c; }

@@ -79,7 +79,9 @@ export function TradePanel({
         ×
       </button>
       <h2>Resources &amp; trade</h2>
-      <div className="panelbody">
+      {/* Två fasta spalter: läget till vänster, nya avtal till höger, så att kontrollerna inte flyttar sig. */}
+      <div className="panelbody tradecols">
+      <div className="tradecol">
       {econ && (econ.industryFactor ?? 1) < 0.999 && (
         <p className="prodnote warn">
           Industry runs at {Math.round((econ.industryFactor ?? 1) * 100)}%: not enough{" "}
@@ -194,6 +196,8 @@ export function TradePanel({
         </ul>
       )}
 
+      </div>
+      <div className="tradecol">
       <h3>New agreement</h3>
       <div className="lawpick five">
         {RESOURCES.map((r) => (
@@ -266,6 +270,7 @@ export function TradePanel({
         hold (see the Naval map, B); enemy raiders on the way sink part of the cargo. Without a sea route it goes overland,
         through land not held by either side&apos;s enemies. War between the partners ends the agreement.
       </p>
+      </div>
       </div>
     </div>
   );
