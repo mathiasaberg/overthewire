@@ -84,9 +84,9 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 .keys div { display: grid; grid-template-columns: 150px 1fr; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(43, 42, 36, 0.15); }
 .keys dt { font-weight: bold; }
 .keys dd { margin: 0; }
-/* --- Toppraden: nation, menyrad, krig, klocka -------------------------- */
+/* --- Toppraden i två rader: nation, lager och klocka överst, menyknapparna under ---- */
 .topbar {
-  display: flex; align-items: center; gap: 6px 14px; padding: 4px 12px; min-height: 46px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 12px; min-height: 46px;
   background: var(--ink); color: var(--paper); border-bottom: 2px solid #4a463a;
   padding-left: max(12px, env(safe-area-inset-left));
   padding-right: max(12px, env(safe-area-inset-right));
@@ -94,7 +94,10 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 }
 .topbar .nation { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .flag { width: 20px; height: 14px; border: 1px solid var(--paper); }
-.menubar { display: flex; align-items: center; gap: 5px; }
+.menubar { display: flex; align-items: center; gap: 5px; order: 10; flex: 0 1 auto; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 2px; }
+.menubar > * { flex-shrink: 0; }
+/* Radbrytning före menyraden. */
+.topbar::after { content: ""; order: 9; flex: 1 0 100%; height: 0; }
 .menuitem {
   display: inline-flex; align-items: center; gap: 6px; position: relative; white-space: nowrap;
   min-height: 32px; min-width: 0; padding: 0 12px; border: 1px solid #6a6452; border-radius: 4px;
@@ -146,23 +149,10 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 .conn { width: 8px; height: 8px; border-radius: 50%; background: #c9a227; flex-shrink: 0; margin: 0 4px 0 -2px; }
 .conn-open { background: #5f9e4f; }
 .conn-closed { background: #c0392b; }
-/* Smalare skärm: menyraden går till en egen rad som scrollar i sidled. */
-@media (max-width: 1600px) {
-  .topbar { gap: 6px 10px; }
-  .menuitem { padding: 0 7px; }
-  .resbar { gap: 0; }
-  .resitem { padding: 2px 3px; gap: 3px; }
-  .resitem .resnums { min-width: 26px; }
-  .clock { gap: 6px; }
-}
-@media (max-width: 1380px) {
-  .topbar { flex-wrap: wrap; }
-  .resbar { order: 11; margin-left: auto; max-width: 100%; overflow-x: auto; gap: 4px; }
+/* Smala skärmar: lagren får en egen rad under menyknapparna. */
+@media (max-width: 900px) {
+  .resbar { order: 11; flex: 1 0 100%; overflow-x: auto; gap: 4px; }
   .resitem { flex-shrink: 0; }
-  /* Radbrytning före menyraden; menyrad och lager delar andra raden. */
-  .topbar::after { content: ""; order: 9; flex: 1 0 100%; height: 0; }
-  .menubar { order: 10; flex: 0 1 auto; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; margin: 0 -6px; padding-bottom: 2px; }
-  .menubar > * { flex-shrink: 0; }
 }
 @media (max-width: 440px) { .topbar .nation strong { display: none; } }
 @media (max-width: 560px) {
@@ -905,7 +895,8 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .logpopup.bad { border-left-color: #c0513b; }
 .logpopup .logdate { opacity: 0.7; margin-right: 4px; }
 @keyframes popin { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-.popupcat { display: block; margin: 6px 0; }
+.popupcat { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 30px; color: #efe6cf; cursor: pointer; }
+.popupcat input { width: auto; margin: 0; flex: none; }
 .paywith { display: block; margin: 6px 0; }
 .chipmodel { display: block; font-size: 0.8em; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
