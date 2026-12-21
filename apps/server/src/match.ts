@@ -369,6 +369,13 @@ export class Match {
     return Object.fromEntries(Object.entries(all).filter(([, a]) => a.owner === key || allied(this.state, key, a.owner)));
   }
 
+  /** Flygkommandona som vyn får se: egna och allierades. */
+  private airCommandsFor(key: string): NonNullable<GameState["airCommands"]> {
+    const all = this.state.airCommands ?? {};
+    if (key === "*") return all;
+    return Object.fromEntries(Object.entries(all).filter(([, a]) => a.owner === key || allied(this.state, key, a.owner)));
+  }
+
   /** Ändringar i vyns enheter, flottor, flottiljer, strider, sjöslag, observationer och arméer. */
   private viewerPart(key: string): Partial<StatePatch> | null {
     const { view } = this.viewFor(key);
@@ -461,9 +468,11 @@ export class Match {
       changed = true;
     }
     const armies = this.armiesFor(key);
-    const armiesJson = JSON.stringify(armies);
+    const airCommands = this.airCommandsFor(key);
+    const armiesJson = JSON.stringify([armies, airCommands]);
     if (armiesJson !== sent.armies) {
       part.armies = armies;
+      part.airCommands = airCommands;
       sent.armies = armiesJson;
       changed = true;
     }
@@ -518,6 +527,7 @@ export class Match {
     const key = viewKey(conn);
     const { view, buildings } = this.viewFor(key);
     const armies = this.armiesFor(key);
+    const airCommands = this.airCommandsFor(key);
     const provinces: Record<string, Province> = {};
     for (const [id, p] of Object.entries(this.state.provinces)) provinces[id] = withBuildings(p, buildings.get(id)!);
     this.viewers.set(key, {
@@ -531,13 +541,13 @@ export class Match {
       battles: JSON.stringify(view.battles),
       seaBattles: JSON.stringify(view.seaBattles),
       sightings: JSON.stringify(view.sightings),
-      armies: JSON.stringify(armies),
+      armies: JSON.stringify([armies, airCommands]),
     });
     conn.send({
       type: "welcome",
       mapId: this.mapId,
       you: conn.player,
-      snapshot: { ...this.state, provinces, knownBuildings: undefined, ...this.logisticsFor(key), economy: this.economyFor(key).economy, research: this.economyFor(key).research, market: this.market, units: view.units, fleets: view.fleets, wings: view.wings, battles: view.battles, seaBattles: view.seaBattles, sightings: view.sightings, armies },
+      snapshot: { ...this.state, provinces, knownBuildings: undefined, ...this.logisticsFor(key), economy: this.economyFor(key).economy, research: this.economyFor(key).research, market: this.market, units: view.units, fleets: view.fleets, wings: view.wings, battles: view.battles, seaBattles: view.seaBattles, sightings: view.sightings, armies, airCommands },
       speed: this.speed,
       paused: this.pausedBy.size > 0,
       players: this.players(),
@@ -639,6 +649,6 @@ function withBuildings(p: Province, b: BuildingEntry): Province {
 }
 
 /** Flottiljen skickas när organisation eller styrka ändrats med en hel enhet, eller annat ändrats. */
-function wingSignature(w: { id: string; base: string; name: string; strength: number; org: number; rebase?: unknown; mission?: unknown; type: string }): string {
-  return `${w.base}|${w.name}|${w.type}|${Math.round(w.strength)}|${Math.round(w.org)}|${JSON.stringify(w.rebase ?? null)}|${JSON.stringify(w.mission ?? null)}`;
+function wingSignature(w: { id: string; base: string; command?: string; name: string; strength: number; org: number; rebase?: unknown; mission?: unknown; type: string }): string {
+  return `${w.base}|${w.command ?? ""}|${w.name}|${w.type}|${Math.round(w.strength)}|${Math.round(w.org)}|${JSON.stringify(w.rebase ?? null)}|${JSON.stringify(w.mission ?? null)}`;
 }

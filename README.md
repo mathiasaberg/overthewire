@@ -353,6 +353,15 @@ Flottan byggs i steg (se `plan/design-flotta-flyg.md`). Alla fem stegen är klar
 - **Befälsgräns:** eskaderchef 6, flottchef 12 och flottbefälhavare 30 fartyg. Fler späds bonusen ut.
 - **AI-nationer** sätter varje månad sina skickligaste amiraler på de största flottorna.
 
+### Flygkommandon
+
+- **Flygkommandon** (Luftflotte, No. N Group, Air Force, Air Army) grupperar flygflottiljer. I flygpanelen väljer man kommando för de valda flottiljerna (eller *+ New air command*), sätter befälhavare och markerar hela kommandot med **Select command**. I fönstret Armies (O) byter man namn, sätter befälhavare och upplöser kommandon.
+- **70 historiska flygbefälhavare** för 15 nationer (`packages/data/air_commanders.yaml`) med tjänstetid och befordringar: Dowding avsatt november 1940, Harris från februari 1942, Galland 1941–45, Novikov från april 1942, Balbo nedskjuten juni 1940. Kesselring leder Luftflotte 2 till november 1943 och blir sedan general; Chennault leder kineserna till juli 1942 och sedan amerikanerna. Gradnamn: *Marshal of the RAF*, *Chief Marshal of Aviation* osv.
+- **Bonus:** +5 % i luftstrid (eld och skydd) och på uppdrag per skicklighetsnivå. Egenskaper: *Fighter tactics* (+10 % för jakt), *Close support* (+15 % markstöd och förbindelseanfall), *Strategic bombing* (+15 % skada och 10 % mindre förluster för luftvärn), *Naval strike* (+15 % sjöanfall), *Night operations* (halva mörkerstraffet), *Air defence* (+20 % chans för jakten att hitta fienden), *Organiser* (organisationen återhämtar sig 25 % snabbare).
+- **Befälsgräns:** 4, 12 och 36 flottiljer efter grad; fler späds bonusen ut.
+- **AI-nationer** grupperar varje månad sina flottiljer väst–öst efter basen under de skickligaste befälhavarna.
+- Fönstret Armies listar också nationens amiraler och flygbefälhavare med grad, skicklighet och vad de leder.
+
 ## Fred och annektering
 
 Klicka på ett land under "At war with" i diplomatifönstret (N) och välj *Negotiate peace* för att förhandla fred.

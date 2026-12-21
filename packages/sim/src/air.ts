@@ -12,6 +12,7 @@
  * - **Förlorad bas:** faller provinsen flyger flottiljen till närmaste vänliga bas; finns
  *   ingen går den förlorad.
  */
+import { airCommandOrgRecovery } from "./aircommands.js";
 import { hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { seaDistanceKm } from "./naval.js";
@@ -123,7 +124,7 @@ export function moveWings(state: GameState) {
     }
     const max = airTypeOf(state, w)?.maxOrg ?? 30;
     // Under ett uppdrag hinner markpersonalen bara en fjärdedel: varje utflygning tär netto på organisationen.
-    const rate = WING_ORG_PER_HOUR * baseCapacityFactor(state, w.base) * (w.mission ? 0.25 : 1);
+    const rate = WING_ORG_PER_HOUR * baseCapacityFactor(state, w.base) * (w.mission ? 0.25 : 1) * airCommandOrgRecovery(state, w);
     if (w.org < max) w.org = Math.min(max, w.org + rate);
   }
 }

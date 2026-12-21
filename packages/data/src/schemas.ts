@@ -324,7 +324,7 @@ export const LeaderSchema = z
     rank: z.union([z.literal(1), z.literal(2), z.literal(3)]),
     skill: z.number().int().min(1).max(5),
     traits: z
-      .array(z.enum(["panzer_leader", "offensive_doctrine", "defensive_doctrine", "mountaineer", "organiser", "winter_specialist", "night_fighter", "carrier_admiral", "gunnery", "night_action", "sea_wolf", "escort_commander", "spotter", "amphibious"]))
+      .array(z.enum(["panzer_leader", "offensive_doctrine", "defensive_doctrine", "mountaineer", "organiser", "winter_specialist", "night_fighter", "carrier_admiral", "gunnery", "night_action", "sea_wolf", "escort_commander", "spotter", "amphibious", "fighter_tactics", "close_support", "strategic_bombing", "naval_strike", "night_operations", "air_defence"]))
       .max(3)
       .default([]),
     /** Vapenslag: army (standard), navy (amiraler i admirals.yaml) eller air. */

@@ -1,6 +1,6 @@
 import { GenBadge } from "./generation.js";
 import { useState } from "react";
-import { canCommand, MISSIONS_BY_ROLE, allied, MISSION_NAMES, MAX_MISSION_DAYS, airTypeOf, baseCapacityFactor, missionBlocker, wingsAt, type AirMissionType, type GameState, type NationTag, type Order, type Wing } from "@otw/sim";
+import { canCommand, MISSIONS_BY_ROLE, AIR_COMMAND_LIMIT, AIR_RANK_NAMES, airCommandFactor, availableAirCommanders, commandWings, commanderCommand, leaderRank, leaderTitle, rankTitle, TRAIT_INFO, type AirCommand, allied, MISSION_NAMES, MAX_MISSION_DAYS, airTypeOf, baseCapacityFactor, missionBlocker, wingsAt, type AirMissionType, type GameState, type NationTag, type Order, type Wing } from "@otw/sim";
 import { placeName } from "./FleetPanel.js";
 import { planeSpriteUrl } from "./shipSprites.js";
 import { Meter, ModelLine } from "./UnitView.js";
@@ -114,6 +114,7 @@ export function AirPanel({
         </dl>
         {single ? <WingDetails state={state} wing={single} /> : null}
         {own && <MissionSection state={state} wings={wings} onOrder={onOrder} onPickTarget={onPickTarget} />}
+        {(own || allied(state, you, owner)) && <CommandSection state={state} wings={wings} own={own} onOrder={onOrder} onSelect={onSelect} />}
         <h4>Wings{single ? " at this base" : ""}</h4>
         <ul className="shiplist">
           {(single ? here : wings).map((w) => {
@@ -341,6 +342,92 @@ export function AirCombatView({ state, you, place, onClose }: { state: GameState
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Flygkommandot för de valda flottiljerna: befälhavare, bonus, och val av kommando. */
+function CommandSection({ state, wings, own, onOrder, onSelect }: { state: GameState; wings: Wing[]; own: boolean; onOrder: (o: Order) => void; onSelect: (ids: string[]) => void }) {
+  const ids = wings.map((w) => w.id);
+  const cmdIds = [...new Set(wings.map((w) => w.command ?? ""))];
+  const cmd: AirCommand | undefined = cmdIds.length === 1 && cmdIds[0] ? state.airCommands?.[cmdIds[0]] : undefined;
+  const owner = wings[0]!.owner;
+  const commands = Object.values(state.airCommands ?? {})
+    .filter((c) => c.owner === owner)
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  return (
+    <>
+      <h4>Air command</h4>
+      {cmd && <CommanderLine state={state} cmd={cmd} own={own} onOrder={onOrder} />}
+      {own && (
+        <div className="sideactions">
+          <label className="armypicker" style={{ padding: 0 }}>
+            <span>Command</span>
+            <select
+              value={cmdIds.length === 1 ? cmdIds[0] : "_mixed"}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v === "_new") onOrder({ type: "createAirCommand", wingIds: ids });
+                else if (v !== "_mixed") onOrder({ type: "setWingCommand", wingIds: ids, commandId: v || null });
+              }}
+            >
+              {cmdIds.length > 1 && <option value="_mixed">Several commands</option>}
+              <option value="">No command</option>
+              {commands.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({commandWings(state, c).length})
+                </option>
+              ))}
+              <option value="_new">+ New air command</option>
+            </select>
+          </label>
+          {cmd && (
+            <button className="small" onClick={() => onSelect(commandWings(state, cmd).map((w) => w.id))} title="Select every wing in this command">
+              Select command
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Kommandots befälhavare med bonus och (för egna kommandon) val bland tillgängliga befälhavare. */
+export function CommanderLine({ state, cmd, own, onOrder }: { state: GameState; cmd: AirCommand; own: boolean; onOrder: (o: Order) => void }) {
+  const l = cmd.leader ? state.leaders?.[cmd.leader] : undefined;
+  const n = commandWings(state, cmd).length;
+  const k = airCommandFactor(state, cmd);
+  const choices = own ? availableAirCommanders(state, cmd.owner) : [];
+  return (
+    <div className="admiralline">
+      {l ? (
+        <p className="sidenote" title={`${AIR_RANK_NAMES[leaderRank(state, l)]}: leads up to ${AIR_COMMAND_LIMIT[leaderRank(state, l)]} wings at full effect${l.traits.length ? `\n${l.traits.map((t) => `${TRAIT_INFO[t].name}: ${TRAIT_INFO[t].text}`).join("\n")}` : ""}`}>
+          <strong>{cmd.name}</strong> · {leaderTitle(state, l)} · skill {l.skill}
+          {l.traits.length > 0 && ` · ${l.traits.map((t) => TRAIT_INFO[t].name.toLowerCase()).join(", ")}`} · air combat and missions +{Math.round(5 * l.skill * k)}%
+          {k < 1 && <span className="warn"> – {n} wings is over his limit of {AIR_COMMAND_LIMIT[leaderRank(state, l)]}</span>}
+        </p>
+      ) : (
+        <p className="sidenote">
+          <strong>{cmd.name}</strong> · {n} {n === 1 ? "wing" : "wings"} · no commander.
+        </p>
+      )}
+      {own && (
+        <label className="armypicker" style={{ padding: 0 }}>
+          <span>Commander</span>
+          <select value={l?.id ?? ""} onChange={(e) => onOrder({ type: "setAirCommander", commandId: cmd.id, leaderId: e.target.value || null })}>
+            <option value="">No commander</option>
+            {choices.map((c) => {
+              const busy = commanderCommand(state, c.id);
+              return (
+                <option key={c.id} value={c.id}>
+                  {c.name} – {rankTitle(state, c)}, {"★".repeat(c.skill)}
+                  {busy && busy.id !== cmd.id ? ` (leads ${busy.name})` : ""}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+      )}
     </div>
   );
 }

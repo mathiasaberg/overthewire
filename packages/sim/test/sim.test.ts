@@ -11,6 +11,10 @@ import { economyView, initPublicBuildings, knownBuildingsAt, rememberBuildings, 
 import { hasAccess } from "../src/diplomacy.js";
 import {
   admiralFire,
+  airCommandFactor,
+  airCommandFire,
+  airCommandProtection,
+  airCommandStrike,
   admiralProtection,
   availableAdmirals,
   fleetCommandFactor,
@@ -2013,6 +2017,47 @@ describe("flyget: grund", () => {
     const w = newWing(s, "GER", "JG 1", "fighter", "a");
     return { s, w };
   }
+
+  it("flygkommandon: order, befälhavare, bonus, befälsgräns, gradnamn och AI", () => {
+    const { s, w } = airState();
+    const w2 = newWing(s, "GER", "JG 2", "fighter", "a");
+    s.leaders = {
+      kes: { id: "kes", nation: "GER", name: "Albert Kesselring", rank: 3, skill: 5, traits: ["organiser"], service: "air" },
+      gal: { id: "gal", nation: "GER", name: "Adolf Galland", rank: 1, skill: 2, traits: ["fighter_tactics"], service: "air" },
+      gud: { id: "gud", nation: "GER", name: "Heinz Guderian", rank: 2, skill: 5, traits: [] },
+    };
+    expect(applyOrder(s, "POL", { type: "createAirCommand", wingIds: [w.id] }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "createAirCommand", wingIds: [w.id, w2.id] }).ok).toBe(true);
+    const c = Object.values(s.airCommands!)[0]!;
+    expect(c.name).toBe("Luftflotte 1");
+    expect(w.command).toBe(c.id);
+    expect(applyOrder(s, "GER", { type: "setAirCommander", commandId: c.id, leaderId: "gud" }).ok).toBe(false); // general
+    expect(applyOrder(s, "GER", { type: "setAirCommander", commandId: c.id, leaderId: "gal" }).ok).toBe(true);
+    w.mission = { type: "air_superiority", target: "b", endTick: 100 };
+    expect(airCommandFire(s, w)).toBeCloseTo(1 + 0.1 + 0.1, 5); // skicklighet 2 + jakttaktik
+    expect(airCommandFire(s, w2)).toBeCloseTo(1.1, 5); // utan uppdrag: bara skickligheten
+    expect(airCommandStrike(s, w2, "ground_support")).toBeCloseTo(1.1, 5);
+    // Över gränsen (4 för en flyggruppchef) späds bonusen ut.
+    const more = [1, 2, 3, 4, 5, 6].map((i) => newWing(s, "GER", `JG ${i + 2}`, "fighter", "a"));
+    expect(applyOrder(s, "GER", { type: "setWingCommand", wingIds: more.map((x) => x.id), commandId: c.id }).ok).toBe(true);
+    expect(airCommandFactor(s, c)).toBeCloseTo(0.5, 5);
+    expect(airCommandProtection(s, w)).toBeCloseTo(1.05, 5);
+    expect(rankTitle(s, s.leaders.kes!)).toBe("Field Marshal");
+    s.leaders.dow = { id: "dow", nation: "ENG", name: "Hugh Dowding", rank: 3, skill: 5, traits: [], service: "air" };
+    expect(rankTitle(s, s.leaders.dow)).toBe("Marshal of the RAF");
+    expect(applyOrder(s, "GER", { type: "setWingCommand", wingIds: [w.id], commandId: null }).ok).toBe(true);
+    expect(w.command).toBeUndefined();
+    expect(applyOrder(s, "GER", { type: "disbandAirCommand", commandId: c.id }).ok).toBe(true);
+    expect(w2.command).toBeUndefined();
+    // AI:n grupperar flottiljerna under sina skickligaste befälhavare.
+    s.humanNations = ["POL"];
+    s.tick = 30 * 24;
+    run(s, 2);
+    const cmds = Object.values(s.airCommands ?? {}).filter((x) => x.owner === "GER");
+    expect(cmds.length).toBe(1); // Kesselring tar alla åtta (gräns 36)
+    expect(cmds[0]!.leader).toBe("kes");
+    expect(Object.values(s.wings!).every((x) => x.command === cmds[0]!.id)).toBe(true);
+  });
 
   it("ombasering inom räckvidd tar flygtid; inte utom räckhåll, utan bas eller till fientlig bas", () => {
     const { s, w } = airState();

@@ -1,6 +1,12 @@
 import { tickLabel } from "./arrival.js";
 import { useState } from "react";
+import { CommanderLine } from "./AirPanel.js";
 import { railCapacity, railUsed,
+  admiralFleet,
+  AIR_COMMAND_LIMIT,
+  commandWings,
+  commanderCommand,
+  FLEET_COMMAND_LIMIT,
   availableLeaders,
   COMMAND_LIMIT,
   leaderRank,
@@ -201,6 +207,8 @@ export function ArmiesPanel({
 
       <RailList state={state} you={you} />
 
+      <AirCommands state={state} you={you} onOrder={onOrder} />
+
       <h3>Generals</h3>
       {all.length === 0 ? (
         <p className="prodnote">Your nation has no named generals.</p>
@@ -235,8 +243,104 @@ export function ArmiesPanel({
           </tbody>
         </table>
       )}
+      <CommanderTable state={state} you={you} service="navy" title="Admirals" />
+      <CommanderTable state={state} you={you} service="air" title="Air commanders" />
       </div>
     </div>
+  );
+}
+
+/** Flygkommandona: namn, befälhavare, antal flottiljer och upplösning. Flottiljerna läggs till från flygpanelen. */
+function AirCommands({ state, you, onOrder }: { state: GameState; you: NationTag; onOrder: (o: Order) => void }) {
+  const cmds = Object.values(state.airCommands ?? {})
+    .filter((c) => c.owner === you)
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  const loose = Object.values(state.wings ?? {}).filter((w) => w.owner === you && !w.command).length;
+  return (
+    <>
+      <h3>Air commands</h3>
+      <p className="prodnote">
+        An air commander gives his wings +5% in air combat and on missions per skill level, plus his traits. He leads {AIR_COMMAND_LIMIT[1]}, {AIR_COMMAND_LIMIT[2]} or{" "}
+        {AIR_COMMAND_LIMIT[3]} wings at full effect depending on rank. Put wings in a command from the air panel (select wings on the map).
+        {loose > 0 && ` ${loose} ${loose === 1 ? "wing is" : "wings are"} not in a command.`}
+      </p>
+      {cmds.length > 0 && (
+        <ul className="armylist">
+          {cmds.map((c) => (
+            <li key={c.id} className="armyrow">
+              <CommanderLine state={state} cmd={c} own onOrder={onOrder} />
+              <div className="armyactions">
+                {renaming?.id === c.id ? (
+                  <input
+                    className="armyname"
+                    autoFocus
+                    value={renaming.name}
+                    maxLength={40}
+                    onChange={(e) => setRenaming({ id: c.id, name: e.target.value })}
+                    onBlur={() => {
+                      if (renaming.name.trim() && renaming.name !== c.name) onOrder({ type: "renameAirCommand", commandId: c.id, name: renaming.name });
+                      setRenaming(null);
+                    }}
+                    onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+                  />
+                ) : (
+                  <button className="small" onClick={() => setRenaming({ id: c.id, name: c.name })}>
+                    Rename
+                  </button>
+                )}
+                <button className="small" onClick={() => onOrder({ type: "disbandAirCommand", commandId: c.id })} title={`${commandWings(state, c).length} wings stay where they are, without a command`}>
+                  Disband
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/** Amiraler eller flygbefälhavare: grad, skicklighet och vad de leder. */
+function CommanderTable({ state, you, service, title }: { state: GameState; you: NationTag; service: "navy" | "air"; title: string }) {
+  const all = Object.values(state.leaders ?? {})
+    .filter((l) => l.nation === you && l.service === service)
+    .sort((a, b) => Number(leaderAvailable(state, b)) - Number(leaderAvailable(state, a)) || leaderRank(state, b) - leaderRank(state, a) || b.skill - a.skill || a.name.localeCompare(b.name));
+  if (all.length === 0) return null;
+  const limit = service === "navy" ? FLEET_COMMAND_LIMIT : AIR_COMMAND_LIMIT;
+  return (
+    <>
+      <h3>{title}</h3>
+      <table className="restable generals">
+        <thead>
+          <tr>
+            <th>{service === "navy" ? "Admiral" : "Commander"}</th>
+            <th>Rank</th>
+            <th>Skill</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {all.map((l) => {
+            const ready = leaderAvailable(state, l);
+            const leads = service === "navy" ? admiralFleet(state, l.id)?.name : commanderCommand(state, l.id)?.name;
+            return (
+              <tr key={l.id} className={ready ? "" : "dimrow"}>
+                <td title={l.traits.length ? l.traits.map((t) => `${TRAIT_INFO[t].name}: ${TRAIT_INFO[t].text}`).join("\n") : undefined}>
+                  {l.name}
+                  {l.traits.length > 0 && <div className="gtraits">{traitsText(l)}</div>}
+                </td>
+                <td title={`Leads up to ${limit[leaderRank(state, l)]} ${service === "navy" ? "ships" : "wings"} at full effect`}>{rankTitle(state, l)}</td>
+                <td>
+                  <Stars n={l.skill} />
+                </td>
+                <td>{leads ?? (ready ? "Available" : leaderUnavailableReason(state, l))}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </>
   );
 }
 

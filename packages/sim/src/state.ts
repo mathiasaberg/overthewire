@@ -756,6 +756,8 @@ export interface Wing {
   upgrade?: number;
   /** Bara i spelarens vy av en främmande flottilj: underrättelsenivån (intel.ts). */
   seen?: 2 | 3;
+  /** Flygkommandot flottiljen hör till (aircommands.ts). */
+  command?: string;
 }
 
 export type AirMissionType =
@@ -908,7 +910,14 @@ export type LeaderTrait =
   | "sea_wolf"
   | "escort_commander"
   | "spotter"
-  | "amphibious";
+  | "amphibious"
+  // Flygbefälhavare (aircommands.ts)
+  | "fighter_tactics"
+  | "close_support"
+  | "strategic_bombing"
+  | "naval_strike"
+  | "night_operations"
+  | "air_defence";
 
 /** Varför en befälhavare lämnar tjänsten (leaders.ts leaderAvailable). */
 export type LeaderExit = "died" | "fell" | "dismissed" | "captured";
@@ -939,6 +948,14 @@ export interface Leader {
   captured?: boolean;
   /** Vapenslag: armén (standard), flottan (amiraler, admirals.ts) eller flyget. */
   service?: "army" | "navy" | "air";
+}
+
+/** Ett flygkommando (Luftflotte, RAF Command, Air Army): namngiven grupp flygflottiljer, ev. med en befälhavare. */
+export interface AirCommand {
+  id: string;
+  owner: NationTag;
+  name: string;
+  leader?: string;
 }
 
 /** En armé eller kampgrupp: namngiven grupp divisioner, ev. med en general. */
@@ -1071,7 +1088,10 @@ export interface GameState {
   leaders?: Record<string, Leader>;
   /** Arméer och kampgrupper (se leaders.ts). */
   armies?: Record<string, Army>;
+  /** Flygkommandon; flottiljernas tillhörighet står på Wing.command. */
+  airCommands?: Record<string, AirCommand>;
   nextArmy?: number;
+  nextAirCommand?: number;
   /** Havszoner (statiskt, från kartan). */
   seaZones?: Record<ProvinceId, SeaZone>;
   /** Fartygstyper. */

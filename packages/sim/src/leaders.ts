@@ -48,6 +48,20 @@ const ADMIRAL_TITLES: typeof RANK_TITLES = {
   POL: { titles: ["Commodore", "Rear Admiral", "Vice Admiral"] },
 };
 const DEFAULT_ADMIRAL_TITLES: [string, string, string] = ["Vice Admiral", "Admiral", "Admiral of the Fleet"];
+/** Flygbefälhavarnas gradnamn (aircommands.ts). */
+const AIR_TITLES: typeof RANK_TITLES = {
+  GER: { titles: ["General", "Colonel General", "Field Marshal"] },
+  ENG: { titles: ["Air Marshal", "Air Chief Marshal", "Marshal of the RAF"] },
+  FRA: { titles: ["Air Corps General", "Air Army General", "Air Army General"] },
+  ITA: { titles: ["Air Squadron General", "Air Army General", "Marshal of the Air"] },
+  SOV: { titles: ["Lieutenant General of Aviation", "Marshal of Aviation", "Chief Marshal of Aviation"] },
+  USA: { titles: ["Lieutenant General", "General", "General of the Army"], from: "1944-12-16", before: ["Major General", "Lieutenant General", "General"] },
+  JAP: { titles: ["Lieutenant General", "General", "Marshal"] },
+  POL: { titles: ["Brigadier General", "Division General", "Division General"] },
+  CHI: { titles: ["Lieutenant General", "General", "General"] },
+  FIN: { titles: ["Lieutenant General", "General", "General"] },
+};
+const DEFAULT_AIR_TITLES: [string, string, string] = ["Air Marshal", "Air Chief Marshal", "Air Chief Marshal"];
 /** Nationer som använder en annan nations gradnamn. */
 const RANK_SOURCE: Record<string, string> = { CAN: "ENG", AST: "ENG", NZL: "ENG", SAF: "ENG" };
 const DEFAULT_TITLES: [string, string, string] = ["Lieutenant General", "General", "Field Marshal"];
@@ -75,6 +89,12 @@ export const TRAIT_INFO: Record<LeaderTrait, { name: string; text: string }> = {
   escort_commander: { name: "Escort commander", text: "+20 % escort strength against raiders" },
   spotter: { name: "Spotter", text: "+20 % chance to find the enemy" },
   amphibious: { name: "Amphibious expert", text: "A quarter less penalty for troops landing from this fleet" },
+  fighter_tactics: { name: "Fighter tactics", text: "+10 % fire for fighters in air combat" },
+  close_support: { name: "Close support", text: "+15 % for ground support and interdiction" },
+  strategic_bombing: { name: "Strategic bombing", text: "+15 % bomb damage and 10 % fewer losses to flak on strategic raids" },
+  naval_strike: { name: "Naval strike", text: "+15 % for naval strikes" },
+  night_operations: { name: "Night operations", text: "Halves the penalty for missions in the dark" },
+  air_defence: { name: "Air defence", text: "+20 % chance for fighters to find the enemy" },
 };
 
 const ROUGH: Terrain[] = ["hills", "mountain", "forest", "jungle"];
@@ -165,10 +185,10 @@ export function leaderRank(state: GameState, l: Leader): Leader["rank"] {
 
 /** Gradnamnet för befälhavaren just nu, efter nationens system: "Field Marshal". */
 export function rankTitle(state: GameState, l: Leader): string {
-  const table = l.service === "navy" ? ADMIRAL_TITLES : RANK_TITLES;
+  const table = l.service === "navy" ? ADMIRAL_TITLES : l.service === "air" ? AIR_TITLES : RANK_TITLES;
   const src = table[l.nation] ? l.nation : RANK_SOURCE[l.nation];
   const t = src ? table[src] : undefined;
-  const fallback = l.service === "navy" ? DEFAULT_ADMIRAL_TITLES : DEFAULT_TITLES;
+  const fallback = l.service === "navy" ? DEFAULT_ADMIRAL_TITLES : l.service === "air" ? DEFAULT_AIR_TITLES : DEFAULT_TITLES;
   const titles = !t ? fallback : t.from && t.before && today(state) < t.from ? t.before : t.titles;
   return titles[leaderRank(state, l) - 1]!;
 }

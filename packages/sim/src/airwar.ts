@@ -22,6 +22,7 @@
  *   Jaktanfall och luftvärn sänker verkan. Skadorna repareras dagligen.
  */
 import { daylight, nightMissionFactor } from "./daylight.js";
+import { airCommandAaLoss, airCommandDetection, airCommandFire, airCommandNight, airCommandProtection, airCommandStrike } from "./aircommands.js";
 import { weatherAirFactor } from "./weather.js";
 import { atWar } from "./diplomacy.js";
 import { allied } from "./factions.js";
@@ -269,7 +270,7 @@ export function runAirWar(state: GameState, events: { push(e: AirWarEvent): unkn
       const aa = aaAgainst(state, w.owner, place);
       if (aa <= 0) continue;
       const def = Math.max(1, airTypeOf(state, w)?.surfaceDefense ?? 4);
-      const d = (aa * (0.5 + nextRandom(state))) / def;
+      const d = ((aa * (0.5 + nextRandom(state))) / def) * airCommandAaLoss(state, w);
       hit(w, d, d);
       aaTotal += d;
     }
@@ -279,12 +280,18 @@ export function runAirWar(state: GameState, events: { push(e: AirWarEvent): unkn
     if (wings.some((w) => enemies(w).length > 0)) {
       // Sannolikheten att mötas styrs av den bästa radarn bland jakten.
       let radar = 0;
-      for (const w of wings) if (FIGHTER_MISSIONS.includes(w.mission!.type)) radar = Math.max(radar, radarFor(state, w.owner, place));
+      // Flygbefälhavare med luftförsvar hittar fienden lättare (aircommands.ts).
+      let spot = 1;
+      for (const w of wings) {
+        if (!FIGHTER_MISSIONS.includes(w.mission!.type)) continue;
+        radar = Math.max(radar, radarFor(state, w.owner, place));
+        spot = Math.max(spot, airCommandDetection(state, w));
+      }
       // En flottilj som mött fienden här (hittat den eller inte) söker inte strid på fler platser detta pass.
       for (const w of wings) if (enemies(w).length > 0) engaged.add(w.id);
       // I mörker hittar jakten fienden mycket sämre utan radar (daylight.ts).
       const light = daylight(state, place);
-      if (nextRandom(state) < Math.min(0.95, DETECT_BASE * (0.3 + 0.7 * light) + RADAR_DETECT * radar)) {
+      if (nextRandom(state) < Math.min(0.95, (DETECT_BASE * (0.3 + 0.7 * light) + RADAR_DETECT * radar) * spot)) {
         fought = true;
         for (const w of wings) {
           const t = airTypeOf(state, w);
@@ -309,8 +316,8 @@ export function runAirWar(state: GameState, events: { push(e: AirWarEvent): unkn
           if (!tt) continue;
           const ready = 0.4 + (0.6 * w.org) / t.maxOrg;
           // Luftdoktriner för jaktens uppdrag (luftöverlägsenhet, avvärjning, eskort).
-          const shot = t.airAttack * (w.strength / 100) * ready * (1 + (w.experience ?? 0) / 200) * (0.5 + nextRandom(state)) * airMissionFactor(state, w.owner, w.mission!.type);
-          const def = Math.max(1, tt.airDefense);
+          const shot = t.airAttack * (w.strength / 100) * ready * (1 + (w.experience ?? 0) / 200) * (0.5 + nextRandom(state)) * airMissionFactor(state, w.owner, w.mission!.type) * airCommandFire(state, w);
+          const def = Math.max(1, tt.airDefense) * airCommandProtection(state, target);
           hit(target, (shot * AIR_STRENGTH_DAMAGE) / def, (shot * AIR_ORG_DAMAGE) / def, w.owner);
           if (fighter && !FIGHTER_MISSIONS.includes(target.mission!.type)) {
             // Bombare under jaktanfall träffar sämre; egen jakt i samma strid tar en del av trycket.
@@ -419,8 +426,10 @@ function runStrikes(state: GameState, events: { push(e: AirWarEvent): unknown },
       (0.75 + 0.5 * nextRandom(state)) *
       // Luftdoktriner för uppdraget.
       airMissionFactor(state, w.owner, m.type) *
-      // Mörker: sämre träff (daylight.ts).
-      nightMissionFactor(state, target, m.type);
+      // Flygbefälhavaren (aircommands.ts).
+      airCommandStrike(state, w, m.type) *
+      // Mörker: sämre träff (daylight.ts); nattoperationer halverar straffet.
+      airCommandNight(state, w, nightMissionFactor(state, target, m.type));
     if (m.type === "ground_support" && p) {
       const foes = unitsIn(target).filter((u) => atWar(state, w.owner, u.owner));
       if (foes.length === 0) continue;

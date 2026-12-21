@@ -1,0 +1,92 @@
+# Flygbefälhavare för flygkommandona (se packages/sim/src/aircommands.ts och plan/design-befal.md § 4).
+#
+# Samma format som leaders.yaml; vapenslaget blir air.
+# rank: 1 = flyggrupp/division (leder 4 flottiljer fullt), 2 = flygkår/flygflotta (12), 3 = flygarmé (36).
+# traits: fighter_tactics, close_support, strategic_bombing, naval_strike, night_operations, air_defence, organiser.
+# Skicklighet och egenskaper är egna bedömningar för spelets skull.
+
+# --- Tyskland ---------------------------------------------------------------
+- { id: air_kesselring, nation: GER, name: Albert Kesselring, rank: 3, skill: 5, traits: [close_support, organiser], until: "1943-11-21", reason: dismissed }
+- { id: air_sperrle, nation: GER, name: Hugo Sperrle, rank: 3, skill: 3, traits: [strategic_bombing], until: "1944-08-23", reason: dismissed }
+- { id: air_milch, nation: GER, name: Erhard Milch, rank: 3, skill: 3, traits: [organiser], until: "1944-06-20", reason: dismissed }
+- { id: air_lohr, nation: GER, name: Alexander Löhr, rank: 2, skill: 3, traits: [close_support] }
+- { id: air_richthofen, nation: GER, name: Wolfram von Richthofen, rank: 2, skill: 5, traits: [close_support], promotions: [{ rank: 3, date: "1943-02-16" }], until: "1944-11-01", reason: died }
+- { id: air_greim, nation: GER, name: Robert Ritter von Greim, rank: 2, skill: 4, traits: [close_support] }
+- { id: air_stumpff, nation: GER, name: Hans-Jürgen Stumpff, rank: 2, skill: 3, traits: [air_defence] }
+- { id: air_kammhuber, nation: GER, name: Josef Kammhuber, rank: 1, skill: 4, traits: [air_defence, night_operations], from: "1940-07-17", until: "1943-11-15", reason: dismissed }
+- { id: air_galland, nation: GER, name: Adolf Galland, rank: 1, skill: 5, traits: [fighter_tactics], from: "1941-11-22", until: "1945-01-23", reason: dismissed }
+- { id: air_harlinghausen, nation: GER, name: Martin Harlinghausen, rank: 1, skill: 4, traits: [naval_strike] }
+
+# --- Storbritannien -----------------------------------------------------------
+- { id: air_portal, nation: ENG, name: Charles Portal, rank: 3, skill: 4, traits: [organiser] }
+- { id: air_dowding, nation: ENG, name: Hugh Dowding, rank: 3, skill: 5, traits: [air_defence], until: "1940-11-25", reason: dismissed }
+- { id: air_harris, nation: ENG, name: Arthur Harris, rank: 3, skill: 4, traits: [strategic_bombing, night_operations], from: "1942-02-22" }
+- { id: air_tedder, nation: ENG, name: Arthur Tedder, rank: 3, skill: 4, traits: [close_support, organiser], from: "1941-06-01" }
+- { id: air_peirse, nation: ENG, name: Richard Peirse, rank: 2, skill: 2, traits: [strategic_bombing], until: "1942-01-08", reason: dismissed }
+- { id: air_park, nation: ENG, name: Keith Park, rank: 2, skill: 5, traits: [fighter_tactics, air_defence] }
+- { id: air_leigh_mallory, nation: ENG, name: Trafford Leigh-Mallory, rank: 2, skill: 3, traits: [fighter_tactics], until: "1944-11-14", reason: died }
+- { id: air_douglas, nation: ENG, name: Sholto Douglas, rank: 2, skill: 3, traits: [air_defence] }
+- { id: air_coningham, nation: ENG, name: Arthur Coningham, rank: 2, skill: 5, traits: [close_support], from: "1941-07-01" }
+- { id: air_bowhill, nation: ENG, name: Frederick Bowhill, rank: 2, skill: 3, traits: [naval_strike], until: "1941-06-14", reason: dismissed }
+- { id: air_embry, nation: ENG, name: Basil Embry, rank: 1, skill: 4, traits: [close_support], from: "1943-06-01" }
+- { id: air_bennett, nation: ENG, name: Donald Bennett, rank: 1, skill: 4, traits: [night_operations], from: "1942-07-05" }
+
+# --- USA ---------------------------------------------------------------------
+- { id: air_arnold, nation: USA, name: Henry "Hap" Arnold, rank: 3, skill: 4, traits: [organiser] }
+- { id: air_spaatz, nation: USA, name: Carl Spaatz, rank: 3, skill: 5, traits: [strategic_bombing] }
+- { id: air_eaker, nation: USA, name: Ira Eaker, rank: 2, skill: 4, traits: [strategic_bombing], from: "1942-02-01" }
+- { id: air_doolittle, nation: USA, name: Jimmy Doolittle, rank: 2, skill: 5, traits: [strategic_bombing], from: "1942-04-18" }
+- { id: air_kenney, nation: USA, name: George Kenney, rank: 2, skill: 5, traits: [close_support, naval_strike], from: "1942-08-01" }
+- { id: air_chennault_usa, nation: USA, name: Claire Chennault, rank: 2, skill: 5, traits: [fighter_tactics], from: "1942-07-04" }
+- { id: air_brereton, nation: USA, name: Lewis Brereton, rank: 2, skill: 3, traits: [close_support] }
+- { id: air_vandenberg, nation: USA, name: Hoyt Vandenberg, rank: 1, skill: 4, traits: [close_support], from: "1944-01-01" }
+- { id: air_quesada, nation: USA, name: Elwood Quesada, rank: 1, skill: 4, traits: [close_support], from: "1943-01-01" }
+- { id: air_lemay, nation: USA, name: Curtis LeMay, rank: 1, skill: 5, traits: [strategic_bombing], from: "1943-01-01" }
+- { id: air_hansell, nation: USA, name: Haywood Hansell, rank: 1, skill: 3, traits: [strategic_bombing], from: "1942-01-01", until: "1945-01-20", reason: dismissed }
+
+# --- Japan (arméflyget och flottans landbaserade flyg) ----------------------------
+- { id: air_onishi, nation: JAP, name: Takijirō Ōnishi, rank: 2, skill: 4, traits: [naval_strike] }
+- { id: air_tsukahara, nation: JAP, name: Nishizō Tsukahara, rank: 2, skill: 3, traits: [naval_strike], until: "1942-10-01", reason: dismissed }
+- { id: air_obata, nation: JAP, name: Hideyoshi Obata, rank: 2, skill: 3, traits: [close_support] }
+- { id: air_tominaga, nation: JAP, name: Kyōji Tominaga, rank: 2, skill: 1, traits: [], from: "1944-03-01", until: "1945-01-15", reason: dismissed }
+- { id: air_sugawara, nation: JAP, name: Michio Sugawara, rank: 2, skill: 2, traits: [] }
+- { id: air_genda, nation: JAP, name: Minoru Genda, rank: 1, skill: 5, traits: [naval_strike] }
+- { id: air_fuchida, nation: JAP, name: Mitsuo Fuchida, rank: 1, skill: 5, traits: [naval_strike] }
+
+# --- Italien -------------------------------------------------------------------
+- { id: air_balbo, nation: ITA, name: Italo Balbo, rank: 3, skill: 4, traits: [organiser], until: "1940-06-28", reason: died }
+- { id: air_pricolo, nation: ITA, name: Francesco Pricolo, rank: 3, skill: 2, traits: [], until: "1941-11-15", reason: dismissed }
+- { id: air_fougier, nation: ITA, name: Rino Corso Fougier, rank: 3, skill: 3, traits: [], from: "1941-11-15" }
+- { id: air_ajmone_cat, nation: ITA, name: Mario Ajmone Cat, rank: 2, skill: 3, traits: [] }
+- { id: air_buscaglia, nation: ITA, name: Carlo Emanuele Buscaglia, rank: 1, skill: 5, traits: [naval_strike], until: "1944-08-24", reason: died }
+
+# --- Frankrike -----------------------------------------------------------------
+- { id: air_vuillemin, nation: FRA, name: Joseph Vuillemin, rank: 3, skill: 2, traits: [] }
+- { id: air_tetu, nation: FRA, name: Marcel Tétu, rank: 2, skill: 2, traits: [] }
+- { id: air_valin, nation: FRA, name: Martial Valin, rank: 1, skill: 3, traits: [], from: "1941-07-01" }
+- { id: air_bouscat, nation: FRA, name: René Bouscat, rank: 2, skill: 3, traits: [], from: "1943-01-01" }
+
+# --- Sovjetunionen ---------------------------------------------------------------
+- { id: air_smushkevich, nation: SOV, name: Yakov Smushkevich, rank: 3, skill: 3, traits: [fighter_tactics], until: "1940-08-01", reason: dismissed }
+- { id: air_rychagov, nation: SOV, name: Pavel Rychagov, rank: 3, skill: 2, traits: [], from: "1940-08-01", until: "1941-04-12", reason: dismissed }
+- { id: air_zhigarev, nation: SOV, name: Pavel Zhigarev, rank: 3, skill: 2, traits: [], from: "1941-04-12", until: "1942-04-11", reason: dismissed }
+- { id: air_novikov, nation: SOV, name: Alexander Novikov, rank: 3, skill: 5, traits: [organiser, close_support], from: "1942-04-11" }
+- { id: air_golovanov, nation: SOV, name: Alexander Golovanov, rank: 2, skill: 4, traits: [strategic_bombing, night_operations], from: "1942-03-05" }
+- { id: air_rudenko, nation: SOV, name: Sergei Rudenko, rank: 2, skill: 4, traits: [close_support], from: "1942-01-01" }
+- { id: air_krasovsky, nation: SOV, name: Stepan Krasovsky, rank: 2, skill: 4, traits: [close_support] }
+- { id: air_khryukin, nation: SOV, name: Timofey Khryukin, rank: 2, skill: 4, traits: [close_support] }
+- { id: air_vershinin, nation: SOV, name: Konstantin Vershinin, rank: 2, skill: 4, traits: [] }
+- { id: air_pokryshkin, nation: SOV, name: Aleksandr Pokryshkin, rank: 1, skill: 5, traits: [fighter_tactics], from: "1944-05-01" }
+
+# --- Övriga --------------------------------------------------------------------
+- { id: air_zajac, nation: POL, name: Józef Zając, rank: 2, skill: 2, traits: [] }
+- { id: air_pawlikowski, nation: POL, name: Stefan Pawlikowski, rank: 1, skill: 3, traits: [fighter_tactics] }
+- { id: air_zhou, nation: CHI, name: Zhou Zhirou, rank: 2, skill: 2, traits: [] }
+- { id: air_chennault_chi, nation: CHI, name: Claire Chennault, rank: 2, skill: 5, traits: [fighter_tactics], until: "1942-07-04", reason: dismissed }
+- { id: air_lundqvist, nation: FIN, name: Jarl Lundqvist, rank: 2, skill: 4, traits: [fighter_tactics] }
+- { id: air_mcewen, nation: CAN, name: Clifford McEwen, rank: 1, skill: 4, traits: [strategic_bombing, night_operations], from: "1944-02-29" }
+- { id: air_jones, nation: AST, name: George Jones, rank: 2, skill: 3, traits: [], from: "1942-05-05" }
+- { id: air_jienescu, nation: ROM, name: Gheorghe Jienescu, rank: 2, skill: 2, traits: [], from: "1941-01-01" }
+- { id: air_friis, nation: SWE, name: Torsten Friis, rank: 2, skill: 3, traits: [], until: "1942-07-01", reason: dismissed }
+- { id: air_nordenskiold, nation: SWE, name: Bengt Nordenskiöld, rank: 2, skill: 4, traits: [organiser], from: "1942-07-01" }
+- { id: air_best, nation: HOL, name: Petrus Best, rank: 2, skill: 2, traits: [] }

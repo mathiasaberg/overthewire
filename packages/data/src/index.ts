@@ -153,7 +153,13 @@ export function loadLeaders(): LeaderData[] {
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
     }
-    return [...army, ...navy];
+    let air: LeaderData[] = [];
+    try {
+      air = LeaderSchema.array().parse(parseYaml(readFileSync(join(ROOT, "air_commanders.yaml"), "utf8")) ?? []).map((l) => ({ ...l, service: l.service ?? "air" }));
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+    }
+    return [...army, ...navy, ...air];
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw err;

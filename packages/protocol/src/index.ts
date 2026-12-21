@@ -33,6 +33,11 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("setSupplyTarget"), days: z.number().int().min(0).max(365) }),
       z.object({ type: z.literal("setConsumerGoods"), share: z.number().min(0).max(0.5) }),
       z.object({ type: z.literal("setFleetAdmiral"), fleetId: z.string(), leaderId: z.string().nullable() }),
+      z.object({ type: z.literal("createAirCommand"), wingIds: z.array(z.string()).max(200), name: z.string().max(40).optional() }),
+      z.object({ type: z.literal("setWingCommand"), wingIds: z.array(z.string()).max(200), commandId: z.string().nullable() }),
+      z.object({ type: z.literal("renameAirCommand"), commandId: z.string(), name: z.string().max(40) }),
+      z.object({ type: z.literal("disbandAirCommand"), commandId: z.string() }),
+      z.object({ type: z.literal("setAirCommander"), commandId: z.string(), leaderId: z.string().nullable() }),
       z.object({ type: z.literal("setPolicy"), slider: z.enum(["democratic", "political_left", "hawk_dove", "interventionism", "free_market", "standing_army"]), dir: z.number().int().min(-1).max(1) }),
       z.object({
         type: z.literal("proposeTrade"),
@@ -177,6 +182,8 @@ export interface StatePatch {
   sightings?: GameState["sightings"];
   /** Alla arméer (skickas när något ändrats). */
   armies?: Record<string, Army>;
+  /** Flygkommandon (skickas tillsammans med arméerna). */
+  airCommands?: GameState["airCommands"];
   /** Händelser för notiser och logg. */
   events: SimEvent[];
 }
@@ -284,6 +291,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
     }
   }
   if (patch.armies) next.armies = patch.armies;
+  if (patch.airCommands) next.airCommands = patch.airCommands;
   if (patch.market) next.market = patch.market;
   if (patch.humanNations) next.humanNations = patch.humanNations;
   if (patch.logistics) {
