@@ -36,3 +36,4 @@ export * from "./cooperation.js";
 export * from "./railway.js";
 export * from "./evacuation.js";
 export * from "./daylight.js";
+export * from "./dissent.js";

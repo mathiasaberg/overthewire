@@ -1,6 +1,7 @@
 import { ownNeed, RESOURCE_NAMES, RESOURCES, type GameState, type NationTag, type Resource } from "@otw/sim";
 import { formatManpower } from "./ProductionPanel.js";
 import { ResourceIcon } from "./map/MapCanvas.js";
+import { DISSENT_DRIVERS, dissentText } from "./ConsumerGoods.js";
 
 /** Dagens nettoflöde för en råvara: produktion (med syntet) − förbrukning ± handel och byteshandel. */
 export function resourceFlow(state: GameState, you: NationTag, r: Resource): { made: number; used: number; trade: number; net: number } {
@@ -44,8 +45,24 @@ export function ResourceBar({ state, you, onTrade, onProduction }: { state: Game
   const econ = state.economy?.[you];
   if (!econ) return null;
   const growth = econ.manpowerGrowth ?? 0;
+  const dissent = econ.dissent ?? 0;
+  const dDelta = Object.values(econ.dissentDrivers ?? {}).reduce((s, v) => s + v, 0);
+  const dTip = [
+    `Dissent: ${Math.round(dissent)}% (${dissentText(dissent)})`,
+    ...Object.entries(econ.dissentDrivers ?? {})
+      .filter(([, v]) => Math.abs(v) >= 0.005)
+      .map(([k, v]) => `${DISSENT_DRIVERS[k] ?? k}: ${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)} per day`),
+    "Consumer goods and the effects are in the Production window",
+  ].join("\n");
   return (
     <div className="resbar" aria-label="Stockpiles">
+      <button className={`resitem dissent${dissent >= 50 ? " high" : dissent >= 25 ? " low" : ""}`} onClick={onProduction} title={dTip}>
+        <DissentIcon />
+        <span className="resnums">
+          <span className="resval">{Math.round(dissent)}%</span>
+          <span className={`resdelta${dDelta > 0.005 ? " neg" : dDelta < -0.005 ? " pos" : ""}`}>{dDelta > 0.005 ? "+" : dDelta < -0.005 ? "−" : "±"}{Math.abs(dDelta) < 0.005 ? "0" : Math.abs(dDelta).toFixed(2)}</span>
+        </span>
+      </button>
       <button className="resitem" onClick={onProduction} title={`Manpower: ${formatManpower(econ.manpower ?? 0)} available, ${signed(growth * 1000)} recruits per day`}>
         <ManpowerIcon />
         <span className="resnums">
@@ -75,6 +92,17 @@ export function ResourceBar({ state, you, onTrade, onProduction }: { state: Game
         );
       })}
     </div>
+  );
+}
+
+function DissentIcon() {
+  // Knuten näve: missnöje.
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style={{ verticalAlign: "-1px" }}>
+      <rect x="2.5" y="3" width="7.5" height="5" rx="1.6" fill="#d98c6a" />
+      <path d="M2.5 5 h7.5 M5 3 v5 M7.5 3 v5" stroke="#2b2a24" strokeWidth="0.7" />
+      <rect x="4" y="7.5" width="4.5" height="4" rx="0.8" fill="#d98c6a" />
+    </svg>
   );
 }
 

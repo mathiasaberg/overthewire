@@ -29,6 +29,7 @@ import { airfield, deployWing } from "./air.js";
 import { wingOilUse } from "./airwar.js";
 import { hasAccess, isHostile } from "./diplomacy.js";
 import { lawOf, manpowerCost, manpowerGrowthAll, MOBILIZATION } from "./manpower.js";
+import { dissentIcFactor, dissentRecruitFactor, provinceOutputFactor, runConsumerGoods } from "./dissent.js";
 import { FOOD_PER_THOUSAND, oilUseOf, resourceProductionAll, runResources } from "./resources.js";
 
 /** Rekryteringen när maten är helt slut (andel av den vanliga). */
@@ -104,7 +105,7 @@ export function industryOf(state: GameState, tag: NationTag): { total: number; o
   let owned = 0, occupied = 0;
   for (const p of Object.values(state.provinces)) {
     if (p.controller !== tag) continue;
-    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0));
+    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0)) * provinceOutputFactor(p);
     if (p.owner === tag) owned += ic;
     else occupied += ic * OCCUPIED_IC_SHARE;
   }
@@ -117,7 +118,7 @@ export function industryAll(state: GameState): Map<NationTag, number> {
   const occupied = new Map<NationTag, number>();
   for (const id of Object.keys(state.provinces).sort()) {
     const p = state.provinces[id]!;
-    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0));
+    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0)) * provinceOutputFactor(p);
     if (p.owner === p.controller) owned.set(p.controller, (owned.get(p.controller) ?? 0) + ic);
     else occupied.set(p.controller, (occupied.get(p.controller) ?? 0) + ic * OCCUPIED_IC_SHARE);
   }
@@ -357,7 +358,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     const econ = economyOf(state, tag);
     const icBase = Math.max(
       0,
-      (icOf.get(tag) ?? 0) * MOBILIZATION[lawOf(state, tag)].icFactor * techFactor(state, tag, "industry") + (tradeIc.get(tag) ?? 0),
+      (icOf.get(tag) ?? 0) * MOBILIZATION[lawOf(state, tag)].icFactor * techFactor(state, tag, "industry") * dissentIcFactor(state, tag) + (tradeIc.get(tag) ?? 0),
     );
     econ.icBase = round1(icBase);
 
@@ -369,8 +370,10 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     }
     for (const f of Object.values(state.fleets ?? {})) if (f.owner === tag) oilNeed += fleetOilUse(state, f);
     oilNeed += wingOilUse(state, tag);
-    const ic = runResources(state, econ, icBase, resOf.get(tag), oilNeed, techFactor(state, tag, "resourceUse"), (popOf.get(tag) ?? 0) * FOOD_PER_THOUSAND);
-    econ.ic = round1(ic);
+    const icAll = runResources(state, econ, icBase, resOf.get(tag), oilNeed, techFactor(state, tag, "resourceUse"), (popOf.get(tag) ?? 0) * FOOD_PER_THOUSAND);
+    econ.ic = round1(icAll);
+    // Konsumtionsvaror före allt annat (dissent.ts).
+    const ic = runConsumerGoods(state, tag, econ, icAll);
 
     // Total mobilisering gäller bara i krig.
     if (econ.mobilization && MOBILIZATION[econ.mobilization].warOnly && !state.wars.some(([a, b]) => a === tag || b === tag)) {
@@ -387,7 +390,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       }
     }
     // 0. Nya rekryter (färre när maten inte räcker).
-    const growth = (growthOf.get(tag) ?? 0) * (FOOD_RECRUIT_FLOOR + (1 - FOOD_RECRUIT_FLOOR) * (econ.foodFactor ?? 1));
+    const growth = (growthOf.get(tag) ?? 0) * (FOOD_RECRUIT_FLOOR + (1 - FOOD_RECRUIT_FLOOR) * (econ.foodFactor ?? 1)) * dissentRecruitFactor(state, tag);
     econ.manpowerGrowth = Math.round(growth * 100) / 100;
     econ.manpower = (econ.manpower ?? 0) + growth;
 

@@ -612,18 +612,21 @@ function buildingEntries(state: GameState, vision: Vision | null): Map<string, B
       ...(p.airBaseHit ? { airBaseHit: p.airBaseHit } : {}),
       ...(k.tick !== undefined ? { seen: k.tick } : {}),
       ...(p.gauge ? { gauge: p.gauge } : {}),
+      // Oroligheter och partisaner (dissent.ts); motståndet i hela procent.
+      ...(p.unrest ? { unrest: true } : {}),
+      ...(p.resistance && p.resistance >= 1 ? { resistance: Math.round(p.resistance) } : {}),
     });
   }
   return out;
 }
 
 function buildingSig(b: BuildingEntry): string {
-  return `${b.fort}|${b.infra}|${b.industry}|${b.airBase ?? 0}|${b.aa ?? 0}|${b.radar ?? 0}|${b.bombed ?? 0}|${b.airBaseHit ?? 0}|${b.seen ?? ""}|${b.gauge ?? ""}`;
+  return `${b.fort}|${b.infra}|${b.industry}|${b.airBase ?? 0}|${b.aa ?? 0}|${b.radar ?? 0}|${b.bombed ?? 0}|${b.airBaseHit ?? 0}|${b.seen ?? ""}|${b.gauge ?? ""}|${b.unrest ? 1 : 0}|${b.resistance ?? 0}`;
 }
 
 /** Provinsen med vyns byggen (för snapshoten). */
 function withBuildings(p: Province, b: BuildingEntry): Province {
-  const { fort: _f, airBase: _a, aa: _aa, radar: _r, seenTick: _s, ...rest } = p;
+  const { fort: _f, airBase: _a, aa: _aa, radar: _r, seenTick: _s, resistance: _res, ...rest } = p;
   return {
     ...rest,
     ...(b.fort ? { fort: b.fort } : {}),
@@ -631,6 +634,7 @@ function withBuildings(p: Province, b: BuildingEntry): Province {
     ...(b.aa ? { aa: b.aa } : {}),
     ...(b.radar ? { radar: b.radar } : {}),
     ...(b.seen !== undefined ? { seenTick: b.seen } : {}),
+    ...(b.resistance ? { resistance: b.resistance } : {}),
   };
 }
 

@@ -18,6 +18,7 @@
  *  - stridskraften sjunker med dålig försörjning.
  */
 import { GAUGE_SUPPLY, gaugeMismatch } from "./railway.js";
+import { provinceSupplyFactor } from "./dissent.js";
 import { accessHosts, atWar } from "./diplomacy.js";
 import { oilEffect } from "./resources.js";
 import { closedZonesSig, reachableSea } from "./seacontrol.js";
@@ -227,6 +228,8 @@ export function supplyAt(state: GameState, unit: Unit): number {
   // Fel spårvidd i ockuperat land: tågen går inte fram förrän spåren byggts om.
   const here = state.provinces[unit.location];
   if (here && here.controller === unit.owner && here.owner !== unit.owner && gaugeMismatch(state, here, unit.owner)) level = Math.round(level * GAUGE_SUPPLY * 100) / 100;
+  // Oroligheter och partisaner i provinsen (dissent.ts).
+  if (here && (here.unrest || here.resistance)) level = Math.round(level * provinceSupplyFactor(here) * 100) / 100;
   // Räcker inte nationens förnödenhetslager når bara en del fram (lägst 25 %: enheterna
   // lever på det de har och det som finns på plats).
   const f = state.economy?.[unit.owner]?.supplyFactor ?? 1;

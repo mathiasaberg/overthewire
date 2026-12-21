@@ -669,6 +669,18 @@ export function ProvincePanel({
               </dd>
             </div>
           )}
+          {p.unrest && (
+            <div title="High dissent: industry and resources here are halved and supply is lower. A division stationed here for a week restores order.">
+              <dt>Unrest</dt>
+              <dd className="lossy">station a division here</dd>
+            </div>
+          )}
+          {(p.resistance ?? 0) >= 1 && p.controller !== p.owner && (
+            <div title="Partisans in occupied land: lower the occupier's industry, resources and supply here. A garrison division wears them down; it grows faster while the old nation still fights.">
+              <dt>Resistance</dt>
+              <dd className={(p.resistance ?? 0) >= 40 ? "lossy" : ""}>{Math.round(p.resistance ?? 0)}%</dd>
+            </div>
+          )}
           {(p.bombed ?? 0) > 0 && (
             <div title="Damage from strategic bombing: lowers industry, infrastructure and supply here; repaired a few percent per day">
               <dt>Bomb damage</dt>

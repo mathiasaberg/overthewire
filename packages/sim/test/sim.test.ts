@@ -81,6 +81,14 @@ import {
   industryOf,
   economyOf,
   TRADE_PRICE,
+  consumerDemand,
+  CONSUMER_DISSENT,
+  CONSUMER_RELIEF,
+  VICTORY_RELIEF,
+  dissentCombatFactor,
+  dissentIcFactor,
+  dissentRecruitFactor,
+  provinceOutputFactor,
   ownNeed,
   tradeRoute,
   stepHours,
@@ -561,16 +569,18 @@ describe("produktion", () => {
     const s = eco();
     expect(applyOrder(s, "GER", { type: "queueProduction", unitType: "infantry", count: 3 }).ok).toBe(true);
     run(s, 24);
-    // 30 IC, varje beställning tar högst 100/10 = 10 per dag → alla tre får 10.
-    expect(s.economy.GER!.queue.map((q) => q.progress)).toEqual([10, 10, 10]);
+    // 30 IC − 8 % konsumtionsvaror (auktoritärt i fred) = 27,6; varje beställning tar högst 100/10 = 10 per dag.
+    expect(s.economy.GER!.consumerGoods).toBeCloseTo(2.4, 5);
+    expect(s.economy.GER!.queue.map((q) => Math.round(q.progress * 10) / 10)).toEqual([10, 10, 7.6]);
     expect(s.economy.GER!.unused).toBe(0);
-    const events = run(s, 9 * 24);
+    // Den tredje får 7,6 per dag tills de två första är klara och blir klar tre dagar senare.
+    const events = run(s, 12 * 24);
     const deployed = events.filter((e) => e.type === "unitDeployed");
     expect(deployed).toHaveLength(3);
     const u = Object.values(s.units).find((x) => x.owner === "GER")!;
     expect(u.location).toBe("a");
     expect(u.name).toBe("1st Infantry Division");
-    expect(u.org).toBeLessThan(60);
+    expect(u.org).toBeLessThanOrEqual(60);
   });
 
   it("kö: avbryt och prioritera", () => {
@@ -597,7 +607,7 @@ describe("produktion", () => {
     expect(econ.reinforce).toBeCloseTo(7.2, 1);
     expect(econ.supplyProduced).toBeCloseTo(8.4, 1);
     expect(econ.production).toBe(0);
-    expect(econ.unused).toBeCloseTo(30 - 8.4, 1);
+    expect(econ.unused).toBeCloseTo(30 - 2.4 - 8.4, 1);
     expect(econ.reinforceFunding).toBe(1);
     expect(econ.supplyFactor).toBe(1);
 
@@ -2768,5 +2778,109 @@ describe("livsmedel", () => {
     run(s, 24);
     expect(ownNeed(s, "GER", "food")).toBeCloseTo(10, 5);
     expect(TRADE_PRICE.food).toBeGreaterThan(0);
+  });
+});
+
+describe("konsumtionsvaror och missnöje", () => {
+  function eco() {
+    const s = makeState();
+    for (const p of Object.values(s.provinces)) {
+      p.industry = 10;
+      p.population = 1000;
+    }
+    s.nations.GER!.capital = "a";
+    s.nations.POL!.capital = "x";
+    for (const t of ["GER", "POL"]) economyOf(s, t).manpower = 1000;
+    return s;
+  }
+
+  it("konsumtionsvarorna tas före förnödenheterna; för lite höjer missnöjet, mer sänker det", () => {
+    const s = eco();
+    s.nations.GER!.government = "democracy";
+    const econ = economyOf(s, "GER");
+    run(s, 24);
+    // Demokrati i fred: kravet 15 % av 30 IC.
+    expect(consumerDemand(s, "GER")).toBe(0.15);
+    expect(econ.consumerNeed).toBeCloseTo(4.5, 5);
+    expect(econ.consumerGoods).toBeCloseTo(4.5, 5);
+    expect(applyOrder(s, "GER", { type: "setConsumerGoods", share: 0 }).ok).toBe(true);
+    expect(applyOrder(s, "GER", { type: "setConsumerGoods", share: 0.6 }).ok).toBe(false);
+    run(s, 24);
+    expect(econ.dissentDrivers!.consumer).toBeCloseTo(CONSUMER_DISSENT, 5);
+    const high = econ.dissent!;
+    expect(high).toBeGreaterThan(0.4);
+    applyOrder(s, "GER", { type: "setConsumerGoods", share: 0.3 });
+    run(s, 48);
+    expect(econ.dissentDrivers!.consumer).toBeCloseTo(-CONSUMER_RELIEF, 5);
+    expect(econ.dissent!).toBeLessThan(high);
+  });
+
+  it("matbrist, förlorade divisioner och förlorat land höjer missnöjet; en seger sänker det", () => {
+    const s = eco();
+    const econ = economyOf(s, "GER");
+    run(s, 24);
+    econ.stock!.food = 0;
+    for (const p of Object.values(s.provinces)) if (p.owner === "GER") delete p.resources;
+    s.wars = [["GER", "POL"]];
+    econ.divisionsLost = 2;
+    s.provinces.c!.controller = "POL";
+    run(s, 24);
+    const d = econ.dissentDrivers!;
+    expect(d.food).toBeGreaterThan(0.4);
+    expect(d.losses).toBeCloseTo(2, 5); // 20 × 2 / 20
+    expect(d.territory).toBeGreaterThan(3); // en del av landet × 30
+    expect(d.decay).toBeUndefined(); // ingen återgång i krig
+    const before = econ.dissent!;
+    econ.victories = 1;
+    run(s, 24);
+    expect(econ.dissentDrivers!.conquest).toBeCloseTo(-VICTORY_RELIEF, 5);
+    expect(econ.dissent!).toBeLessThan(before + 2);
+  });
+
+  it("verkan: svagare trupper, lägre IC och rekrytering, tidigare kapitulation", () => {
+    const s = eco();
+    s.wars = [["GER", "POL"]];
+    const before = capitulationStatus(s, "GER").threshold;
+    economyOf(s, "GER").dissent = 100;
+    expect(dissentCombatFactor(s, "GER")).toBeCloseTo(0.6, 5);
+    expect(dissentIcFactor(s, "GER")).toBeCloseTo(0.75, 5);
+    expect(dissentRecruitFactor(s, "GER")).toBeCloseTo(0.5, 5);
+    expect(capitulationStatus(s, "GER").threshold).toBeCloseTo(before + 0.25, 5);
+  });
+
+  it("oroligheter vid högt missnöje i provinser utan trupper; en division i en vecka lugnar", () => {
+    const s = eco();
+    const econ = economyOf(s, "GER");
+    econ.dissent = 100;
+    econ.consumerShare = 0.5; // håller missnöjet nere lite, men långt över 50
+    let t = 0;
+    while (!s.provinces.c!.unrest && t++ < 2000) {
+      run(s, 24);
+      econ.dissent = 100;
+    }
+    expect(s.provinces.c!.unrest).toBe(true);
+    // Orolig provins ger halv IC.
+    expect(industryOf(s, "GER").total).toBeLessThan(30);
+    addUnit(s, "g", "GER", "c");
+    econ.dissent = 0;
+    run(s, 8 * 24);
+    expect(s.provinces.c!.unrest).toBeUndefined();
+  });
+
+  it("partisaner växer i ockuperat land, sänker ockupantens utbyte och hålls nere av garnison", () => {
+    const s = eco();
+    s.wars = [["GER", "POL"]];
+    s.provinces.y!.controller = "GER";
+    run(s, 60 * 24);
+    const r = s.provinces.y!.resistance!;
+    expect(r).toBeGreaterThan(5);
+    expect(provinceOutputFactor(s.provinces.y!)).toBeCloseTo(1 - r / 200, 5);
+    addUnit(s, "g", "GER", "y");
+    run(s, 10 * 24);
+    expect(s.provinces.y!.resistance ?? 0).toBeLessThan(r);
+    // Befrias provinsen försvinner motståndet.
+    s.provinces.y!.controller = "POL";
+    run(s, 24);
+    expect(s.provinces.y!.resistance).toBeUndefined();
   });
 });

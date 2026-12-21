@@ -31,6 +31,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("prioritizeProduction"), itemId: z.string().max(60) }),
       z.object({ type: z.literal("setMobilization"), law: z.enum(["volunteer", "limited", "extensive", "total"]) }),
       z.object({ type: z.literal("setSupplyTarget"), days: z.number().int().min(0).max(365) }),
+      z.object({ type: z.literal("setConsumerGoods"), share: z.number().min(0).max(0.5) }),
       z.object({
         type: z.literal("proposeTrade"),
         partner: z.string().max(8),
@@ -147,7 +148,7 @@ export interface StatePatch {
   diplomacy?: DiplomacyPatch;
   /** Provinser vars befästning, infrastruktur eller industri ändrats. */
   /** Byggen som vyn ser dem; `seen` = tick då främmande byggen senast sågs (0 = förkrigsuppgifter, saknas = aktuellt). */
-  buildings?: { id: ProvinceId; fort: number; infra: number; industry: number; airBase?: number; aa?: number; radar?: number; bombed?: number; airBaseHit?: number; seen?: number; gauge?: Gauge }[];
+  buildings?: { id: ProvinceId; fort: number; infra: number; industry: number; airBase?: number; aa?: number; radar?: number; bombed?: number; airBaseHit?: number; seen?: number; gauge?: Gauge; unrest?: boolean; resistance?: number }[];
   /** Järnväg och evakuering för vyn: egna och allierades tåg, egna evakueringar, spårbyten (alla). */
   /** Offentligt utbud och efterfrågan hos AI-nationerna (trade.ts: marketOf), en gång per dag. */
   market?: NonNullable<GameState["market"]>;
@@ -277,7 +278,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
     next.provinces = next.provinces === state.provinces ? { ...state.provinces } : next.provinces;
     for (const b of patch.buildings) {
       const cur = next.provinces[b.id];
-      if (cur) next.provinces[b.id] = { ...cur, fort: b.fort, infra: b.infra, industry: b.industry, airBase: b.airBase, aa: b.aa, radar: b.radar, bombed: b.bombed, airBaseHit: b.airBaseHit, seenTick: b.seen, gauge: b.gauge };
+      if (cur) next.provinces[b.id] = { ...cur, fort: b.fort, infra: b.infra, industry: b.industry, airBase: b.airBase, aa: b.aa, radar: b.radar, bombed: b.bombed, airBaseHit: b.airBaseHit, seenTick: b.seen, gauge: b.gauge, unrest: b.unrest, resistance: b.resistance };
     }
   }
   if (patch.armies) next.armies = patch.armies;

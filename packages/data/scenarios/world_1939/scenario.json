@@ -90,6 +90,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 1.8,
+   "government": "democracy",
    "population": 8260,
    "mobilization": "volunteer"
   },
@@ -139,6 +140,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 0.6,
+   "government": "democracy",
    "population": 8400,
    "colonialPopulation": 14091
   },
@@ -255,6 +257,7 @@
     "kavala"
    ],
    "foodSelfSufficiency": 1.2,
+   "dissent": 8,
    "population": 6458
   },
   {
@@ -301,6 +304,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 1.8,
+   "government": "democracy",
    "population": 11267,
    "mobilization": "volunteer"
   },
@@ -331,6 +335,7 @@
    ],
    "experience": 10,
    "foodSelfSufficiency": 0.98,
+   "dissent": 25,
    "population": 430000,
    "manpower": 1500
   },
@@ -352,6 +357,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "government": "democracy",
    "population": 4914
   },
   {
@@ -392,6 +398,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "government": "democracy",
    "population": 623
   },
   {
@@ -479,6 +486,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 1.6,
+   "government": "democracy",
    "population": 3840
   },
   {
@@ -680,6 +688,8 @@
     "naval": 0.1
    },
    "foodSelfSufficiency": 0.35,
+   "government": "democracy",
+   "dissent": 3,
    "population": 47760,
    "colonialPopulation": 490414,
    "manpower": 300,
@@ -778,6 +788,7 @@
    ],
    "gauge": "broad",
    "foodSelfSufficiency": 0.85,
+   "government": "democracy",
    "population": 3700,
    "mobilization": "extensive"
   },
@@ -878,6 +889,8 @@
     "artillery": 0.2
    },
    "foodSelfSufficiency": 0.95,
+   "government": "democracy",
+   "dissent": 10,
    "population": 41500,
    "colonialPopulation": 70024,
    "manpower": 900,
@@ -1053,6 +1066,7 @@
     "moselle"
    ],
    "foodSelfSufficiency": 0.85,
+   "dissent": 5,
    "population": 86755,
    "manpower": 1200,
    "mobilization": "extensive",
@@ -1107,6 +1121,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 0.7,
+   "dissent": 8,
    "population": 7222
   },
   {
@@ -1195,6 +1210,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 0.7,
+   "government": "democracy",
    "population": 8780,
    "colonialPopulation": 69586
   },
@@ -1273,6 +1289,7 @@
     "novi_sad"
    ],
    "foodSelfSufficiency": 1.25,
+   "dissent": 8,
    "population": 9129
   },
   {
@@ -1293,6 +1310,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "government": "democracy",
    "population": 119
   },
   {
@@ -1339,6 +1357,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 1.3,
+   "government": "democracy",
    "population": 2960,
    "mobilization": "volunteer"
   },
@@ -1458,6 +1477,7 @@
     "zadar"
    ],
    "foodSelfSufficiency": 0.95,
+   "dissent": 10,
    "population": 44300,
    "colonialPopulation": 13297,
    "manpower": 700
@@ -1575,6 +1595,7 @@
    "experience": 20,
    "belligerence": 30,
    "foodSelfSufficiency": 0.8,
+   "dissent": 5,
    "population": 72000,
    "colonialPopulation": 28800,
    "manpower": 800,
@@ -1716,6 +1737,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "government": "democracy",
    "population": 295
   },
   {
@@ -1764,6 +1786,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 1.3,
+   "dissent": 20,
    "population": 43000
   },
   {
@@ -1892,6 +1915,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 0.55,
+   "government": "democracy",
    "population": 2945
   },
   {
@@ -1938,6 +1962,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 1.7,
+   "government": "democracy",
    "population": 1707,
    "mobilization": "volunteer"
   },
@@ -2098,6 +2123,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 1.1,
+   "dissent": 5,
    "population": 34849,
    "manpower": 400,
    "mobilization": "extensive"
@@ -2215,6 +2241,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 1.25,
+   "dissent": 10,
    "population": 19934
   },
   {
@@ -2261,6 +2288,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 1.1,
+   "government": "democracy",
    "population": 10644,
    "mobilization": "volunteer"
   },
@@ -2343,6 +2371,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "dissent": 20,
    "population": 4000
   },
   {
@@ -2521,6 +2550,7 @@
    "gauge": "broad",
    "evacuationSpeed": 1.5,
    "foodSelfSufficiency": 1.05,
+   "dissent": 8,
    "population": 170919,
    "manpower": 3000,
    "mobilization": "extensive"
@@ -2571,6 +2601,7 @@
    ],
    "gauge": "iberian",
    "foodSelfSufficiency": 0.95,
+   "dissent": 20,
    "population": 25800,
    "colonialPopulation": 1023
   },
@@ -2618,6 +2649,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 0.95,
+   "government": "democracy",
    "population": 6341
   },
   {
@@ -2664,6 +2696,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 0.6,
+   "government": "democracy",
    "population": 4210,
    "mobilization": "extensive"
   },
@@ -2772,6 +2805,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "government": "democracy",
    "population": 1953
   },
   {
@@ -2894,6 +2928,7 @@
     "armor": 0.1
    },
    "foodSelfSufficiency": 1.15,
+   "government": "democracy",
    "population": 131000,
    "colonialPopulation": 2500,
    "manpower": 150,
@@ -2984,6 +3019,7 @@
     "tra_model_1936"
    ],
    "foodSelfSufficiency": 1.15,
+   "dissent": 15,
    "population": 15490
   }
  ],

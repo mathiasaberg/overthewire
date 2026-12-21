@@ -61,7 +61,7 @@ export function categoryOf(type: string): LogCategory {
   if (/^(air|wing)/.test(type)) return "air";
   if (/^(unitDeployed|buildingCompleted)/.test(type)) return "production";
   if (/^tech/.test(type)) return "research";
-  if (/^(trade|evacuation)/.test(type)) return "economy";
+  if (/^(trade|evacuation|dissent|unrest)/.test(type)) return "economy";
   if (/^rail/.test(type)) return "logistics";
   return "other";
 }
@@ -110,6 +110,10 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
     }
     case "provinceTransferred":
       return entry(`${province(e.province)} transferred to ${nation(e.to)}`, e.to === you ? "good" : e.from === you ? "bad" : "info");
+    case "dissentHigh":
+      return e.nation === you ? entry("Dissent is high: provinces without troops may rise in unrest", "bad") : null;
+    case "unrest":
+      return e.nation === you ? entry(`Unrest in ${province(e.province)}: station a division there for a week to restore order`, "bad") : null;
     case "capitulated":
       return entry(
         `${nation(e.nation)} has capitulated and is partitioned among the occupiers`,

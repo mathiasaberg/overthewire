@@ -1,4 +1,5 @@
 import { dailyRelations } from "./relations.js";
+import { dailyDissent, dissentCombatFactor, noteDissentEvents } from "./dissent.js";
 import { runEvacuations } from "./evacuation.js";
 import { runRailways, runRegauging } from "./railway.js";
 import { dailyCooperation } from "./cooperation.js";
@@ -46,6 +47,8 @@ export type SimEvent =
   | { type: "eventResolved"; key: string; eventId: string; nation: NationTag; option: string }
   | { type: "provinceTransferred"; province: ProvinceId; from: NationTag; to: NationTag }
   | { type: "capitulated"; nation: NationTag; to: NationTag | null }
+  | { type: "dissentHigh"; nation: NationTag }
+  | { type: "unrest"; nation: NationTag; province: ProvinceId }
   | { type: "peaceProposed"; offerId: string; from: NationTag; to: NationTag }
   | { type: "peaceRejected"; offerId: string; from: NationTag; to: NationTag; reason: "declined" | "expired" }
   | { type: "peaceSigned"; from: NationTag; to: NationTag; gained: number; lost: number }
@@ -222,7 +225,7 @@ export function step(state: GameState): SimEvent[] {
       unit.entrench = Math.min(1, (unit.entrench ?? 0) + speed / (ENTRENCH_DAYS * HOURS_PER_DAY));
     }
     if (inBattle(state, id)) continue;
-    unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s * type.morale * leaderOrgRecovery(state, unit));
+    unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s * type.morale * leaderOrgRecovery(state, unit) * dissentCombatFactor(state, unit.owner));
     const before = unit.strength;
     unit.strength = Math.min(100, unit.strength + reinforceRate(state, unit, s));
     // Påfyllning späder ut erfarenheten.
@@ -230,6 +233,7 @@ export function step(state: GameState): SimEvent[] {
   }
 
   // 4. Events och kapitulationer.
+  noteDissentEvents(state, events);
   const newDay = state.tick % HOURS_PER_DAY === 0;
   processEvents(state, events, newDay);
   processPeace(state, events);
@@ -246,6 +250,7 @@ export function step(state: GameState): SimEvent[] {
     checkCapitulations(state, events);
     runAIPeace(state, events);
     runEconomy(state, events);
+    dailyDissent(state, events);
     events.push({ type: "newDay", tick: state.tick });
   }
   return events;

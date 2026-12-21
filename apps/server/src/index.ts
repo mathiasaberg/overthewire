@@ -43,6 +43,7 @@ if (LOAD) {
       const cur = state.nations[tag];
       if (cur && n.gauge && !cur.gauge) cur.gauge = n.gauge;
       if (cur && n.evacuationSpeed && !cur.evacuationSpeed) cur.evacuationSpeed = n.evacuationSpeed;
+      if (cur && n.government && !cur.government) cur.government = n.government;
     }
   }
   // Äldre sparfiler saknar livsmedel: provinsernas jordbruk hämtas från scenariot.

@@ -11,6 +11,7 @@
  *   lämnas tillbaka till ägarna.
  * - Nationen upphör: krigen med den tar slut och dess enheter upplöses.
  */
+import { dissentCapitulation } from "./dissent.js";
 import { atWar } from "./diplomacy.js";
 import { afterTerritoryChange, eliminateNation, provinceValue } from "./peace.js";
 import type { GameState, NationTag } from "./state.js";
@@ -44,7 +45,9 @@ export function capitulationStatus(state: GameState, tag: NationTag): Capitulati
   }
   const cap = state.nations[tag]?.capital;
   const capitalLost = !!cap && state.provinces[cap]?.controller !== tag;
-  return { held, owned, share: owned > 0 ? held / owned : 1, capitalLost, threshold: capitalLost ? CAPITULATION_THRESHOLD : COLLAPSE_THRESHOLD };
+  // Missnöjet höjer gränsen: ett trött folk ger upp tidigare (dissent.ts).
+  const threshold = (capitalLost ? CAPITULATION_THRESHOLD : COLLAPSE_THRESHOLD) + dissentCapitulation(state, tag);
+  return { held, owned, share: owned > 0 ? held / owned : 1, capitalLost, threshold };
 }
 
 export function checkCapitulations(state: GameState, events: SimEvent[]) {
@@ -100,6 +103,12 @@ function capitulate(state: GameState, tag: NationTag, events: SimEvent[]) {
     if (p.owner === tag && p.controller !== tag) {
       p.owner = p.controller;
     }
+  }
+  // Segern sänker missnöjet hos alla som låg i krig med nationen (dissent.ts).
+  for (const [a, b] of state.wars) {
+    const foe = a === tag ? b : b === tag ? a : null;
+    const econ = foe ? state.economy?.[foe] : undefined;
+    if (econ) econ.victories = (econ.victories ?? 0) + 1;
   }
   events.push({ type: "capitulated", nation: tag, to: main ?? null });
   eliminateNation(state, tag, main ?? null, events, true);

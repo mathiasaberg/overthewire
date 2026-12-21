@@ -632,6 +632,13 @@ BELLIGERENCE = {"GER": 40, "ITA": 25, "JAP": 30, "SOV": 10}
 # Spårvidd (railway.ts): rysk bred spårvidd och iberisk.
 GAUGE = {"SOV": "broad", "FIN": "broad", "EST": "broad", "LAT": "broad", "LIT": "broad", "MON": "broad", "TAN": "broad",
          "SPA": "iberian", "POR": "iberian"}
+# Statsskick i grova drag (konsumtionskrav, ockupationsmotstånd; design-inrikes.md § 2). Övriga: auktoritära.
+DEMOCRACIES = {"ENG", "FRA", "USA", "CAN", "AST", "NZL", "SAF", "IRE", "BEL", "HOL", "LUX", "DEN", "NOR", "SWE", "FIN",
+               "SWI", "ICL", "CHL", "URU", "COS"}
+# Missnöje vid start 1939 (0–100): inre splittring, krig eller kris.
+DISSENT = {"CHI": 25, "FRA": 10, "ITA": 10, "SPA": 20, "ROM": 10, "YUG": 15, "POL": 5, "JAP": 5, "ENG": 3, "GER": 5,
+           "SOV": 8, "MAN": 20, "SIK": 20, "HUN": 8, "BUL": 8, "GRE": 8}
+
 # Självförsörjning med livsmedel 1938–39 (produktion ÷ förbrukning; ungefärliga värden).
 FOOD = {
     "ENG": 0.35, "BEL": 0.6, "HOL": 0.7, "NOR": 0.55, "SWI": 0.6, "GRE": 0.7, "FIN": 0.85, "SWE": 0.95, "DEN": 1.6, "IRE": 1.3,
@@ -1048,7 +1055,11 @@ def main():
             n["belligerence"] = BELLIGERENCE[t]
         else:
             n.pop("belligerence", None)
-        for key, table in (("gauge", GAUGE), ("evacuationSpeed", EVACUATION_SPEED), ("foodSelfSufficiency", FOOD)):
+        if t in DEMOCRACIES:
+            n["government"] = "democracy"
+        else:
+            n.pop("government", None)
+        for key, table in (("gauge", GAUGE), ("evacuationSpeed", EVACUATION_SPEED), ("foodSelfSufficiency", FOOD), ("dissent", DISSENT)):
             if t in table:
                 n[key] = table[t]
             else:

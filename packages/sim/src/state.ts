@@ -47,6 +47,11 @@ export interface Province {
   radar?: number;
   /** Bombskada 0–0,9 av strategisk bombning: sänker provinsens IC, infrastruktur och försörjning. Repareras dagligen. */
   bombed?: number;
+  /** Oroligheter (högt missnöje hos ägaren): lägre IC, råvaror och försörjning tills en division stått där en vecka. */
+  unrest?: boolean;
+  unrestGarrison?: number;
+  /** Partisaner 0–100 i ockuperat land: sänker ockupantens IC, råvaror och försörjning. */
+  resistance?: number;
   /** Skada på flygbasen 0–0,9 av flygbasanfall: sänker basens nivå (kapacitet). Repareras dagligen. */
   airBaseHit?: number;
   /** Var flottor i hamnen ritas: havspunkt vid kusten och riktning ut mot havet (x, y, dx, dy). */
@@ -93,6 +98,8 @@ export interface Nation {
   gauge?: Gauge;
   /** Faktor på hur fort industri monteras ned och startas om vid evakuering (evacuation.ts), standard 1. */
   evacuationSpeed?: number;
+  /** Statsskick i grova drag (konsumtionskrav, motstånd mot ockupation); standard auktoritärt. Ersätts av reglagen i steg 3. */
+  government?: "democracy" | "authoritarian";
 }
 
 /** Spårvidd: standard (1 435 mm), bred (rysk, 1 524 mm) eller iberisk (1 668 mm). */
@@ -624,6 +631,18 @@ export interface NationEconomy {
   /** Livsmedelsbehov senaste dagen (befolkning i miljoner) och andelen som räckte (0–1). */
   foodNeed?: number;
   foodFactor?: number;
+  /** Missnöje 0–100 och vad som drev det senaste dagen (per dag, dissent.ts). */
+  dissent?: number;
+  dissentDrivers?: Record<string, number>;
+  /** Andel av IC till konsumtionsvaror som spelaren valt; IC till dem och kravet senaste dagen. */
+  consumerShare?: number;
+  consumerGoods?: number;
+  consumerNeed?: number;
+  /** Bokföring för missnöjet: förlorade divisioner i dag, segrar, landets värde och huvudstaden i går. */
+  divisionsLost?: number;
+  victories?: number;
+  landScore?: number;
+  capitalHeld?: boolean;
   /** Användbar andel av IC efter råvarutillgången (0,25–1). */
   industryFactor?: number;
   /** Andel av förbandens oljebehov som lagret räckte till (0–1). */

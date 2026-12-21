@@ -10,6 +10,7 @@ import {
   economyOf,
   INDUSTRY_USE,
   FOOD_START_DAYS,
+  CONSUMER_DEMAND,
   oilUseOf,
   industryOf,
   manpowerGrowthAll,
@@ -490,7 +491,7 @@ export function createInitialState({
     supply: {},
     economy: {},
     provinces,
-    nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable, capital: n.capital, ...(n.quality !== undefined ? { quality: n.quality } : {}), ...(n.gauge && n.gauge !== "standard" ? { gauge: n.gauge } : {}), ...(n.evacuationSpeed !== undefined ? { evacuationSpeed: n.evacuationSpeed } : {}) }])),
+    nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable, capital: n.capital, ...(n.quality !== undefined ? { quality: n.quality } : {}), ...(n.gauge && n.gauge !== "standard" ? { gauge: n.gauge } : {}), ...(n.evacuationSpeed !== undefined ? { evacuationSpeed: n.evacuationSpeed } : {}), ...(n.government ? { government: n.government } : {}) }])),
     units,
     nextUnitSeq: scenario.units.length + 1,
     nextFleetSeq: scenario.fleets.length + 1,
@@ -577,6 +578,14 @@ export function createInitialState({
     econ.foodNeed = Math.round(need * 100) / 100;
     econ.foodFactor = 1;
     econ.stock.food ??= Math.round(need * FOOD_START_DAYS);
+  }
+  // Missnöje vid start och konsumtionsvarornas andel (spelarna börjar på kravet).
+  for (const n of scenario.nations) {
+    const econ = state.economy?.[n.tag];
+    if (!econ) continue;
+    if (n.dissent) econ.dissent = n.dissent;
+    const atWar = state.wars.some(([a, b]) => a === n.tag || b === n.tag);
+    econ.consumerShare = CONSUMER_DEMAND[n.government ?? "authoritarian"][atWar ? "war" : "peace"];
   }
   // Byggen som var kända av alla vid start (underrättelser om byggen, intel.ts).
   initPublicBuildings(state);

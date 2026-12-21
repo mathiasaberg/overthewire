@@ -39,6 +39,7 @@ export function formatManpower(k: number): string {
 }
 import { SymbolIcon } from "./map/MapCanvas.js";
 import { TypeComparison } from "./UnitView.js";
+import { ConsumerGoods } from "./ConsumerGoods.js";
 
 /** Produktion: industrikapacitet, hur den fördelas, kön och vad man kan bygga. */
 export function ProductionPanel({
@@ -60,6 +61,7 @@ export function ProductionPanel({
   const industry = industryOf(state, you);
   const ic = econ?.ic ?? Math.round(industry.total * 10) / 10;
   const supplyIc = econ?.supplyProduced ?? 0;
+  const consumerIc = econ?.consumerGoods ?? 0;
   const production = econ?.production ?? 0;
   const researchIc = state.research?.[you]?.icSpent ?? 0;
   const unused = econ?.unused ?? ic;
@@ -95,12 +97,16 @@ export function ProductionPanel({
         </span>
       </div>
       <div className="icbar" title="How industry was used yesterday">
+        <div className="seg consumer" style={{ width: pct(consumerIc) }} />
         <div className="seg supplies" style={{ width: pct(supplyIc) }} />
         <div className="seg research" style={{ width: pct(researchIc) }} />
         <div className="seg production" style={{ width: pct(production) }} />
         <div className="seg unused" style={{ width: pct(unused) }} />
       </div>
       <div className="iclegend">
+        <span>
+          <i className="consumer" /> Consumer goods {consumerIc}
+        </span>
         <span>
           <i className="supplies" /> Supplies {supplyIc}
         </span>
@@ -116,6 +122,8 @@ export function ProductionPanel({
           <i className="unused" /> Unused {unused}
         </span>
       </div>
+
+      <ConsumerGoods state={state} you={you} onOrder={onOrder} />
 
       <h3>Supplies</h3>
       <div className="icline">

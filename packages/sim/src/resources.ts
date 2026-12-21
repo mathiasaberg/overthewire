@@ -13,6 +13,7 @@
  * - Nationer med syntetbränsleverk omvandlar överskottskol till olja (3 kol → 1 olja) när
  *   oljelagret är lågt.
  */
+import { provinceOutputFactor } from "./dissent.js";
 import { statsOf } from "./research.js";
 import type { GameState, NationEconomy, NationTag, Resource, Unit } from "./state.js";
 
@@ -68,7 +69,7 @@ export function resourceProductionAll(state: GameState): Map<NationTag, Record<R
     if (!p.resources) continue;
     const c = p.controller;
     if ((state.supply?.[c]?.[id] ?? 0) <= 0) continue; // ingen förbindelse med hemlandet
-    const share = p.owner === c ? 1 : OCCUPIED_RESOURCE_SHARE;
+    const share = (p.owner === c ? 1 : OCCUPIED_RESOURCE_SHARE) * provinceOutputFactor(p);
     let r = out.get(c);
     if (!r) out.set(c, (r = noResources()));
     for (const res of RESOURCES) r[res] += (p.resources[res] ?? 0) * share;
