@@ -77,7 +77,9 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
   .logdock.tall { height: 255px; }
 }
 .logtabs { display: flex; align-items: center; gap: 2px; padding: 3px 4px; border-bottom: 1px solid #5a5546; }
-.logdock .logtabs button { min-height: 28px; }
+.logdock .logtabs button { min-height: 28px; display: inline-flex; align-items: center; gap: 5px; }
+.logbadge { min-width: 16px; padding: 0 5px; border-radius: 8px; background: #c0513b; color: #fff; font-size: 11px; font-weight: bold; line-height: 16px; text-align: center; }
+.logtabs button.active .logbadge { background: #8b2e1f; }
 .logtabs button { background: transparent; color: #efe6cf; border: none; padding: 4px 10px; cursor: pointer; font: inherit; border-radius: 3px; }
 .logtabs button.active { background: #c9a227; color: #1d1b16; }
 .logtabs .closex { margin-left: auto; position: static; font-size: 18px; }

@@ -512,6 +512,18 @@ function EventLog({
   useEffect(() => {
     if (open && tab === "chat" && chat[0]) setSeenChat(chat[0].id);
   }, [open, tab, chat]);
+  // Olästa händelser: nya poster sedan fliken senast var öppen (räknas inte vid start).
+  const [seenEvent, setSeenEvent] = useState(() => entries[0]?.id ?? 0);
+  const unreadEvents = open && tab === "events" ? 0 : entries.filter((e) => e.id > seenEvent).length;
+  useEffect(() => {
+    if (open && tab === "events" && entries[0]) setSeenEvent(entries[0].id);
+  }, [open, tab, entries]);
+  const badge = (n: number, label: string) =>
+    n > 0 ? (
+      <span className="logbadge" aria-label={`${n} new ${label}`}>
+        {n > 99 ? "99+" : n}
+      </span>
+    ) : null;
   const send = () => {
     const t = text.trim();
     if (!t) return;
@@ -526,10 +538,10 @@ function EventLog({
     <div className={`logdock${open ? "" : " min"}${tall ? " tall" : ""}`} role="region" aria-label="Log" onDoubleClick={open ? toggleTall : undefined} title={open ? "Double-click to make the log taller or shorter" : undefined}>
       <div className="logtabs">
         <button className={tab === "events" && open ? "active" : ""} onClick={() => (setTab("events"), setOpen(true))}>
-          Events
+          Events{badge(unreadEvents, "events")}
         </button>
         <button className={tab === "chat" && open ? "active" : ""} onClick={() => (setTab("chat"), setOpen(true))}>
-          Chat{unread > 0 ? ` (${unread})` : ""}
+          Chat{badge(unread, "messages")}
         </button>
         <button className={tab === "popups" && open ? "active" : ""} onClick={() => (setTab("popups"), setOpen(true))} title="Choose which events also pop up on the map">
           Popups
