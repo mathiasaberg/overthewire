@@ -104,7 +104,7 @@ export function AirPanel({
           <div title="Each level holds one wing at full organisation recovery">
             <dt>Air base</dt>
             <dd>
-              level {p?.airBase ?? 0} · {here.length} wing{here.length === 1 ? "" : "s"}
+              {p?.airBase ?? 0} <span className="dim">· {here.length} wing{here.length === 1 ? "" : "s"}</span>
             </dd>
           </div>
           <div title="More wings than the base level slows organisation recovery">
