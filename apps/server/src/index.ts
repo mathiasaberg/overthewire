@@ -56,6 +56,10 @@ if (LOAD) {
   }
   // Äldre sparfiler saknar inrikespolitikens reglage: hämta dem från scenariot.
   if (!state.policies) state.policies = createInitialState(loadScenario(scenarioId)).policies;
+  // Befälhavare som tillkommit sedan sparfilen gjordes (t.ex. amiralerna): lägg till de som saknas.
+  const freshLeaders = createInitialState(loadScenario(scenarioId)).leaders ?? {};
+  state.leaders ??= {};
+  for (const [id, l] of Object.entries(freshLeaders)) if (!state.leaders[id]) state.leaders[id] = l;
   // Modellnamnen är statiska data: alltid de aktuella (äldre sparfiler saknar dem).
   const names = loadModelNames();
   if (names) state.modelNames = names;

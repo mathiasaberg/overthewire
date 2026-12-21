@@ -323,7 +323,12 @@ export const LeaderSchema = z
     name: z.string().min(1),
     rank: z.union([z.literal(1), z.literal(2), z.literal(3)]),
     skill: z.number().int().min(1).max(5),
-    traits: z.array(z.enum(["panzer_leader", "offensive_doctrine", "defensive_doctrine", "mountaineer", "organiser", "winter_specialist", "night_fighter"])).max(3).default([]),
+    traits: z
+      .array(z.enum(["panzer_leader", "offensive_doctrine", "defensive_doctrine", "mountaineer", "organiser", "winter_specialist", "night_fighter", "carrier_admiral", "gunnery", "night_action", "sea_wolf", "escort_commander", "spotter", "amphibious"]))
+      .max(3)
+      .default([]),
+    /** Vapenslag: army (standard), navy (amiraler i admirals.yaml) eller air. */
+    service: z.enum(["army", "navy", "air"]).optional(),
     from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     /** Slut på tjänsten (en period): datum och orsak (died, fell, dismissed, captured). */
     until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),

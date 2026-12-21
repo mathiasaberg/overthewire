@@ -1,0 +1,99 @@
+# Amiraler för flottorna (se packages/sim/src/admirals.ts och plan/design-befal.md § 3).
+#
+# Samma format som leaders.yaml; vapenslaget blir navy.
+# rank: 1 = eskaderchef (leder 6 fartyg/flottiljer fullt), 2 = flottchef (12), 3 = flottbefälhavare (30).
+# traits: carrier_admiral, gunnery, night_action, sea_wolf, escort_commander, spotter, amphibious, organiser.
+# Skicklighet och egenskaper är egna bedömningar för spelets skull.
+
+# --- Tyskland ---------------------------------------------------------------
+- { id: adm_raeder, nation: GER, name: Erich Raeder, rank: 3, skill: 4, traits: [organiser], until: "1943-01-30", reason: dismissed }
+- { id: adm_donitz, nation: GER, name: Karl Dönitz, rank: 2, skill: 5, traits: [sea_wolf, organiser], promotions: [{ rank: 3, date: "1943-01-30" }] }
+- { id: adm_lutjens, nation: GER, name: Günther Lütjens, rank: 2, skill: 3, traits: [gunnery], until: "1941-05-27", reason: fell }
+- { id: adm_marschall, nation: GER, name: Wilhelm Marschall, rank: 2, skill: 3, traits: [], periods: [{ until: "1940-07-01", reason: dismissed }, { from: "1942-08-01" }] }
+- { id: adm_ciliax, nation: GER, name: Otto Ciliax, rank: 2, skill: 3, traits: [spotter], from: "1941-02-01" }
+- { id: adm_carls, nation: GER, name: Rolf Carls, rank: 3, skill: 3, traits: [], until: "1943-02-28", reason: dismissed }
+- { id: adm_krancke, nation: GER, name: Theodor Krancke, rank: 1, skill: 4, traits: [sea_wolf] }
+- { id: adm_kummetz, nation: GER, name: Oskar Kummetz, rank: 1, skill: 2, traits: [], from: "1940-04-01" }
+- { id: adm_bey, nation: GER, name: Erich Bey, rank: 1, skill: 2, traits: [], until: "1943-12-26", reason: fell }
+- { id: adm_friedeburg, nation: GER, name: Hans-Georg von Friedeburg, rank: 1, skill: 3, traits: [sea_wolf] }
+
+# --- Storbritannien -----------------------------------------------------------
+- { id: adm_pound, nation: ENG, name: Dudley Pound, rank: 3, skill: 3, traits: [organiser], until: "1943-10-21", reason: died }
+- { id: adm_cunningham, nation: ENG, name: Andrew Cunningham, rank: 3, skill: 5, traits: [carrier_admiral, night_action] }
+- { id: adm_tovey, nation: ENG, name: John Tovey, rank: 2, skill: 4, traits: [gunnery], until: "1943-05-08", reason: dismissed }
+- { id: adm_somerville, nation: ENG, name: James Somerville, rank: 2, skill: 4, traits: [carrier_admiral] }
+- { id: adm_fraser, nation: ENG, name: Bruce Fraser, rank: 2, skill: 4, traits: [gunnery, night_action], from: "1943-05-08" }
+- { id: adm_harwood, nation: ENG, name: Henry Harwood, rank: 1, skill: 4, traits: [gunnery] }
+- { id: adm_vian, nation: ENG, name: Philip Vian, rank: 1, skill: 4, traits: [night_action] }
+- { id: adm_horton, nation: ENG, name: Max Horton, rank: 2, skill: 5, traits: [escort_commander], from: "1942-11-17" }
+- { id: adm_noble, nation: ENG, name: Percy Noble, rank: 2, skill: 3, traits: [escort_commander], until: "1942-11-17", reason: dismissed }
+- { id: adm_ramsay, nation: ENG, name: Bertram Ramsay, rank: 2, skill: 4, traits: [amphibious, organiser], until: "1945-01-02", reason: died }
+- { id: adm_phillips, nation: ENG, name: Tom Phillips, rank: 2, skill: 2, traits: [], until: "1941-12-10", reason: fell }
+
+# --- USA ---------------------------------------------------------------------
+- { id: adm_king, nation: USA, name: Ernest King, rank: 3, skill: 4, traits: [organiser] }
+- { id: adm_nimitz, nation: USA, name: Chester Nimitz, rank: 3, skill: 5, traits: [organiser, carrier_admiral], from: "1941-12-31" }
+- { id: adm_kimmel, nation: USA, name: Husband Kimmel, rank: 2, skill: 2, traits: [], until: "1941-12-17", reason: dismissed }
+- { id: adm_halsey, nation: USA, name: William Halsey, rank: 2, skill: 4, traits: [carrier_admiral] }
+- { id: adm_spruance, nation: USA, name: Raymond Spruance, rank: 2, skill: 5, traits: [carrier_admiral], from: "1942-05-01" }
+- { id: adm_fletcher, nation: USA, name: Frank Jack Fletcher, rank: 2, skill: 3, traits: [carrier_admiral] }
+- { id: adm_kinkaid, nation: USA, name: Thomas Kinkaid, rank: 2, skill: 4, traits: [] }
+- { id: adm_mitscher, nation: USA, name: Marc Mitscher, rank: 1, skill: 5, traits: [carrier_admiral], from: "1943-01-01" }
+- { id: adm_turner, nation: USA, name: Richmond K. Turner, rank: 1, skill: 4, traits: [amphibious], from: "1942-07-01" }
+- { id: adm_oldendorf, nation: USA, name: Jesse Oldendorf, rank: 1, skill: 4, traits: [gunnery, night_action], from: "1943-01-01" }
+- { id: adm_ingersoll, nation: USA, name: Royal Ingersoll, rank: 2, skill: 3, traits: [escort_commander], from: "1942-01-01" }
+- { id: adm_lockwood, nation: USA, name: Charles Lockwood, rank: 1, skill: 4, traits: [sea_wolf], from: "1943-02-01" }
+
+# --- Japan --------------------------------------------------------------------
+- { id: adm_yamamoto, nation: JAP, name: Isoroku Yamamoto, rank: 3, skill: 5, traits: [carrier_admiral], until: "1943-04-18", reason: fell }
+- { id: adm_koga, nation: JAP, name: Mineichi Koga, rank: 3, skill: 3, traits: [], from: "1943-04-21", until: "1944-03-31", reason: died }
+- { id: adm_toyoda, nation: JAP, name: Soemu Toyoda, rank: 3, skill: 3, traits: [], from: "1944-05-03" }
+- { id: adm_nagumo, nation: JAP, name: Chūichi Nagumo, rank: 2, skill: 3, traits: [carrier_admiral], until: "1944-07-06", reason: fell }
+- { id: adm_ozawa, nation: JAP, name: Jisaburō Ozawa, rank: 2, skill: 4, traits: [carrier_admiral] }
+- { id: adm_kondo, nation: JAP, name: Nobutake Kondō, rank: 2, skill: 3, traits: [] }
+- { id: adm_kurita, nation: JAP, name: Takeo Kurita, rank: 2, skill: 3, traits: [gunnery] }
+- { id: adm_mikawa, nation: JAP, name: Gunichi Mikawa, rank: 1, skill: 4, traits: [night_action] }
+- { id: adm_tanaka, nation: JAP, name: Raizō Tanaka, rank: 1, skill: 5, traits: [night_action], until: "1943-12-31", reason: dismissed }
+- { id: adm_yamaguchi, nation: JAP, name: Tamon Yamaguchi, rank: 1, skill: 5, traits: [carrier_admiral], until: "1942-06-05", reason: fell }
+- { id: adm_nishimura, nation: JAP, name: Shōji Nishimura, rank: 1, skill: 2, traits: [], until: "1944-10-25", reason: fell }
+
+# --- Italien -------------------------------------------------------------------
+- { id: adm_cavagnari, nation: ITA, name: Domenico Cavagnari, rank: 3, skill: 2, traits: [], until: "1940-12-08", reason: dismissed }
+- { id: adm_riccardi, nation: ITA, name: Arturo Riccardi, rank: 3, skill: 2, traits: [organiser], from: "1940-12-08" }
+- { id: adm_campioni, nation: ITA, name: Inigo Campioni, rank: 2, skill: 3, traits: [], until: "1940-12-08", reason: dismissed }
+- { id: adm_iachino, nation: ITA, name: Angelo Iachino, rank: 2, skill: 3, traits: [], from: "1940-12-09" }
+- { id: adm_bergamini, nation: ITA, name: Carlo Bergamini, rank: 2, skill: 3, traits: [], from: "1943-04-05", until: "1943-09-09", reason: fell }
+- { id: adm_da_zara, nation: ITA, name: Alberto Da Zara, rank: 1, skill: 4, traits: [gunnery] }
+- { id: adm_sansonetti, nation: ITA, name: Luigi Sansonetti, rank: 1, skill: 3, traits: [] }
+
+# --- Frankrike -----------------------------------------------------------------
+- { id: adm_darlan, nation: FRA, name: François Darlan, rank: 3, skill: 4, traits: [organiser], until: "1942-12-24", reason: died }
+- { id: adm_gensoul, nation: FRA, name: Marcel Gensoul, rank: 2, skill: 2, traits: [] }
+- { id: adm_laborde, nation: FRA, name: Jean de Laborde, rank: 2, skill: 2, traits: [] }
+- { id: adm_esteva, nation: FRA, name: Jean-Pierre Esteva, rank: 2, skill: 2, traits: [] }
+- { id: adm_muselier, nation: FRA, name: Émile Muselier, rank: 1, skill: 3, traits: [], from: "1940-07-01" }
+- { id: adm_auboyneau, nation: FRA, name: Philippe Auboyneau, rank: 1, skill: 3, traits: [], from: "1942-03-01" }
+- { id: adm_godfroy, nation: FRA, name: René-Émile Godfroy, rank: 1, skill: 2, traits: [] }
+
+# --- Sovjetunionen ---------------------------------------------------------------
+- { id: adm_kuznetsov, nation: SOV, name: Nikolai Kuznetsov, rank: 3, skill: 4, traits: [organiser] }
+- { id: adm_tributs, nation: SOV, name: Vladimir Tributs, rank: 2, skill: 3, traits: [] }
+- { id: adm_oktyabrsky, nation: SOV, name: Filipp Oktyabrsky, rank: 2, skill: 3, traits: [amphibious] }
+- { id: adm_golovko, nation: SOV, name: Arseniy Golovko, rank: 2, skill: 4, traits: [escort_commander] }
+- { id: adm_yumashev, nation: SOV, name: Ivan Yumashev, rank: 2, skill: 3, traits: [] }
+- { id: adm_gorshkov, nation: SOV, name: Sergey Gorshkov, rank: 1, skill: 4, traits: [amphibious], from: "1941-10-01" }
+- { id: adm_vladimirsky, nation: SOV, name: Lev Vladimirsky, rank: 1, skill: 3, traits: [] }
+
+# --- Övriga --------------------------------------------------------------------
+- { id: adm_unrug, nation: POL, name: Józef Unrug, rank: 2, skill: 3, traits: [] }
+- { id: adm_swirski, nation: POL, name: Jerzy Świrski, rank: 2, skill: 3, traits: [organiser] }
+- { id: adm_helfrich, nation: HOL, name: Conrad Helfrich, rank: 2, skill: 3, traits: [sea_wolf] }
+- { id: adm_doorman, nation: HOL, name: Karel Doorman, rank: 1, skill: 3, traits: [night_action], until: "1942-02-27", reason: fell }
+- { id: adm_murray, nation: CAN, name: Leonard Murray, rank: 1, skill: 4, traits: [escort_commander] }
+- { id: adm_collins, nation: AST, name: John Collins, rank: 1, skill: 4, traits: [gunnery] }
+- { id: adm_chen, nation: CHI, name: Chen Shaokuan, rank: 2, skill: 1, traits: [] }
+- { id: adm_tamm, nation: SWE, name: Fabian Tamm, rank: 2, skill: 3, traits: [] }
+- { id: adm_valve, nation: FIN, name: Väinö Valve, rank: 1, skill: 2, traits: [] }
+- { id: adm_diesen, nation: NOR, name: Henry Diesen, rank: 2, skill: 2, traits: [] }
+- { id: adm_sakellariou, nation: GRE, name: Alexandros Sakellariou, rank: 2, skill: 3, traits: [] }
+- { id: adm_macellariu, nation: ROM, name: Horia Macellariu, rank: 1, skill: 4, traits: [] }

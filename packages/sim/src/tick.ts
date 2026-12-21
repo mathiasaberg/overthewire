@@ -1,4 +1,5 @@
 import { dailyRelations } from "./relations.js";
+import { maintainAdmirals, runAIAdmirals } from "./admirals.js";
 import { dailyDissent, dissentCombatFactor, noteDissentEvents } from "./dissent.js";
 import { dailyPolicy, policyOrgFactor } from "./policy.js";
 import { runEvacuations } from "./evacuation.js";
@@ -130,6 +131,7 @@ export function step(state: GameState): SimEvent[] {
   computeSupply(state); // räknas bara om när territorium, krig eller nationer ändrats
   runAI(state);
   runAIArmies(state);
+  runAIAdmirals(state);
   runNavalAI(state);
   runAirAI(state);
   runParadropAI(state);
@@ -248,6 +250,7 @@ export function step(state: GameState): SimEvent[] {
     runRegauging(state);
     runEvacuations(state, events);
     maintainArmies(state, events);
+    maintainAdmirals(state, events);
     evictFleets(state);
     repairShips(state);
     dailyWings(state, events);

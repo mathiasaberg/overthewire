@@ -17,6 +17,7 @@
  * vägen med fientliga rädare (minus egen eskort) tar en andel av lasten (RAID_LOSS per poäng,
  * högst 50 % per zon). Det ersätter den gamla blockaden (krig med en "sjömakt").
  */
+import { admiralEscort, admiralRaid } from "./admirals.js";
 import { atWar } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { baseDistances, canDock, isSeaZone, seaDistanceKm, shipTypeOf } from "./naval.js";
@@ -45,14 +46,14 @@ function surface(state: GameState, f: Fleet): number {
 }
 
 function raidPower(state: GameState, f: Fleet): number {
-  return f.ships.reduce((n, s) => n + (shipTypeOf(state, s)?.convoyAttack ?? 0) * (s.strength / 100), 0);
+  return f.ships.reduce((n, s) => n + (shipTypeOf(state, s)?.convoyAttack ?? 0) * (s.strength / 100), 0) * admiralRaid(state, f);
 }
 
 function escortPower(state: GameState, f: Fleet): number {
   return f.ships.reduce((n, s) => {
     const t = shipTypeOf(state, s);
     return n + (t ? (t.subAttack + t.seaAttack / 2) * (s.strength / 100) : 0);
-  }, 0);
+  }, 0) * admiralEscort(state, f);
 }
 
 /** Räknar om närvaro, räder och eskort per havszon. Körs dagligen. */

@@ -861,6 +861,8 @@ export interface Fleet {
   cargo?: Unit[];
   /** Bara i spelarens vy av en främmande flotta: underrättelsenivån (intel.ts). */
   seen?: 2 | 3;
+  /** Amiralen som leder flottan (admirals.ts). */
+  admiral?: string;
 }
 
 /** Närvaro, räder och eskort per havszon och nation (se seacontrol.ts). Räknas om dagligen. */
@@ -891,7 +893,22 @@ export interface ModelNames {
 }
 
 /** Egenskaper hos en general (se leaders.ts). */
-export type LeaderTrait = "panzer_leader" | "offensive_doctrine" | "defensive_doctrine" | "mountaineer" | "organiser" | "winter_specialist" | "night_fighter";
+export type LeaderTrait =
+  | "panzer_leader"
+  | "offensive_doctrine"
+  | "defensive_doctrine"
+  | "mountaineer"
+  | "organiser"
+  | "winter_specialist"
+  | "night_fighter"
+  // Amiraler (admirals.ts)
+  | "carrier_admiral"
+  | "gunnery"
+  | "night_action"
+  | "sea_wolf"
+  | "escort_commander"
+  | "spotter"
+  | "amphibious";
 
 /** Varför en befälhavare lämnar tjänsten (leaders.ts leaderAvailable). */
 export type LeaderExit = "died" | "fell" | "dismissed" | "captured";
@@ -920,6 +937,8 @@ export interface Leader {
   promotions?: { rank: 1 | 2 | 3; date: string }[];
   /** Tillfångatagen i spelet (inringad armé förintad; leaders.ts). */
   captured?: boolean;
+  /** Vapenslag: armén (standard), flottan (amiraler, admirals.ts) eller flyget. */
+  service?: "army" | "navy" | "air";
 }
 
 /** En armé eller kampgrupp: namngiven grupp divisioner, ev. med en general. */

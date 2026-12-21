@@ -154,7 +154,7 @@ export function ArmiesPanel({
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   const leaders = availableLeaders(state, you);
   const all = Object.values(state.leaders ?? {})
-    .filter((l) => l.nation === you)
+    .filter((l) => l.nation === you && (l.service ?? "army") === "army")
     .sort((a, b) => Number(leaderAvailable(state, b)) - Number(leaderAvailable(state, a)) || leaderRank(state, b) - leaderRank(state, a) || b.skill - a.skill || a.name.localeCompare(b.name));
   const inArmy = new Set(armies.flatMap((a) => a.units));
   const loose = Object.values(state.units).filter((u) => u.owner === you && !inArmy.has(u.id));

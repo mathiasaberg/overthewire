@@ -1,6 +1,16 @@
 import { GenBadge } from "./generation.js";
 import { shipSpriteUrl } from "./shipSprites.js";
 import { canCommand,
+  admiralFleet,
+  admiralOf,
+  ADMIRAL_RANK_NAMES,
+  availableAdmirals,
+  FLEET_COMMAND_LIMIT,
+  fleetCommandFactor,
+  leaderRank,
+  leaderTitle,
+  rankTitle,
+  TRAIT_INFO,
   allied,
   fleetOilUse,
   fleetRange,
@@ -232,6 +242,7 @@ function FleetDetails({ state, you, fleet, onOrder, onShipDetails, onSeaBattle }
         </div>
       )}
       {own && <p className="sidenote missionhelp">{MISSION_HELP[fleet.mission]}</p>}
+      <AdmiralLine state={state} fleet={fleet} own={own} onOrder={onOrder} />
       {fleetCapacity(state, fleet) > 0 && <Cargo state={state} you={you} fleet={fleet} onOrder={onOrder} />}
       <h4>
         Ships ({fleet.ships.length}){own && fleet.ships.length > 1 && " · tick ships to detach"}
@@ -392,5 +403,43 @@ export function FleetPanel({
         )}
       </div>
     </aside>
+  );
+}
+
+/** Flottans amiral: vem, bonus och (för egna flottor) ett val bland tillgängliga amiraler. */
+function AdmiralLine({ state, fleet, own, onOrder }: { state: GameState; fleet: Fleet; own: boolean; onOrder: (o: Order) => void }) {
+  const a = admiralOf(state, fleet);
+  const factor = fleetCommandFactor(state, fleet);
+  const choices = own ? availableAdmirals(state, fleet.owner) : [];
+  if (!own && !a) return null;
+  return (
+    <div className="admiralline">
+      {a ? (
+        <p className="sidenote" title={`${ADMIRAL_RANK_NAMES[leaderRank(state, a)]}: leads up to ${FLEET_COMMAND_LIMIT[leaderRank(state, a)]} ships at full effect${a.traits.length ? `\n${a.traits.map((t) => `${TRAIT_INFO[t].name}: ${TRAIT_INFO[t].text}`).join("\n")}` : ""}`}>
+          <strong>{leaderTitle(state, a)}</strong> · skill {a.skill}
+          {a.traits.length > 0 && ` · ${a.traits.map((t) => TRAIT_INFO[t].name.toLowerCase()).join(", ")}`} · fire and protection +{Math.round(5 * a.skill * factor)}%
+          {factor < 1 && <span className="warn"> – {fleet.ships.length} ships is over his limit of {FLEET_COMMAND_LIMIT[leaderRank(state, a)]}</span>}
+        </p>
+      ) : (
+        <p className="sidenote">No admiral.</p>
+      )}
+      {own && (
+        <label className="armypicker" style={{ padding: 0 }}>
+          <span>Admiral</span>
+          <select value={a?.id ?? ""} onChange={(e) => onOrder({ type: "setFleetAdmiral", fleetId: fleet.id, leaderId: e.target.value || null })}>
+            <option value="">No admiral</option>
+            {choices.map((l) => {
+              const busy = admiralFleet(state, l.id);
+              return (
+                <option key={l.id} value={l.id}>
+                  {l.name} – {rankTitle(state, l)}, {"★".repeat(l.skill)}
+                  {busy && busy.id !== fleet.id ? ` (leads ${busy.name})` : ""}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+      )}
+    </div>
   );
 }

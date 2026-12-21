@@ -36,6 +36,18 @@ const RANK_TITLES: Record<string, { titles: [string, string, string]; from?: str
   CHI: { titles: ["Lieutenant General", "General", "Generalissimo"] },
   FIN: { titles: ["Lieutenant General", "General", "Field Marshal"] },
 };
+/** Amiralernas gradnamn (admirals.ts). */
+const ADMIRAL_TITLES: typeof RANK_TITLES = {
+  GER: { titles: ["Vice Admiral", "Admiral", "Grand Admiral"] },
+  ENG: { titles: ["Vice-Admiral", "Admiral", "Admiral of the Fleet"] },
+  FRA: { titles: ["Vice Admiral", "Squadron Vice Admiral", "Admiral of the Fleet"] },
+  ITA: { titles: ["Division Admiral", "Squadron Admiral", "Grand Admiral"] },
+  SOV: { titles: ["Rear Admiral", "Vice Admiral", "Admiral of the Fleet"] },
+  USA: { titles: ["Vice Admiral", "Admiral", "Fleet Admiral"], from: "1944-12-15", before: ["Rear Admiral", "Vice Admiral", "Admiral"] },
+  JAP: { titles: ["Vice Admiral", "Admiral", "Marshal Admiral"] },
+  POL: { titles: ["Commodore", "Rear Admiral", "Vice Admiral"] },
+};
+const DEFAULT_ADMIRAL_TITLES: [string, string, string] = ["Vice Admiral", "Admiral", "Admiral of the Fleet"];
 /** Nationer som använder en annan nations gradnamn. */
 const RANK_SOURCE: Record<string, string> = { CAN: "ENG", AST: "ENG", NZL: "ENG", SAF: "ENG" };
 const DEFAULT_TITLES: [string, string, string] = ["Lieutenant General", "General", "Field Marshal"];
@@ -56,6 +68,13 @@ export const TRAIT_INFO: Record<LeaderTrait, { name: string; text: string }> = {
   organiser: { name: "Organiser", text: "Organisation recovers 25 % faster" },
   winter_specialist: { name: "Winter specialist", text: "+10 % fire and protection on mud, frozen and snowy ground" },
   night_fighter: { name: "Night fighter", text: "Halves the penalty for attacking in the dark" },
+  carrier_admiral: { name: "Carrier admiral", text: "+20 % carrier air strikes in battle" },
+  gunnery: { name: "Gunnery expert", text: "+10 % fire for battleships and cruisers" },
+  night_action: { name: "Night action", text: "No night penalty for guns; cruisers get the torpedo bonus at night" },
+  sea_wolf: { name: "Sea wolf", text: "+15 % for submarines in battle and against convoys" },
+  escort_commander: { name: "Escort commander", text: "+20 % escort strength against raiders" },
+  spotter: { name: "Spotter", text: "+20 % chance to find the enemy" },
+  amphibious: { name: "Amphibious expert", text: "A quarter less penalty for troops landing from this fleet" },
 };
 
 const ROUGH: Terrain[] = ["hills", "mountain", "forest", "jungle"];
@@ -146,9 +165,11 @@ export function leaderRank(state: GameState, l: Leader): Leader["rank"] {
 
 /** Gradnamnet för befälhavaren just nu, efter nationens system: "Field Marshal". */
 export function rankTitle(state: GameState, l: Leader): string {
-  const src = RANK_TITLES[l.nation] ? l.nation : RANK_SOURCE[l.nation];
-  const t = src ? RANK_TITLES[src]! : undefined;
-  const titles = !t ? DEFAULT_TITLES : t.from && t.before && today(state) < t.from ? t.before : t.titles;
+  const table = l.service === "navy" ? ADMIRAL_TITLES : RANK_TITLES;
+  const src = table[l.nation] ? l.nation : RANK_SOURCE[l.nation];
+  const t = src ? table[src] : undefined;
+  const fallback = l.service === "navy" ? DEFAULT_ADMIRAL_TITLES : DEFAULT_TITLES;
+  const titles = !t ? fallback : t.from && t.before && today(state) < t.from ? t.before : t.titles;
   return titles[leaderRank(state, l) - 1]!;
 }
 
@@ -308,7 +329,7 @@ export function setArmyLeader(state: GameState, issuer: NationTag, armyId: strin
     return null;
   }
   const l = state.leaders?.[leaderId];
-  if (!l || l.nation !== issuer) return "Unknown general";
+  if (!l || l.nation !== issuer || (l.service ?? "army") !== "army") return "Unknown general";
   if (!leaderAvailable(state, l)) return `${l.name} is not available (${leaderUnavailableReason(state, l)})`;
   for (const other of Object.values(state.armies ?? {})) if (other.leader === leaderId) delete other.leader;
   a.leader = leaderId;
@@ -318,7 +339,7 @@ export function setArmyLeader(state: GameState, issuer: NationTag, armyId: strin
 /** Nationens generaler som är tillgängliga, bäst först. */
 export function availableLeaders(state: GameState, tag: NationTag): Leader[] {
   return Object.values(state.leaders ?? {})
-    .filter((l) => l.nation === tag && leaderAvailable(state, l))
+    .filter((l) => l.nation === tag && (l.service ?? "army") === "army" && leaderAvailable(state, l))
     .sort((a, b) => leaderRank(state, b) - leaderRank(state, a) || b.skill - a.skill || a.name.localeCompare(b.name));
 }
 

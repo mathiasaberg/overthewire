@@ -345,6 +345,14 @@ Flottan byggs i steg (se `plan/design-flotta-flyg.md`). Alla fem stegen är klar
 - **AI-nationer** delar varje månad upp sina divisioner väst–öst mellan sina skickligaste generaler.
 - Enhetskortet och enhetsvyn visar armé, general och bonus; stridsvyn visar generalerna på båda sidor.
 
+### Amiraler
+
+- **77 historiska amiraler** för 17 nationer (`packages/data/admirals.yaml`) med samma tjänstetid, perioder och befordringar som generalerna: Raeder avsatt januari 1943 och Dönitz storamiral samma dag, Lütjens stupad maj 1941, Yamamoto april 1943, Nimitz från december 1941, Kimmel avsatt efter Pearl Harbor, Horton tar över Western Approaches 1942.
+- **Flottpanelen** visar flottans amiral och har en Admiral-väljare (en amiral som leder en annan flotta flyttas). Graden visas med nationens namn: *Grand Admiral*, *Admiral of the Fleet*, *Fleet Admiral* (USA från december 1944), *Admiral of the Fleet* (Sovjet) osv.
+- **Bonus i sjöslag:** +5 % eld och skydd per skicklighetsnivå. Egenskaper: *Gunnery* (+10 % eld för slagskepp och kryssare), *Carrier admiral* (+20 % för hangarfartygens anfall), *Night action* (nattstrid utan kanonstraff, kryssarna anfaller som jagare), *Sea wolf* (+15 % för ubåtar i slag och mot konvojer), *Escort commander* (+20 % konvojeskort), *Spotter* (+20 % upptäckt), *Amphibious* (en fjärdedel mindre straff vid landstigning från flottan), *Organiser* (organisationen återhämtar sig 25 % snabbare).
+- **Befälsgräns:** eskaderchef 6, flottchef 12 och flottbefälhavare 30 fartyg. Fler späds bonusen ut.
+- **AI-nationer** sätter varje månad sina skickligaste amiraler på de största flottorna.
+
 ## Fred och annektering
 
 Klicka på ett land under "At war with" i diplomatifönstret (N) och välj *Negotiate peace* för att förhandla fred.

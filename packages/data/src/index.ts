@@ -145,7 +145,15 @@ function fleetsFrom(setups: FleetSetup[], shipTypes: ShipTypeData[]): Record<str
 
 export function loadLeaders(): LeaderData[] {
   try {
-    return LeaderSchema.array().parse(parseYaml(readFileSync(join(ROOT, "leaders.yaml"), "utf8")) ?? []);
+    // Generaler och amiraler (admirals.yaml; vapenslaget sätts till navy om det saknas).
+    const army = LeaderSchema.array().parse(parseYaml(readFileSync(join(ROOT, "leaders.yaml"), "utf8")) ?? []);
+    let navy: LeaderData[] = [];
+    try {
+      navy = LeaderSchema.array().parse(parseYaml(readFileSync(join(ROOT, "admirals.yaml"), "utf8")) ?? []).map((l) => ({ ...l, service: l.service ?? "navy" }));
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+    }
+    return [...army, ...navy];
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw err;

@@ -17,6 +17,7 @@
  * - **Återhämtning:** organisation +2/h i vänlig hamn, +0,5/h till sjöss utanför strid.
  *   Reparation i vänlig marinbas: styrka +2 % + 0,3 % per basnivå och dag.
  */
+import { admiralDetection, admiralFire, admiralNightAction, admiralOrgRecovery, admiralProtection } from "./admirals.js";
 import { daylight, NIGHT_GUNS, NIGHT_SEA_DETECT, NIGHT_TORPEDO } from "./daylight.js";
 import { surpriseFactor } from "./intel.js";
 import { stormAt } from "./weather.js";
@@ -95,7 +96,7 @@ export function detectChance(state: GameState, a: Fleet, b: Fleet): number {
   // Storm i zonen halverar upptäckten (weather.ts).
   // Mörker halverar också upptäckten (daylight.ts).
   const light = daylight(state, a.location);
-  return Math.min(DETECT_MAX, (det * vis) / DETECT_DIVISOR) * (stormAt(state, a.location) ? 0.5 : 1) * (1 - (1 - NIGHT_SEA_DETECT) * (1 - light));
+  return Math.min(DETECT_MAX, ((det * vis) / DETECT_DIVISOR) * admiralDetection(state, a)) * (stormAt(state, a.location) ? 0.5 : 1) * (1 - (1 - NIGHT_SEA_DETECT) * (1 - light));
 }
 
 /** Vill flottan `a` ta strid med `b` när den upptäcker den? */
@@ -143,6 +144,8 @@ function pickTarget(state: GameState, targets: Ship[], weights: number[], total:
 function fire(state: GameState, shooters: Fleet[], targets: Fleet[], dmg: Map<Ship, { str: number; org: number }>, carrierAir = false): number {
   const ships = targets.flatMap(live);
   if (ships.length === 0) return 0;
+  const fleetOf = new Map<Ship, Fleet>();
+  for (const t of targets) for (const s of live(t)) fleetOf.set(s, t);
   const weights = ships.map((s) => Math.max(1, shipTypeOf(state, s)?.visibility ?? 10));
   const total = weights.reduce((a, b) => a + b, 0);
   let sum = 0;
@@ -151,6 +154,7 @@ function fire(state: GameState, shooters: Fleet[], targets: Fleet[], dmg: Map<Sh
   // Natt: torpeder (jagare, ubåtar) bättre, kanoner sämre.
   const dark = 1 - (shooters[0] ? daylight(state, shooters[0].location) : 1);
   for (const f of shooters) {
+    const nightAction = dark > 0 && admiralNightAction(state, f);
     for (const s of live(f)) {
       const t = shipTypeOf(state, s);
       if (!t) continue;
@@ -161,10 +165,15 @@ function fire(state: GameState, shooters: Fleet[], targets: Fleet[], dmg: Map<Sh
       if (base <= 0) continue;
       const ready = 0.4 + (0.6 * s.org) / t.maxOrg;
       const exp = 1 + (s.experience ?? 0) / 200;
-      const night = dark > 0 ? 1 + ((t.role === "screen" || t.role === "submarine" ? NIGHT_TORPEDO : NIGHT_GUNS) - 1) * dark : 1;
-      const shot = base * (s.strength / 100) * ready * exp * surprise * night * (0.5 + nextRandom(state));
+      // Amiral med nattstrid: inga sämre kanoner, och kryssarna får torpedbonusen.
+      const torpedo = t.role === "screen" || t.role === "submarine" || (nightAction && t.role === "cruiser");
+      const nightMod = torpedo ? NIGHT_TORPEDO : nightAction ? 1 : NIGHT_GUNS;
+      const night = dark > 0 ? 1 + (nightMod - 1) * dark : 1;
+      const admiral = admiralFire(state, f, t.role, carrierAir);
+      const shot = base * (s.strength / 100) * ready * exp * surprise * night * admiral * (0.5 + nextRandom(state));
       sum += shot;
-      const def = Math.max(1, tt.seaDefense);
+      const tf = fleetOf.get(target);
+      const def = Math.max(1, tt.seaDefense) * (tf ? admiralProtection(state, tf) : 1);
       const d = dmg.get(target) ?? { str: 0, org: 0 };
       d.str += (shot * SEA_STRENGTH_DAMAGE) / def;
       d.org += (shot * SEA_ORG_DAMAGE) / def;
@@ -335,7 +344,7 @@ export function recoverShips(state: GameState) {
     const port = inFriendlyPort(state, f);
     if (port || f.path.length === 0) f.retreating = undefined;
     if (inSeaBattle(state, f)) continue;
-    const rate = port ? SHIP_ORG_PORT : SHIP_ORG_SEA;
+    const rate = (port ? SHIP_ORG_PORT : SHIP_ORG_SEA) * admiralOrgRecovery(state, f);
     for (const s of f.ships) s.org = Math.min(maxOrgOf(state, s), s.org + rate);
   }
 }

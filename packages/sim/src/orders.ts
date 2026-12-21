@@ -28,6 +28,7 @@ import { findPath, pathHours } from "./pathfinding.js";
 import { proposePeace, respondPeace } from "./peace.js";
 import { consumerBlocker, setConsumerShare } from "./dissent.js";
 import { movePolicy, policyBlocker } from "./policy.js";
+import { setFleetAdmiral } from "./admirals.js";
 import { cancelProduction, economyOf, prioritizeProduction, queueBrigade, queueBuilding, queueProduction, setSupplyTarget } from "./production.js";
 import { setMobilization } from "./manpower.js";
 import { cancelTrade, proposeTrade, TRADE_PRICE } from "./trade.js";
@@ -53,6 +54,7 @@ export type Order =
   | { type: "setSupplyTarget"; days: number }
   | { type: "setConsumerGoods"; share: number }
   | { type: "setPolicy"; slider: PolicySlider; dir: number }
+  | { type: "setFleetAdmiral"; fleetId: string; leaderId: string | null }
   | { type: "proposeTrade"; partner: NationTag; resource: Resource; amount: number; buy: boolean; /** Bara mellan spelare: IC per dag (0 = gåva); standard marknadspris. */ price?: number; /** Byteshandel: betala med en annan råvara. */ payResource?: Resource; payAmount?: number }
   | { type: "cancelTrade"; tradeId: string }
   | { type: "joinFaction"; faction: string }
@@ -276,6 +278,10 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
   }
   if (order.type === "setSupplyTarget") {
     const err = setSupplyTarget(state, issuer, order.days);
+    return err ? { ok: false, reason: err } : { ok: true };
+  }
+  if (order.type === "setFleetAdmiral") {
+    const err = setFleetAdmiral(state, issuer, order.fleetId, order.leaderId);
     return err ? { ok: false, reason: err } : { ok: true };
   }
   if (order.type === "setPolicy") {

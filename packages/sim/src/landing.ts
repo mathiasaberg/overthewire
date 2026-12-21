@@ -15,6 +15,7 @@
  * - En transportflotta som förlorar fartyg i sjöslag förlorar lasten som inte längre får plats.
  *   Medan trupper landstiger kan flottan inte segla iväg.
  */
+import { admiralLanding } from "./admirals.js";
 import { stormAt } from "./weather.js";
 import { atWar, hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
@@ -44,7 +45,9 @@ export function fleetCapacity(state: GameState, f: Fleet): number {
 
 export function amphibiousFactor(state: GameState, u: Unit): number {
   // Landstigningsdoktriner (landing) gör anfallet från havet starkare (högst full eld).
-  const base = state.unitTypes[u.type]?.symbol === "mountain" ? AMPHIBIOUS_FACTOR_MOUNTAIN : AMPHIBIOUS_FACTOR;
+  let base = state.unitTypes[u.type]?.symbol === "mountain" ? AMPHIBIOUS_FACTOR_MOUNTAIN : AMPHIBIOUS_FACTOR;
+  // Amiral med landstigningsvana: en fjärdedel mindre straff (admirals.ts).
+  if (admiralLanding(state, u.landing?.fleet)) base += (1 - base) * 0.25;
   return Math.min(1, base * techFactor(state, u.owner, "landing"));
 }
 

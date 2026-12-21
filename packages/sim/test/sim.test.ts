@@ -10,6 +10,10 @@ import { dailyCooperation, militaryAI } from "../src/cooperation.js";
 import { economyView, initPublicBuildings, knownBuildingsAt, rememberBuildings, researchView } from "../src/intel.js";
 import { hasAccess } from "../src/diplomacy.js";
 import {
+  admiralFire,
+  admiralProtection,
+  availableAdmirals,
+  fleetCommandFactor,
   applyOrder,
   battleReport,
   statsOf,
@@ -1673,6 +1677,41 @@ describe("flottan: grund", () => {
     ]);
     return s;
   }
+
+  it("amiraler: order, eldbonus, gräns för flottans storlek, grader och AI", () => {
+    const s = navalState();
+    const f = Object.values(s.fleets!)[0]!;
+    s.leaders = {
+      rae: { id: "rae", nation: "GER", name: "Erich Raeder", rank: 3, skill: 4, traits: ["organiser"], service: "navy" },
+      lut: { id: "lut", nation: "GER", name: "Günther Lütjens", rank: 1, skill: 2, traits: ["gunnery"], service: "navy", periods: [{ until: "1939-09-03", reason: "fell" }] },
+      gud: { id: "gud", nation: "GER", name: "Heinz Guderian", rank: 2, skill: 5, traits: [] },
+    };
+    expect(applyOrder(s, "GER", { type: "setFleetAdmiral", fleetId: f.id, leaderId: "gud" }).ok).toBe(false); // general
+    expect(applyOrder(s, "POL", { type: "setFleetAdmiral", fleetId: f.id, leaderId: "rae" }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "setFleetAdmiral", fleetId: f.id, leaderId: "lut" }).ok).toBe(true);
+    expect(admiralFire(s, f, "capital", false)).toBeCloseTo(1 + 0.1 + 0.1, 5); // skicklighet 2 + artilleri
+    expect(admiralFire(s, f, "screen", false)).toBeCloseTo(1.1, 5);
+    // Över gränsen (6 fartyg för eskaderchefen) späds bonusen ut.
+    for (let i = 0; i < 10; i++) f.ships.push({ id: `x${i}`, type: "destroyer", name: `Z${i}`, strength: 100, org: 30 });
+    expect(fleetCommandFactor(s, f)).toBeCloseTo(0.5, 5);
+    expect(admiralProtection(s, f)).toBeCloseTo(1.05, 5);
+    expect(rankTitle(s, s.leaders.rae!)).toBe("Grand Admiral");
+    expect(availableAdmirals(s, "GER").map((l) => l.id)).toEqual(["rae", "lut"]);
+    // Lütjens stupar: flottan blir utan amiral.
+    s.humanNations = ["POL"];
+    s.settings = { historicalAI: true };
+    s.wars = [["GER", "POL"]]; // stupad gäller bara i krig
+    const rae = s.leaders.rae!;
+    delete s.leaders.rae; // annars byter AI:n redan första timmen
+    const events = run(s, 3 * 24);
+    expect(f.admiral).not.toBe("lut");
+    expect(events.some((e) => e.type === "leaderLost" && e.leader === "lut")).toBe(true);
+    // AI:n sätter sin bästa amiral på flottan.
+    s.leaders.rae = rae;
+    s.tick = 30 * 24;
+    run(s, 2);
+    expect(f.admiral).toBe("rae");
+  });
 
   it("patrull i hamn går ut mot en fiende som upptäcks i zonen utanför", () => {
     const s = navalState();
