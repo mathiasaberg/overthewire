@@ -81,6 +81,11 @@ import {
   industryOf,
   economyOf,
   TRADE_PRICE,
+  modelLabel,
+  genericModelLabel,
+  unitModelLabel,
+  techNationalName,
+  brigadeModelLabel,
   consumerDemand,
   CONSUMER_DISSENT,
   CONSUMER_RELIEF,
@@ -2882,5 +2887,47 @@ describe("konsumtionsvaror och missnöje", () => {
     s.provinces.y!.controller = "POL";
     run(s, 24);
     expect(s.provinces.y!.resistance).toBeUndefined();
+  });
+});
+
+describe("nationella modellnamn", () => {
+  function named() {
+    const s = makeState();
+    s.nations.CAN = { tag: "CAN", name: "Canada", color: "#a33" };
+    s.technologies = {
+      inf36: { id: "inf36", name: "Infantry 1936", area: "infantry", year: 1936, days: 5, requires: [], model: true, effects: [{ units: ["infantry"], soft_attack: 50 }] },
+      inf39: { id: "inf39", name: "Infantry 1939", area: "infantry", year: 1939, days: 5, requires: ["inf36"], model: true, effects: [{ units: ["infantry"], soft_attack: 50 }] },
+      at40: { id: "art_at_1940", name: "Anti-Tank Guns 1940", area: "artillery", year: 1940, days: 5, requires: [], effects: [{ brigades: ["anti_tank"], hard_attack: 1 }] },
+    } as GameState["technologies"];
+    s.modelNames = {
+      sources: { CAN: "ENG" },
+      names: { infantry: { inf39: { GER: "Kar98k", ENG: "No. 4 Rifle" } }, anti_tank: { art_at_1940: { GER: "5 cm PaK 38" } } },
+    };
+    s.research = { GER: { done: ["inf36", "inf39", "art_at_1940"], active: [], queue: [], progress: {} } };
+    return s;
+  }
+
+  it("ägarens namn, namnkällan och det generiska namnet", () => {
+    const s = named();
+    expect(modelLabel(s, "infantry", 2, "GER")).toBe("Kar98k");
+    expect(modelLabel(s, "infantry", 2, "CAN")).toBe("No. 4 Rifle"); // Kanada lånar brittiska namn
+    expect(modelLabel(s, "infantry", 2, "POL")).toBe("Infantry 1939");
+    expect(modelLabel(s, "infantry", 1, "GER")).toBe("Infantry 1936");
+    expect(genericModelLabel(s, "infantry", 2)).toBe("Infantry 1939");
+    const u = addUnit(s, "u", "GER", "a");
+    u.model = 2;
+    expect(unitModelLabel(s, u)).toBe("Kar98k");
+    // En utlånad division behåller långivarens namn.
+    u.owner = "POL";
+    u.lentFrom = "GER";
+    expect(unitModelLabel(s, u)).toBe("Kar98k");
+    expect(techNationalName(s, "inf39", "GER")).toBe("Kar98k");
+    expect(techNationalName(s, "inf36", "GER")).toBeNull();
+  });
+
+  it("brigader får namnet på den senaste framforskade tekniken", () => {
+    const s = named();
+    expect(brigadeModelLabel(s, "GER", "anti_tank")).toBe("5 cm PaK 38");
+    expect(brigadeModelLabel(s, "POL", "anti_tank")).toBeNull();
   });
 });

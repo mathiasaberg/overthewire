@@ -878,6 +878,12 @@ export interface SeaBattle {
   fire: { attackers: number; defenders: number };
 }
 
+/** Nationella modellnamn: typ -> modellteknik -> nation -> namn; `sources` lånar en annan nations namn. */
+export interface ModelNames {
+  sources: Record<NationTag, NationTag>;
+  names: Record<string, Record<string, Record<NationTag, string>>>;
+}
+
 /** Egenskaper hos en general (se leaders.ts). */
 export type LeaderTrait = "panzer_leader" | "offensive_doctrine" | "defensive_doctrine" | "mountaineer" | "organiser";
 
@@ -932,6 +938,8 @@ export interface GameState {
   brigadeTypes?: Record<BrigadeTypeId, BrigadeType>;
   /** Teknikträdet (se research.ts). */
   technologies?: Record<string, Technology>;
+  /** Nationella modellnamn (model_names.yaml, se research.ts modelLabel). */
+  modelNames?: ModelNames;
   /** Forskning per nation. */
   research?: Record<NationTag, NationResearch>;
   units: Record<UnitId, Unit>;

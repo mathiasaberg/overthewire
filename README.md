@@ -115,6 +115,7 @@ Nationer utan mänsklig spelare styrs av en enkel AI (`packages/sim/src/ai.ts`).
 ## Enheter och strid
 
 - **Generation:** egna och allierades divisioner, fartyg och flygflottiljer visar ett märke med romersk siffra (I för grundmodellen, II för den första modelltekniken och så vidare, som i HoI2) i listor och vyer. Titeln visar modellens namn (t.ex. "Battleship 1936"); rött märke = äldre än nationens senaste modell. Divisionslistan visar också modellnamnet under divisionens namn.
+- **Nationella modellnamn:** modellerna heter som de historiska, efter ägaren: *Panzer V Panther Ausf. D* och *T-34/76 obr. 1943* i stället för *Medium Tank 1943*, *Bf 109 E Emil*, *Spitfire Mk I*, *Bismarck class*, *Type VIIC*, *Ju 87 B Stuka* (populärnamn där de finns). Över 600 namn för de nio stora nationerna och Rumänien, Ungern, Finland, Sverige och Slovakien finns i `packages/data/model_names.yaml` (byggs av `tools/models/build_model_names.py` ur `plan/design-modeller.md`). Samväldet lånar brittiska namn, Manchukuo japanska och Slovakien tyska; andra nationer och infanteriet har de generiska namnen. Brigader visar namnet på den senaste framforskade tekniken (*5 cm PaK 38*). Utlånade divisioner behåller långivarens namn. Det generiska namnet står i tooltipen; produktionskön och forskningsfönstret visar också de nationella namnen.
 
 Stridsmodellen liknar HoI2 (se `plan/design-enheter-strid.md` i projektet):
 

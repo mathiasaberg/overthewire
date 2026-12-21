@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { WebSocketServer } from "ws";
-import { checkScenario, createInitialState, loadScenario } from "@otw/data";
+import { checkScenario, createInitialState, loadModelNames, loadScenario } from "@otw/data";
 import { ClientMessageSchema, encode } from "@otw/protocol";
 import type { GameState } from "@otw/sim";
 import { Match, type Connection } from "./match.js";
@@ -54,6 +54,9 @@ if (LOAD) {
       if (food) p.resources = { ...(p.resources ?? {}), food };
     }
   }
+  // Modellnamnen är statiska data: alltid de aktuella (äldre sparfiler saknar dem).
+  const names = loadModelNames();
+  if (names) state.modelNames = names;
   console.log(`Laddade sparfil ${LOAD} (${save.savedAt})`);
 } else {
   const loaded = loadScenario(SCENARIO);

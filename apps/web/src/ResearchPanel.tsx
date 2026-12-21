@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import {
+  techNationalName,
   daysLeft,
   describeEffect,
   exclusiveChoice,
@@ -280,7 +281,7 @@ export function ResearchPanel({
                       style={{ left: p.x, top: p.y, width: BOX_W, height: BOX_H }}
                       onClick={() => setPicked(t.id)}
                       onDoubleClick={() => st === "available" && slots > 0 && onOrder({ type: "queueResearch", tech: t.id })}
-                      title={`${t.name} (${t.year})${t.description ? ` – ${t.description}` : ""}`}
+                      title={`${t.name} (${t.year})${techNationalName(state, t.id, you) ? ` – ${techNationalName(state, t.id, you)}` : ""}${t.description ? ` – ${t.description}` : ""}`}
                     >
                       <span className="tnname">{t.name}</span>
                       {(st === "active" || (st === "queued" && prog > 0)) && (
@@ -345,6 +346,7 @@ function TechDetails({
       <h3>
         {tech.name} {!tech.name.includes(String(tech.year)) && <span className="techyear">{tech.year}</span>}
       </h3>
+      {techNationalName(state, tech.id, you) && <div className="technational">{techNationalName(state, tech.id, you)}</div>}
       <div className="icsub">
         {TECH_AREA_NAMES[tech.area]}
         {tech.line ? ` · ${tech.line}` : ""} ·{" "}

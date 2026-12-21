@@ -1,0 +1,783 @@
+# Nationella modellnamn (genereras av tools/models/build_model_names.py ur plan/design-modeller.md).
+# typ -> modellteknik -> nation -> namn. Nationer utan namn får det generiska ("Medium Tank 1943").
+# sources: nationer som lånar en annan nations namn.
+names:
+  anti_tank:
+    art_at_1940:
+      ENG: 2-pounder
+      FRA: 47 mm SA mle 1937
+      GER: 5 cm PaK 38
+      ITA: 47/32 mod. 39
+      JAP: Type 1 47 mm
+      SOV: 57 mm ZiS-2
+      USA: 37 mm M3
+    art_at_1942:
+      CHI: 37 mm M3
+      ENG: 6-pounder
+      FRA: 57 mm M1
+      GER: 7.5 cm PaK 40
+      ITA: 90/53
+      JAP: Type 1 47 mm
+      ROM: TACAM R-2
+      SOV: 45 mm M-42
+      USA: 57 mm M1
+    art_at_1944:
+      ENG: 17-pounder
+      FRA: M10 Wolverine
+      GER: 8.8 cm PaK 43
+      SOV: 100 mm BS-3
+      USA: M10 Wolverine
+    art_at_guns_1938:
+      CHI: 3.7 cm PaK 36
+      ENG: 2-pounder
+      FRA: 25 mm SA-L mle 1934
+      GER: 3.7 cm PaK 36
+      ITA: 47/32 mod. 35
+      JAP: Type 94 37 mm
+      POL: 37 mm wz. 36
+      SOV: 45 mm 53-K
+      USA: 37 mm M3
+  armor:
+    arm_medium_1938:
+      ENG: Cruiser Mk IV (A13)
+      FRA: SOMUA S35
+      GER: Panzer III Ausf. E
+      ITA: M11/39
+      JAP: Type 97 Chi-Ha
+      SOV: T-28
+      USA: M2 Medium
+    arm_medium_1940:
+      ENG: Matilda II Queen of the Desert
+      FRA: SOMUA S40
+      GER: Panzer III Ausf. H
+      ITA: M13/40
+      JAP: Type 97 Shinhoto Chi-Ha
+      SOV: T-34/76 obr. 1940
+      USA: M3 Lee
+    arm_medium_1941:
+      ENG: Crusader Mk III
+      FRA: M3 Lee
+      GER: Panzer IV Ausf. F2
+      HUN: 40M Turán I
+      ITA: M14/41
+      JAP: Type 1 Chi-He
+      SOV: T-34/76 obr. 1942
+      SWE: Strv m/42
+      USA: M4 Sherman
+    arm_medium_1943:
+      CHI: M4A4 Sherman
+      ENG: Cromwell
+      FIN: T-34
+      FRA: M4A2 Sherman
+      GER: Panzer V Panther Ausf. D
+      HUN: 41M Turán II
+      ITA: M15/42
+      JAP: Type 3 Chi-Nu
+      SOV: T-34/76 obr. 1943
+      USA: M4A3 (76) W Sherman
+    arm_medium_1945:
+      CHI: M4A4 Sherman
+      ENG: Comet
+      FRA: M4A1 Sherman
+      GER: Panzer V Panther Ausf. G
+      ITA: Sahariano
+      JAP: Type 4 Chi-To
+      SOV: T-34-85
+      USA: M26 Pershing
+    arm_medium_1947:
+      ENG: Centurion
+      FRA: AMX 50
+      GER: E-50
+      JAP: Type 5 Chi-Ri
+      SOV: T-54
+      USA: M46 Patton
+  artillery:
+    art_model_1936:
+      CHI: Bofors 75 mm
+      ENG: 18/25-pounder
+      FRA: 75 mm mle 1897
+      GER: 10.5 cm leFH 18
+      ITA: 75/27 mod. 06
+      JAP: Type 38 75 mm
+      POL: 75 mm wz. 1897
+      SOV: 76 mm F-22
+      USA: 75 mm M1897
+    art_model_1939:
+      ENG: 25-pounder
+      FRA: 105 mm L mle 1936
+      GER: 15 cm sFH 18
+      ITA: 75/18 mod. 35
+      JAP: Type 91 10 cm
+      POL: 100 mm wz. 14/19P
+      SOV: 122 mm M-30
+      USA: 105 mm M2A1
+    art_model_1941:
+      ENG: 5.5-inch gun
+      FRA: 25-pounder
+      GER: 10 cm K 18
+      ITA: 149/19 mod. 37
+      JAP: Type 96 15 cm
+      SOV: 76 mm ZiS-3
+      USA: 155 mm M1
+    art_model_1943:
+      CHI: 75 mm M1A1
+      ENG: 7.2-inch howitzer
+      FRA: 105 mm M2A1
+      GER: 10.5 cm leFH 18M
+      ITA: 75/32 mod. 37
+      JAP: Type 4 15 cm
+      SOV: 152 mm D-1
+      USA: 8-inch M1
+    art_model_1945:
+      ENG: 25-pounder Mk 3
+      GER: 10.5 cm leFH 43
+      SOV: 100 mm BS-3
+      USA: 155 mm Long Tom
+  battlecruiser:
+    bb_model_1936:
+      ENG: Renown class
+      FRA: Dunkerque class
+      GER: Scharnhorst class
+      JAP: Kongō class
+    bb_model_1939:
+      GER: O class
+      JAP: B-65
+      SOV: Kronshtadt
+      USA: Alaska class
+    bb_model_1941:
+      GER: O class
+      JAP: B-65
+      SOV: Kronshtadt
+      USA: Alaska class
+    bb_model_1944:
+      USA: Alaska class
+  battleship:
+    bb_model_1936:
+      ENG: Nelson class
+      FRA: Dunkerque class
+      GER: Scharnhorst class
+      ITA: Conte di Cavour (rebuilt)
+      JAP: Nagato class
+      SOV: Gangut class
+      USA: Colorado class
+    bb_model_1939:
+      ENG: King George V class
+      FRA: Richelieu class
+      GER: Bismarck class
+      ITA: Littorio class
+      JAP: Yamato class
+      SOV: Sovetsky Soyuz
+      USA: North Carolina class
+    bb_model_1941:
+      ENG: Lion class
+      FRA: Alsace class
+      GER: H-39 class
+      ITA: Impero (Littorio)
+      JAP: Yamato class
+      SOV: Sovetsky Soyuz
+      USA: South Dakota class
+    bb_model_1944:
+      ENG: Vanguard
+      GER: H-44 class
+      JAP: Super Yamato
+      USA: Iowa class
+  carrier:
+    cv_model_1936:
+      ENG: Ark Royal
+      FRA: Béarn
+      GER: Graf Zeppelin
+      JAP: Sōryū
+      USA: Yorktown class
+    cv_model_1939:
+      ENG: Illustrious class
+      FRA: Joffre class
+      GER: Graf Zeppelin
+      JAP: Shōkaku class
+      USA: Wasp
+    cv_model_1941:
+      ENG: Implacable class
+      GER: Flugzeugträger B
+      ITA: Aquila
+      JAP: Taihō
+      SOV: Project 71
+      USA: Essex class
+    cv_model_1943:
+      ENG: Colossus class
+      JAP: Unryū class
+      USA: Essex class (long hull)
+    cv_model_1945:
+      ENG: Malta class
+      JAP: Shinano
+      USA: Midway class
+  cas:
+    cas_model_1936:
+      CHI: Vultee V-11
+      ENG: Hawker Hind
+      FRA: Loire-Nieuport LN.401
+      GER: Ju 87 A Stuka
+      ITA: Ba.65 Nibbio
+      JAP: D1A "Susie"
+      POL: PZL.23 Karaś
+      SOV: R-Z
+      USA: A-17 Nomad
+    cas_model_1939:
+      ENG: Blackburn Skua
+      FRA: Breguet 693
+      GER: Ju 87 B Stuka
+      ITA: Ju 87 Picchiatello
+      JAP: D3A "Val"
+      POL: PZL.46 Sum
+      SOV: Su-2
+      USA: SBD Dauntless
+    cas_model_1942:
+      ENG: Hurricane Mk IID Tankbuster
+      GER: Ju 87 D Stuka
+      ITA: Re.2002 Ariete
+      JAP: D4Y Suisei
+      SOV: Il-2M Shturmovik
+      SWE: Saab 17
+      USA: A-36 Apache
+    cas_model_1944:
+      ENG: Typhoon Mk IB Tiffy
+      FRA: P-47D Thunderbolt
+      GER: Fw 190 F-8
+      JAP: Ki-102b "Randy"
+      SOV: Il-10 Shturmovik
+      USA: P-47D Thunderbolt
+  destroyer:
+    dd_model_1936:
+      ENG: Tribal class
+      FRA: Le Fantasque class
+      GER: Type 1934
+      ITA: Maestrale class
+      JAP: Hatsuharu class
+      POL: Grom class
+      SOV: Gnevny (Project 7)
+      USA: Mahan class
+    dd_model_1939:
+      ENG: J class
+      FRA: Le Hardi class
+      GER: Type 1936
+      ITA: Soldati class
+      JAP: Kagerō class
+      POL: Grom class
+      SOV: Storozhevoy (Project 7U)
+      USA: Gleaves class
+    dd_model_1942:
+      ENG: O class
+      GER: Type 1936A (Narvik)
+      ITA: Soldati class (2nd series)
+      JAP: Yūgumo class
+      SOV: Ognevoy (Project 30)
+      USA: Fletcher class
+    dd_model_1944:
+      ENG: Battle class
+      GER: Type 1936B
+      ITA: Comandanti Medaglie d'Oro
+      JAP: Matsu class
+      SOV: Skoryy (Project 30bis)
+      USA: Allen M. Sumner class
+  fighter:
+    ftr_model_1936:
+      CHI: Curtiss Hawk III
+      ENG: Gloster Gladiator
+      FIN: Fokker D.XXI
+      FRA: D.510
+      GER: Bf 109 B
+      ITA: CR.32
+      JAP: A5M "Claude"
+      POL: P.11c
+      ROM: P.11f
+      SLK: Avia B-534
+      SOV: I-16 Type 10 Ishak
+      SWE: Gladiator J 8
+      USA: P-35
+    ftr_model_1939:
+      CHI: I-16 Ishak
+      ENG: Spitfire Mk I
+      FIN: Brewster Buffalo
+      FRA: D.520
+      GER: Bf 109 E Emil
+      HUN: CR.42 Falco
+      ITA: G.50 Freccia
+      JAP: A6M2 Zero
+      POL: P.24
+      SOV: I-16 Type 24 Ishak
+      USA: P-40 Warhawk
+    ftr_model_1941:
+      CHI: P-40 Flying Tiger
+      ENG: Spitfire Mk V
+      FRA: Hurricane Mk II
+      GER: Bf 109 F Friedrich
+      HUN: Re.2000 Héja
+      ITA: C.202 Folgore
+      JAP: Ki-43 Hayabusa
+      POL: PZL.50 Jastrząb
+      ROM: IAR 80
+      SLK: Bf 109 E
+      SOV: Yak-1
+      USA: P-40E Warhawk
+    ftr_model_1943:
+      CHI: P-40N Warhawk
+      ENG: Spitfire Mk IX
+      FIN: Bf 109 G
+      FRA: Spitfire Mk IX
+      GER: Fw 190 A-8 Würger
+      ITA: C.205 Veltro
+      JAP: Ki-84 Hayate
+      ROM: IAR 81C
+      SOV: La-5FN
+      SWE: FFVS J 22
+      USA: P-51 Mustang
+    ftr_model_1944:
+      ENG: Gloster Meteor
+      FRA: SO 6000 Triton
+      GER: Me 262 Schwalbe
+      JAP: Kikka
+      SOV: Yak-15
+      USA: P-80 Shooting Star
+    ftr_model_1947:
+      ENG: Hawker P.1052
+      GER: Ta 183 Huckebein
+      SOV: MiG-15
+      USA: F-86 Sabre
+  heavy_armor:
+    arm_heavy_1940:
+      ENG: Matilda II Queen of the Desert
+      FRA: Char B1 bis
+      GER: Neubaufahrzeug
+      JAP: Type 95 Heavy Tank
+      SOV: KV-1
+      USA: M6
+    arm_heavy_1942:
+      ENG: Churchill Mk III
+      FRA: Char B1 ter
+      GER: Panzer VI Tiger
+      ITA: P26/40
+      JAP: O-I
+      SOV: KV-1S
+      USA: M6 Heavy
+    arm_heavy_1944:
+      ENG: Churchill Mk VII
+      FRA: ARL 44
+      GER: Panzer VI Tiger II Königstiger
+      SOV: IS-2
+      USA: M26 Pershing
+    arm_heavy_1946:
+      ENG: Tortoise
+      FRA: AMX 50
+      GER: Maus
+      SOV: IS-3
+      USA: T29
+  heavy_cruiser:
+    ca_model_1936:
+      ENG: County class
+      FRA: Suffren class
+      GER: Deutschland class
+      ITA: Zara class
+      JAP: Takao class
+      SOV: Kirov class
+      USA: New Orleans class
+    ca_model_1939:
+      ENG: Surrey class
+      FRA: Algérie
+      GER: Admiral Hipper class
+      ITA: Bolzano
+      JAP: Mogami class
+      SOV: Petropavlovsk (ex-Lützow)
+      USA: Wichita
+    ca_model_1942:
+      GER: P class
+      JAP: Tone class
+      USA: Baltimore class
+    ca_model_1944:
+      JAP: Ibuki
+      USA: Oregon City class
+  heavy_fighter:
+    hf_model_1938:
+      ENG: Blenheim Mk IF
+      FRA: Potez 631
+      GER: Bf 110 C Zerstörer
+      ITA: Ba.88 Lince
+      JAP: Ki-45 Toryu
+      POL: PZL.38 Wilk
+      USA: YFM-1 Airacuda
+    hf_model_1941:
+      ENG: Beaufighter Mk IF
+      GER: Bf 110 F
+      JAP: Ki-45 Toryu
+      SOV: Pe-3
+      USA: P-38 Lightning
+    hf_model_1944:
+      ENG: Mosquito FB VI
+      FRA: Mosquito
+      GER: Me 410 B Hornisse
+      JAP: J1N Gekko
+      USA: P-61 Black Widow
+  light_armor:
+    arm_light_1936:
+      CHI: Vickers 6-ton
+      ENG: Light Tank Mk VIB
+      FIN: Vickers 6-ton
+      FRA: Renault R35
+      GER: Panzer I Ausf. B
+      HUN: 38M Toldi
+      ITA: L3/35
+      JAP: Type 95 Ha-Go
+      POL: TKS
+      ROM: R-1
+      SOV: T-26 obr. 1933
+      SWE: Strv m/38
+      USA: M2A2
+    arm_light_1938:
+      CHI: T-26
+      ENG: Light Tank Mk VIC
+      FRA: Hotchkiss H39
+      GER: Panzer II Ausf. C
+      HUN: 38M Toldi
+      ITA: L3/38
+      JAP: Type 97 Te-Ke
+      POL: 7TP
+      ROM: R-2
+      SLK: LT vz. 38
+      SOV: BT-7
+      SWE: Strv m/38
+      USA: M2A4
+    arm_light_1940:
+      ENG: Tetrarch
+      FRA: AMX 40
+      GER: Panzer 38(t)
+      HUN: 38M Toldi II
+      ITA: L6/40
+      JAP: Type 98 Ke-Ni
+      POL: 10TP
+      ROM: R-2
+      SLK: LT vz. 38
+      SOV: T-40
+      SWE: Strv m/40
+      USA: M3 Stuart
+    arm_light_1942:
+      CHI: M3A3 Stuart
+      ENG: Stuart Honey
+      FRA: M3 Stuart
+      GER: Panzer II Ausf. L Luchs
+      ITA: AB 41
+      JAP: Type 2 Ke-To
+      SOV: T-70
+      USA: M5 Stuart
+    arm_light_1944:
+      CHI: M5A1 Stuart
+      ENG: Chaffee (M24)
+      FRA: M5A1 Stuart
+      GER: Aufklärer 38(t)
+      ITA: AB 43
+      JAP: Type 4 Ke-Nu
+      SOV: T-80
+      USA: M24 Chaffee
+  light_cruiser:
+    cl_model_1936:
+      ENG: Leander class
+      FRA: La Galissonnière class
+      GER: Leipzig class
+      ITA: Duca degli Abruzzi class
+      JAP: Sendai class
+      SOV: Krasny Kavkaz
+      USA: Brooklyn class
+    cl_model_1939:
+      ENG: Dido class
+      FRA: De Grasse
+      GER: M class
+      ITA: Capitani Romani class
+      JAP: Agano class
+      SOV: Chapayev class
+      USA: Atlanta class
+    cl_model_1942:
+      ENG: Fiji class
+      ITA: Capitani Romani class
+      JAP: Agano class
+      SOV: Chapayev class
+      USA: Cleveland class
+    cl_model_1944:
+      ENG: Minotaur class
+      JAP: Ōyodo
+      SOV: Sverdlov class
+      USA: Fargo class
+  mechanized:
+    mech_model_1939:
+      ENG: Universal Carrier
+      FRA: Lorraine 37L
+      GER: Sd.Kfz. 251 Hanomag
+      JAP: Type 1 Ho-Ha
+      USA: M2 Half-track
+    mech_model_1941:
+      ENG: M3 Half-track
+      FRA: M3 Half-track
+      GER: Sd.Kfz. 251/1 Ausf. C Hanomag
+      JAP: Type 1 Ho-Ha
+      SOV: M3 Half-track
+      USA: M3 Half-track
+    mech_model_1943:
+      ENG: Kangaroo
+      FRA: M3 Half-track
+      GER: Sd.Kfz. 251/1 Ausf. D Hanomag
+      JAP: Type 1 Ho-Ki
+      SOV: M3 Half-track
+      USA: M3A1 Half-track
+    mech_model_1945:
+      ENG: Kangaroo
+      GER: Kätzchen
+      SOV: BTR-152
+      USA: M44 APC
+  motorized:
+    mot_model_1936:
+      ENG: Morris CS8
+      FRA: Laffly S20
+      GER: Krupp Protze
+      ITA: Fiat 626
+      JAP: Type 94 truck
+      SOV: GAZ-AA
+      USA: Dodge VC
+    mot_model_1939:
+      ENG: Bedford OY
+      FRA: Renault AGR
+      GER: Opel Blitz
+      ITA: Lancia 3Ro
+      JAP: Isuzu Type 97
+      SOV: ZiS-5
+      USA: GMC CCKW Jimmy
+    mot_model_1941:
+      ENG: Universal Carrier
+      FRA: Bedford
+      GER: Opel Blitz 4×4
+      ITA: SPA Dovunque 35
+      JAP: Type 1 truck
+      SOV: Studebaker US6
+      USA: GMC CCKW Jimmy
+    mot_model_1943:
+      ENG: Universal Carrier Mk II
+      FRA: GMC
+      GER: Raupenschlepper Ost
+      ITA: Autoblindo AB 43
+      SOV: Studebaker US6
+      USA: M8 Greyhound
+    mot_model_1945:
+      ENG: Kangaroo
+      USA: M39 Armored Utility Vehicle
+  naval_bomber:
+    nav_bomber_model_1936:
+      ENG: Vickers Vildebeest
+      FRA: Latécoère 298
+      GER: He 59
+      ITA: SM.81 Pipistrello
+      JAP: B5N "Kate"
+      SOV: R-5T
+      USA: TBD Devastator
+    nav_bomber_model_1939:
+      ENG: Bristol Beaufort
+      FRA: Bloch MB.175T
+      GER: He 115
+      ITA: SM.79 Sparviero (torpedo)
+      JAP: G3M2 "Nell"
+      SOV: DB-3T
+      USA: PBY Catalina
+    nav_bomber_model_1942:
+      ENG: Beaufighter TF X Torbeau
+      GER: Ju 88 A-4/Torp
+      ITA: SM.84
+      JAP: G4M2 "Betty"
+      SOV: Il-4T
+      USA: TBF Avenger
+    nav_bomber_model_1944:
+      ENG: Mosquito FB XVIII Tsetse
+      GER: Ju 188 E
+      JAP: P1Y Ginga
+      SOV: A-20G Boston
+      USA: TBM-3 Avenger
+  rocket_artillery:
+    art_rockets_1941:
+      ENG: Z Battery
+      GER: 15 cm Nebelwerfer 41
+      SOV: BM-13 Katyusha
+      USA: 4.5-inch M8
+    art_rockets_1943:
+      ENG: Land Mattress
+      GER: 21 cm Nebelwerfer 42
+      JAP: Type 4 20 cm
+      SOV: BM-13N Katyusha
+      USA: T27 Xylophone
+    art_rockets_1945:
+      ENG: Land Mattress
+      GER: Panzerwerfer 42
+      JAP: Type 4 20 cm
+      SOV: BM-31-12 Andryusha
+      USA: T34 Calliope
+  sp_artillery:
+    art_self_propelled_1941:
+      ENG: Bishop
+      GER: StuG III Ausf. B
+      ITA: Semovente 75/18
+      JAP: Type 1 Ho-Ni I
+      SOV: ZiS-30
+      USA: M7 Priest
+    art_sp_1943:
+      ENG: Sexton
+      FRA: M7 Priest
+      GER: Wespe
+      HUN: 44M Zrínyi
+      ITA: Semovente 75/46
+      JAP: Type 4 Ho-Ro
+      SOV: SU-152 Zveroboy
+      USA: M12 King Kong
+    art_sp_1945:
+      ENG: Sexton II
+      GER: Grille
+      ITA: Semovente 149/40
+      JAP: Type 4 Ho-Ro
+      SOV: ISU-152 Zveroboy
+      USA: M40 Big Shot
+  strategic:
+    str_model_1939:
+      ENG: Whitley Mk V
+      FRA: Farman F.222
+      GER: Do 19
+      SOV: TB-3
+      USA: B-17C Flying Fortress
+    str_model_1941:
+      ENG: Short Stirling
+      GER: Fw 200 C Condor
+      JAP: G4M1 "Betty"
+      SOV: Pe-8
+      USA: B-24 Liberator
+    str_model_1942:
+      ENG: Lancaster
+      FRA: Halifax
+      GER: He 177 A Greif
+      ITA: Piaggio P.108B
+      JAP: Ki-49 Donryu
+      SOV: Pe-8
+      USA: B-17F Flying Fortress
+    str_model_1944:
+      ENG: Avro Lincoln
+      GER: Me 264 Amerikabomber
+      JAP: G8N Renzan
+      SOV: Tu-4
+      USA: B-29 Superfortress
+  submarine:
+    ss_model_1936:
+      ENG: S class
+      FRA: Redoutable class
+      GER: Type VIIA
+      ITA: Perla class
+      JAP: KD6 (Kaidai)
+      POL: Orzeł class
+      SOV: Shchuka class
+      USA: Salmon class
+    ss_model_1939:
+      ENG: T class
+      FRA: Minerve class
+      GER: Type VIIC
+      ITA: Marcello class
+      JAP: Type B1
+      POL: Orzeł class
+      SOV: S class
+      USA: Tambor class
+    ss_model_1941:
+      ENG: U class
+      GER: Type IXC
+      ITA: Acciaio class
+      JAP: Type KD7
+      SOV: K class
+      USA: Gato class
+    ss_model_1943:
+      ENG: S class (Group 3)
+      GER: Type VIIC/41
+      ITA: Flutto class
+      JAP: Type B2
+      SOV: S class (IX-bis)
+      USA: Balao class
+    ss_model_1945:
+      ENG: A class
+      GER: Type XXI
+      JAP: I-201 class (Sentaka)
+      SOV: Project 613
+      USA: Tench class
+  tactical:
+    tac_model_1936:
+      CHI: Martin 139
+      ENG: Fairey Battle
+      FRA: Bloch MB.210
+      GER: Do 17 E Fliegender Bleistift
+      ITA: SM.79 Sparviero
+      JAP: G3M "Nell"
+      POL: PZL.37 Łoś
+      SOV: SB
+      USA: B-18 Bolo
+    tac_model_1939:
+      CHI: SB
+      ENG: Blenheim Mk IV
+      FRA: LeO 451
+      GER: He 111 H
+      ITA: BR.20 Cicogna
+      JAP: Ki-21 "Sally"
+      POL: PZL.37B Łoś
+      ROM: JRS-79B
+      SOV: Il-4 (DB-3F)
+      USA: A-20 Havoc
+    tac_model_1941:
+      ENG: Wellington Mk III Wimpy
+      FRA: Martin Maryland
+      GER: Ju 88 A-4
+      ITA: Cant Z.1007 Alcione
+      JAP: Ki-48 "Lily"
+      SOV: Pe-2 Peshka
+      USA: B-25 Mitchell
+    tac_model_1943:
+      CHI: B-25
+      ENG: Mosquito B IV Wooden Wonder
+      FRA: B-26 Marauder
+      GER: Ju 188
+      ITA: Cant Z.1018 Leone
+      JAP: Ki-67 Hiryu
+      SOV: Tu-2
+      SWE: Saab 18
+      USA: A-26 Invader
+    tac_model_1945:
+      ENG: Canberra
+      GER: Ar 234 B Blitz
+      SOV: Il-28
+      USA: B-45 Tornado
+  transport:
+    tp_model_1936:
+      ENG: Troopships
+      GER: Seetransporter
+      JAP: Daihatsu
+      USA: Transports (AP)
+    tp_model_1941:
+      ENG: LST (2)
+      GER: Marinefährprahm
+      ITA: MZ landing craft
+      JAP: Type 1 transport
+      USA: LST
+  transport_plane:
+    tra_model_1936:
+      ENG: Bristol Bombay
+      FRA: Bloch MB.220
+      GER: Ju 52/3m Tante Ju
+      ITA: SM.81 Pipistrello
+      JAP: Ki-34 "Thora"
+      SOV: TB-3
+      USA: C-33
+    tra_model_1941:
+      ENG: Dakota
+      GER: Me 323 Gigant
+      ITA: SM.82 Marsupiale
+      JAP: Ki-57 "Topsy"
+      SOV: Li-2
+      USA: C-47 Skytrain
+sources:
+  AST: ENG
+  CAN: ENG
+  MAN: JAP
+  NZL: ENG
+  SAF: ENG
+  SLK: GER

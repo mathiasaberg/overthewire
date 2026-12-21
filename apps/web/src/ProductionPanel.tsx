@@ -2,6 +2,8 @@ import { planeSpriteUrl, shipSpriteUrl } from "./shipSprites.js";
 import { useState } from "react";
 import {
   buildBlocker,
+  modelName,
+  nationModel,
   buildCost,
   itemCost,
   techFactor,
@@ -67,6 +69,11 @@ export function ProductionPanel({
   const unused = econ?.unused ?? ic;
   const pct = (x: number) => `${ic > 0 ? (100 * x) / ic : 0}%`;
   const where = deployLocation(state, you);
+  // Det nationella namnet för vår senaste modell av typen, om det finns ("Panzer V Panther Ausf. D").
+  const nationalLabel = (type: string) => {
+    const level = nationModel(state, you, type);
+    return level > 0 && modelName(state, type, level, you) !== modelName(state, type, level) ? modelName(state, type, level, you) : null;
+  };
   const types = Object.values(state.unitTypes).sort((a, b) => buildCost(state, a.id, you).cost - buildCost(state, b.id, you).cost);
   const queue = econ?.queue ?? [];
   const manpower = econ?.manpower ?? 0;
@@ -245,6 +252,7 @@ export function ProductionPanel({
                     : q.attachTo
                     ? `${b?.name ?? q.type} for ${state.units[q.attachTo]?.name ?? "a lost division"}`
                     : `${t?.name ?? q.type}${b ? ` + ${b.name.replace(/ Brigade$/, "")}` : ""}`}
+                  {!q.building && !q.attachTo && nationalLabel(q.type) && <span className="qmodel"> – {nationalLabel(q.type)}</span>}
                 </span>
                 <span className="qbar">
                   <span style={{ width: `${Math.min(100, (100 * q.progress) / cost)}%` }} />

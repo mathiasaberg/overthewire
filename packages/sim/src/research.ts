@@ -324,16 +324,33 @@ export function modelOf(state: GameState, x: { owner?: NationTag; type: string; 
 }
 
 /** Namnet på modellen (t.ex. "Infantry 1941"), eller null för grundmodellen. */
-export function modelName(state: GameState, typeId: string, level: number): string | null {
+export function modelName(state: GameState, typeId: string, level: number, owner?: NationTag): string | null {
   if (level <= 0) return null;
-  return modelChain(state, typeId)[level - 1]?.name ?? null;
+  const tech = modelChain(state, typeId)[level - 1];
+  if (!tech) return null;
+  return (owner && nationalName(state, typeId, tech.id, owner)) || tech.name;
+}
+
+/** Det nationella namnet för en modellteknik, om ägaren (eller dess namnkälla) har ett. */
+export function nationalName(state: GameState, typeId: string, techId: string, owner: NationTag): string | null {
+  const per = state.modelNames?.names[typeId]?.[techId];
+  if (!per) return null;
+  return per[owner] ?? per[state.modelNames!.sources[owner] ?? ""] ?? null;
 }
 
 /**
- * Modellens namn för gränssnittet, alltid med en version: "Infantry 1939", eller för grundmodellen
- * (före den första modelltekniken i kedjan) t.ex. "Infantry (pre-1918)".
+ * Modellens namn för gränssnittet. Med ägare används det nationella namnet ("Panzer V Panther
+ * Ausf. D") om det finns, annars det generiska med version ("Medium Tank 1943"), eller för
+ * grundmodellen (före den första modelltekniken) t.ex. "Infantry (pre-1918)".
  */
-export function modelLabel(state: GameState, typeId: string, level: number): string {
+export function modelLabel(state: GameState, typeId: string, level: number, owner?: NationTag): string {
+  const named = modelName(state, typeId, level, owner);
+  if (named) return named;
+  return genericModelLabel(state, typeId, level);
+}
+
+/** Det generiska namnet med version, utan nationellt namn (för tooltips). */
+export function genericModelLabel(state: GameState, typeId: string, level: number): string {
   const named = modelName(state, typeId, level);
   if (named) return named;
   const type = state.unitTypes[typeId]?.name ?? state.shipTypes?.[typeId]?.name ?? state.airTypes?.[typeId]?.name ?? typeId;
@@ -342,8 +359,36 @@ export function modelLabel(state: GameState, typeId: string, level: number): str
 }
 
 /** En divisions, flottiljs eller flygflottiljs modellnamn (se modelLabel). */
-export function unitModelLabel(state: GameState, x: { owner?: NationTag; type: string; model?: number }): string {
-  return modelLabel(state, x.type, modelOf(state, x));
+export function unitModelLabel(state: GameState, x: { owner?: NationTag; type: string; model?: number; lentFrom?: NationTag }): string {
+  // En utlånad division behåller långivarens utrustning och därmed dess namn.
+  return modelLabel(state, x.type, modelOf(state, x), x.lentFrom ?? x.owner);
+}
+
+/** Nationella namn för en modellteknik hos ägaren (alla typer den gäller, t.ex. slagskepp och slagkryssare). */
+export function techNationalName(state: GameState, techId: string, owner: NationTag): string | null {
+  const out: string[] = [];
+  for (const type of Object.keys(state.modelNames?.names ?? {})) {
+    const n = nationalName(state, type, techId, owner);
+    if (n && !out.includes(n)) out.push(n);
+  }
+  return out.length ? out.join(" / ") : null;
+}
+
+/** Brigadernas modellkedjor: brigaderna har inga generationer, namnet följer den senaste tekniken. */
+export const BRIGADE_MODEL_CHAINS: Record<string, string[]> = {
+  artillery: ["art_model_1936", "art_model_1939", "art_model_1941", "art_model_1943", "art_model_1945"],
+  anti_tank: ["art_at_guns_1938", "art_at_1940", "art_at_1942", "art_at_1944"],
+  rocket_artillery: ["art_rockets_1941", "art_rockets_1943", "art_rockets_1945"],
+  sp_artillery: ["art_self_propelled_1941", "art_sp_1943", "art_sp_1945"],
+};
+
+/** Brigadens modellnamn för ägaren: det nationella namnet för den senaste framforskade tekniken i kedjan. */
+export function brigadeModelLabel(state: GameState, owner: NationTag, brigadeType: string): string | null {
+  const done = new Set(state.research?.[owner]?.done ?? []);
+  const chain = BRIGADE_MODEL_CHAINS[brigadeType] ?? [];
+  const tech = [...chain].reverse().find((t) => done.has(t));
+  if (!tech) return null;
+  return nationalName(state, brigadeType, tech, owner) ?? state.technologies?.[tech]?.name ?? null;
 }
 
 const modelCache = new WeakMap<object, Map<string, TechMods>>();

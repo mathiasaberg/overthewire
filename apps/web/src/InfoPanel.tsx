@@ -2,7 +2,7 @@ import { GenBadge } from "./generation.js";
 import { NationLink } from "./NationDialog.js";
 import { ArrivalPicker, tickLabel, type Arrival } from "./arrival.js";
 import { SYMBOL_NAMES, symbolOf, WeatherIcon } from "./weatherSymbols.js";
-import { unitModelLabel, modelOf, nationModel, canCommand, daylight, lightName, DISMANTLE_DAYS, distanceKm, evacuable, evacuationBlocker, gaugeMismatch, MIN_EVACUATION, partners, railCapacity, railUsed, recallBlocker, RESTART_DAYS, TRANSIT_LOSS,
+import { brigadeModelLabel, unitModelLabel, modelOf, nationModel, canCommand, daylight, lightName, DISMANTLE_DAYS, distanceKm, evacuable, evacuationBlocker, gaugeMismatch, MIN_EVACUATION, partners, railCapacity, railUsed, recallBlocker, RESTART_DAYS, TRANSIT_LOSS,
   CLIMATE_NAMES,
   GROUND_NAMES,
   groundAt,
@@ -80,7 +80,7 @@ function UnitCard({ state, you, unit, onDetails }: { state: GameState; you: Nati
           <div className="ucname">{unit.name}</div>
           <div className="ucsub">
             {type?.name ?? unit.type}
-            {brigade && <> · +{brigade.name}</>}
+            {brigade && <> · +{brigadeModelLabel(state, unit.owner, brigade.id) ?? brigade.name}</>}
           </div>
           {unit.lentFrom && <div className="ucsub dim">Expeditionary force from {state.nations[unit.lentFrom]?.name ?? unit.lentFrom}</div>}
           {unit.owner !== you && state.militaryControl?.[unit.owner] === you && <div className="ucsub dim">Under our military control</div>}
@@ -1022,7 +1022,7 @@ export function UnitChips({
                   <GenBadge state={state} you={you} owner={u.owner} type={u.type} model={u.model} />
                   {known ? u.name : (state.unitTypes[u.type]?.name ?? "Division")}
                   {known && brigade && (
-                    <span className="chipbrigade" title={brigade.name}>
+                    <span className="chipbrigade" title={`${brigade.name}${brigadeModelLabel(state, u.owner, brigade.id) ? ` – ${brigadeModelLabel(state, u.owner, brigade.id)}` : ""}`}>
                       {" "}
                       +{brigade.short}
                     </span>

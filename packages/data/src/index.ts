@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
+import type { ModelNames } from "@otw/sim";
 import {
   addWar,
   computeSupply,
@@ -91,6 +92,17 @@ export function loadTechnologies(): TechnologyData[] {
   }
 }
 
+/** Nationella modellnamn: typ -> modellteknik -> nation -> namn, och nationer som lånar andras namn. */
+export function loadModelNames(): ModelNames | undefined {
+  try {
+    const raw = parseYaml(readFileSync(join(ROOT, "model_names.yaml"), "utf8")) as ModelNames | null;
+    return raw ? { sources: raw.sources ?? {}, names: raw.names ?? {} } : undefined;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw err;
+  }
+}
+
 export function loadShipTypes(): ShipTypeData[] {
   try {
     return ShipTypeSchema.array().parse(JSON.parse(readFileSync(join(ROOT, "ship_types.json"), "utf8")));
@@ -151,6 +163,8 @@ export interface LoadedScenario {
   shipTypes?: ShipTypeData[];
   /** Flygplanstyper (gemensamma). */
   airTypes?: AirTypeData[];
+  /** Nationella modellnamn (gemensamma, model_names.yaml). */
+  modelNames?: ModelNames;
   events: EventData[];
   map: MapData;
   unitTypes: UnitTypeData[];
@@ -200,11 +214,12 @@ export function loadScenario(id: string): LoadedScenario {
     leaders: loadLeaders(),
     shipTypes: loadShipTypes(),
     airTypes: loadAirTypes(),
+    modelNames: loadModelNames(),
   };
 }
 
 /** Semantiska kontroller som Zod inte kan göra: referenser, symmetri osv. */
-export function checkScenario({ scenario, events, map, unitTypes, technologies = [], brigadeTypes = [], leaders = [], shipTypes = [], airTypes = [] }: LoadedScenario): string[] {
+export function checkScenario({ scenario, events, map, unitTypes, technologies = [], brigadeTypes = [], leaders = [], shipTypes = [], airTypes = [], modelNames }: LoadedScenario): string[] {
   const errors: string[] = [];
   const airIds = new Set(airTypes.map((t) => t.id));
   for (const w of scenario.wings) {
@@ -223,6 +238,18 @@ export function checkScenario({ scenario, events, map, unitTypes, technologies =
   }
   const brigadeIds = new Set(brigadeTypes.map((b) => b.id));
   const techIds = new Set(technologies.map((t) => t.id));
+  // Modellnamnen: kända typer och tekniker, och nationer som finns (eller lånas ut).
+  if (modelNames) {
+    const typeIds = new Set([...unitTypes.map((t) => t.id), ...shipTypes.map((t) => t.id), ...airTypes.map((t) => t.id), ...brigadeTypes.map((b) => b.id)]);
+    for (const [type, techs] of Object.entries(modelNames.names)) {
+      if (!typeIds.has(type)) errors.push(`modellnamn: okänd typ ${type}`);
+      for (const [tech, per] of Object.entries(techs)) {
+        if (!techIds.has(tech)) errors.push(`modellnamn ${type}: okänd teknik ${tech}`);
+        // Namnen är gemensamma för alla scenarier; nationer som saknas i just detta hoppas över.
+        for (const tag of Object.keys(per)) if (!/^[A-Z]{3}$/.test(tag)) errors.push(`modellnamn ${type}/${tech}: ogiltig nation ${tag}`);
+      }
+    }
+  }
   for (const t of unitTypes) {
     if (t.requires && !techIds.has(t.requires)) errors.push(`${t.id}: okänd teknik ${t.requires}`);
     for (const b of t.brigades ?? []) if (!brigadeIds.has(b)) errors.push(`${t.id}: okänd brigad ${b}`);
@@ -360,6 +387,7 @@ export function createInitialState({
   leaders = [],
   shipTypes = [],
   airTypes = [],
+  modelNames,
 }: LoadedScenario): GameState {
   const nations = Object.fromEntries(scenario.nations.map((n) => [n.tag, n]));
   const provinces: Record<string, Province> = {};
@@ -448,6 +476,7 @@ export function createInitialState({
     ...(leaders.some((l) => nations[l.nation])
       ? { leaders: Object.fromEntries(leaders.filter((l) => nations[l.nation]).map((l) => [l.id, { ...l, traits: [...l.traits] }])), armies: {} }
       : {}),
+    ...(modelNames ? { modelNames } : {}),
     ...(technologies.length > 0
       ? {
           technologies: Object.fromEntries(technologies.map((t) => [t.id, { ...t, requires: [...t.requires] }])),

@@ -1,6 +1,6 @@
 import { GenBadge } from "./generation.js";
 import { symbolOf, WeatherIcon } from "./weatherSymbols.js";
-import { allied, modelLabel, canCommand,
+import { allied, modelLabel, genericModelLabel, brigadeModelLabel, canCommand,
   weatherAt,
   modelName,
   modelOf,
@@ -172,7 +172,8 @@ export function UnitView({
       <h3>Brigade</h3>
       {brigade ? (
         <p className="prodnote">
-          <strong>{brigade.name}</strong> – {brigadeEffects(brigade)}
+          <strong>{brigade.name}</strong>
+          {brigadeModelLabel(state, u.owner, brigade.id) && <> ({brigadeModelLabel(state, u.owner, brigade.id)})</>} – {brigadeEffects(brigade)}
         </p>
       ) : pending ? (
         <p className="prodnote">{state.brigadeTypes?.[pending.type]?.name ?? pending.type} is being built for this division.</p>
@@ -482,14 +483,15 @@ export function ModelLine({ state, owner, x, you }: { state: GameState; owner: N
   if (you && owner !== you && !allied(state, you, owner)) return null;
   const level = modelOf(state, { owner, type: x.type, model: x.model });
   const latest = nationModel(state, owner, x.type);
-  const name = modelLabel(state, x.type, level);
+  const name = modelLabel(state, x.type, level, owner);
+  const generic = genericModelLabel(state, x.type, level);
   return (
-    <div className="ucsub modelline" title="Generation of equipment. New generations come from research; older units are upgraded gradually with IC.">
+    <div className="ucsub modelline" title={`${name !== generic ? `${generic}. ` : ""}Generation of equipment. New generations come from research; older units are upgraded gradually with IC.`}>
       {name}
       {level < latest && (
         <>
           {" "}
-          · <span className="lowsupply">upgrading to {modelName(state, x.type, latest)}</span>
+          · <span className="lowsupply">upgrading to {modelName(state, x.type, latest, owner)}</span>
           {(x.upgrade ?? 0) > 0 && ` (${Math.round((x.upgrade ?? 0) * 100)}%)`}
         </>
       )}

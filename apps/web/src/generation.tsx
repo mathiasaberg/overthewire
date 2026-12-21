@@ -1,4 +1,4 @@
-import { allied, modelOf, nationModel, unitModelLabel, type GameState, type NationTag } from "@otw/sim";
+import { allied, genericModelLabel, modelOf, nationModel, unitModelLabel, type GameState, type NationTag } from "@otw/sim";
 
 /** Romerska siffror för generationen (I, II, III …), som i HoI2. */
 export function roman(n: number): string {
@@ -17,7 +17,9 @@ export function GenBadge({ state, you, owner, type, model }: { state: GameState;
   if (owner !== you && !allied(state, you, owner)) return null;
   const level = modelOf(state, { owner, type, model });
   const old = level < nationModel(state, owner, type);
-  const label = unitModelLabel(state, { owner, type, model });
+  const national = unitModelLabel(state, { owner, type, model });
+  const generic = genericModelLabel(state, type, level);
+  const label = national !== generic ? `${national} – ${generic}` : generic;
   return (
     <span className={`genbadge${old ? " old" : ""}`} title={`${label}${old ? " – older than our latest model" : ""}`}>
       {roman(level + 1)}
