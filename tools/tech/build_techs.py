@@ -29,6 +29,88 @@ import yaml
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "packages", "data", "technologies.yaml")
 
+MODEL_DESC = {
+    'inf_model_1918': 'Great War rifle infantry: bolt-action rifles, heavy machine guns and light field guns.',
+    'inf_model_1936': 'Light machine guns at section level and modern mortars.',
+    'inf_model_1939': 'Standardised squad weapons and anti-tank guns at regiment level.',
+    'inf_model_1941': 'Submachine guns and semi-automatic rifles.',
+    'inf_model_1943': 'Hand-held anti-tank weapons and fast-firing machine guns.',
+    'inf_model_1945': 'Assault rifles and recoilless rifles.',
+    'inf_model_1947': 'Post-war infantry: assault rifles for all, radios down to platoon level.',
+    'mtn_model_1939': 'Specialised alpine equipment and training.',
+    'para_model_1938': 'Parachute troops. Unlocks paratrooper divisions.',
+    'mil_model_1944': 'Simple anti-tank weapons for second-line troops.',
+    'cav_model_1942': 'Cavalry-mechanised groups.',
+    'mot_model_1939': 'All-wheel-drive lorries.',
+    'mot_model_1943': 'Motorised infantry trained to fight with armour.',
+    'mech_model_1939': 'Armoured halftracks. Unlocks mechanized divisions.',
+    'arm_light_1936': 'Light tanks with machine guns and light cannon. Unlocks light armored divisions.',
+    'arm_light_1938': 'Better armour and 20–37 mm guns.',
+    'arm_light_1940': 'Fast light tanks.',
+    'arm_light_1942': 'Up-gunned light tanks and reconnaissance vehicles.',
+    'arm_light_1944': 'Late light tanks with medium-calibre guns.',
+    'arm_medium_1938': 'Medium tanks with turreted guns. Unlocks armored divisions.',
+    'arm_medium_1940': 'Sloped armour and 75–76 mm guns.',
+    'arm_medium_1941': 'Long-barrelled 75 mm guns.',
+    'arm_medium_1943': 'Heavy-medium tanks with high-velocity guns.',
+    'arm_medium_1945': 'Late-war medium tanks.',
+    'arm_medium_1947': 'The first main battle tanks.',
+    'arm_heavy_1940': 'Heavily armoured breakthrough tanks. Unlocks heavy armored divisions.',
+    'arm_heavy_1942': 'Heavy tanks with 88 mm-class guns.',
+    'arm_heavy_1944': 'Heavy tanks with 122 mm-class guns and thicker armour.',
+    'arm_heavy_1946': 'Post-war heavy tanks with well-sloped armour.',
+    'dd_model_1936': 'Modern fleet destroyers.',
+    'dd_model_1942': 'Destroyers and destroyer escorts built for convoy work.',
+    'dd_model_1944': 'Large destroyers with dual-purpose guns.',
+    'cl_model_1936': '6-inch-gun cruisers.',
+    'cl_model_1939': 'Anti-aircraft cruisers.',
+    'cl_model_1942': 'Wartime cruisers built in numbers.',
+    'ca_model_1936': 'Treaty cruisers with 8-inch guns.',
+    'ca_model_1939': 'Improved treaty cruisers.',
+    'ca_model_1942': 'Wartime heavy cruisers free of treaty limits.',
+    'ca_model_1944': 'Heavy cruisers with rapid-fire 8-inch guns.',
+    'bb_model_1936': 'Treaty battleships.',
+    'bb_model_1939': 'Fast battleships.',
+    'bb_model_1941': 'Super-battleships and heavy anti-aircraft batteries.',
+    'cv_model_1936': 'Purpose-built fleet carriers.',
+    'cv_model_1939': 'Larger air groups.',
+    'cv_model_1941': 'Armoured flight decks and large fleet carriers.',
+    'cv_model_1943': 'Fleet carriers in numbers, escort carriers.',
+    'cv_model_1945': 'Large carriers for heavier aircraft.',
+    'ss_model_1936': 'Ocean-going submarines.',
+    'ss_model_1939': 'Long-range attack submarines.',
+    'ss_model_1941': 'Long-range fleet submarines.',
+    'ss_model_1945': 'Fast and silent submerged: large batteries and streamlined hulls.',
+    'tp_model_1941': 'Mass-produced cargo ships and purpose-built landing ships.',
+    'ftr_model_1936': 'Monoplane fighters with retractable gear.',
+    'ftr_model_1939': 'Fast monoplane fighters with eight guns or cannon.',
+    'ftr_model_1941': 'Fighters with more powerful engines and heavier armament.',
+    'ftr_model_1943': 'Long-range fighters with high-altitude engines.',
+    'ftr_model_1944': 'The first jet fighters.',
+    'ftr_model_1947': 'Swept-wing jet fighters.',
+    'hf_model_1938': 'Twin-engined fighters.',
+    'hf_model_1941': 'Fast twin-engined fighters and night fighters.',
+    'hf_model_1944': 'Late twin-engined fighters.',
+    'cas_model_1936': 'Dive bombers.',
+    'cas_model_1939': 'Improved dive bombers and armoured attack prototypes.',
+    'cas_model_1942': 'Armoured ground-attack aircraft.',
+    'cas_model_1944': 'Fighter-bombers with rockets.',
+    'tac_model_1936': 'Monoplane medium bombers.',
+    'tac_model_1939': 'Fast medium bombers.',
+    'tac_model_1941': 'Twin-engined bombers built in numbers.',
+    'tac_model_1943': 'Fast bombers that outrun fighters.',
+    'tac_model_1945': 'The first jet bombers.',
+    'str_model_1939': 'Four-engined bombers.',
+    'str_model_1941': 'Heavy bombers built in numbers.',
+    'str_model_1942': 'Heavy bombers with large bomb loads.',
+    'str_model_1944': 'Very heavy bombers: pressurised, remote-controlled guns.',
+    'nav_bomber_model_1936': 'Torpedo bombers.',
+    'nav_bomber_model_1939': 'Long-range land-based torpedo bombers.',
+    'nav_bomber_model_1942': 'Heavier torpedo bombers with longer range.',
+    'tra_model_1936': 'Three-engined transports.',
+    'tra_model_1941': 'Twin-engined transports and gliders.',
+}
+
 T = []
 IDS = set()
 
@@ -45,6 +127,9 @@ def tech(id, name, area, year, line, effects, req=(), days=None, model=None, exc
     if exclusive:
         t["exclusive"] = exclusive
     t["effects"] = effects
+    # Modelltekniker beskrivs utan exempelmodeller: de nationella namnen finns i model_names.yaml.
+    if model and id in MODEL_DESC:
+        desc = MODEL_DESC[id]
     if desc:
         t["description"] = desc
     T.append(t)

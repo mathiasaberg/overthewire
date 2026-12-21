@@ -31,7 +31,7 @@
   model: true
   effects:
   - units: [infantry]
-  description: 'Great War rifle infantry: bolt-action rifles, Maxim guns and light field guns.'
+  description: 'Great War rifle infantry: bolt-action rifles, heavy machine guns and light field guns.'
 - id: inf_model_1936
   name: Infantry 1936
   area: infantry
@@ -44,7 +44,7 @@
   - units: [infantry]
     soft_attack: 8
     defense: 6
-  description: Light machine guns at section level (MG 34, Bren), modern mortars.
+  description: Light machine guns at section level and modern mortars.
 - id: inf_model_1939
   name: Infantry 1939
   area: infantry
@@ -58,7 +58,7 @@
     soft_attack: 8
     defense: 6
     hard_attack: 10
-  description: Standardised squad weapons, 37 mm anti-tank guns at regiment level.
+  description: Standardised squad weapons and anti-tank guns at regiment level.
 - id: inf_model_1941
   name: Infantry 1941
   area: infantry
@@ -71,7 +71,7 @@
   - units: [infantry]
     soft_attack: 10
     defense: 6
-  description: Submachine guns (MP 40, PPSh-41) and semi-automatic rifles (M1 Garand).
+  description: Submachine guns and semi-automatic rifles.
 - id: inf_model_1943
   name: Infantry 1943
   area: infantry
@@ -85,7 +85,7 @@
     soft_attack: 8
     hard_attack: 40
     defense: 8
-  description: Hand-held anti-tank weapons (Bazooka, Panzerfaust, PIAT) and the MG 42.
+  description: Hand-held anti-tank weapons and fast-firing machine guns.
 - id: inf_model_1945
   name: Infantry 1945
   area: infantry
@@ -99,7 +99,7 @@
     soft_attack: 12
     hard_attack: 15
     defense: 6
-  description: Assault rifles (StG 44) and recoilless rifles.
+  description: Assault rifles and recoilless rifles.
 - id: inf_model_1947
   name: Infantry 1947
   area: infantry
@@ -113,7 +113,7 @@
     soft_attack: 10
     defense: 8
     org: 3
-  description: 'Post-war infantry: AK-47, radios down to platoon level.'
+  description: 'Post-war infantry: assault rifles for all, radios down to platoon level.'
 - id: mtn_model_1936
   name: Mountain Infantry 1936
   area: infantry
@@ -140,7 +140,7 @@
     soft_attack: 8
     defense: 8
     speed: 5
-  description: Specialised alpine equipment and training (Gebirgsjäger, Alpini).
+  description: Specialised alpine equipment and training.
 - id: mtn_model_1941
   name: Mountain Infantry 1941
   area: infantry
@@ -192,7 +192,7 @@
   effects:
   - units: [paratrooper]
     org: 5
-  description: Parachute troops (Fallschirmjäger, VDV). Unlocks paratrooper divisions.
+  description: Parachute troops. Unlocks paratrooper divisions.
 - id: para_model_1941
   name: Airborne Infantry 1941
   area: infantry
@@ -258,7 +258,7 @@
     soft_attack: 6
     hard_attack: 30
     defense: 8
-  description: Volkssturm-style anti-tank weapons for second-line troops.
+  description: Simple anti-tank weapons for second-line troops.
 - id: cav_model_1918
   name: Cavalry 1918
   area: infantry
@@ -307,7 +307,7 @@
   - units: [cavalry]
     soft_attack: 8
     defense: 6
-  description: Cavalry-mechanised groups (Soviet KMG).
+  description: Cavalry-mechanised groups.
 - id: mot_model_1936
   name: Motorized Infantry 1936
   area: infantry
@@ -333,7 +333,7 @@
   - units: [motorized]
     soft_attack: 8
     defense: 6
-  description: All-wheel-drive lorries (Opel Blitz, GMC CCKW).
+  description: All-wheel-drive lorries.
 - id: mot_model_1941
   name: Motorized Infantry 1941
   area: infantry
@@ -361,7 +361,7 @@
     soft_attack: 8
     hard_attack: 30
     defense: 6
-  description: Panzergrenadier-style motorised infantry.
+  description: Motorised infantry trained to fight with armour.
 - id: mot_model_1945
   name: Motorized Infantry 1945
   area: infantry
@@ -386,7 +386,7 @@
   effects:
   - units: [mechanized]
     org: 3
-  description: Armoured halftracks (Sd.Kfz. 251, M3). Unlocks mechanized divisions.
+  description: Armoured halftracks. Unlocks mechanized divisions.
 - id: mech_model_1941
   name: Mechanized Infantry 1941
   area: infantry
@@ -483,7 +483,7 @@
   effects:
   - units: [light_armor]
     org: 3
-  description: Light tanks (Panzer II, T-26, Vickers Mk VI). Unlocks light armored divisions.
+  description: Light tanks with machine guns and light cannon. Unlocks light armored divisions.
 - id: arm_light_1938
   name: Light Tank 1938
   area: armor
@@ -497,7 +497,7 @@
     soft_attack: 10
     hard_attack: 10
     defense: 8
-  description: Better armour and 20–37 mm guns (Panzer 38(t), BT-7).
+  description: Better armour and 20–37 mm guns.
 - id: arm_light_1940
   name: Light Tank 1940
   area: armor
@@ -512,7 +512,7 @@
     hard_attack: 12
     defense: 8
     speed: 5
-  description: Fast light tanks (M3 Stuart, T-60).
+  description: Fast light tanks.
 - id: arm_light_1942
   name: Light Tank 1942
   area: armor
@@ -526,7 +526,7 @@
     soft_attack: 8
     hard_attack: 12
     defense: 10
-  description: Up-gunned light tanks and recce vehicles (T-70, Luchs).
+  description: Up-gunned light tanks and reconnaissance vehicles.
 - id: arm_light_1944
   name: Light Tank 1944
   area: armor
@@ -541,7 +541,7 @@
     hard_attack: 15
     defense: 10
     speed: 5
-  description: Late light tanks (M24 Chaffee).
+  description: Late light tanks with medium-calibre guns.
 - id: arm_medium_1938
   name: Medium Tank 1938
   area: armor
@@ -552,7 +552,7 @@
   effects:
   - units: [armor]
     org: 3
-  description: Medium tanks with turreted guns (Panzer III, Panzer IV, Somua S35). Unlocks armored divisions.
+  description: Medium tanks with turreted guns. Unlocks armored divisions.
 - id: arm_medium_1940
   name: Medium Tank 1940
   area: armor
@@ -567,7 +567,7 @@
     hard_attack: 12
     defense: 10
     toughness: 8
-  description: Sloped armour and the 76 mm gun (T-34 model 1940).
+  description: Sloped armour and 75–76 mm guns.
 - id: arm_medium_1941
   name: Medium Tank 1941
   area: armor
@@ -581,7 +581,7 @@
     soft_attack: 8
     hard_attack: 12
     defense: 8
-  description: Long 75 mm guns (Panzer IV F2, M4 Sherman).
+  description: Long-barrelled 75 mm guns.
 - id: arm_medium_1943
   name: Medium Tank 1943
   area: armor
@@ -596,7 +596,7 @@
     hard_attack: 18
     defense: 12
     toughness: 10
-  description: 'Panther and T-34-85: heavy-medium tanks.'
+  description: Heavy-medium tanks with high-velocity guns.
 - id: arm_medium_1945
   name: Medium Tank 1945
   area: armor
@@ -611,7 +611,7 @@
     hard_attack: 15
     defense: 10
     speed: 5
-  description: Late-war mediums (T-44, M26 Pershing).
+  description: Late-war medium tanks.
 - id: arm_medium_1947
   name: Main Battle Tank
   area: armor
@@ -626,7 +626,7 @@
     hard_attack: 18
     defense: 12
     toughness: 10
-  description: First main battle tanks (Centurion, T-54).
+  description: The first main battle tanks.
 - id: arm_heavy_1940
   name: Heavy Tank 1940
   area: armor
@@ -638,7 +638,7 @@
   effects:
   - units: [heavy_armor]
     org: 3
-  description: Breakthrough tanks (KV-1, Char B1). Unlocks heavy armored divisions.
+  description: Heavily armoured breakthrough tanks. Unlocks heavy armored divisions.
 - id: arm_heavy_1942
   name: Heavy Tank 1942
   area: armor
@@ -653,7 +653,7 @@
     hard_attack: 15
     defense: 12
     toughness: 12
-  description: Tiger I with the 88 mm gun.
+  description: Heavy tanks with 88 mm-class guns.
 - id: arm_heavy_1944
   name: Heavy Tank 1944
   area: armor
@@ -668,7 +668,7 @@
     hard_attack: 15
     defense: 12
     toughness: 12
-  description: IS-2 and Tiger II.
+  description: Heavy tanks with 122 mm-class guns and thicker armour.
 - id: arm_heavy_1946
   name: Heavy Tank 1946
   area: armor
@@ -683,7 +683,7 @@
     hard_attack: 12
     defense: 12
     toughness: 10
-  description: IS-3 with its pike nose.
+  description: Post-war heavy tanks with well-sloped armour.
 - id: arm_suspension_1937
   name: Torsion Bar Suspension
   area: armor
@@ -1036,7 +1036,7 @@
     sea_attack: 10
     sub_attack: 10
     aa: 10
-  description: Modern fleet destroyers (Tribal, Fubuki).
+  description: Modern fleet destroyers.
 - id: dd_model_1939
   name: Destroyer 1939
   area: naval
@@ -1064,7 +1064,7 @@
     sub_attack: 15
     aa: 20
     detection: 10
-  description: Destroyers and destroyer escorts built for convoy work (Fletcher).
+  description: Destroyers and destroyer escorts built for convoy work.
 - id: dd_model_1944
   name: Destroyer 1944
   area: naval
@@ -1078,7 +1078,7 @@
     sea_attack: 10
     sub_attack: 15
     aa: 20
-  description: Large destroyers with dual-purpose guns (Gearing, Battle class).
+  description: Large destroyers with dual-purpose guns.
 - id: cl_model_1936
   name: Light Cruiser 1936
   area: naval
@@ -1090,7 +1090,7 @@
   - ships: [light_cruiser]
     sea_attack: 10
     aa: 10
-  description: 6-inch-gun cruisers (Southampton, Mogami as built).
+  description: 6-inch-gun cruisers.
 - id: cl_model_1939
   name: Light Cruiser 1939
   area: naval
@@ -1103,7 +1103,7 @@
   - ships: [light_cruiser]
     aa: 20
     sea_defense: 10
-  description: Anti-aircraft cruisers (Dido, Atlanta).
+  description: Anti-aircraft cruisers.
 - id: cl_model_1942
   name: Light Cruiser 1942
   area: naval
@@ -1117,7 +1117,7 @@
     sea_attack: 10
     aa: 15
     sea_defense: 10
-  description: Wartime cruisers (Cleveland).
+  description: Wartime cruisers built in numbers.
 - id: cl_model_1944
   name: Light Cruiser 1944
   area: naval
@@ -1142,7 +1142,7 @@
   - ships: [heavy_cruiser]
     sea_attack: 10
     sea_defense: 10
-  description: Treaty cruisers (Admiral Hipper, Takao).
+  description: Treaty cruisers with 8-inch guns.
 - id: ca_model_1939
   name: Heavy Cruiser 1939
   area: naval
@@ -1155,7 +1155,7 @@
   - ships: [heavy_cruiser]
     sea_attack: 10
     aa: 15
-  description: Improved treaty cruisers (Wichita).
+  description: Improved treaty cruisers.
 - id: ca_model_1942
   name: Heavy Cruiser 1942
   area: naval
@@ -1168,7 +1168,7 @@
   - ships: [heavy_cruiser]
     sea_defense: 15
     aa: 15
-  description: Baltimore class.
+  description: Wartime heavy cruisers free of treaty limits.
 - id: ca_model_1944
   name: Heavy Cruiser 1944
   area: naval
@@ -1181,7 +1181,7 @@
   - ships: [heavy_cruiser]
     sea_attack: 10
     sea_defense: 10
-  description: Des Moines-class rapid-fire 8-inch guns.
+  description: Heavy cruisers with rapid-fire 8-inch guns.
 - id: bb_model_1936
   name: Battleship 1936
   area: naval
@@ -1193,7 +1193,7 @@
   - ships: [battleship, battlecruiser]
     sea_attack: 8
     sea_defense: 8
-  description: Treaty battleships (King George V, North Carolina).
+  description: Treaty battleships.
 - id: bb_model_1939
   name: Battleship 1939
   area: naval
@@ -1207,7 +1207,7 @@
     sea_attack: 10
     sea_defense: 10
     speed: 10
-  description: Fast battleships (Bismarck, Iowa).
+  description: Fast battleships.
 - id: bb_model_1941
   name: Battleship 1941
   area: naval
@@ -1221,7 +1221,7 @@
     sea_attack: 10
     sea_defense: 10
     aa: 20
-  description: Super-battleships (Yamato) and heavy AA batteries.
+  description: Super-battleships and heavy anti-aircraft batteries.
 - id: bb_model_1944
   name: Battleship 1944
   area: naval
@@ -1246,7 +1246,7 @@
   - ships: [carrier]
     sea_attack: 10
     aa: 10
-  description: Purpose-built carriers (Ark Royal, Yorktown, Soryu).
+  description: Purpose-built fleet carriers.
 - id: cv_model_1939
   name: Carrier 1939
   area: naval
@@ -1259,7 +1259,7 @@
   - ships: [carrier]
     sea_attack: 15
     sea_defense: 10
-  description: Larger air groups (Shokaku).
+  description: Larger air groups.
 - id: cv_model_1941
   name: Carrier 1941
   area: naval
@@ -1273,7 +1273,7 @@
     sea_attack: 15
     aa: 15
     sea_defense: 10
-  description: Armoured flight decks (Illustrious) and fleet carriers (Essex).
+  description: Armoured flight decks and large fleet carriers.
 - id: cv_model_1943
   name: Carrier 1943
   area: naval
@@ -1286,7 +1286,7 @@
   - ships: [carrier]
     sea_attack: 15
     aa: 20
-  description: Essex class in numbers, escort carriers.
+  description: Fleet carriers in numbers, escort carriers.
 - id: cv_model_1945
   name: Carrier 1945
   area: naval
@@ -1299,7 +1299,7 @@
   - ships: [carrier]
     sea_attack: 15
     sea_defense: 10
-  description: Midway class.
+  description: Large carriers for heavier aircraft.
 - id: ss_model_1936
   name: Submarine 1936
   area: naval
@@ -1311,7 +1311,7 @@
   - ships: [submarine]
     convoy_attack: 10
     range: 10
-  description: Ocean-going boats (Type VII, Gato prototypes).
+  description: Ocean-going submarines.
 - id: ss_model_1939
   name: Submarine 1939
   area: naval
@@ -1324,7 +1324,7 @@
   - ships: [submarine]
     convoy_attack: 15
     visibility: -10
-  description: Type VIIC and IXC.
+  description: Long-range attack submarines.
 - id: ss_model_1941
   name: Submarine 1941
   area: naval
@@ -1337,7 +1337,7 @@
   - ships: [submarine]
     convoy_attack: 15
     range: 15
-  description: Long-range fleet boats (Gato, Balao).
+  description: Long-range fleet submarines.
 - id: ss_model_1943
   name: Submarine 1943
   area: naval
@@ -1364,7 +1364,7 @@
     convoy_attack: 20
     visibility: -20
     speed: 20
-  description: 'Type XXI Elektroboot: fast and silent submerged.'
+  description: 'Fast and silent submerged: large batteries and streamlined hulls.'
 - id: tp_model_1936
   name: Transport 1936
   area: naval
@@ -1388,7 +1388,7 @@
   - ships: [transport]
     sea_defense: 10
     speed: 10
-  description: Liberty ships and purpose-built landing ships (LST).
+  description: Mass-produced cargo ships and purpose-built landing ships.
 - id: nav_asdic_1937
   name: ASDIC
   area: naval
@@ -1562,7 +1562,7 @@
   - air: [fighter]
     air_attack: 10
     speed: 10
-  description: Monoplane fighters with retractable gear (Bf 109B, Hurricane, I-16).
+  description: Monoplane fighters with retractable gear.
 - id: ftr_model_1939
   name: Fighter 1939
   area: aircraft
@@ -1576,7 +1576,7 @@
     air_attack: 12
     speed: 8
     air_defense: 8
-  description: Spitfire I, Bf 109E, A6M Zero.
+  description: Fast monoplane fighters with eight guns or cannon.
 - id: ftr_model_1941
   name: Fighter 1941
   area: aircraft
@@ -1590,7 +1590,7 @@
     air_attack: 12
     speed: 8
     air_defense: 8
-  description: Fw 190, Bf 109F, Spitfire V, Yak-1.
+  description: Fighters with more powerful engines and heavier armament.
 - id: ftr_model_1943
   name: Fighter 1943
   area: aircraft
@@ -1604,7 +1604,7 @@
     air_attack: 12
     speed: 8
     range: 30
-  description: P-51 Mustang with Merlin, La-5, Bf 109G.
+  description: Long-range fighters with high-altitude engines.
 - id: ftr_model_1944
   name: Jet Fighter
   area: aircraft
@@ -1617,7 +1617,7 @@
   - air: [fighter]
     air_attack: 20
     speed: 40
-  description: Me 262 and Gloster Meteor.
+  description: The first jet fighters.
 - id: ftr_model_1947
   name: Swept-Wing Jet Fighter
   area: aircraft
@@ -1631,7 +1631,7 @@
     air_attack: 15
     speed: 15
     air_defense: 10
-  description: MiG-15 and F-86 Sabre.
+  description: Swept-wing jet fighters.
 - id: hf_model_1938
   name: Heavy Fighter 1938
   area: aircraft
@@ -1643,7 +1643,7 @@
   - air: [heavy_fighter]
     air_attack: 10
     range: 15
-  description: Twin-engined fighters (Bf 110).
+  description: Twin-engined fighters.
 - id: hf_model_1941
   name: Heavy Fighter 1941
   area: aircraft
@@ -1657,7 +1657,7 @@
     air_attack: 10
     soft_attack: 15
     naval_attack: 15
-  description: Beaufighter, Mosquito, P-38 Lightning.
+  description: Fast twin-engined fighters and night fighters.
 - id: hf_model_1944
   name: Heavy Fighter 1944
   area: aircraft
@@ -1671,7 +1671,7 @@
     air_attack: 12
     soft_attack: 12
     speed: 10
-  description: Late twin-engined fighters (Me 410, Do 335).
+  description: Late twin-engined fighters.
 - id: cas_model_1936
   name: Dive Bomber 1936
   area: aircraft
@@ -1683,7 +1683,7 @@
   - air: [cas]
     soft_attack: 10
     hard_attack: 10
-  description: Ju 87 Stuka, early SBD Dauntless.
+  description: Dive bombers.
 - id: cas_model_1939
   name: Dive Bomber 1939
   area: aircraft
@@ -1697,7 +1697,7 @@
     soft_attack: 10
     hard_attack: 12
     naval_attack: 10
-  description: Ju 87B/R, Il-2 prototypes.
+  description: Improved dive bombers and armoured attack prototypes.
 - id: cas_model_1942
   name: Ground Attack 1942
   area: aircraft
@@ -1711,7 +1711,7 @@
     soft_attack: 12
     hard_attack: 15
     surface_defense: 15
-  description: 'Il-2 Shturmovik: armoured ground attack.'
+  description: Armoured ground-attack aircraft.
 - id: cas_model_1944
   name: Ground Attack 1944
   area: aircraft
@@ -1725,7 +1725,7 @@
     soft_attack: 12
     hard_attack: 20
     speed: 10
-  description: Fighter-bombers with rockets (Typhoon, P-47).
+  description: Fighter-bombers with rockets.
 - id: tac_model_1936
   name: Bomber 1936
   area: aircraft
@@ -1737,7 +1737,7 @@
   - air: [tactical]
     soft_attack: 10
     speed: 10
-  description: Monoplane medium bombers (He 111, SB-2, Blenheim).
+  description: Monoplane medium bombers.
 - id: tac_model_1939
   name: Bomber 1939
   area: aircraft
@@ -1751,7 +1751,7 @@
     soft_attack: 10
     strategic_attack: 10
     air_defense: 10
-  description: Ju 88, Wellington, B-25 prototypes.
+  description: Fast medium bombers.
 - id: tac_model_1941
   name: Bomber 1941
   area: aircraft
@@ -1764,7 +1764,7 @@
   - air: [tactical]
     soft_attack: 12
     range: 15
-  description: B-25 Mitchell, B-26 Marauder, Pe-2.
+  description: Twin-engined bombers built in numbers.
 - id: tac_model_1943
   name: Bomber 1943
   area: aircraft
@@ -1778,7 +1778,7 @@
     soft_attack: 12
     speed: 15
     air_defense: 10
-  description: Mosquito bomber, A-26 Invader.
+  description: Fast bombers that outrun fighters.
 - id: tac_model_1945
   name: Jet Bomber
   area: aircraft
@@ -1791,7 +1791,7 @@
   - air: [tactical]
     soft_attack: 12
     speed: 40
-  description: Arado Ar 234, later the Canberra.
+  description: The first jet bombers.
 - id: str_model_1939
   name: Heavy Bomber 1939
   area: aircraft
@@ -1803,7 +1803,7 @@
   - air: [strategic]
     strategic_attack: 10
     air_defense: 10
-  description: Four-engined bombers (B-17, Pe-8).
+  description: Four-engined bombers.
 - id: str_model_1941
   name: Heavy Bomber 1941
   area: aircraft
@@ -1816,7 +1816,7 @@
   - air: [strategic]
     strategic_attack: 15
     range: 15
-  description: Stirling, Halifax, B-24 Liberator.
+  description: Heavy bombers built in numbers.
 - id: str_model_1942
   name: Heavy Bomber 1942
   area: aircraft
@@ -1829,7 +1829,7 @@
   - air: [strategic]
     strategic_attack: 15
     air_defense: 15
-  description: Avro Lancaster, B-17F/G.
+  description: Heavy bombers with large bomb loads.
 - id: str_model_1944
   name: Very Heavy Bomber
   area: aircraft
@@ -1843,7 +1843,7 @@
     strategic_attack: 20
     speed: 15
     range: 20
-  description: 'B-29 Superfortress: pressurised, remote-controlled guns.'
+  description: 'Very heavy bombers: pressurised, remote-controlled guns.'
 - id: nav_bomber_model_1936
   name: Naval Bomber 1936
   area: aircraft
@@ -1854,7 +1854,7 @@
   effects:
   - air: [naval_bomber]
     naval_attack: 10
-  description: Torpedo bombers (Swordfish, B5N Kate).
+  description: Torpedo bombers.
 - id: nav_bomber_model_1939
   name: Naval Bomber 1939
   area: aircraft
@@ -1867,7 +1867,7 @@
   - air: [naval_bomber]
     naval_attack: 12
     range: 10
-  description: G4M Betty, Beaufort.
+  description: Long-range land-based torpedo bombers.
 - id: nav_bomber_model_1942
   name: Naval Bomber 1942
   area: aircraft
@@ -1880,7 +1880,7 @@
   - air: [naval_bomber]
     naval_attack: 15
     speed: 10
-  description: TBF Avenger, B6N Jill.
+  description: Heavier torpedo bombers with longer range.
 - id: nav_bomber_model_1944
   name: Naval Bomber 1944
   area: aircraft
@@ -1904,7 +1904,7 @@
   effects:
   - air: [transport_plane]
     range: 10
-  description: Ju 52 and DC-2.
+  description: Three-engined transports.
 - id: tra_model_1941
   name: Transport Plane 1941
   area: aircraft
@@ -1918,7 +1918,7 @@
     range: 20
     speed: 10
     surface_defense: 10
-  description: C-47 Skytrain and gliders.
+  description: Twin-engined transports and gliders.
 - id: air_engines_1937
   name: Aero Engines 1937
   area: aircraft
