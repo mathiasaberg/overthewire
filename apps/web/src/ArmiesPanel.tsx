@@ -3,6 +3,10 @@ import { useState } from "react";
 import { railCapacity, railUsed,
   availableLeaders,
   COMMAND_LIMIT,
+  leaderRank,
+  leaderTitle,
+  leaderUnavailableReason,
+  rankTitle,
   commandFactor,
   leaderArmy,
   leaderAvailable,
@@ -24,7 +28,6 @@ import { railCapacity, railUsed,
  * med Army-väljaren i sidopanelen.
  */
 
-const RANK_SHORT: Record<Leader["rank"], string> = { 1: "Corps", 2: "Army", 3: "Army group" };
 
 function Stars({ n }: { n: number }) {
   return (
@@ -88,8 +91,8 @@ function ArmyRow({
             {army.name} <span className="dim">✎</span>
           </button>
         )}
-        <span className="armysize" title={leader ? `${leader.name} leads up to ${COMMAND_LIMIT[leader.rank]} divisions at full effect` : undefined}>
-          {units.length} div{leader && ` / ${COMMAND_LIMIT[leader.rank]}`}
+        <span className="armysize" title={leader ? `${leaderTitle(state, leader)} leads up to ${COMMAND_LIMIT[leaderRank(state, leader)]} divisions at full effect` : undefined}>
+          {units.length} div{leader && ` / ${COMMAND_LIMIT[leaderRank(state, leader)]}`}
         </span>
       </div>
       <div className="armyleader">
@@ -103,7 +106,7 @@ function ArmyRow({
             const busy = leaderArmy(state, l.id);
             return (
               <option key={l.id} value={l.id}>
-                {l.name} – {RANK_SHORT[l.rank]}, {"★".repeat(l.skill)}
+                {l.name} – {rankTitle(state, l)}, {"★".repeat(l.skill)}
                 {busy && busy.id !== army.id ? ` (leads ${busy.name})` : ""}
               </option>
             );
@@ -152,7 +155,7 @@ export function ArmiesPanel({
   const leaders = availableLeaders(state, you);
   const all = Object.values(state.leaders ?? {})
     .filter((l) => l.nation === you)
-    .sort((a, b) => b.rank - a.rank || b.skill - a.skill || a.name.localeCompare(b.name));
+    .sort((a, b) => Number(leaderAvailable(state, b)) - Number(leaderAvailable(state, a)) || leaderRank(state, b) - leaderRank(state, a) || b.skill - a.skill || a.name.localeCompare(b.name));
   const inArmy = new Set(armies.flatMap((a) => a.units));
   const loose = Object.values(state.units).filter((u) => u.owner === you && !inArmy.has(u.id));
   const ownSel = selection.filter((id) => state.units[id]?.owner === you);
@@ -221,11 +224,11 @@ export function ArmiesPanel({
                     {l.name}
                     {l.traits.length > 0 && <div className="gtraits">{traitsText(l)}</div>}
                   </td>
-                  <td title={RANK_NAMES[l.rank]}>{RANK_SHORT[l.rank]}</td>
+                  <td title={`${RANK_NAMES[leaderRank(state, l)]} (${COMMAND_LIMIT[leaderRank(state, l)]} divisions)`}>{rankTitle(state, l)}</td>
                   <td>
                     <Stars n={l.skill} />
                   </td>
-                  <td>{army ? army.name : ready ? "Available" : `From ${l.from}`}</td>
+                  <td>{army ? army.name : ready ? "Available" : leaderUnavailableReason(state, l)}</td>
                 </tr>
               );
             })}

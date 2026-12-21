@@ -1,27 +1,30 @@
 # Generaler för arméer och kampgrupper (se packages/sim/src/leaders.ts).
 #
 # rank: 1 = kårchef (leder 4 divisioner fullt), 2 = armébefälhavare (12), 3 = armégrupp (36).
-# skill: 1–5. traits: panzer_leader, offensive_doctrine, defensive_doctrine, mountaineer, organiser.
+# skill: 1–5. traits: panzer_leader, offensive_doctrine, defensive_doctrine, mountaineer, organiser,
+#   winter_specialist, night_fighter.
+# until/reason: slut på tjänsten (died gäller alltid; fell och dismissed bara för AI med historisk AI;
+#   captured aldrig på datum). periods: flera perioder. promotions: historiska befordringar.
 # from: datum då generalen blir tillgänglig (fick ett högre befäl, kom tillbaka i tjänst osv.).
 #
 # Grader och tillgänglighet följer ungefär karriärerna 1939–45; skicklighet och egenskaper är
 # egna bedömningar för spelets skull, inte tagna ur något annat spel.
 
 # --- Tyskland ---------------------------------------------------------------
-- { id: rundstedt, nation: GER, name: Gerd von Rundstedt, rank: 3, skill: 4, traits: [defensive_doctrine] }
-- { id: bock, nation: GER, name: Fedor von Bock, rank: 3, skill: 4, traits: [offensive_doctrine] }
-- { id: leeb, nation: GER, name: Wilhelm von Leeb, rank: 3, skill: 3, traits: [defensive_doctrine] }
+- { id: rundstedt, nation: GER, name: Gerd von Rundstedt, rank: 3, skill: 4, traits: [defensive_doctrine], periods: [{ until: "1941-12-01", reason: dismissed }, { from: "1942-03-15", until: "1944-07-02", reason: dismissed }, { from: "1944-09-05" }] }
+- { id: bock, nation: GER, name: Fedor von Bock, rank: 3, skill: 4, traits: [offensive_doctrine], until: "1942-07-15", reason: dismissed }
+- { id: leeb, nation: GER, name: Wilhelm von Leeb, rank: 3, skill: 3, traits: [defensive_doctrine], until: "1942-01-16", reason: dismissed }
 - { id: kesselring, nation: GER, name: Albert Kesselring, rank: 3, skill: 5, traits: [defensive_doctrine], from: "1943-11-21" }
-- { id: manstein, nation: GER, name: Erich von Manstein, rank: 2, skill: 5, traits: [offensive_doctrine, panzer_leader] }
-- { id: guderian, nation: GER, name: Heinz Guderian, rank: 2, skill: 5, traits: [panzer_leader, offensive_doctrine] }
-- { id: rommel, nation: GER, name: Erwin Rommel, rank: 2, skill: 5, traits: [panzer_leader, offensive_doctrine], from: "1940-02-15" }
-- { id: model, nation: GER, name: Walter Model, rank: 2, skill: 5, traits: [defensive_doctrine, organiser], from: "1941-06-22" }
+- { id: manstein, nation: GER, name: Erich von Manstein, rank: 2, skill: 5, traits: [offensive_doctrine, panzer_leader], until: "1944-03-30", reason: dismissed }
+- { id: guderian, nation: GER, name: Heinz Guderian, rank: 2, skill: 5, traits: [panzer_leader, offensive_doctrine], periods: [{ until: "1941-12-26", reason: dismissed }, { from: "1943-03-01" }] }
+- { id: rommel, nation: GER, name: Erwin Rommel, rank: 2, skill: 5, traits: [panzer_leader, offensive_doctrine], from: "1940-02-15", until: "1944-10-14", reason: dismissed, promotions: [{ rank: 3, date: "1942-06-22" }] }
+- { id: model, nation: GER, name: Walter Model, rank: 2, skill: 5, traits: [defensive_doctrine, organiser], from: "1941-06-22", until: "1945-04-21", reason: fell, promotions: [{ rank: 3, date: "1944-03-01" }] }
 - { id: kleist, nation: GER, name: Ewald von Kleist, rank: 2, skill: 4, traits: [panzer_leader] }
-- { id: hoth, nation: GER, name: Hermann Hoth, rank: 2, skill: 4, traits: [panzer_leader] }
-- { id: hoepner, nation: GER, name: Erich Hoepner, rank: 2, skill: 4, traits: [panzer_leader] }
-- { id: reichenau, nation: GER, name: Walther von Reichenau, rank: 2, skill: 4, traits: [offensive_doctrine] }
-- { id: kluge, nation: GER, name: Günther von Kluge, rank: 2, skill: 4, traits: [defensive_doctrine] }
-- { id: list, nation: GER, name: Wilhelm List, rank: 2, skill: 4, traits: [mountaineer] }
+- { id: hoth, nation: GER, name: Hermann Hoth, rank: 2, skill: 4, traits: [panzer_leader], until: "1943-12-10", reason: dismissed }
+- { id: hoepner, nation: GER, name: Erich Hoepner, rank: 2, skill: 4, traits: [panzer_leader], until: "1942-01-08", reason: dismissed }
+- { id: reichenau, nation: GER, name: Walther von Reichenau, rank: 2, skill: 4, traits: [offensive_doctrine], until: "1942-01-17", reason: died }
+- { id: kluge, nation: GER, name: Günther von Kluge, rank: 2, skill: 4, traits: [defensive_doctrine], until: "1944-08-19", reason: dismissed }
+- { id: list, nation: GER, name: Wilhelm List, rank: 2, skill: 4, traits: [mountaineer], until: "1942-09-09", reason: dismissed }
 - { id: weichs, nation: GER, name: Maximilian von Weichs, rank: 2, skill: 3, traits: [] }
 - { id: blaskowitz, nation: GER, name: Johannes Blaskowitz, rank: 2, skill: 3, traits: [organiser] }
 - { id: kuchler, nation: GER, name: Georg von Küchler, rank: 2, skill: 3, traits: [] }
@@ -34,52 +37,52 @@
 - { id: student, nation: GER, name: Kurt Student, rank: 1, skill: 4, traits: [offensive_doctrine] }
 
 # --- Sovjetunionen ----------------------------------------------------------
-- { id: zhukov, nation: SOV, name: Georgy Zhukov, rank: 3, skill: 5, traits: [offensive_doctrine, organiser] }
+- { id: zhukov, nation: SOV, name: Georgy Zhukov, rank: 3, skill: 5, traits: [offensive_doctrine, organiser, winter_specialist] }
 - { id: shaposhnikov, nation: SOV, name: Boris Shaposhnikov, rank: 3, skill: 4, traits: [organiser] }
 - { id: vasilevsky, nation: SOV, name: Aleksandr Vasilevsky, rank: 3, skill: 5, traits: [organiser], from: "1942-06-26" }
 - { id: timoshenko, nation: SOV, name: Semyon Timoshenko, rank: 3, skill: 3, traits: [] }
 - { id: voroshilov, nation: SOV, name: Kliment Voroshilov, rank: 3, skill: 1, traits: [] }
 - { id: budyonny, nation: SOV, name: Semyon Budyonny, rank: 3, skill: 1, traits: [] }
-- { id: rokossovsky, nation: SOV, name: Konstantin Rokossovsky, rank: 2, skill: 5, traits: [panzer_leader, defensive_doctrine], from: "1940-03-22" }
-- { id: konev, nation: SOV, name: Ivan Konev, rank: 2, skill: 4, traits: [offensive_doctrine] }
-- { id: vatutin, nation: SOV, name: Nikolai Vatutin, rank: 2, skill: 4, traits: [offensive_doctrine], from: "1942-07-01" }
+- { id: rokossovsky, nation: SOV, name: Konstantin Rokossovsky, rank: 2, skill: 5, traits: [panzer_leader, defensive_doctrine], from: "1940-03-22", promotions: [{ rank: 3, date: "1942-09-30" }] }
+- { id: konev, nation: SOV, name: Ivan Konev, rank: 2, skill: 4, traits: [offensive_doctrine, winter_specialist], promotions: [{ rank: 3, date: "1943-09-01" }] }
+- { id: vatutin, nation: SOV, name: Nikolai Vatutin, rank: 2, skill: 4, traits: [offensive_doctrine], from: "1942-07-01", until: "1944-04-15", reason: fell }
 - { id: yeremenko, nation: SOV, name: Andrey Yeryomenko, rank: 2, skill: 4, traits: [defensive_doctrine] }
-- { id: chuikov, nation: SOV, name: Vasily Chuikov, rank: 2, skill: 4, traits: [defensive_doctrine] }
+- { id: chuikov, nation: SOV, name: Vasily Chuikov, rank: 2, skill: 4, traits: [defensive_doctrine, night_fighter] }
 - { id: malinovsky, nation: SOV, name: Rodion Malinovsky, rank: 2, skill: 4, traits: [], from: "1941-08-01" }
 - { id: tolbukhin, nation: SOV, name: Fyodor Tolbukhin, rank: 2, skill: 4, traits: [organiser], from: "1942-07-01" }
-- { id: govorov, nation: SOV, name: Leonid Govorov, rank: 2, skill: 4, traits: [defensive_doctrine], from: "1942-04-25" }
+- { id: govorov, nation: SOV, name: Leonid Govorov, rank: 2, skill: 4, traits: [defensive_doctrine, winter_specialist], from: "1942-04-25" }
 - { id: bagramyan, nation: SOV, name: Ivan Bagramyan, rank: 2, skill: 4, traits: [], from: "1942-07-01" }
 - { id: meretskov, nation: SOV, name: Kirill Meretskov, rank: 2, skill: 3, traits: [] }
-- { id: kirponos, nation: SOV, name: Mikhail Kirponos, rank: 2, skill: 3, traits: [] }
-- { id: pavlov, nation: SOV, name: Dmitry Pavlov, rank: 2, skill: 2, traits: [panzer_leader] }
+- { id: kirponos, nation: SOV, name: Mikhail Kirponos, rank: 2, skill: 3, traits: [], until: "1941-09-20", reason: fell }
+- { id: pavlov, nation: SOV, name: Dmitry Pavlov, rank: 2, skill: 2, traits: [panzer_leader], until: "1941-07-22", reason: dismissed }
 - { id: kuznetsov, nation: SOV, name: Fyodor Kuznetsov, rank: 2, skill: 2, traits: [] }
 - { id: katukov, nation: SOV, name: Mikhail Katukov, rank: 1, skill: 4, traits: [panzer_leader], from: "1941-06-22" }
 - { id: rybalko, nation: SOV, name: Pavel Rybalko, rank: 1, skill: 4, traits: [panzer_leader], from: "1942-05-01" }
 
 # --- Frankrike --------------------------------------------------------------
-- { id: gamelin, nation: FRA, name: Maurice Gamelin, rank: 3, skill: 2, traits: [defensive_doctrine] }
+- { id: gamelin, nation: FRA, name: Maurice Gamelin, rank: 3, skill: 2, traits: [defensive_doctrine], until: "1940-05-19", reason: dismissed }
 - { id: georges, nation: FRA, name: Alphonse Georges, rank: 3, skill: 3, traits: [defensive_doctrine] }
-- { id: billotte, nation: FRA, name: Gaston Billotte, rank: 3, skill: 3, traits: [] }
-- { id: weygand, nation: FRA, name: Maxime Weygand, rank: 3, skill: 3, traits: [] }
+- { id: billotte, nation: FRA, name: Gaston Billotte, rank: 3, skill: 3, traits: [], until: "1940-05-23", reason: died }
+- { id: weygand, nation: FRA, name: Maxime Weygand, rank: 3, skill: 3, traits: [], from: "1940-05-19" }
 - { id: pretelat, nation: FRA, name: André-Gaston Prételat, rank: 3, skill: 2, traits: [defensive_doctrine] }
 - { id: huntziger, nation: FRA, name: Charles Huntziger, rank: 2, skill: 3, traits: [] }
 - { id: giraud, nation: FRA, name: Henri Giraud, rank: 2, skill: 3, traits: [offensive_doctrine] }
 - { id: requin, nation: FRA, name: Édouard Réquin, rank: 2, skill: 2, traits: [] }
 - { id: blanchard, nation: FRA, name: Georges Blanchard, rank: 2, skill: 2, traits: [] }
-- { id: corap, nation: FRA, name: André Corap, rank: 2, skill: 1, traits: [] }
+- { id: corap, nation: FRA, name: André Corap, rank: 2, skill: 1, traits: [], until: "1940-05-15", reason: dismissed }
 - { id: juin, nation: FRA, name: Alphonse Juin, rank: 2, skill: 4, traits: [mountaineer], from: "1942-11-08" }
 - { id: de_lattre, nation: FRA, name: Jean de Lattre de Tassigny, rank: 1, skill: 4, traits: [defensive_doctrine] }
 - { id: de_gaulle, nation: FRA, name: Charles de Gaulle, rank: 1, skill: 4, traits: [panzer_leader], from: "1940-05-15" }
 
 # --- Storbritannien och samväldet -----------------------------------------------
-- { id: ironside, nation: ENG, name: Edmund Ironside, rank: 3, skill: 2, traits: [] }
-- { id: dill, nation: ENG, name: John Dill, rank: 3, skill: 3, traits: [] }
+- { id: ironside, nation: ENG, name: Edmund Ironside, rank: 3, skill: 2, traits: [], until: "1940-07-19", reason: dismissed }
+- { id: dill, nation: ENG, name: John Dill, rank: 3, skill: 3, traits: [], until: "1941-12-25", reason: dismissed }
 - { id: wavell, nation: ENG, name: Archibald Wavell, rank: 3, skill: 4, traits: [] }
 - { id: auchinleck, nation: ENG, name: Claude Auchinleck, rank: 3, skill: 4, traits: [defensive_doctrine] }
-- { id: gort, nation: ENG, name: Lord Gort, rank: 2, skill: 3, traits: [] }
+- { id: gort, nation: ENG, name: Lord Gort, rank: 2, skill: 3, traits: [], until: "1940-06-01", reason: dismissed }
 - { id: brooke, nation: ENG, name: Alan Brooke, rank: 2, skill: 5, traits: [organiser] }
 - { id: alexander, nation: ENG, name: Harold Alexander, rank: 2, skill: 4, traits: [defensive_doctrine] }
-- { id: montgomery, nation: ENG, name: Bernard Montgomery, rank: 2, skill: 4, traits: [organiser], from: "1940-07-22" }
+- { id: montgomery, nation: ENG, name: Bernard Montgomery, rank: 2, skill: 4, traits: [organiser], from: "1940-07-22", promotions: [{ rank: 3, date: "1944-01-01" }] }
 - { id: slim, nation: ENG, name: William Slim, rank: 2, skill: 5, traits: [organiser, mountaineer], from: "1942-03-19" }
 - { id: leese, nation: ENG, name: Oliver Leese, rank: 2, skill: 3, traits: [], from: "1942-09-01" }
 - { id: cunningham, nation: ENG, name: Alan Cunningham, rank: 2, skill: 3, traits: [], from: "1941-01-01" }
@@ -99,7 +102,7 @@
 - { id: eisenhower, nation: USA, name: Dwight Eisenhower, rank: 3, skill: 4, traits: [organiser], from: "1942-06-25" }
 - { id: bradley, nation: USA, name: Omar Bradley, rank: 3, skill: 4, traits: [organiser], from: "1943-02-01" }
 - { id: devers, nation: USA, name: Jacob Devers, rank: 3, skill: 3, traits: [], from: "1943-05-01" }
-- { id: patton, nation: USA, name: George Patton, rank: 2, skill: 5, traits: [panzer_leader, offensive_doctrine], from: "1941-01-15" }
+- { id: patton, nation: USA, name: George Patton, rank: 2, skill: 5, traits: [panzer_leader, offensive_doctrine], from: "1941-01-15", promotions: [{ rank: 3, date: "1944-08-01" }] }
 - { id: krueger, nation: USA, name: Walter Krueger, rank: 2, skill: 4, traits: [], from: "1941-05-16" }
 - { id: clark, nation: USA, name: Mark Clark, rank: 2, skill: 3, traits: [], from: "1942-10-01" }
 - { id: stilwell, nation: USA, name: Joseph Stilwell, rank: 2, skill: 3, traits: [mountaineer], from: "1942-02-01" }
@@ -109,9 +112,9 @@
 - { id: truscott, nation: USA, name: Lucian Truscott, rank: 1, skill: 4, traits: [], from: "1943-03-01" }
 
 # --- Italien -------------------------------------------------------------------
-- { id: badoglio, nation: ITA, name: Pietro Badoglio, rank: 3, skill: 2, traits: [] }
-- { id: graziani, nation: ITA, name: Rodolfo Graziani, rank: 3, skill: 2, traits: [defensive_doctrine] }
-- { id: cavallero, nation: ITA, name: Ugo Cavallero, rank: 3, skill: 2, traits: [organiser] }
+- { id: badoglio, nation: ITA, name: Pietro Badoglio, rank: 3, skill: 2, traits: [], until: "1940-12-04", reason: dismissed }
+- { id: graziani, nation: ITA, name: Rodolfo Graziani, rank: 3, skill: 2, traits: [defensive_doctrine], until: "1941-03-25", reason: dismissed }
+- { id: cavallero, nation: ITA, name: Ugo Cavallero, rank: 3, skill: 2, traits: [organiser], until: "1943-02-01", reason: dismissed }
 - { id: messe, nation: ITA, name: Giovanni Messe, rank: 2, skill: 4, traits: [defensive_doctrine] }
 - { id: roatta, nation: ITA, name: Mario Roatta, rank: 2, skill: 3, traits: [] }
 - { id: ambrosio, nation: ITA, name: Vittorio Ambrosio, rank: 2, skill: 3, traits: [mountaineer] }
@@ -124,13 +127,13 @@
 - { id: hata, nation: JAP, name: Shunroku Hata, rank: 3, skill: 3, traits: [] }
 - { id: okamura, nation: JAP, name: Yasuji Okamura, rank: 3, skill: 4, traits: [] }
 - { id: umezu, nation: JAP, name: Yoshijiro Umezu, rank: 3, skill: 3, traits: [organiser] }
-- { id: yamashita, nation: JAP, name: Tomoyuki Yamashita, rank: 2, skill: 5, traits: [offensive_doctrine, mountaineer] }
+- { id: yamashita, nation: JAP, name: Tomoyuki Yamashita, rank: 2, skill: 5, traits: [offensive_doctrine, mountaineer, night_fighter] }
 - { id: imamura, nation: JAP, name: Hitoshi Imamura, rank: 2, skill: 4, traits: [organiser] }
 - { id: homma, nation: JAP, name: Masaharu Homma, rank: 2, skill: 3, traits: [] }
 - { id: anami, nation: JAP, name: Korechika Anami, rank: 2, skill: 3, traits: [] }
-- { id: ushijima, nation: JAP, name: Mitsuru Ushijima, rank: 2, skill: 3, traits: [defensive_doctrine], from: "1942-01-01" }
+- { id: ushijima, nation: JAP, name: Mitsuru Ushijima, rank: 2, skill: 3, traits: [defensive_doctrine], from: "1942-01-01", until: "1945-06-22", reason: fell }
 - { id: itagaki, nation: JAP, name: Seishiro Itagaki, rank: 2, skill: 2, traits: [] }
-- { id: kuribayashi, nation: JAP, name: Tadamichi Kuribayashi, rank: 1, skill: 5, traits: [defensive_doctrine], from: "1941-06-01" }
+- { id: kuribayashi, nation: JAP, name: Tadamichi Kuribayashi, rank: 1, skill: 5, traits: [defensive_doctrine], from: "1941-06-01", until: "1945-03-26", reason: fell }
 - { id: mutaguchi, nation: JAP, name: Renya Mutaguchi, rank: 1, skill: 2, traits: [offensive_doctrine] }
 
 # --- Polen --------------------------------------------------------------------
@@ -152,7 +155,7 @@
 - { id: he_yingqin, nation: CHI, name: He Yingqin, rank: 3, skill: 2, traits: [] }
 - { id: bai_chongxi, nation: CHI, name: Bai Chongxi, rank: 2, skill: 4, traits: [organiser] }
 - { id: xue_yue, nation: CHI, name: Xue Yue, rank: 2, skill: 4, traits: [defensive_doctrine] }
-- { id: zhang_zizhong, nation: CHI, name: Zhang Zizhong, rank: 2, skill: 4, traits: [defensive_doctrine] }
+- { id: zhang_zizhong, nation: CHI, name: Zhang Zizhong, rank: 2, skill: 4, traits: [defensive_doctrine], until: "1940-05-16", reason: fell }
 - { id: chen_cheng, nation: CHI, name: Chen Cheng, rank: 2, skill: 3, traits: [] }
 - { id: wei_lihuang, nation: CHI, name: Wei Lihuang, rank: 2, skill: 3, traits: [] }
 - { id: fu_zuoyi, nation: CHI, name: Fu Zuoyi, rank: 2, skill: 3, traits: [] }
@@ -160,11 +163,11 @@
 - { id: sun_lijen, nation: CHI, name: Sun Li-jen, rank: 1, skill: 4, traits: [mountaineer], from: "1942-01-01" }
 
 # --- Övriga -------------------------------------------------------------------
-- { id: mannerheim, nation: FIN, name: Carl Gustaf Mannerheim, rank: 3, skill: 5, traits: [defensive_doctrine, organiser] }
+- { id: mannerheim, nation: FIN, name: Carl Gustaf Mannerheim, rank: 3, skill: 5, traits: [defensive_doctrine, organiser, winter_specialist] }
 - { id: heinrichs, nation: FIN, name: Erik Heinrichs, rank: 2, skill: 4, traits: [] }
 - { id: osterman, nation: FIN, name: Hugo Österman, rank: 2, skill: 3, traits: [defensive_doctrine] }
-- { id: siilasvuo, nation: FIN, name: Hjalmar Siilasvuo, rank: 1, skill: 5, traits: [defensive_doctrine] }
-- { id: talvela, nation: FIN, name: Paavo Talvela, rank: 1, skill: 4, traits: [] }
+- { id: siilasvuo, nation: FIN, name: Hjalmar Siilasvuo, rank: 1, skill: 5, traits: [defensive_doctrine, winter_specialist] }
+- { id: talvela, nation: FIN, name: Paavo Talvela, rank: 1, skill: 4, traits: [winter_specialist] }
 - { id: antonescu, nation: ROM, name: Ion Antonescu, rank: 3, skill: 3, traits: [] }
 - { id: dumitrescu, nation: ROM, name: Petre Dumitrescu, rank: 2, skill: 3, traits: [mountaineer] }
 - { id: constantinescu, nation: ROM, name: Constantin Constantinescu-Claps, rank: 2, skill: 2, traits: [] }
@@ -174,3 +177,66 @@
 - { id: ruge, nation: NOR, name: Otto Ruge, rank: 2, skill: 3, traits: [mountaineer] }
 - { id: winkelman, nation: HOL, name: Henri Winkelman, rank: 2, skill: 2, traits: [] }
 - { id: simovic, nation: YUG, name: Dušan Simović, rank: 2, skill: 2, traits: [] }
+
+# --- Tillägg 2026-12-21 (plan/design-befal.md § 5 och § 8) ------------------------
+- { id: brauchitsch, nation: GER, name: Walther von Brauchitsch, rank: 3, skill: 3, traits: [organiser], until: "1941-12-19", reason: dismissed }
+- { id: heinrici, nation: GER, name: Gotthard Heinrici, rank: 2, skill: 5, traits: [defensive_doctrine], from: "1942-01-20" }
+- { id: balck, nation: GER, name: Hermann Balck, rank: 1, skill: 5, traits: [panzer_leader], from: "1942-01-01", promotions: [{ rank: 2, date: "1944-08-05" }] }
+- { id: manteuffel, nation: GER, name: Hasso von Manteuffel, rank: 1, skill: 5, traits: [panzer_leader], from: "1943-08-01", promotions: [{ rank: 2, date: "1944-09-01" }] }
+- { id: hube, nation: GER, name: Hans-Valentin Hube, rank: 1, skill: 4, traits: [panzer_leader], until: "1944-04-21", reason: died }
+- { id: hausser, nation: GER, name: Paul Hausser, rank: 1, skill: 4, traits: [panzer_leader], from: "1941-06-22" }
+- { id: chernyakhovsky, nation: SOV, name: Ivan Chernyakhovsky, rank: 2, skill: 5, traits: [offensive_doctrine], from: "1942-07-01", until: "1945-02-18", reason: fell }
+- { id: rotmistrov, nation: SOV, name: Pavel Rotmistrov, rank: 1, skill: 4, traits: [panzer_leader], from: "1942-04-01" }
+- { id: petrov, nation: SOV, name: Ivan Petrov, rank: 2, skill: 3, traits: [defensive_doctrine] }
+- { id: dempsey, nation: ENG, name: Miles Dempsey, rank: 2, skill: 4, traits: [], from: "1944-01-01" }
+- { id: mccreery, nation: ENG, name: Richard McCreery, rank: 1, skill: 4, traits: [], from: "1943-01-01" }
+- { id: wingate, nation: ENG, name: Orde Wingate, rank: 1, skill: 4, traits: [mountaineer], from: "1943-02-01", until: "1944-03-24", reason: died }
+- { id: ridgway, nation: USA, name: Matthew Ridgway, rank: 1, skill: 5, traits: [], from: "1942-06-26" }
+- { id: patch, nation: USA, name: Alexander Patch, rank: 2, skill: 4, traits: [], from: "1942-03-01" }
+- { id: simpson, nation: USA, name: William Simpson, rank: 2, skill: 4, traits: [], from: "1944-05-01" }
+- { id: leclerc, nation: FRA, name: Philippe Leclerc, rank: 1, skill: 5, traits: [panzer_leader], from: "1941-01-01" }
+- { id: koenig, nation: FRA, name: Marie-Pierre Kœnig, rank: 1, skill: 4, traits: [defensive_doctrine], from: "1942-01-01" }
+- { id: doihara, nation: JAP, name: Kenji Doihara, rank: 2, skill: 2, traits: [] }
+# Sverige
+- { id: thornell, nation: SWE, name: Olof Thörnell, rank: 3, skill: 3, traits: [defensive_doctrine], until: "1944-04-01", reason: died }
+- { id: jung, nation: SWE, name: Helge Jung, rank: 3, skill: 3, traits: [winter_specialist], from: "1944-04-01" }
+- { id: douglas_swe, nation: SWE, name: Archibald Douglas, rank: 2, skill: 3, traits: [] }
+# Finland
+- { id: oesch, nation: FIN, name: Karl Lennart Oesch, rank: 2, skill: 4, traits: [defensive_doctrine, winter_specialist] }
+- { id: airo, nation: FIN, name: Aksel Airo, rank: 2, skill: 4, traits: [organiser, winter_specialist] }
+# Norge, Danmark, Nederländerna, Belgien
+- { id: fleischer, nation: NOR, name: Carl Gustav Fleischer, rank: 1, skill: 4, traits: [mountaineer, winter_specialist] }
+- { id: prior, nation: DEN, name: William Wain Prior, rank: 2, skill: 2, traits: [] }
+- { id: reijnders, nation: HOL, name: Izaak Reijnders, rank: 3, skill: 2, traits: [defensive_doctrine], until: "1940-02-06", reason: dismissed }
+- { id: ter_poorten, nation: HOL, name: Hein ter Poorten, rank: 2, skill: 2, traits: [] }
+- { id: michiels, nation: BEL, name: Oscar Michiels, rank: 2, skill: 2, traits: [defensive_doctrine], from: "1940-02-01" }
+- { id: van_den_bergen, nation: BEL, name: Édouard Van den Bergen, rank: 2, skill: 2, traits: [], until: "1940-01-31", reason: dismissed }
+# Rumänien, Ungern, Bulgarien, Jugoslavien, Grekland, Slovakien
+- { id: ciuperca, nation: ROM, name: Nicolae Ciupercă, rank: 2, skill: 2, traits: [] }
+- { id: avramescu, nation: ROM, name: Gheorghe Avramescu, rank: 2, skill: 3, traits: [mountaineer] }
+- { id: dumitrache, nation: ROM, name: Ioan Dumitrache, rank: 1, skill: 4, traits: [mountaineer] }
+- { id: lakatos, nation: HUN, name: Géza Lakatos, rank: 2, skill: 3, traits: [] }
+- { id: veress, nation: HUN, name: Lajos Veress, rank: 2, skill: 3, traits: [] }
+- { id: miklos, nation: HUN, name: Béla Miklós, rank: 2, skill: 3, traits: [] }
+- { id: mihov, nation: BUL, name: Nikola Mihov, rank: 2, skill: 2, traits: [] }
+- { id: stoychev, nation: BUL, name: Vladimir Stoychev, rank: 2, skill: 3, traits: [], from: "1944-09-09" }
+- { id: nedic, nation: YUG, name: Milan Nedić, rank: 2, skill: 2, traits: [], until: "1940-11-06", reason: dismissed }
+- { id: tsolakoglou, nation: GRE, name: Georgios Tsolakoglou, rank: 2, skill: 2, traits: [] }
+- { id: pitsikas, nation: GRE, name: Ioannis Pitsikas, rank: 2, skill: 3, traits: [mountaineer] }
+- { id: catlos, nation: SLK, name: Ferdinand Čatloš, rank: 2, skill: 2, traits: [] }
+- { id: malar, nation: SLK, name: Augustín Malár, rank: 1, skill: 2, traits: [] }
+# Samväldet
+- { id: simonds, nation: CAN, name: Guy Simonds, rank: 1, skill: 5, traits: [], from: "1943-01-01", promotions: [{ rank: 2, date: "1944-08-01" }] }
+- { id: mackay, nation: AST, name: Iven Mackay, rank: 2, skill: 3, traits: [] }
+- { id: rowell, nation: AST, name: Sydney Rowell, rank: 1, skill: 3, traits: [mountaineer] }
+- { id: kippenberger, nation: NZL, name: Howard Kippenberger, rank: 1, skill: 4, traits: [], from: "1941-01-01" }
+- { id: pienaar, nation: SAF, name: Dan Pienaar, rank: 1, skill: 4, traits: [] }
+- { id: brink, nation: SAF, name: George Brink, rank: 1, skill: 3, traits: [] }
+# Övriga
+- { id: munoz_grandes, nation: SPA, name: Agustín Muñoz Grandes, rank: 1, skill: 3, traits: [winter_specialist], from: "1941-06-24", until: "1942-12-13", reason: dismissed }
+- { id: varela, nation: SPA, name: José Enrique Varela, rank: 2, skill: 3, traits: [] }
+- { id: cakmak, nation: TUR, name: Fevzi Çakmak, rank: 3, skill: 3, traits: [defensive_doctrine], until: "1944-01-12", reason: dismissed }
+- { id: orbay, nation: TUR, name: Kâzım Orbay, rank: 3, skill: 2, traits: [], from: "1944-01-12" }
+- { id: mascarenhas, nation: BRA, name: João Batista Mascarenhas de Morais, rank: 1, skill: 3, traits: [mountaineer], from: "1943-08-09" }
+- { id: phibun, nation: SIA, name: Plaek Phibunsongkhram, rank: 3, skill: 2, traits: [] }
+- { id: choibalsan, nation: MON, name: Khorloogiin Choibalsan, rank: 2, skill: 2, traits: [] }

@@ -891,7 +891,16 @@ export interface ModelNames {
 }
 
 /** Egenskaper hos en general (se leaders.ts). */
-export type LeaderTrait = "panzer_leader" | "offensive_doctrine" | "defensive_doctrine" | "mountaineer" | "organiser";
+export type LeaderTrait = "panzer_leader" | "offensive_doctrine" | "defensive_doctrine" | "mountaineer" | "organiser" | "winter_specialist" | "night_fighter";
+
+/** Varför en befälhavare lämnar tjänsten (leaders.ts leaderAvailable). */
+export type LeaderExit = "died" | "fell" | "dismissed" | "captured";
+/** En period i tjänst: från och med `from`, till `until` (ISO-datum). */
+export interface LeaderPeriod {
+  from?: string;
+  until?: string;
+  reason?: LeaderExit;
+}
 
 /** En general. Statisk data från leaders.yaml; uppdraget ligger på armén (Army.leader). */
 export interface Leader {
@@ -905,6 +914,12 @@ export interface Leader {
   traits: LeaderTrait[];
   /** Tillgänglig från detta datum (ISO), t.ex. när generalen fick ett högre befäl. */
   from?: string;
+  /** Tjänsteperioder (ersätter `from` när de finns), t.ex. Guderian avsatt 1941 och tillbaka 1943. */
+  periods?: LeaderPeriod[];
+  /** Historiska befordringar: graden gäller från datumet. */
+  promotions?: { rank: 1 | 2 | 3; date: string }[];
+  /** Tillfångatagen i spelet (inringad armé förintad; leaders.ts). */
+  captured?: boolean;
 }
 
 /** En armé eller kampgrupp: namngiven grupp divisioner, ev. med en general. */

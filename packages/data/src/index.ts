@@ -475,7 +475,19 @@ export function createInitialState({
         }
       : {}),
     ...(leaders.some((l) => nations[l.nation])
-      ? { leaders: Object.fromEntries(leaders.filter((l) => nations[l.nation]).map((l) => [l.id, { ...l, traits: [...l.traits] }])), armies: {} }
+      ? {
+          leaders: Object.fromEntries(
+            leaders
+              .filter((l) => nations[l.nation])
+              .map((l) => {
+                // En period (from/until) blir en lista; flera perioder anges direkt.
+                const { until, reason, periods, promotions, ...rest } = l;
+                const ps = periods ?? (until ? [{ from: l.from, until, reason }] : undefined);
+                return [l.id, { ...rest, traits: [...l.traits], ...(ps ? { periods: ps.map((p) => ({ ...p })) } : {}), ...(promotions ? { promotions: promotions.map((p) => ({ ...p })) } : {}) }];
+              }),
+          ),
+          armies: {},
+        }
       : {}),
     ...(modelNames ? { modelNames } : {}),
     ...(technologies.length > 0

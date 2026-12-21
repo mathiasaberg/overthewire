@@ -235,8 +235,8 @@ export function battleReport(state: GameState, b: Battle): BattleReport {
       const t = statsOf(state, u);
       return {
         id: u.id,
-        fire: fireAt(state, u, targetSoftness) * riverFactor * leaderFire(state, u, attacking, province.terrain) * dissentCombatFactor(state, u.owner),
-        protection: (attacking ? t.toughness : t.defense * entrenchFactor(u) * fortFactor(province.fort)) * leaderProtection(state, u, attacking),
+        fire: fireAt(state, u, targetSoftness) * riverFactor * leaderFire(state, u, attacking, province.terrain, province) * dissentCombatFactor(state, u.owner),
+        protection: (attacking ? t.toughness : t.defense * entrenchFactor(u) * fortFactor(province.fort)) * leaderProtection(state, u, attacking, province),
         damage: 0,
         crossesRiver: river,
       };

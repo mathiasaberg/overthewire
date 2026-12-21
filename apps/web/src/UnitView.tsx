@@ -26,6 +26,9 @@ import { allied, modelLabel, genericModelLabel, brigadeModelLabel, canCommand,
   armyOf,
   commandOf,
   COMMAND_LIMIT,
+  leaderRank,
+  leaderTitle,
+  rankTitle,
   leaderFire,
   liveUnits,
   RANK_NAMES,
@@ -233,9 +236,10 @@ function generalsOf(state: GameState, ids: string[]) {
 }
 
 /** "Army commander, skill 4: Offensive doctrine, Panzer leader" */
-export function leaderSummary(l: Leader): string {
+export function leaderSummary(state: GameState, l: Leader): string {
   const traits = l.traits.map((t) => TRAIT_INFO[t].name).join(", ");
-  return `${RANK_NAMES[l.rank]}, skill ${l.skill}${traits ? `: ${traits}` : ""} – leads up to ${COMMAND_LIMIT[l.rank]} divisions at full effect`;
+  const r = leaderRank(state, l);
+  return `${rankTitle(state, l)} (${RANK_NAMES[r].toLowerCase()}), skill ${l.skill}${traits ? `: ${traits}` : ""} – leads up to ${COMMAND_LIMIT[r]} divisions at full effect`;
 }
 
 /** Arméns och generalens rad i enhetsvyn och sidopanelen. */
@@ -249,10 +253,10 @@ export function CommandLine({ state, unit }: { state: GameState; unit: Unit }) {
       {c ? (
         <>
           {" "}
-          under <span title={leaderSummary(c.leader)}>{c.leader.name}</span> (skill {c.leader.skill}
+          under <span title={leaderSummary(state, c.leader)}>{leaderTitle(state, c.leader)}</span> (skill {c.leader.skill}
           {c.leader.traits.length > 0 && `, ${c.leader.traits.map((t) => TRAIT_INFO[t].name.toLowerCase()).join(", ")}`}) · fire and protection +
           {Math.round(SKILL_BONUS * c.leader.skill * c.factor * 100)}%
-          {c.factor < 1 && <span className="warn"> – {liveUnits(state, army).length} divisions is over his limit of {COMMAND_LIMIT[c.leader.rank]}</span>}
+          {c.factor < 1 && <span className="warn"> – {liveUnits(state, army).length} divisions is over his limit of {COMMAND_LIMIT[leaderRank(state, c.leader)]}</span>}
         </>
       ) : (
         " · no general"
@@ -340,7 +344,7 @@ export function BattleView({
             </span>
           )}
           {generalsOf(state, s.units.map((x) => x.id)).map((g) => (
-            <span key={g.leader.id} className="bgeneral" title={leaderSummary(g.leader)}>
+            <span key={g.leader.id} className="bgeneral" title={leaderSummary(state, g.leader)}>
               ★ {g.leader.name} ({g.count} div)
             </span>
           ))}

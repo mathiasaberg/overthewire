@@ -81,6 +81,12 @@ import {
   industryOf,
   economyOf,
   TRADE_PRICE,
+  leaderAvailable,
+  leaderFire,
+  rankTitle,
+  leaderTitle,
+  leaderRank,
+  leaderUnavailableReason,
   governmentFromSliders,
   policyBlocker,
   policyFactor,
@@ -3007,5 +3013,58 @@ describe("reglage och statsskick", () => {
     expect(s.neutrality!.GER).toBe(20);
     expect(campDrift(s, "POL", "SWE")).toBe(25);
     expect(campDrift(s, "GER", "SWE")).toBe(-25);
+  });
+});
+
+describe("befälhavare: tjänstetid, befordringar och gradnamn", () => {
+  function gens() {
+    const s = makeState();
+    s.nations.SOV = { tag: "SOV", name: "Soviet Union", color: "#a00" };
+    s.leaders = {
+      rei: { id: "rei", nation: "GER", name: "Walther von Reichenau", rank: 2, skill: 4, traits: [], periods: [{ until: "1939-09-05", reason: "died" }] },
+      hoe: { id: "hoe", nation: "GER", name: "Erich Hoepner", rank: 2, skill: 4, traits: [], periods: [{ until: "1939-09-05", reason: "dismissed" }] },
+      gud: { id: "gud", nation: "GER", name: "Heinz Guderian", rank: 2, skill: 5, traits: [], periods: [{ until: "1939-09-03", reason: "dismissed" }, { from: "1939-09-10" }] },
+      rom: { id: "rom", nation: "GER", name: "Erwin Rommel", rank: 2, skill: 5, traits: [], promotions: [{ rank: 3, date: "1939-09-04" }] },
+      zhu: { id: "zhu", nation: "SOV", name: "Georgy Zhukov", rank: 1, skill: 5, traits: [] },
+    };
+    s.armies = {};
+    return s;
+  }
+
+  it("död gäller alltid, avsättning bara för AI med historisk AI; perioder; befordringar", () => {
+    const s = gens();
+    expect(rankTitle(s, s.leaders!.rom!)).toBe("Colonel General");
+    run(s, 4 * 24);
+    expect(leaderAvailable(s, s.leaders!.rei!)).toBe(false); // död
+    expect(leaderUnavailableReason(s, s.leaders!.rei!)).toBe("died");
+    expect(leaderAvailable(s, s.leaders!.hoe!)).toBe(true); // GER spelas av en människa
+    s.humanNations = ["POL", "SWE"];
+    s.settings = { historicalAI: true };
+    expect(leaderAvailable(s, s.leaders!.hoe!)).toBe(false);
+    expect(leaderAvailable(s, s.leaders!.gud!)).toBe(false); // avsatt mellan perioderna
+    run(s, 6 * 24);
+    expect(leaderAvailable(s, s.leaders!.gud!)).toBe(true); // återkallad
+    expect(leaderRank(s, s.leaders!.rom!)).toBe(3);
+    expect(leaderTitle(s, s.leaders!.rom!)).toBe("Field Marshal Erwin Rommel");
+    // Sovjets gamla grader före juni 1940.
+    expect(rankTitle(s, s.leaders!.zhu!)).toBe("Corps Commander");
+  });
+
+  it("en befälhavare som lämnar tjänsten lämnar armén", () => {
+    const s = gens();
+    addUnit(s, "g1", "GER", "a");
+    s.armies = { a1: { id: "a1", owner: "GER", name: "6th Army", leader: "rei", units: ["g1"] } };
+    const events = run(s, 5 * 24);
+    expect(s.armies.a1!.leader).toBeUndefined();
+    expect(events.some((e) => e.type === "leaderLost" && e.leader === "rei")).toBe(true);
+  });
+
+  it("vinterspecialist på vintermark", () => {
+    const s = gens();
+    s.leaders!.win = { id: "win", nation: "GER", name: "Winter", rank: 2, skill: 1, traits: ["winter_specialist"] };
+    const u = addUnit(s, "g1", "GER", "a");
+    s.armies = { a1: { id: "a1", owner: "GER", name: "1st Army", leader: "win", units: ["g1"] } };
+    const p = s.provinces.a!;
+    expect(leaderFire(s, u, true, "plains", p)).toBeCloseTo(1.05, 5);
   });
 });

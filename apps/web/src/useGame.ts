@@ -110,6 +110,11 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
     }
     case "provinceTransferred":
       return entry(`${province(e.province)} transferred to ${nation(e.to)}`, e.to === you ? "good" : e.from === you ? "bad" : "info");
+    case "leaderLost": {
+      if (e.nation !== you) return null;
+      const l = state.leaders?.[e.leader];
+      return entry(`${l?.name ?? "A general"} has ${e.reason === "died" ? "died" : e.reason === "killed in action" ? "been killed in action" : e.reason === "taken prisoner" ? "been taken prisoner" : "been relieved of command"}; ${state.armies?.[e.army]?.name ?? "the army"} needs a new commander`, "bad");
+    }
     case "governmentChanged":
       return entry(`${nation(e.nation)} is now a ${GOVERNMENT_NAMES[e.to as keyof typeof GOVERNMENT_NAMES] ?? e.to} government`, e.nation === you ? "info" : "info");
     case "policyChanged":

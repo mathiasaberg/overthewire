@@ -323,8 +323,17 @@ export const LeaderSchema = z
     name: z.string().min(1),
     rank: z.union([z.literal(1), z.literal(2), z.literal(3)]),
     skill: z.number().int().min(1).max(5),
-    traits: z.array(z.enum(["panzer_leader", "offensive_doctrine", "defensive_doctrine", "mountaineer", "organiser"])).max(3).default([]),
+    traits: z.array(z.enum(["panzer_leader", "offensive_doctrine", "defensive_doctrine", "mountaineer", "organiser", "winter_specialist", "night_fighter"])).max(3).default([]),
     from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    /** Slut på tjänsten (en period): datum och orsak (died, fell, dismissed, captured). */
+    until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    reason: z.enum(["died", "fell", "dismissed", "captured"]).optional(),
+    /** Flera perioder (ersätter from/until), t.ex. avsatt och återkallad. */
+    periods: z
+      .array(z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), reason: z.enum(["died", "fell", "dismissed", "captured"]).optional() }).strict())
+      .optional(),
+    /** Historiska befordringar. */
+    promotions: z.array(z.object({ rank: z.union([z.literal(1), z.literal(2), z.literal(3)]), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict()).optional(),
   })
   .strict();
 export type LeaderData = z.infer<typeof LeaderSchema>;

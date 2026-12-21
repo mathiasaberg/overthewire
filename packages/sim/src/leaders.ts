@@ -10,12 +10,35 @@
  *   och de skickligaste generalerna får var sin del, så stor som deras befälsgräns.
  */
 import { militaryAI } from "./cooperation.js";
-import type { Army, GameState, Leader, LeaderTrait, NationTag, Terrain, Unit, UnitId } from "./state.js";
+import type { Army, GameState, Leader, LeaderExit, LeaderTrait, NationTag, Province, Terrain, Unit, UnitId } from "./state.js";
+import type { SimEvent } from "./tick.js";
+import { nightAttackFactor } from "./daylight.js";
+import { groundAt } from "./weather.js";
 import { dateAt } from "./time.js";
 import { statsOf } from "./research.js";
 
 export const COMMAND_LIMIT: Record<Leader["rank"], number> = { 1: 4, 2: 12, 3: 36 };
 export const RANK_NAMES: Record<Leader["rank"], string> = { 1: "Corps commander", 2: "Army commander", 3: "Army group commander" };
+
+/**
+ * Gradnamn på engelska efter nationens system (plan/design-befal.md § 2). `from` byter namnen
+ * från ett datum (Sovjets nya grader 1940, USA:s femstjärniga 1944).
+ */
+const RANK_TITLES: Record<string, { titles: [string, string, string]; from?: string; before?: [string, string, string] }> = {
+  GER: { titles: ["General", "Colonel General", "Field Marshal"] },
+  ENG: { titles: ["Lieutenant-General", "General", "Field Marshal"] },
+  FRA: { titles: ["Corps General", "Army General", "Marshal of France"] },
+  ITA: { titles: ["Corps General", "Army General", "Marshal of Italy"] },
+  SOV: { titles: ["Lieutenant General", "Colonel General", "Marshal of the Soviet Union"], from: "1940-06-07", before: ["Corps Commander", "Army Commander", "Marshal of the Soviet Union"] },
+  USA: { titles: ["Lieutenant General", "General", "General of the Army"], from: "1944-12-16", before: ["Major General", "Lieutenant General", "General"] },
+  JAP: { titles: ["Lieutenant General", "General", "Marshal"] },
+  POL: { titles: ["Brigadier General", "Division General", "Marshal of Poland"] },
+  CHI: { titles: ["Lieutenant General", "General", "Generalissimo"] },
+  FIN: { titles: ["Lieutenant General", "General", "Field Marshal"] },
+};
+/** Nationer som använder en annan nations gradnamn. */
+const RANK_SOURCE: Record<string, string> = { CAN: "ENG", AST: "ENG", NZL: "ENG", SAF: "ENG" };
+const DEFAULT_TITLES: [string, string, string] = ["Lieutenant General", "General", "Field Marshal"];
 /** Bonus per skicklighetsnivå (eld och skydd). */
 export const SKILL_BONUS = 0.05;
 /** Bonus från en egenskap i sitt läge. */
@@ -31,6 +54,8 @@ export const TRAIT_INFO: Record<LeaderTrait, { name: string; text: string }> = {
   defensive_doctrine: { name: "Defensive doctrine", text: "+10 % protection when defending" },
   mountaineer: { name: "Mountaineer", text: "+10 % fire in hills, mountains, forest and jungle" },
   organiser: { name: "Organiser", text: "Organisation recovers 25 % faster" },
+  winter_specialist: { name: "Winter specialist", text: "+10 % fire and protection on mud, frozen and snowy ground" },
+  night_fighter: { name: "Night fighter", text: "Halves the penalty for attacking in the dark" },
 };
 
 const ROUGH: Terrain[] = ["hills", "mountain", "forest", "jungle"];
@@ -63,12 +88,73 @@ export function liveUnits(state: GameState, army: Army): Unit[] {
   return army.units.flatMap((id) => state.units[id] ?? []);
 }
 
-export function leaderAvailable(state: GameState, l: Leader): boolean {
-  if (state.capitulated.includes(l.nation)) return false;
-  if (!l.from) return true;
+// Dagens datum som ISO-sträng, cachat per tick (används i varje strid via commandFactor).
+let todayCache: { start: string; tick: number; day: string } | null = null;
+function today(state: GameState): string {
+  if (todayCache && todayCache.tick === state.tick && todayCache.start === state.startDate) return todayCache.day;
   const d = dateAt(state.startDate, state.tick);
-  const now = `${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`;
-  return now >= l.from;
+  const day = `${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`;
+  todayCache = { start: state.startDate, tick: state.tick, day };
+  return day;
+}
+
+/**
+ * Om befälhavaren kan användas just nu. Perioderna styr; ett slut gäller efter orsaken:
+ * `died` alltid, `fell` och `dismissed` bara för AI-nationer med historisk AI (`fell` bara i krig),
+ * `captured` aldrig på datum (i stället när armén förintas inringad).
+ */
+export function leaderAvailable(state: GameState, l: Leader): boolean {
+  if (state.capitulated.includes(l.nation) || l.captured) return false;
+  const now = today(state);
+  const periods = l.periods ?? [{ from: l.from }];
+  return periods.some((p) => (!p.from || now >= p.from) && !(p.until && now >= p.until && exitApplies(state, l, p.reason)));
+}
+
+/** Gäller periodens slut för nationen (se leaderAvailable)? */
+function exitApplies(state: GameState, l: Leader, reason: LeaderExit | undefined): boolean {
+  if (!reason || reason === "died") return true;
+  if (reason === "captured") return false;
+  const historicalAI = !state.humanNations.includes(l.nation) && state.settings?.historicalAI !== false;
+  if (!historicalAI) return false;
+  if (reason === "fell") return state.wars.some(([a, b]) => a === l.nation || b === l.nation);
+  return true;
+}
+
+/** Varför befälhavaren inte kan användas (engelska), eller null. */
+export function leaderUnavailableReason(state: GameState, l: Leader): string | null {
+  if (leaderAvailable(state, l)) return null;
+  if (l.captured) return "taken prisoner";
+  const now = today(state);
+  const periods = l.periods ?? [{ from: l.from }];
+  const next = periods.find((p) => p.from && now < p.from);
+  const ended = [...periods].reverse().find((p) => p.until && now >= p.until);
+  if (ended && (!next || (ended.until ?? "") > (next.from ?? ""))) {
+    return { died: "died", fell: "killed in action", dismissed: "relieved of command", captured: "taken prisoner" }[ended.reason ?? "died"];
+  }
+  if (next) return `available from ${next.from}`;
+  return "not available";
+}
+
+/** Graden just nu (historiska befordringar räknas in). */
+export function leaderRank(state: GameState, l: Leader): Leader["rank"] {
+  if (!l.promotions?.length) return l.rank;
+  const now = today(state);
+  let r = l.rank;
+  for (const p of l.promotions) if (now >= p.date && p.rank > r) r = p.rank;
+  return r;
+}
+
+/** Gradnamnet för befälhavaren just nu, efter nationens system: "Field Marshal". */
+export function rankTitle(state: GameState, l: Leader): string {
+  const src = RANK_TITLES[l.nation] ? l.nation : RANK_SOURCE[l.nation];
+  const t = src ? RANK_TITLES[src]! : undefined;
+  const titles = !t ? DEFAULT_TITLES : t.from && t.before && today(state) < t.from ? t.before : t.titles;
+  return titles[leaderRank(state, l) - 1]!;
+}
+
+/** "Field Marshal Erwin Rommel". */
+export function leaderTitle(state: GameState, l: Leader): string {
+  return `${rankTitle(state, l)} ${l.name}`;
 }
 
 /** Hur stor del av generalens bonus som når divisionerna (1 inom befälsgränsen). */
@@ -76,7 +162,8 @@ export function commandFactor(state: GameState, army: Army): number {
   const l = army.leader ? state.leaders?.[army.leader] : undefined;
   if (!l) return 0;
   const n = liveUnits(state, army).length;
-  return n <= COMMAND_LIMIT[l.rank] ? 1 : COMMAND_LIMIT[l.rank] / n;
+  const limit = COMMAND_LIMIT[leaderRank(state, l)];
+  return n <= limit ? 1 : limit / n;
 }
 
 export interface Command {
@@ -94,8 +181,15 @@ export function commandOf(state: GameState, unit: Unit): Command | null {
   return { army, leader, factor: commandFactor(state, army) };
 }
 
+/** Vintermark (lera, frost, snö) där striden står. */
+function winterGround(state: GameState, province?: Province): boolean {
+  if (!province) return false;
+  const g = groundAt(state, province);
+  return g === "mud" || g === "frozen" || g === "snow";
+}
+
 /** Eldmultiplikator från generalen. */
-export function leaderFire(state: GameState, unit: Unit, attacking: boolean, terrain: Terrain): number {
+export function leaderFire(state: GameState, unit: Unit, attacking: boolean, terrain: Terrain, province?: Province): number {
   const c = commandOf(state, unit);
   if (!c) return 1;
   const t = c.leader.traits;
@@ -103,15 +197,22 @@ export function leaderFire(state: GameState, unit: Unit, attacking: boolean, ter
   if (attacking && t.includes("offensive_doctrine")) b += TRAIT_BONUS;
   if (t.includes("panzer_leader") && statsOf(state, unit).softness <= MOTOR_SOFTNESS) b += TRAIT_BONUS;
   if (t.includes("mountaineer") && ROUGH.includes(terrain)) b += TRAIT_BONUS;
+  if (t.includes("winter_specialist") && winterGround(state, province)) b += TRAIT_BONUS;
+  // Nattstrid: halva nattstraffet (som sätts för hela sidan i combat.ts).
+  if (attacking && t.includes("night_fighter") && province) {
+    const night = nightAttackFactor(state, province.id);
+    if (night < 1) b += (1 - (1 - night) / 2) / night - 1;
+  }
   return 1 + b * c.factor;
 }
 
 /** Skyddsmultiplikator (försvar eller tålighet) från generalen. */
-export function leaderProtection(state: GameState, unit: Unit, attacking: boolean): number {
+export function leaderProtection(state: GameState, unit: Unit, attacking: boolean, province?: Province): number {
   const c = commandOf(state, unit);
   if (!c) return 1;
   let b = SKILL_BONUS * c.leader.skill;
   if (!attacking && c.leader.traits.includes("defensive_doctrine")) b += TRAIT_BONUS;
+  if (c.leader.traits.includes("winter_specialist") && winterGround(state, province)) b += TRAIT_BONUS;
   return 1 + b * c.factor;
 }
 
@@ -208,7 +309,7 @@ export function setArmyLeader(state: GameState, issuer: NationTag, armyId: strin
   }
   const l = state.leaders?.[leaderId];
   if (!l || l.nation !== issuer) return "Unknown general";
-  if (!leaderAvailable(state, l)) return `${l.name} is not available yet`;
+  if (!leaderAvailable(state, l)) return `${l.name} is not available (${leaderUnavailableReason(state, l)})`;
   for (const other of Object.values(state.armies ?? {})) if (other.leader === leaderId) delete other.leader;
   a.leader = leaderId;
   return null;
@@ -218,7 +319,7 @@ export function setArmyLeader(state: GameState, issuer: NationTag, armyId: strin
 export function availableLeaders(state: GameState, tag: NationTag): Leader[] {
   return Object.values(state.leaders ?? {})
     .filter((l) => l.nation === tag && leaderAvailable(state, l))
-    .sort((a, b) => b.rank - a.rank || b.skill - a.skill || a.name.localeCompare(b.name));
+    .sort((a, b) => leaderRank(state, b) - leaderRank(state, a) || b.skill - a.skill || a.name.localeCompare(b.name));
 }
 
 /** Generalens uppdrag (armé), om något. */
@@ -229,7 +330,7 @@ export function leaderArmy(state: GameState, leaderId: string): Army | undefined
 // --- Underhåll och AI -------------------------------------------------------------
 
 /** Varje dag: förstörda divisioner tas bort ur arméerna, arméer för utslagna nationer upplöses. */
-export function maintainArmies(state: GameState) {
+export function maintainArmies(state: GameState, events?: SimEvent[]) {
   if (!state.armies) return;
   touch();
   for (const id of Object.keys(state.armies)) {
@@ -240,6 +341,12 @@ export function maintainArmies(state: GameState) {
     }
     if (a.units.some((u) => !state.units[u] || state.units[u]!.owner !== a.owner)) {
       a.units = a.units.filter((u) => state.units[u]?.owner === a.owner);
+    }
+    // En befälhavare som lämnat tjänsten (död, avsatt, tillfångatagen) lämnar armén.
+    const l = a.leader ? state.leaders?.[a.leader] : undefined;
+    if (l && !leaderAvailable(state, l)) {
+      delete a.leader;
+      events?.push({ type: "leaderLost", nation: a.owner, leader: l.id, army: a.id, reason: leaderUnavailableReason(state, l) ?? "" });
     }
   }
 }
@@ -267,7 +374,7 @@ export function runAIArmies(state: GameState) {
   }
   for (const [tag, units] of [...byNation.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
     // De skickligaste först (vid lika: högst grad, som tar störst del av fronten).
-    const leaders = availableLeaders(state, tag).sort((a, b) => b.skill - a.skill || b.rank - a.rank || a.id.localeCompare(b.id));
+    const leaders = availableLeaders(state, tag).sort((a, b) => b.skill - a.skill || leaderRank(state, b) - leaderRank(state, a) || a.id.localeCompare(b.id));
     for (const id of Object.keys(state.armies)) if (state.armies[id]!.owner === tag) delete state.armies[id];
     if (leaders.length === 0) continue;
     const xOf = (u: Unit) => state.provinces[u.location]?.lon ?? state.provinces[u.location]?.x ?? 0;
@@ -276,12 +383,13 @@ export function runAIArmies(state: GameState) {
     const counts: Record<number, number> = {};
     for (const l of leaders) {
       if (i >= units.length) break;
-      const take = units.slice(i, i + COMMAND_LIMIT[l.rank]).map((u) => u.id);
+      const rank = leaderRank(state, l);
+      const take = units.slice(i, i + COMMAND_LIMIT[rank]).map((u) => u.id);
       i += take.length;
-      counts[l.rank] = (counts[l.rank] ?? 0) + 1;
+      counts[rank] = (counts[rank] ?? 0) + 1;
       state.nextArmy ??= 1;
       const id = `a${state.nextArmy++}`;
-      state.armies[id] = { id, owner: tag, name: `${ORDINAL(counts[l.rank]!)} ${FORMATION[l.rank]}`, leader: l.id, units: take };
+      state.armies[id] = { id, owner: tag, name: `${ORDINAL(counts[rank]!)} ${FORMATION[rank]}`, leader: l.id, units: take };
     }
   }
 }

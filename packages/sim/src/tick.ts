@@ -49,6 +49,7 @@ export type SimEvent =
   | { type: "provinceTransferred"; province: ProvinceId; from: NationTag; to: NationTag }
   | { type: "capitulated"; nation: NationTag; to: NationTag | null }
   | { type: "dissentHigh"; nation: NationTag }
+  | { type: "leaderLost"; nation: NationTag; leader: string; army: string; reason: string }
   | { type: "policyChanged"; nation: NationTag; slider: PolicySlider; value: number }
   | { type: "governmentChanged"; nation: NationTag; from: string; to: string }
   | { type: "unrest"; nation: NationTag; province: ProvinceId }
@@ -246,7 +247,7 @@ export function step(state: GameState): SimEvent[] {
     dailyCooperation(state, events);
     runRegauging(state);
     runEvacuations(state, events);
-    maintainArmies(state);
+    maintainArmies(state, events);
     evictFleets(state);
     repairShips(state);
     dailyWings(state, events);
