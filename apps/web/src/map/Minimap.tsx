@@ -48,6 +48,10 @@ export const Minimap = forwardRef<MinimapHandle, Props>(function Minimap({ map, 
   };
   const W = map.meta.width, H = map.meta.height;
   const height = Math.round((WIDTH * H) / W);
+  // Minikartans höjd som CSS-variabel: loggen börjar som standard i samma höjd (styles.css).
+  useEffect(() => {
+    document.documentElement.style.setProperty("--minimap-h", `${height}px`);
+  }, [height]);
 
   const paint = () => {
     const c = canvasRef.current, base = baseRef.current;

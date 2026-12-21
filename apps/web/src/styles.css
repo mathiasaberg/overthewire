@@ -56,13 +56,17 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 /* Loggen dockad längst ned mellan sidopanelen och minikartan; minimerad är den en rad. */
 /* Loggen står still: lämnar alltid plats för sidopanelen (360 px) till vänster. */
 .logdockwrap {
-  position: absolute; left: 368px; right: 262px; bottom: 8px; z-index: 6; display: flex; justify-content: center; pointer-events: none;
+  position: absolute; left: 368px; right: 262px; bottom: 10px; z-index: 6; display: flex; justify-content: center; pointer-events: none;
 }
 .logdock {
-  pointer-events: auto; width: 100%; max-width: 820px; display: flex; flex-direction: column; height: 210px;
+  pointer-events: auto; position: relative; width: 100%; max-width: 820px; display: flex; flex-direction: column;
+  height: calc(var(--minimap-h, 160px) + 46px);
   background: rgba(43, 42, 36, 0.94); border-radius: 4px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 .logdock.min { height: auto; }
+.logresize { position: absolute; left: 0; right: 0; top: -4px; height: 9px; cursor: ns-resize; touch-action: none; z-index: 1; }
+.logresize::after { content: ""; position: absolute; left: 50%; top: 3px; width: 36px; height: 3px; margin-left: -18px; border-radius: 2px; background: rgba(239, 230, 207, 0.35); }
+.logresize:hover::after { background: rgba(239, 230, 207, 0.7); }
 .logdock.min .logtabs { border-bottom: 0; }
 .logpeek { flex: 1; min-width: 0; color: #efe6cf; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; padding: 0 6px; border-left: 3px solid #9a927c; }
 .logpeek.good { border-left-color: #7fc46a; }

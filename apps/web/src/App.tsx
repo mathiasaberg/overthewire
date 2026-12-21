@@ -445,6 +445,42 @@ function EventLog({
     }
   };
   const [tab, setTab] = useState<"events" | "chat" | "popups">("events");
+  // Höjden kan dras i överkanten (sparas); utan eget val börjar loggen i höjd med minikartan.
+  const [height, setHeightRaw] = useState<number | null>(() => {
+    try {
+      const v = Number(localStorage.getItem("otw.logHeight"));
+      return v > 0 ? v : null;
+    } catch {
+      return null;
+    }
+  });
+  const setHeight = (v: number | null) => {
+    setHeightRaw(v);
+    try {
+      if (v === null) localStorage.removeItem("otw.logHeight");
+      else localStorage.setItem("otw.logHeight", String(Math.round(v)));
+    } catch {
+      /* privat läge */
+    }
+  };
+  const dockRef = useRef<HTMLDivElement>(null);
+  const startResize = (e: React.PointerEvent<HTMLDivElement>) => {
+    const dock = dockRef.current;
+    if (!dock) return;
+    e.preventDefault();
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    const startY = e.clientY, startH = dock.getBoundingClientRect().height;
+    const area = dock.closest(".mainarea")?.getBoundingClientRect().height ?? window.innerHeight;
+    const move = (ev: PointerEvent) => setHeightRaw(Math.max(90, Math.min(area - 24, startH + startY - ev.clientY)));
+    const up = (ev: PointerEvent) => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      setHeight(Math.max(90, Math.min(area - 24, startH + startY - ev.clientY)));
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+  };
   // Vilka typer av händelser som också visas som popup (sparas i webbläsaren).
   const [popupCats, setPopupCats] = useState<LogCategory[]>(() => {
     try {
@@ -503,7 +539,18 @@ function EventLog({
     <>
     {popupView}
     <div className="logdockwrap">
-    <div className={`logdock${open ? "" : " min"}`} role="region" aria-label="Log">
+    <div className={`logdock${open ? "" : " min"}`} role="region" aria-label="Log" ref={dockRef} style={open && height ? { height } : undefined}>
+      {open && (
+        <div
+          className="logresize"
+          onPointerDown={startResize}
+          onDoubleClick={() => setHeight(null)}
+          title="Drag to change the height · double-click to reset"
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Resize the log"
+        />
+      )}
       <div className="logtabs">
         <button className={tab === "events" && open ? "active" : ""} onClick={() => (setTab("events"), setOpen(true))}>
           Events
