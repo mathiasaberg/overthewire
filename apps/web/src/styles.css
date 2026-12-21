@@ -54,8 +54,9 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 .logdate { opacity: 0.6; font-variant-numeric: tabular-nums; }
 .logentry.chatnote { border-left-color: #6fa3d6; font-style: italic; }
 /* Loggen dockad längst ned mellan sidopanelen och minikartan; minimerad är den en rad. */
+/* Loggen står still: lämnar alltid plats för sidopanelen (360 px) till vänster. */
 .logdockwrap {
-  position: absolute; left: 8px; right: 262px; bottom: 8px; z-index: 6; display: flex; justify-content: center; pointer-events: none;
+  position: absolute; left: 368px; right: 262px; bottom: 8px; z-index: 6; display: flex; justify-content: center; pointer-events: none;
 }
 .logdock {
   pointer-events: auto; width: 100%; max-width: 820px; display: flex; flex-direction: column; height: 210px;
@@ -69,7 +70,7 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 .logmin { margin-left: auto; background: transparent; color: #efe6cf; border: 1px solid #5a5546 !important; min-height: 26px; min-width: 30px; padding: 0 6px !important; }
 .logdock .loglist .logentry { background: transparent; padding: 2px 6px; }
 @media (max-width: 799px) {
-  .logdockwrap { right: 8px; bottom: 50px; }
+  .logdockwrap { left: 8px; right: 8px; bottom: 50px; }
   .logdock { height: 170px; }
 }
 .logtabs { display: flex; align-items: center; gap: 2px; padding: 3px 4px; border-bottom: 1px solid #5a5546; }
@@ -634,7 +635,6 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
   }
   .sidepanel .collapse { display: none; }
   /* Det som annars ligger i vänsterkanten flyttar åt höger när panelen är öppen. */
-  .mainarea:has(.sidepanel) .logdockwrap { left: 368px; }
   .mapwrap:has(.sidepanel) .supplylegend { left: 368px; }
   .mapwrap:has(.sidepanel) .unitview, .mapwrap:has(.sidepanel) .battleview { left: 372px; right: auto; }
   .mainarea:has(.sidepanel) > .prodpanel { left: 372px; width: min(520px, calc(100% - 384px)); }
