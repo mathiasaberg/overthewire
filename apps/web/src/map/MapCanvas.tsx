@@ -1446,31 +1446,15 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
       {!moveMode && (
         <div className="maptools">
           <div className="mapmodes" role="group" aria-label="Map mode">
-            <button className={mapMode === "political" ? "active" : ""} onClick={() => setMapMode("political")} title="Political map (V)">
-              Political
-            </button>
-            <button className={mapMode === "supply" ? "active" : ""} onClick={() => setMapMode("supply")} title="Supply map (V)">
-              Supply
-            </button>
-            <button className={mapMode === "resources" ? "active" : ""} onClick={() => setMapMode("resources")} title="Resources map (R)">
-              Resources
-            </button>
-            <button className={mapMode === "diplomacy" ? "active" : ""} onClick={() => setMapMode("diplomacy")} title="Factions map (G)">
-              Factions
-            </button>
-            <button className={mapMode === "naval" ? "active" : ""} onClick={() => setMapMode("naval")} title="Naval map: sea control, raiders and our convoy routes (B)">
-              Naval
-            </button>
-            <button className={mapMode === "weather" ? "active" : ""} onClick={() => setMapMode("weather")} title="Weather map: ground and today's weather (E)">
-              Weather
-            </button>
-            <button className={mapMode === "air" ? "active" : ""} onClick={() => setMapMode("air")} title="Air map: fighter cover, anti-aircraft, radar and bomb damage (L)">
-              Air
-            </button>
+            {MAP_MODES.map((m) => (
+              <button key={m.id} className={mapMode === m.id ? "active" : ""} onClick={() => setMapMode(m.id)} title={m.title} aria-label={m.title} aria-pressed={mapMode === m.id}>
+                <MapModeIcon mode={m.id} />
+              </button>
+            ))}
           </div>
           {coarse && (
-            <button className={areaMode ? "active" : ""} onClick={() => setAreaMode((a) => !a)}>
-              Area select
+            <button className={`areabtn${areaMode ? " active" : ""}`} onClick={() => setAreaMode((a) => !a)} title="Area select" aria-label="Area select">
+              ⬚
             </button>
           )}
         </div>
@@ -2706,4 +2690,81 @@ function drawResources(
 
 function fmtAmount(v: number): string {
   return v >= 10 ? String(Math.round(v)) : String(Math.round(v * 10) / 10);
+}
+
+/** Kartlägena i ordning, med kortkommando i titeln. */
+const MAP_MODES: { id: MapMode; title: string }[] = [
+  { id: "political", title: "Political map (V)" },
+  { id: "supply", title: "Supply map (V)" },
+  { id: "resources", title: "Resources map (R)" },
+  { id: "diplomacy", title: "Factions map (G)" },
+  { id: "naval", title: "Naval map: sea control, raiders and our convoy routes (B)" },
+  { id: "weather", title: "Weather map: ground and today's weather (E)" },
+  { id: "air", title: "Air map: fighter cover, anti-aircraft, radar and bomb damage (L)" },
+];
+
+/** Små ikoner för kartlägena (18 px). */
+function MapModeIcon({ mode }: { mode: MapMode }) {
+  const c = "currentColor";
+  const common = { width: 18, height: 18, viewBox: "0 0 18 18", "aria-hidden": true as const };
+  switch (mode) {
+    case "political":
+      // Flagga på stång.
+      return (
+        <svg {...common}>
+          <path d="M3.5 2 v14" stroke={c} strokeWidth="1.6" />
+          <path d="M4.3 2.8 h9.5 l-2 3 2 3 h-9.5 z" fill={c} />
+        </svg>
+      );
+    case "supply":
+      // Låda med pil.
+      return (
+        <svg {...common}>
+          <rect x="2.5" y="7" width="13" height="8.5" fill="none" stroke={c} strokeWidth="1.5" />
+          <path d="M2.5 10 h13 M9 7 v8.5" stroke={c} strokeWidth="1.2" />
+          <path d="M9 1.5 v4 M7 3.8 l2 2 2-2" fill="none" stroke={c} strokeWidth="1.5" />
+        </svg>
+      );
+    case "resources":
+      // Diamant och kolbit.
+      return (
+        <svg {...common}>
+          <path d="M5 3 h8 l3 4 -7 9 -7-9 z" fill="none" stroke={c} strokeWidth="1.5" />
+          <path d="M2 7 h14 M7 3 l2 4 2-4 M9 7 v9" stroke={c} strokeWidth="1.1" />
+        </svg>
+      );
+    case "diplomacy":
+      // Två sköldar (allianser).
+      return (
+        <svg {...common}>
+          <path d="M2 3.5 l4.5-1.5 4.5 1.5 v4 c0 3.2-2.3 5.4-4.5 6.5 c-2.2-1.1-4.5-3.3-4.5-6.5 z" fill={c} opacity="0.55" />
+          <path d="M7 5 l4.5-1.5 4.5 1.5 v4 c0 3.2-2.3 5.4-4.5 6.5 c-2.2-1.1-4.5-3.3-4.5-6.5 z" fill={c} />
+        </svg>
+      );
+    case "naval":
+      // Ankare.
+      return (
+        <svg {...common}>
+          <circle cx="9" cy="3.5" r="1.7" fill="none" stroke={c} strokeWidth="1.4" />
+          <path d="M9 5.2 v10.3 M5.5 8 h7 M2.8 10.5 c0.5 3.2 3.2 5 6.2 5 s5.7-1.8 6.2-5" fill="none" stroke={c} strokeWidth="1.5" />
+        </svg>
+      );
+    case "weather":
+      // Moln med regn.
+      return (
+        <svg {...common}>
+          <path d="M5 11 h8.5 a3 3 0 0 0 0-6 a4.2 4.2 0 0 0-8 1 a2.6 2.6 0 0 0-0.5 5 z" fill={c} />
+          <path d="M6 13 l-1 3 M9.5 13 l-1 3 M13 13 l-1 3" stroke={c} strokeWidth="1.3" />
+        </svg>
+      );
+    case "air":
+      // Flygplan uppifrån.
+      return (
+        <svg {...common}>
+          <path d="M9 1.5 c0.8 0 1.1 1 1.1 2.4 v3.3 l6 3.2 v1.6 l-6-1.6 v3.4 l2 1.4 v1.2 l-3.1-0.8 -3.1 0.8 v-1.2 l2-1.4 v-3.4 l-6 1.6 v-1.6 l6-3.2 v-3.3 c0-1.4 0.3-2.4 1.1-2.4 z" fill={c} />
+        </svg>
+      );
+    default:
+      return null;
+  }
 }

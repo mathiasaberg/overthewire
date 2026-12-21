@@ -428,8 +428,22 @@ function EventLog({
   multiplayer: boolean;
   onChat: (text: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  useEscape(open, closeMenu(setOpen));
+  // Loggen ligger dockad längst ned på kartan; minimerad visar den bara senaste händelsen.
+  const [open, setOpenRaw] = useState(() => {
+    try {
+      return localStorage.getItem("otw.logOpen") !== "0";
+    } catch {
+      return true;
+    }
+  });
+  const setOpen = (v: boolean) => {
+    setOpenRaw(v);
+    try {
+      localStorage.setItem("otw.logOpen", v ? "1" : "0");
+    } catch {
+      /* privat läge */
+    }
+  };
   const [tab, setTab] = useState<"events" | "chat" | "popups">("events");
   // Vilka typer av händelser som också visas som popup (sparas i webbläsaren).
   const [popupCats, setPopupCats] = useState<LogCategory[]>(() => {
@@ -478,49 +492,38 @@ function EventLog({
   useEffect(() => {
     if (open && tab === "chat" && chat[0]) setSeenChat(chat[0].id);
   }, [open, tab, chat]);
-  if (!open) {
-    if (entries.length === 0 && chat.length === 0) return popupView || null;
-    return (
-      <>
-      {popupView}
-      <div className="eventlog" onClick={() => setOpen(true)} title="Open the log">
-        {entries.slice(0, 3).map((e) => (
-          <div key={e.id} className={`logentry ${e.tone} ${tick - e.tick > 48 ? "old" : ""}`}>
-            <span className="logdate">{shortDate(startDate, e.tick)}</span> {e.text}
-          </div>
-        ))}
-        {unread > 0 && (
-          <div className="logentry chatnote" onClick={(e) => (e.stopPropagation(), setOpen(true), setTab("chat"))}>
-            {unread} new chat {unread === 1 ? "message" : "messages"}
-          </div>
-        )}
-      </div>
-      </>
-    );
-  }
   const send = () => {
     const t = text.trim();
     if (!t) return;
     onChat(t);
     setText("");
   };
+  const latest = entries[0];
   return (
-    <div className="logwindow" role="dialog" aria-label="Log">
+    <>
+    {popupView}
+    <div className="logdockwrap">
+    <div className={`logdock${open ? "" : " min"}`} role="region" aria-label="Log">
       <div className="logtabs">
-        <button className={tab === "events" ? "active" : ""} onClick={() => setTab("events")}>
+        <button className={tab === "events" && open ? "active" : ""} onClick={() => (setTab("events"), setOpen(true))}>
           Events
         </button>
-        <button className={tab === "chat" ? "active" : ""} onClick={() => setTab("chat")}>
+        <button className={tab === "chat" && open ? "active" : ""} onClick={() => (setTab("chat"), setOpen(true))}>
           Chat{unread > 0 ? ` (${unread})` : ""}
         </button>
-        <button className={tab === "popups" ? "active" : ""} onClick={() => setTab("popups")} title="Choose which events also pop up on the map">
+        <button className={tab === "popups" && open ? "active" : ""} onClick={() => (setTab("popups"), setOpen(true))} title="Choose which events also pop up on the map">
           Popups
         </button>
-        <button className="closex" onClick={() => setOpen(false)} aria-label="Close the log">
-          ×
+        {!open && latest && (
+          <span className={`logpeek ${latest.tone}`} onClick={() => (setOpen(true), setTab("events"))} title="Show the log">
+            <span className="logdate">{shortDate(startDate, latest.tick)}</span> {latest.text}
+          </span>
+        )}
+        <button className="logmin" onClick={() => setOpen(!open)} aria-label={open ? "Minimize the log" : "Show the log"} title={open ? "Minimize the log" : "Show the log"}>
+          {open ? "▾" : "▴"}
         </button>
       </div>
-      {tab === "popups" ? (
+      {!open ? null : tab === "popups" ? (
         <div className="loglist">
           <p className="prodnote">Everything goes to the log. Ticked kinds of events also pop up on the map for a few seconds.</p>
           {LOG_CATEGORIES.map((c) => (
@@ -564,6 +567,8 @@ function EventLog({
         </>
       )}
     </div>
+    </div>
+    </>
   );
 }
 

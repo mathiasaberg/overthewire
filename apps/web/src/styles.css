@@ -44,10 +44,6 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 .mainarea { position: relative; min-height: 0; display: grid; }
 .mainarea > .mapwrap { grid-area: 1 / 1; }
 
-.eventlog {
-  position: absolute; top: 8px; left: 8px; max-width: min(360px, calc(100% - 16px));
-  display: flex; flex-direction: column; gap: 4px; cursor: pointer; z-index: 2;
-}
 .logentry {
   background: rgba(43, 42, 36, 0.88); color: #efe6cf; padding: 4px 8px; border-radius: 3px;
   font-size: 13px; border-left: 4px solid #9a927c; transition: opacity 0.6s;
@@ -57,13 +53,27 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 .logentry.old { opacity: 0.55; }
 .logdate { opacity: 0.6; font-variant-numeric: tabular-nums; }
 .logentry.chatnote { border-left-color: #6fa3d6; font-style: italic; }
-/* Loggfönstret: hela loggen och chatten, scrollbart. */
-.logwindow {
-  position: absolute; top: 8px; left: 8px; width: min(420px, calc(100% - 16px)); max-height: min(70%, 560px);
-  display: flex; flex-direction: column; z-index: 6; background: rgba(43, 42, 36, 0.94); border-radius: 4px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+/* Loggen dockad längst ned mellan sidopanelen och minikartan; minimerad är den en rad. */
+.logdockwrap {
+  position: absolute; left: 8px; right: 262px; bottom: 8px; z-index: 6; display: flex; justify-content: center; pointer-events: none;
 }
-.logtabs { display: flex; gap: 2px; padding: 4px; border-bottom: 1px solid #5a5546; }
+.logdock {
+  pointer-events: auto; width: 100%; max-width: 820px; display: flex; flex-direction: column; height: 210px;
+  background: rgba(43, 42, 36, 0.94); border-radius: 4px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+.logdock.min { height: auto; }
+.logdock.min .logtabs { border-bottom: 0; }
+.logpeek { flex: 1; min-width: 0; color: #efe6cf; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; padding: 0 6px; border-left: 3px solid #9a927c; }
+.logpeek.good { border-left-color: #7fc46a; }
+.logpeek.bad { border-left-color: #d0573f; }
+.logmin { margin-left: auto; background: transparent; color: #efe6cf; border: 1px solid #5a5546 !important; min-height: 26px; min-width: 30px; padding: 0 6px !important; }
+.logdock .loglist .logentry { background: transparent; padding: 2px 6px; }
+@media (max-width: 799px) {
+  .logdockwrap { right: 8px; bottom: 50px; }
+  .logdock { height: 170px; }
+}
+.logtabs { display: flex; align-items: center; gap: 2px; padding: 3px 4px; border-bottom: 1px solid #5a5546; }
+.logdock .logtabs button { min-height: 28px; }
 .logtabs button { background: transparent; color: #efe6cf; border: none; padding: 4px 10px; cursor: pointer; font: inherit; border-radius: 3px; }
 .logtabs button.active { background: #c9a227; color: #1d1b16; }
 .logtabs .closex { margin-left: auto; position: static; font-size: 18px; }
@@ -260,7 +270,8 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .maplayer { -webkit-user-drag: none; }
 
 /* --- Status, verktyg och flerval -------------------------------------- */
-.maptools { position: absolute; left: 8px; bottom: 8px; z-index: 2; display: flex; gap: 6px; }
+/* Kartlägen som små ikoner under minikartan. */
+.maptools { position: absolute; right: 10px; bottom: 10px; z-index: 3; display: flex; gap: 4px; }
 @media (pointer: coarse) { .mapwrap.hasselection .maptools { display: none; } }
 .maptools button.active { background: #c9a227; border-color: #c9a227; font-weight: bold; }
 .stacktip { display: grid; gap: 2px; white-space: nowrap; }
@@ -281,13 +292,13 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 
 
 /* --- Kartlägen och försörjning ----------------------------------------- */
-.mapmodes { display: inline-flex; }
-.mapmodes button { border-radius: 0; min-height: 36px; }
-.mapmodes button:first-child { border-radius: 4px 0 0 4px; }
-.mapmodes button:last-child { border-radius: 0 4px 4px 0; border-left-width: 0; }
-.mapmodes button.active, .maptools button.active { background: #c9a227; border-color: #8a6d12; font-weight: bold; }
+.mapmodes { display: inline-flex; gap: 2px; background: rgba(43, 42, 36, 0.9); padding: 3px; border-radius: 4px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); }
+.mapmodes button { min-height: 30px; min-width: 30px; width: 31px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: #3a3830; color: #efe6cf; border: 1px solid #5a5546; border-radius: 3px; }
+.mapmodes button:hover { background: #4a4740; }
+.mapmodes button svg { display: block; }
+.mapmodes button.active, .maptools button.active { background: #c9a227; border-color: #8a6d12; color: #1d1b16; font-weight: bold; }
 .supplylegend {
-  position: absolute; left: 8px; bottom: 54px; z-index: 2; display: flex; align-items: center; gap: 6px;
+  position: absolute; left: 8px; top: 8px; z-index: 2; display: flex; align-items: center; gap: 6px;
   background: rgba(43, 42, 36, 0.88); color: #efe6cf; padding: 4px 8px; border-radius: 3px; font-size: 12px;
 }
 .supplylegend span { display: inline-block; width: 12px; height: 12px; border: 1px solid #1d1b16; }
@@ -621,8 +632,8 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
   }
   .sidepanel .collapse { display: none; }
   /* Det som annars ligger i vänsterkanten flyttar åt höger när panelen är öppen. */
-  .mainarea:has(.sidepanel) .eventlog, .mainarea:has(.sidepanel) .logwindow { left: 368px; }
-  .mapwrap:has(.sidepanel) .maptools, .mapwrap:has(.sidepanel) .supplylegend { left: 368px; }
+  .mainarea:has(.sidepanel) .logdockwrap { left: 368px; }
+  .mapwrap:has(.sidepanel) .supplylegend { left: 368px; }
   .mapwrap:has(.sidepanel) .unitview, .mapwrap:has(.sidepanel) .battleview { left: 372px; right: auto; }
   .mainarea:has(.sidepanel) > .prodpanel { left: 372px; width: min(520px, calc(100% - 384px)); }
   .game.bigpanels .mainarea:has(.sidepanel) > .mainpanel { left: 372px; width: auto; }
@@ -750,10 +761,10 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 @media (max-width: 900px) { .game.bigpanels .mainarea > .mainpanel .panelbody.tradecols { grid-template-columns: minmax(0, 1fr); } .game.bigpanels .mainarea > .mainpanel .panelbody.tradecols > .tradecol + .tradecol { border-left: 0; padding-left: 0; } }
 
 /* Minikartan nere till höger. */
-.minimap { position: absolute; right: 10px; bottom: 10px; z-index: 3; border: 2px solid var(--ink); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); line-height: 0; background: #3d5a6c; }
+.minimap { position: absolute; right: 10px; bottom: 52px; z-index: 3; border: 2px solid var(--ink); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); line-height: 0; background: #3d5a6c; }
 .minimap canvas { display: block; cursor: crosshair; touch-action: none; }
 .minimapclose { position: absolute; top: 0; right: 0; border: 0; background: rgba(43, 42, 36, 0.75); color: #efe6cf; font-size: 14px; line-height: 1; padding: 2px 6px; cursor: pointer; min-height: 0; }
-.minimaptoggle { position: absolute; right: 10px; bottom: 10px; z-index: 3; }
+.minimaptoggle { position: absolute; right: 10px; bottom: 52px; z-index: 3; }
 @media (pointer: coarse) { .minimap canvas { width: 160px !important; height: auto !important; } }
 .foreignships { list-style: none; margin: 4px 10px; padding: 0; display: grid; gap: 4px; }
 .foreignships li { display: flex; align-items: center; gap: 6px; }
@@ -889,7 +900,8 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .playertrade { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 10px; }
 
 /* Popupnotiser från loggen (valda typer av händelser). */
-.logpopups { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); z-index: 12; display: flex; flex-direction: column; gap: 6px; width: min(560px, calc(100% - 24px)); pointer-events: none; }
+/* Popupnotiserna uppe till höger, så att de inte täcker händelsedialoger mitt på kartan. */
+.logpopups { position: absolute; top: 8px; right: 10px; z-index: 12; display: flex; flex-direction: column; gap: 6px; width: min(440px, calc(100% - 20px)); pointer-events: none; }
 .logpopup { pointer-events: auto; cursor: pointer; padding: 8px 12px; background: rgba(43, 42, 36, 0.94); color: #f3ecd6; border-left: 5px solid #b9ad8c; border-radius: 3px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35); animation: popin 0.2s ease-out; }
 .logpopup.good { border-left-color: #6f9a4f; }
 .logpopup.bad { border-left-color: #c0513b; }

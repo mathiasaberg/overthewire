@@ -49,7 +49,7 @@ Se `plan/design-logistik.md`, `packages/sim/src/railway.ts` och `packages/sim/sr
 | Ankomst | **Arrive** i sidopanelen: *ASAP*, *Together* (flera divisioner: närmare väntar så att alla når målet med den långsammaste) eller *At time* (datum och timme: divisionerna väntar och avgår så att de når fram då; de som inte hinner går direkt, och ett besked säger hur många). Förhandsvisningen visar ankomsten eller att målet är för långt bort | Samma |
 | Flytta / anfalla | **Högerklick** på provins, eller **M** och sedan klick | **Move** och sedan tryck på målet, eller långt tryck på provinsen |
 | Strategisk omgruppering (järnväg) | **By rail…** i sidopanelen och sedan klick på en egen provins, eller **Ctrl + högerklick** (Alt/Option + högerklick på Mac) | **By rail…** och sedan tryck på målet |
-| Loggen | Klick på loggen uppe till vänster öppnar hela loggen (datum och klockslag), chatten och fliken **Popups**, där du väljer vilka typer av händelser som också visas som popup (krig och diplomati som standard) | Samma |
+| Loggen | Loggen ligger längst ned på kartan, mellan sidopanelen och minikartan, med flikarna Events (datum och klockslag), Chat och **Popups**, där du väljer vilka typer av händelser som också visas som popup uppe till höger (krig och diplomati som standard). ▾ minimerar den till en rad med senaste händelsen | Samma |
 | Avmarkera, stäng fönster | Vänsterklick på provins; Esc stänger alla fönster och val (inte kartan) | Tryck på provins, ✕ |
 | Stoppa | H | Halt |
 | Panorera / zooma | Dra, piltangenter/WASD / hjul, +/− | Dra / nyp |
@@ -58,7 +58,8 @@ Se `plan/design-logistik.md`, `packages/sim/src/railway.ts` och `packages/sim/sr
 | Kartläge råvaror / fraktioner / hav / luft | R / G / B / L | Knapparna nere till vänster |
 | Minikarta | Nere till höger: klick eller drag flyttar vyn, × fäller ihop | Samma |
 | Spelmeny | Ikonen längst till vänster i toppraden: Save game, Large windows, Keyboard shortcuts, Leave game | Samma |
-| Logg och chatt | Klick på loggen uppe till vänster öppnar hela loggen (300 senaste) och chatten | Samma |
+| Logg och chatt | Loggen längst ned (300 senaste) och chatten; ▾/▴ minimerar och visar | Samma |
+| Kartlägen | Små ikoner under minikartan (politisk, försörjning, råvaror, fraktioner, sjö, väder, flyg); kortkommandona gäller som förut | Samma |
 | Paneler: produktion, handel, forskning, diplomati | P, T, F, N, eller menyraden överst | Menyraden överst |
 | Divisionens stridsvärden | I (eller ⓘ på enheten) | ⓘ på enheten |
 | Arméer och generaler | O, eller Armies i menyraden; Army-väljaren i sidopanelen; **Merge**, **Split off as new army** och **Select army** (som HoI2) | Samma |
