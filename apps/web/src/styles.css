@@ -63,10 +63,8 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
   height: calc(var(--minimap-h, 160px) + 46px);
   background: rgba(43, 42, 36, 0.94); border-radius: 4px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
-.logdock.min { height: auto; }
-.logresize { position: absolute; left: 0; right: 0; top: -4px; height: 9px; cursor: ns-resize; touch-action: none; z-index: 1; }
-.logresize::after { content: ""; position: absolute; left: 50%; top: 3px; width: 36px; height: 3px; margin-left: -18px; border-radius: 2px; background: rgba(239, 230, 207, 0.35); }
-.logresize:hover::after { background: rgba(239, 230, 207, 0.7); }
+.logdock.min, .logdock.min.tall { height: auto; }
+.logdock.tall { height: calc((var(--minimap-h, 160px) + 46px) * 1.5); }
 .logdock.min .logtabs { border-bottom: 0; }
 .logpeek { flex: 1; min-width: 0; color: #efe6cf; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; padding: 0 6px; border-left: 3px solid #9a927c; }
 .logpeek.good { border-left-color: #7fc46a; }
@@ -76,6 +74,7 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 @media (max-width: 799px) {
   .logdockwrap { left: 8px; right: 8px; bottom: 50px; }
   .logdock { height: 170px; }
+  .logdock.tall { height: 255px; }
 }
 .logtabs { display: flex; align-items: center; gap: 2px; padding: 3px 4px; border-bottom: 1px solid #5a5546; }
 .logdock .logtabs button { min-height: 28px; }
