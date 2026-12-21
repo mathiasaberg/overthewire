@@ -12,6 +12,7 @@
  *   står där en vecka. Partisaner (`resistance` 0–100) växer i ockuperat land och sänker
  *   ockupantens utbyte; garnisoner håller dem nere.
  */
+import { isDemocracy, policyConsumerDemand, policyLossFactor, policyResistance } from "./policy.js";
 import { provinceValue } from "./peace.js";
 import type { GameState, NationEconomy, NationTag, Province } from "./state.js";
 import type { SimEvent } from "./tick.js";
@@ -58,7 +59,7 @@ export const RESISTANCE_DEMOCRACY = -0.05;
 export const RESISTANCE_GARRISON = 1;
 
 export function governmentOf(state: GameState, tag: NationTag): "democracy" | "authoritarian" {
-  return state.nations[tag]?.government ?? "authoritarian";
+  return isDemocracy(state, tag) ? "democracy" : "authoritarian";
 }
 
 function inWar(state: GameState, tag: NationTag): boolean {
@@ -68,7 +69,8 @@ function inWar(state: GameState, tag: NationTag): boolean {
 /** Konsumtionskravet som andel av IC. */
 export function consumerDemand(state: GameState, tag: NationTag): number {
   const d = CONSUMER_DEMAND[governmentOf(state, tag)];
-  return inWar(state, tag) ? d.war : d.peace;
+  // Reglagen flyttar kravet (policy.ts), aldrig under 2 %.
+  return Math.max(0.02, Math.round(((inWar(state, tag) ? d.war : d.peace) + policyConsumerDemand(state, tag)) * 1000) / 1000);
 }
 
 /** Andel av IC som går till konsumtionsvaror (AI:n följer kravet, lite mer vid högt missnöje). */
@@ -199,7 +201,7 @@ export function dailyDissent(state: GameState, events: SimEvent[]) {
     if (b && b[1] > 0) add("bombing", BOMBING_DISSENT * (b[0] / b[1]));
     // Förlorade divisioner (efter arméns storlek).
     if (econ.divisionsLost) {
-      add("losses", (DIVISION_LOSS_DISSENT * 20 * econ.divisionsLost) / Math.max(20, (divisions.get(tag) ?? 0) + econ.divisionsLost));
+      add("losses", (policyLossFactor(state, tag) * DIVISION_LOSS_DISSENT * 20 * econ.divisionsLost) / Math.max(20, (divisions.get(tag) ?? 0) + econ.divisionsLost));
       econ.divisionsLost = 0;
     }
     // Förlorat och erövrat land sedan i går.
@@ -263,6 +265,7 @@ export function dailyDissent(state: GameState, events: SimEvent[]) {
       let g = RESISTANCE_GROWTH;
       if (state.nations[core] && !state.capitulated.includes(core)) g += RESISTANCE_NATION_ALIVE;
       if (governmentOf(state, p.controller) === "democracy") g += RESISTANCE_DEMOCRACY;
+      g += policyResistance(state, p.controller);
       if (p.colonial || !(p.population ?? 0)) g /= 3;
       if (garrison.get(id)?.has(p.controller)) g -= RESISTANCE_GARRISON;
       const r = Math.min(100, Math.max(0, (p.resistance ?? 0) + g));

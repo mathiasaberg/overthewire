@@ -1,7 +1,7 @@
 import type { DiploResult } from "./NationDialog.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { applyPatch, type ClientMessage, type PlayerInfo, type ServerMessage } from "@otw/protocol";
-import { allied, atWar, type GameState, type SimEvent } from "@otw/sim";
+import { allied, atWar, type GameState, type SimEvent, GOVERNMENT_NAMES, POLICY_INFO } from "@otw/sim";
 
 export type ConnStatus = "connecting" | "open" | "closed";
 
@@ -110,6 +110,10 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
     }
     case "provinceTransferred":
       return entry(`${province(e.province)} transferred to ${nation(e.to)}`, e.to === you ? "good" : e.from === you ? "bad" : "info");
+    case "governmentChanged":
+      return entry(`${nation(e.nation)} is now a ${GOVERNMENT_NAMES[e.to as keyof typeof GOVERNMENT_NAMES] ?? e.to} government`, e.nation === you ? "info" : "info");
+    case "policyChanged":
+      return e.nation === you ? entry(`Domestic policy changed: ${POLICY_INFO[e.slider].name} now ${e.value > 0 ? "+" : ""}${e.value}`, "info") : null;
     case "dissentHigh":
       return e.nation === you ? entry("Dissent is high: provinces without troops may rise in unrest", "bad") : null;
     case "unrest":

@@ -27,10 +27,11 @@ import { chooseEventOption } from "./events.js";
 import { findPath, pathHours } from "./pathfinding.js";
 import { proposePeace, respondPeace } from "./peace.js";
 import { consumerBlocker, setConsumerShare } from "./dissent.js";
+import { movePolicy, policyBlocker } from "./policy.js";
 import { cancelProduction, economyOf, prioritizeProduction, queueBrigade, queueBuilding, queueProduction, setSupplyTarget } from "./production.js";
 import { setMobilization } from "./manpower.js";
 import { cancelTrade, proposeTrade, TRADE_PRICE } from "./trade.js";
-import type { AirMissionType, BuildingKind, FleetMission, GameState, MobilizationLaw, NationTag, ProvinceId, Resource, UnitId } from "./state.js";
+import type { AirMissionType, BuildingKind, FleetMission, GameState, MobilizationLaw, NationTag, PolicySlider, ProvinceId, Resource, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
 export type Order =
@@ -51,6 +52,7 @@ export type Order =
   | { type: "setMobilization"; law: MobilizationLaw }
   | { type: "setSupplyTarget"; days: number }
   | { type: "setConsumerGoods"; share: number }
+  | { type: "setPolicy"; slider: PolicySlider; dir: number }
   | { type: "proposeTrade"; partner: NationTag; resource: Resource; amount: number; buy: boolean; /** Bara mellan spelare: IC per dag (0 = gåva); standard marknadspris. */ price?: number; /** Byteshandel: betala med en annan råvara. */ payResource?: Resource; payAmount?: number }
   | { type: "cancelTrade"; tradeId: string }
   | { type: "joinFaction"; faction: string }
@@ -275,6 +277,13 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
   if (order.type === "setSupplyTarget") {
     const err = setSupplyTarget(state, issuer, order.days);
     return err ? { ok: false, reason: err } : { ok: true };
+  }
+  if (order.type === "setPolicy") {
+    const err = policyBlocker(state, issuer, order.slider, order.dir);
+    if (err) return { ok: false, reason: err };
+    const events: SimEvent[] = [];
+    movePolicy(state, issuer, order.slider, order.dir, events);
+    return { ok: true, events };
   }
   if (order.type === "setConsumerGoods") {
     const err = consumerBlocker(order.share);

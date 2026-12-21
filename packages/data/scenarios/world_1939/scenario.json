@@ -91,6 +91,14 @@
    ],
    "foodSelfSufficiency": 1.8,
    "government": "democracy",
+   "policy": {
+    "democratic": -4,
+    "political_left": 0,
+    "hawk_dove": 1,
+    "interventionism": 0,
+    "free_market": -2,
+    "standing_army": -3
+   },
    "population": 8260,
    "mobilization": "volunteer"
   },
@@ -258,6 +266,14 @@
    ],
    "foodSelfSufficiency": 1.2,
    "dissent": 8,
+   "policy": {
+    "democratic": 2,
+    "political_left": 2,
+    "hawk_dove": 0,
+    "interventionism": 1,
+    "free_market": 0,
+    "standing_army": 3
+   },
    "population": 6458
   },
   {
@@ -305,6 +321,14 @@
    ],
    "foodSelfSufficiency": 1.8,
    "government": "democracy",
+   "policy": {
+    "democratic": -4,
+    "political_left": 1,
+    "hawk_dove": 1,
+    "interventionism": 0,
+    "free_market": -3,
+    "standing_army": -3
+   },
    "population": 11267,
    "mobilization": "volunteer"
   },
@@ -336,6 +360,14 @@
    "experience": 10,
    "foodSelfSufficiency": 0.98,
    "dissent": 25,
+   "policy": {
+    "democratic": 3,
+    "political_left": 2,
+    "hawk_dove": -2,
+    "interventionism": -1,
+    "free_market": 1,
+    "standing_army": 3
+   },
    "population": 430000,
    "manpower": 1500
   },
@@ -690,6 +722,14 @@
    "foodSelfSufficiency": 0.35,
    "government": "democracy",
    "dissent": 3,
+   "policy": {
+    "democratic": -4,
+    "political_left": 3,
+    "hawk_dove": 0,
+    "interventionism": 0,
+    "free_market": -3,
+    "standing_army": -3
+   },
    "population": 47760,
    "colonialPopulation": 490414,
    "manpower": 300,
@@ -789,6 +829,14 @@
    "gauge": "broad",
    "foodSelfSufficiency": 0.85,
    "government": "democracy",
+   "policy": {
+    "democratic": -2,
+    "political_left": 1,
+    "hawk_dove": 1,
+    "interventionism": 2,
+    "free_market": -2,
+    "standing_army": 4
+   },
    "population": 3700,
    "mobilization": "extensive"
   },
@@ -891,6 +939,14 @@
    "foodSelfSufficiency": 0.95,
    "government": "democracy",
    "dissent": 10,
+   "policy": {
+    "democratic": -3,
+    "political_left": -1,
+    "hawk_dove": 1,
+    "interventionism": 0,
+    "free_market": -1,
+    "standing_army": 3
+   },
    "population": 41500,
    "colonialPopulation": 70024,
    "manpower": 900,
@@ -1067,6 +1123,14 @@
    ],
    "foodSelfSufficiency": 0.85,
    "dissent": 5,
+   "policy": {
+    "democratic": 5,
+    "political_left": 5,
+    "hawk_dove": -4,
+    "interventionism": -3,
+    "free_market": 3,
+    "standing_army": 4
+   },
    "population": 86755,
    "manpower": 1200,
    "mobilization": "extensive",
@@ -1122,6 +1186,14 @@
    ],
    "foodSelfSufficiency": 0.7,
    "dissent": 8,
+   "policy": {
+    "democratic": 3,
+    "political_left": 3,
+    "hawk_dove": 0,
+    "interventionism": 1,
+    "free_market": 0,
+    "standing_army": 3
+   },
    "population": 7222
   },
   {
@@ -1290,6 +1362,14 @@
    ],
    "foodSelfSufficiency": 1.25,
    "dissent": 8,
+   "policy": {
+    "democratic": 2,
+    "political_left": 2,
+    "hawk_dove": -1,
+    "interventionism": -1,
+    "free_market": 0,
+    "standing_army": 2
+   },
    "population": 9129
   },
   {
@@ -1478,6 +1558,14 @@
    ],
    "foodSelfSufficiency": 0.95,
    "dissent": 10,
+   "policy": {
+    "democratic": 3,
+    "political_left": 4,
+    "hawk_dove": -2,
+    "interventionism": -2,
+    "free_market": 2,
+    "standing_army": 3
+   },
    "population": 44300,
    "colonialPopulation": 13297,
    "manpower": 700
@@ -1596,6 +1684,14 @@
    "belligerence": 30,
    "foodSelfSufficiency": 0.8,
    "dissent": 5,
+   "policy": {
+    "democratic": 3,
+    "political_left": 2,
+    "hawk_dove": -4,
+    "interventionism": -3,
+    "free_market": 2,
+    "standing_army": 4
+   },
    "population": 72000,
    "colonialPopulation": 28800,
    "manpower": 800,
@@ -1787,6 +1883,14 @@
    ],
    "foodSelfSufficiency": 1.3,
    "dissent": 20,
+   "policy": {
+    "democratic": 4,
+    "political_left": 2,
+    "hawk_dove": -3,
+    "interventionism": 0,
+    "free_market": 2,
+    "standing_army": 3
+   },
    "population": 43000
   },
   {
@@ -1963,6 +2067,14 @@
    ],
    "foodSelfSufficiency": 1.7,
    "government": "democracy",
+   "policy": {
+    "democratic": -4,
+    "political_left": -3,
+    "hawk_dove": 1,
+    "interventionism": 0,
+    "free_market": -1,
+    "standing_army": -3
+   },
    "population": 1707,
    "mobilization": "volunteer"
   },
@@ -2124,6 +2236,14 @@
    ],
    "foodSelfSufficiency": 1.1,
    "dissent": 5,
+   "policy": {
+    "democratic": 3,
+    "political_left": 2,
+    "hawk_dove": -1,
+    "interventionism": -1,
+    "free_market": 1,
+    "standing_army": 3
+   },
    "population": 34849,
    "manpower": 400,
    "mobilization": "extensive"
@@ -2173,6 +2293,14 @@
    ],
    "gauge": "iberian",
    "foodSelfSufficiency": 0.85,
+   "policy": {
+    "democratic": 3,
+    "political_left": 3,
+    "hawk_dove": 1,
+    "interventionism": 3,
+    "free_market": 1,
+    "standing_army": 2
+   },
    "population": 7700,
    "colonialPopulation": 10895
   },
@@ -2242,6 +2370,14 @@
    ],
    "foodSelfSufficiency": 1.25,
    "dissent": 10,
+   "policy": {
+    "democratic": 3,
+    "political_left": 2,
+    "hawk_dove": -1,
+    "interventionism": -1,
+    "free_market": 1,
+    "standing_army": 3
+   },
    "population": 19934
   },
   {
@@ -2289,6 +2425,14 @@
    ],
    "foodSelfSufficiency": 1.1,
    "government": "democracy",
+   "policy": {
+    "democratic": -3,
+    "political_left": 2,
+    "hawk_dove": 1,
+    "interventionism": 1,
+    "free_market": -2,
+    "standing_army": -3
+   },
    "population": 10644,
    "mobilization": "volunteer"
   },
@@ -2551,6 +2695,14 @@
    "evacuationSpeed": 1.5,
    "foodSelfSufficiency": 1.05,
    "dissent": 8,
+   "policy": {
+    "democratic": 5,
+    "political_left": -5,
+    "hawk_dove": -2,
+    "interventionism": 0,
+    "free_market": 5,
+    "standing_army": 5
+   },
    "population": 170919,
    "manpower": 3000,
    "mobilization": "extensive"
@@ -2602,6 +2754,14 @@
    "gauge": "iberian",
    "foodSelfSufficiency": 0.95,
    "dissent": 20,
+   "policy": {
+    "democratic": 3,
+    "political_left": 4,
+    "hawk_dove": -1,
+    "interventionism": 2,
+    "free_market": 1,
+    "standing_army": 2
+   },
    "population": 25800,
    "colonialPopulation": 1023
   },
@@ -2650,6 +2810,14 @@
    ],
    "foodSelfSufficiency": 0.95,
    "government": "democracy",
+   "policy": {
+    "democratic": -4,
+    "political_left": -3,
+    "hawk_dove": 3,
+    "interventionism": 4,
+    "free_market": -2,
+    "standing_army": 3
+   },
    "population": 6341
   },
   {
@@ -2697,6 +2865,14 @@
    ],
    "foodSelfSufficiency": 0.6,
    "government": "democracy",
+   "policy": {
+    "democratic": -5,
+    "political_left": 1,
+    "hawk_dove": 4,
+    "interventionism": 5,
+    "free_market": -3,
+    "standing_army": 5
+   },
    "population": 4210,
    "mobilization": "extensive"
   },
@@ -2785,6 +2961,14 @@
     "tp_model_1936",
     "tra_model_1936"
    ],
+   "policy": {
+    "democratic": 3,
+    "political_left": 1,
+    "hawk_dove": 1,
+    "interventionism": 3,
+    "free_market": 2,
+    "standing_army": 4
+   },
    "population": 17370
   },
   {
@@ -2929,6 +3113,14 @@
    },
    "foodSelfSufficiency": 1.15,
    "government": "democracy",
+   "policy": {
+    "democratic": -5,
+    "political_left": 0,
+    "hawk_dove": 3,
+    "interventionism": 4,
+    "free_market": -3,
+    "standing_army": -4
+   },
    "population": 131000,
    "colonialPopulation": 2500,
    "manpower": 150,
@@ -3020,6 +3212,14 @@
    ],
    "foodSelfSufficiency": 1.15,
    "dissent": 15,
+   "policy": {
+    "democratic": 2,
+    "political_left": 2,
+    "hawk_dove": 1,
+    "interventionism": 1,
+    "free_market": 0,
+    "standing_army": 3
+   },
    "population": 15490
   }
  ],

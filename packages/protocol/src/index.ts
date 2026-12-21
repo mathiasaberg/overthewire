@@ -32,6 +32,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("setMobilization"), law: z.enum(["volunteer", "limited", "extensive", "total"]) }),
       z.object({ type: z.literal("setSupplyTarget"), days: z.number().int().min(0).max(365) }),
       z.object({ type: z.literal("setConsumerGoods"), share: z.number().min(0).max(0.5) }),
+      z.object({ type: z.literal("setPolicy"), slider: z.enum(["democratic", "political_left", "hawk_dove", "interventionism", "free_market", "standing_army"]), dir: z.number().int().min(-1).max(1) }),
       z.object({
         type: z.literal("proposeTrade"),
         partner: z.string().max(8),

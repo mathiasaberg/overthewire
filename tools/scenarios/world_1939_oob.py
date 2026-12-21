@@ -639,6 +639,37 @@ DEMOCRACIES = {"ENG", "FRA", "USA", "CAN", "AST", "NZL", "SAF", "IRE", "BEL", "H
 DISSENT = {"CHI": 25, "FRA": 10, "ITA": 10, "SPA": 20, "ROM": 10, "YUG": 15, "POL": 5, "JAP": 5, "ENG": 3, "GER": 5,
            "SOV": 8, "MAN": 20, "SIK": 20, "HUN": 8, "BUL": 8, "GRE": 8}
 
+# Inrikespolitikens reglage 1939 (policy.ts): democratic, political_left, hawk_dove, interventionism,
+# free_market, standing_army; −5 … +5. Övriga får standard efter statsskick.
+POLICY = {
+    "GER": (5, 5, -4, -3, 3, 4),    # nationalsocialism
+    "ITA": (3, 4, -2, -2, 2, 3),    # fascism
+    "SOV": (5, -5, -2, 0, 5, 5),    # stalinism
+    "JAP": (3, 2, -4, -3, 2, 4),    # paternalistisk autokrati
+    "ENG": (-4, 3, 0, 0, -3, -3),   # socialkonservatism
+    "FRA": (-3, -1, 1, 0, -1, 3),   # vänsterliberalism
+    "USA": (-5, 0, 3, 4, -3, -4),   # socialliberalism, isolationism
+    "POL": (3, 2, -1, -1, 1, 3),
+    "CHI": (3, 2, -2, -1, 1, 3),
+    "SPA": (3, 4, -1, 2, 1, 2),
+    "ROM": (3, 2, -1, -1, 1, 3),
+    "HUN": (2, 2, -1, -1, 0, 2),
+    "FIN": (-2, 1, 1, 2, -2, 4),
+    "SWE": (-4, -3, 3, 4, -2, 3),
+    "SWI": (-5, 1, 4, 5, -3, 5),
+    "CAN": (-4, 1, 1, 0, -3, -3),
+    "AST": (-4, 0, 1, 0, -2, -3),
+    "NZL": (-4, -3, 1, 0, -1, -3),
+    "SAF": (-3, 2, 1, 1, -2, -3),
+    "MAN": (4, 2, -3, 0, 2, 3),
+    "TUR": (3, 1, 1, 3, 2, 4),
+    "POR": (3, 3, 1, 3, 1, 2),
+    "YUG": (2, 2, 1, 1, 0, 3),
+    "GRE": (3, 3, 0, 1, 0, 3),
+    "BUL": (2, 2, 0, 1, 0, 3),
+}
+POLICY_KEYS = ("democratic", "political_left", "hawk_dove", "interventionism", "free_market", "standing_army")
+
 # Självförsörjning med livsmedel 1938–39 (produktion ÷ förbrukning; ungefärliga värden).
 FOOD = {
     "ENG": 0.35, "BEL": 0.6, "HOL": 0.7, "NOR": 0.55, "SWI": 0.6, "GRE": 0.7, "FIN": 0.85, "SWE": 0.95, "DEN": 1.6, "IRE": 1.3,
@@ -1055,6 +1086,10 @@ def main():
             n["belligerence"] = BELLIGERENCE[t]
         else:
             n.pop("belligerence", None)
+        if t in POLICY:
+            n["policy"] = dict(zip(POLICY_KEYS, POLICY[t]))
+        else:
+            n.pop("policy", None)
         if t in DEMOCRACIES:
             n["government"] = "democracy"
         else:

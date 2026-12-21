@@ -10,6 +10,7 @@
  * - Diplomatiska poäng: 0,5 + IC/100 per dag (tak 100); handlingar kostar poäng. Efter en handling
  *   mot ett land måste man vänta en vecka innan man kontaktar det igen.
  */
+import { campDrift, diploCostFactor } from "./policy.js";
 import { atWar } from "./diplomacy.js";
 import type { GameState, NationTag } from "./state.js";
 import { HOURS_PER_DAY } from "./time.js";
@@ -94,7 +95,8 @@ function driftTarget(state: GameState, a: NationTag, b: NationTag): number {
   if (fa && fa === factionIdOf(state, b)) return 100;
   const sa = sideOf(state, a), sb = sideOf(state, b);
   if (sa && sa === sb) return 50;
-  return 0;
+  // Annars drar ideologin: samma läger närmar sig, fientliga läger glider isär.
+  return campDrift(state, a, b);
 }
 
 /** Relationen mellan a och b (−200 … +200). */
@@ -140,10 +142,15 @@ export function diploIncome(state: GameState, tag: NationTag): number {
   return DIPLO_POINTS_BASE + DIPLO_POINTS_PER_IC * (state.economy?.[tag]?.ic ?? 0);
 }
 
+/** Vad handlingen kostar landet (isolationism dyrare, interventionism billigare; policy.ts). */
+export function diploCost(state: GameState, from: NationTag, kind: DiploCostKind): number {
+  return Math.round(DIPLO_COST[kind] * diploCostFactor(state, from));
+}
+
 /** Varför handlingen inte går att betala eller måste vänta (engelska), eller null. */
 export function diploCostBlocker(state: GameState, from: NationTag, to: NationTag | null, kind: DiploCostKind): string | null {
   if (!state.diploPoints) return null; // systemet avstängt (äldre sparfiler, testkartor)
-  const cost = DIPLO_COST[kind];
+  const cost = diploCost(state, from, kind);
   const have = diploPointsOf(state, from);
   if (have < cost) return `Needs ${cost} diplomatic points (you have ${Math.floor(have)})`;
   if (to) {
@@ -159,7 +166,7 @@ export function diploCostBlocker(state: GameState, from: NationTag, to: NationTa
 /** Drar kostnaden och startar väntan mot landet. */
 export function payDiplo(state: GameState, from: NationTag, to: NationTag | null, kind: DiploCostKind) {
   if (!state.diploPoints) return;
-  state.diploPoints[from] = Math.round((diploPointsOf(state, from) - DIPLO_COST[kind]) * 10) / 10;
+  state.diploPoints[from] = Math.round((diploPointsOf(state, from) - diploCost(state, from, kind)) * 10) / 10;
   if (to) (state.diploCooldown ??= {})[`${from}|${to}`] = state.tick + DIPLO_COOLDOWN_HOURS;
 }
 

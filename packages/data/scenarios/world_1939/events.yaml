@@ -401,6 +401,7 @@
       ai_weight: 95
       effects:
         - set_mobilization: { nation: ENG, law: extensive }
+        - policy: { nation: ENG, slider: standing_army, amount: 4 }
         - set_flag: british_national_service_decided
     - id: volunteers
       text: "Keep the present system"
@@ -644,6 +645,7 @@
       ai_weight: 90
       effects:
         - add_neutrality: { nation: USA, amount: -20 }
+        - policy: { nation: USA, slider: interventionism, amount: -2 }
         - set_flag: lend_lease_decided
     - id: isolation
       text: "Keep America out of it"
@@ -847,6 +849,8 @@
       ai_weight: 95
       effects:
         - set_neutrality: { nation: USA, value: 0 }
+        - policy: { nation: USA, slider: interventionism, amount: -4 }
+        - policy: { nation: USA, slider: hawk_dove, amount: -4 }
         - join_faction: { nation: USA, faction: allies }
         - set_flag: usa_allies_decided
     - id: alone

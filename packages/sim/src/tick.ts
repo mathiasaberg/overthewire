@@ -1,5 +1,6 @@
 import { dailyRelations } from "./relations.js";
 import { dailyDissent, dissentCombatFactor, noteDissentEvents } from "./dissent.js";
+import { dailyPolicy, policyOrgFactor } from "./policy.js";
 import { runEvacuations } from "./evacuation.js";
 import { runRailways, runRegauging } from "./railway.js";
 import { dailyCooperation } from "./cooperation.js";
@@ -24,7 +25,7 @@ import { atWar, canEnter, isHostile } from "./diplomacy.js";
 import { allied, processDiplo } from "./factions.js";
 import { stepHours } from "./pathfinding.js";
 import { statsOf } from "./research.js";
-import type { DiploRequest, GameState, NationTag, Province, ProvinceId, Trade, UnitId, BuildingKind } from "./state.js";
+import type { DiploRequest, GameState, NationTag, PolicySlider, Province, ProvinceId, Trade, UnitId, BuildingKind } from "./state.js";
 import { HOURS_PER_DAY } from "./time.js";
 import { computeSupply, supplyAt } from "./supply.js";
 
@@ -48,6 +49,8 @@ export type SimEvent =
   | { type: "provinceTransferred"; province: ProvinceId; from: NationTag; to: NationTag }
   | { type: "capitulated"; nation: NationTag; to: NationTag | null }
   | { type: "dissentHigh"; nation: NationTag }
+  | { type: "policyChanged"; nation: NationTag; slider: PolicySlider; value: number }
+  | { type: "governmentChanged"; nation: NationTag; from: string; to: string }
   | { type: "unrest"; nation: NationTag; province: ProvinceId }
   | { type: "peaceProposed"; offerId: string; from: NationTag; to: NationTag }
   | { type: "peaceRejected"; offerId: string; from: NationTag; to: NationTag; reason: "declined" | "expired" }
@@ -225,7 +228,7 @@ export function step(state: GameState): SimEvent[] {
       unit.entrench = Math.min(1, (unit.entrench ?? 0) + speed / (ENTRENCH_DAYS * HOURS_PER_DAY));
     }
     if (inBattle(state, id)) continue;
-    unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s * type.morale * leaderOrgRecovery(state, unit) * dissentCombatFactor(state, unit.owner));
+    unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s * type.morale * leaderOrgRecovery(state, unit) * dissentCombatFactor(state, unit.owner) * policyOrgFactor(state, unit.owner));
     const before = unit.strength;
     unit.strength = Math.min(100, unit.strength + reinforceRate(state, unit, s));
     // Påfyllning späder ut erfarenheten.
@@ -251,6 +254,7 @@ export function step(state: GameState): SimEvent[] {
     runAIPeace(state, events);
     runEconomy(state, events);
     dailyDissent(state, events);
+    dailyPolicy(state);
     events.push({ type: "newDay", tick: state.tick });
   }
   return events;

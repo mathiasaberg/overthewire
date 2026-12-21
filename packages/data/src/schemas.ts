@@ -92,6 +92,17 @@ export const NationSchema = z.object({
   evacuationSpeed: z.number().min(0.5).max(3).optional(),
   /** Statsskick i grova drag (konsumtionskrav, ockupationsmotstånd); standard auktoritärt. */
   government: z.enum(["democracy", "authoritarian"]).optional(),
+  /** Inrikespolitikens reglage −5 … +5 (policy.ts); saknas de används standard efter statsskick. */
+  policy: z
+    .object({
+      democratic: z.number().int().min(-5).max(5),
+      political_left: z.number().int().min(-5).max(5),
+      hawk_dove: z.number().int().min(-5).max(5),
+      interventionism: z.number().int().min(-5).max(5),
+      free_market: z.number().int().min(-5).max(5),
+      standing_army: z.number().int().min(-5).max(5),
+    })
+    .optional(),
   /** Missnöje vid start 0–100 (dissent.ts), standard 0. */
   dissent: z.number().min(0).max(100).optional(),
   /** Självförsörjning med livsmedel 1938–39 (produktion ÷ förbrukning), standard 1,05. */
@@ -492,6 +503,7 @@ export const EffectSchema = z.union([
   z.object({ join_faction: z.object({ nation: tag, faction: z.string() }) }).strict(),
   z.object({ leave_faction: z.object({ nation: tag }) }).strict(),
   z.object({ set_neutrality: z.object({ nation: tag, value: z.number().min(0).max(100) }) }).strict(),
+  z.object({ policy: z.object({ nation: tag, slider: z.enum(["democratic", "political_left", "hawk_dove", "interventionism", "free_market", "standing_army"]), amount: z.number().int().min(-10).max(10) }) }).strict(),
   z.object({ add_neutrality: z.object({ nation: tag, amount: z.number() }) }).strict(),
   z.object({ casus_belli: z.object({ nation: tag, against: tag }) }).strict(),
   z.object({ non_aggression_pact: z.object({ a: tag, b: tag }) }).strict(),

@@ -494,6 +494,7 @@ export type Effect =
   | { leave_faction: { nation: NationTag } }
   /** Sätter neutraliteten (0–100). */
   | { set_neutrality: { nation: NationTag; value: number } }
+  | { policy: { nation: NationTag; slider: PolicySlider; amount: number } }
   /** Ändrar neutraliteten (negativt = mindre neutral). */
   | { add_neutrality: { nation: NationTag; amount: number } }
   /** Ger `nation` en krigsorsak mot `against`. */
@@ -878,6 +879,11 @@ export interface SeaBattle {
   fire: { attackers: number; defenders: number };
 }
 
+/** Inrikespolitikens reglage (policy.ts). */
+export type PolicySlider = "democratic" | "political_left" | "hawk_dove" | "interventionism" | "free_market" | "standing_army";
+/** Reglagen −5 … +5 och när de får ändras nästa gång (tick). */
+export type Policy = Record<PolicySlider, number> & { next?: number };
+
 /** Nationella modellnamn: typ -> modellteknik -> nation -> namn; `sources` lånar en annan nations namn. */
 export interface ModelNames {
   sources: Record<NationTag, NationTag>;
@@ -940,6 +946,8 @@ export interface GameState {
   technologies?: Record<string, Technology>;
   /** Nationella modellnamn (model_names.yaml, se research.ts modelLabel). */
   modelNames?: ModelNames;
+  /** Inrikespolitikens reglage per nation (policy.ts). */
+  policies?: Record<NationTag, Policy>;
   /** Forskning per nation. */
   research?: Record<NationTag, NationResearch>;
   units: Record<UnitId, Unit>;

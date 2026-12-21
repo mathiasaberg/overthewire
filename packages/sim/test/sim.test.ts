@@ -81,6 +81,15 @@ import {
   industryOf,
   economyOf,
   TRADE_PRICE,
+  governmentFromSliders,
+  policyBlocker,
+  policyFactor,
+  warNeutralityFor,
+  WAR_NEUTRALITY,
+  isolationBlocker,
+  allianceBlocker,
+  campDrift,
+  techFactor,
   modelLabel,
   genericModelLabel,
   unitModelLabel,
@@ -2929,5 +2938,74 @@ describe("nationella modellnamn", () => {
     const s = named();
     expect(brigadeModelLabel(s, "GER", "anti_tank")).toBe("5 cm PaK 38");
     expect(brigadeModelLabel(s, "POL", "anti_tank")).toBeNull();
+  });
+});
+
+describe("reglage och statsskick", () => {
+  function pol() {
+    const s = makeState();
+    s.policies = {
+      GER: { democratic: 5, political_left: 5, hawk_dove: -4, interventionism: -3, free_market: 3, standing_army: 4 },
+      POL: { democratic: -3, political_left: 0, hawk_dove: 1, interventionism: 4, free_market: -2, standing_army: -1 },
+      SWE: { democratic: -4, political_left: -3, hawk_dove: 3, interventionism: 4, free_market: -2, standing_army: 3 },
+    };
+    s.neutrality = { GER: 20, POL: 60, SWE: 70 };
+    return s;
+  }
+
+  it("statsskick av de två första reglagen", () => {
+    expect(governmentFromSliders(5, 5)).toBe("national_socialist");
+    expect(governmentFromSliders(3, 4)).toBe("fascist");
+    expect(governmentFromSliders(5, -5)).toBe("stalinist");
+    expect(governmentFromSliders(2, -4)).toBe("leninist");
+    expect(governmentFromSliders(3, 1)).toBe("paternal_autocrat");
+    expect(governmentFromSliders(-4, -3)).toBe("social_democrat");
+    expect(governmentFromSliders(-5, 0)).toBe("social_liberal");
+    expect(governmentFromSliders(-4, 3)).toBe("social_conservative");
+  });
+
+  it("ett steg i taget, sedan 180 dagars väntan; statsskicket begränsar", () => {
+    const s = pol();
+    const r = applyOrder(s, "POL", { type: "setPolicy", slider: "political_left", dir: -1 });
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.events?.some((e) => e.type === "governmentChanged")).toBe(true); // socialliberal → vänsterliberal
+    expect(s.policies!.POL!.political_left).toBe(-1);
+    expect(applyOrder(s, "POL", { type: "setPolicy", slider: "free_market", dir: 1 }).ok).toBe(false); // väntan
+    s.tick += 180 * 24;
+    expect(applyOrder(s, "POL", { type: "setPolicy", slider: "free_market", dir: 1 }).ok).toBe(true);
+    // En demokrati kan inte ha full planekonomi.
+    s.policies!.POL!.free_market = 3;
+    s.policies!.POL!.next = 0;
+    expect(policyBlocker(s, "POL", "free_market", 1)).toMatch(/democracy/);
+    // Stalinismen tillåter ingen fri marknad.
+    s.policies!.GER = { democratic: 5, political_left: -5, hawk_dove: 0, interventionism: 0, free_market: 1, standing_army: 0 };
+    expect(policyBlocker(s, "GER", "free_market", -1)).toMatch(/free market/);
+  });
+
+  it("verkan: produktion, forskning, rekrytering, krigsgräns, isolationism och konsumtionskrav", () => {
+    const s = pol();
+    // Hök −4 och planekonomi +3: produktionen 7 % billigare, IC +3 %, forskning −6 %.
+    expect(policyFactor(s, "GER", "buildCost")).toBeCloseTo(0.93, 5);
+    expect(techFactor(s, "GER", "industry")).toBeCloseTo(1.03, 5);
+    expect(techFactor(s, "GER", "research")).toBeCloseTo(0.94, 5);
+    expect(policyFactor(s, "GER", "manpower")).toBeCloseTo(1.08 * 1.16, 5);
+    // Demokratier behöver lägre neutralitet för krig; auktoritära får fria händer.
+    expect(warNeutralityFor(s, "POL", WAR_NEUTRALITY)).toBe(40 - 9 - 4);
+    expect(warNeutralityFor(s, "GER", WAR_NEUTRALITY)).toBe(40 + 15 + 3);
+    // Isolationism +4 stänger fraktioner och allianser.
+    expect(isolationBlocker(s, "SWE")).toMatch(/isolationist/);
+    expect(allianceBlocker(s, "GER", "SWE")).toMatch(/isolationist/);
+    // Konsumtionskravet: demokrati, duva och fri marknad höjer det.
+    expect(consumerDemand(s, "SWE")).toBeCloseTo(0.15 + 0.02 + 0.009 + 0.006, 5);
+    expect(consumerDemand(s, "GER")).toBeCloseTo(0.08 - 0.025 - 0.012 - 0.009, 5);
+  });
+
+  it("duvor i fred drar neutraliteten uppåt; ideologin drar relationerna", () => {
+    const s = pol();
+    run(s, 24);
+    expect(s.neutrality!.SWE).toBeCloseTo(70.06, 5);
+    expect(s.neutrality!.GER).toBe(20);
+    expect(campDrift(s, "POL", "SWE")).toBe(25);
+    expect(campDrift(s, "GER", "SWE")).toBe(-25);
   });
 });

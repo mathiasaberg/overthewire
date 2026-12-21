@@ -54,6 +54,8 @@ if (LOAD) {
       if (food) p.resources = { ...(p.resources ?? {}), food };
     }
   }
+  // Äldre sparfiler saknar inrikespolitikens reglage: hämta dem från scenariot.
+  if (!state.policies) state.policies = createInitialState(loadScenario(scenarioId)).policies;
   // Modellnamnen är statiska data: alltid de aktuella (äldre sparfiler saknar dem).
   const names = loadModelNames();
   if (names) state.modelNames = names;

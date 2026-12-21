@@ -12,6 +12,7 @@
  *   på listan med färdiga tekniker). Syntetbränsle och syntetiska material läggs till en gång.
  * - AI fyller sina platser med den tidigaste tillgängliga tekniken, styrkor först.
  */
+import { policyFactor } from "./policy.js";
 import type { AirMissionType, AirType, GameState, NationResearch, NationTag, Ship, ShipType, TechArea, Technology, UnitType, UnitTypeId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 import { dateAt } from "./time.js";
@@ -545,8 +546,10 @@ export function airStats(state: GameState, w: { type: string; owner?: NationTag;
 
 /** Faktor (1 + procent ÷ 100) för en nationsmodifierare. */
 export function techFactor(state: GameState, tag: NationTag, key: ScalarMod): number {
-  if (!state.research?.[tag]?.done.length) return 1;
-  return pct(techMods(state, tag)[key]);
+  // Inrikespolitikens reglage räknas in här (policy.ts): produktion, IC, forskning och rekrytering.
+  const policy = state.policies ? policyFactor(state, tag, key) : 1;
+  if (!state.research?.[tag]?.done.length) return policy;
+  return pct(techMods(state, tag)[key]) * policy;
 }
 
 /** Faktor för ett flyguppdrag (doktriner). */

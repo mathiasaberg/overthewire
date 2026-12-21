@@ -15,6 +15,7 @@
  *   (hindrar krigsförklaring; uppsägning tar 30 dagar och gör omvärlden mindre neutral) och
  *   garantier (garantimakten kallas in när den garanterade anfalls; gäller inte fraktionsmedlemmar).
  */
+import { isolationBlocker, warNeutralityFor } from "./policy.js";
 import { addWar, atWar, hasAccess } from "./diplomacy.js";
 import {
   BELLIGERENCE,
@@ -155,8 +156,10 @@ export function warBlocker(state: GameState, a: NationTag, b: NationTag): string
     return `Your non-aggression pact with ${name} ends in ${days} ${days === 1 ? "day" : "days"}`;
   }
   const n = neutralityOf(state, a);
-  if (n > WAR_NEUTRALITY && !hasCasusBelli(state, a, b)) {
-    return `Your neutrality is ${Math.round(n)}; it must be ${WAR_NEUTRALITY} or lower to declare war without a casus belli`;
+  // Reglagen flyttar gränsen: demokratier behöver mer provokation, interventionister mindre (policy.ts).
+  const limit = warNeutralityFor(state, a, WAR_NEUTRALITY);
+  if (n > limit && !hasCasusBelli(state, a, b)) {
+    return `Your neutrality is ${Math.round(n)}; it must be ${limit} or lower to declare war without a casus belli`;
   }
   return null;
 }
@@ -392,6 +395,8 @@ export function joinBlocker(state: GameState, tag: NationTag, factionId: string)
   const pm = masterOf(state, tag);
   if (pm) return `${state.nations[tag]?.name ?? tag} is a puppet of ${state.nations[pm]?.name ?? pm}`;
   if (factionOf(state, tag)) return "Already in a faction; leave it first";
+  const iso = isolationBlocker(state, tag);
+  if (iso) return iso;
   const n = neutralityOf(state, tag);
   if (n > JOIN_NEUTRALITY) return `Neutrality is ${Math.round(n)}; it must be ${JOIN_NEUTRALITY} or lower to join a faction`;
   if (f.members.some((m) => atWar(state, tag, m))) return "At war with a member of the faction";
@@ -746,6 +751,8 @@ export function allianceBlocker(state: GameState, a: NationTag, b: NationTag): s
   if (factionOf(state, a)) return "You are already in a faction";
   if (factionOf(state, b)) return `${state.nations[b]?.name ?? b} is already in a faction`;
   if (atWar(state, a, b)) return "You are at war with them";
+  const iso = isolationBlocker(state, a) ?? isolationBlocker(state, b);
+  if (iso) return iso;
   for (const t of [a, b]) {
     const n = neutralityOf(state, t);
     if (n > JOIN_NEUTRALITY) return `${t === a ? "Your" : `${state.nations[b]?.name ?? b}'s`} neutrality is ${Math.round(n)}; it must be ${JOIN_NEUTRALITY} or lower`;

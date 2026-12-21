@@ -9,6 +9,7 @@ import { EventDialog } from "./EventDialog.js";
 import { IncomingPeace, PeaceDialog } from "./PeaceDialog.js";
 import { ProductionPanel } from "./ProductionPanel.js";
 import { ResourceBar } from "./ResourceBar.js";
+import { PoliticsPanel } from "./PoliticsPanel.js";
 import { TradePanel } from "./TradePanel.js";
 import { MapCanvas } from "./map/MapCanvas.js";
 import { DEFAULT_POPUPS, LOG_CATEGORIES, useGame, type ChatEntry, type LogCategory, type LogEntry } from "./useGame.js";
@@ -20,7 +21,7 @@ export function App() {
   const [peaceWith, setPeaceWith] = useState<string | null>(null);
   // Diplomatifönstret för ett land (öppnas när man klickar på ett landsnamn).
   const [nationOpen, setNationOpen] = useState<string | null>(null);
-  const [panel, setPanel] = useState<"production" | "trade" | "diplomacy" | "research" | "armies" | null>(null);
+  const [panel, setPanel] = useState<"production" | "trade" | "diplomacy" | "research" | "armies" | "politics" | null>(null);
   // Valet på kartan (för Armies-fönstret) och begäran om att välja divisioner därifrån.
   const [selection, setSelection] = useState<UnitId[]>([]);
   const [help, setHelp] = useState(false);
@@ -71,6 +72,8 @@ export function App() {
         setPanel((o) => (o === "armies" ? null : "armies"));
       } else if (e.key === "n" || e.key === "N") {
         setPanel((o) => (o === "diplomacy" ? null : "diplomacy"));
+      } else if (e.key === "u" || e.key === "U") {
+        setPanel((o) => (o === "politics" ? null : "politics"));
       } else if (e.key === "Escape") {
         // Esc stänger alla fönster ovanpå kartan (kartans egna vyer och val stängs i MapCanvas).
         setPanel(null);
@@ -171,6 +174,9 @@ export function App() {
             )}
             {(state.diploRequests ?? []).some((r) => r.to === you.nation) && <span className="idle short" title="A request is waiting for your answer" />}
           </MenuItem>
+          <MenuItem active={panel === "politics"} onClick={() => togglePanel("politics")} title="Politics: government and domestic policy (U)">
+            Politics
+          </MenuItem>
           <MenuItem active={armiesOpen} onClick={() => togglePanel("armies")} title="Armies and generals (O)">
             Armies
           </MenuItem>
@@ -240,6 +246,7 @@ export function App() {
           />
         )}
         {tradeOpen && <TradePanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
+        {panel === "politics" && <PoliticsPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
         {peaceWith && enemies.includes(peaceWith) && (
           <PeaceDialog key={peaceWith} state={state} you={you.nation} target={peaceWith} onOrder={onOrder} onClose={() => setPeaceWith(null)} />
         )}

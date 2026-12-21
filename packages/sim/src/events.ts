@@ -8,6 +8,7 @@
  * - AI:n väljer det historiska alternativet om "Historisk AI" är på, annars slumpat
  *   enligt `ai_weight` (oftast det historiska).
  */
+import { shiftPolicy } from "./policy.js";
 import { atWar } from "./diplomacy.js";
 import { addMember, declareWar, factionOf, hasGuarantee, neutralityOf, pactBetween, removeMember, setNeutrality } from "./factions.js";
 import { afterTerritoryChange, annexNation } from "./peace.js";
@@ -72,6 +73,8 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
     addMember(state, e.join_faction.nation, e.join_faction.faction, events);
   } else if ("leave_faction" in e) {
     removeMember(state, e.leave_faction.nation, events, "left");
+  } else if ("policy" in e) {
+    shiftPolicy(state, e.policy.nation, e.policy.slider, e.policy.amount, events);
   } else if ("set_neutrality" in e) {
     setNeutrality(state, e.set_neutrality.nation, e.set_neutrality.value);
   } else if ("add_neutrality" in e) {

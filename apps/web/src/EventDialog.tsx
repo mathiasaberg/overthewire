@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Effect, GameState, Order } from "@otw/sim";
-import { HOURS_PER_DAY } from "@otw/sim";
+import { HOURS_PER_DAY, POLICY_INFO } from "@otw/sim";
 
 const LAWS: Record<string, string> = {
   volunteer: "Volunteer army",
@@ -27,6 +27,10 @@ export function describeEffect(state: GameState, e: Effect): string | null {
   if ("add_synthetic_rare" in e) return `${n(e.add_synthetic_rare.nation)}: +${e.add_synthetic_rare.amount} synthetic rare materials per day`;
   if ("join_faction" in e) return `${n(e.join_faction.nation)} joins the ${f(e.join_faction.faction)}`;
   if ("leave_faction" in e) return `${n(e.leave_faction.nation)} leaves its faction`;
+  if ("policy" in e) {
+    const a = e.policy.amount, info = POLICY_INFO[e.policy.slider];
+    return `${n(e.policy.nation)}: ${Math.abs(a)} ${Math.abs(a) === 1 ? "step" : "steps"} towards ${a < 0 ? info.low : info.high}`;
+  }
   if ("set_neutrality" in e) return `${n(e.set_neutrality.nation)}: neutrality set to ${e.set_neutrality.value}`;
   if ("add_neutrality" in e) {
     const a = e.add_neutrality.amount;

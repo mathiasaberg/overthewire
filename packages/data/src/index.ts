@@ -11,7 +11,8 @@ import {
   economyOf,
   INDUSTRY_USE,
   FOOD_START_DAYS,
-  CONSUMER_DEMAND,
+  consumerDemand,
+  DEFAULT_POLICY,
   oilUseOf,
   industryOf,
   manpowerGrowthAll,
@@ -608,13 +609,18 @@ export function createInitialState({
     econ.foodFactor = 1;
     econ.stock.food ??= Math.round(need * FOOD_START_DAYS);
   }
+  // Inrikespolitikens reglage: scenariots värden, annars standard efter statsskick (policy.ts).
+  state.policies = Object.fromEntries(
+    scenario.nations.map((n) => [n.tag, { ...(n.policy ?? DEFAULT_POLICY[n.government ?? "authoritarian"]) }]),
+  );
   // Missnöje vid start och konsumtionsvarornas andel (spelarna börjar på kravet).
   for (const n of scenario.nations) {
     const econ = state.economy?.[n.tag];
     if (!econ) continue;
     if (n.dissent) econ.dissent = n.dissent;
     const atWar = state.wars.some(([a, b]) => a === n.tag || b === n.tag);
-    econ.consumerShare = CONSUMER_DEMAND[n.government ?? "authoritarian"][atWar ? "war" : "peace"];
+    void atWar;
+    econ.consumerShare = consumerDemand(state, n.tag);
   }
   // Byggen som var kända av alla vid start (underrättelser om byggen, intel.ts).
   initPublicBuildings(state);
