@@ -362,6 +362,17 @@ Flottan byggs i steg (se `plan/design-flotta-flyg.md`). Alla fem stegen är klar
 - **AI-nationer** grupperar varje månad sina flottiljer väst–öst efter basen under de skickligaste befälhavarna.
 - Fönstret Armies listar också nationens amiraler och flygbefälhavare med grad, skicklighet och vad de leder.
 
+### Erfarenhet, avsättningar och kriser
+
+- **Erfarenhet:** befälhavare får erfarenhet av strider (land, sjö och luft), erövrade provinser, förintade fiendedivisioner och sänkta fartyg. Vid 100 och 300 stiger skickligheten ett steg (högst två steg, högst 5). Fönstret Armies visar erfarenheten.
+- **Promote och Relieve** i fönstret Armies (generaler, amiraler och flygbefälhavare): en befordran kostar 75 erfarenhet, och varje nation har ett tak per grad efter vapenslagets storlek (t.ex. en på högsta graden per 30 divisioner). Den avsatte är borta i 90 dagar; att avsätta en befälhavare med skicklighet 5 ger missnöje +1.
+- **Historiska avsättningar** (Hoepner, Bock, Manstein, Dowding, Kimmel …): för en spelare blir datumet en fråga med val, men bara om han leder något, landet är i krig och det har gått dåligt senaste månaden (förlorade provinser eller minst två förlorade divisioner). *Dismiss him* (missnöje −1, trupperna +10 % organisation; perioder som återkommer gäller, t.ex. Guderian 1943) eller *Keep him in command* (missnöje +2 och onåd: nästa motgång ger frågan igen utan valet att behålla honom). Händer inget inom 90 dagar blir han kvar. AI-nationer avsätter på datum som förut.
+- **Kriser** som uppstår av läget, med val som rådgivarna avgör efter 14 dagar (AI-nationer direkt):
+  - *Army encircled:* en armé med minst sex divisioner är avskuren i 10 dagar. *Hold at all costs* (organisationen sjunker hälften så fort i 30 dagar, sedan kapitulerar armén om den fortfarande är avskuren och befälhavaren tas till fånga), *Promote him to the highest rank* (samma, +20 % organisation, missnöje +5 om armén ändå kapitulerar) eller *Authorise a breakout* (+25 % anfall i 7 dagar). Historisk AI: Tyskland håller, Sovjet håller 1941, övriga bryter ut.
+  - *Offensive failed:* anfallit i 14 dagar, förlorat mer än 30 % och inte tagit någon provins: *Relieve the commander* eller *Give him another chance* (missnöje +1).
+  - *A great victory:* fiendens huvudstad tagen, eller sex fiendedivisioner förintade på 14 dagar: *Promote him* eller *Decorate him* (erfarenhet till nästa nivå).
+- **Stupade och tillfångatagna:** 1 % att befälhavaren stupar när en av hans divisioner förintas, 5 % för amiralen när ett slagskepp eller hangarfartyg i flottan sänks; 50 % att han tas till fånga när hans armé förintas inringad.
+
 ## Fred och annektering
 
 Klicka på ett land under "At war with" i diplomatifönstret (N) och välj *Negotiate peace* för att förhandla fred.

@@ -11,6 +11,11 @@ import { economyView, initPublicBuildings, knownBuildingsAt, rememberBuildings, 
 import { hasAccess } from "../src/diplomacy.js";
 import {
   admiralFire,
+  aiChoice,
+  breakoutFactor,
+  gainXp,
+  promoteBlocker,
+  xpToNextSkill,
   airCommandFactor,
   airCommandFire,
   airCommandProtection,
@@ -3150,5 +3155,121 @@ describe("befälhavare: tjänstetid, befordringar och gradnamn", () => {
     s.armies = { a1: { id: "a1", owner: "GER", name: "1st Army", leader: "win", units: ["g1"] } };
     const p = s.provinces.a!;
     expect(leaderFire(s, u, true, "plains", p)).toBeCloseTo(1.05, 5);
+  });
+});
+
+describe("befälhavare: erfarenhet, avsättningar och kriser", () => {
+  function cmdState() {
+    const s = makeState();
+    s.nations.GER!.capital = "a";
+    s.nations.POL!.capital = "y";
+    s.leaders = {
+      man: { id: "man", nation: "GER", name: "Erich von Manstein", rank: 2, skill: 4, traits: [], periods: [{ until: "1939-09-03", reason: "dismissed" }, { from: "1940-01-01" }] },
+      gud: { id: "gud", nation: "GER", name: "Heinz Guderian", rank: 1, skill: 3, traits: [] },
+    };
+    return s;
+  }
+
+  it("erfarenhet höjer skickligheten vid 100 och 300; befordran kostar erfarenhet och har ett tak", () => {
+    const s = cmdState();
+    const l = s.leaders!.gud!;
+    expect(promoteBlocker(s, l)).toMatch(/Needs 75/);
+    gainXp(s, l, 120);
+    expect(l.skill).toBe(4);
+    expect(xpToNextSkill(l)).toBe(180);
+    gainXp(s, l, 400);
+    expect(l.skill).toBe(5); // högst två steg (och högst 5)
+    expect(xpToNextSkill(l)).toBeNull();
+    expect(applyOrder(s, "GER", { type: "promoteLeader", leaderId: "gud" }).ok).toBe(true);
+    expect(leaderRank(s, l)).toBe(2);
+    // Utan divisioner räcker det till två på grad 2 (Manstein är otillgänglig efter 3 september först).
+    expect(applyOrder(s, "GER", { type: "promoteLeader", leaderId: "gud" }).ok).toBe(true);
+    expect(leaderRank(s, l)).toBe(3);
+    expect(promoteBlocker(s, l)).toMatch(/highest rank/);
+  });
+
+  it("Relieve: borta i 90 dagar och lämnar armén", () => {
+    const s = cmdState();
+    addUnit(s, "g1", "GER", "a");
+    s.armies = { a1: { id: "a1", owner: "GER", name: "1st Army", leader: "gud", units: ["g1"] } };
+    expect(applyOrder(s, "GER", { type: "relieveLeader", leaderId: "gud" }).ok).toBe(true);
+    expect(s.armies.a1!.leader).toBeUndefined();
+    expect(leaderAvailable(s, s.leaders!.gud!)).toBe(false);
+    expect(leaderUnavailableReason(s, s.leaders!.gud!)).toMatch(/relieved until 1939-11-30/);
+    s.tick = 90 * 24;
+    expect(leaderAvailable(s, s.leaders!.gud!)).toBe(true);
+  });
+
+  it("historisk avsättning blir en fråga för spelaren vid motgång; Keep ger missnöje och onåd, Dismiss avsätter", () => {
+    const s = cmdState();
+    addUnit(s, "g1", "GER", "a");
+    s.armies = { a1: { id: "a1", owner: "GER", name: "11th Army", leader: "man", units: ["g1"] } };
+    s.wars = [["GER", "POL"]];
+    run(s, 24); // första mätpunkten
+    s.provinces.c!.controller = "POL"; // en förlorad provins
+    const events = run(s, 3 * 24);
+    const c = s.commandCrises?.[0];
+    expect(c?.kind).toBe("dismissal");
+    expect(c?.options).toEqual(["dismiss", "keep"]);
+    expect(events.some((e) => e.type === "commandCrisis")).toBe(true);
+    const before = s.economy.GER?.dissent ?? 0;
+    expect(applyOrder(s, "GER", { type: "resolveCrisis", id: c!.id, option: "keep" }).ok).toBe(true);
+    expect(s.economy.GER!.dissent).toBeCloseTo(before + 2, 5);
+    expect(s.leaders!.man!.outOfFavour).toBe(true);
+    expect(leaderAvailable(s, s.leaders!.man!)).toBe(true);
+    // Nästa motgång (en månad senare): bara Dismiss.
+    run(s, 30 * 24);
+    s.provinces.b!.controller = "POL";
+    run(s, 2 * 24);
+    const again = s.commandCrises?.find((x) => x.leader === "man");
+    expect(again?.options).toEqual(["dismiss"]);
+    applyOrder(s, "GER", { type: "resolveCrisis", id: again!.id, option: "dismiss" });
+    expect(s.armies.a1!.leader).toBeUndefined();
+    expect(leaderAvailable(s, s.leaders!.man!)).toBe(false); // tillbaka 1940-01-01
+    s.tick = 130 * 24;
+    expect(leaderAvailable(s, s.leaders!.man!)).toBe(true);
+  });
+
+  it("inringad armé: Hold at all costs, armén kapitulerar efter 30 dagar och befälhavaren tas till fånga", () => {
+    const s = cmdState();
+    // Sex divisioner i neutrala Sverige: ingen försörjning.
+    const ids = [1, 2, 3, 4, 5, 6].map((i) => addUnit(s, `g${i}`, "GER", "n").id);
+    s.armies = { a1: { id: "a1", owner: "GER", name: "6th Army", leader: "gud", units: ids } };
+    s.leaders!.gud!.periods = undefined;
+    const events: SimEvent[] = [];
+    for (let d = 0; d < 11; d++) events.push(...run(s, 24));
+    const c = s.commandCrises?.find((x) => x.kind === "encircled");
+    expect(c?.options).toEqual(["hold", "fieldMarshal", "breakout"]);
+    expect(aiChoice(s, c!)).toBe("breakout"); // utan historisk AI
+    expect(applyOrder(s, "GER", { type: "resolveCrisis", id: c!.id, option: "hold" }).ok).toBe(true);
+    expect(s.armies.a1!.hold).toBeDefined();
+    // Utan försörjning nöts divisionerna ned; tvinga kvar dem så att kapitulationen prövas.
+    for (let d = 0; d < 31; d++) {
+      for (const id of ids) if (s.units[id]) s.units[id]!.strength = 100;
+      events.push(...run(s, 24));
+    }
+    expect(events.some((e) => e.type === "armySurrendered")).toBe(true);
+    expect(ids.every((id) => !s.units[id])).toBe(true);
+    expect(s.leaders!.gud!.captured).toBe(true);
+  });
+
+  it("utbrytning ger +25 % i anfall; huvudstaden tagen ger Stor seger och befordran", () => {
+    const s = cmdState();
+    const u = addUnit(s, "g1", "GER", "b");
+    s.armies = { a1: { id: "a1", owner: "GER", name: "10th Army", leader: "gud", units: ["g1"], breakoutUntil: 100 } };
+    expect(breakoutFactor(s, u.id, true)).toBeCloseTo(1.25, 5);
+    expect(breakoutFactor(s, u.id, false)).toBe(1);
+    s.wars = [["GER", "POL"]];
+    u.location = "x";
+    s.provinces.x!.controller = "GER";
+    u.path = ["y"];
+    const events = run(s, 48);
+    expect(events.some((e) => e.type === "provinceCaptured" && e.province === "y")).toBe(true);
+    const c = s.commandCrises?.find((x) => x.kind === "victory");
+    expect(c?.options).toEqual(["promote", "decorate"]);
+    expect(aiChoice(s, c!)).toBe("promote");
+    applyOrder(s, "GER", { type: "resolveCrisis", id: c!.id, option: "promote" });
+    expect(leaderRank(s, s.leaders!.gud!)).toBe(2);
+    expect(s.leaders!.gud!.xp ?? 0).toBeGreaterThan(0);
   });
 });

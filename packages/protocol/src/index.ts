@@ -33,6 +33,9 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("setSupplyTarget"), days: z.number().int().min(0).max(365) }),
       z.object({ type: z.literal("setConsumerGoods"), share: z.number().min(0).max(0.5) }),
       z.object({ type: z.literal("setFleetAdmiral"), fleetId: z.string(), leaderId: z.string().nullable() }),
+      z.object({ type: z.literal("promoteLeader"), leaderId: z.string().max(40) }),
+      z.object({ type: z.literal("relieveLeader"), leaderId: z.string().max(40) }),
+      z.object({ type: z.literal("resolveCrisis"), id: z.string().max(20), option: z.enum(["dismiss", "keep", "hold", "fieldMarshal", "breakout", "relieve", "chance", "promote", "decorate"]) }),
       z.object({ type: z.literal("createAirCommand"), wingIds: z.array(z.string()).max(200), name: z.string().max(40).optional() }),
       z.object({ type: z.literal("setWingCommand"), wingIds: z.array(z.string()).max(200), commandId: z.string().nullable() }),
       z.object({ type: z.literal("renameAirCommand"), commandId: z.string(), name: z.string().max(40) }),
@@ -135,6 +138,10 @@ export interface StatePatch {
   battles?: Record<ProvinceId, Battle>;
   wars?: [NationTag, NationTag][];
   pendingEvents?: PendingEvent[];
+  /** Frågor om befälhavare (command.ts). */
+  commandCrises?: GameState["commandCrises"];
+  /** Befälhavare vars erfarenhet, skicklighet, grad eller tjänst ändrats. */
+  leaders?: NonNullable<GameState["leaders"]>[string][];
   capitulated?: NationTag[];
   /** Försörjning för de nationer som ändrats sedan förra patchen. */
   supply?: Record<NationTag, Record<ProvinceId, number>>;
@@ -261,6 +268,11 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
     }
   }
   if (patch.pendingEvents) next.pendingEvents = patch.pendingEvents;
+  if (patch.commandCrises) next.commandCrises = patch.commandCrises;
+  if (patch.leaders) {
+    next.leaders = { ...(next.leaders ?? {}) };
+    for (const l of patch.leaders) next.leaders[l.id] = l;
+  }
   if (patch.capitulated) next.capitulated = patch.capitulated;
   // Bara nationer vars försörjning ändrats skickas; övriga behålls.
   if (patch.supply) {

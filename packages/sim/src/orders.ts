@@ -29,11 +29,12 @@ import { proposePeace, respondPeace } from "./peace.js";
 import { consumerBlocker, setConsumerShare } from "./dissent.js";
 import { movePolicy, policyBlocker } from "./policy.js";
 import { setFleetAdmiral } from "./admirals.js";
+import { promoteLeader, relieveLeader, resolveCrisis } from "./command.js";
 import { createAirCommand, disbandAirCommand, renameAirCommand, setAirCommander, setWingCommand } from "./aircommands.js";
 import { cancelProduction, economyOf, prioritizeProduction, queueBrigade, queueBuilding, queueProduction, setSupplyTarget } from "./production.js";
 import { setMobilization } from "./manpower.js";
 import { cancelTrade, proposeTrade, TRADE_PRICE } from "./trade.js";
-import type { AirMissionType, BuildingKind, FleetMission, GameState, MobilizationLaw, NationTag, PolicySlider, ProvinceId, Resource, UnitId } from "./state.js";
+import type { AirMissionType, BuildingKind, CrisisOption, FleetMission, GameState, MobilizationLaw, NationTag, PolicySlider, ProvinceId, Resource, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
 export type Order =
@@ -56,6 +57,9 @@ export type Order =
   | { type: "setConsumerGoods"; share: number }
   | { type: "setPolicy"; slider: PolicySlider; dir: number }
   | { type: "setFleetAdmiral"; fleetId: string; leaderId: string | null }
+  | { type: "promoteLeader"; leaderId: string }
+  | { type: "relieveLeader"; leaderId: string }
+  | { type: "resolveCrisis"; id: string; option: CrisisOption }
   | { type: "createAirCommand"; wingIds: string[]; name?: string }
   | { type: "setWingCommand"; wingIds: string[]; commandId: string | null }
   | { type: "renameAirCommand"; commandId: string; name: string }
@@ -165,6 +169,11 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
   if (order.type === "giveBlueprint" || order.type === "requestBlueprint") {
     const events: SimEvent[] = [];
     const err = (order.type === "giveBlueprint" ? giveBlueprint : requestBlueprint)(state, issuer, order.target, order.tech, events);
+    return err ? { ok: false, reason: err } : { ok: true, events };
+  }
+  if (order.type === "resolveCrisis") {
+    const events: SimEvent[] = [];
+    const err = resolveCrisis(state, issuer, order.id, order.option, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
   }
   if (order.type === "eventChoice") {
@@ -297,6 +306,10 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
             : order.type === "disbandAirCommand"
               ? disbandAirCommand(state, issuer, order.commandId)
               : setAirCommander(state, issuer, order.commandId, order.leaderId);
+    return err ? { ok: false, reason: err } : { ok: true };
+  }
+  if (order.type === "promoteLeader" || order.type === "relieveLeader") {
+    const err = order.type === "promoteLeader" ? promoteLeader(state, issuer, order.leaderId) : relieveLeader(state, issuer, order.leaderId);
     return err ? { ok: false, reason: err } : { ok: true };
   }
   if (order.type === "setFleetAdmiral") {

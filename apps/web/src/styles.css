@@ -668,6 +668,10 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .generals td:first-child, .generals th:first-child { text-align: left; }
 .generals .gtraits { font-size: 0.8em; opacity: 0.65; }
 .generals .dimrow { opacity: 0.5; }
+.generals .gactions { white-space: nowrap; text-align: right; }
+.generals .gactions button { margin-left: 4px; }
+.generals .warn { color: #9b5a12; }
+.crisisleader { font-weight: 600; opacity: 0.8; margin-top: -4px; }
 .stars { color: #b8860b; letter-spacing: -1px; white-space: nowrap; }
 .stars .dim { color: rgba(43, 42, 36, 0.2); }
 .armypicker { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 6px 8px 0; font-size: 0.9em; }

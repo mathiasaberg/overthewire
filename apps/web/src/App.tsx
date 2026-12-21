@@ -6,6 +6,7 @@ import { DiplomacyPanel, IncomingDiplo } from "./DiplomacyPanel.js";
 import { DiploResultDialog, NationDialog, NationProvider } from "./NationDialog.js";
 import { ResearchPanel } from "./ResearchPanel.js";
 import { EventDialog } from "./EventDialog.js";
+import { CrisisDialog } from "./CrisisDialog.js";
 import { IncomingPeace, PeaceDialog } from "./PeaceDialog.js";
 import { ProductionPanel } from "./ProductionPanel.js";
 import { ResourceBar } from "./ResourceBar.js";
@@ -138,7 +139,8 @@ export function App() {
   }
 
   const enemies = state.wars.filter(([a, b]) => a === you.nation || b === you.nation).map(([a, b]) => (a === you.nation ? b : a));
-  const hasEvent = state.pendingEvents.some((p) => p.nation === you.nation);
+  const hasEvent = state.pendingEvents.some((p) => p.nation === you.nation) || (state.commandCrises ?? []).some((c) => c.nation === you.nation);
+  const hasRealEvent = state.pendingEvents.some((p) => p.nation === you.nation);
   return (
     <NationProvider value={setNationOpen}>
     <div className={`game${bigPanels ? " bigpanels" : ""}`}>
@@ -214,6 +216,7 @@ export function App() {
           onChat={(text) => game.send({ type: "chat", text })}
         />
         <EventDialog state={state} you={you.nation} onOrder={onOrder} />
+        {!hasRealEvent && <CrisisDialog state={state} you={you.nation} onOrder={onOrder} />}
         {help && <HelpPanel onClose={() => setHelp(false)} />}
         {!hasEvent && <IncomingPeace state={state} you={you.nation} onOrder={onOrder} />}
         {!hasEvent && !state.peaceOffers.some((o) => o.to === you.nation) && <IncomingDiplo state={state} you={you.nation} onOrder={onOrder} />}

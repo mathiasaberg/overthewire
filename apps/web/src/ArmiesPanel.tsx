@@ -7,6 +7,10 @@ import { railCapacity, railUsed,
   commandWings,
   commanderCommand,
   FLEET_COMMAND_LIMIT,
+  PROMOTE_XP,
+  promoteBlocker,
+  RELIEVE_DAYS,
+  xpToNextSkill,
   availableLeaders,
   COMMAND_LIMIT,
   leaderRank,
@@ -159,9 +163,6 @@ export function ArmiesPanel({
     .filter((a) => a.owner === you)
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   const leaders = availableLeaders(state, you);
-  const all = Object.values(state.leaders ?? {})
-    .filter((l) => l.nation === you && (l.service ?? "army") === "army")
-    .sort((a, b) => Number(leaderAvailable(state, b)) - Number(leaderAvailable(state, a)) || leaderRank(state, b) - leaderRank(state, a) || b.skill - a.skill || a.name.localeCompare(b.name));
   const inArmy = new Set(armies.flatMap((a) => a.units));
   const loose = Object.values(state.units).filter((u) => u.owner === you && !inArmy.has(u.id));
   const ownSel = selection.filter((id) => state.units[id]?.owner === you);
@@ -209,42 +210,9 @@ export function ArmiesPanel({
 
       <AirCommands state={state} you={you} onOrder={onOrder} />
 
-      <h3>Generals</h3>
-      {all.length === 0 ? (
-        <p className="prodnote">Your nation has no named generals.</p>
-      ) : (
-        <table className="restable generals">
-          <thead>
-            <tr>
-              <th>General</th>
-              <th>Rank</th>
-              <th>Skill</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {all.map((l) => {
-              const army = leaderArmy(state, l.id);
-              const ready = leaderAvailable(state, l);
-              return (
-                <tr key={l.id} className={ready ? "" : "dimrow"}>
-                  <td title={traitsText(l) ? l.traits.map((t) => `${TRAIT_INFO[t].name}: ${TRAIT_INFO[t].text}`).join("\n") : undefined}>
-                    {l.name}
-                    {l.traits.length > 0 && <div className="gtraits">{traitsText(l)}</div>}
-                  </td>
-                  <td title={`${RANK_NAMES[leaderRank(state, l)]} (${COMMAND_LIMIT[leaderRank(state, l)]} divisions)`}>{rankTitle(state, l)}</td>
-                  <td>
-                    <Stars n={l.skill} />
-                  </td>
-                  <td>{army ? army.name : ready ? "Available" : leaderUnavailableReason(state, l)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      )}
-      <CommanderTable state={state} you={you} service="navy" title="Admirals" />
-      <CommanderTable state={state} you={you} service="air" title="Air commanders" />
+      <CommanderTable state={state} you={you} service="army" title="Generals" onOrder={onOrder} />
+      <CommanderTable state={state} you={you} service="navy" title="Admirals" onOrder={onOrder} />
+      <CommanderTable state={state} you={you} service="air" title="Air commanders" onOrder={onOrder} />
       </div>
     </div>
   );
@@ -301,40 +269,59 @@ function AirCommands({ state, you, onOrder }: { state: GameState; you: NationTag
   );
 }
 
-/** Amiraler eller flygbefälhavare: grad, skicklighet och vad de leder. */
-function CommanderTable({ state, you, service, title }: { state: GameState; you: NationTag; service: "navy" | "air"; title: string }) {
+/** Generaler, amiraler eller flygbefälhavare: grad, skicklighet, erfarenhet, vad de leder, Promote och Relieve. */
+function CommanderTable({ state, you, service, title, onOrder }: { state: GameState; you: NationTag; service: "army" | "navy" | "air"; title: string; onOrder: (o: Order) => void }) {
   const all = Object.values(state.leaders ?? {})
-    .filter((l) => l.nation === you && l.service === service)
+    .filter((l) => l.nation === you && (l.service ?? "army") === service)
     .sort((a, b) => Number(leaderAvailable(state, b)) - Number(leaderAvailable(state, a)) || leaderRank(state, b) - leaderRank(state, a) || b.skill - a.skill || a.name.localeCompare(b.name));
-  if (all.length === 0) return null;
-  const limit = service === "navy" ? FLEET_COMMAND_LIMIT : AIR_COMMAND_LIMIT;
+  if (all.length === 0) return service === "army" ? <><h3>{title}</h3><p className="prodnote">Your nation has no named generals.</p></> : null;
+  const limit = service === "navy" ? FLEET_COMMAND_LIMIT : service === "air" ? AIR_COMMAND_LIMIT : COMMAND_LIMIT;
+  const what = service === "navy" ? "ships" : service === "air" ? "wings" : "divisions";
   return (
     <>
       <h3>{title}</h3>
       <table className="restable generals">
         <thead>
           <tr>
-            <th>{service === "navy" ? "Admiral" : "Commander"}</th>
+            <th>{service === "navy" ? "Admiral" : service === "air" ? "Commander" : "General"}</th>
             <th>Rank</th>
             <th>Skill</th>
             <th>Status</th>
+            <th />
           </tr>
         </thead>
         <tbody>
           {all.map((l) => {
             const ready = leaderAvailable(state, l);
-            const leads = service === "navy" ? admiralFleet(state, l.id)?.name : commanderCommand(state, l.id)?.name;
+            const leads = service === "navy" ? admiralFleet(state, l.id)?.name : service === "air" ? commanderCommand(state, l.id)?.name : leaderArmy(state, l.id)?.name;
+            const next = xpToNextSkill(l);
+            const free = Math.floor((l.xp ?? 0) - (l.xpSpent ?? 0));
+            const promo = promoteBlocker(state, l);
             return (
               <tr key={l.id} className={ready ? "" : "dimrow"}>
                 <td title={l.traits.length ? l.traits.map((t) => `${TRAIT_INFO[t].name}: ${TRAIT_INFO[t].text}`).join("\n") : undefined}>
                   {l.name}
+                  {l.outOfFavour && <span className="warn" title="Kept in command against the leadership's wishes: the next setback brings a dismissal"> ⚠</span>}
                   {l.traits.length > 0 && <div className="gtraits">{traitsText(l)}</div>}
                 </td>
-                <td title={`Leads up to ${limit[leaderRank(state, l)]} ${service === "navy" ? "ships" : "wings"} at full effect`}>{rankTitle(state, l)}</td>
-                <td>
+                <td title={`Leads up to ${limit[leaderRank(state, l)]} ${what} at full effect`}>{rankTitle(state, l)}</td>
+                <td title={`Experience ${Math.floor(l.xp ?? 0)}${next !== null ? ` – ${Math.ceil(next)} more for the next skill level` : ""}; ${free} unspent towards promotion (${PROMOTE_XP} needed)`}>
                   <Stars n={l.skill} />
+                  {(l.xp ?? 0) >= 1 && <div className="gtraits">xp {Math.floor(l.xp ?? 0)}</div>}
                 </td>
                 <td>{leads ?? (ready ? "Available" : leaderUnavailableReason(state, l))}</td>
+                <td className="gactions">
+                  {ready && (
+                    <>
+                      <button className="small" disabled={!!promo} title={promo ?? "One rank up (costs experience)"} onClick={() => onOrder({ type: "promoteLeader", leaderId: l.id })}>
+                        Promote
+                      </button>
+                      <button className="small" title={`Unavailable for ${RELIEVE_DAYS} days${l.skill >= 5 ? "; dissent +1 for relieving a popular commander" : ""}`} onClick={() => onOrder({ type: "relieveLeader", leaderId: l.id })}>
+                        Relieve
+                      </button>
+                    </>
+                  )}
+                </td>
               </tr>
             );
           })}

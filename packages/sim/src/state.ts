@@ -948,6 +948,45 @@ export interface Leader {
   captured?: boolean;
   /** Vapenslag: armén (standard), flottan (amiraler, admirals.ts) eller flyget. */
   service?: "army" | "navy" | "air";
+  // --- I spelet (command.ts) ---
+  /** Erfarenhet av strider; vid trösklar stiger skickligheten (högst två steg). */
+  xp?: number;
+  /** Skicklighetssteg vunna av erfarenhet. */
+  skillGained?: number;
+  /** Erfarenhet som gått åt till befordringar. */
+  xpSpent?: number;
+  /** Grader vunna i spelet (befordran eller kris), utöver de historiska. */
+  rankBonus?: number;
+  /** Avsatt av spelaren: tillbaka denna tick. */
+  relievedUntil?: number;
+  /** Stupad i spelet. */
+  killed?: boolean;
+  /** Historiska avsättningar (periodens `until`) som spelaren har godtagit eller som redan frågats om. */
+  dismissalsDone?: string[];
+  /** Behölls mot ledningens vilja: nästa motgång ger avsättningen utan val. */
+  outOfFavour?: boolean;
+}
+
+export type CrisisKind = "dismissal" | "encircled" | "failedOffensive" | "victory";
+export type CrisisOption = "dismiss" | "keep" | "hold" | "fieldMarshal" | "breakout" | "relieve" | "chance" | "promote" | "decorate";
+
+/** En fråga om en befälhavare (command.ts): historisk avsättning eller kris, med val. */
+export interface CommandCrisis {
+  id: string;
+  nation: NationTag;
+  kind: CrisisKind;
+  leader: string;
+  /** Armén, flottan eller flygkommandot han leder. */
+  formation: string;
+  /** Platsen (provins) det gäller, om någon. */
+  place?: ProvinceId;
+  title: string;
+  text: string;
+  options: CrisisOption[];
+  /** Historisk avsättning: periodens slutdatum (ISO). */
+  date?: string;
+  firedTick: number;
+  deadlineTick: number;
 }
 
 /** Ett flygkommando (Luftflotte, RAF Command, Air Army): namngiven grupp flygflottiljer, ev. med en befälhavare. */
@@ -964,6 +1003,15 @@ export interface Army {
   owner: NationTag;
   name: string;
   leader?: string;
+  /** Kriser och erfarenhet (command.ts): dagar avskuren, håll ut-order, utbrytning, offensiv och seger. */
+  cutOffDays?: number;
+  hold?: { until: number; promoted?: boolean };
+  breakoutUntil?: number;
+  offensive?: { since: number; strength: number; lastAttack: number; gained?: boolean };
+  /** Ticks då fiendedivisioner förintades i arméns anfall (för krisen Stor seger). */
+  kills?: number[];
+  /** Senaste krisen per slag (tick), så att samma kris inte kommer tätt. */
+  lastCrisis?: Partial<Record<CrisisKind, number>>;
   /** Divisionerna (förstörda tas bort en gång per dag). */
   units: UnitId[];
 }
@@ -1092,6 +1140,13 @@ export interface GameState {
   airCommands?: Record<string, AirCommand>;
   nextArmy?: number;
   nextAirCommand?: number;
+  /** Frågor om befälhavare som väntar på svar (command.ts). */
+  commandCrises?: CommandCrisis[];
+  nextCrisis?: number;
+  /** Dagliga mätpunkter per nation för motgångar: kontrollerade provinser och förlorade divisioner (senaste 31 dagarna). */
+  setbackMarks?: Record<NationTag, { provinces: number; lost: number }[]>;
+  /** Förlorade divisioner sedan start per nation (command.ts, för motgångar). */
+  divisionsLostTotal?: Record<NationTag, number>;
   /** Havszoner (statiskt, från kartan). */
   seaZones?: Record<ProvinceId, SeaZone>;
   /** Fartygstyper. */

@@ -40,6 +40,9 @@ export class Match {
   private sentWars = "";
   private sentOwners = new Map<string, string>();
   private sentPending = "";
+  private sentCrises = "";
+  /** Befälhavarnas föränderliga värden (erfarenhet, skicklighet, grad, avsättning) per id. */
+  private sentLeaders = new Map<string, string>();
   private sentCapitulated = "";
   private sentPeace = "";
   private sentTrades = "";
@@ -175,6 +178,8 @@ export class Match {
     this.sentWars = JSON.stringify(this.state.wars);
     this.sentOwners = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.owner]));
     this.sentPending = JSON.stringify(this.state.pendingEvents);
+    this.sentCrises = JSON.stringify(this.state.commandCrises ?? []);
+    this.sentLeaders = new Map(Object.values(this.state.leaders ?? {}).map((l) => [l.id, leaderSig(l)]));
     this.sentCapitulated = JSON.stringify(this.state.capitulated);
     this.sentPeace = JSON.stringify(this.state.peaceOffers);
     this.sentTrades = JSON.stringify(this.state.trades ?? []);
@@ -222,6 +227,18 @@ export class Match {
     if (pending !== this.sentPending) {
       patch.pendingEvents = this.state.pendingEvents;
       this.sentPending = pending;
+    }
+    const crises = JSON.stringify(this.state.commandCrises ?? []);
+    if (crises !== this.sentCrises) {
+      patch.commandCrises = this.state.commandCrises ?? [];
+      this.sentCrises = crises;
+    }
+    for (const l of Object.values(this.state.leaders ?? {})) {
+      const sig = leaderSig(l);
+      if (this.sentLeaders.get(l.id) !== sig) {
+        (patch.leaders ??= []).push(l);
+        this.sentLeaders.set(l.id, sig);
+      }
     }
     const capitulated = JSON.stringify(this.state.capitulated);
     if (capitulated !== this.sentCapitulated) {
@@ -293,6 +310,8 @@ export class Match {
       patch.supply !== undefined ||
       patch.owners !== undefined ||
       patch.pendingEvents !== undefined ||
+      patch.commandCrises !== undefined ||
+      patch.leaders !== undefined ||
       patch.capitulated !== undefined ||
       patch.peaceOffers !== undefined ||
       patch.trades !== undefined ||
@@ -651,4 +670,9 @@ function withBuildings(p: Province, b: BuildingEntry): Province {
 /** Flottiljen skickas när organisation eller styrka ändrats med en hel enhet, eller annat ändrats. */
 function wingSignature(w: { id: string; base: string; command?: string; name: string; strength: number; org: number; rebase?: unknown; mission?: unknown; type: string }): string {
   return `${w.base}|${w.command ?? ""}|${w.name}|${w.type}|${Math.round(w.strength)}|${Math.round(w.org)}|${JSON.stringify(w.rebase ?? null)}|${JSON.stringify(w.mission ?? null)}`;
+}
+
+/** Det som ändras på en befälhavare under spelet (command.ts). */
+function leaderSig(l: { xp?: number; skill: number; rankBonus?: number; relievedUntil?: number; killed?: boolean; captured?: boolean; outOfFavour?: boolean; xpSpent?: number }): string {
+  return `${Math.floor(l.xp ?? 0)}|${l.skill}|${l.rankBonus ?? 0}|${l.relievedUntil ?? ""}|${l.killed ? 1 : 0}|${l.captured ? 1 : 0}|${l.outOfFavour ? 1 : 0}|${l.xpSpent ?? 0}`;
 }

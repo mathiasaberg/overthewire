@@ -1,7 +1,7 @@
 import type { DiploResult } from "./NationDialog.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { applyPatch, type ClientMessage, type PlayerInfo, type ServerMessage } from "@otw/protocol";
-import { allied, atWar, type GameState, type SimEvent, GOVERNMENT_NAMES, POLICY_INFO } from "@otw/sim";
+import { allied, atWar, CRISIS_OPTION_TEXT, type GameState, type SimEvent, GOVERNMENT_NAMES, POLICY_INFO } from "@otw/sim";
 
 export type ConnStatus = "connecting" | "open" | "closed";
 
@@ -115,6 +115,18 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       const l = state.leaders?.[e.leader];
       return entry(`${l?.name ?? "A general"} has ${e.reason === "died" ? "died" : e.reason === "killed in action" ? "been killed in action" : e.reason === "taken prisoner" ? "been taken prisoner" : "been relieved of command"}; ${state.armies?.[e.army]?.name ?? state.fleets?.[e.army]?.name ?? state.airCommands?.[e.army]?.name ?? "the army"} needs a new commander`, "bad");
     }
+    case "leaderImproved": {
+      if (e.nation !== you) return null;
+      const l = state.leaders?.[e.leader];
+      return entry(`${l?.name ?? "A commander"} has gained experience: skill ${e.skill}`, "good");
+    }
+    case "crisisResolved": {
+      if (e.nation !== you) return null;
+      const l = state.leaders?.[e.leader];
+      return entry(`${l?.name ?? "A commander"}: “${CRISIS_OPTION_TEXT[e.option]}”`, "info");
+    }
+    case "armySurrendered":
+      return entry(`${e.name} has surrendered in the pocket`, e.nation === you ? "bad" : "info");
     case "governmentChanged":
       return entry(`${nation(e.nation)} is now a ${GOVERNMENT_NAMES[e.to as keyof typeof GOVERNMENT_NAMES] ?? e.to} government`, e.nation === you ? "info" : "info");
     case "policyChanged":

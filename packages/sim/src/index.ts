@@ -40,3 +40,4 @@ export * from "./dissent.js";
 export * from "./policy.js";
 export * from "./admirals.js";
 export * from "./aircommands.js";
+export * from "./command.js";

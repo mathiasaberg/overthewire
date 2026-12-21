@@ -1,6 +1,7 @@
 import { dailyRelations } from "./relations.js";
 import { maintainAdmirals, runAIAdmirals } from "./admirals.js";
 import { maintainAirCommands, runAIAirCommands } from "./aircommands.js";
+import { holdFactor, runCommand, snapshotBattles } from "./command.js";
 import { dailyDissent, dissentCombatFactor, noteDissentEvents } from "./dissent.js";
 import { dailyPolicy, policyOrgFactor } from "./policy.js";
 import { runEvacuations } from "./evacuation.js";
@@ -27,7 +28,7 @@ import { atWar, canEnter, isHostile } from "./diplomacy.js";
 import { allied, processDiplo } from "./factions.js";
 import { stepHours } from "./pathfinding.js";
 import { statsOf } from "./research.js";
-import type { DiploRequest, GameState, NationTag, PolicySlider, Province, ProvinceId, Trade, UnitId, BuildingKind } from "./state.js";
+import type { CrisisKind, CrisisOption, DiploRequest, GameState, NationTag, PolicySlider, Province, ProvinceId, Trade, UnitId, BuildingKind } from "./state.js";
 import { HOURS_PER_DAY } from "./time.js";
 import { computeSupply, supplyAt } from "./supply.js";
 
@@ -52,6 +53,10 @@ export type SimEvent =
   | { type: "capitulated"; nation: NationTag; to: NationTag | null }
   | { type: "dissentHigh"; nation: NationTag }
   | { type: "leaderLost"; nation: NationTag; leader: string; army: string; reason: string }
+  | { type: "leaderImproved"; nation: NationTag; leader: string; skill: number }
+  | { type: "commandCrisis"; id: string; nation: NationTag }
+  | { type: "crisisResolved"; id: string; nation: NationTag; kind: CrisisKind; leader: string; option: CrisisOption }
+  | { type: "armySurrendered"; nation: NationTag; army: string; name: string }
   | { type: "policyChanged"; nation: NationTag; slider: PolicySlider; value: number }
   | { type: "governmentChanged"; nation: NationTag; from: string; to: string }
   | { type: "unrest"; nation: NationTag; province: ProvinceId }
@@ -138,7 +143,8 @@ export function step(state: GameState): SimEvent[] {
   runAirAI(state);
   runParadropAI(state);
 
-  // 1. Strider.
+  // 1. Strider (deltagarna noteras först för befälhavarnas erfarenhet, command.ts).
+  const battlesBefore = snapshotBattles(state);
   resolveBattles(state, events);
 
   // 1a. Järnvägen: avgångar, köer och framkomster för strategisk omgruppering.
@@ -218,7 +224,7 @@ export function step(state: GameState): SimEvent[] {
     }
     if (s <= 0) {
       // Utan försörjning: organisation och styrka nöts ned, även i strid.
-      unit.org = Math.max(0, unit.org - ORG_DECAY_UNSUPPLIED);
+      unit.org = Math.max(0, unit.org - ORG_DECAY_UNSUPPLIED * holdFactor(state, id));
       unit.strength = Math.max(0, unit.strength - ATTRITION_UNSUPPLIED);
       if (unit.strength <= 0.5) {
         events.push({ type: "unitDestroyed", unitId: id, owner: unit.owner, name: unit.name, province: unit.location, encircled: true });
@@ -243,6 +249,8 @@ export function step(state: GameState): SimEvent[] {
   // 4. Events och kapitulationer.
   noteDissentEvents(state, events);
   const newDay = state.tick % HOURS_PER_DAY === 0;
+  // Befälhavarnas erfarenhet och kriser (command.ts).
+  runCommand(state, events, battlesBefore, newDay);
   processEvents(state, events, newDay);
   processPeace(state, events);
   processDiplo(state, events);

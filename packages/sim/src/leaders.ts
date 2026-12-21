@@ -16,6 +16,7 @@ import { nightAttackFactor } from "./daylight.js";
 import { groundAt } from "./weather.js";
 import { dateAt } from "./time.js";
 import { statsOf } from "./research.js";
+import { breakoutFactor } from "./command.js";
 
 export const COMMAND_LIMIT: Record<Leader["rank"], number> = { 1: 4, 2: 12, 3: 36 };
 export const RANK_NAMES: Record<Leader["rank"], string> = { 1: "Corps commander", 2: "Army commander", 3: "Army group commander" };
@@ -109,6 +110,8 @@ let index: { armies: unknown; byUnit: Map<UnitId, Army> } | null = null;
 const touch = () => {
   index = null;
 };
+/** Arméerna har ändrats utanför modulen (command.ts). */
+export const touchArmies = touch;
 
 /** Armén en division hör till. */
 export function armyOf(state: GameState, unitId: UnitId): Army | undefined {
@@ -143,16 +146,19 @@ function today(state: GameState): string {
  * `captured` aldrig på datum (i stället när armén förintas inringad).
  */
 export function leaderAvailable(state: GameState, l: Leader): boolean {
-  if (state.capitulated.includes(l.nation) || l.captured) return false;
+  if (state.capitulated.includes(l.nation) || l.captured || l.killed) return false;
+  if (l.relievedUntil !== undefined && state.tick < l.relievedUntil) return false;
   const now = today(state);
   const periods = l.periods ?? [{ from: l.from }];
-  return periods.some((p) => (!p.from || now >= p.from) && !(p.until && now >= p.until && exitApplies(state, l, p.reason)));
+  return periods.some((p) => (!p.from || now >= p.from) && !(p.until && now >= p.until && exitApplies(state, l, p.reason, p.until)));
 }
 
 /** Gäller periodens slut för nationen (se leaderAvailable)? */
-function exitApplies(state: GameState, l: Leader, reason: LeaderExit | undefined): boolean {
+function exitApplies(state: GameState, l: Leader, reason: LeaderExit | undefined, until?: string): boolean {
   if (!reason || reason === "died") return true;
   if (reason === "captured") return false;
+  // En spelare som godtagit den historiska avsättningen (command.ts).
+  if (reason === "dismissed" && until && l.dismissalsDone?.includes(`yes:${until}`)) return true;
   const historicalAI = !state.humanNations.includes(l.nation) && state.settings?.historicalAI !== false;
   if (!historicalAI) return false;
   if (reason === "fell") return state.wars.some(([a, b]) => a === l.nation || b === l.nation);
@@ -163,6 +169,11 @@ function exitApplies(state: GameState, l: Leader, reason: LeaderExit | undefined
 export function leaderUnavailableReason(state: GameState, l: Leader): string | null {
   if (leaderAvailable(state, l)) return null;
   if (l.captured) return "taken prisoner";
+  if (l.killed) return "killed in action";
+  if (l.relievedUntil !== undefined && state.tick < l.relievedUntil) {
+    const d = dateAt(state.startDate, l.relievedUntil);
+    return `relieved until ${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`;
+  }
   const now = today(state);
   const periods = l.periods ?? [{ from: l.from }];
   const next = periods.find((p) => p.from && now < p.from);
@@ -176,11 +187,12 @@ export function leaderUnavailableReason(state: GameState, l: Leader): string | n
 
 /** Graden just nu (historiska befordringar räknas in). */
 export function leaderRank(state: GameState, l: Leader): Leader["rank"] {
-  if (!l.promotions?.length) return l.rank;
-  const now = today(state);
-  let r = l.rank;
-  for (const p of l.promotions) if (now >= p.date && p.rank > r) r = p.rank;
-  return r;
+  let r: number = l.rank;
+  if (l.promotions?.length) {
+    const now = today(state);
+    for (const p of l.promotions) if (now >= p.date && p.rank > r) r = p.rank;
+  }
+  return Math.min(3, r + (l.rankBonus ?? 0)) as Leader["rank"];
 }
 
 /** Gradnamnet för befälhavaren just nu, efter nationens system: "Field Marshal". */
@@ -244,7 +256,8 @@ export function leaderFire(state: GameState, unit: Unit, attacking: boolean, ter
     const night = nightAttackFactor(state, province.id);
     if (night < 1) b += (1 - (1 - night) / 2) / night - 1;
   }
-  return 1 + b * c.factor;
+  // Utbrytning ur en inringning (command.ts): +25 % i anfall.
+  return (1 + b * c.factor) * breakoutFactor(state, unit.id, attacking);
 }
 
 /** Skyddsmultiplikator (försvar eller tålighet) från generalen. */
@@ -413,10 +426,17 @@ export function runAIArmies(state: GameState) {
     if (!list) byNation.set(u.owner, (list = []));
     list.push(u);
   }
-  for (const [tag, units] of [...byNation.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+  for (let [tag, units] of [...byNation.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
     // De skickligaste först (vid lika: högst grad, som tar störst del av fronten).
-    const leaders = availableLeaders(state, tag).sort((a, b) => b.skill - a.skill || leaderRank(state, b) - leaderRank(state, a) || a.id.localeCompare(b.id));
-    for (const id of Object.keys(state.armies)) if (state.armies[id]!.owner === tag) delete state.armies[id];
+    // Arméer i en kris (håll ut eller utbrytning, command.ts) behålls som de är.
+    const kept = Object.values(state.armies).filter((a) => a.owner === tag && ((a.hold && state.tick < a.hold.until) || (a.breakoutUntil !== undefined && state.tick < a.breakoutUntil)));
+    const keptUnits = new Set(kept.flatMap((a) => a.units));
+    const keptLeaders = new Set(kept.flatMap((a) => (a.leader ? [a.leader] : [])));
+    const leaders = availableLeaders(state, tag)
+      .filter((l) => !keptLeaders.has(l.id))
+      .sort((a, b) => b.skill - a.skill || leaderRank(state, b) - leaderRank(state, a) || a.id.localeCompare(b.id));
+    for (const id of Object.keys(state.armies)) if (state.armies[id]!.owner === tag && !kept.includes(state.armies[id]!)) delete state.armies[id];
+    units = units.filter((u) => !keptUnits.has(u.id));
     if (leaders.length === 0) continue;
     const xOf = (u: Unit) => state.provinces[u.location]?.lon ?? state.provinces[u.location]?.x ?? 0;
     units.sort((a, b) => xOf(a) - xOf(b) || a.id.localeCompare(b.id));
