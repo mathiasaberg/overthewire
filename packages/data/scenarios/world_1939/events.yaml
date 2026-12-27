@@ -1488,3 +1488,149 @@
       ai_weight: 15
       effects:
         - relations: { a: ENG, b: SOV, amount: -20 }
+
+# ---------------------------------------------------------------- Inrikes och ekonomi
+# (plan/design-events.md § 4 C.) Vägval: båda valen kostar.
+
+- id: tizard_mission
+  title: The Tizard Mission
+  description: >
+    Sir Henry Tizard has crossed the Atlantic with a black box: the cavity magnetron, the jet engine,
+    the MAUD report on the atomic bomb. Britain can share its secrets – and get America's factories
+    to build them.
+  fire_for: [ENG]
+  trigger:
+    all:
+      - date_after: 1940-08-29
+      - at_war: { a: ENG, b: GER }
+      - not: { at_war_any: { nation: USA } }
+  mean_time_to_happen_days: 0
+  options:
+    - id: share
+      text: "Share the secrets"
+      historical: true
+      ai_weight: 85
+      effects:
+        - share_techs: { from: ENG, to: USA, techs: [elc_radar_1937, elc_radar_1939, elc_magnetron_1940, sec_jet_engine_1941, sec_atomic_labs_1936, sec_nuclear_1940] }
+        - research_bonus: { nation: ENG, area: electronics, amount: 0.1 }
+        - relations: { a: ENG, b: USA, amount: 30 }
+    - id: keep
+      text: "Keep them British"
+      ai_weight: 15
+      effects:
+        - relations: { a: ENG, b: USA, amount: -10 }
+        - research_bonus: { nation: ENG, area: secret, amount: 0.05 }
+
+- id: speers_ministry
+  title: The Armaments Ministry
+  description: >
+    The war has lasted longer than anyone planned, and the economy is still run by rival
+    ministries, Gauleiters and generals. A young architect, Albert Speer, could be given the power
+    to rationalise armaments production.
+  fire_for: [GER]
+  trigger:
+    all:
+      - date_after: 1942-02-08
+      - at_war_any: { nation: GER }
+      - any:
+          - at_war_days: { a: GER, b: ENG, days: 800 }
+          - at_war_days: { a: GER, b: SOV, days: 200 }
+  mean_time_to_happen_days: 0
+  options:
+    - id: speer
+      text: "Give Speer the power"
+      historical: true
+      ai_weight: 85
+      effects:
+        - modifier: { nation: GER, key: industry, amount: 0.12, days: 1095, name: The Armaments Ministry }
+        - modifier: { nation: GER, key: buildCost, amount: -0.1, days: 1095, name: The Armaments Ministry }
+        - add_dissent: { nation: GER, amount: 3 }
+    - id: gauleiters
+      text: "Leave the economy to the Party"
+      ai_weight: 15
+      effects:
+        - add_dissent: { nation: GER, amount: -5 }
+
+- id: victory_program
+  title: The Victory Program
+  description: >
+    The planners have worked out what it would take to defeat the Axis: an economy converted from
+    cars and refrigerators to tanks and bombers. Detroit will not like it.
+  fire_for: [USA]
+  trigger:
+    all:
+      - date_after: 1941-09-25
+      - any:
+          - at_war_any: { nation: USA }
+          - event_option: { event: lend_lease, option: pass, nation: USA }
+  mean_time_to_happen_days: 0
+  options:
+    - id: convert
+      text: "Convert to a war economy"
+      historical: true
+      ai_weight: 85
+      effects:
+        - modifier: { nation: USA, key: industry, amount: 0.15, days: 1460, name: The Victory Program }
+        - modifier: { nation: USA, key: consumerDemand, amount: -0.02, days: 1460, name: Rationing }
+        - add_dissent: { nation: USA, amount: 3 }
+    - id: business
+      text: "Business as usual"
+      ai_weight: 15
+      effects:
+        - add_dissent: { nation: USA, amount: -5 }
+        - modifier: { nation: USA, key: consumerDemand, amount: 0.01, days: 730, name: Business as usual }
+
+- id: bengal_famine
+  title: Famine in Bengal
+  description: >
+    Burma's rice is in Japanese hands, a cyclone has ruined the harvest and prices in Bengal have
+    trebled. Ships and grain could be sent – but they are needed for the war.
+  fire_for: [ENG]
+  trigger:
+    all:
+      - at_war: { a: ENG, b: JAP }
+      - controls_count: { nation: JAP, provinces: [rangoon, bago, mandalay, mawlamyine, naypyidaw, monywa, sittwe, taunggyi, shan], min: 3 }
+  mean_time_to_happen_days: 60
+  options:
+    - id: war_first
+      text: "The war comes first"
+      historical: true
+      ai_weight: 70
+      effects:
+        - add_dissent: { nation: ENG, amount: 8 }
+        - modifier: { nation: ENG, key: manpower, amount: -0.1, days: 365, name: Famine and unrest in India }
+    - id: grain
+      text: "Ship grain to Bengal"
+      ai_weight: 30
+      effects:
+        - add_resource: { nation: ENG, resource: food, amount: -800 }
+        - modifier: { nation: ENG, key: buildCost, amount: 0.05, days: 180, name: Ships diverted to famine relief }
+        - add_dissent: { nation: ENG, amount: -3 }
+
+# Evakueringen av industrin är unik för Sovjet (design-events § 9.5): evakueringsrådet ger rätten.
+- id: evacuation_council
+  title: The Evacuation Council
+  description: >
+    {ENEMY}'s armies are advancing on the industrial regions. A council under Shvernik and Kosygin
+    could move whole factories – machines, workers and their families – to the Urals and beyond.
+  fire_for: [SOV]
+  trigger:
+    all:
+      - at_war_any: { nation: SOV }
+      - ic_above: { nation: ENEMY, value: 40 }
+      - enemy_near: { nation: SOV }
+  mean_time_to_happen_days: 2
+  options:
+    - id: evacuate
+      text: "Move the factories east"
+      historical: true
+      ai_weight: 85
+      effects:
+        - allow_evacuation: { nation: SOV, speed: 1.5 }
+        - modifier: { nation: SOV, key: industry, amount: -0.1, days: 365, fade: true, name: Factories on the move }
+    - id: hold
+      text: "Every factory stays – defend them"
+      ai_weight: 15
+      effects:
+        - add_dissent: { nation: SOV, amount: -3 }
+        - modifier: { nation: SOV, key: landCombat, amount: 0.05, days: 120, fade: true, name: Defend the factories }

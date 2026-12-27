@@ -66,6 +66,10 @@ export function describeEffect(state: GameState, e: Effect): string | null {
   if ("end_embargo" in e) return `${n(e.end_embargo.from)} lifts its embargo on ${n(e.end_embargo.to)}`;
   if ("lend_lease" in e) return e.lend_lease.share > 0 ? `Lend-Lease: ${Math.round(e.lend_lease.share * 100)}% of ${n(e.lend_lease.from)}'s industry goes to ${n(e.lend_lease.to)} while a trade route is open` : `Lend-Lease from ${n(e.lend_lease.from)} to ${n(e.lend_lease.to)} ends`;
   if ("transfer_ships" in e) return `${n(e.transfer_ships.from)} hands over ${e.transfer_ships.count} ${e.transfer_ships.type.replace("_", " ")} flotillas to ${n(e.transfer_ships.to)}`;
+  if ("allow_evacuation" in e) return `${n(e.allow_evacuation.nation)} may evacuate industry from threatened provinces${e.allow_evacuation.speed ? ` (speed ×${e.allow_evacuation.speed})` : ""}`;
+  if ("research_bonus" in e) return `${n(e.research_bonus.nation)}: research in ${e.research_bonus.area.replace("_", " ")} ${e.research_bonus.amount > 0 ? "+" : ""}${Math.round(e.research_bonus.amount * 100)}%`;
+  if ("share_techs" in e) return `${n(e.share_techs.from)} shares ${e.share_techs.area ? `its ${e.share_techs.area.replace("_", " ")} technology` : `${e.share_techs.techs?.length ?? 0} technologies`} with ${n(e.share_techs.to)}`;
+  if ("add_resource" in e) return `${n(e.add_resource.nation)}: ${e.add_resource.amount > 0 ? "+" : ""}${e.add_resource.amount} ${e.add_resource.resource}`;
   if ("make_puppet" in e) return `${n(e.make_puppet.nation)} becomes a puppet of ${n(e.make_puppet.master)}`;
   if ("move_capital" in e) return `${n(e.move_capital.nation)} moves its capital`;
   if ("queue_units" in e) return `${n(e.queue_units.nation)} orders ${e.queue_units.count} ${e.queue_units.type} divisions (paid with industry and manpower)`;

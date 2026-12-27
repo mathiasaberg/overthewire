@@ -83,6 +83,8 @@ export interface Province {
 export interface Nation {
   tag: NationTag;
   name: string;
+  /** Får evakuera industri (beslut via event, t.ex. Sovjets evakueringsråd 1941; evacuation.ts). */
+  evacuation?: boolean;
   /** Den egentliga huvudstaden medan regeringen sitter någon annanstans (events: move_capital). */
   homeCapital?: ProvinceId;
   /** Färg som hex, t.ex. "#6b6b6b". */
@@ -515,7 +517,9 @@ export type Condition =
   /** Statsskicket är ett av de angivna (policy.ts). */
   | { government_is: { nation: NationTag; types: string[] } }
   /** Kriget mellan a och b har pågått minst `days` dagar. */
-  | { at_war_days: { a: NationTag; b: NationTag; days: number } };
+  | { at_war_days: { a: NationTag; b: NationTag; days: number } }
+  /** Ett reglage står på minst `value` (policy.ts, t.ex. free_market 3 = planekonomi). */
+  | { policy_above: { nation: NationTag; slider: PolicySlider; value: number } };
 
 export type Effect =
   | { set_flag: string }
@@ -594,6 +598,14 @@ export type Effect =
   /** Fartyg av en typ (t.ex. 50 jagare) går från en nation till en annan som en ny flotta. */
   | { transfer_ships: { from: NationTag; to: NationTag; type: string; count: number } }
   | { make_puppet: { nation: NationTag; master: NationTag } }
+  /** Nationen får evakuera industri (evacuation.ts); speed kortar tiderna. */
+  | { allow_evacuation: { nation: NationTag; speed?: number } }
+  /** Forskningsbonus för ett område (andel, läggs till nationens). */
+  | { research_bonus: { nation: NationTag; area: string; amount: number } }
+  /** Tekniker byts: `to` får de av `from`s färdiga tekniker som listas (eller hela området). */
+  | { share_techs: { from: NationTag; to: NationTag; techs?: string[]; area?: string } }
+  /** Engångstillskott eller -förlust av en råvara i lagret. */
+  | { add_resource: { nation: NationTag; resource: Resource; amount: number } }
   | { sea_redeploy: { nation: NationTag; divisions: number; days: number } }
   | { modifier: { nation: NationTag; key: ModifierKey; amount: number; days: number; fade?: boolean; name: string } }
   | { grant_access: { guest: NationTag; host: NationTag } }

@@ -11,7 +11,7 @@ import { daylight, NIGHT_LAND_ATTACK, nightAttackFactor } from "../src/daylight.
 import { raiseLocation } from "../src/production.js";
 import { computeSupply } from "../src/supply.js";
 import { gaugeMismatch, LOAD_HOURS, railCapacity, railUsed, REGAUGE_DAYS, runRailways, runRegauging } from "../src/railway.js";
-import { DISMANTLE_DAYS, RESTART_DAYS, runEvacuations, TRANSIT_LOSS } from "../src/evacuation.js";
+import { DISMANTLE_DAYS, evacuationBlocker, RESTART_DAYS, runEvacuations, TRANSIT_LOSS } from "../src/evacuation.js";
 import { dailyCooperation, militaryAI } from "../src/cooperation.js";
 import { economyView, initPublicBuildings, knownBuildingsAt, rememberBuildings, researchView } from "../src/intel.js";
 import { hasAccess } from "../src/diplomacy.js";
@@ -2818,6 +2818,8 @@ describe("logistik: strategisk omgruppering, spårvidd och evakuering", () => {
 
   it("evakuering: nedmontering, förlust på vägen och gradvis omstart", () => {
     const s = makeState();
+    expect(evacuationBlocker(s, "GER", "a", "c")).toMatch(/decision/);
+    s.nations.GER!.evacuation = true;
     s.provinces.a!.industry = 5.5;
     s.provinces.c!.industry = 1;
     expect(applyOrder(s, "GER", { type: "evacuateIndustry", province: "a", to: "c" }).ok).toBe(true);
@@ -2838,6 +2840,7 @@ describe("logistik: strategisk omgruppering, spårvidd och evakuering", () => {
 
   it("evakuering: det som inte hunnit monteras ned går förlorat när provinsen faller", () => {
     const s = makeState();
+    s.nations.GER!.evacuation = true;
     s.provinces.a!.industry = 5.5;
     applyOrder(s, "GER", { type: "evacuateIndustry", province: "a", to: "c" });
     s.tick += 24;
@@ -3644,6 +3647,29 @@ describe("neutralitetsåren: handelsstopp, lån och arrende, fartyg och lydstate
     expect(proposeTrade(s, "SWE", "GER", "oil", 1, true, [])).toMatch(/embargo/);
     applyEffectsForTest(s, [{ end_embargo: { from: "GER", to: "SWE" } }]);
     expect(embargoed(s, "GER", "SWE", "oil")).toBe(false);
+  });
+});
+
+describe("inrikes och ekonomi: teknikbyte, forskningsbonus, evakueringsrätt och råvaror", () => {
+  it("effekterna verkar", () => {
+    const s = makeState();
+    s.technologies = {
+      t1: { id: "t1", name: "T1", area: "electronics", year: 1936, days: 10, requires: [], effects: [] },
+      t2: { id: "t2", name: "T2", area: "electronics", year: 1937, days: 10, requires: ["t1"], effects: [] },
+    } as unknown as GameState["technologies"];
+    s.research = { GER: { done: ["t1", "t2"], active: [], queue: [], progress: {} }, SWE: { done: [], active: [], queue: [], progress: {} } };
+    s.economy.SWE = { ...emptyEconomy(), stock: { food: 10 } };
+    applyEffectsForTest(s, [
+      { share_techs: { from: "GER", to: "SWE", techs: ["t2", "t1"] } },
+      { research_bonus: { nation: "SWE", area: "secret", amount: 0.3 } },
+      { allow_evacuation: { nation: "SWE", speed: 0.7 } },
+      { add_resource: { nation: "SWE", resource: "food", amount: -15 } },
+    ]);
+    expect(s.research.SWE!.done).toEqual(["t1", "t2"]);
+    expect(s.research.SWE!.bonus?.secret).toBeCloseTo(0.3);
+    expect(s.nations.SWE!.evacuation).toBe(true);
+    expect(s.nations.SWE!.evacuationSpeed).toBe(0.7);
+    expect(s.economy.SWE!.stock!.food).toBe(0);
   });
 });
 

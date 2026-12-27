@@ -524,6 +524,7 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
     z.object({ faction_leader: z.object({ nation: etag }) }).strict(),
     z.object({ government_is: z.object({ nation: etag, types: z.array(z.string()).min(1) }) }).strict(),
     z.object({ at_war_days: z.object({ a: etag, b: etag, days: z.number().min(1) }) }).strict(),
+    z.object({ policy_above: z.object({ nation: etag, slider: z.enum(["democratic", "political_left", "hawk_dove", "interventionism", "free_market", "standing_army"]), value: z.number() }) }).strict(),
   ]),
 );
 
@@ -536,6 +537,10 @@ export const EffectSchema = z.union([
   z.object({ lend_lease: z.object({ from: etag, to: etag, share: z.number().min(0).max(0.5) }).strict() }).strict(),
   z.object({ transfer_ships: z.object({ from: etag, to: etag, type: z.string(), count: z.number().int().min(1).max(50) }).strict() }).strict(),
   z.object({ make_puppet: z.object({ nation: etag, master: etag }).strict() }).strict(),
+  z.object({ allow_evacuation: z.object({ nation: etag, speed: z.number().min(0.2).max(3).optional() }).strict() }).strict(),
+  z.object({ research_bonus: z.object({ nation: etag, area: TechAreaSchema, amount: z.number().min(-1).max(1) }).strict() }).strict(),
+  z.object({ share_techs: z.object({ from: etag, to: etag, techs: z.array(z.string()).optional(), area: TechAreaSchema.optional() }).strict() }).strict(),
+  z.object({ add_resource: z.object({ nation: etag, resource: z.enum(["coal", "ore", "oil", "rare", "food"]), amount: z.number() }).strict() }).strict(),
   z.object({ queue_units: z.object({ nation: etag, type: z.string(), count: z.number().int().min(1).max(20) }).strict() }).strict(),
   z.object({ exile: z.object({ nation: etag, host: etag, share: z.number().min(0).max(1) }).strict() }).strict(),
   z.object({ set_flag: z.string() }).strict(),

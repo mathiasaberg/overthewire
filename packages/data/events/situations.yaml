@@ -399,3 +399,117 @@
         - relations: { a: THIS, b: ENEMY, amount: 30 }
         - add_dissent: { nation: ENEMY, amount: 10 }
         - add_dissent: { nation: THIS, amount: 3 }
+
+# ---------------------------------------------------------------- Inrikes och ekonomi (§ 4 C)
+
+# Andra stora planekonomier kan också besluta om evakuering, men långsammare än Sovjet (§ 9.5).
+- id: evacuation_plan
+  title: A Plan to Evacuate Industry
+  description: >
+    {ENEMY} is on our soil and our factories lie in its path. The planning office believes that some
+    of them could be dismantled and moved – at great cost.
+  fire_for: ["*"]
+  trigger:
+    all:
+      - ic_above: { nation: THIS, value: 60 }
+      - policy_above: { nation: THIS, slider: free_market, value: 3 }
+      - at_war_any: { nation: THIS }
+      - territory_below: { nation: THIS, share: 0.95 }
+      - enemy_near: { nation: THIS }
+  mean_time_to_happen_days: 7
+  options:
+    - id: evacuate
+      text: "Prepare the evacuation"
+      historical: true
+      ai_weight: 60
+      effects:
+        - allow_evacuation: { nation: THIS, speed: 0.7 }
+        - modifier: { nation: THIS, key: industry, amount: -0.05, days: 365, fade: true, name: Industry prepared for evacuation }
+    - id: stay
+      text: "The factories stay"
+      ai_weight: 40
+      effects:
+        - add_dissent: { nation: THIS, amount: -2 }
+
+# Atombomben som kapplöpning, inte som vapen (§ 9.4).
+- id: manhattan_project
+  title: The Manhattan Project
+  description: >
+    Scientists warn that a bomb of unheard-of power may be possible – and that Germany may be working
+    on it. A crash programme would cost billions and the best minds in the country.
+  fire_for: [USA]
+  trigger:
+    all:
+      - date_after: 1942-01-01
+      - at_war_any: { nation: USA }
+      - researched: { nation: USA, tech: sec_nuclear_1940 }
+  mean_time_to_happen_days: 30
+  options:
+    - id: crash
+      text: "A crash programme"
+      historical: true
+      ai_weight: 80
+      effects:
+        - research_bonus: { nation: USA, area: secret, amount: 0.5 }
+        - modifier: { nation: USA, key: industry, amount: -0.03, days: 1095, name: Oak Ridge and Hanford }
+    - id: modest
+      text: "Research, not a race"
+      ai_weight: 20
+      effects:
+        - research_bonus: { nation: USA, area: secret, amount: 0.1 }
+
+- id: nuclear_programme
+  title: A Nuclear Programme
+  description: >
+    Our physicists say that a uranium bomb is possible in principle. A large programme would take
+    years, factories and scarce materials; a small one would keep the door open.
+  fire_for: [GER, SOV, ENG, JAP, FRA, ITA]
+  trigger:
+    all:
+      - date_after: 1942-01-01
+      - ic_above: { nation: THIS, value: 60 }
+      - at_war_any: { nation: THIS }
+      - researched: { nation: THIS, tech: sec_nuclear_1940 }
+  mean_time_to_happen_days: 60
+  options:
+    - id: modest
+      text: "Keep it small"
+      historical: true
+      ai_weight: 70
+      effects:
+        - research_bonus: { nation: THIS, area: secret, amount: 0.1 }
+    - id: crash
+      text: "A crash programme"
+      ai_weight: 30
+      effects:
+        - research_bonus: { nation: THIS, area: secret, amount: 0.4 }
+        - modifier: { nation: THIS, key: industry, amount: -0.05, days: 1095, name: The uranium programme }
+
+- id: atomic_race_won
+  title: The Atomic Race Is Won
+  description: >
+    The first atomic device has been exploded in a desert test. The world has changed – how much it
+    changes this war is a matter of what we do with the news.
+  fire_for: ["*"]
+  trigger:
+    all:
+      - researched: { nation: THIS, tech: sec_atomic_bomb_1945 }
+      - not: { flag: atomic_race_won }
+  mean_time_to_happen_days: 0
+  options:
+    - id: announce
+      text: "Announce it to the world"
+      historical: true
+      ai_weight: 70
+      effects:
+        - set_flag: atomic_race_won
+        - add_dissent: { nation: THIS, amount: -10 }
+        - add_dissent: { nation: ENEMY, amount: 20 }
+        - add_dissent: { nation: ENEMY_LEADER, amount: 10 }
+    - id: secret
+      text: "Keep it secret for now"
+      ai_weight: 30
+      effects:
+        - set_flag: atomic_race_won
+        - add_dissent: { nation: THIS, amount: -3 }
+        - research_bonus: { nation: THIS, area: secret, amount: 0.2 }

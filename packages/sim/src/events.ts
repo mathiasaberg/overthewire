@@ -18,7 +18,7 @@ import { governmentOfNation } from "./policy.js";
 import { capitulationStatus } from "./capitulation.js";
 import { changeRelation, relationOf } from "./relations.js";
 import { detach } from "./leaders.js";
-import { nationModel } from "./research.js";
+import { grantBlocker, grantTech, nationModel } from "./research.js";
 import { deployLocation, economyOf, frontDistances, queueProduction } from "./production.js";
 import { nextRandom } from "./rng.js";
 import { addModifier } from "./modifiers.js";
@@ -90,6 +90,7 @@ export function checkCondition(state: GameState, c: Condition, startDate: string
     const start = state.warStart[a < b ? `${a}-${b}` : `${b}-${a}`];
     return start !== undefined && state.tick - start >= days * 24;
   }
+  if ("policy_above" in c) return (state.policies?.[c.policy_above.nation]?.[c.policy_above.slider] ?? -99) >= c.policy_above.value;
   if ("government_is" in c) {
     const g = governmentOfNation(state, c.government_is.nation);
     return !!g && c.government_is.types.includes(g);
@@ -333,6 +334,28 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
     transferShips(state, e.transfer_ships.from, e.transfer_ships.to, e.transfer_ships.type, e.transfer_ships.count, events);
   } else if ("make_puppet" in e) {
     if (nationExists(state, e.make_puppet.nation) && nationExists(state, e.make_puppet.master)) makePuppet(state, e.make_puppet.nation, e.make_puppet.master, events);
+  } else if ("allow_evacuation" in e) {
+    const n = state.nations[e.allow_evacuation.nation];
+    if (n) {
+      // Den snabbaste rätten gäller (Sovjets evakueringsråd går före en allmän plan).
+      if (e.allow_evacuation.speed) n.evacuationSpeed = Math.max(n.evacuation && n.evacuationSpeed ? n.evacuationSpeed : 0, e.allow_evacuation.speed);
+      n.evacuation = true;
+    }
+  } else if ("research_bonus" in e) {
+    const { nation: tag, area, amount } = e.research_bonus;
+    if (state.research?.[tag]) {
+      const r = state.research[tag]!;
+      const key = area as keyof NonNullable<typeof r.bonus>;
+      r.bonus = { ...(r.bonus ?? {}), [key]: Math.max(0, Math.min(1, (r.bonus?.[key] ?? 0) + amount)) };
+    }
+  } else if ("share_techs" in e) {
+    shareTechs(state, e.share_techs.from, e.share_techs.to, e.share_techs.techs, e.share_techs.area, events);
+  } else if ("add_resource" in e) {
+    const econ = state.economy?.[e.add_resource.nation];
+    if (econ) {
+      econ.stock ??= {};
+      econ.stock[e.add_resource.resource] = Math.max(0, (econ.stock[e.add_resource.resource] ?? 0) + e.add_resource.amount);
+    }
   } else if ("sea_redeploy" in e) {
     seaRedeploy(state, e.sea_redeploy.nation, e.sea_redeploy.divisions, e.sea_redeploy.days, events);
   } else if ("modifier" in e) {
@@ -479,6 +502,19 @@ function transferShips(state: GameState, from: NationTag, to: NationTag, type: s
   }
   if (moved.length) newFleet(state, to, `${state.nations[from]?.name ?? from} ${type.replace("_", " ")}s`, yard, yard, moved);
   void events;
+}
+
+/** Teknikbyte (Tizardmissionen): det `from` har av listan eller området, i ordning efter krav. */
+function shareTechs(state: GameState, from: NationTag, to: NationTag, techs: string[] | undefined, area: string | undefined, events: SimEvent[]) {
+  const done = state.research?.[from]?.done ?? [];
+  let left = done.filter((id) => (techs ? techs.includes(id) : !!area && state.technologies?.[id]?.area === area));
+  // Flera varv, så att en teknik vars krav också delas kommer med.
+  for (let pass = 0; pass < 5 && left.length; pass++) {
+    const next: string[] = [];
+    for (const id of left) if (grantBlocker(state, to, id) === null) grantTech(state, to, id, events); else next.push(id);
+    if (next.length === left.length) break;
+    left = next;
+  }
 }
 
 type PurgeSpec = Extract<Effect, { leaders_purged: unknown }>["leaders_purged"];

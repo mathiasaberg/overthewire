@@ -57,6 +57,8 @@ export function evacuationBlocker(state: GameState, issuer: NationTag, from: Pro
   if (a.owner !== issuer || a.controller !== issuer) return `${a.name} is not in your hands`;
   if (b.owner !== issuer || b.controller !== issuer) return `${b.name} is not in your hands`;
   if (from === to) return "Choose another province";
+  // Unika förutsättningar (design-events § 9.5): bara efter ett beslut via event.
+  if (!state.nations[issuer]?.evacuation) return "Evacuating industry needs a decision – an evacuation council (event)";
   if ((state.evacuations ?? []).some((e) => e.from === from && e.remaining > 0)) return `${a.name} is already being evacuated`;
   const amount = evacuable(state, from);
   if (amount < MIN_EVACUATION) return `${a.name} has too little industry to move`;
