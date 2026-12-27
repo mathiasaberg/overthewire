@@ -971,3 +971,4 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .scenariopick button { display: grid; padding: 8px 18px; }
 .scenariopick button span { font-size: 12px; opacity: 0.7; }
 .scenariopick button.on { background: #2b2a24; color: #f3e9d2; }
+.join .dormantnote { display: block; font-size: 12px; opacity: 0.7; }

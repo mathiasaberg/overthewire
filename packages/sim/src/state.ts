@@ -100,6 +100,11 @@ export interface Nation {
   evacuationSpeed?: number;
   /** Statsskick i grova drag (konsumtionskrav, motstånd mot ockupation); standard auktoritärt. Ersätts av reglagen i steg 3. */
   government?: "democracy" | "authoritarian";
+  /**
+   * Vilande nation som uppstår genom ett event (t.ex. nationalisterna i Spanien 1936): text om när.
+   * Den äger inget, kan inte kapitulera och kan väljas i lobbyn i väntan på eventet.
+   */
+  dormant?: string;
 }
 
 /** Spårvidd: standard (1 435 mm), bred (rysk, 1 524 mm) eller iberisk (1 668 mm). */
@@ -236,6 +241,8 @@ export interface Unit {
   rail?: { to: ProvinceId; queued: number; departTick?: number };
   /** Expeditionsstyrka: divisionen är utlånad av denna nation (ägaren styr och försörjer den; cooperation.ts). */
   lentFrom?: NationTag;
+  /** Frivilliga (events.ts expeditionary): stannar hos mottagaren utan allians så länge den är i krig. */
+  volunteer?: boolean;
   /** När divisionen senast landade med fallskärm (luftburen försörjning de första dygnen). */
   droppedAt?: number;
   /** Bara i spelarens vy av en främmande division: underrättelsenivån (2 = typ, 3 = allt; intel.ts). */
@@ -473,7 +480,25 @@ export type Condition =
   | { event_fired: string }
   | { in_faction: { nation: NationTag; faction: string } }
   /** Neutraliteten är högst `max`. */
-  | { neutrality_below: { nation: NationTag; max: number } };
+  | { neutrality_below: { nation: NationTag; max: number } }
+  | { date_before: string }
+  /** Huvudstaden kontrolleras av någon annan. */
+  | { capital_lost: { nation: NationTag } }
+  /** Nationen kontrollerar mindre än `share` av värdet av sitt land (kapitulationens mått). */
+  | { territory_below: { nation: NationTag; share: number } }
+  | { capitulated: { nation: NationTag } }
+  /** Nationen finns: äger land, har inte kapitulerat och är inte vilande. */
+  | { exists: { nation: NationTag } }
+  | { at_war_any: { nation: NationTag } }
+  | { at_peace: { nation: NationTag } }
+  /** Kontrollerar alla provinserna (eller minst `min` av dem). */
+  | { controls_all: { nation: NationTag; provinces: ProvinceId[] } }
+  | { controls_count: { nation: NationTag; provinces: ProvinceId[]; min: number } }
+  /** Valet i ett avgjort event (för en viss nation, annars någon). */
+  | { event_option: { event: string; option: string; nation?: NationTag } }
+  | { dissent_above: { nation: NationTag; value: number } }
+  | { relation_above: { a: NationTag; b: NationTag; value: number } }
+  | { relation_below: { a: NationTag; b: NationTag; value: number } };
 
 export type Effect =
   | { set_flag: string }
@@ -506,6 +531,22 @@ export type Effect =
   | { end_pact: { a: NationTag; b: NationTag } }
   | { guarantee: { guarantor: NationTag; target: NationTag } }
   | { end_guarantee: { guarantor: NationTag; target: NationTag } }
+  | { add_dissent: { nation: NationTag; amount: number } }
+  | { relations: { a: NationTag; b: NationTag; amount: number } }
+  /** Flera provinser byter ägare i ett steg (Sudetenland, södra Slovakien). */
+  | { transfer_provinces: { provinces: ProvinceId[]; to: NationTag } }
+  /** En vilande nation uppstår med provinserna (Slovakien 1939). */
+  | { release_nation: { nation: NationTag; provinces: ProvinceId[] } }
+  /**
+   * Inbördeskrig: den vilande nationen `rebel` tar provinserna och en andel (`units`, 0–1) av
+   * `from`s förband i dem, och de två hamnar i krig.
+   */
+  | { civil_war: { rebel: NationTag; from: NationTag; provinces: ProvinceId[]; units?: number } }
+  | { create_faction: { id: string; name: string; leader: NationTag; members?: NationTag[]; color?: string } }
+  /** Frivilliga: `divisions` förband (helst av typerna) från `from` skickas till `to` (Condorlegionen). */
+  | { expeditionary: { from: NationTag; to: NationTag; divisions: number; types?: string[] } }
+  /** Utrensning: generalerna försvinner; gäller bara den nation eventet är skrivet för. */
+  | { leaders_purged: { nation: NationTag; leaders: string[] } }
   | { grant_access: { guest: NationTag; host: NationTag } }
   | { revoke_access: { guest: NationTag; host: NationTag } };
 
@@ -963,6 +1004,8 @@ export interface Leader {
   relievedUntil?: number;
   /** Stupad i spelet. */
   killed?: boolean;
+  /** Utrensad (event, t.ex. Stalins utrensningar). */
+  purged?: boolean;
   /** Historiska avsättningar (periodens `until`) som spelaren har godtagit eller som redan frågats om. */
   dismissalsDone?: string[];
   /** Behölls mot ledningens vilja: nästa motgång ger avsättningen utan val. */
@@ -1114,6 +1157,8 @@ export interface GameState {
   flags: Record<string, boolean>;
   /** Events som redan har avfyrats, nyckel `${eventId}:${nation}` → tick. */
   firedEvents: Record<string, number>;
+  /** Valet i varje avgjort event: "eventId:nation" → alternativ (villkoret event_option). */
+  eventChoices?: Record<string, string>;
   pendingEvents: PendingEvent[];
   /** Nationer som spelas av människor just nu (sätts av servern). Övriga väljer via AI. */
   humanNations: NationTag[];

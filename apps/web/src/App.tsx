@@ -125,6 +125,7 @@ export function App() {
             >
               {n.name}
               {taken.has(n.tag) ? " (taken)" : ""}
+              {n.dormant && <span className="dormantnote">{n.dormant}</span>}
             </button>
           );
           const others = all.filter((n) => !n.playable);

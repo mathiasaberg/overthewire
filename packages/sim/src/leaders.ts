@@ -146,7 +146,7 @@ function today(state: GameState): string {
  * `captured` aldrig på datum (i stället när armén förintas inringad).
  */
 export function leaderAvailable(state: GameState, l: Leader): boolean {
-  if (state.capitulated.includes(l.nation) || l.captured || l.killed) return false;
+  if (state.capitulated.includes(l.nation) || l.captured || l.killed || l.purged) return false;
   if (l.relievedUntil !== undefined && state.tick < l.relievedUntil) return false;
   const now = today(state);
   const periods = l.periods ?? [{ from: l.from }];
@@ -170,6 +170,7 @@ export function leaderUnavailableReason(state: GameState, l: Leader): string | n
   if (leaderAvailable(state, l)) return null;
   if (l.captured) return "taken prisoner";
   if (l.killed) return "killed in action";
+  if (l.purged) return "purged";
   if (l.relievedUntil !== undefined && state.tick < l.relievedUntil) {
     const d = dateAt(state.startDate, l.relievedUntil);
     return `relieved until ${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`;

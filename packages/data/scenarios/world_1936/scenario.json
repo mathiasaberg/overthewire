@@ -1739,6 +1739,38 @@
    "population": 4000
   },
   {
+   "tag": "SLK",
+   "name": "Slovakia",
+   "color": "#7a8fb0",
+   "infra": 0.45,
+   "playable": false,
+   "capital": "bratislava",
+   "neutrality": 55,
+   "techs": [
+    "art_aa_1936",
+    "art_infantry_guns_1936",
+    "art_model_1936",
+    "cav_model_1918",
+    "cav_model_1936",
+    "inf_model_1918",
+    "inf_model_1936",
+    "inf_supply_1936",
+    "mil_model_1936",
+    "mot_model_1936",
+    "mtn_model_1936"
+   ],
+   "policy": {
+    "democratic": 3,
+    "political_left": 3,
+    "hawk_dove": 0,
+    "interventionism": 0,
+    "free_market": 0,
+    "standing_army": 1
+   },
+   "population": 2655,
+   "dormant": "Independent if Czechoslovakia breaks up (March 1939)"
+  },
+  {
    "tag": "SOV",
    "name": "Soviet Union",
    "color": "#8f3d33",
@@ -1857,6 +1889,31 @@
    },
    "population": 25800,
    "colonialPopulation": 1023
+  },
+  {
+   "tag": "SPN",
+   "name": "Nationalist Spain",
+   "color": "#8a6d3b",
+   "infra": 0.4,
+   "playable": true,
+   "capital": "burgos",
+   "neutrality": 50,
+   "techs": [
+    "cav_model_1918",
+    "inf_model_1918"
+   ],
+   "gauge": "iberian",
+   "policy": {
+    "democratic": 4,
+    "political_left": 3,
+    "hawk_dove": -2,
+    "interventionism": 0,
+    "free_market": 1,
+    "standing_army": 3
+   },
+   "colonialPopulation": 1023,
+   "population": 11000,
+   "dormant": "Rises with the Spanish Civil War (July 1936)"
   },
   {
    "tag": "SWE",

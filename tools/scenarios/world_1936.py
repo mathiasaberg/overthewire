@@ -76,7 +76,17 @@ NEW_NATIONS = {
     "CHC": dict(name="Communist China", color="#a8433c", capital="shaanxi_ii", template="CHI", population=1500, infra=0.1, neutrality=30,
                 policy=dict(democratic=4, political_left=-5, hawk_dove=-2, interventionism=0, free_market=4, standing_army=3), playable=False),
 }
-REMOVED = {"SLK"}
+REMOVED = {"SLK"}  # 1939 års Slovakien; 1936 är den vilande (DORMANT)
+# Vilande nationer som uppstår genom events (steg 4–5): de äger inget vid start men kan väljas i
+# lobbyn. Nationalisterna i Spanien (beslut 2026-12-27: båda sidor spelbara) och Slovakien 1939.
+DORMANT = {
+    "SPN": dict(name="Nationalist Spain", color="#8a6d3b", capital="burgos", template="SPA", population=11000, infra=0.4, neutrality=40,
+                policy=dict(democratic=4, political_left=3, hawk_dove=-2, interventionism=0, free_market=1, standing_army=3), playable=True,
+                note="Rises with the Spanish Civil War (July 1936)"),
+    "SLK": dict(name="Slovakia", color="#7a8fb0", capital="bratislava", template="HUN", population=2655, infra=0.45, neutrality=45,
+                policy=dict(democratic=3, political_left=3, hawk_dove=0, interventionism=0, free_market=0, standing_army=1), playable=False,
+                note="Independent if Czechoslovakia breaks up (March 1939)"),
+}
 # Befolkning som flyttar (tusental): länder som var större 1939.
 POPULATION_1936 = {"GER": 67000, "HUN": 8950, "LIT": 2575 + 150}
 # Spelbara 1936 utöver 1939 års (beslut 2026-12-27: Spanien).
@@ -232,11 +242,13 @@ def main():
     # Kina minus krigsherrarna.
     chi = next(n for n in nations if n["tag"] == "CHI")
     chi["population"] = max(1000, chi["population"] - sum(NEW_NATIONS[t]["population"] for t in WARLORDS))
-    for tag, d in NEW_NATIONS.items():
+    for tag, d in {**NEW_NATIONS, **DORMANT}.items():
         tpl = by_tag[d["template"]]
         m = {k: json.loads(json.dumps(v)) for k, v in tpl.items() if k not in ("lean", "claims", "manpower", "dissent", "foodSelfSufficiency", "population", "stockDays", "syntheticOil", "syntheticRare", "researchBonus", "experience", "belligerence", "mobilization")}
         cap = d["capital"]
-        if cap is None or cap not in owned.get(tag, []):
+        if tag in DORMANT:
+            pass  # äger inget förrän eventet
+        elif cap is None or cap not in owned.get(tag, []):
             cands = sorted(owned.get(tag, []), key=lambda pid: -(byid[pid].get("cityPop") or 0))
             cap = cands[0] if cands else None
         if cap is None:
@@ -246,6 +258,8 @@ def main():
         m.pop("government", None)
         if tag == "CHC":
             m["lean"] = "comintern"
+        if tag in DORMANT:
+            m["dormant"] = d["note"]
         nations.append(m)
     nations.sort(key=lambda n: n["tag"])
     for m in nations:

@@ -11,6 +11,7 @@ import { economyView, initPublicBuildings, knownBuildingsAt, rememberBuildings, 
 import { hasAccess } from "../src/diplomacy.js";
 import {
   admiralFire,
+  checkCondition,
   keepArmiesTogether,
   autoArmyName,
   aiChoice,
@@ -130,6 +131,9 @@ import {
   supplyAt,
   power,
   deployLocation,
+  type Condition,
+  type Effect,
+  type EventDef,
   type GameState,
   type SimEvent,
   type Unit,
@@ -3336,5 +3340,101 @@ describe("befälhavare: erfarenhet, avsättningar och kriser", () => {
     applyOrder(s, "GER", { type: "resolveCrisis", id: c!.id, option: "promote" });
     expect(leaderRank(s, s.leaders!.gud!)).toBe(2);
     expect(s.leaders!.gud!.xp ?? 0).toBeGreaterThan(0);
+  });
+});
+
+describe("händelsemotorn 1936: nya villkor och effekter", () => {
+  const ev = (id: string, fire_for: string[], trigger: unknown, effects: unknown[], extra: unknown[] = []): EventDef => ({
+    id,
+    title: id,
+    description: "",
+    fire_for,
+    mean_time_to_happen_days: 0,
+    options: [
+      { id: "yes", text: "Yes", ai_weight: 100, historical: true, effects: effects as Effect[] },
+      { id: "no", text: "No", ai_weight: 0, historical: false, effects: extra as Effect[] },
+    ],
+    trigger: trigger as Condition,
+  });
+  function withSlovakia() {
+    const s = makeState();
+    s.nations.SLK = { tag: "SLK", name: "Slovakia", color: "#7a8fb0", capital: "c", dormant: "Appears in 1939" };
+    s.humanNations = [];
+    s.settings = { historicalAI: true };
+    return s;
+  }
+
+  it("villkor: datum, kontroll, eventval i kedja och om en nation finns", () => {
+    const s = withSlovakia();
+    const day = (c: unknown) => checkCondition(s, c as Condition, s.startDate);
+    expect(day({ date_before: "1939-09-02" })).toBe(true);
+    expect(day({ controls_all: { nation: "GER", provinces: ["a", "b"] } })).toBe(true);
+    expect(day({ controls_count: { nation: "GER", provinces: ["a", "x", "y"], min: 2 } })).toBe(false);
+    expect(day({ exists: { nation: "SLK" } })).toBe(false); // vilande
+    expect(day({ at_peace: { nation: "GER" } })).toBe(true);
+    s.events = [
+      ev("crisis", ["GER"], { date_after: "1939-09-01" }, [{ set_flag: "demand" }]),
+      ev("answer", ["POL"], { event_option: { event: "crisis", option: "yes", nation: "GER" } }, [{ add_dissent: { nation: "POL", amount: 5 } }]),
+    ];
+    run(s, 48);
+    expect(s.eventChoices?.["crisis:GER"]).toBe("yes");
+    expect(s.firedEvents["answer:POL"]).toBeDefined();
+    expect(s.economy.POL?.dissent).toBeGreaterThan(4.5); // 5, minus fredens dagliga avklingning
+  });
+
+  it("effekter: provinser i ett steg, en vilande nation uppstår, ny fraktion och utrensning", () => {
+    const s = withSlovakia();
+    s.leaders = { tuk: { id: "tuk", nation: "POL", name: "Mikhail Tukhachevsky", rank: 3, skill: 5, traits: [] } };
+    s.events = [
+      ev("munich", ["GER"], { date_after: "1939-09-01" }, [
+        { transfer_provinces: { provinces: ["x", "y"], to: "GER" } },
+        { release_nation: { nation: "SLK", provinces: ["c"] } },
+        { create_faction: { id: "axis", name: "Axis", leader: "GER", members: ["SLK"] } },
+        { leaders_purged: { nation: "POL", leaders: ["tuk"] } },
+        { relations: { a: "GER", b: "SWE", amount: -30 } },
+      ]),
+    ];
+    run(s, 24);
+    expect(s.provinces.x!.owner).toBe("GER");
+    expect(s.provinces.c!.owner).toBe("SLK");
+    expect(s.nations.SLK!.dormant).toBeUndefined();
+    expect(checkCondition(s, { exists: { nation: "SLK" } }, s.startDate)).toBe(true);
+    expect(s.factions?.find((f) => f.id === "axis")?.members).toEqual(["GER", "SLK"]);
+    expect(leaderAvailable(s, s.leaders.tuk!)).toBe(false);
+    expect(leaderUnavailableReason(s, s.leaders.tuk!)).toBe("purged");
+  });
+
+  it("inbördeskrig: rebellerna tar provinserna och hälften av förbanden där, och krig utbryter", () => {
+    const s = withSlovakia();
+    for (const id of ["g1", "g2", "g3", "g4"]) addUnit(s, id, "GER", "c");
+    addUnit(s, "g5", "GER", "a");
+    s.events = [ev("civil", ["GER"], { date_after: "1939-09-01" }, [{ civil_war: { rebel: "SLK", from: "GER", provinces: ["c"], units: 0.5 } }])];
+    run(s, 24);
+    expect(s.provinces.c!.owner).toBe("SLK");
+    expect(atWar(s, "SLK", "GER")).toBe(true);
+    const rebels = Object.values(s.units).filter((u) => u.owner === "SLK");
+    expect(rebels).toHaveLength(2);
+    expect(s.units.g5!.owner).toBe("GER");
+    expect(Object.values(s.units).filter((u) => u.owner === "GER" && u.location === "c")).toHaveLength(0); // flyttade hem
+  });
+
+  it("frivilliga: stannar utan allians så länge mottagaren är i krig, åker hem i fred", () => {
+    const s = withSlovakia();
+    s.nations.SLK!.dormant = undefined;
+    s.provinces.c!.owner = "SLK";
+    s.provinces.c!.controller = "SLK";
+    addUnit(s, "g1", "GER", "a");
+    addUnit(s, "g2", "GER", "a");
+    s.wars = [["POL", "SLK"]];
+    s.events = [ev("condor", ["GER"], { date_after: "1939-09-01" }, [{ expeditionary: { from: "GER", to: "SLK", divisions: 1 } }])];
+    run(s, 24 * 3);
+    const v = Object.values(s.units).find((u) => u.lentFrom === "GER")!;
+    expect(v.owner).toBe("SLK");
+    expect(v.location).toBe("c");
+    expect(v.volunteer).toBe(true);
+    s.wars = [];
+    run(s, 24);
+    expect(v.owner).toBe("GER");
+    expect(v.volunteer).toBeUndefined();
   });
 });

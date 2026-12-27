@@ -1,3 +1,4 @@
+import type { Condition as SimCondition } from "@otw/sim";
 import { z } from "zod";
 
 const tag = z.string().regex(/^[A-Z]{3}$/, "Nationstaggar är tre versaler, t.ex. GER");
@@ -92,6 +93,8 @@ export const NationSchema = z.object({
   evacuationSpeed: z.number().min(0.5).max(3).optional(),
   /** Statsskick i grova drag (konsumtionskrav, ockupationsmotstånd); standard auktoritärt. */
   government: z.enum(["democracy", "authoritarian"]).optional(),
+  /** Vilande nation som uppstår genom ett event: text om när (visas i lobbyn). */
+  dormant: z.string().optional(),
   /** Inrikespolitikens reglage −5 … +5 (policy.ts); saknas de används standard efter statsskick. */
   policy: z
     .object({
@@ -473,17 +476,8 @@ export type ResourceSourcesData = z.infer<typeof ResourceSourcesSchema>;
 
 // ---- Events --------------------------------------------------------------
 
-export type Condition =
-  | { all: Condition[] }
-  | { any: Condition[] }
-  | { not: Condition }
-  | { date_after: string }
-  | { flag: string }
-  | { controls: { nation: string; province: string } }
-  | { at_war: { a: string; b: string } }
-  | { event_fired: string }
-  | { in_faction: { nation: string; faction: string } }
-  | { neutrality_below: { nation: string; max: number } };
+/** Samma typ som simuleringens (packages/sim/src/state.ts). */
+export type Condition = SimCondition;
 
 export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
   z.union([
@@ -497,6 +491,19 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
     z.object({ event_fired: z.string() }).strict(),
     z.object({ in_faction: z.object({ nation: tag, faction: z.string() }) }).strict(),
     z.object({ neutrality_below: z.object({ nation: tag, max: z.number() }) }).strict(),
+    z.object({ date_before: isoDate }).strict(),
+    z.object({ capital_lost: z.object({ nation: tag }) }).strict(),
+    z.object({ territory_below: z.object({ nation: tag, share: z.number().min(0).max(1) }) }).strict(),
+    z.object({ capitulated: z.object({ nation: tag }) }).strict(),
+    z.object({ exists: z.object({ nation: tag }) }).strict(),
+    z.object({ at_war_any: z.object({ nation: tag }) }).strict(),
+    z.object({ at_peace: z.object({ nation: tag }) }).strict(),
+    z.object({ controls_all: z.object({ nation: tag, provinces: z.array(provinceId).min(1) }) }).strict(),
+    z.object({ controls_count: z.object({ nation: tag, provinces: z.array(provinceId).min(1), min: z.number().int().min(1) }) }).strict(),
+    z.object({ event_option: z.object({ event: z.string(), option: z.string(), nation: tag.optional() }) }).strict(),
+    z.object({ dissent_above: z.object({ nation: tag, value: z.number() }) }).strict(),
+    z.object({ relation_above: z.object({ a: tag, b: tag, value: z.number() }) }).strict(),
+    z.object({ relation_below: z.object({ a: tag, b: tag, value: z.number() }) }).strict(),
   ]),
 );
 
@@ -526,6 +533,14 @@ export const EffectSchema = z.union([
   z.object({ end_guarantee: z.object({ guarantor: tag, target: tag }) }).strict(),
   z.object({ grant_access: z.object({ guest: tag, host: tag }) }).strict(),
   z.object({ revoke_access: z.object({ guest: tag, host: tag }) }).strict(),
+  z.object({ add_dissent: z.object({ nation: tag, amount: z.number() }) }).strict(),
+  z.object({ relations: z.object({ a: tag, b: tag, amount: z.number() }) }).strict(),
+  z.object({ transfer_provinces: z.object({ provinces: z.array(provinceId).min(1), to: tag }) }).strict(),
+  z.object({ release_nation: z.object({ nation: tag, provinces: z.array(provinceId).min(1) }) }).strict(),
+  z.object({ civil_war: z.object({ rebel: tag, from: tag, provinces: z.array(provinceId).min(1), units: z.number().min(0).max(1).optional() }) }).strict(),
+  z.object({ create_faction: z.object({ id: z.string().regex(/^[a-z_]+$/), name: z.string(), leader: tag, members: z.array(tag).optional(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional() }) }).strict(),
+  z.object({ expeditionary: z.object({ from: tag, to: tag, divisions: z.number().int().min(1).max(20), types: z.array(z.string()).optional() }) }).strict(),
+  z.object({ leaders_purged: z.object({ nation: tag, leaders: z.array(z.string()).min(1) }) }).strict(),
 ]);
 
 export const EventSchema = z.object({

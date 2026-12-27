@@ -43,6 +43,17 @@ export function describeEffect(state: GameState, e: Effect): string | null {
   if ("end_guarantee" in e) return `${n(e.end_guarantee.guarantor)} no longer guarantees ${n(e.end_guarantee.target)}`;
   if ("grant_access" in e) return `${n(e.grant_access.host)} grants military access to ${n(e.grant_access.guest)}`;
   if ("revoke_access" in e) return `${n(e.revoke_access.host)} revokes military access for ${n(e.revoke_access.guest)}`;
+  if ("add_dissent" in e) return `${n(e.add_dissent.nation)}: dissent ${e.add_dissent.amount > 0 ? "+" : ""}${e.add_dissent.amount}`;
+  if ("relations" in e) return `Relations between ${n(e.relations.a)} and ${n(e.relations.b)} ${e.relations.amount > 0 ? "+" : ""}${e.relations.amount}`;
+  if ("transfer_provinces" in e) {
+    const names = e.transfer_provinces.provinces.map((p) => state.provinces[p]?.name ?? p);
+    return `${names.length > 3 ? `${names.slice(0, 3).join(", ")} and ${names.length - 3} more` : names.join(", ")} go to ${n(e.transfer_provinces.to)}`;
+  }
+  if ("release_nation" in e) return `${n(e.release_nation.nation)} becomes independent (${e.release_nation.provinces.length} provinces)`;
+  if ("civil_war" in e) return `Civil war: ${n(e.civil_war.rebel)} rises against ${n(e.civil_war.from)} (${e.civil_war.provinces.length} provinces${e.civil_war.units !== undefined ? `, ${Math.round(e.civil_war.units * 100)}% of the troops there` : ""})`;
+  if ("create_faction" in e) return `${n(e.create_faction.leader)} founds the ${e.create_faction.name}${e.create_faction.members?.length ? ` with ${e.create_faction.members.map(n).join(", ")}` : ""}`;
+  if ("expeditionary" in e) return `${n(e.expeditionary.from)} sends ${e.expeditionary.divisions} ${e.expeditionary.divisions === 1 ? "division" : "divisions"} of volunteers to ${n(e.expeditionary.to)}`;
+  if ("leaders_purged" in e) return `${n(e.leaders_purged.nation)}: ${e.leaders_purged.leaders.length} commanders purged (${e.leaders_purged.leaders.map((id) => state.leaders?.[id]?.name ?? id).slice(0, 4).join(", ")}${e.leaders_purged.leaders.length > 4 ? " …" : ""})`;
   return null;
 }
 

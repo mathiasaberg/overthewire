@@ -396,6 +396,10 @@ Klicka på ett land under "At war with" i diplomatifönstret (N) och välj *Nego
 - **Kapitulation** sker när en nation i krig håller mindre än 35 % av sitt lands värde och huvudstaden har fallit, eller mindre än 15 % även med huvudstaden kvar (sammanbrott). Fredsdialogen visar hur mycket båda sidor håller och var gränsen går.
 - **Kapitulation är annektering genom erövring.** Landet delas mellan ockupanterna längs fronterna, och varje ockupant blir ägare till det den håller. Det som ingen ockupant når går till den som håller mest värde.
 - **Events** kan annektera ett land i fredstid med effekten `annex: { nation, by }`. Scenariot innehåller två sådana: Vilnius lämnas till Litauen (oktober 1939) och Sovjet annekterar Baltikum (juni 1940).
+- **Händelsemotorn** (utbyggd för 1936, `packages/sim/src/events.ts`):
+  - Villkor: `date_before`, `capital_lost`, `territory_below` (kapitulationens mått), `capitulated`, `exists`, `at_war_any`, `at_peace`, `controls_all`, `controls_count`, `event_option` (valet i ett tidigare event, för eventkedjor där en nations val avgör nästa fråga), `dissent_above`, `relation_above`, `relation_below`.
+  - Effekter: `add_dissent`, `relations`, `transfer_provinces` (flera i ett steg), `release_nation` (en vilande nation uppstår), `civil_war` (den vilande rebellnationen tar provinserna och en andel av förbanden där, de lojala tar sig till egen mark, och krig utbryter), `create_faction`, `expeditionary` (frivilliga som stannar utan allians så länge mottagaren är i krig och åker hem i fred), `leaders_purged` (generaler försvinner, skrivs bara för den nation som hade förutsättningarna).
+  - **Vilande nationer** (`dormant` med en text om när de uppstår) äger inget vid start, kan inte kapitulera, får inga events förrän de finns och kan väljas i lobbyn i väntan på eventet. World 1936 har *Nationalist Spain* (spanska inbördeskriget, juli 1936) och *Slovakia* (mars 1939).
 - **Ny huvudstad:** om en nation förlorar sin huvudstad i en fred får den en ny, den närmaste egna provinsen.
 
 ## Produktion

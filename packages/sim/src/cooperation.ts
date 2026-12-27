@@ -87,6 +87,7 @@ function giveBack(state: GameState, ids: UnitId[]) {
     const u = state.units[id]!;
     u.owner = u.lentFrom!;
     delete u.lentFrom;
+    delete u.volunteer;
     u.path = [];
     u.progress = 0;
     delete u.waitUntil;
@@ -188,6 +189,8 @@ export function dailyCooperation(state: GameState, events: SimEvent[]) {
     const u = state.units[id]!;
     if (!u.lentFrom) continue;
     if (!alive(state, u.lentFrom)) delete u.lentFrom; // långivaren finns inte längre: divisionen stannar
+    // Frivilliga stannar utan allians så länge mottagaren är i krig.
+    else if (u.volunteer && state.wars.some(([a, b]) => a === u.owner || b === u.owner)) continue;
     else if (!partners(state, u.lentFrom, u.owner) && !u.landing && !u.airdrop) back.push(id);
   }
   if (back.length) {

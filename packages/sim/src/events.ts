@@ -9,11 +9,16 @@
  *   enligt `ai_weight` (oftast det historiska).
  */
 import { shiftPolicy } from "./policy.js";
-import { atWar } from "./diplomacy.js";
+import { addWar, atWar } from "./diplomacy.js";
 import { addMember, declareWar, factionOf, hasGuarantee, neutralityOf, pactBetween, removeMember, setNeutrality } from "./factions.js";
 import { afterTerritoryChange, annexNation } from "./peace.js";
+import { capitulationStatus } from "./capitulation.js";
+import { changeRelation, relationOf } from "./relations.js";
+import { detach } from "./leaders.js";
+import { nationModel } from "./research.js";
+import { economyOf } from "./production.js";
 import { nextRandom } from "./rng.js";
-import type { Condition, Effect, EventDef, GameState, NationTag, PendingEvent } from "./state.js";
+import type { Condition, Effect, EventDef, GameState, NationTag, PendingEvent, ProvinceId, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
 /** Så lång tid en spelare har på sig att välja (speltimmar). */
@@ -33,7 +38,65 @@ export function checkCondition(state: GameState, c: Condition, startDate: string
   if ("event_fired" in c) return Object.keys(state.firedEvents).some((k) => k.startsWith(`${c.event_fired}:`));
   if ("in_faction" in c) return factionOf(state, c.in_faction.nation)?.id === c.in_faction.faction;
   if ("neutrality_below" in c) return neutralityOf(state, c.neutrality_below.nation) <= c.neutrality_below.max;
+  if ("date_before" in c) {
+    const ms = Date.parse(`${startDate}T00:00:00Z`) + state.tick * 3_600_000;
+    return ms < Date.parse(`${c.date_before}T00:00:00Z`);
+  }
+  if ("capital_lost" in c) {
+    const cap = state.nations[c.capital_lost.nation]?.capital;
+    return !!cap && state.provinces[cap]?.controller !== c.capital_lost.nation;
+  }
+  if ("territory_below" in c) {
+    const st = capitulationStatus(state, c.territory_below.nation);
+    return st.owned > 0 && st.share < c.territory_below.share;
+  }
+  if ("capitulated" in c) return state.capitulated.includes(c.capitulated.nation);
+  if ("exists" in c) return nationExists(state, c.exists.nation);
+  if ("at_war_any" in c) return state.wars.some(([a, b]) => a === c.at_war_any.nation || b === c.at_war_any.nation);
+  if ("at_peace" in c) return !state.wars.some(([a, b]) => a === c.at_peace.nation || b === c.at_peace.nation);
+  if ("controls_all" in c) return c.controls_all.provinces.every((p) => state.provinces[p]?.controller === c.controls_all.nation);
+  if ("controls_count" in c) return c.controls_count.provinces.filter((p) => state.provinces[p]?.controller === c.controls_count.nation).length >= c.controls_count.min;
+  if ("event_option" in c) {
+    const { event, option, nation } = c.event_option;
+    return Object.entries(state.eventChoices ?? {}).some(([k, v]) => v === option && (nation ? k === `${event}:${nation}` : k.startsWith(`${event}:`)));
+  }
+  if ("dissent_above" in c) return (state.economy[c.dissent_above.nation]?.dissent ?? 0) > c.dissent_above.value;
+  if ("relation_above" in c) return relationOf(state, c.relation_above.a, c.relation_above.b) > c.relation_above.value;
+  if ("relation_below" in c) return relationOf(state, c.relation_below.a, c.relation_below.b) < c.relation_below.value;
   return false;
+}
+
+/** Nationen finns: inte vilande, inte kapitulerad och äger land. */
+export function nationExists(state: GameState, tag: NationTag): boolean {
+  const n = state.nations[tag];
+  if (!n || n.dormant || state.capitulated.includes(tag)) return false;
+  return Object.values(state.provinces).some((p) => p.owner === tag);
+}
+
+/** Provinserna byter ägare (och kontroll); returnerar de som faktiskt bytte. */
+function moveProvinces(state: GameState, ids: ProvinceId[], to: NationTag, events: SimEvent[]): ProvinceId[] {
+  const moved: ProvinceId[] = [];
+  for (const id of ids) {
+    const p = state.provinces[id];
+    if (!p || (p.owner === to && p.controller === to)) continue;
+    const from = p.owner;
+    p.owner = to;
+    p.controller = to;
+    moved.push(id);
+    events.push({ type: "provinceTransferred", province: p.id, from, to });
+  }
+  return moved;
+}
+
+/** En vilande nation vaknar: huvudstaden flyttas till dess eget land om den ligger utanför. */
+function wake(state: GameState, tag: NationTag) {
+  const n = state.nations[tag];
+  if (!n) return;
+  delete n.dormant;
+  if (!n.capital || state.provinces[n.capital]?.owner !== tag) {
+    const own = Object.values(state.provinces).filter((p) => p.owner === tag).sort((a, b) => (b.victoryPoints ?? 0) - (a.victoryPoints ?? 0) || a.id.localeCompare(b.id));
+    if (own[0]) n.capital = own[0].id;
+  }
 }
 
 function applyEffect(state: GameState, nation: NationTag, e: Effect, events: SimEvent[]) {
@@ -101,6 +164,37 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
     const { guest, host } = e.revoke_access;
     if (state.access) state.access = state.access.filter(([g, h]) => !(g === guest && h === host));
     afterTerritoryChange(state);
+  } else if ("add_dissent" in e) {
+    if (state.nations[e.add_dissent.nation]) {
+      const econ = economyOf(state, e.add_dissent.nation);
+      econ.dissent = Math.max(0, Math.min(100, (econ.dissent ?? 0) + e.add_dissent.amount));
+    }
+  } else if ("relations" in e) {
+    changeRelation(state, e.relations.a, e.relations.b, e.relations.amount);
+  } else if ("transfer_provinces" in e) {
+    if (moveProvinces(state, e.transfer_provinces.provinces, e.transfer_provinces.to, events).length) afterTerritoryChange(state);
+  } else if ("release_nation" in e) {
+    const { nation: tag, provinces } = e.release_nation;
+    moveProvinces(state, provinces, tag, events);
+    wake(state, tag);
+    afterTerritoryChange(state);
+  } else if ("civil_war" in e) {
+    civilWar(state, e.civil_war.rebel, e.civil_war.from, e.civil_war.provinces, e.civil_war.units ?? 0.5, events);
+  } else if ("create_faction" in e) {
+    const f = e.create_faction;
+    state.factions ??= [];
+    if (!state.factions.some((x) => x.id === f.id)) {
+      state.factions.push({ id: f.id, name: f.name, leader: f.leader, members: [], color: f.color ?? "#5a5a5a" });
+      addMember(state, f.leader, f.id, events);
+      for (const m of f.members ?? []) if (m !== f.leader) addMember(state, m, f.id, events);
+    }
+  } else if ("expeditionary" in e) {
+    sendVolunteers(state, e.expeditionary.from, e.expeditionary.to, e.expeditionary.divisions, e.expeditionary.types, events);
+  } else if ("leaders_purged" in e) {
+    for (const id of e.leaders_purged.leaders) {
+      const l = state.leaders?.[id];
+      if (l && l.nation === e.leaders_purged.nation) l.purged = true;
+    }
   } else if ("fire_event" in e) {
     const def = state.events.find((d) => d.id === e.fire_event);
     if (def) for (const n of def.fire_for) fireEvent(state, def, n, events);
@@ -148,6 +242,7 @@ function resolveEvent(state: GameState, pending: PendingEvent, optionId: string,
   state.pendingEvents = state.pendingEvents.filter((p) => p.key !== pending.key);
   if (!def || !option) return;
   events.push({ type: "eventResolved", key: pending.key, eventId: def.id, nation: pending.nation, option: option.id });
+  (state.eventChoices ??= {})[pending.key] = option.id;
   for (const e of option.effects) applyEffect(state, pending.nation, e, events);
 }
 
@@ -177,10 +272,108 @@ export function processEvents(state: GameState, events: SimEvent[], newDay: bool
     for (const nation of def.fire_for) {
       if (state.firedEvents[`${def.id}:${nation}`] !== undefined) continue;
       if (!state.nations[nation] || state.capitulated.includes(nation)) continue;
+      // Vilande nationer får events först när de finns (utom det som väcker dem, som skickas till den gamla).
+      if (state.nations[nation]!.dormant) continue;
       if (!checkCondition(state, def.trigger, state.startDate)) continue;
       const mtth = def.mean_time_to_happen_days;
       // Sannolikhet per dag så att medelväntetiden blir mtth dagar.
       if (mtth <= 0 || nextRandom(state) < 1 / mtth) fireEvent(state, def, nation, events);
     }
   }
+}
+
+/**
+ * Inbördeskrig: den vilande nationen `rebel` tar provinserna och en andel av `from`s förband i dem
+ * (var n:te efter id), och de två hamnar i krig. Förband som inte går över flyttas hem.
+ */
+function civilWar(state: GameState, rebel: NationTag, from: NationTag, provinces: ProvinceId[], share: number, events: SimEvent[]) {
+  if (!state.nations[rebel] || !state.nations[from]) return;
+  const set = new Set(provinces.filter((p) => state.provinces[p]?.owner === from));
+  const there = Object.keys(state.units)
+    .sort()
+    .filter((id) => state.units[id]!.owner === from && set.has(state.units[id]!.location));
+  const defect: UnitId[] = [];
+  there.forEach((id, i) => {
+    if (Math.floor((i + 1) * share) > Math.floor(i * share)) defect.push(id);
+  });
+  detach(state, defect);
+  for (const id of defect) {
+    const u = state.units[id]!;
+    u.model ??= nationModel(state, from, u.type);
+    u.owner = rebel;
+    u.path = [];
+    u.progress = 0;
+    delete u.waitUntil;
+    delete u.group;
+  }
+  moveProvinces(state, [...set], rebel, events);
+  // Förband som stannar lojala tar sig till närmaste egna provins.
+  for (const id of there) {
+    const u = state.units[id];
+    if (!u || u.owner !== from) continue;
+    const home = nearestControlled(state, u.location, from);
+    if (home) {
+      u.location = home;
+      u.path = [];
+      u.progress = 0;
+    }
+  }
+  wake(state, rebel);
+  addWar(state, rebel, from);
+  events.push({ type: "warDeclared", attacker: rebel, defender: from });
+  afterTerritoryChange(state);
+}
+
+/** Typer som skickas som frivilliga, i den ordning de väljs om inget annat anges. */
+const VOLUNTEER_TYPES = ["armor", "light_armor", "motorized", "infantry", "mountain", "cavalry"];
+
+/** Frivilliga (Condorlegionen): förband som inte strider flyttas till mottagarens land som lån. */
+function sendVolunteers(state: GameState, from: NationTag, to: NationTag, n: number, types: string[] | undefined, events: SimEvent[]) {
+  if (!nationExists(state, from) || !nationExists(state, to) || n <= 0) return;
+  const order = types?.length ? types : VOLUNTEER_TYPES;
+  const busy = new Set(Object.values(state.battles).flatMap((b) => [...b.attackers, ...b.defenders]));
+  const pool = Object.values(state.units)
+    .filter((u) => u.owner === from && !u.lentFrom && !u.landing && !u.airdrop && !busy.has(u.id) && order.includes(u.type))
+    .sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type) || a.id.localeCompare(b.id))
+    .slice(0, n);
+  if (!pool.length) return;
+  const cap = state.nations[to]?.capital;
+  const dest =
+    cap && state.provinces[cap]?.controller === to
+      ? cap
+      : Object.values(state.provinces).filter((p) => p.controller === to).sort((a, b) => a.id.localeCompare(b.id))[0]?.id;
+  if (!dest) return;
+  detach(state, pool.map((u) => u.id));
+  for (const u of pool) {
+    u.model ??= nationModel(state, from, u.type);
+    u.owner = to;
+    u.lentFrom = from;
+    u.volunteer = true;
+    u.location = dest;
+    u.path = [];
+    u.progress = 0;
+    delete u.waitUntil;
+    delete u.group;
+    delete u.rail;
+  }
+  events.push({ type: "unitsLent", from, to, count: pool.length });
+}
+
+/** Närmaste provins (i steg längs grannarna) som `tag` kontrollerar. */
+function nearestControlled(state: GameState, start: ProvinceId, tag: NationTag): ProvinceId | null {
+  const seen = new Set([start]);
+  let frontier = [start];
+  while (frontier.length) {
+    const next: ProvinceId[] = [];
+    for (const id of frontier) {
+      for (const n of state.provinces[id]?.neighbors ?? []) {
+        if (seen.has(n)) continue;
+        seen.add(n);
+        if (state.provinces[n]?.controller === tag) return n;
+        next.push(n);
+      }
+    }
+    frontier = next.sort();
+  }
+  return null;
 }
