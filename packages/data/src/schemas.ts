@@ -450,6 +450,10 @@ export const ScenarioSchema = z.object({
   aiHold: z
     .array(z.object({ nation: tag, against: tag, firm: z.boolean().optional(), defensive: z.boolean().optional() }).strict())
     .default([]),
+  /** Befälhavare som bara finns i det här scenariot (t.ex. de utrensade sovjetiska generalerna 1936). */
+  leaders: z.array(LeaderSchema).default([]),
+  /** Gemensamma befälhavare som hör till en annan nation i det här scenariot (krigsherrarna 1936). */
+  leaderNations: z.record(z.string(), tag).default({}),
 });
 
 export type UnitTypeData = z.infer<typeof UnitTypeSchema>;

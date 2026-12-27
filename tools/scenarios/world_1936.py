@@ -144,6 +144,62 @@ STOCK_1936 = {"GER": {"rare": 180}}
 MANPOWER_1936 = {"GER": 800, "SOV": 2500, "FRA": 900, "POL": 400, "JAP": 600, "ENG": 300, "USA": 150, "CHI": 1200, "SHX": 150, "GXC": 150, "YUN": 100, "XSM": 80, "CHC": 40}
 # Självförsörjning av livsmedel för de nya länderna.
 FOOD_1936 = {"AUS": 0.75, "CZE": 0.95, "ALB": 0.9, "ETH": 1.0, "SHX": 0.95, "GXC": 1.0, "YUN": 1.0, "XSM": 0.95, "CHC": 0.9}
+# --- Steg 5: events och befälhavare 1936 ----------------------------------------------
+EVENTS_1936 = os.path.join(os.path.dirname(__file__), "events_1936.yaml")
+EVENTS_1939 = os.path.join(ROOT, "packages/data/scenarios/world_1939/events.yaml")
+MR_SIGNED = {"event_option": {"event": "molotov_ribbentrop_pact", "option": "sign", "nation": "SOV"}}
+# World 1939:s events gäller också 1936 efter september 1939, men det som 1939 förutsätts ha hänt
+# blir villkor här (Molotov–Ribbentrop är ett val, Danzig kan redan vara annekterat).
+PATCH_1939 = {
+    "soviet_invasion_of_poland": [MR_SIGNED],
+    "soviet_annexation_of_baltics": [MR_SIGNED],
+    "winter_war": [MR_SIGNED],
+    "danzig_annexed": [{"exists": {"nation": "DAN"}}],
+}
+# Dominionerna var med i Allies 1939; här går de med när de förklarar krig.
+JOIN_ALLIES_1939 = {"australia_declares_war", "new_zealand_declares_war", "south_africa_declares_war", "canada_declares_war"}
+# Befälhavare som bara finns 1936 (utrensade, avsatta före 1939 eller i inbördeskriget) och
+# gemensamma som hör till en krigsherre eller till nationalisterna här.
+LEADERS_1936 = [
+    # Röda armén före utrensningarna (eventet The Great Purge).
+    dict(id="tukhachevsky", nation="SOV", name="Mikhail Tukhachevsky", rank=3, skill=5, traits=["offensive_doctrine", "panzer_leader"]),
+    dict(id="yegorov", nation="SOV", name="Alexander Yegorov", rank=3, skill=3, traits=[]),
+    dict(id="blyukher", nation="SOV", name="Vasily Blyukher", rank=3, skill=3, traits=["defensive_doctrine"]),
+    dict(id="yakir", nation="SOV", name="Iona Yakir", rank=2, skill=4, traits=["organiser"]),
+    dict(id="uborevich", nation="SOV", name="Ieronim Uborevich", rank=2, skill=4, traits=["organiser"]),
+    dict(id="kork", nation="SOV", name="August Kork", rank=2, skill=3, traits=[]),
+    dict(id="primakov", nation="SOV", name="Vitaly Primakov", rank=1, skill=4, traits=["offensive_doctrine"]),
+    # Wehrmachts ledning före Blomberg–Fritsch-affären och Becks avgång 1938.
+    dict(id="blomberg", nation="GER", name="Werner von Blomberg", rank=3, skill=3, traits=["organiser"], until="1938-01-27", reason="dismissed"),
+    dict(id="fritsch", nation="GER", name="Werner von Fritsch", rank=3, skill=4, traits=["organiser"], until="1938-02-04", reason="dismissed"),
+    dict(id="beck", nation="GER", name="Ludwig Beck", rank=2, skill=4, traits=["defensive_doctrine"], until="1938-08-18", reason="dismissed"),
+    # Spanska inbördeskriget.
+    dict(id="franco", nation="SPN", name="Francisco Franco", rank=3, skill=3, traits=["organiser"]),
+    dict(id="mola", nation="SPN", name="Emilio Mola", rank=2, skill=3, traits=[], until="1937-06-03", reason="died"),
+    dict(id="queipo", nation="SPN", name="Gonzalo Queipo de Llano", rank=2, skill=3, traits=[]),
+    dict(id="yague", nation="SPN", name="Juan Yagüe", rank=1, skill=4, traits=["offensive_doctrine"]),
+    dict(id="miaja", nation="SPA", name="José Miaja", rank=2, skill=3, traits=["defensive_doctrine"]),
+    dict(id="rojo", nation="SPA", name="Vicente Rojo", rank=2, skill=4, traits=["organiser"]),
+    dict(id="modesto", nation="SPA", name="Juan Modesto", rank=1, skill=3, traits=[]),
+    dict(id="lister", nation="SPA", name="Enrique Líster", rank=1, skill=3, traits=["offensive_doctrine"]),
+    # Krigsherrarna och kommunisterna i Kina.
+    dict(id="yan_xishan", nation="SHX", name="Yan Xishan", rank=3, skill=2, traits=["organiser"]),
+    dict(id="long_yun", nation="YUN", name="Long Yun", rank=3, skill=2, traits=[]),
+    dict(id="ma_bufang", nation="XSM", name="Ma Bufang", rank=2, skill=2, traits=[]),
+    dict(id="ma_hongkui", nation="XSM", name="Ma Hongkui", rank=2, skill=2, traits=[]),
+    dict(id="zhu_de", nation="CHC", name="Zhu De", rank=3, skill=3, traits=["organiser"]),
+    dict(id="peng_dehuai", nation="CHC", name="Peng Dehuai", rank=2, skill=4, traits=["offensive_doctrine"]),
+    dict(id="lin_biao", nation="CHC", name="Lin Biao", rank=1, skill=4, traits=["mountaineer"]),
+]
+LEADER_NATIONS_1936 = {"li_zongren": "GXC", "bai_chongxi": "GXC", "fu_zuoyi": "SHX", "varela": "SPN", "munoz_grandes": "SPN"}
+# Nationalisternas område i juli 1936: Galicien, León, Gamla Kastilien, Navarra, västra Aragonien,
+# Cáceres, Sevilla–Cádiz, Mallorca, Kanarieöarna och Spanska Marocko med kolonierna.
+NATIONALIST_SPAIN = [
+    "vigo", "lugo", "orense", "leon", "palencia", "burgos", "valladolid", "salamanca", "salamanca_ii", "soria", "navarra",
+    "vitoria_2", "zaragoza", "huesca", "teruel", "caceres_ii", "caceres_iii", "seville", "cadiz", "palma", "las_palmas",
+    "santa_cruz_de_tenerife", "arrecife", "melilla", "laayoune", "bir_lehlou", "bata", "malabo",
+]
+
 # Befolkning: Italien utan Albanien.
 POPULATION_1936["ITA"] = 43250
 # Segerpoäng för de nya ländernas huvudstäder.
@@ -173,7 +229,7 @@ def main():
             setowner(pid, "AUS")
         elif pre in ("CZE", "SVK"):
             setowner(pid, "CZE")
-        elif s.startswith("UKR:Zakarpat"):
+        elif s == "UKR:Transcarpathia":
             setowner(pid, "CZE")
         elif pre == "ALB":
             setowner(pid, "ALB")
@@ -337,18 +393,76 @@ def main():
         "wings": wings,
     }
     os.makedirs(OUT_DIR, exist_ok=True)
+    out["leaders"] = LEADERS_1936
+    out["leaderNations"] = LEADER_NATIONS_1936
     with open(os.path.join(OUT_DIR, "scenario.json"), "w") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
         f.write("\n")
-    ev = os.path.join(OUT_DIR, "events.yaml")
-    if not os.path.exists(ev):
-        with open(ev, "w") as f:
-            f.write("# Events 1936–39 (plan/design-1936.md § 5). Fylls på i steg 5.\n[]\n")
+    write_events(land, owner, owner39, first)
     counts = {}
     for t in changed.values():
         counts[t] = counts.get(t, 0) + 1
     print("Nya ägare:", ", ".join(f"{t} {n}" for t, n in sorted(counts.items())))
     print(f"{len(nations)} nationer, {len(units)} divisioner, {len(fleets)} flottor, {len(wings)} flygflottiljer, {len(forts)} befästa provinser")
+
+
+def write_events(land, owner, owner39, first):
+    """Steg 5: 1936 års events (events_1936.yaml, provinslistor fyllda) och World 1939:s events anpassade."""
+    import yaml
+
+    byid = {p["id"]: p for p in land}
+
+    def own(pid):
+        return owner.get(pid, owner39.get(pid))
+
+    cze = [pid for pid in byid if own(pid) == "CZE"]
+    bohemia = [pid for pid in cze if first[pid].startswith("CZE:")]
+    slovak = [pid for pid in cze if first[pid].startswith("SVK:")]
+    lists = {
+        # Gränsprovinserna i Böhmen och Mähren mot Tyskland och Österrike.
+        "@sudetenland": sorted(pid for pid in bohemia if any(own(n) in ("GER", "AUS") for n in byid[pid]["neighbors"] if n in byid)),
+        # Wienskiljedomen och Slovakiens självständighet: gränserna 1939 (ungerska resp. SLK).
+        "@south_slovakia": sorted(pid for pid in slovak if owner39[pid] == "HUN"),
+        "@slovakia": sorted(pid for pid in slovak if owner39[pid] == "SLK"),
+        "@carpatho_ukraine": sorted(pid for pid in cze if first[pid].startswith("UKR:")),
+        "@nationalist_spain": [pid for pid in NATIONALIST_SPAIN if own(pid) == "SPA"],
+    }
+    missing = [pid for pid in NATIONALIST_SPAIN if pid not in byid]
+    if missing:
+        raise SystemExit(f"okända provinser för nationalisterna: {missing}")
+
+    def expand(x):
+        if isinstance(x, dict):
+            return {k: expand(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [expand(v) for v in x]
+        if isinstance(x, str) and x.startswith("@"):
+            if not lists.get(x):
+                raise SystemExit(f"tom provinslista {x}")
+            return lists[x]
+        return x
+
+    events = expand(yaml.safe_load(open(EVENTS_1936)))
+    own_ids = {e["id"] for e in events}
+    for e in yaml.safe_load(open(EVENTS_1939)):
+        if e["id"] in own_ids:
+            continue
+        extra = PATCH_1939.get(e["id"])
+        if extra:
+            trig = e["trigger"]
+            e["trigger"] = {"all": (trig["all"] if "all" in trig else [trig]) + extra}
+        if e["id"] in JOIN_ALLIES_1939:
+            for o in e["options"]:
+                if any("declare_war" in fx for fx in o["effects"]):
+                    attacker = next(fx["declare_war"]["attacker"] for fx in o["effects"] if "declare_war" in fx)
+                    o["effects"].append({"join_faction": {"nation": attacker, "faction": "allies"}})
+        events.append(e)
+    with open(os.path.join(OUT_DIR, "events.yaml"), "w") as f:
+        f.write("# Genererad av tools/scenarios/world_1936.py ur tools/scenarios/events_1936.yaml och World 1939:s events.\n")
+        f.write("# Ändra i källfilerna, inte här.\n")
+        yaml.safe_dump(events, f, allow_unicode=True, sort_keys=False, width=100)
+    print("Provinslistor:", ", ".join(f"{k} {len(v)}" for k, v in lists.items()))
+    print(f"{len(events)} events ({len(own_ids)} för 1936–39)")
 
 
 def place_units(land, controller):

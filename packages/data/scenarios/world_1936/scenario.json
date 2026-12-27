@@ -9226,7 +9226,8 @@
    "colonial": true
   },
   "transcarpathia": {
-   "industry": 0.247
+   "industry": 0.273,
+   "owner": "CZE"
   },
   "traverse_city": {
    "industry": 0.272
@@ -9347,7 +9348,9 @@
    "industry": 0.95
   },
   "ungvar": {
-   "industry": 0.665
+   "industry": 0.735,
+   "owner": "CZE",
+   "fort": 1
   },
   "urbana": {
    "industry": 0.722
@@ -11361,8 +11364,7 @@
    "fort": 1
   },
   "presov_ii": {
-   "owner": "CZE",
-   "fort": 1
+   "owner": "CZE"
   },
   "zilina": {
    "owner": "CZE"
@@ -14106,7 +14108,7 @@
    "owner": "CZE",
    "name": "3. Rychlá Divize",
    "type": "cavalry",
-   "location": "banska_bystrica"
+   "location": "ungvar"
   },
   {
    "owner": "CZE",
@@ -14821,21 +14823,9 @@
   },
   {
    "owner": "HUN",
-   "name": "10. gyalogdandár",
+   "name": "11. gyalogdandár",
    "type": "infantry",
-   "location": "ungvar"
-  },
-  {
-   "owner": "HUN",
-   "name": "12. gyalogdandár",
-   "type": "infantry",
-   "location": "ungvar"
-  },
-  {
-   "owner": "HUN",
-   "name": "13. gyalogdandár",
-   "type": "infantry",
-   "location": "transcarpathia"
+   "location": "szolnok"
   },
   {
    "owner": "HUN",
@@ -14851,9 +14841,9 @@
   },
   {
    "owner": "HUN",
-   "name": "18. gyalogdandár",
+   "name": "19. gyalogdandár",
    "type": "infantry",
-   "location": "szolnok"
+   "location": "gyor"
   },
   {
    "owner": "HUN",
@@ -17763,5 +17753,257 @@
    "type": "tactical",
    "base": "toledo_iii"
   }
- ]
+ ],
+ "leaders": [
+  {
+   "id": "tukhachevsky",
+   "nation": "SOV",
+   "name": "Mikhail Tukhachevsky",
+   "rank": 3,
+   "skill": 5,
+   "traits": [
+    "offensive_doctrine",
+    "panzer_leader"
+   ]
+  },
+  {
+   "id": "yegorov",
+   "nation": "SOV",
+   "name": "Alexander Yegorov",
+   "rank": 3,
+   "skill": 3,
+   "traits": []
+  },
+  {
+   "id": "blyukher",
+   "nation": "SOV",
+   "name": "Vasily Blyukher",
+   "rank": 3,
+   "skill": 3,
+   "traits": [
+    "defensive_doctrine"
+   ]
+  },
+  {
+   "id": "yakir",
+   "nation": "SOV",
+   "name": "Iona Yakir",
+   "rank": 2,
+   "skill": 4,
+   "traits": [
+    "organiser"
+   ]
+  },
+  {
+   "id": "uborevich",
+   "nation": "SOV",
+   "name": "Ieronim Uborevich",
+   "rank": 2,
+   "skill": 4,
+   "traits": [
+    "organiser"
+   ]
+  },
+  {
+   "id": "kork",
+   "nation": "SOV",
+   "name": "August Kork",
+   "rank": 2,
+   "skill": 3,
+   "traits": []
+  },
+  {
+   "id": "primakov",
+   "nation": "SOV",
+   "name": "Vitaly Primakov",
+   "rank": 1,
+   "skill": 4,
+   "traits": [
+    "offensive_doctrine"
+   ]
+  },
+  {
+   "id": "blomberg",
+   "nation": "GER",
+   "name": "Werner von Blomberg",
+   "rank": 3,
+   "skill": 3,
+   "traits": [
+    "organiser"
+   ],
+   "until": "1938-01-27",
+   "reason": "dismissed"
+  },
+  {
+   "id": "fritsch",
+   "nation": "GER",
+   "name": "Werner von Fritsch",
+   "rank": 3,
+   "skill": 4,
+   "traits": [
+    "organiser"
+   ],
+   "until": "1938-02-04",
+   "reason": "dismissed"
+  },
+  {
+   "id": "beck",
+   "nation": "GER",
+   "name": "Ludwig Beck",
+   "rank": 2,
+   "skill": 4,
+   "traits": [
+    "defensive_doctrine"
+   ],
+   "until": "1938-08-18",
+   "reason": "dismissed"
+  },
+  {
+   "id": "franco",
+   "nation": "SPN",
+   "name": "Francisco Franco",
+   "rank": 3,
+   "skill": 3,
+   "traits": [
+    "organiser"
+   ]
+  },
+  {
+   "id": "mola",
+   "nation": "SPN",
+   "name": "Emilio Mola",
+   "rank": 2,
+   "skill": 3,
+   "traits": [],
+   "until": "1937-06-03",
+   "reason": "died"
+  },
+  {
+   "id": "queipo",
+   "nation": "SPN",
+   "name": "Gonzalo Queipo de Llano",
+   "rank": 2,
+   "skill": 3,
+   "traits": []
+  },
+  {
+   "id": "yague",
+   "nation": "SPN",
+   "name": "Juan Yagüe",
+   "rank": 1,
+   "skill": 4,
+   "traits": [
+    "offensive_doctrine"
+   ]
+  },
+  {
+   "id": "miaja",
+   "nation": "SPA",
+   "name": "José Miaja",
+   "rank": 2,
+   "skill": 3,
+   "traits": [
+    "defensive_doctrine"
+   ]
+  },
+  {
+   "id": "rojo",
+   "nation": "SPA",
+   "name": "Vicente Rojo",
+   "rank": 2,
+   "skill": 4,
+   "traits": [
+    "organiser"
+   ]
+  },
+  {
+   "id": "modesto",
+   "nation": "SPA",
+   "name": "Juan Modesto",
+   "rank": 1,
+   "skill": 3,
+   "traits": []
+  },
+  {
+   "id": "lister",
+   "nation": "SPA",
+   "name": "Enrique Líster",
+   "rank": 1,
+   "skill": 3,
+   "traits": [
+    "offensive_doctrine"
+   ]
+  },
+  {
+   "id": "yan_xishan",
+   "nation": "SHX",
+   "name": "Yan Xishan",
+   "rank": 3,
+   "skill": 2,
+   "traits": [
+    "organiser"
+   ]
+  },
+  {
+   "id": "long_yun",
+   "nation": "YUN",
+   "name": "Long Yun",
+   "rank": 3,
+   "skill": 2,
+   "traits": []
+  },
+  {
+   "id": "ma_bufang",
+   "nation": "XSM",
+   "name": "Ma Bufang",
+   "rank": 2,
+   "skill": 2,
+   "traits": []
+  },
+  {
+   "id": "ma_hongkui",
+   "nation": "XSM",
+   "name": "Ma Hongkui",
+   "rank": 2,
+   "skill": 2,
+   "traits": []
+  },
+  {
+   "id": "zhu_de",
+   "nation": "CHC",
+   "name": "Zhu De",
+   "rank": 3,
+   "skill": 3,
+   "traits": [
+    "organiser"
+   ]
+  },
+  {
+   "id": "peng_dehuai",
+   "nation": "CHC",
+   "name": "Peng Dehuai",
+   "rank": 2,
+   "skill": 4,
+   "traits": [
+    "offensive_doctrine"
+   ]
+  },
+  {
+   "id": "lin_biao",
+   "nation": "CHC",
+   "name": "Lin Biao",
+   "rank": 1,
+   "skill": 4,
+   "traits": [
+    "mountaineer"
+   ]
+  }
+ ],
+ "leaderNations": {
+  "li_zongren": "GXC",
+  "bai_chongxi": "GXC",
+  "fu_zuoyi": "SHX",
+  "varela": "SPN",
+  "munoz_grandes": "SPN"
+ }
 }

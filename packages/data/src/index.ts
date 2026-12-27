@@ -226,7 +226,11 @@ export function loadScenario(id: string): LoadedScenario {
     harbors: loadHarbors(scenario.map),
     technologies: loadTechnologies(),
     brigadeTypes: loadBrigadeTypes(),
-    leaders: loadLeaders(),
+    // Gemensamma befälhavare (ev. till en annan nation) och scenariots egna.
+    leaders: [
+      ...loadLeaders().map((l) => (scenario.leaderNations[l.id] ? { ...l, nation: scenario.leaderNations[l.id]! } : l)),
+      ...scenario.leaders,
+    ],
     shipTypes: loadShipTypes(),
     airTypes: loadAirTypes(),
     modelNames: loadModelNames(),

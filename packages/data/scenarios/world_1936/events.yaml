@@ -1,2 +1,2799 @@
-# Events 1936–39 (plan/design-1936.md § 5). Fylls på i steg 5.
-[]
+# Genererad av tools/scenarios/world_1936.py ur tools/scenarios/events_1936.yaml och World 1939:s events.
+# Ändra i källfilerna, inte här.
+- id: rhineland
+  title: Remilitarisation of the Rhineland
+  description: 'The Locarno treaties forbid German troops west of the Rhine. Hitler wants to march in
+    while France is divided and Britain looks away – the generals fear a French response.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1936-03-07
+    - not:
+        flag: rhineland_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: march
+    text: March into the Rhineland
+    historical: true
+    ai_weight: 90
+    effects:
+    - set_flag: rhineland_decided
+    - set_flag: rhineland_remilitarised
+    - relations:
+        a: GER
+        b: FRA
+        amount: -30
+    - relations:
+        a: GER
+        b: ENG
+        amount: -10
+    - add_dissent:
+        nation: GER
+        amount: -3
+    - add_neutrality:
+        nation: GER
+        amount: -10
+  - id: wait
+    text: Respect the treaties for now
+    ai_weight: 10
+    effects:
+    - set_flag: rhineland_decided
+- id: rhineland_response
+  title: German Troops on the Rhine
+  description: 'Three German battalions have crossed the Rhine bridges. Paris can protest – or mobilise
+    and order the army into the Rhineland, alone if need be.
+
+    '
+  fire_for:
+  - FRA
+  trigger:
+    flag: rhineland_remilitarised
+  mean_time_to_happen_days: 0
+  options:
+  - id: protest
+    text: Protest to the League of Nations
+    historical: true
+    ai_weight: 90
+    effects:
+    - add_dissent:
+        nation: FRA
+        amount: 2
+    - add_neutrality:
+        nation: FRA
+        amount: 5
+  - id: march
+    text: Mobilise and march into the Rhineland
+    ai_weight: 10
+    effects:
+    - set_flag: france_marches_rhineland
+    - set_mobilization:
+        nation: FRA
+        law: extensive
+- id: french_ultimatum
+  title: The French Ultimatum
+  description: 'French divisions are moving towards the Rhine. The German battalions can withdraw – a
+    humiliation for the regime – or stand and risk a war Germany is not ready for.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    flag: france_marches_rhineland
+  mean_time_to_happen_days: 0
+  options:
+  - id: withdraw
+    text: Withdraw the battalions
+    historical: true
+    ai_weight: 75
+    effects:
+    - add_dissent:
+        nation: GER
+        amount: 10
+    - add_neutrality:
+        nation: GER
+        amount: 15
+    - relations:
+        a: GER
+        b: FRA
+        amount: 20
+  - id: stand
+    text: Stand fast – let them come
+    ai_weight: 25
+    effects:
+    - declare_war:
+        attacker: FRA
+        defender: GER
+- id: fall_of_addis_ababa
+  title: The Fall of Addis Ababa
+  description: 'Italian columns have entered the Ethiopian capital and the Emperor has gone into exile.
+    Mussolini can proclaim the Italian Empire.
+
+    '
+  fire_for:
+  - ITA
+  trigger:
+    all:
+    - not:
+        flag: italian_empire
+    - any:
+      - controls:
+          nation: ITA
+          province: addis_ababa
+      - capitulated:
+          nation: ETH
+  mean_time_to_happen_days: 2
+  options:
+  - id: annex
+    text: Proclaim the Empire of Italian East Africa
+    historical: true
+    ai_weight: 100
+    effects:
+    - set_flag: italian_empire
+    - annex:
+        nation: ETH
+        by: ITA
+    - relations:
+        a: ITA
+        b: ENG
+        amount: -20
+    - relations:
+        a: ITA
+        b: FRA
+        amount: -10
+    - add_dissent:
+        nation: ITA
+        amount: -5
+- id: spanish_civil_war
+  title: The Spanish Civil War
+  description: 'The army in Morocco has risen against the Popular Front government, and the garrisons
+    of Old Castile, Navarre, Galicia and Seville have followed. Spain is split in two.
+
+    '
+  fire_for:
+  - SPA
+  trigger:
+    all:
+    - date_after: 1936-07-17
+    - not:
+        flag: spanish_civil_war
+  mean_time_to_happen_days: 0
+  options:
+  - id: fight
+    text: No pasarán! Defend the Republic
+    historical: true
+    ai_weight: 100
+    effects:
+    - set_flag: spanish_civil_war
+    - civil_war:
+        rebel: SPN
+        from: SPA
+        provinces:
+        - vigo
+        - lugo
+        - orense
+        - leon
+        - palencia
+        - burgos
+        - valladolid
+        - salamanca
+        - salamanca_ii
+        - soria
+        - navarra
+        - vitoria_2
+        - zaragoza
+        - huesca
+        - teruel
+        - caceres_ii
+        - caceres_iii
+        - seville
+        - cadiz
+        - palma
+        - las_palmas
+        - santa_cruz_de_tenerife
+        - arrecife
+        - melilla
+        - laayoune
+        - bir_lehlou
+        - bata
+        - malabo
+        units: 0.5
+- id: condor_legion
+  title: Intervention in Spain
+  description: 'General Franco asks for transport planes to fly the Army of Africa across the Strait –
+    and for more. Germany can send volunteers and test its new weapons in Spain.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - flag: spanish_civil_war
+    - exists:
+        nation: SPN
+    - at_war:
+        a: SPN
+        b: SPA
+  mean_time_to_happen_days: 7
+  options:
+  - id: send
+    text: Send the Condor Legion
+    historical: true
+    ai_weight: 85
+    effects:
+    - expeditionary:
+        from: GER
+        to: SPN
+        divisions: 1
+        types:
+        - light_armor
+        - armor
+        - infantry
+    - relations:
+        a: GER
+        b: SPN
+        amount: 50
+    - relations:
+        a: GER
+        b: SPA
+        amount: -50
+  - id: stay_out
+    text: Stay out of Spain
+    ai_weight: 15
+    effects: []
+- id: italian_volunteers
+  title: The Corpo Truppe Volontarie
+  description: 'Mussolini sees a chance to make the Mediterranean an Italian sea. Whole divisions of ''volunteers''
+    can sail for Cádiz.
+
+    '
+  fire_for:
+  - ITA
+  trigger:
+    all:
+    - flag: spanish_civil_war
+    - exists:
+        nation: SPN
+    - at_war:
+        a: SPN
+        b: SPA
+  mean_time_to_happen_days: 10
+  options:
+  - id: send
+    text: Send the CTV
+    historical: true
+    ai_weight: 85
+    effects:
+    - expeditionary:
+        from: ITA
+        to: SPN
+        divisions: 3
+        types:
+        - infantry
+        - light_armor
+    - relations:
+        a: ITA
+        b: SPN
+        amount: 50
+    - relations:
+        a: ITA
+        b: ENG
+        amount: -10
+  - id: stay_out
+    text: Keep the army for Africa
+    ai_weight: 15
+    effects: []
+- id: soviet_aid_to_spain
+  title: Aid to the Spanish Republic
+  description: 'Madrid offers the Spanish gold reserves for weapons. Moscow can send tanks, aircraft and
+    advisers – and organise the International Brigades.
+
+    '
+  fire_for:
+  - SOV
+  trigger:
+    all:
+    - flag: spanish_civil_war
+    - exists:
+        nation: SPN
+    - at_war:
+        a: SPN
+        b: SPA
+  mean_time_to_happen_days: 20
+  options:
+  - id: send
+    text: Send tanks and the International Brigades
+    historical: true
+    ai_weight: 80
+    effects:
+    - expeditionary:
+        from: SOV
+        to: SPA
+        divisions: 2
+        types:
+        - light_armor
+        - infantry
+    - relations:
+        a: SOV
+        b: SPA
+        amount: 60
+    - relations:
+        a: SOV
+        b: GER
+        amount: -20
+  - id: stay_out
+    text: Do not get drawn into Spain
+    ai_weight: 20
+    effects: []
+- id: non_intervention
+  title: The Non-Intervention Committee
+  description: 'The Popular Front government in Paris sympathises with Madrid, but London will not risk
+    a general war over Spain. France can join the committee – or open the border to arms and men.
+
+    '
+  fire_for:
+  - FRA
+  trigger:
+    all:
+    - flag: spanish_civil_war
+    - exists:
+        nation: SPN
+    - at_war:
+        a: SPN
+        b: SPA
+  mean_time_to_happen_days: 5
+  options:
+  - id: committee
+    text: Join the Non-Intervention Committee
+    historical: true
+    ai_weight: 85
+    effects:
+    - relations:
+        a: FRA
+        b: ENG
+        amount: 10
+    - add_dissent:
+        nation: FRA
+        amount: 2
+  - id: help
+    text: Open the border and send volunteers
+    ai_weight: 15
+    effects:
+    - expeditionary:
+        from: FRA
+        to: SPA
+        divisions: 1
+        types:
+        - infantry
+    - relations:
+        a: FRA
+        b: SPA
+        amount: 50
+    - relations:
+        a: FRA
+        b: GER
+        amount: -20
+    - relations:
+        a: FRA
+        b: ENG
+        amount: -15
+- id: spain_nationalist_victory
+  title: Victory in Spain
+  description: 'Madrid has fallen and the last Republican armies have surrendered. The Caudillo rules
+    all of Spain – exhausted and hungry, but at peace.
+
+    '
+  fire_for:
+  - SPN
+  trigger:
+    capitulated:
+      nation: SPA
+  mean_time_to_happen_days: 0
+  options:
+  - id: peace
+    text: Rebuild under the new order
+    historical: true
+    ai_weight: 100
+    effects:
+    - set_neutrality:
+        nation: SPN
+        value: 65
+    - add_dissent:
+        nation: SPN
+        amount: -15
+- id: spain_republican_victory
+  title: The Republic Prevails
+  description: 'The last Nationalist strongholds have fallen. The Republic has survived, but Spain is
+    bled white.
+
+    '
+  fire_for:
+  - SPA
+  trigger:
+    capitulated:
+      nation: SPN
+  mean_time_to_happen_days: 0
+  options:
+  - id: peace
+    text: Rebuild the Republic
+    historical: true
+    ai_weight: 100
+    effects:
+    - set_neutrality:
+        nation: SPA
+        value: 70
+    - add_dissent:
+        nation: SPA
+        amount: -15
+- id: rome_berlin_axis
+  title: The Rome–Berlin Axis
+  description: 'Count Ciano has come to Berchtesgaden. Isolated over Ethiopia, Italy can draw closer to
+    Germany – Mussolini speaks of an axis around which Europe will turn.
+
+    '
+  fire_for:
+  - ITA
+  trigger:
+    all:
+    - date_after: 1936-10-25
+    - not:
+        flag: rome_berlin_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: axis
+    text: Proclaim the Axis
+    historical: true
+    ai_weight: 85
+    effects:
+    - set_flag: rome_berlin_decided
+    - relations:
+        a: ITA
+        b: GER
+        amount: 60
+    - relations:
+        a: ITA
+        b: FRA
+        amount: -15
+  - id: stresa
+    text: Return to the Stresa Front with Britain and France
+    ai_weight: 15
+    effects:
+    - set_flag: rome_berlin_decided
+    - relations:
+        a: ITA
+        b: ENG
+        amount: 40
+    - relations:
+        a: ITA
+        b: FRA
+        amount: 40
+    - relations:
+        a: ITA
+        b: GER
+        amount: -30
+- id: belgian_neutrality
+  title: Belgium Returns to Neutrality
+  description: 'After the Rhineland, King Leopold no longer trusts the alliance with France. Belgium can
+    declare itself neutral – and close its border to French troops.
+
+    '
+  fire_for:
+  - BEL
+  trigger:
+    all:
+    - date_after: 1936-10-14
+    - not:
+        flag: belgian_neutrality_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: neutral
+    text: Declare strict neutrality
+    historical: true
+    ai_weight: 85
+    effects:
+    - set_flag: belgian_neutrality_decided
+    - set_neutrality:
+        nation: BEL
+        value: 90
+    - relations:
+        a: BEL
+        b: FRA
+        amount: -20
+  - id: alliance
+    text: Keep the military alliance with France
+    ai_weight: 15
+    effects:
+    - set_flag: belgian_neutrality_decided
+    - relations:
+        a: BEL
+        b: FRA
+        amount: 30
+    - set_neutrality:
+        nation: BEL
+        value: 60
+- id: anti_comintern_pact
+  title: The Anti-Comintern Pact
+  description: 'Ribbentrop proposes a pact with Japan against the Communist International. In secret,
+    each promises not to help the Soviet Union if the other is attacked.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1936-11-25
+    - not:
+        flag: anti_comintern_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: sign
+    text: Found the Axis against Bolshevism
+    historical: true
+    ai_weight: 90
+    effects:
+    - set_flag: anti_comintern_decided
+    - create_faction:
+        id: axis
+        name: Axis
+        leader: GER
+        color: '#5a5a5a'
+    - relations:
+        a: GER
+        b: JAP
+        amount: 60
+    - relations:
+        a: GER
+        b: SOV
+        amount: -30
+  - id: decline
+    text: Keep a free hand
+    ai_weight: 10
+    effects:
+    - set_flag: anti_comintern_decided
+- id: xian_incident
+  title: The Xi'an Incident
+  description: 'The Young Marshal Zhang Xueliang has arrested the Generalissimo in Xi''an and demands
+    an end to the civil war: China must unite against Japan.
+
+    '
+  fire_for:
+  - CHI
+  trigger:
+    all:
+    - date_after: 1936-12-12
+    - not:
+        flag: xian_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: united_front
+    text: Accept a united front with the Communists
+    historical: true
+    ai_weight: 85
+    effects:
+    - set_flag: xian_decided
+    - set_flag: united_front
+    - non_aggression_pact:
+        a: CHI
+        b: CHC
+    - relations:
+        a: CHI
+        b: CHC
+        amount: 80
+    - add_dissent:
+        nation: CHI
+        amount: -10
+  - id: crush
+    text: Refuse – and finish the bandits first
+    ai_weight: 15
+    effects:
+    - set_flag: xian_decided
+    - declare_war:
+        attacker: CHI
+        defender: CHC
+        no_calls: true
+    - add_dissent:
+        nation: CHI
+        amount: 10
+- id: great_purge
+  title: The Great Purge
+  description: 'The NKVD has uncovered a ''military-fascist plot'' in the Red Army. Marshal Tukhachevsky
+    and the best of the commanders stand accused. Only in Stalin''s Soviet Union could the purge reach
+    this far.
+
+    '
+  fire_for:
+  - SOV
+  trigger:
+    all:
+    - date_after: 1937-06-11
+    - not:
+        flag: great_purge_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: purge
+    text: Root out the traitors
+    historical: true
+    ai_weight: 95
+    effects:
+    - set_flag: great_purge_decided
+    - leaders_purged:
+        nation: SOV
+        leaders:
+        - tukhachevsky
+        - yakir
+        - uborevich
+        - blyukher
+        - yegorov
+        - kork
+        - primakov
+    - add_dissent:
+        nation: SOV
+        amount: -5
+  - id: limit
+    text: Limit the purge to the Party
+    ai_weight: 5
+    effects:
+    - set_flag: great_purge_decided
+    - add_dissent:
+        nation: SOV
+        amount: 8
+- id: marco_polo_bridge
+  title: The Marco Polo Bridge Incident
+  description: 'Shots in the night at the Lugou Bridge near Peiping. The Kwantung Army and Tokyo can settle
+    the incident locally – or use it to bring North China to heel.
+
+    '
+  fire_for:
+  - JAP
+  trigger:
+    all:
+    - date_after: 1937-07-07
+    - not:
+        flag: marco_polo_decided
+    - not:
+        at_war:
+          a: JAP
+          b: CHI
+  mean_time_to_happen_days: 0
+  options:
+  - id: war
+    text: Punish China
+    historical: true
+    ai_weight: 90
+    effects:
+    - set_flag: marco_polo_decided
+    - declare_war:
+        attacker: JAP
+        defender: CHI
+        no_calls: true
+    - declare_war:
+        attacker: JAP
+        defender: SHX
+        no_calls: true
+    - declare_war:
+        attacker: JAP
+        defender: GXC
+        no_calls: true
+    - declare_war:
+        attacker: JAP
+        defender: CHC
+        no_calls: true
+    - hold_offensive:
+        nation: CHI
+        against: JAP
+        firm: true
+    - set_mobilization:
+        nation: JAP
+        law: extensive
+    - set_mobilization:
+        nation: CHI
+        law: extensive
+  - id: settle
+    text: Settle the incident locally
+    ai_weight: 10
+    effects:
+    - set_flag: marco_polo_decided
+    - add_dissent:
+        nation: JAP
+        amount: 5
+- id: panay_incident
+  title: The Panay Incident
+  description: 'Japanese aircraft have sunk the gunboat USS Panay on the Yangtze. Tokyo apologises and
+    offers compensation.
+
+    '
+  fire_for:
+  - USA
+  trigger:
+    all:
+    - date_after: 1937-12-12
+    - at_war:
+        a: JAP
+        b: CHI
+    - not:
+        flag: panay_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: accept
+    text: Accept the apology
+    historical: true
+    ai_weight: 85
+    effects:
+    - set_flag: panay_decided
+    - relations:
+        a: USA
+        b: JAP
+        amount: -20
+  - id: demand
+    text: Demand more than words
+    ai_weight: 15
+    effects:
+    - set_flag: panay_decided
+    - relations:
+        a: USA
+        b: JAP
+        amount: -60
+    - add_neutrality:
+        nation: USA
+        amount: -10
+- id: anschluss
+  title: Anschluss
+  description: 'Chancellor Schuschnigg has called a plebiscite on Austrian independence. Berlin can demand
+    that he cancel it and hand power to the Austrian Nazis.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1938-03-11
+    - exists:
+        nation: AUS
+    - at_peace:
+        nation: GER
+    - not:
+        flag: anschluss_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: ultimatum
+    text: Send the ultimatum
+    historical: true
+    ai_weight: 90
+    effects:
+    - set_flag: anschluss_decided
+    - set_flag: anschluss_demanded
+  - id: wait
+    text: Let Austria vote
+    ai_weight: 10
+    effects:
+    - set_flag: anschluss_decided
+- id: anschluss_vienna
+  title: The Ultimatum to Vienna
+  description: 'German troops are massing on the border. Vienna can give way – or order the Bundesheer
+    to resist and hope that Rome, Paris or London will act.
+
+    '
+  fire_for:
+  - AUS
+  trigger:
+    flag: anschluss_demanded
+  mean_time_to_happen_days: 0
+  options:
+  - id: give_way
+    text: Give way to avoid bloodshed
+    historical: true
+    ai_weight: 90
+    effects:
+    - annex:
+        nation: AUS
+        by: GER
+    - relations:
+        a: GER
+        b: FRA
+        amount: -20
+    - relations:
+        a: GER
+        b: ENG
+        amount: -15
+    - add_dissent:
+        nation: GER
+        amount: -5
+  - id: resist
+    text: Resist
+    ai_weight: 10
+    effects:
+    - declare_war:
+        attacker: GER
+        defender: AUS
+- id: lake_khasan
+  title: Lake Khasan
+  description: 'Soviet border guards have dug in on the Zaozernaya heights, where Manchukuo, Korea and
+    the Soviet Union meet. The Japanese can try to throw them off.
+
+    '
+  fire_for:
+  - JAP
+  trigger:
+    all:
+    - date_after: 1938-07-29
+    - not:
+        at_war:
+          a: JAP
+          b: SOV
+    - not:
+        flag: khasan_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: attack
+    text: Clear the heights
+    historical: true
+    ai_weight: 80
+    effects:
+    - set_flag: khasan_decided
+    - relations:
+        a: JAP
+        b: SOV
+        amount: -30
+  - id: ignore
+    text: Ignore the provocation
+    ai_weight: 20
+    effects:
+    - set_flag: khasan_decided
+- id: sudeten_crisis
+  title: The Sudeten Crisis
+  description: 'The Sudeten German Party demands autonomy, and Berlin threatens to ''protect'' the three
+    million Germans of Czechoslovakia by force.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1938-09-12
+    - exists:
+        nation: CZE
+    - at_peace:
+        nation: GER
+    - not:
+        flag: sudeten_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: demand
+    text: Demand the Sudetenland
+    historical: true
+    ai_weight: 90
+    effects:
+    - set_flag: sudeten_decided
+    - set_flag: sudeten_demanded
+    - relations:
+        a: GER
+        b: CZE
+        amount: -50
+  - id: drop
+    text: Let the matter rest
+    ai_weight: 10
+    effects:
+    - set_flag: sudeten_decided
+- id: munich
+  title: The Munich Conference
+  description: 'Chamberlain has flown to Germany three times. At Munich the powers can hand the Sudetenland
+    to Germany – without asking Prague – or stand by Czechoslovakia.
+
+    '
+  fire_for:
+  - ENG
+  trigger:
+    flag: sudeten_demanded
+  mean_time_to_happen_days: 0
+  options:
+  - id: appease
+    text: Peace for our time
+    historical: true
+    ai_weight: 85
+    effects:
+    - set_flag: munich_agreed
+    - relations:
+        a: ENG
+        b: CZE
+        amount: -30
+  - id: stand
+    text: Stand by Czechoslovakia
+    ai_weight: 15
+    effects:
+    - set_flag: munich_refused
+    - guarantee:
+        guarantor: ENG
+        target: CZE
+    - guarantee:
+        guarantor: FRA
+        target: CZE
+    - relations:
+        a: ENG
+        b: GER
+        amount: -40
+- id: munich_prague
+  title: The Munich Diktat
+  description: 'Britain, France, Germany and Italy have agreed that the Sudetenland goes to Germany. Czechoslovakia,
+    abandoned by its allies, can accept – or fight alone behind its fortifications.
+
+    '
+  fire_for:
+  - CZE
+  trigger:
+    flag: munich_agreed
+  mean_time_to_happen_days: 0
+  options:
+  - id: accept
+    text: Accept the verdict of the powers
+    historical: true
+    ai_weight: 90
+    effects:
+    - set_flag: sudetenland_ceded
+    - transfer_provinces:
+        provinces:
+        - brno
+        - ceske_budejovice
+        - jihlava
+        - jihocesky
+        - jihomoravsky
+        - karlovarsky
+        - olomouc
+        - ostrava
+        - pardubice
+        - pizen
+        - plzensky
+        - prague
+        - reichenberg
+        to: GER
+    - add_dissent:
+        nation: CZE
+        amount: 20
+  - id: fight
+    text: Fight alone
+    ai_weight: 10
+    effects:
+    - declare_war:
+        attacker: GER
+        defender: CZE
+- id: munich_refused
+  title: London Stands Firm
+  description: 'Britain and France have guaranteed Czechoslovakia. To take the Sudetenland now means war
+    with the Western powers, behind a fortified frontier.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    flag: munich_refused
+  mean_time_to_happen_days: 0
+  options:
+  - id: back_down
+    text: Back down
+    historical: true
+    ai_weight: 70
+    effects:
+    - add_dissent:
+        nation: GER
+        amount: 10
+  - id: invade
+    text: Invade Czechoslovakia anyway
+    ai_weight: 30
+    effects:
+    - declare_war:
+        attacker: GER
+        defender: CZE
+- id: first_vienna_award
+  title: The First Vienna Award
+  description: 'Ribbentrop and Ciano have arbitrated the Slovak–Hungarian border in Vienna. Hungary receives
+    the Magyar-speaking south of Slovakia.
+
+    '
+  fire_for:
+  - HUN
+  trigger:
+    all:
+    - flag: sudetenland_ceded
+    - date_after: 1938-11-02
+    - exists:
+        nation: CZE
+    - not:
+        flag: vienna_award_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: accept
+    text: Accept the award
+    historical: true
+    ai_weight: 100
+    effects:
+    - set_flag: vienna_award_decided
+    - transfer_provinces:
+        provinces:
+        - kosice
+        to: HUN
+    - relations:
+        a: HUN
+        b: GER
+        amount: 30
+- id: end_of_czechoslovakia
+  title: The End of Czechoslovakia
+  description: 'Slovakia has declared independence under German protection. President Hácha has been summoned
+    to Berlin and told that German troops will enter Bohemia and Moravia in the morning.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - flag: sudetenland_ceded
+    - date_after: 1939-03-15
+    - exists:
+        nation: CZE
+    - not:
+        flag: czech_end_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: occupy
+    text: Occupy Bohemia and Moravia
+    historical: true
+    ai_weight: 90
+    effects:
+    - set_flag: czech_end_decided
+    - release_nation:
+        nation: SLK
+        provinces:
+        - banska_bystrica
+        - bratislava
+        - presov
+        - presov_ii
+        - zilina
+    - transfer_provinces:
+        provinces:
+        - transcarpathia
+        - ungvar
+        to: HUN
+    - annex:
+        nation: CZE
+        by: GER
+    - relations:
+        a: GER
+        b: ENG
+        amount: -40
+    - relations:
+        a: GER
+        b: FRA
+        amount: -40
+    - add_neutrality:
+        nation: ENG
+        amount: -20
+    - add_neutrality:
+        nation: FRA
+        amount: -20
+  - id: wait
+    text: Leave the rump state alone
+    ai_weight: 10
+    effects:
+    - set_flag: czech_end_decided
+- id: memel_ultimatum
+  title: The Memel Ultimatum
+  description: 'Berlin demands the return of the Memel territory, lost in 1923. Kaunas stands alone.
+
+    '
+  fire_for:
+  - LIT
+  trigger:
+    all:
+    - date_after: 1939-03-22
+    - controls:
+        nation: LIT
+        province: memel
+    - at_peace:
+        nation: GER
+    - not:
+        flag: memel_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: cede
+    text: Cede Memel
+    historical: true
+    ai_weight: 90
+    effects:
+    - set_flag: memel_decided
+    - transfer_provinces:
+        provinces:
+        - memel
+        to: GER
+  - id: refuse
+    text: Refuse
+    ai_weight: 10
+    effects:
+    - set_flag: memel_decided
+    - casus_belli:
+        nation: GER
+        against: LIT
+- id: guarantee_to_poland
+  title: The Guarantee to Poland
+  description: 'Prague has fallen without a shot. Chamberlain tells the Commons that Britain and France
+    will lend Poland all the support in their power if its independence is threatened.
+
+    '
+  fire_for:
+  - ENG
+  trigger:
+    all:
+    - date_after: 1939-03-31
+    - exists:
+        nation: POL
+    - any:
+      - capitulated:
+          nation: CZE
+      - not:
+          exists:
+            nation: CZE
+      - flag: sudetenland_ceded
+    - not:
+        flag: poland_guarantee_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: guarantee
+    text: Guarantee Poland
+    historical: true
+    ai_weight: 90
+    effects:
+    - set_flag: poland_guarantee_decided
+    - create_faction:
+        id: allies
+        name: Allies
+        leader: ENG
+        members:
+        - FRA
+        - POL
+        color: '#3f6fb5'
+    - set_mobilization:
+        nation: ENG
+        law: limited
+  - id: decline
+    text: No commitments in Eastern Europe
+    ai_weight: 10
+    effects:
+    - set_flag: poland_guarantee_decided
+- id: guarantees_balkans
+  title: Guarantees to Greece and Romania
+  description: 'Italy has landed in Albania. London and Paris extend their guarantees to Greece and Romania.
+
+    '
+  fire_for:
+  - ENG
+  trigger:
+    all:
+    - date_after: 1939-04-13
+    - flag: poland_guarantee_decided
+    - not:
+        flag: balkan_guarantees_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: guarantee
+    text: Guarantee Greece and Romania
+    historical: true
+    ai_weight: 90
+    effects:
+    - set_flag: balkan_guarantees_decided
+    - guarantee:
+        guarantor: ENG
+        target: GRE
+    - guarantee:
+        guarantor: ENG
+        target: ROM
+    - guarantee:
+        guarantor: FRA
+        target: GRE
+    - guarantee:
+        guarantor: FRA
+        target: ROM
+  - id: decline
+    text: Leave the Balkans to themselves
+    ai_weight: 10
+    effects:
+    - set_flag: balkan_guarantees_decided
+- id: italian_invasion_of_albania
+  title: The Italian Invasion of Albania
+  description: 'King Zog has refused to make Albania an Italian protectorate. The fleet is ready at Bari
+    and Brindisi.
+
+    '
+  fire_for:
+  - ITA
+  trigger:
+    all:
+    - date_after: 1939-04-07
+    - exists:
+        nation: ALB
+    - not:
+        flag: albania_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: invade
+    text: Take Albania
+    historical: true
+    ai_weight: 90
+    effects:
+    - set_flag: albania_decided
+    - annex:
+        nation: ALB
+        by: ITA
+    - relations:
+        a: ITA
+        b: GRE
+        amount: -30
+    - relations:
+        a: ITA
+        b: YUG
+        amount: -20
+  - id: wait
+    text: Leave Zog on his throne
+    ai_weight: 10
+    effects:
+    - set_flag: albania_decided
+- id: pact_of_steel
+  title: The Pact of Steel
+  description: 'Ciano and Ribbentrop sign a full military alliance in Berlin. Mussolini believes there
+    will be no war before 1943.
+
+    '
+  fire_for:
+  - ITA
+  trigger:
+    all:
+    - date_after: 1939-05-22
+    - not:
+        flag: pact_of_steel_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: sign
+    text: Sign the Pact of Steel
+    historical: true
+    ai_weight: 85
+    effects:
+    - set_flag: pact_of_steel_decided
+    - relations:
+        a: ITA
+        b: GER
+        amount: 40
+    - add_neutrality:
+        nation: ITA
+        amount: -10
+  - id: decline
+    text: Avoid binding commitments
+    ai_weight: 15
+    effects:
+    - set_flag: pact_of_steel_decided
+- id: khalkhin_gol
+  title: Khalkhin Gol
+  description: 'Mongolian cavalry have crossed the Khalkhin Gol, which the Kwantung Army claims as the
+    border. Comkor Zhukov is sent to take command of the Soviet forces.
+
+    '
+  fire_for:
+  - SOV
+  trigger:
+    all:
+    - date_after: 1939-05-11
+    - not:
+        at_war:
+          a: JAP
+          b: SOV
+    - not:
+        flag: khalkhin_gol_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: fight
+    text: Encircle the Japanese at Nomonhan
+    historical: true
+    ai_weight: 85
+    effects:
+    - set_flag: khalkhin_gol_decided
+    - relations:
+        a: SOV
+        b: JAP
+        amount: -40
+    - add_neutrality:
+        nation: JAP
+        amount: 5
+  - id: withdraw
+    text: Do not risk war in the east
+    ai_weight: 15
+    effects:
+    - set_flag: khalkhin_gol_decided
+- id: approach_moscow
+  title: An Approach to Moscow
+  description: 'The Western powers are negotiating with Moscow too – slowly. Ribbentrop proposes to fly
+    to Moscow with an offer: a pact, and a secret protocol dividing Eastern Europe.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1939-08-20
+    - not:
+        at_war:
+          a: GER
+          b: SOV
+    - exists:
+        nation: POL
+    - not:
+        flag: approach_moscow_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: propose
+    text: Send Ribbentrop to Moscow
+    historical: true
+    ai_weight: 90
+    effects:
+    - set_flag: approach_moscow_decided
+  - id: refuse
+    text: No deals with the Bolsheviks
+    ai_weight: 10
+    effects:
+    - set_flag: approach_moscow_decided
+- id: molotov_ribbentrop_pact
+  title: The Molotov–Ribbentrop Pact
+  description: 'Ribbentrop is in Moscow with an offer of non-aggression and a secret protocol: eastern
+    Poland, the Baltic states, Finland and Bessarabia in the Soviet sphere. The alternative is to keep
+    talking to London and Paris.
+
+    '
+  fire_for:
+  - SOV
+  trigger:
+    event_option:
+      event: approach_moscow
+      option: propose
+      nation: GER
+  mean_time_to_happen_days: 0
+  options:
+  - id: sign
+    text: Sign the pact and the secret protocol
+    historical: true
+    ai_weight: 90
+    effects:
+    - non_aggression_pact:
+        a: GER
+        b: SOV
+    - relations:
+        a: GER
+        b: SOV
+        amount: 60
+  - id: west
+    text: Turn him away and seek an alliance with the West
+    ai_weight: 10
+    effects:
+    - relations:
+        a: SOV
+        b: ENG
+        amount: 40
+    - relations:
+        a: SOV
+        b: FRA
+        amount: 40
+    - relations:
+        a: SOV
+        b: GER
+        amount: -40
+- id: fall_weiss
+  title: Fall Weiss
+  description: 'Warsaw will not give up Danzig or the corridor. The army stands ready on three sides of
+    Poland – the order for Fall Weiss can be given.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1939-09-01
+    - exists:
+        nation: POL
+    - not:
+        at_war:
+          a: GER
+          b: POL
+    - not:
+        flag: fall_weiss_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: attack
+    text: Invade Poland
+    historical: true
+    ai_weight: 90
+    effects:
+    - set_flag: fall_weiss_decided
+    - declare_war:
+        attacker: GER
+        defender: POL
+    - set_mobilization:
+        nation: GER
+        law: extensive
+  - id: wait
+    text: Keep up the pressure – but no war
+    ai_weight: 10
+    effects:
+    - set_flag: fall_weiss_decided
+- id: phoney_war
+  title: The Phoney War
+  description: 'Britain and France are at war with Germany, but the French army stays behind the Maginot
+    Line and the RAF drops leaflets. Germany keeps its main strength in the east.
+
+    '
+  fire_for:
+  - FRA
+  trigger:
+    all:
+    - at_war:
+        a: FRA
+        b: GER
+    - at_war:
+        a: GER
+        b: POL
+    - not:
+        flag: phoney_war_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: wait
+    text: Wait behind the Maginot Line
+    historical: true
+    ai_weight: 85
+    effects:
+    - set_flag: phoney_war_decided
+    - hold_offensive:
+        nation: FRA
+        against: GER
+    - hold_offensive:
+        nation: ENG
+        against: GER
+    - hold_offensive:
+        nation: GER
+        against: FRA
+    - hold_offensive:
+        nation: GER
+        against: ENG
+    - set_mobilization:
+        nation: FRA
+        law: total
+  - id: saar
+    text: Strike into the Saar while Germany is busy in Poland
+    ai_weight: 15
+    effects:
+    - set_flag: phoney_war_decided
+    - set_mobilization:
+        nation: FRA
+        law: total
+- id: danzig_annexed
+  title: Danzig Returns to the Reich
+  description: 'The Senate of the Free City of Danzig has declared the city part of the German Reich.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1939-09-01
+    - at_war:
+        a: GER
+        b: POL
+    - not:
+        flag: danzig_resolved
+    - exists:
+        nation: DAN
+  mean_time_to_happen_days: 1
+  options:
+  - id: annex
+    text: Welcome Danzig home
+    historical: true
+    ai_weight: 100
+    effects:
+    - annex:
+        nation: DAN
+        by: GER
+    - set_flag: danzig_resolved
+- id: soviet_invasion_of_poland
+  title: The Red Army at the Border
+  description: 'With the Polish army tied down in the west, Moscow sees its chance to take the eastern
+    provinces promised in the secret protocol.
+
+    '
+  fire_for:
+  - SOV
+  trigger:
+    all:
+    - date_after: 1939-09-17
+    - at_war:
+        a: GER
+        b: POL
+    - not:
+        flag: soviet_poland_decided
+    - &id001
+      event_option:
+        event: molotov_ribbentrop_pact
+        option: sign
+        nation: SOV
+  mean_time_to_happen_days: 0
+  options:
+  - id: invade
+    text: March in to 'protect' the population
+    historical: true
+    ai_weight: 95
+    effects:
+    - declare_war:
+        attacker: SOV
+        defender: POL
+        no_calls: true
+    - set_flag: soviet_poland_decided
+  - id: wait
+    text: Wait – let Germany bear the cost
+    ai_weight: 5
+    effects:
+    - set_flag: soviet_poland_decided
+- id: france_declares_war
+  title: France Honours Its Guarantee
+  description: 'German troops have crossed into Poland. Paris must decide whether to stand by its guarantee
+    of Polish independence.
+
+    '
+  fire_for:
+  - FRA
+  trigger:
+    all:
+    - date_after: 1939-09-03
+    - at_war:
+        a: GER
+        b: POL
+    - not:
+        at_war:
+          a: FRA
+          b: GER
+  mean_time_to_happen_days: 1
+  options:
+  - id: declare
+    text: Declare war on Germany
+    historical: true
+    ai_weight: 95
+    effects:
+    - declare_war:
+        attacker: FRA
+        defender: GER
+  - id: abandon
+    text: Abandon Poland to its fate
+    ai_weight: 5
+    effects: []
+- id: britain_declares_war
+  title: Britain Honours Its Guarantee
+  description: 'The British ultimatum demanding a German withdrawal from Poland has expired at eleven
+    o''clock without an answer.
+
+    '
+  fire_for:
+  - ENG
+  trigger:
+    all:
+    - date_after: 1939-09-03
+    - at_war:
+        a: GER
+        b: POL
+    - not:
+        at_war:
+          a: ENG
+          b: GER
+  mean_time_to_happen_days: 1
+  options:
+  - id: declare
+    text: This country is at war with Germany
+    historical: true
+    ai_weight: 95
+    effects:
+    - declare_war:
+        attacker: ENG
+        defender: GER
+  - id: abandon
+    text: Seek another Munich
+    ai_weight: 5
+    effects: []
+- id: australia_declares_war
+  title: Australia Follows Britain
+  description: 'Prime Minister Menzies announces that, Britain being at war, Australia is also at war.
+
+    '
+  fire_for:
+  - AST
+  trigger:
+    all:
+    - date_after: 1939-09-03
+    - at_war:
+        a: ENG
+        b: GER
+    - not:
+        at_war:
+          a: AST
+          b: GER
+  mean_time_to_happen_days: 1
+  options:
+  - id: declare
+    text: Stand with Britain
+    historical: true
+    ai_weight: 90
+    effects:
+    - declare_war:
+        attacker: AST
+        defender: GER
+    - join_faction:
+        nation: AST
+        faction: allies
+  - id: neutral
+    text: Stay out of Europe's war
+    ai_weight: 10
+    effects: []
+- id: new_zealand_declares_war
+  title: New Zealand Stands with Britain
+  description: 'Where Britain goes, we go; where she stands, we stand.
+
+    '
+  fire_for:
+  - NZL
+  trigger:
+    all:
+    - date_after: 1939-09-03
+    - at_war:
+        a: ENG
+        b: GER
+    - not:
+        at_war:
+          a: NZL
+          b: GER
+  mean_time_to_happen_days: 1
+  options:
+  - id: declare
+    text: Stand with Britain
+    historical: true
+    ai_weight: 90
+    effects:
+    - declare_war:
+        attacker: NZL
+        defender: GER
+    - join_faction:
+        nation: NZL
+        faction: allies
+  - id: neutral
+    text: Stay out of Europe's war
+    ai_weight: 10
+    effects: []
+- id: south_africa_declares_war
+  title: South Africa Divided
+  description: 'Hertzog wants neutrality, Smuts wants war. Parliament has narrowly sided with Smuts.
+
+    '
+  fire_for:
+  - SAF
+  trigger:
+    all:
+    - date_after: 1939-09-06
+    - at_war:
+        a: ENG
+        b: GER
+    - not:
+        at_war:
+          a: SAF
+          b: GER
+  mean_time_to_happen_days: 1
+  options:
+  - id: declare
+    text: Join the war under Smuts
+    historical: true
+    ai_weight: 90
+    effects:
+    - declare_war:
+        attacker: SAF
+        defender: GER
+    - join_faction:
+        nation: SAF
+        faction: allies
+  - id: neutral
+    text: Stay out of Europe's war
+    ai_weight: 10
+    effects: []
+- id: canada_declares_war
+  title: Canada Decides
+  description: 'Parliament in Ottawa has debated for a week. Canada will make its own declaration of war.
+
+    '
+  fire_for:
+  - CAN
+  trigger:
+    all:
+    - date_after: 1939-09-10
+    - at_war:
+        a: ENG
+        b: GER
+    - not:
+        at_war:
+          a: CAN
+          b: GER
+  mean_time_to_happen_days: 1
+  options:
+  - id: declare
+    text: Declare war on Germany
+    historical: true
+    ai_weight: 90
+    effects:
+    - declare_war:
+        attacker: CAN
+        defender: GER
+    - join_faction:
+        nation: CAN
+        faction: allies
+  - id: neutral
+    text: Stay out of Europe's war
+    ai_weight: 10
+    effects: []
+- id: vilnius_to_lithuania
+  title: Vilnius Handed to Lithuania
+  description: 'With Poland partitioned, Moscow offers Vilnius to Lithuania – in exchange for Soviet garrisons
+    on Lithuanian soil.
+
+    '
+  fire_for:
+  - SOV
+  trigger:
+    all:
+    - date_after: 1939-10-10
+    - controls:
+        nation: SOV
+        province: wilno
+    - not:
+        at_war:
+          a: SOV
+          b: LIT
+  mean_time_to_happen_days: 3
+  options:
+  - id: hand_over
+    text: Return Vilnius to Lithuania
+    historical: true
+    ai_weight: 90
+    effects:
+    - transfer_province:
+        province: wilno
+        to: LIT
+  - id: keep
+    text: Keep the city for the Soviet Union
+    ai_weight: 10
+    effects: []
+- id: soviet_annexation_of_baltics
+  title: Ultimatum to the Baltic States
+  description: 'The Soviet garrisons are in place. Moscow can now demand new governments in Kaunas, Riga
+    and Tallinn – and their ''request'' to join the Soviet Union.
+
+    '
+  fire_for:
+  - SOV
+  trigger:
+    all:
+    - date_after: 1940-06-14
+    - not:
+        at_war:
+          a: SOV
+          b: LIT
+    - not:
+        at_war:
+          a: SOV
+          b: LAT
+    - not:
+        at_war:
+          a: SOV
+          b: EST
+    - *id001
+  mean_time_to_happen_days: 2
+  options:
+  - id: annex
+    text: Annex Lithuania, Latvia and Estonia
+    historical: true
+    ai_weight: 90
+    effects:
+    - annex:
+        nation: LIT
+        by: SOV
+    - annex:
+        nation: LAT
+        by: SOV
+    - annex:
+        nation: EST
+        by: SOV
+  - id: refrain
+    text: Leave the Baltic states alone – for now
+    ai_weight: 10
+    effects: []
+- id: winter_war
+  title: The Winter War
+  description: 'Helsinki has refused to cede the Karelian Isthmus. The Red Army is ordered across the
+    border, and Soviet bombers appear over the Finnish capital.
+
+    '
+  fire_for:
+  - SOV
+  trigger:
+    all:
+    - date_after: 1939-11-30
+    - not:
+        at_war:
+          a: SOV
+          b: FIN
+    - not:
+        flag: winter_war_decided
+    - *id001
+  mean_time_to_happen_days: 0
+  options:
+  - id: attack
+    text: Liberate the Finnish workers
+    historical: true
+    ai_weight: 90
+    effects:
+    - declare_war:
+        attacker: SOV
+        defender: FIN
+        no_calls: true
+    - set_flag: winter_war_decided
+  - id: negotiate
+    text: Keep negotiating
+    ai_weight: 10
+    effects:
+    - set_flag: winter_war_decided
+- id: fall_gelb
+  title: Fall Gelb
+  description: 'After months of the "Phoney War", the order is given: the Wehrmacht will strike through
+    the Low Countries and the Ardennes.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1940-05-10
+    - at_war:
+        a: GER
+        b: FRA
+    - not:
+        flag: fall_gelb_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: attack
+    text: Launch the offensive in the West
+    historical: true
+    ai_weight: 95
+    effects:
+    - declare_war:
+        attacker: GER
+        defender: BEL
+    - declare_war:
+        attacker: GER
+        defender: HOL
+    - declare_war:
+        attacker: GER
+        defender: LUX
+    - join_faction:
+        nation: BEL
+        faction: allies
+    - join_faction:
+        nation: HOL
+        faction: allies
+    - join_faction:
+        nation: LUX
+        faction: allies
+    - allow_offensive:
+        nation: GER
+        against: FRA
+    - allow_offensive:
+        nation: GER
+        against: ENG
+    - hold_offensive:
+        nation: FRA
+        against: GER
+        defensive: true
+    - hold_offensive:
+        nation: ENG
+        against: GER
+        defensive: true
+    - hold_offensive:
+        nation: BEL
+        against: GER
+        defensive: true
+    - hold_offensive:
+        nation: HOL
+        against: GER
+        defensive: true
+    - hold_offensive:
+        nation: LUX
+        against: GER
+        defensive: true
+    - set_flag: fall_gelb_decided
+  - id: wait
+    text: Wait for a better moment
+    ai_weight: 5
+    effects:
+    - set_flag: fall_gelb_decided
+- id: italy_enters_war
+  title: Italy Enters the War
+  description: 'With France collapsing, Mussolini announces from the balcony of the Palazzo Venezia that
+    Italy is at war with Britain and France.
+
+    '
+  fire_for:
+  - ITA
+  trigger:
+    all:
+    - date_after: 1940-06-10
+    - at_war:
+        a: GER
+        b: FRA
+    - not:
+        flag: italy_war_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: war
+    text: A few thousand dead to sit at the peace table
+    historical: true
+    ai_weight: 85
+    effects:
+    - join_faction:
+        nation: ITA
+        faction: axis
+    - declare_war:
+        attacker: ITA
+        defender: FRA
+    - declare_war:
+        attacker: ITA
+        defender: ENG
+    - set_flag: italy_war_decided
+  - id: stay_out
+    text: Remain non-belligerent
+    ai_weight: 15
+    effects:
+    - set_flag: italy_war_decided
+- id: chinese_winter_offensive
+  title: The Winter Offensive
+  description: 'Chongqing orders a general offensive along the whole front, the largest Chinese counter-attack
+    of the war so far.
+
+    '
+  fire_for:
+  - CHI
+  trigger:
+    all:
+    - date_after: 1939-12-01
+    - at_war:
+        a: CHI
+        b: JAP
+    - not:
+        flag: chinese_winter_offensive_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: attack
+    text: Attack along the whole front
+    historical: true
+    ai_weight: 80
+    effects:
+    - allow_offensive:
+        nation: CHI
+        against: JAP
+    - set_flag: chinese_winter_offensive_decided
+  - id: conserve
+    text: Conserve our strength
+    ai_weight: 20
+    effects:
+    - set_flag: chinese_winter_offensive_decided
+- id: chinese_winter_offensive_ends
+  title: The Winter Offensive Peters Out
+  description: 'The offensive has cost the National Revolutionary Army dearly. The armies return to the
+    defensive to rebuild.
+
+    '
+  fire_for:
+  - CHI
+  trigger:
+    all:
+    - date_after: 1940-03-01
+    - event_fired: chinese_winter_offensive
+    - at_war:
+        a: CHI
+        b: JAP
+  mean_time_to_happen_days: 0
+  options:
+  - id: defend
+    text: Return to the defensive
+    historical: true
+    ai_weight: 80
+    effects:
+    - hold_offensive:
+        nation: CHI
+        against: JAP
+        firm: true
+  - id: press_on
+    text: Press on regardless
+    ai_weight: 20
+    effects: []
+- id: british_national_service
+  title: The National Service Act
+  description: 'On the day war is declared, Parliament passes the National Service (Armed Forces) Act:
+    all men between 18 and 41 are liable for call-up.
+
+    '
+  fire_for:
+  - ENG
+  trigger:
+    all:
+    - at_war:
+        a: ENG
+        b: GER
+    - not:
+        flag: british_national_service_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: conscription
+    text: Call up the nation
+    historical: true
+    ai_weight: 95
+    effects:
+    - set_mobilization:
+        nation: ENG
+        law: extensive
+    - policy:
+        nation: ENG
+        slider: standing_army
+        amount: 4
+    - set_flag: british_national_service_decided
+  - id: volunteers
+    text: Keep the present system
+    ai_weight: 5
+    effects:
+    - set_flag: british_national_service_decided
+- id: us_selective_service
+  title: The Selective Training and Service Act
+  description: 'As the war in Europe spreads, Congress passes the first peacetime draft in American history.
+
+    '
+  fire_for:
+  - USA
+  trigger:
+    all:
+    - date_after: 1940-09-16
+    - not:
+        flag: us_selective_service_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: draft
+    text: Sign the draft into law
+    historical: true
+    ai_weight: 90
+    effects:
+    - set_mobilization:
+        nation: USA
+        law: limited
+    - set_flag: us_selective_service_decided
+  - id: no_draft
+    text: America stays out of Europe's war
+    ai_weight: 10
+    effects:
+    - set_flag: us_selective_service_decided
+- id: german_synthetic_fuel_1940
+  title: The Hydrogenation Plants Expand
+  description: 'New hydrogenation plants come on line under the Four Year Plan, turning German coal into
+    aviation spirit and motor fuel.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1940-06-01
+    - not:
+        flag: german_synthetic_fuel_1940_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: expand
+    text: Expand synthetic fuel production
+    historical: true
+    ai_weight: 100
+    effects:
+    - add_synthetic_oil:
+        nation: GER
+        amount: 1
+    - set_flag: german_synthetic_fuel_1940_decided
+- id: german_synthetic_fuel_1941
+  title: Synthetic Fuel for the Long War
+  description: 'Further hydrogenation plants at Brüx and Blechhammer begin production.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1941-06-01
+    - not:
+        flag: german_synthetic_fuel_1941_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: expand
+    text: Expand synthetic fuel production
+    historical: true
+    ai_weight: 100
+    effects:
+    - add_synthetic_oil:
+        nation: GER
+        amount: 1
+    - set_flag: german_synthetic_fuel_1941_decided
+- id: weserubung
+  title: Operation Weserübung
+  description: 'To secure the iron ore route from Narvik, Germany will occupy Denmark and Norway before
+    the Allies can.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1940-04-09
+    - at_war:
+        a: GER
+        b: ENG
+    - not:
+        flag: weserubung_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: attack
+    text: Strike north
+    historical: true
+    ai_weight: 90
+    effects:
+    - declare_war:
+        attacker: GER
+        defender: DEN
+    - declare_war:
+        attacker: GER
+        defender: NOR
+    - join_faction:
+        nation: NOR
+        faction: allies
+    - set_flag: weserubung_decided
+  - id: wait
+    text: Respect Scandinavian neutrality
+    ai_weight: 10
+    effects:
+    - set_flag: weserubung_decided
+- id: tripartite_pact
+  title: The Tripartite Pact
+  description: 'In Berlin, Germany, Italy and Japan agree to assist one another if attacked by a power
+    not yet in the war – a warning aimed at the United States.
+
+    '
+  fire_for:
+  - JAP
+  trigger:
+    all:
+    - date_after: 1940-09-27
+    - not:
+        flag: tripartite_pact_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: sign
+    text: Sign the pact
+    historical: true
+    ai_weight: 90
+    effects:
+    - join_faction:
+        nation: JAP
+        faction: axis
+    - set_flag: tripartite_pact_decided
+  - id: decline
+    text: Keep a free hand in Asia
+    ai_weight: 10
+    effects:
+    - set_flag: tripartite_pact_decided
+- id: hungary_joins_axis
+  title: Hungary Joins the Axis
+  description: 'Rewarded with northern Transylvania, Budapest signs the Tripartite Pact.
+
+    '
+  fire_for:
+  - HUN
+  trigger:
+    all:
+    - date_after: 1940-11-20
+    - not:
+        flag: hungary_axis_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: sign
+    text: Sign the Tripartite Pact
+    historical: true
+    ai_weight: 90
+    effects:
+    - join_faction:
+        nation: HUN
+        faction: axis
+    - set_flag: hungary_axis_decided
+  - id: decline
+    text: Stay out of the blocs
+    ai_weight: 10
+    effects:
+    - set_flag: hungary_axis_decided
+- id: romania_joins_axis
+  title: Romania Joins the Axis
+  description: 'Stripped of Bessarabia and Transylvania, Antonescu''s Romania seeks German protection
+    – and German troops arrive to guard the oil fields.
+
+    '
+  fire_for:
+  - ROM
+  trigger:
+    all:
+    - date_after: 1940-11-23
+    - not:
+        flag: romania_axis_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: sign
+    text: Sign the Tripartite Pact
+    historical: true
+    ai_weight: 90
+    effects:
+    - join_faction:
+        nation: ROM
+        faction: axis
+    - set_flag: romania_axis_decided
+  - id: decline
+    text: Remain neutral
+    ai_weight: 10
+    effects:
+    - set_flag: romania_axis_decided
+- id: slovakia_joins_axis
+  title: Slovakia Joins the Axis
+  description: 'Bratislava follows Budapest and Bucharest into the Tripartite Pact.
+
+    '
+  fire_for:
+  - SLK
+  trigger:
+    all:
+    - date_after: 1940-11-24
+    - not:
+        flag: slovakia_axis_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: sign
+    text: Sign the Tripartite Pact
+    historical: true
+    ai_weight: 95
+    effects:
+    - join_faction:
+        nation: SLK
+        faction: axis
+    - set_flag: slovakia_axis_decided
+  - id: decline
+    text: Remain outside
+    ai_weight: 5
+    effects:
+    - set_flag: slovakia_axis_decided
+- id: bulgaria_joins_axis
+  title: Bulgaria Joins the Axis
+  description: 'With German divisions waiting on the Danube, Sofia signs the Tripartite Pact and opens
+    the road to Greece.
+
+    '
+  fire_for:
+  - BUL
+  trigger:
+    all:
+    - date_after: 1941-03-01
+    - not:
+        flag: bulgaria_axis_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: sign
+    text: Sign the Tripartite Pact
+    historical: true
+    ai_weight: 85
+    effects:
+    - join_faction:
+        nation: BUL
+        faction: axis
+    - set_flag: bulgaria_axis_decided
+  - id: decline
+    text: Remain neutral
+    ai_weight: 15
+    effects:
+    - set_flag: bulgaria_axis_decided
+- id: lend_lease
+  title: Lend-Lease
+  description: 'Congress passes the Lend-Lease Act. America becomes the "arsenal of democracy" in all
+    but name.
+
+    '
+  fire_for:
+  - USA
+  trigger:
+    all:
+    - date_after: 1941-03-11
+    - at_war:
+        a: ENG
+        b: GER
+    - not:
+        flag: lend_lease_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: pass
+    text: Sign the Act
+    historical: true
+    ai_weight: 90
+    effects:
+    - add_neutrality:
+        nation: USA
+        amount: -20
+    - policy:
+        nation: USA
+        slider: interventionism
+        amount: -2
+    - set_flag: lend_lease_decided
+  - id: isolation
+    text: Keep America out of it
+    ai_weight: 10
+    effects:
+    - set_flag: lend_lease_decided
+- id: barbarossa
+  title: Operation Barbarossa
+  description: 'Three million men stand ready from the Baltic to the Black Sea. The pact with Moscow was
+    only ever a pause.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1941-06-22
+    - not:
+        at_war:
+          a: GER
+          b: SOV
+    - not:
+        flag: barbarossa_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: attack
+    text: Launch Barbarossa
+    historical: true
+    ai_weight: 90
+    effects:
+    - declare_war:
+        attacker: GER
+        defender: SOV
+        no_calls: true
+    - set_flag: barbarossa_decided
+  - id: wait
+    text: Finish the war in the West first
+    ai_weight: 10
+    effects:
+    - set_flag: barbarossa_decided
+- id: italy_joins_barbarossa
+  title: Italy Against the Soviet Union
+  description: 'Mussolini insists that Italy take part in the crusade in the East and prepares an expeditionary
+    corps.
+
+    '
+  fire_for:
+  - ITA
+  trigger:
+    all:
+    - at_war:
+        a: GER
+        b: SOV
+    - in_faction:
+        nation: ITA
+        faction: axis
+    - not:
+        at_war:
+          a: ITA
+          b: SOV
+  mean_time_to_happen_days: 1
+  options:
+  - id: war
+    text: Declare war on the Soviet Union
+    historical: true
+    ai_weight: 85
+    effects:
+    - declare_war:
+        attacker: ITA
+        defender: SOV
+        no_calls: true
+  - id: stay_out
+    text: Italy's war is in the Mediterranean
+    ai_weight: 15
+    effects: []
+- id: romania_joins_barbarossa
+  title: Romania Marches East
+  description: 'Antonescu orders the army across the Prut to take back Bessarabia.
+
+    '
+  fire_for:
+  - ROM
+  trigger:
+    all:
+    - at_war:
+        a: GER
+        b: SOV
+    - in_faction:
+        nation: ROM
+        faction: axis
+    - not:
+        at_war:
+          a: ROM
+          b: SOV
+  mean_time_to_happen_days: 1
+  options:
+  - id: war
+    text: Cross the Prut
+    historical: true
+    ai_weight: 90
+    effects:
+    - declare_war:
+        attacker: ROM
+        defender: SOV
+        no_calls: true
+  - id: stay_out
+    text: Guard the oil fields
+    ai_weight: 10
+    effects: []
+- id: hungary_joins_barbarossa
+  title: The Bombing of Kassa
+  description: 'Unidentified aircraft bomb Kassa. Budapest blames the Soviet Union and declares war.
+
+    '
+  fire_for:
+  - HUN
+  trigger:
+    all:
+    - date_after: 1941-06-27
+    - at_war:
+        a: GER
+        b: SOV
+    - in_faction:
+        nation: HUN
+        faction: axis
+    - not:
+        at_war:
+          a: HUN
+          b: SOV
+  mean_time_to_happen_days: 0
+  options:
+  - id: war
+    text: Declare war on the Soviet Union
+    historical: true
+    ai_weight: 85
+    effects:
+    - declare_war:
+        attacker: HUN
+        defender: SOV
+        no_calls: true
+  - id: stay_out
+    text: Stay out
+    ai_weight: 15
+    effects: []
+- id: slovakia_joins_barbarossa
+  title: Slovakia Joins the Campaign
+  description: 'Bratislava sends a mobile brigade and two divisions east alongside the Wehrmacht.
+
+    '
+  fire_for:
+  - SLK
+  trigger:
+    all:
+    - at_war:
+        a: GER
+        b: SOV
+    - in_faction:
+        nation: SLK
+        faction: axis
+    - not:
+        at_war:
+          a: SLK
+          b: SOV
+  mean_time_to_happen_days: 1
+  options:
+  - id: war
+    text: Declare war on the Soviet Union
+    historical: true
+    ai_weight: 90
+    effects:
+    - declare_war:
+        attacker: SLK
+        defender: SOV
+        no_calls: true
+  - id: stay_out
+    text: Stay out
+    ai_weight: 10
+    effects: []
+- id: continuation_war
+  title: The Continuation War
+  description: 'Soviet bombers strike Finnish cities. Helsinki declares that Finland is once again at
+    war – to win back what was lost in 1940.
+
+    '
+  fire_for:
+  - FIN
+  trigger:
+    all:
+    - date_after: 1941-06-25
+    - at_war:
+        a: GER
+        b: SOV
+    - not:
+        at_war:
+          a: FIN
+          b: SOV
+    - not:
+        flag: continuation_war_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: war
+    text: Take back Karelia
+    historical: true
+    ai_weight: 85
+    effects:
+    - declare_war:
+        attacker: FIN
+        defender: SOV
+        no_calls: true
+    - set_flag: continuation_war_decided
+  - id: stay_out
+    text: Remain neutral
+    ai_weight: 15
+    effects:
+    - set_flag: continuation_war_decided
+- id: pearl_harbor
+  title: Pearl Harbor
+  description: 'The oil embargo leaves Japan months of fuel. The fleet sails for Hawaii while the army
+    strikes Malaya and the Philippines.
+
+    '
+  fire_for:
+  - JAP
+  trigger:
+    all:
+    - date_after: 1941-12-07
+    - not:
+        at_war:
+          a: JAP
+          b: USA
+    - not:
+        flag: pearl_harbor_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: attack
+    text: Climb Mount Niitaka
+    historical: true
+    ai_weight: 85
+    effects:
+    - declare_war:
+        attacker: JAP
+        defender: USA
+    - declare_war:
+        attacker: JAP
+        defender: ENG
+    - set_flag: pearl_harbor_decided
+  - id: negotiate
+    text: Keep negotiating with Washington
+    ai_weight: 15
+    effects:
+    - set_flag: pearl_harbor_decided
+- id: usa_joins_allies
+  title: A Date Which Will Live in Infamy
+  description: 'America is at war. Washington and London agree to coordinate the war effort as allies.
+
+    '
+  fire_for:
+  - USA
+  trigger:
+    all:
+    - any:
+      - at_war:
+          a: USA
+          b: JAP
+      - at_war:
+          a: USA
+          b: GER
+    - not:
+        in_faction:
+          nation: USA
+          faction: allies
+    - not:
+        flag: usa_allies_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: join
+    text: Join the Allies
+    historical: true
+    ai_weight: 95
+    effects:
+    - set_neutrality:
+        nation: USA
+        value: 0
+    - policy:
+        nation: USA
+        slider: interventionism
+        amount: -4
+    - policy:
+        nation: USA
+        slider: hawk_dove
+        amount: -4
+    - join_faction:
+        nation: USA
+        faction: allies
+    - set_flag: usa_allies_decided
+  - id: alone
+    text: Fight our own war
+    ai_weight: 5
+    effects:
+    - set_neutrality:
+        nation: USA
+        value: 0
+    - set_flag: usa_allies_decided
+- id: germany_declares_war_on_usa
+  title: War with America
+  description: 'Bound by no treaty to do so, Hitler decides to declare war on the United States.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1941-12-11
+    - at_war:
+        a: JAP
+        b: USA
+    - not:
+        at_war:
+          a: GER
+          b: USA
+    - not:
+        flag: germany_usa_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: declare
+    text: Declare war on the United States
+    historical: true
+    ai_weight: 85
+    effects:
+    - declare_war:
+        attacker: GER
+        defender: USA
+    - set_flag: germany_usa_decided
+  - id: wait
+    text: Let Japan fight America alone
+    ai_weight: 15
+    effects:
+    - set_flag: germany_usa_decided
+- id: soviet_japanese_neutrality_pact
+  title: The Soviet–Japanese Neutrality Pact
+  description: 'Matsuoka and Molotov sign a pact of neutrality in Moscow. Japan can turn south, and the
+    Soviet Union can face west.
+
+    '
+  fire_for:
+  - JAP
+  trigger:
+    all:
+    - date_after: 1941-04-13
+    - not:
+        at_war:
+          a: JAP
+          b: SOV
+    - not:
+        flag: soviet_japanese_pact_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: sign
+    text: Sign the pact
+    historical: true
+    ai_weight: 90
+    effects:
+    - non_aggression_pact:
+        a: JAP
+        b: SOV
+    - set_flag: soviet_japanese_pact_decided
+  - id: decline
+    text: Keep the northern option open
+    ai_weight: 10
+    effects:
+    - set_flag: soviet_japanese_pact_decided
+- id: buna_huls
+  title: Buna Rubber from Hüls
+  description: 'A second synthetic rubber plant at Hüls in the Ruhr comes on line, turning coal into the
+    rubber Germany can no longer import.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1940-08-01
+    - not:
+        flag: buna_huls_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: expand
+    text: Expand Buna production
+    historical: true
+    ai_weight: 100
+    effects:
+    - add_synthetic_rare:
+        nation: GER
+        amount: 1
+    - set_flag: buna_huls_decided
+- id: ersatz_programme_1941
+  title: The Ersatz Programme
+  description: 'Shortages of tungsten, nickel and chrome force new alloys, recycling drives and more synthetic
+    rubber.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - date_after: 1941-04-01
+    - not:
+        flag: ersatz_1941_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: expand
+    text: Substitute and recycle
+    historical: true
+    ai_weight: 100
+    effects:
+    - add_synthetic_rare:
+        nation: GER
+        amount: 1.5
+    - set_flag: ersatz_1941_decided
+- id: allied_offensive
+  title: The Tide Turns
+  description: 'With American divisions arriving and the Axis stretched across three continents, the Allies
+    are ready to carry the war to Germany and Italy.
+
+    '
+  fire_for:
+  - ENG
+  trigger:
+    all:
+    - date_after: 1942-11-08
+    - at_war:
+        a: ENG
+        b: GER
+    - not:
+        flag: allied_offensive_decided
+  mean_time_to_happen_days: 0
+  options:
+  - id: attack
+    text: Go over to the offensive
+    historical: true
+    ai_weight: 100
+    effects:
+    - allow_offensive:
+        nation: ENG
+        against: GER
+    - allow_offensive:
+        nation: FRA
+        against: GER
+    - allow_offensive:
+        nation: BEL
+        against: GER
+    - allow_offensive:
+        nation: HOL
+        against: GER
+    - allow_offensive:
+        nation: LUX
+        against: GER
+    - set_flag: allied_offensive_decided
