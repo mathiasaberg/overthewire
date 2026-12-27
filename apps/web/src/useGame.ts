@@ -22,6 +22,8 @@ export interface GameView {
   /** Diplomatiska besked som väntar på att visas (svarsrutan). */
   diploResults: DiploResult[];
   dismissDiploResult: () => void;
+  /** Lobbyns scenarioval. */
+  scenarios: { current: string; list: { id: string; name: string; startDate: string }[] };
 }
 
 const SERVER_URL =
@@ -323,6 +325,8 @@ export function useGame(): GameView {
   const [mapId, setMapId] = useState<string | null>(null);
   const [you, setYou] = useState<PlayerInfo | null>(null);
   const [players, setPlayers] = useState<PlayerInfo[]>([]);
+  // Lobbyns scenarioval (tom lista när scenariot inte längre kan bytas).
+  const [scenarios, setScenarios] = useState<{ current: string; list: { id: string; name: string; startDate: string }[] }>({ current: "", list: [] });
   const [clock, setClock] = useState({ speed: 2, paused: true, pausedBy: [] as string[] });
   const [lastError, setLastError] = useState<string | null>(null);
   const [log, setLog] = useState<LogEntry[]>([]);
@@ -371,6 +375,7 @@ export function useGame(): GameView {
             youRef.current = msg.you?.nation ?? null;
             setPlayers(msg.players);
             setClock((c) => ({ ...c, speed: msg.speed, paused: msg.paused }));
+            setScenarios({ current: msg.scenarioId ?? "", list: msg.scenarios ?? [] });
             break;
           case "patch":
           {
@@ -446,5 +451,5 @@ export function useGame(): GameView {
   }, []);
 
   const dismissDiploResult = useCallback(() => setDiploResults((r) => r.slice(1)), []);
-  return { status, state, mapId, you, players, ...clock, lastError, log, chat, send, diploResults, dismissDiploResult };
+  return { status, state, mapId, you, players, ...clock, lastError, log, chat, send, diploResults, dismissDiploResult, scenarios };
 }

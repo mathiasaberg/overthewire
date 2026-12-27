@@ -117,6 +117,8 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("setSpeed"), speed: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]) }),
   z.object({ type: z.literal("setPaused"), paused: z.boolean() }),
+  /** Välj scenario i lobbyn (bara innan någon valt nation och innan spelet startat). */
+  z.object({ type: z.literal("chooseScenario"), scenario: z.string().regex(/^[a-z0-9_]+$/) }),
   z.object({ type: z.literal("save") }),
   z.object({ type: z.literal("chat"), text: z.string().min(1).max(300) }),
 ]);
@@ -233,7 +235,18 @@ export function diplomacyOf(state: GameState): DiplomacyPatch {
 
 /** Meddelanden server → klient. */
 export type ServerMessage =
-  | { type: "welcome"; mapId: string; you: PlayerInfo | null; snapshot: GameState; speed: number; paused: boolean; players: PlayerInfo[] }
+  | {
+      type: "welcome";
+      mapId: string;
+      you: PlayerInfo | null;
+      snapshot: GameState;
+      speed: number;
+      paused: boolean;
+      players: PlayerInfo[];
+      /** Scenariot som spelas och de som kan väljas i lobbyn (tomt när det inte går att byta). */
+      scenarioId?: string;
+      scenarios?: { id: string; name: string; startDate: string }[];
+    }
   | ({ type: "patch" } & StatePatch)
   | { type: "clock"; speed: number; paused: boolean; pausedBy: string[] }
   | { type: "players"; players: PlayerInfo[] }

@@ -68,6 +68,8 @@ export class Match {
     private state: GameState,
     private mapId: string,
     private scenarioId: string,
+    /** Laddar ett annat scenario (lobbyns val), eller ett felmeddelande. */
+    private scenarioLoader?: { list: () => { id: string; name: string; startDate: string }[]; load: (id: string) => { state: GameState; mapId: string } | string },
   ) {
     // Matchen startar pausad tills någon trycker play.
     this.pausedBy.add("lobby");
@@ -136,6 +138,22 @@ export class Match {
         const text = msg.text.trim().slice(0, 300);
         if (!text) return;
         this.broadcast({ type: "chat", from: conn.player.name, nation: conn.player.nation, text, tick: this.state.tick });
+        return;
+      }
+      case "chooseScenario": {
+        if (!this.canChooseScenario()) return conn.send({ type: "error", message: "The scenario can only be changed before anyone has joined" });
+        const loaded = this.scenarioLoader!.load(msg.scenario);
+        if (typeof loaded === "string") return conn.send({ type: "error", message: loaded });
+        this.state = loaded.state;
+        this.state.humanNations = [];
+        this.mapId = loaded.mapId;
+        this.scenarioId = msg.scenario;
+        this.pending = [];
+        this.market = {};
+        this.marketDay = -1;
+        this.viewers.clear();
+        this.markAllSent();
+        for (const c of this.connections.values()) this.sendWelcome(c);
         return;
       }
       case "setSpeed":
@@ -570,7 +588,14 @@ export class Match {
       speed: this.speed,
       paused: this.pausedBy.size > 0,
       players: this.players(),
+      scenarioId: this.scenarioId,
+      scenarios: this.canChooseScenario() ? this.scenarioLoader!.list() : [],
     });
+  }
+
+  /** Scenariot kan bytas i lobbyn: ingen har valt nation och spelet har inte börjat. */
+  private canChooseScenario(): boolean {
+    return !!this.scenarioLoader && this.state.tick === 0 && this.players().length === 0;
   }
 
   private broadcastClock() {

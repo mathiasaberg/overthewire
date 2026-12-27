@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { WebSocketServer } from "ws";
-import { checkScenario, createInitialState, loadModelNames, loadScenario } from "@otw/data";
+import { checkScenario, createInitialState, listScenarios, loadModelNames, loadScenario } from "@otw/data";
 import { ClientMessageSchema, encode } from "@otw/protocol";
 import type { GameState } from "@otw/sim";
 import { Match, type Connection } from "./match.js";
@@ -78,7 +78,30 @@ if (LOAD) {
 
 // Ingen människa är ansluten vid start.
 state.humanNations = [];
-const match = new Match(state, mapId, scenarioId);
+// Scenarion som kan väljas i lobbyn (de på världskartan).
+const scenarioLoader = {
+  list: () =>
+    listScenarios()
+      .map((id) => {
+        try {
+          const s = loadScenario(id).scenario;
+          return s.map === "world" ? { id, name: s.name, startDate: s.startDate } : null;
+        } catch {
+          return null;
+        }
+      })
+      .filter((x): x is { id: string; name: string; startDate: string } => !!x)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate)),
+  load: (id: string) => {
+    if (!listScenarios().includes(id)) return "Unknown scenario";
+    const loaded = loadScenario(id);
+    const problems = checkScenario(loaded);
+    if (problems.length) return `The scenario has errors: ${problems[0]}`;
+    const s = createInitialState(loaded);
+    return { state: s, mapId: loaded.scenario.map };
+  },
+};
+const match = new Match(state, mapId, scenarioId, LOAD ? undefined : scenarioLoader);
 const wss = new WebSocketServer({ port: PORT });
 
 wss.on("connection", (ws) => {

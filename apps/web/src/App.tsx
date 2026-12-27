@@ -98,6 +98,16 @@ export function App() {
     return (
       <div className="center join">
         <h1>Over the Wire</h1>
+        {game.scenarios.list.length > 1 && (
+          <div className="scenariopick" role="group" aria-label="Scenario">
+            {game.scenarios.list.map((s) => (
+              <button key={s.id} className={s.id === game.scenarios.current ? "on" : ""} onClick={() => s.id !== game.scenarios.current && game.send({ type: "chooseScenario", scenario: s.id })} title={`Starts ${s.startDate}`}>
+                {s.name}
+                <span>{s.startDate}</span>
+              </button>
+            ))}
+          </div>
+        )}
         <p>Choose your nation</p>
         <input placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} maxLength={32} />
         {(() => {

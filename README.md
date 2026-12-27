@@ -143,7 +143,13 @@ Inspirerad av HoI2 men förenklad (`packages/sim/src/supply.ts`):
 
 ## Världskartan
 
-`pnpm dev` startar scenariot **World 1939** (1 september 1939). Testscenariot på Östersjökartan startas med `SCENARIO=fall_weiss_1939 pnpm dev`.
+`pnpm dev` startar scenariot **World 1939** (1 september 1939). Testscenariot på Östersjökartan startas med `SCENARIO=fall_weiss_1939 pnpm dev`. I lobbyn väljer den första spelaren scenario innan någon valt nation: **World 1936** eller **World 1939**.
+
+### Scenariot World 1936 (under uppbyggnad)
+
+Plan: `plan/design-1936.md`. Genereras av `tools/scenarios/world_1936.py` ur World 1939.
+- **Klart (steg 1):** gränser och nationer 1 januari 1936. Österrike, Tjeckoslovakien (med Slovakien och Karpato-Ukraina), Albanien och Etiopien är egna länder; Memel är litauiskt och Hatay franskt. Kina har krigsherrarna Shanxi, Guangxi Clique, Yunnan, Xibei San Ma och Communist China; Japan har Manchukuo men ingen ockupation i Kina. Italien är i krig med Etiopien (norra Tigray ockuperat). Bara Komintern finns som fraktion. Spanien är spelbart.
+- **Provisoriskt:** stridsordning, flottor och flyg är 1939 års där ägaren är densamma, och tekniken är 1939 års utan teknikerna från 1937–39. Inga events ännu. Det byts ut i steg 2–5 (ekonomi och forskning, stridsordning, händelsemotorn, events 1936–39).
 
 ### Scenariot World 1939
 
