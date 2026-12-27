@@ -28,6 +28,10 @@ import { allied } from "./factions.js";
 import { statsOf } from "./research.js";
 import { distanceKm, findPath } from "./pathfinding.js";
 import { supplyAt } from "./supply.js";
+import { orderRail, railCapacity, railUsed, railWaiting } from "./railway.js";
+import { BASE_IC, evacuable, evacuateIndustry, evacuationReadiness, incomingIC } from "./evacuation.js";
+import { MAX_PROVINCE_IC } from "./production.js";
+import type { SimEvent } from "./tick.js";
 import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
 import { TERRAIN_DEFENSE } from "./combat.js";
 
@@ -63,17 +67,29 @@ const FRONT_PER_AXIS = 8;
 const MAX_AXES = 4;
 /** Värdet av ett anfallsmål per fiendedivision som hamnar i en ficka om målet tas. */
 const POCKET_VALUE = 1.5;
+/** Järnvägen: förflyttningar på minst så här många steg går med tåg om det finns plats. */
+const RAIL_MIN_HOPS = 6;
+/** Evakuering: provinser med fienden högst så här många steg bort räknas som hotade. */
+const EVAC_THREAT_HOPS = 2;
+/** Evakuering: målet ska ligga minst så här många steg från fronten. */
+const EVAC_SAFE_HOPS = 6;
+/** Evakuering: minsta IC som AI:n tycker är värt att flytta. */
+const EVAC_MIN_IC = 2;
+/** Järnvägen: så här många divisioner per plats får stå i kö. */
+const RAIL_QUEUE_FACTOR = 1.5;
+/** Järnvägen: avståndet till ett mål med tåg räknas som så här många steg plus en femtedel. */
+const RAIL_HOPS_BASE = 2;
 /** Värdet av att komma närmare fiendens huvudstad (högst, för mål vid huvudstaden). */
 const CAPITAL_PULL = 6;
 
-export function runAI(state: GameState) {
+export function runAI(state: GameState, events: SimEvent[] = []) {
   if (state.tick % AI_INTERVAL !== 0) return;
   let shared: Shared | null = null;
   for (const tag of Object.keys(state.nations).sort()) {
     if (!militaryAI(state, tag)) continue;
     if (!state.wars.some(([a, b]) => a === tag || b === tag)) continue;
     shared ??= prepare(state);
-    planNation(state, tag, shared);
+    planNation(state, tag, shared, events);
   }
 }
 
@@ -119,8 +135,59 @@ function orgRatio(state: GameState, u: Unit) {
   return u.org / (state.unitTypes[u.type] ? statsOf(state, u).maxOrg : 1);
 }
 
-function planNation(state: GameState, tag: NationTag, shared: Shared) {
+/**
+ * Evakuering (steg 2): en gång per dag flyttar en nation med beredskap industrin ur hotade
+ * provinser (fienden högst två steg bort) till den egna kärnprovins som ligger längst från fronten
+ * och har plats. Högst en evakuering per tre platser på järnvägen åt gången.
+ */
+function evacuateThreatened(state: GameState, tag: NationTag, events: SimEvent[]) {
+  if (!evacuationReadiness(state, tag).possible) return;
+  const active = (state.evacuations ?? []).filter((e) => e.owner === tag && e.remaining > 0).length;
+  let room = Math.max(1, Math.floor(railCapacity(state, tag) / 3)) - active;
+  if (room <= 0) return;
+  const own = Object.keys(state.provinces).filter((id) => { const p = state.provinces[id]!; return p.owner === tag && p.controller === tag; }).sort();
+  // Avstånd i steg från fronten genom eget land.
+  const depth = new Map<ProvinceId, number>();
+  const queue: ProvinceId[] = [];
+  for (const id of own) {
+    if (state.provinces[id]!.neighbors.some((n) => state.provinces[n] && isHostile(state, tag, state.provinces[n]!))) {
+      depth.set(id, 0);
+      queue.push(id);
+    }
+  }
+  if (queue.length === 0) return;
+  for (let i = 0; i < queue.length; i++) {
+    for (const n of state.provinces[queue[i]!]!.neighbors) {
+      const p = state.provinces[n];
+      if (!p || depth.has(n) || p.owner !== tag || p.controller !== tag) continue;
+      depth.set(n, depth.get(queue[i]!)! + 1);
+      queue.push(n);
+    }
+  }
+  const sources = own
+    .filter((id) => (depth.get(id) ?? 99) <= EVAC_THREAT_HOPS && evacuable(state, id) >= EVAC_MIN_IC)
+    .sort((a, b) => evacuable(state, b) - evacuable(state, a) || a.localeCompare(b));
+  const loss = evacuationReadiness(state, tag).loss;
+  const targets = own
+    .filter((id) => (depth.get(id) ?? 0) >= EVAC_SAFE_HOPS && (state.provinces[id]!.core ?? tag) === tag)
+    .sort((a, b) => (depth.get(b) ?? 0) - (depth.get(a) ?? 0) || a.localeCompare(b));
+  for (const from of sources) {
+    if (room <= 0) break;
+    const amount = evacuable(state, from);
+    for (const to of targets.slice(0, 12)) {
+      const free = MAX_PROVINCE_IC - (state.provinces[to]!.industry ?? BASE_IC) - incomingIC(state, to);
+      if (free < amount * (1 - loss)) continue;
+      if (evacuateIndustry(state, tag, from, to, events) === null) {
+        room--;
+        break;
+      }
+    }
+  }
+}
+
+function planNation(state: GameState, tag: NationTag, shared: Shared, events: SimEvent[] = []) {
   const units = shared.unitsOf.get(tag) ?? [];
+  if (state.tick % 24 === 0) evacuateThreatened(state, tag, events);
   if (units.length === 0) return;
   const unitsAt = shared.unitsAt;
   const enemyUnitsAt = (pid: ProvinceId) => (unitsAt.get(pid) ?? []).filter((u) => atWar(state, tag, u.owner));
@@ -361,6 +428,10 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
   }
   // Avstånd i steg genom eget och allierat land, per startprovins (enheter i samma provins delar).
   const distCache = new Map<ProvinceId, Map<ProvinceId, number>>();
+  // Järnvägen (steg 2): långa förflyttningar går med tåg när det finns plats; avståndet räknas då
+  // som om reserven vore nära (RAIL_HOPS_BASE + en femtedel av stegen).
+  let railSlots = railCapacity(state, tag) * RAIL_QUEUE_FACTOR - railUsed(state, tag) - railWaiting(state, tag);
+  const effDist = (d: number) => (d >= RAIL_MIN_HOPS && railSlots > 0 ? RAIL_HOPS_BASE + d * 0.2 : d);
   for (const id of [...idle].sort()) {
     const u = state.units[id]!;
     // Står enheten redan i en frontprovins som behöver den, stannar den.
@@ -382,13 +453,19 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
       const defNeed = ((threat.get(pid) ?? 0) - (defense.get(pid) ?? 0)) * (isAllyFront.has(pid) ? ALLY_FRONT_WEIGHT : 1);
       const need = Math.max(defNeed, (offense.get(pid) ?? 0) * OFFENSE_WEIGHT);
       // Utan hot alls: dra ändå mot fronten (svagt), så att reserver inte blir kvar i baklandet.
-      const score = (need > 0 ? need : threat.size > 0 && !threat.has(u.location) ? 0.1 : 0) / (1 + d);
+      const score = (need > 0 ? need : threat.size > 0 && !threat.has(u.location) ? 0.1 : 0) / (1 + effDist(d));
       if (score > bestScore) {
         bestScore = score;
         best = pid;
       }
     }
-    if (best && order(state, u, best, idle)) {
+    const far = best !== null && (dist.get(best) ?? 0) >= RAIL_MIN_HOPS && railSlots > 0;
+    const byRail = far && orderRail(state, tag, u.id, best!) === null;
+    if (byRail) {
+      railSlots--;
+      idle.delete(u.id);
+    }
+    if (best && (byRail || order(state, u, best, idle))) {
       defense.set(best, (defense.get(best) ?? 0) + power(state, u, "defense"));
       if (offense.has(best)) offense.set(best, Math.max(0, offense.get(best)! - power(state, u, "attack")));
       if (threat.has(u.location)) defense.set(u.location, (defense.get(u.location) ?? 0) - power(state, u, "defense"));

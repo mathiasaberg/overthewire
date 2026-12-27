@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { modifierFactor } from "../src/modifiers.js";
 import { addWar } from "../src/diplomacy.js";
+import { AI_INTERVAL } from "../src/ai.js";
 import { emptyEconomy } from "../src/production.js";
 import { bindText, EVENT_DEADLINE_HOURS, optionsFor, processEvents, purgeLeaders } from "../src/events.js";
 import { embargoed, proposeTrade, runTrade } from "../src/trade.js";
@@ -3700,3 +3701,41 @@ function applyEffectsForTest(s: GameState, effects: unknown[]) {
   processEvents(s, ev, true);
   s.tick++;
 }
+
+describe("AI steg 2: järnväg och evakuering", () => {
+  function chain() {
+    const s = makeState();
+    const prov = (id: string, owner: string, neighbors: string[], x: number) => ({ id, name: id, owner, controller: owner, terrain: "plains" as const, infra: 1, neighbors, x, y: 0, core: owner });
+    s.provinces = {};
+    for (let i = 0; i <= 9; i++) s.provinces[`g${i}`] = prov(`g${i}`, "GER", [i > 0 ? `g${i - 1}` : "", i < 9 ? `g${i + 1}` : "p0"].filter(Boolean), i * 100);
+    s.provinces.p0 = prov("p0", "POL", ["g9", "p1"], 1000);
+    s.provinces.p1 = prov("p1", "POL", ["p0"], 1100);
+    s.nations.GER!.capital = "g0";
+    s.nations.POL!.capital = "p1";
+    s.humanNations = ["POL"];
+    s.settings = { historicalAI: true };
+    s.economy.GER = { ...emptyEconomy(), ic: 100 };
+    addWar(s, "GER", "POL");
+    return s;
+  }
+
+  it("en reserv långt från fronten åker tåg", () => {
+    const s = chain();
+    addUnit(s, "r1", "GER", "g0");
+    for (const id of ["e1", "e2", "e3"]) addUnit(s, id, "POL", "p0");
+    run(s, AI_INTERVAL + 1);
+    expect(s.units.r1?.rail?.to ?? Object.values(s.railTransit ?? {})[0]?.to).toBe("g9");
+  });
+
+  it("en planekonomi med fast grepp evakuerar industrin nära fronten bakåt", () => {
+    const s = chain();
+    s.policies = { GER: { democratic: 5, political_left: -5, hawk_dove: 0, interventionism: 0, free_market: 5, standing_army: 0 } };
+    s.provinces.g8!.industry = 5.5;
+    addUnit(s, "e1", "POL", "p0");
+    addUnit(s, "d1", "GER", "g9");
+    s.tick = 23;
+    run(s, 2);
+    const e = s.evacuations?.find((x) => x.from === "g8");
+    expect(e?.to).toBe("g0");
+  });
+});

@@ -139,7 +139,7 @@ export function step(state: GameState): SimEvent[] {
 
   // 0. Försörjning räknas om, sedan ger AI:n order till nationer utan spelare.
   computeSupply(state); // räknas bara om när territorium, krig eller nationer ändrats
-  runAI(state);
+  runAI(state, events);
   runAIArmies(state);
   runAIAdmirals(state);
   runAIAirCommands(state);
