@@ -41,9 +41,9 @@ const READY_ORG = 0.6;
 const GIVE_UP_ORG = 0.25;
 /** AI anfaller bara från provinser med minst så här god försörjning. */
 const ATTACK_MIN_SUPPLY = 0.4;
-/** Tomma fiendeprovinser tas bara från provinser med minst så här god försörjning (förr 0,85:
+/** Tomma fiendeprovinser tas bara från provinser med minst så här god försörjning (förr 0,85, sedan 0,6:
  * då stannade framryckningen i ockuperat land och vid fel spårvidd). */
-const EMPTY_MIN_SUPPLY = 0.6;
+const EMPTY_MIN_SUPPLY = 0.5;
 /** Under denna försörjning drar AI:n tillbaka lediga enheter mot bättre försörjning. */
 const PULL_BACK_SUPPLY = 0.25;
 /** Hur mycket trupper hos neutrala grannar vid gränsen väger jämfört med fiendens. */
@@ -61,6 +61,10 @@ const OFFENSE_WEIGHT = 0.8;
 /** Kraftsamling: ett anfallsmål per så här många frontprovinser (minst ett, högst MAX_AXES). */
 const FRONT_PER_AXIS = 8;
 const MAX_AXES = 4;
+/** Värdet av ett anfallsmål per fiendedivision som hamnar i en ficka om målet tas. */
+const POCKET_VALUE = 1.5;
+/** Värdet av att komma närmare fiendens huvudstad (högst, för mål vid huvudstaden). */
+const CAPITAL_PULL = 6;
 
 export function runAI(state: GameState) {
   if (state.tick % AI_INTERVAL !== 0) return;
@@ -220,13 +224,31 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
   /** Hotet mot en egen provins utom det som kommer från grannprovinsen `except`. */
   const threatFromAt = (pid: ProvinceId) => enemyUnitsAt(pid).reduce((s, e) => s + power(state, e, "attack"), 0);
   const threatBesides = (pid: ProvinceId, except: ProvinceId) => Math.max(0, (threat.get(pid) ?? 0) - threatFromAt(except));
-  // Prioritet: egna ockuperade provinser först, sedan svagast försvarade.
   const defenseOf = (pid: ProvinceId) =>
     enemyUnitsAt(pid).reduce((s, e) => s + power(state, e, "defense"), 0) * TERRAIN_DEFENSE[state.provinces[pid]!.terrain];
+  // Inringning: fiendeförband i grannprovinser till målet som efter ett intagande har högst en
+  // väg kvar till sin egen sida (de hamnar i en ficka). Räknas i antal divisioner.
+  const pocketCache = new Map<ProvinceId, number>();
+  const pocketOf = (target: ProvinceId) => {
+    let v = pocketCache.get(target);
+    if (v !== undefined) return v;
+    v = 0;
+    for (const n of state.provinces[target]!.neighbors) {
+      const np = state.provinces[n];
+      if (!np || !isHostile(state, tag, np)) continue;
+      const stack = enemyUnitsAt(n).length;
+      if (stack === 0) continue;
+      const exits = np.neighbors.filter((m) => m !== target && state.provinces[m] && isHostile(state, tag, state.provinces[m]!)).length;
+      if (exits <= 1) v += stack * (exits === 0 ? 2 : 1);
+    }
+    pocketCache.set(target, v);
+    return v;
+  };
+  // Prioritet: egna ockuperade provinser först, sedan de som ringar in fiender, sedan svagast försvarade.
   const orderedTargets = [...targets].sort((a, b) => {
     const pa = state.provinces[a]!, pb = state.provinces[b]!;
     const la = pa.owner === tag ? 0 : 1, lb = pb.owner === tag ? 0 : 1;
-    return la - lb || defenseOf(a) - defenseOf(b) || a.localeCompare(b);
+    return la - lb || pocketOf(b) - pocketOf(a) || defenseOf(a) - defenseOf(b) || a.localeCompare(b);
   });
 
   // Försvar som står kvar i varje egen provins (minskar när enheter ges anfallsorder).
@@ -301,7 +323,10 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
     .filter((t) => !underAttack.has(t))
     .map((t) => {
       const p = state.provinces[t]!;
-      const value = 1 + (p.victoryPoints ?? 0) + (p.owner === tag || friendly(p.owner) ? 3 : 0) + (p.industry ?? 0) * 0.3;
+      // Vägen mot fiendens huvudstad drar (Moskva 1941): upp till CAPITAL_PULL inom 2 000 km.
+      const cap = state.nations[p.controller]?.capital ? state.provinces[state.nations[p.controller]!.capital!] : undefined;
+      const pull = cap ? CAPITAL_PULL * Math.max(0, 1 - distanceKm(state, p, cap) / 2000) : 0;
+      const value = 1 + (p.victoryPoints ?? 0) + (p.owner === tag || friendly(p.owner) ? 3 : 0) + (p.industry ?? 0) * 0.3 + POCKET_VALUE * pocketOf(t) + pull;
       return { t, score: value / (1 + defenseOf(t)), def: defenseOf(t) };
     })
     .filter((x) => x.def > 0)

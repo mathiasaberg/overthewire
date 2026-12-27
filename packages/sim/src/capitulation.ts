@@ -46,7 +46,10 @@ export function capitulationStatus(state: GameState, tag: NationTag): Capitulati
   const cap = state.nations[tag]?.capital;
   const capitalLost = !!cap && state.provinces[cap]?.controller !== tag;
   // Missnöjet höjer gränsen: ett trött folk ger upp tidigare (dissent.ts).
-  const threshold = (capitalLost ? CAPITULATION_THRESHOLD : COLLAPSE_THRESHOLD) + dissentCapitulation(state, tag);
+  // I ett inbördeskrig slåss man till sista provinsen (Madrid 1936: regeringen flyttade till
+  // Valencia); bara sammanbrottsgränsen gäller.
+  const civil = !!state.civilWars?.some(([a, b]) => a === tag || b === tag);
+  const threshold = (capitalLost && !civil ? CAPITULATION_THRESHOLD : COLLAPSE_THRESHOLD) + dissentCapitulation(state, tag);
   return { held, owned, share: owned > 0 ? held / owned : 1, capitalLost, threshold };
 }
 

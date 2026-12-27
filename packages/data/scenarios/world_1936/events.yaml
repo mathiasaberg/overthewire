@@ -217,7 +217,10 @@
         - bata
         - malabo
         units: 0.7
-        loyal_strength: 0.6
+        loyal_strength: 0.8
+    - add_dissent:
+        nation: SPA
+        amount: -20
     - set_mobilization:
         nation: SPA
         law: extensive
@@ -227,8 +230,8 @@
     - modifier:
         nation: SPA
         key: landCombat
-        amount: -0.25
-        days: 540
+        amount: -0.15
+        days: 365
         fade: true
         name: The militias of the Republic
 - id: condor_legion
@@ -3564,37 +3567,79 @@
   trigger:
     all:
     - date_after: 1940-09-22
-    - controls_count:
-        nation: FRA
-        provinces:
-        - hanoi
-        - viet_tri
-        - lao_chi
-        - yen_bai
-        - dong_hoi
-        - vinh
-        - hue
-        - quang_ngai
-        - qui_nhon
-        - saigon
-        - phnom_penh
-        - battambang
-        - kampong_cham
-        - vientiane
-        - louangphrabang
-        - pakxe
-        min: 1
     - not:
         at_war:
           a: JAP
           b: FRA
     - any:
-      - capital_lost:
-          nation: FRA
-      - event_option:
-          event: armistice_government
-          option: armistice
-          nation: FRA
+      - all:
+        - controls_count:
+            nation: FRA
+            provinces:
+            - hanoi
+            - viet_tri
+            - lao_chi
+            - yen_bai
+            - dong_hoi
+            - vinh
+            - hue
+            - quang_ngai
+            - qui_nhon
+            - saigon
+            - phnom_penh
+            - battambang
+            - kampong_cham
+            - vientiane
+            - louangphrabang
+            - pakxe
+            min: 1
+        - any:
+          - capital_lost:
+              nation: FRA
+          - event_option:
+              event: armistice_government
+              option: armistice
+              nation: FRA
+      - controls_count:
+          nation: GER
+          provinces:
+          - hanoi
+          - viet_tri
+          - lao_chi
+          - yen_bai
+          - dong_hoi
+          - vinh
+          - hue
+          - quang_ngai
+          - qui_nhon
+          - saigon
+          - phnom_penh
+          - battambang
+          - kampong_cham
+          - vientiane
+          - louangphrabang
+          - pakxe
+          min: 1
+      - controls_count:
+          nation: ITA
+          provinces:
+          - hanoi
+          - viet_tri
+          - lao_chi
+          - yen_bai
+          - dong_hoi
+          - vinh
+          - hue
+          - quang_ngai
+          - qui_nhon
+          - saigon
+          - phnom_penh
+          - battambang
+          - kampong_cham
+          - vientiane
+          - louangphrabang
+          - pakxe
+          min: 1
   mean_time_to_happen_days: 0
   options:
   - id: occupy

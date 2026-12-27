@@ -245,6 +245,14 @@ g("SPA", -4.72, 41.65, U(["7.ª División Orgánica"], "infantry", 80))
 g("SPA", -8.4, 43.37, U(["8.ª División Orgánica"], "infantry", 80))
 g("SPA", -5.35, 35.9, U(["Ejército de África – Legión", "Ejército de África – Regulares"], "infantry", 90))
 g("SPA", 2.65, 39.57, U(["Comandancia de Baleares"], "garrison", 60))
+# Ordningsmakt och milis (steg 6/AI: inbördeskriget var ett krig mellan milis och delar av armén):
+# Guardia Civil (~34 000), Guardia de Asalto (~18 000), Carabineros (~15 000), requetés i Navarra.
+g("SPA", -3.7, 40.4, U(["Guardia de Asalto (Madrid)"], "militia", 80) + U(["Guardia Civil (Madrid)"], "garrison", 80))
+g("SPA", 2.17, 41.38, U(["Guardia de Asalto (Barcelona)"], "militia", 80) + U(["Guardia Civil (Cataluña)"], "garrison", 80))
+g("SPA", -5.98, 37.4, U(["Guardia Civil (Andalucía)"], "garrison", 80))
+g("SPA", -4.72, 41.65, U(["Guardia Civil (Castilla)"], "garrison", 80))
+g("SPA", -0.38, 39.47, U(["Carabineros"], "garrison", 80))
+g("SPA", -1.64, 42.81, U(["Requetés de Navarra"], "militia", 70))
 g("SPA", -15.4, 28.1, U(["Comandancia de Canarias"], "garrison", 60))
 
 # Länder som var mobiliserade i september 1939: i fredstid 1936 ungefär två tredjedelar av förbanden.

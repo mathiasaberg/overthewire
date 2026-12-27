@@ -34,8 +34,8 @@ Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 ## AI och balans
 
 - **Mätbänk:** `pnpm --filter @otw/data milestones world_1939 [dagar] [frön]` kör scenariot med bara AI och jämför med historiska hållpunkter i `packages/data/milestones/world_1939.yaml` (Polen, Paris, Barbarossa, Minsk, Smolensk, Kiev, Moskva håller, Japan i Kina, Pearl Harbor m.fl.). Används efter varje AI-steg för att balansera löpande (`plan/design-ai.md`).
-- **Land-AI:** anfaller en grannprovins när den lediga kraften intill är minst 1,15 gånger försvaret; hotet från målet självt kräver ingen garnison (glesa fronter står inte still). Kraftsamling: ett anfallsmål per åtta frontprovinser (högst fyra) efter värde mot försvar, dit lediga reserver dras. Tomma fiendeprovinser tas när försörjningen är minst 0,6. Uppmarsch i fred mot en framtida fiende via eventeffekten `ai_focus` (*Aufmarsch Ost* 1941, bara AI). I krig bygger AI:n upp till 0,9 divisioner per IC.
-- **Inbördeskrig** slutar bara med att en sida kapitulerar; ingen fred mellan sidorna.
+- **Land-AI:** anfaller en grannprovins när den lediga kraften intill är minst 1,15 gånger försvaret; hotet från målet självt kräver ingen garnison (glesa fronter står inte still). Kraftsamling: ett anfallsmål per åtta frontprovinser (högst fyra) efter värde mot försvar, dit lediga reserver dras; mål som ringar in fiendeförband och mål nära fiendens huvudstad väger tyngre. Tomma fiendeprovinser tas när försörjningen är minst 0,5. Uppmarsch i fred mot en framtida fiende via eventeffekten `ai_focus` (*Aufmarsch Ost* 1941, bara AI). I krig bygger AI:n upp till 0,9 divisioner per IC.
+- **Inbördeskrig** slutar bara med att en sida kapitulerar, och bara vid sammanbrott (under 15 % av landet), inte när huvudstaden faller; ingen fred mellan sidorna. Hållpunkter för World 1936: `milestones/world_1936.yaml`.
 
 ## Järnväg och evakuering
 

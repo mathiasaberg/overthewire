@@ -129,10 +129,12 @@
       ai_weight: 100
       effects:
         - set_flag: spanish_civil_war
-        - civil_war: { rebel: SPN, from: SPA, provinces: "@nationalist_spain", units: 0.7, loyal_strength: 0.6 }
+        - civil_war: { rebel: SPN, from: SPA, provinces: "@nationalist_spain", units: 0.7, loyal_strength: 0.8 }
+        # Kriget polariserar: den som stannar i republiken gör det för att försvara den.
+        - add_dissent: { nation: SPA, amount: -20 }
         - set_mobilization: { nation: SPA, law: extensive }
         - set_mobilization: { nation: SPN, law: extensive }
-        - modifier: { nation: SPA, key: landCombat, amount: -0.25, days: 540, fade: true, name: The militias of the Republic }
+        - modifier: { nation: SPA, key: landCombat, amount: -0.15, days: 365, fade: true, name: The militias of the Republic }
 
 - id: condor_legion
   title: Intervention in Spain

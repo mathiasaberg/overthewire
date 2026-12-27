@@ -1,0 +1,13 @@
+# Historiska hållpunkter för World 1936 (plan/design-ai.md § 2). Kör till september 1939:
+#   pnpm --filter @otw/data milestones world_1936 1340 [frön]
+- { id: ethiopia, text: "Ethiopia falls", capitulated: { nation: ETH, window: [1936-03-01, 1936-08-31] } }
+- { id: civil_war, text: "Spanish Civil War breaks out", event: { id: spanish_civil_war, window: [1936-07-17, 1936-07-31] } }
+- { id: spain_lasts, text: "The Republic holds out into 1938", held: { province: barcelona, by: [SPA], until: 1938-01-01 } }
+- { id: spain_ends, text: "The Republic falls 1938–39", capitulated: { nation: SPA, window: [1938-06-01, 1939-12-31] } }
+- { id: marco_polo, text: "War in China", event: { id: marco_polo_bridge, option: war, window: [1937-07-07, 1937-08-31] } }
+- { id: china, text: "Japan holds much of eastern China", count: { occupier: JAP, owner: CHI, date: 1939-08-31, min: 40 } }
+- { id: anschluss, text: "Anschluss", capitulated: { nation: AUS, window: [1938-03-01, 1938-04-30] } }
+- { id: munich, text: "Munich", event: { id: munich, option: appease, window: [1938-09-01, 1938-10-15] } }
+- { id: prague, text: "The end of Czechoslovakia", capitulated: { nation: CZE, window: [1939-03-01, 1939-04-30] } }
+- { id: pact, text: "Molotov–Ribbentrop", event: { id: molotov_ribbentrop_pact, option: sign, window: [1939-08-15, 1939-08-31] } }
+- { id: fall_weiss, text: "Invasion of Poland", event: { id: fall_weiss, option: attack, window: [1939-08-25, 1939-09-10] } }

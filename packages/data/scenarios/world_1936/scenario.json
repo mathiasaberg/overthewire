@@ -2747,10 +2747,10 @@
    "industry": 0.294
   },
   "albacete": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "albacete_ii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "albuquerque": {
    "industry": 2.261
@@ -2771,7 +2771,7 @@
    "airBase": 4
   },
   "alicante": {
-   "industry": 0.484
+   "industry": 0.918
   },
   "alice_springs": {
    "industry": 0.104
@@ -2787,7 +2787,7 @@
    "industry": 1.515
   },
   "almeria": {
-   "industry": 0.257
+   "industry": 0.486
   },
   "alofi": {
    "industry": 0.085,
@@ -2860,7 +2860,7 @@
    "colonial": true
   },
   "andorra": {
-   "industry": 0.257
+   "industry": 0.486
   },
   "angers": {
    "industry": 0.56
@@ -2987,7 +2987,7 @@
    "industry": 0.522
   },
   "arrecife": {
-   "industry": 0.076,
+   "industry": 0.144,
    "colonial": true
   },
   "arsenyev": {
@@ -3106,10 +3106,10 @@
    "industry": 0.342
   },
   "badajoz": {
-   "industry": 0.257
+   "industry": 0.486
   },
   "badajoz_ii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "baden_wurttemberg": {
    "industry": 0.34
@@ -3228,7 +3228,7 @@
    "industry": 0.104
   },
   "barcelona": {
-   "industry": 1.302,
+   "industry": 2.466,
    "victoryPoints": 3
   },
   "bari": {
@@ -3247,7 +3247,7 @@
    "colonial": true
   },
   "bata": {
-   "industry": 0.076,
+   "industry": 0.144,
    "colonial": true
   },
   "batagay": {
@@ -3424,7 +3424,7 @@
    "colonial": true
   },
   "bilbao": {
-   "industry": 0.817
+   "industry": 1.548
   },
   "bilibino": {
    "industry": 0.112
@@ -3437,7 +3437,7 @@
    "colonial": true
   },
   "bir_lehlou": {
-   "industry": 0.028,
+   "industry": 0.054,
    "colonial": true
   },
   "birmingham": {
@@ -3680,7 +3680,7 @@
    "colonial": true
   },
   "burgos": {
-   "industry": 0.257
+   "industry": 0.486
   },
   "burketown": {
    "industry": 0.104
@@ -3705,13 +3705,13 @@
    "colonial": true
   },
   "caceres_ii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "caceres_iii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "cadiz": {
-   "industry": 0.484
+   "industry": 0.918
   },
   "caen": {
    "industry": 0.56
@@ -3779,7 +3779,7 @@
    "industry": 0.722
   },
   "castello": {
-   "industry": 0.257
+   "industry": 0.486
   },
   "castro": {
    "industry": 0.048,
@@ -3980,13 +3980,13 @@
    "industry": 3.621
   },
   "ciudad_real": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "ciudad_real_ii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "ciudad_real_iii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "clermont_ferrand": {
    "industry": 1.05
@@ -4048,7 +4048,7 @@
    "colonial": true
   },
   "cordoba_ii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "cosenza": {
    "industry": 0.266
@@ -4063,13 +4063,13 @@
    "industry": 0.21
   },
   "cuenca": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "cuenca_ii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "cuenca_iii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "cuneo": {
    "industry": 0.266,
@@ -4691,7 +4691,7 @@
    "industry": 0.232
   },
   "gijon": {
-   "industry": 0.484
+   "industry": 0.918
   },
   "gillam": {
    "industry": 0.152
@@ -4754,7 +4754,7 @@
    "colonial": true
   },
   "granada": {
-   "industry": 0.484
+   "industry": 0.918
   },
   "grand_forks": {
    "industry": 0.722
@@ -4822,10 +4822,10 @@
    "colonial": true
   },
   "guadalajara_ii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "guadalajara_iii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "guadeloupe": {
    "industry": 0.06,
@@ -5165,10 +5165,10 @@
    "colonial": true
   },
   "huelva": {
-   "industry": 0.257
+   "industry": 0.486
   },
   "huesca": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "hughenden": {
    "industry": 0.104
@@ -5349,10 +5349,10 @@
    "industry": 1.36
   },
   "jaen": {
-   "industry": 0.257
+   "industry": 0.486
   },
   "jaen_ii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "jaipur": {
    "industry": 0.774,
@@ -6015,7 +6015,7 @@
    "industry": 0.56
   },
   "laayoune": {
-   "industry": 0.076,
+   "industry": 0.144,
    "colonial": true
   },
   "labasa": {
@@ -6067,7 +6067,7 @@
    "industry": 0.722
   },
   "las_palmas": {
-   "industry": 0.142,
+   "industry": 0.27,
    "colonial": true
   },
   "las_vegas": {
@@ -6118,7 +6118,7 @@
    "industry": 0.112
   },
   "leon": {
-   "industry": 0.257
+   "industry": 0.486
   },
   "leopoldville": {
    "industry": 1.273,
@@ -6250,7 +6250,7 @@
    "industry": 0.133
   },
   "lorca": {
-   "industry": 0.257
+   "industry": 0.486
   },
   "lorengau": {
    "industry": 0.028,
@@ -6322,7 +6322,7 @@
    "colonial": true
   },
   "lugo": {
-   "industry": 0.095,
+   "industry": 0.18,
    "navalBase": 6
   },
   "luhans_k": {
@@ -6383,7 +6383,7 @@
    "colonial": true
   },
   "madrid": {
-   "industry": 0.095,
+   "industry": 0.18,
    "victoryPoints": 10
   },
   "madurai": {
@@ -6446,11 +6446,11 @@
    "industry": 0.945
   },
   "malabo": {
-   "industry": 0.076,
+   "industry": 0.144,
    "colonial": true
   },
   "malaga": {
-   "industry": 0.817
+   "industry": 1.548
   },
   "malaita": {
    "industry": 0.054,
@@ -6598,7 +6598,7 @@
    "colonial": true
   },
   "mataro": {
-   "industry": 0.257
+   "industry": 0.486
   },
   "matsue": {
    "industry": 0.616
@@ -6675,7 +6675,7 @@
    "airBase": 4
   },
   "melilla": {
-   "industry": 0.257
+   "industry": 0.486
   },
   "melitopol": {
    "industry": 0.3
@@ -6942,7 +6942,7 @@
    "aa": 2
   },
   "murcia": {
-   "industry": 0.484,
+   "industry": 0.918,
    "navalBase": 6
   },
   "murmansk": {
@@ -7080,7 +7080,7 @@
    "colonial": true
   },
   "navarra": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "naxcivan": {
    "industry": 0.3
@@ -7528,7 +7528,7 @@
    "industry": 0.945
   },
   "orense": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "orhei": {
    "industry": 0.114
@@ -7652,7 +7652,7 @@
    "colonial": true
   },
   "palencia": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "palermo": {
    "industry": 2.213
@@ -7665,7 +7665,7 @@
    "industry": 0.112
   },
   "palma": {
-   "industry": 0.484
+   "industry": 0.918
   },
   "palu": {
    "industry": 0.494,
@@ -8329,10 +8329,10 @@
    "colonial": true
   },
   "salamanca": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "salamanca_ii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "salekhard": {
    "industry": 0.112
@@ -8382,7 +8382,7 @@
    "colonial": true
   },
   "san_sebastian": {
-   "industry": 0.484
+   "industry": 0.918
   },
   "sand_point": {
    "industry": 0.085,
@@ -8404,7 +8404,7 @@
    "colonial": true
   },
   "santa_cruz_de_tenerife": {
-   "industry": 0.142,
+   "industry": 0.27,
    "colonial": true
   },
   "santa_fe": {
@@ -8510,7 +8510,7 @@
    "industry": 0.3
   },
   "seville": {
-   "industry": 1.302
+   "industry": 2.466
   },
   "sfax": {
    "industry": 0.32,
@@ -8714,7 +8714,7 @@
    "industry": 0.228
   },
   "soria": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "sorong": {
    "industry": 0.162,
@@ -9013,7 +9013,7 @@
    "industry": 3.621
   },
   "tangier": {
-   "industry": 0.817,
+   "industry": 1.548,
    "navalBase": 6
   },
   "tanjung_pandan": {
@@ -9040,7 +9040,7 @@
    "industry": 0.75
   },
   "tarragona": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "tashkent": {
    "industry": 1.515
@@ -9079,7 +9079,7 @@
    "industry": 0.152
   },
   "teruel": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "thargomindah": {
    "industry": 0.104
@@ -9177,10 +9177,10 @@
    "industry": 1.36
   },
   "toledo_ii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "toledo_iii": {
-   "industry": 0.095,
+   "industry": 0.18,
    "airBase": 4
   },
   "tomsk": {
@@ -9395,10 +9395,10 @@
    "industry": 0.152
   },
   "valencia_ii": {
-   "industry": 0.095
+   "industry": 0.18
   },
   "valladolid": {
-   "industry": 0.484
+   "industry": 0.918
   },
   "valparaiso": {
    "industry": 0.048,
@@ -9483,7 +9483,7 @@
    "colonial": true
   },
   "vigo": {
-   "industry": 0.484
+   "industry": 0.918
   },
   "vilyuysk": {
    "industry": 0.112
@@ -9518,7 +9518,7 @@
    "industry": 0.112
   },
   "vitoria_2": {
-   "industry": 0.484
+   "industry": 0.918
   },
   "vitsyebsk": {
    "industry": 0.562
@@ -9881,7 +9881,7 @@
    "industry": 0.945
   },
   "zaragoza": {
-   "industry": 0.817
+   "industry": 1.548
   },
   "zarzis": {
    "industry": 0.17,
@@ -14348,6 +14348,62 @@
    "type": "garrison",
    "location": "palma",
    "strength": 60
+  },
+  {
+   "owner": "SPA",
+   "name": "Guardia de Asalto (Madrid)",
+   "type": "militia",
+   "location": "toledo_iii",
+   "strength": 80
+  },
+  {
+   "owner": "SPA",
+   "name": "Guardia Civil (Madrid)",
+   "type": "garrison",
+   "location": "madrid",
+   "strength": 80
+  },
+  {
+   "owner": "SPA",
+   "name": "Guardia de Asalto (Barcelona)",
+   "type": "militia",
+   "location": "barcelona",
+   "strength": 80
+  },
+  {
+   "owner": "SPA",
+   "name": "Guardia Civil (Cataluña)",
+   "type": "garrison",
+   "location": "mataro",
+   "strength": 80
+  },
+  {
+   "owner": "SPA",
+   "name": "Guardia Civil (Andalucía)",
+   "type": "garrison",
+   "location": "seville",
+   "strength": 80
+  },
+  {
+   "owner": "SPA",
+   "name": "Guardia Civil (Castilla)",
+   "type": "garrison",
+   "location": "valladolid",
+   "strength": 80
+  },
+  {
+   "owner": "SPA",
+   "name": "Carabineros",
+   "type": "garrison",
+   "location": "valencia_ii",
+   "strength": 80
+  },
+  {
+   "owner": "SPA",
+   "name": "Requetés de Navarra",
+   "type": "militia",
+   "location": "navarra",
+   "strength": 70
   },
   {
    "owner": "SPA",

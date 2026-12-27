@@ -97,7 +97,9 @@ PLAYABLE_1936 = {"SPA"}
 # Industrin skalas om per land mot 1936 (World 1939 är kalibrerad mot 1938–39). Ungefärligt:
 # Tyskland mitt i upprustningen, Sovjet i andra femårsplanen, USA och Japan före uppgången,
 # Österrike i depressionen. Övriga länder IC_DEFAULT.
-IC_1936 = {"GER": 0.85, "SOV": 0.75, "USA": 0.85, "ENG": 0.9, "JAP": 0.8, "FRA": 1.0, "ITA": 0.95, "AUS": 0.7, "CZE": 1.05, "ALB": 0.3, "ETH": 0.4}
+# Spanien 1936: före inbördeskrigets förstörelse (1939 års värden är efter kriget); balans för att
+# sidorna ska kunna ersätta förluster (design-ai.md).
+IC_1936 = {"SPA": 1.8, "GER": 0.85, "SOV": 0.75, "USA": 0.85, "ENG": 0.9, "JAP": 0.8, "FRA": 1.0, "ITA": 0.95, "AUS": 0.7, "CZE": 1.05, "ALB": 0.3, "ETH": 0.4}
 IC_DEFAULT = 0.95
 # Teknisk nivå 1936 per område: 1936 = områdets tekniker från 1936 är klara, annars bara grunderna (1918).
 ALL_1936 = {a: 1936 for a in ["infantry", "armor", "artillery", "naval", "aircraft", "industry", "electronics", "land_doctrine", "naval_doctrine", "air_doctrine", "secret"]}
