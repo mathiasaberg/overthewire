@@ -292,7 +292,25 @@ function ownUnits(state: GameState, issuer: NationTag, ids: UnitId[]): UnitId[] 
 export function detach(state: GameState, ids: UnitId[]) {
   touch();
   const set = new Set(ids);
-  for (const a of Object.values(state.armies ?? {})) a.units = a.units.filter((u) => !set.has(u));
+  for (const a of Object.values(state.armies ?? {})) {
+    const before = a.units.length;
+    a.units = a.units.filter((u) => !set.has(u));
+    // En armé som tömts helt av en sammanslagning eller delning upphör (generalen blir ledig).
+    if (a.units.length === 0 && before > 0) delete state.armies![a.id];
+  }
+}
+
+/**
+ * Automatiskt namn för en ny armé efter storleken, som AI:ns: kår (högst 4 divisioner),
+ * armé (högst 12) eller armégrupp, med första lediga nummer, t.ex. "3rd Corps".
+ */
+export function autoArmyName(state: GameState, tag: NationTag, divisions: number): string {
+  const kind = divisions <= COMMAND_LIMIT[1] ? FORMATION[1] : divisions <= COMMAND_LIMIT[2] ? FORMATION[2] : FORMATION[3];
+  const used = new Set(Object.values(state.armies ?? {}).filter((a) => a.owner === tag).map((a) => a.name));
+  for (let n = 1; ; n++) {
+    const name = `${ORDINAL(n)} ${kind}`;
+    if (!used.has(name)) return name;
+  }
 }
 
 function ownArmy(state: GameState, issuer: NationTag, id: string): Army | string {
@@ -307,8 +325,8 @@ const cleanName = (name: string) => name.replace(/\s+/g, " ").trim().slice(0, 40
 export function createArmy(state: GameState, issuer: NationTag, name: string, unitIds: UnitId[]): string | null {
   const ids = ownUnits(state, issuer, unitIds);
   if (typeof ids === "string") return ids;
-  const n = cleanName(name);
-  if (!n) return "The army needs a name";
+  // Utan namn får armén ett automatiskt (sammanslagning i sidopanelen).
+  const n = cleanName(name) || autoArmyName(state, issuer, ids.length);
   detach(state, ids);
   state.armies ??= {};
   state.nextArmy ??= 1;

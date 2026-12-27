@@ -10,6 +10,14 @@ import { brigadeModelLabel, unitModelLabel, modelOf, nationModel, canCommand, da
   weatherAt,
   allied,
   armyOf,
+  autoArmyName,
+  availableLeaders,
+  COMMAND_LIMIT,
+  leaderArmy,
+  leaderRank,
+  rankTitle,
+  TRAIT_INFO,
+  type Army,
   isAirborne,
   freeTransports,
   DROP_READY,
@@ -239,94 +247,145 @@ function RailButton({ state, you, units, onOrder, onPickTarget }: { state: GameS
   );
 }
 
-/** Välj armé för de valda divisionerna: ingen, en befintlig eller en ny. */
-function ArmyPicker({ state, you, units, onOrder }: { state: GameState; you: NationTag; units: Unit[]; onOrder: (o: Order) => void }) {
+/** Armén de valda divisionerna utgör: alla egna valda i samma armé, och alla arméns divisioner på de valda platserna valda. */
+function selectedArmy(state: GameState, you: NationTag, units: Unit[]): { army: Army; whole: boolean } | null {
   const own = units.filter((u) => canCommand(state, you, u.owner));
-  if (own.length === 0) return null;
-  const armies = Object.values(state.armies ?? {})
-    .filter((a) => a.owner === own[0]!.owner)
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-  const ids = new Set(own.map((u) => armyOf(state, u.id)?.id ?? ""));
-  const value = ids.size === 1 ? [...ids][0]! : "__mixed";
-  const unitIds = own.map((u) => u.id);
-  const change = (v: string) => {
-    if (v === "__new") {
-      const used = new Set(armies.map((a) => a.name));
-      let n = armies.length + 1;
-      while (used.has(`Army ${n}`)) n++;
-      onOrder({ type: "createArmy", name: `Army ${n}`, unitIds });
-    } else if (v === "") onOrder({ type: "removeFromArmy", unitIds });
-    else if (v !== "__mixed") onOrder({ type: "addToArmy", armyId: v, unitIds });
-  };
-  return (
-    <label className="armypicker" title="Group divisions into armies and give them a general in the Armies window (O)">
-      <span>Army</span>
-      <select value={value} onChange={(e) => change(e.target.value)}>
-        {value === "__mixed" && <option value="__mixed">Several armies</option>}
-        <option value="">No army</option>
-        {armies.map((a) => (
-          <option key={a.id} value={a.id}>
-            {a.name}
-            {a.leader && state.leaders?.[a.leader] ? ` – ${state.leaders[a.leader]!.name}` : ""}
-          </option>
-        ))}
-        <option value="__new">+ New army</option>
-      </select>
-    </label>
-  );
+  if (own.length === 0 || own.length !== units.length) return null;
+  const a = armyOf(state, own[0]!.id);
+  if (!a || own.some((u) => armyOf(state, u.id)?.id !== a.id)) return null;
+  const locs = new Set(own.map((u) => u.location));
+  const here = a.units.filter((id) => state.units[id] && locs.has(state.units[id]!.location));
+  return { army: a, whole: here.length === own.length };
 }
 
 /**
- * Arméhantering som HoI2:s merge/split: slå ihop de valda divisionerna till en armé (den som
- * flest av dem redan tillhör, annars en ny), dela av de valda till en ny armé, eller välj hela
- * armén för den valda divisionen.
+ * Armén som en enhet (som HoI2): namn, befälhavare med val, befälsgräns och bonus, och
+ * hantering – slå ihop de valda, dela av de valda eller upplös armén.
  */
-function ArmyActions({ state, you, units, onOrder, onSelectMany }: { state: GameState; you: NationTag; units: Unit[]; onOrder: (o: Order) => void; onSelectMany?: (ids: UnitId[]) => void }) {
+function ArmyBlock({ state, you, units, onOrder, onSelectMany }: { state: GameState; you: NationTag; units: Unit[]; onOrder: (o: Order) => void; onSelectMany?: (ids: UnitId[]) => void }) {
+  const [renaming, setRenaming] = useState<string | null>(null);
   const own = units.filter((u) => canCommand(state, you, u.owner));
   if (own.length === 0) return null;
-  const armies = Object.values(state.armies ?? {}).filter((a) => a.owner === own[0]!.owner);
-  const count = new Map<string, number>();
+  const sel = selectedArmy(state, you, units);
+  const unitIds = own.map((u) => u.id);
+  // Merge: flera valda som inte redan är en och samma armé. Den största armén bland dem tar emot resten.
+  const groups = new Map<string, number>();
   for (const u of own) {
     const a = armyOf(state, u.id)?.id ?? "";
-    count.set(a, (count.get(a) ?? 0) + 1);
+    groups.set(a, (groups.get(a) ?? 0) + 1);
   }
-  const newName = () => {
-    const used = new Set(armies.map((a) => a.name));
-    let n = armies.length + 1;
-    while (used.has(`Army ${n}`)) n++;
-    return `Army ${n}`;
-  };
-  const unitIds = own.map((u) => u.id);
-  // Merge: fler än en grupp (olika arméer eller några utan armé).
-  const canMerge = own.length > 1 && count.size > 1;
-  const target = [...count].filter(([a]) => a).sort((a, b) => b[1] - a[1])[0]?.[0];
-  // Split: alla valda i samma armé, men inte hela armén.
-  const only = count.size === 1 ? [...count.keys()][0]! : "";
-  const army = only ? state.armies?.[only] : undefined;
-  const canSplit = !!army && own.length < army.units.filter((id) => state.units[id]).length;
-  const whole = own.length === 1 ? armyOf(state, own[0]!.id) : undefined;
-  if (!canMerge && !canSplit && !whole) return null;
-  return (
-    <div className="sideactions armyactions">
-      {canMerge && (
+  const canMerge = own.length > 1 && (groups.size > 1 || groups.has(""));
+  const target = [...groups].filter(([a]) => a).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
+  const targetArmy = target ? state.armies?.[target] : undefined;
+  const merge = canMerge && (
+    <button
+      className="small"
+      title={targetArmy ? `Put all selected divisions in ${targetArmy.name}` : `Merge the selected divisions into a new ${autoArmyName(state, own[0]!.owner, own.length).replace(/^\S+ /, "").toLowerCase()} – it gets a name automatically`}
+      onClick={() => (targetArmy ? onOrder({ type: "addToArmy", armyId: targetArmy.id, unitIds }) : onOrder({ type: "createArmy", name: "", unitIds }))}
+    >
+      {targetArmy ? `Merge into ${targetArmy.name}` : "Merge"}
+    </button>
+  );
+  if (!sel) return merge ? <div className="sideactions armyactions">{merge}</div> : null;
+
+  const a = sel.army;
+  const all = a.units.filter((id) => state.units[id]);
+  const l = a.leader ? state.leaders?.[a.leader] : undefined;
+  const limit = l ? COMMAND_LIMIT[leaderRank(state, l)] : null;
+  const bonus = l ? Math.round(5 * l.skill * Math.min(1, (limit ?? 1) / Math.max(1, all.length))) : 0;
+  const generals = availableLeaders(state, a.owner);
+  const elsewhere = all.length - own.length;
+  if (!sel.whole) {
+    // En del av armén vald: dela av, eller välj hela armén igen.
+    return (
+      <div className="sideactions armyactions">
+        <span className="armypart">
+          Part of <strong>{a.name}</strong>
+        </span>
+        {onSelectMany && (
+          <button className="small" onClick={() => onSelectMany(all)} title={`Select all ${all.length} divisions of ${a.name}`}>
+            Select army
+          </button>
+        )}
         <button
           className="small"
-          title={target ? `Put all selected divisions in ${state.armies?.[target]?.name}` : "Form a new army of the selected divisions"}
-          onClick={() => (target ? onOrder({ type: "addToArmy", armyId: target, unitIds }) : onOrder({ type: "createArmy", name: newName(), unitIds }))}
+          title={own.length > 1 ? `Detach the selected divisions from ${a.name} as a new formation` : `Detach the division from ${a.name}`}
+          onClick={() => onOrder(own.length > 1 ? { type: "createArmy", name: "", unitIds } : { type: "removeFromArmy", unitIds })}
         >
-          Merge{target ? ` into ${state.armies?.[target]?.name}` : " into new army"}
+          Split off
         </button>
+      </div>
+    );
+  }
+  return (
+    <div className="armyblock" style={{ borderLeftColor: state.nations[a.owner]?.color ?? "#777" }}>
+      <div className="armyblockhead">
+        {renaming !== null ? (
+          <input
+            className="armyname"
+            autoFocus
+            value={renaming}
+            maxLength={40}
+            onChange={(e) => setRenaming(e.target.value)}
+            onBlur={() => {
+              if (renaming.trim() && renaming !== a.name) onOrder({ type: "renameArmy", armyId: a.id, name: renaming });
+              setRenaming(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+              if (e.key === "Escape") setRenaming(null);
+            }}
+          />
+        ) : (
+          <strong className="armyblockname" onClick={() => setRenaming(a.name)} title="Click to rename">
+            {a.name} <span className="pencil">✎</span>
+          </strong>
+        )}
+        <span className={limit !== null && all.length > limit ? "warn" : "dim"} title={limit !== null ? `The commander leads up to ${limit} divisions at full effect` : "No commander"}>
+          {all.length} div{limit !== null ? ` / ${limit}` : ""}
+        </span>
+      </div>
+      {l ? (
+        <div className="armycommander" title={l.traits.map((t) => `${TRAIT_INFO[t].name}: ${TRAIT_INFO[t].text}`).join("\n") || undefined}>
+          <span>{rankTitle(state, l)}</span> <strong>{l.name}</strong> <span className="stars">{"★".repeat(l.skill)}<span className="dim">{"★".repeat(5 - l.skill)}</span></span>
+          <span className="good"> +{bonus}%</span>
+          {l.traits.length > 0 && <div className="dim">{l.traits.map((t) => TRAIT_INFO[t].name).join(", ")}</div>}
+        </div>
+      ) : (
+        <div className="armycommander dim">No commander – the army fights without a general's bonus.</div>
       )}
-      {canSplit && (
-        <button className="small" title={`Detach the selected divisions from ${army!.name} as a new army`} onClick={() => onOrder({ type: "createArmy", name: newName(), unitIds })}>
-          Split off as new army
+      <label className="armypicker" style={{ padding: 0 }}>
+        <span>Commander</span>
+        <select value={l?.id ?? ""} onChange={(e) => onOrder({ type: "setArmyLeader", armyId: a.id, leaderId: e.target.value || null })}>
+          <option value="">No commander</option>
+          {generals.map((g) => {
+            const busy = leaderArmy(state, g.id);
+            return (
+              <option key={g.id} value={g.id}>
+                {g.name} – {rankTitle(state, g)}, {"★".repeat(g.skill)}
+                {busy && busy.id !== a.id ? ` (leads ${busy.name})` : ""}
+              </option>
+            );
+          })}
+        </select>
+      </label>
+      {elsewhere > 0 && (
+        <p className="sidenote">
+          {elsewhere} more {elsewhere === 1 ? "division" : "divisions"} of this army elsewhere.{" "}
+          {onSelectMany && (
+            <button className="linkbtn" onClick={() => onSelectMany(all)}>
+              Select all
+            </button>
+          )}
+        </p>
+      )}
+      <div className="armyactions">
+        {merge}
+        <button className="small" onClick={() => onOrder({ type: "disbandArmy", armyId: a.id })} title="Dissolve the army: the divisions stay where they are, without army or commander">
+          Dissolve
         </button>
-      )}
-      {whole && onSelectMany && (
-        <button className="small" title={`Select all divisions of ${whole.name}`} onClick={() => onSelectMany(whole.units.filter((id) => state.units[id]))}>
-          Select {whole.name}
-        </button>
-      )}
+      </div>
+      <p className="sidenote">The army moves as one: every step together, at the pace of its slowest division. Pick a division in the list to split it off.</p>
     </div>
   );
 }
@@ -448,16 +507,18 @@ export function UnitPanel({
   const where = locations.length === 1 ? state.provinces[locations[0]!]?.name : `${locations.length} provinces`;
   // Främmande trupper (varken egna eller allierades): bara typ och antal.
   const foreign = units.length > 0 && units.every((u) => !knownTo(state, you, u.owner, u.seen));
+  const armySelected = selectedArmy(state, you, units);
+  const armySel = armySelected?.whole ? armySelected.army : undefined;
 
   return (
-    <aside className={`sidepanel ${open ? "" : "collapsed"}`} aria-label="Selected units">
+    <aside className={`sidepanel ${open ? "" : "collapsed"} ${armySel ? "armyselected" : ""}`} aria-label="Selected units">
       <div className="sidehead">
         <button className="collapse" onClick={() => onOpen(!open)} aria-label={open ? "Collapse panel" : "Expand panel"} title={open ? "Collapse" : "Expand"}>
           {open ? "▾" : "▴"}
         </button>
         <div className="sidetitle" onClick={() => onOpen(!open)}>
-          <strong>{single && !foreign ? single.name : `${units.length} ${units.length === 1 ? "division" : "divisions"}`}</strong>
-          <span>{where}</span>
+          <strong>{armySel ? armySel.name : single && !foreign ? single.name : `${units.length} ${units.length === 1 ? "division" : "divisions"}`}</strong>
+          <span>{armySel ? `${armySel.leader && state.leaders?.[armySel.leader] ? state.leaders[armySel.leader]!.name : "No commander"} · ${units.length} ${units.length === 1 ? "division" : "divisions"} · ${where}` : where}</span>
         </div>
         <button onClick={onDeselect} title="Deselect (Esc)" aria-label="Deselect">
           ✕
@@ -475,10 +536,9 @@ export function UnitPanel({
         <RailButton state={state} you={you} units={units} onOrder={onOrder} onPickTarget={onPickTarget} />
       </div>
       {onArrival && arrival && units.some((u) => canCommand(state, you, u.owner)) && (
-        <ArrivalPicker state={state} arrival={arrival} several={units.filter((u) => canCommand(state, you, u.owner)).length > 1} onChange={onArrival} />
+        <ArrivalPicker state={state} arrival={arrival} several={!armySel && units.filter((u) => canCommand(state, you, u.owner)).length > 1} onChange={onArrival} />
       )}
-      <ArmyPicker state={state} you={you} units={units} onOrder={onOrder} />
-      <ArmyActions state={state} you={you} units={units} onOrder={onOrder} onSelectMany={onSelectMany} />
+      <ArmyBlock state={state} you={you} units={units} onOrder={onOrder} onSelectMany={onSelectMany} />
       <LendPicker state={state} you={you} units={units} onOrder={onOrder} />
       {/* Fälld panel (bara på smal skärm) döljer innehållet med CSS. */}
       <div className="sidebody">

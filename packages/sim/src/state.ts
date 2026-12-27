@@ -230,6 +230,8 @@ export interface Unit {
   airdrop?: { wing: string; target: ProvinceId; arriveTick: number };
   /** Samordnad ankomst: divisionen står kvar med sin marschorder till denna tick. */
   waitUntil?: number;
+  /** Marschgrupp (en armé som går som en enhet): gruppen tar varje steg samtidigt, i den långsammastes takt. */
+  group?: string;
   /** Strategisk omgruppering: väntar på tåg eller lastar (departTick satt) för resan till `to`. */
   rail?: { to: ProvinceId; queued: number; departTick?: number };
   /** Expeditionsstyrka: divisionen är utlånad av denna nation (ägaren styr och försörjer den; cooperation.ts). */
@@ -1140,6 +1142,8 @@ export interface GameState {
   airCommands?: Record<string, AirCommand>;
   nextArmy?: number;
   nextAirCommand?: number;
+  /** Nästa id för en marschgrupp (orders.ts moveGroup). */
+  nextMoveGroup?: number;
   /** Frågor om befälhavare som väntar på svar (command.ts). */
   commandCrises?: CommandCrisis[];
   nextCrisis?: number;

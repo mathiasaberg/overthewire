@@ -11,6 +11,7 @@ import { economyView, initPublicBuildings, knownBuildingsAt, rememberBuildings, 
 import { hasAccess } from "../src/diplomacy.js";
 import {
   admiralFire,
+  autoArmyName,
   aiChoice,
   breakoutFactor,
   gainXp,
@@ -1535,8 +1536,43 @@ describe("arméer och generaler", () => {
     expect(armyOf(s, "g2")?.name).toBe("2. Armee");
     applyOrder(s, "GER", { type: "removeFromArmy", unitIds: ["g1"] });
     expect(armyOf(s, "g1")).toBeUndefined();
-    expect(applyOrder(s, "GER", { type: "disbandArmy", armyId: id }).ok).toBe(true);
-    expect(Object.keys(s.armies!)).toHaveLength(1);
+    expect(s.armies![id]).toBeUndefined(); // tom armé upphör
+    const second = armyOf(s, "g2")!.id;
+    expect(applyOrder(s, "GER", { type: "disbandArmy", armyId: second }).ok).toBe(true);
+    expect(Object.keys(s.armies!)).toHaveLength(0);
+    // Sammanslagning utan namn ger ett automatiskt efter storleken.
+    expect(applyOrder(s, "GER", { type: "createArmy", name: "", unitIds: ["g1", "g2", "g3"] }).ok).toBe(true);
+    expect(armyOf(s, "g1")?.name).toBe("1st Corps");
+    expect(autoArmyName(s, "GER", 3)).toBe("2nd Corps");
+    expect(autoArmyName(s, "GER", 8)).toBe("1st Army");
+  });
+
+  it("en armé går som en enhet: samma väg, varje steg samtidigt i den långsammastes takt", () => {
+    const s = withLeaders();
+    s.unitTypes.slow = { ...s.unitTypes.infantry!, speed: (s.unitTypes.infantry!.speed ?? 4) / 2 };
+    const fast = addUnit(s, "g1", "GER", "a");
+    const slow = addUnit(s, "g2", "GER", "a");
+    slow.type = "slow";
+    expect(applyOrder(s, "GER", { type: "moveGroup", unitIds: ["g1", "g2"], target: "c" }).ok).toBe(true);
+    expect(fast.group).toBeDefined();
+    expect(fast.group).toBe(slow.group);
+    expect(fast.path).toEqual(slow.path);
+    let fastMoved = -1;
+    let slowMoved = -1;
+    for (let h = 1; h < 400 && slowMoved < 0; h++) {
+      run(s, 1);
+      if (fastMoved < 0 && fast.location !== "a") fastMoved = h;
+      if (slowMoved < 0 && slow.location !== "a") slowMoved = h;
+    }
+    expect(fastMoved).toBeGreaterThan(0);
+    expect(fastMoved).toBe(slowMoved); // första steget samtidigt
+    for (let h = 0; h < 2000 && (fast.path.length || slow.path.length); h++) run(s, 1);
+    expect(fast.location).toBe("c");
+    expect(slow.location).toBe("c");
+    expect(fast.group).toBeUndefined(); // framme: gruppen upphör
+    // Divisioner från olika provinser kan inte gå som en grupp.
+    fast.location = "b";
+    expect(applyOrder(s, "GER", { type: "moveGroup", unitIds: ["g1", "g2"], target: "a" }).ok).toBe(false);
   });
 
   it("generaler: bara egna och tillgängliga, och en general leder en armé åt gången", () => {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { canCommand,
+import { canCommand, armyOf,
   airCover,
   allied,
   atWar,
@@ -951,7 +951,26 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           setArrivalNote(`!${who} arrive by ${when} – ${late.length === 1 ? "it leaves" : "they leave"} at once (the last arrives ${tickLabel(st, latest)}).`);
         }
       }
-      for (const id of sel) onOrder({ type: "move", unitId: id, target, ...(arriveTick !== undefined ? { arriveTick } : {}) });
+      // Divisioner i samma armé och provins går som en enhet (moveGroup), i den långsammastes takt.
+      const groups = new Map<string, string[]>();
+      const single: string[] = [];
+      for (const id of sel) {
+        const u = st.units[id];
+        const army = u && u.owner === me ? armyOf(st, id) : undefined;
+        if (!u || !army) {
+          single.push(id);
+          continue;
+        }
+        const key = `${army.id}|${u.location}`;
+        const g = groups.get(key);
+        if (g) g.push(id);
+        else groups.set(key, [id]);
+      }
+      for (const ids of groups.values()) {
+        if (ids.length > 1) onOrder({ type: "moveGroup", unitIds: ids, target, ...(arriveTick !== undefined ? { arriveTick } : {}) });
+        else single.push(ids[0]!);
+      }
+      for (const id of single) onOrder({ type: "move", unitId: id, target, ...(arriveTick !== undefined ? { arriveTick } : {}) });
       setMoveMode(false);
     },
     [onOrder, requestDraw],

@@ -177,11 +177,25 @@ export function step(state: GameState): SimEvent[] {
     else m.delete(tag);
   };
   for (const u of Object.values(state.units)) addOccupant(u.location, u.owner, 1);
+  // Marschgrupper (arméer som går som en enhet): varje steg tar så lång tid som för den långsammaste
+  // i gruppen som står på samma plats och ska till samma provins.
+  const groupHours = new Map<string, number>();
+  for (const u of Object.values(state.units)) {
+    if (!u.group || u.path.length === 0) continue;
+    const from = state.provinces[u.location];
+    const to = state.provinces[u.path[0]!];
+    if (!from || !to || !state.unitTypes[u.type]) continue;
+    const key = `${u.group}|${u.location}|${u.path[0]}`;
+    groupHours.set(key, Math.max(groupHours.get(key) ?? 0, stepHours(state, u, from, to) ?? 1));
+  }
   for (const id of Object.keys(state.units).sort()) {
     const unit = state.units[id];
     if (!unit || unit.landing) continue; // landstigning sköts av processLandings
     const next = unit.path[0];
-    if (next === undefined) continue;
+    if (next === undefined) {
+      if (unit.group) delete unit.group;
+      continue;
+    }
     // Samordnad ankomst: väntar på sin avfärd.
     if (unit.waitUntil !== undefined) {
       if (state.tick < unit.waitUntil) continue;
@@ -201,13 +215,15 @@ export function step(state: GameState): SimEvent[] {
     if (blocked) continue;
 
     unit.progress += 1;
-    if (unit.progress < (stepHours(state, unit, from, target) ?? 1)) continue;
+    const need = unit.group ? groupHours.get(`${unit.group}|${unit.location}|${next}`) : undefined;
+    if (unit.progress < (need ?? stepHours(state, unit, from, target) ?? 1)) continue;
 
     addOccupant(unit.location, unit.owner, -1);
     addOccupant(next, unit.owner, 1);
     unit.location = next;
     unit.path.shift();
     unit.progress = 0;
+    if (unit.path.length === 0) delete unit.group;
     events.push({ type: "unitMoved", unitId: id, from: from.id, to: next });
     captureIfHostile(state, unit.owner, target, events);
   }

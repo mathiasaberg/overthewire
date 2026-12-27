@@ -62,7 +62,7 @@ Se `plan/design-logistik.md`, `packages/sim/src/railway.ts` och `packages/sim/sr
 | Kartlägen | Små ikoner under minikartan (politisk, försörjning, råvaror, fraktioner, sjö, väder, flyg); kortkommandona gäller som förut | Samma |
 | Paneler: produktion, handel, forskning, diplomati | P, T, F, N, eller menyraden överst | Menyraden överst |
 | Divisionens stridsvärden | I (eller ⓘ på enheten) | ⓘ på enheten |
-| Arméer och generaler | O, eller Armies i menyraden; Army-väljaren i sidopanelen; **Merge**, **Split off as new army** och **Select army** (som HoI2) | Samma |
+| Arméer och generaler | O, eller Armies i menyraden. I sidopanelen (som HoI2): **Merge** slår ihop de valda divisionerna till en armé med automatiskt namn efter storleken (*1st Corps*, *2nd Army*, *1st Army Group*) eller in i den största valda armén; är en hel armé vald visas den som en enhet med namn (klicka för att byta), befälhavare med val, befälsgräns och bonus, och **Dissolve**; väljer man en division i listan kommer **Split off** och **Select army**. En armé som töms upphör. En armé går som en enhet: divisionerna i samma provins följer samma väg och tar varje steg samtidigt, i den långsammastes takt | Samma |
 | Välj en division ur stapeln | Klick i sidopanelens lista (shift = lägg till/ta bort) | Tryck i listan (lägger till/tar bort) |
 | Bläddra i stapeln | Klicka på en vald stapel igen (hela stapeln → en division i taget → hela stapeln), Tab / Shift+Tab | – |
 

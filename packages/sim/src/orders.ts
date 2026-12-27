@@ -24,7 +24,7 @@ import { setRallyPoint } from "./production.js";
 import { giveBlueprint, lendUnits, recallUnits, releaseControl, takeControl } from "./cooperation.js";
 import { prioritizeResearch, queueResearch, unqueueResearch } from "./research.js";
 import { chooseEventOption } from "./events.js";
-import { findPath, pathHours } from "./pathfinding.js";
+import { findPath, pathHours, stepHours } from "./pathfinding.js";
 import { proposePeace, respondPeace } from "./peace.js";
 import { consumerBlocker, setConsumerShare } from "./dissent.js";
 import { movePolicy, policyBlocker } from "./policy.js";
@@ -34,11 +34,13 @@ import { createAirCommand, disbandAirCommand, renameAirCommand, setAirCommander,
 import { cancelProduction, economyOf, prioritizeProduction, queueBrigade, queueBuilding, queueProduction, setSupplyTarget } from "./production.js";
 import { setMobilization } from "./manpower.js";
 import { cancelTrade, proposeTrade, TRADE_PRICE } from "./trade.js";
-import type { AirMissionType, BuildingKind, CrisisOption, FleetMission, GameState, MobilizationLaw, NationTag, PolicySlider, ProvinceId, Resource, UnitId } from "./state.js";
+import type { AirMissionType, BuildingKind, CrisisOption, FleetMission, GameState, MobilizationLaw, NationTag, PolicySlider, ProvinceId, Resource, Unit, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
 export type Order =
   | { type: "move"; unitId: UnitId; target: ProvinceId; /** Samordnad ankomst: tick då enheten ska nå målet. */ arriveTick?: number }
+  /** En armé (divisioner i samma provins) går som en enhet: samma väg, varje steg samtidigt i den långsammastes takt. */
+  | { type: "moveGroup"; unitIds: UnitId[]; target: ProvinceId; arriveTick?: number }
   | { type: "halt"; unitId: UnitId }
   | { type: "railMove"; unitId: UnitId; target: ProvinceId }
   | { type: "setRallyPoint"; province: ProvinceId | null }
@@ -121,7 +123,7 @@ export type OrderResult = { ok: true; events?: SimEvent[] } | { ok: false; reaso
  */
 /** Militära ordrar (divisioner, arméer, flottor, flyg) som kan ges under militär kontroll. */
 const MILITARY_ORDERS = new Set<Order["type"]>([
-  "move", "halt", "railMove", "paradrop", "createArmy", "renameArmy", "disbandArmy", "addToArmy", "removeFromArmy", "setArmyLeader",
+  "move", "moveGroup", "halt", "railMove", "paradrop", "createArmy", "renameArmy", "disbandArmy", "addToArmy", "removeFromArmy", "setArmyLeader",
   "moveFleet", "haltFleet", "setFleetMission", "renameFleet", "mergeFleets", "splitFleet", "embark", "disembark",
   "rebaseWing", "renameWing", "airMission", "recallWing",
 ]);
@@ -391,6 +393,11 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
     return err ? { ok: false, reason: err } : { ok: true, events };
   }
 
+  if (order.type === "moveGroup") {
+    const err = moveGroup(state, issuer, order.unitIds, order.target, order.arriveTick);
+    return err ? { ok: false, reason: err } : { ok: true };
+  }
+
   const unit = state.units[order.unitId];
   if (!unit) return { ok: false, reason: "Unknown unit" };
   if (unit.owner !== issuer) return { ok: false, reason: "That unit is not yours" };
@@ -400,12 +407,14 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
       unit.airdrop = undefined; // avbryter ett fallskärmshopp som inte hunnit iväg
       delete unit.rail; // avbryter en strategisk omgruppering som inte hunnit rulla iväg
       unit.waitUntil = undefined;
+      delete unit.group;
       unit.path = [];
       unit.progress = 0;
       return { ok: true };
     case "move": {
       if (unit.airdrop) return { ok: false, reason: "The division is boarding transport planes (halt to cancel the drop)" };
       delete unit.rail; // en vanlig marschorder ersätter en omgruppering som inte rullat iväg
+      delete unit.group;
       const path = findPath(state, unit, order.target);
       if (!path) return { ok: false, reason: "No route there" };
       // Samordnad ankomst: vänta med avfärden så att enheten når fram vid arriveTick.
@@ -422,4 +431,52 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
 /** Byteshandelns betalning i en handelsorder, om den finns. */
 function barterOf(o: { payResource?: Resource; payAmount?: number }): { resource: Resource; amount: number } | undefined {
   return o.payResource && o.payAmount ? { resource: o.payResource, amount: o.payAmount } : undefined;
+}
+
+/**
+ * Marschorder för en armé som går som en enhet (HoI2): alla divisioner (i samma provins) får den
+ * långsammastes väg och tar varje steg samtidigt (tick.ts väntar på den långsammaste i gruppen).
+ */
+export function moveGroup(state: GameState, issuer: NationTag, unitIds: UnitId[], target: ProvinceId, arriveTick?: number): string | null {
+  const units = unitIds.map((id) => state.units[id]).filter((u): u is NonNullable<typeof u> => !!u);
+  if (units.length === 0) return "Unknown unit";
+  if (units.some((u) => u.owner !== issuer)) return "That unit is not yours";
+  if (units.some((u) => u.airdrop)) return "A division is boarding transport planes (halt to cancel the drop)";
+  if (new Set(units.map((u) => u.location)).size > 1) return "An army moves together only from one province";
+  // Den långsammastes väg (längst restid till målet).
+  let path: ProvinceId[] | null = null;
+  let hours = -1;
+  for (const u of units) {
+    const p = findPath(state, u, target);
+    if (!p) return `${u.name} has no route there`;
+    const h = groupPathHours(state, units, p);
+    if (h > hours) {
+      hours = h;
+      path = p;
+    }
+  }
+  state.nextMoveGroup ??= 1;
+  const group = `g${state.nextMoveGroup++}`;
+  const wait = arriveTick !== undefined && arriveTick - state.tick > hours ? arriveTick - Math.ceil(hours) : undefined;
+  for (const u of units) {
+    delete u.rail;
+    u.path = [...path!];
+    u.progress = 0;
+    u.group = group;
+    u.waitUntil = wait;
+  }
+  return null;
+}
+
+/** Restiden längs en väg när varje steg tar så lång tid som för den långsammaste i gruppen. */
+function groupPathHours(state: GameState, units: Unit[], path: ProvinceId[]): number {
+  let h = 0;
+  let from = state.provinces[units[0]!.location];
+  for (const pid of path) {
+    const to = state.provinces[pid];
+    if (!from || !to) break;
+    h += Math.max(...units.map((u) => stepHours(state, u, from!, to) ?? 0));
+    from = to;
+  }
+  return h;
 }
