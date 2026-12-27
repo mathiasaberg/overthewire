@@ -141,10 +141,16 @@ export function aiAcceptsPeace(state: GameState, t: PeaceTerms): boolean {
 }
 
 /** Kontrollerar villkoren. Returnerar ett felmeddelande (engelska, visas för spelaren) eller null. */
+/** Ett inbördeskrig (events: civil_war) avgörs på slagfältet: ingen fred, bara kapitulation. */
+export function inCivilWar(state: GameState, a: NationTag, b: NationTag): boolean {
+  return !!state.civilWars?.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+}
+
 export function validatePeace(state: GameState, t: PeaceTerms): string | null {
   if (t.from === t.to) return "You cannot make peace with yourself";
   if (!state.nations[t.to] || state.capitulated.includes(t.to)) return "Unknown nation";
   if (!atWar(state, t.from, t.to)) return "You are not at war with that nation";
+  if (inCivilWar(state, t.from, t.to)) return "A civil war ends only when one side is defeated";
   const seen = new Set<string>();
   for (const id of [...t.demands, ...t.concessions]) {
     if (seen.has(id)) return "A province is listed twice";
@@ -259,7 +265,7 @@ export function runAIPeace(state: GameState, events: SimEvent[]) {
   for (const [a, b] of [...state.wars]) {
     for (const [from, to] of [[a, b], [b, a]] as const) {
       if (state.humanNations.includes(from) || state.capitulated.includes(from) || state.capitulated.includes(to)) continue;
-      if (!atWar(state, from, to) || warDays(state, from, to) < AI_PEACE_MIN_DAYS) continue;
+      if (!atWar(state, from, to) || warDays(state, from, to) < AI_PEACE_MIN_DAYS || inCivilWar(state, from, to)) continue;
       const key = `${from}>${to}`;
       if (state.peaceCooldowns[key] !== undefined && state.tick < state.peaceCooldowns[key]!) continue;
       if (state.peaceOffers.some((o) => (o.from === from && o.to === to) || (o.from === to && o.to === from))) continue;

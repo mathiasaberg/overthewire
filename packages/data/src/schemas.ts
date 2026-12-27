@@ -450,6 +450,19 @@ export const ScenarioSchema = z.object({
   aiHold: z
     .array(z.object({ nation: tag, against: tag, firm: z.boolean().optional(), defensive: z.boolean().optional() }).strict())
     .default([]),
+  /** Nationsmodifierare vid start (modifiers.ts), t.ex. Röda armén efter utrensningarna i World 1939. */
+  modifiers: z
+    .array(
+      z.object({
+        nation: tag,
+        key: z.enum(["landCombat", "orgRecovery", "industry", "research", "manpower", "buildCost", "consumerDemand"]),
+        amount: z.number().min(-0.9).max(1),
+        days: z.number().min(1).max(3650),
+        fade: z.boolean().optional(),
+        name: z.string(),
+      }).strict(),
+    )
+    .default([]),
   /** Lydstater vid start: lydstat → herre (puppets.ts), t.ex. Manchukuo under Japan. */
   puppets: z.record(tag, tag).default({}),
   /** Upprustning i fred för AI (rearmament.ts): mål för divisioner och flygflottiljer vid ett datum. */
@@ -537,6 +550,7 @@ export const EffectSchema = z.union([
   z.object({ lend_lease: z.object({ from: etag, to: etag, share: z.number().min(0).max(0.5) }).strict() }).strict(),
   z.object({ transfer_ships: z.object({ from: etag, to: etag, type: z.string(), count: z.number().int().min(1).max(50) }).strict() }).strict(),
   z.object({ make_puppet: z.object({ nation: etag, master: etag }).strict() }).strict(),
+  z.object({ ai_focus: z.object({ nation: etag, against: etag }).strict() }).strict(),
   z.object({ organise_evacuation: z.object({ nation: etag, speed: z.number().min(1).max(2) }).strict() }).strict(),
   z.object({ research_bonus: z.object({ nation: etag, area: TechAreaSchema, amount: z.number().min(-1).max(1) }).strict() }).strict(),
   z.object({ share_techs: z.object({ from: etag, to: etag, techs: z.array(z.string()).optional(), area: TechAreaSchema.optional() }).strict() }).strict(),
@@ -572,7 +586,7 @@ export const EffectSchema = z.union([
   z.object({ relations: z.object({ a: etag, b: etag, amount: z.number() }) }).strict(),
   z.object({ transfer_provinces: z.object({ provinces: z.array(provinceId).min(1), to: etag }) }).strict(),
   z.object({ release_nation: z.object({ nation: etag, provinces: z.array(provinceId).min(1) }) }).strict(),
-  z.object({ civil_war: z.object({ rebel: etag, from: etag, provinces: z.array(provinceId).min(1), units: z.number().min(0).max(1).optional() }) }).strict(),
+  z.object({ civil_war: z.object({ rebel: etag, from: etag, provinces: z.array(provinceId).min(1), units: z.number().min(0).max(1).optional(), loyal_strength: z.number().min(0.1).max(1).optional() }) }).strict(),
   z.object({ create_faction: z.object({ id: z.string().regex(/^[a-z_]+$/), name: z.string(), leader: etag, members: z.array(etag).optional(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional() }) }).strict(),
   z.object({ expeditionary: z.object({ from: etag, to: etag, divisions: z.number().int().min(1).max(20), types: z.array(z.string()).optional() }) }).strict(),
   z

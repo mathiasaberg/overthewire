@@ -562,7 +562,8 @@ export type Effect =
    * Inbördeskrig: den vilande nationen `rebel` tar provinserna och en andel (`units`, 0–1) av
    * `from`s förband i dem, och de två hamnar i krig.
    */
-  | { civil_war: { rebel: NationTag; from: NationTag; provinces: ProvinceId[]; units?: number } }
+  /** loyal_strength: den gamla statens förband som stannar kvar får så här stor del av sin styrka (armén splittras). */
+  | { civil_war: { rebel: NationTag; from: NationTag; provinces: ProvinceId[]; units?: number; loyal_strength?: number } }
   | { create_faction: { id: string; name: string; leader: NationTag; members?: NationTag[]; color?: string } }
   /** Frivilliga: `divisions` förband (helst av typerna) från `from` skickas till `to` (Condorlegionen). */
   | { expeditionary: { from: NationTag; to: NationTag; divisions: number; types?: string[] } }
@@ -598,6 +599,8 @@ export type Effect =
   /** Fartyg av en typ (t.ex. 50 jagare) går från en nation till en annan som en ny flotta. */
   | { transfer_ships: { from: NationTag; to: NationTag; type: string; count: number } }
   | { make_puppet: { nation: NationTag; master: NationTag } }
+  /** AI-uppmarsch: nationens AI behandlar gränsen mot `against` som en front redan i fred (ai.ts). */
+  | { ai_focus: { nation: NationTag; against: NationTag } }
   /** Ett evakueringsråd (Sovjet 1941): organisationen gör evakueringen snabbare (evacuation.ts). */
   | { organise_evacuation: { nation: NationTag; speed: number } }
   /** Forskningsbonus för ett område (andel, läggs till nationens). */
@@ -1258,6 +1261,10 @@ export interface GameState {
   firedEvents: Record<string, number>;
   /** Valet i varje avgjort event: "eventId:nation" → alternativ (villkoret event_option). */
   eventChoices?: Record<string, string>;
+  /** AI-uppmarsch mot en nation man ännu inte är i krig med (events: ai_focus; ai.ts). */
+  aiFocus?: { nation: NationTag; against: NationTag }[];
+  /** Inbördeskrig (rebell, gammal stat): slutar bara med kapitulation (peace.ts). */
+  civilWars?: [NationTag, NationTag][];
   /** Handelsstopp (trade.ts). */
   embargoes?: { from: NationTag; to: NationTag; resources?: Resource[] }[];
   /** Lån och arrende (trade.ts): andel av givarens IC per dag. */

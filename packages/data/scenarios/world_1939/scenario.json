@@ -21269,5 +21269,23 @@
    "type": "fighter",
    "base": "lisbon"
   }
+ ],
+ "modifiers": [
+  {
+   "nation": "SOV",
+   "key": "landCombat",
+   "amount": -0.15,
+   "days": 1000,
+   "fade": true,
+   "name": "The Red Army after the purges"
+  },
+  {
+   "nation": "SOV",
+   "key": "orgRecovery",
+   "amount": -0.2,
+   "days": 1000,
+   "fade": true,
+   "name": "The Red Army after the purges"
+  }
  ]
 }

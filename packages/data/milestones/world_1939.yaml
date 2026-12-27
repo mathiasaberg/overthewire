@@ -1,0 +1,25 @@
+# Historiska hållpunkter för World 1939 (plan/design-ai.md § 2): provkörningar med bara AI mäts mot
+# dem efter varje AI-steg, så att balansen justeras löpande. Fönstren är generösa – målet är ett
+# rimligt förlopp, inte en repris. Kör: pnpm --filter @otw/data milestones world_1939 [dagar] [frön]
+#
+# Slag:
+#   capitulated: nationen kapitulerar (eller annekteras) inom fönstret
+#   taken:       provinsen kontrolleras första gången av någon av `by` inom fönstret
+#   held:        provinsen hålls av någon av `by` hela tiden fram till `until`
+#   event:       eventet avgörs (med valet `option`, om angivet) inom fönstret
+#   count:       på datumet håller `occupier` mellan min och max provinser som `owner` ägde vid start
+
+- { id: poland, text: "Poland falls", capitulated: { nation: POL, window: [1939-09-20, 1939-10-20] } }
+- { id: paris, text: "Paris falls", taken: { province: paris, by: [GER, ITA], window: [1940-05-25, 1940-08-15] } }
+- { id: low_countries, text: "Brussels falls", taken: { province: brussels, by: [GER], window: [1940-05-12, 1940-07-01] } }
+- { id: norway, text: "Oslo falls", taken: { province: oslo, by: [GER], window: [1940-04-09, 1940-06-30] } }
+- { id: italy_war, text: "Italy enters the war", event: { id: italy_enters_war, option: war, window: [1940-05-20, 1940-08-31] } }
+- { id: britain_holds, text: "Britain is not invaded", held: { province: london, by: [ENG], until: 1942-01-01 } }
+- { id: barbarossa, text: "Barbarossa", event: { id: barbarossa, option: attack, window: [1941-06-01, 1941-07-15] } }
+- { id: minsk, text: "Minsk falls", taken: { province: minsk, by: [GER, ROM, HUN, ITA, SLK, FIN], window: [1941-06-25, 1941-08-15] } }
+- { id: smolensk, text: "Smolensk falls", taken: { province: smolensk, by: [GER, ROM, HUN, ITA, SLK, FIN], window: [1941-07-10, 1941-10-15] } }
+- { id: kiev, text: "Kiev falls", taken: { province: kiev, by: [GER, ROM, HUN, ITA, SLK, FIN], window: [1941-08-15, 1941-11-15] } }
+- { id: moscow_holds, text: "Moscow holds", held: { province: moscow, by: [SOV], until: 1942-03-01 } }
+- { id: germany_holds, text: "No Soviet troops in Germany in 1941", count: { occupier: SOV, owner: GER, date: 1941-12-31, max: 0 } }
+- { id: china, text: "Japan holds most of eastern China", count: { occupier: JAP, owner: CHI, date: 1941-12-01, min: 70 } }
+- { id: pearl_harbor, text: "Pearl Harbor", event: { id: pearl_harbor, option: attack, window: [1941-11-01, 1942-01-31] } }

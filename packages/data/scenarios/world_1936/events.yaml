@@ -216,7 +216,8 @@
         - bir_lehlou
         - bata
         - malabo
-        units: 0.65
+        units: 0.7
+        loyal_strength: 0.6
     - set_mobilization:
         nation: SPA
         law: extensive
@@ -724,15 +725,15 @@
     - modifier:
         nation: SOV
         key: landCombat
-        amount: -0.2
-        days: 1460
+        amount: -0.25
+        days: 1825
         fade: true
         name: The Red Army after the purges
     - modifier:
         nation: SOV
         key: orgRecovery
-        amount: -0.25
-        days: 1460
+        amount: -0.3
+        days: 1825
         fade: true
         name: The Red Army after the purges
     - modifier:
@@ -2700,6 +2701,45 @@
         nation: USA
         amount: 10
     - set_flag: lend_lease_decided
+- id: aufmarsch_ost
+  title: Aufmarsch Ost
+  description: 'The General Staff begins moving the army east under the cover of training and rest – the
+    plans for a war against the Soviet Union are ready.
+
+    '
+  fire_for:
+  - GER
+  ai_only: true
+  trigger:
+    all:
+    - date_after: 1941-03-01
+    - not:
+        at_war:
+          a: GER
+          b: SOV
+    - any:
+      - not:
+          at_war:
+            a: GER
+            b: FRA
+      - capital_lost:
+          nation: FRA
+      - capitulated:
+          nation: FRA
+      - event_option:
+          event: armistice_government
+          option: armistice
+          nation: FRA
+  mean_time_to_happen_days: 0
+  options:
+  - id: deploy
+    text: Move the army east
+    historical: true
+    ai_weight: 100
+    effects:
+    - ai_focus:
+        nation: GER
+        against: SOV
 - id: barbarossa
   title: Operation Barbarossa
   description: 'Three million men stand ready from the Baltic to the Black Sea. The pact with Moscow was
@@ -2741,6 +2781,20 @@
         attacker: GER
         defender: SOV
         no_calls: true
+    - modifier:
+        nation: SOV
+        key: landCombat
+        amount: -0.4
+        days: 180
+        fade: true
+        name: Caught by surprise
+    - modifier:
+        nation: SOV
+        key: orgRecovery
+        amount: -0.3
+        days: 150
+        fade: true
+        name: Caught by surprise
     - set_flag: barbarossa_decided
   - id: wait
     text: Finish the war in the West first

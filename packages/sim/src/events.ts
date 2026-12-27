@@ -296,6 +296,13 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
     afterTerritoryChange(state);
   } else if ("civil_war" in e) {
     civilWar(state, e.civil_war.rebel, e.civil_war.from, e.civil_war.provinces, e.civil_war.units ?? 0.5, events);
+    if (e.civil_war.loyal_strength !== undefined) {
+      for (const u of Object.values(state.units)) {
+        if (u.owner !== e.civil_war.from) continue;
+        u.strength = Math.round(u.strength * e.civil_war.loyal_strength);
+        u.org = Math.round(u.org * e.civil_war.loyal_strength);
+      }
+    }
   } else if ("create_faction" in e) {
     const f = e.create_faction;
     state.factions ??= [];
@@ -332,6 +339,9 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
     if (share > 0) state.lendLease.push({ from, to, share });
   } else if ("transfer_ships" in e) {
     transferShips(state, e.transfer_ships.from, e.transfer_ships.to, e.transfer_ships.type, e.transfer_ships.count, events);
+  } else if ("ai_focus" in e) {
+    const { nation: n, against } = e.ai_focus;
+    if (!state.aiFocus?.some((f) => f.nation === n && f.against === against)) (state.aiFocus ??= []).push({ nation: n, against });
   } else if ("make_puppet" in e) {
     if (nationExists(state, e.make_puppet.nation) && nationExists(state, e.make_puppet.master)) makePuppet(state, e.make_puppet.nation, e.make_puppet.master, events);
   } else if ("organise_evacuation" in e) {
@@ -705,6 +715,7 @@ function civilWar(state: GameState, rebel: NationTag, from: NationTag, provinces
   }
   wake(state, rebel);
   addWar(state, rebel, from);
+  (state.civilWars ??= []).push([rebel, from]);
   events.push({ type: "warDeclared", attacker: rebel, defender: from });
   afterTerritoryChange(state);
 }

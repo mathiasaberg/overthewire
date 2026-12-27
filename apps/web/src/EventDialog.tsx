@@ -70,6 +70,7 @@ export function describeEffect(state: GameState, e: Effect): string | null {
   if ("research_bonus" in e) return `${n(e.research_bonus.nation)}: research in ${e.research_bonus.area.replace("_", " ")} ${e.research_bonus.amount > 0 ? "+" : ""}${Math.round(e.research_bonus.amount * 100)}%`;
   if ("share_techs" in e) return `${n(e.share_techs.from)} shares ${e.share_techs.area ? `its ${e.share_techs.area.replace("_", " ")} technology` : `${e.share_techs.techs?.length ?? 0} technologies`} with ${n(e.share_techs.to)}`;
   if ("add_resource" in e) return `${n(e.add_resource.nation)}: ${e.add_resource.amount > 0 ? "+" : ""}${e.add_resource.amount} ${e.add_resource.resource}`;
+  if ("ai_focus" in e) return `${n(e.ai_focus.nation)} masses troops on the border with ${n(e.ai_focus.against)}`;
   if ("make_puppet" in e) return `${n(e.make_puppet.nation)} becomes a puppet of ${n(e.make_puppet.master)}`;
   if ("move_capital" in e) return `${n(e.move_capital.nation)} moves its capital`;
   if ("queue_units" in e) return `${n(e.queue_units.nation)} orders ${e.queue_units.count} ${e.queue_units.type} divisions (paid with industry and manpower)`;

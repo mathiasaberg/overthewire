@@ -3,12 +3,15 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "validate": "tsx src/validate.ts",
     "test": "tsx src/validate.ts",
-    "bench": "tsx src/bench.ts"
+    "bench": "tsx src/bench.ts",
+    "milestones": "tsx src/milestones.ts"
   },
   "dependencies": {
     "@otw/sim": "workspace:*",

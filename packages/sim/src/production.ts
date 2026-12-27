@@ -71,6 +71,8 @@ const REINFORCE_COST_PER_POINT = 0.01;
 const NEW_UNIT_ORG = 0.3;
 /** AI bygger tills den har så här många divisioner per fiendedivision. */
 const ARMS_RACE = 1.2;
+/** I krig: högst så här många divisioner per IC (förr ½; Sovjet och Tyskland kunde inte växa 1941). */
+const WAR_ARMY_PER_IC = 0.9;
 /** I krig får även en liten nation (t.ex. sidorna i ett inbördeskrig) bygga så här många divisioner. */
 const MIN_WAR_ARMY = 12;
 /** Under så här mycket IC bygger AI:n i krig mest milis (billig, se inbördeskriget i Spanien). */
@@ -674,7 +676,7 @@ function planAIProduction(state: GameState, tag: NationTag, available: number) {
     if (u.owner === tag) own++;
     else if (enemies.has(u.owner)) theirs++;
   }
-  const target = Math.max(enemies.size ? Math.min(Math.max(econ.ic / 2, MIN_WAR_ARMY), theirs * ARMS_RACE + 2) : 0, rearm ?? 0);
+  const target = Math.max(enemies.size ? Math.min(Math.max(econ.ic * WAR_ARMY_PER_IC, MIN_WAR_ARMY), theirs * ARMS_RACE + 2) : 0, rearm ?? 0);
   if (own >= target) return;
   const has = (...types: UnitTypeId[]) => Object.values(state.units).some((u) => u.owner === tag && types.includes(u.type));
   const can = (t: UnitTypeId) => !!state.unitTypes[t] && buildBlocker(state, tag, t) === null;

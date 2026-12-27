@@ -541,6 +541,9 @@ export function createInitialState({
     access: scenario.militaryAccess.map(([g, h]) => [g, h] as [string, string]),
     aiHold: scenario.aiHold.map((h) => ({ ...h })),
     ...(Object.keys(scenario.puppets).length ? { puppets: { ...scenario.puppets } } : {}),
+    ...(scenario.modifiers.length
+      ? { modifiers: scenario.modifiers.map(({ days, ...m }) => ({ ...m, start: 0, until: Math.round(days * 24) })) }
+      : {}),
     ...(Object.keys(scenario.rearmament).length ? { rearmament: Object.fromEntries(Object.entries(scenario.rearmament).map(([t, r]) => [t, { ...r }])) } : {}),
     navalPowers: [...scenario.navalPowers],
     ...(scenario.factions.length > 0

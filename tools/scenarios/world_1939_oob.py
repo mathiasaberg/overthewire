@@ -1076,6 +1076,12 @@ def main():
     scen["wars"] = sorted([sorted(w) for w in WARS])
     scen["militaryAccess"] = [list(a) for a in ACCESS]
     scen["aiHold"] = AI_HOLD
+    # Röda armén efter utrensningarna 1937–38 (samma verkan som eventet i World 1936, design-ai.md):
+    # svagare strid och långsammare organisation som avtar till mitten av 1942.
+    scen["modifiers"] = [
+        {"nation": "SOV", "key": "landCombat", "amount": -0.15, "days": 1000, "fade": True, "name": "The Red Army after the purges"},
+        {"nation": "SOV", "key": "orgRecovery", "amount": -0.2, "days": 1000, "fade": True, "name": "The Red Army after the purges"},
+    ]
     scen["navalPowers"] = NAVAL_POWERS
     scen["factions"] = FACTIONS
     scen["pacts"] = PACTS

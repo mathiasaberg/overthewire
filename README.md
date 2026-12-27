@@ -31,6 +31,12 @@ pnpm typecheck
 Testa på mobil: anslut telefonen till samma wifi och öppna `http://<datorns-ip>:5173`.
 Testa multiplayer: öppna två flikar och välj Tyskland respektive Polen.
 
+## AI och balans
+
+- **Mätbänk:** `pnpm --filter @otw/data milestones world_1939 [dagar] [frön]` kör scenariot med bara AI och jämför med historiska hållpunkter i `packages/data/milestones/world_1939.yaml` (Polen, Paris, Barbarossa, Minsk, Smolensk, Kiev, Moskva håller, Japan i Kina, Pearl Harbor m.fl.). Används efter varje AI-steg för att balansera löpande (`plan/design-ai.md`).
+- **Land-AI:** anfaller en grannprovins när den lediga kraften intill är minst 1,15 gånger försvaret; hotet från målet självt kräver ingen garnison (glesa fronter står inte still). Kraftsamling: ett anfallsmål per åtta frontprovinser (högst fyra) efter värde mot försvar, dit lediga reserver dras. Tomma fiendeprovinser tas när försörjningen är minst 0,6. Uppmarsch i fred mot en framtida fiende via eventeffekten `ai_focus` (*Aufmarsch Ost* 1941, bara AI). I krig bygger AI:n upp till 0,9 divisioner per IC.
+- **Inbördeskrig** slutar bara med att en sida kapitulerar; ingen fred mellan sidorna.
+
 ## Järnväg och evakuering
 
 Se `plan/design-logistik.md`, `packages/sim/src/railway.ts` och `packages/sim/src/evacuation.ts`.

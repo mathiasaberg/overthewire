@@ -41,14 +41,26 @@ const READY_ORG = 0.6;
 const GIVE_UP_ORG = 0.25;
 /** AI anfaller bara från provinser med minst så här god försörjning. */
 const ATTACK_MIN_SUPPLY = 0.4;
+/** Tomma fiendeprovinser tas bara från provinser med minst så här god försörjning (förr 0,85:
+ * då stannade framryckningen i ockuperat land och vid fel spårvidd). */
+const EMPTY_MIN_SUPPLY = 0.6;
 /** Under denna försörjning drar AI:n tillbaka lediga enheter mot bättre försörjning. */
 const PULL_BACK_SUPPLY = 0.25;
 /** Hur mycket trupper hos neutrala grannar vid gränsen väger jämfört med fiendens. */
 const NEUTRAL_THREAT = 0.5;
+/** Uppmarsch (aiFocus): grannen man förbereder ett anfall mot väger mer än en fiende. */
+const FOCUS_THREAT = 1.5;
 /** Andel av hotet mot en frontprovins som måste stå kvar som försvar när andra enheter anfaller. */
 const GARRISON_SHARE = 0.5;
 /** Hur mycket en allierads hotade frontprovins väger jämfört med en egen. */
 const ALLY_FRONT_WEIGHT = 0.5;
+/** Kraftsamling: så mycket mer än kvoten AI:n vill ha samlat vid ett anfallsmål. */
+const STAGING_MARGIN = 1.3;
+/** Kraftsamling: hur mycket ett anfallsmåls behov väger mot ett hotat försvar. */
+const OFFENSE_WEIGHT = 0.8;
+/** Kraftsamling: ett anfallsmål per så här många frontprovinser (minst ett, högst MAX_AXES). */
+const FRONT_PER_AXIS = 8;
+const MAX_AXES = 4;
 
 export function runAI(state: GameState) {
   if (state.tick % AI_INTERVAL !== 0) return;
@@ -175,11 +187,12 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
   // Bevakning: trupper hos neutrala grannar vid gränsen räknas som ett svagare hot, så att AI:n
   // inte blottar gränsen mot en möjlig fiende (t.ex. västgränsen under fälttåget i Polen).
   const watch: ProvinceId[] = [];
+  const focus = new Set((state.aiFocus ?? []).filter((f) => f.nation === tag && !atWar(state, tag, f.against)).map((f) => f.against));
   for (const pid of own) {
     let t = 0;
     for (const n of state.provinces[pid]!.neighbors) {
       for (const e of unitsAt.get(n) ?? []) {
-        if (e.owner !== tag && !atWar(state, tag, e.owner)) t += power(state, e, "attack");
+        if (e.owner !== tag && !atWar(state, tag, e.owner)) t += power(state, e, "attack") * (focus.has(e.owner) ? FOCUS_THREAT / NEUTRAL_THREAT : 1);
       }
     }
     if (t <= 0) continue;
@@ -204,6 +217,9 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
       targets.add(n);
     }
   }
+  /** Hotet mot en egen provins utom det som kommer från grannprovinsen `except`. */
+  const threatFromAt = (pid: ProvinceId) => enemyUnitsAt(pid).reduce((s, e) => s + power(state, e, "attack"), 0);
+  const threatBesides = (pid: ProvinceId, except: ProvinceId) => Math.max(0, (threat.get(pid) ?? 0) - threatFromAt(except));
   // Prioritet: egna ockuperade provinser först, sedan svagast försvarade.
   const defenseOf = (pid: ProvinceId) =>
     enemyUnitsAt(pid).reduce((s, e) => s + power(state, e, "defense"), 0) * TERRAIN_DEFENSE[state.provinces[pid]!.terrain];
@@ -238,9 +254,9 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
         .sort((a, b) => statsOf(state, b).speed - statsOf(state, a).speed || a.id.localeCompare(b.id))
         .find((u) => {
           // Rusa inte längre in om försörjningen redan är tunn.
-          if (supplyAt(state, u) < 0.85) return false;
+          if (supplyAt(state, u) < EMPTY_MIN_SUPPLY) return false;
           const others = (unitsAt.get(u.location) ?? []).filter((o) => o.owner === tag && o.id !== u.id);
-          return others.length > 0 || (threat.get(u.location) ?? 0) === 0;
+          return others.length > 0 || threatBesides(u.location, target) === 0;
         });
       if (pick) order(state, pick, target, idle);
       continue;
@@ -251,8 +267,9 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
     let atk = 0;
     for (const u of candidates) {
       if (atk >= def * ATTACK_RATIO) break;
-      // Lämna kvar en garnison: provinsen ska behålla en del av sitt försvar mot hotet.
-      const t = threat.get(u.location) ?? 0;
+      // Lämna kvar en garnison: provinsen ska behålla en del av sitt försvar mot hotet. Hotet från
+      // målet självt räknas inte – det binds av anfallet (annars står glesa fronter still).
+      const t = threatBesides(u.location, target);
       if (t > 0) {
         const left = (garrison.get(u.location) ?? 0) - (leaving.get(u.location) ?? 0) - power(state, u, "defense");
         if (left < t * GARRISON_SHARE) continue;
@@ -269,8 +286,41 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
     }
   }
 
-  // 3. Försvar: fördela kvarvarande enheter till de mest hotade frontprovinserna.
-  if (guarded.length === 0) return;
+  // 2b. Kraftsamling: välj några anfallsmål längs fronten (värde mot försvar) och dra lediga
+  // reserver till uppmarschprovinsen intill, så att nästa runda har kraft nog för anfallet.
+  const offense = new Map<ProvinceId, number>();
+  const ownFrontSet = new Set([...front, ...allyFront]);
+  const axes = Math.min(MAX_AXES, Math.max(1, Math.round(front.length / FRONT_PER_AXIS)));
+  const staged = new Map<ProvinceId, number>(); // anfallskraft som redan står eller är på väg
+  for (const u of units) {
+    const dest = u.path.length > 0 ? u.path[u.path.length - 1]! : u.location;
+    if (ownFrontSet.has(dest)) staged.set(dest, (staged.get(dest) ?? 0) + power(state, u, "attack"));
+  }
+  const underAttack = new Set(units.map((u) => u.path[0]).filter((x): x is ProvinceId => !!x));
+  const candidatesAxis = [...targets]
+    .filter((t) => !underAttack.has(t))
+    .map((t) => {
+      const p = state.provinces[t]!;
+      const value = 1 + (p.victoryPoints ?? 0) + (p.owner === tag || friendly(p.owner) ? 3 : 0) + (p.industry ?? 0) * 0.3;
+      return { t, score: value / (1 + defenseOf(t)), def: defenseOf(t) };
+    })
+    .filter((x) => x.def > 0)
+    .sort((a, b) => b.score - a.score || a.t.localeCompare(b.t))
+    .slice(0, axes);
+  for (const { t, def } of candidatesAxis) {
+    // Uppmarsch i den egna grannprovins som redan har mest kraft.
+    const stage = state.provinces[t]!.neighbors
+      .filter((n) => ownFrontSet.has(n))
+      .sort((a, b) => (staged.get(b) ?? 0) - (staged.get(a) ?? 0) || a.localeCompare(b))[0];
+    if (!stage) continue;
+    const need = def * ATTACK_RATIO * STAGING_MARGIN - (staged.get(stage) ?? 0);
+    if (need > 0) offense.set(stage, Math.max(offense.get(stage) ?? 0, need));
+  }
+
+  // 3. Försvar: fördela kvarvarande enheter till de mest hotade frontprovinserna (och till
+  // uppmarschen för de valda anfallsmålen).
+  if (guarded.length === 0 && offense.size === 0) return;
+  const goals = [...new Set([...guarded, ...offense.keys()])].sort();
   const defense = new Map<ProvinceId, number>();
   for (const u of units) {
     const dest = u.path.length > 0 ? u.path[u.path.length - 1]! : u.location;
@@ -291,15 +341,21 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
     // Står enheten redan i en frontprovins som behöver den, stannar den.
     const hereNeed = (threat.get(u.location) ?? 0) - (defense.get(u.location) ?? 0) + power(state, u, "defense");
     if (threat.has(u.location) && hereNeed > 0) continue;
+    // Står den i en uppmarsch som behöver den, stannar den också.
+    if ((offense.get(u.location) ?? 0) > 0) {
+      offense.set(u.location, Math.max(0, offense.get(u.location)! - power(state, u, "attack")));
+      continue;
+    }
 
     let dist = distCache.get(u.location);
     if (!dist) distCache.set(u.location, (dist = hopDistances(state, tag, u.location)));
     let best: ProvinceId | null = null;
     let bestScore = 0;
-    for (const pid of guarded) {
+    for (const pid of goals) {
       const d = dist.get(pid);
       if (d === undefined || pid === u.location) continue;
-      const need = ((threat.get(pid) ?? 0) - (defense.get(pid) ?? 0)) * (isAllyFront.has(pid) ? ALLY_FRONT_WEIGHT : 1);
+      const defNeed = ((threat.get(pid) ?? 0) - (defense.get(pid) ?? 0)) * (isAllyFront.has(pid) ? ALLY_FRONT_WEIGHT : 1);
+      const need = Math.max(defNeed, (offense.get(pid) ?? 0) * OFFENSE_WEIGHT);
       // Utan hot alls: dra ändå mot fronten (svagt), så att reserver inte blir kvar i baklandet.
       const score = (need > 0 ? need : threat.size > 0 && !threat.has(u.location) ? 0.1 : 0) / (1 + d);
       if (score > bestScore) {
@@ -309,6 +365,7 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
     }
     if (best && order(state, u, best, idle)) {
       defense.set(best, (defense.get(best) ?? 0) + power(state, u, "defense"));
+      if (offense.has(best)) offense.set(best, Math.max(0, offense.get(best)! - power(state, u, "attack")));
       if (threat.has(u.location)) defense.set(u.location, (defense.get(u.location) ?? 0) - power(state, u, "defense"));
     }
   }
