@@ -17823,6 +17823,23 @@
    ]
   },
   {
+   "id": "rokossovsky",
+   "nation": "SOV",
+   "name": "Konstantin Rokossovsky",
+   "rank": 2,
+   "skill": 5,
+   "traits": [
+    "panzer_leader",
+    "defensive_doctrine"
+   ],
+   "promotions": [
+    {
+     "rank": 3,
+     "date": "1942-09-30"
+    }
+   ]
+  },
+  {
    "id": "blomberg",
    "nation": "GER",
    "name": "Werner von Blomberg",

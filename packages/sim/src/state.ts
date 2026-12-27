@@ -546,7 +546,20 @@ export type Effect =
   /** Frivilliga: `divisions` förband (helst av typerna) från `from` skickas till `to` (Condorlegionen). */
   | { expeditionary: { from: NationTag; to: NationTag; divisions: number; types?: string[] } }
   /** Utrensning: generalerna försvinner; gäller bara den nation eventet är skrivet för. */
-  | { leaders_purged: { nation: NationTag; leaders: string[] } }
+  | {
+      leaders_purged: {
+        nation: NationTag;
+        /** Alla (utan count) eller urvalet som lotten drar ur. */
+        leaders: string[];
+        /** Så många dras med lott ur listan (viktat med weights, standard 1). */
+        count?: number;
+        weights?: Record<string, number>;
+        /** Andel av de utrensade som bara fängslas och kommer tillbaka efter return_days. */
+        return_chance?: number;
+        return_days?: number;
+      };
+    }
+  | { modifier: { nation: NationTag; key: ModifierKey; amount: number; days: number; fade?: boolean; name: string } }
   | { grant_access: { guest: NationTag; host: NationTag } }
   | { revoke_access: { guest: NationTag; host: NationTag } };
 
@@ -927,6 +940,23 @@ export interface SeaBattle {
 }
 
 /** Inrikespolitikens reglage (policy.ts). */
+/** Vad en nationsmodifierare påverkar (modifiers.ts). */
+export type ModifierKey = "landCombat" | "orgRecovery" | "industry" | "research" | "manpower" | "buildCost" | "consumerDemand";
+
+/** Tidsbegränsad verkan på en nation, t.ex. Röda arméns kris efter utrensningarna. */
+export interface NationModifier {
+  nation: NationTag;
+  key: ModifierKey;
+  /** Andel (−0,2 = −20 %); för consumerDemand andel av IC som läggs till kravet. */
+  amount: number;
+  start: number;
+  until: number;
+  /** Avtar linjärt till noll vid `until`. */
+  fade?: boolean;
+  /** Namn för gränssnittet (engelska), t.ex. "The Red Army after the purges". */
+  name: string;
+}
+
 export type PolicySlider = "democratic" | "political_left" | "hawk_dove" | "interventionism" | "free_market" | "standing_army";
 /** Reglagen −5 … +5 och när de får ändras nästa gång (tick). */
 export type Policy = Record<PolicySlider, number> & { next?: number };
@@ -1006,6 +1036,8 @@ export interface Leader {
   killed?: boolean;
   /** Utrensad (event, t.ex. Stalins utrensningar). */
   purged?: boolean;
+  /** Fängslad men frigiven denna tick (utrensad med återkomst). */
+  purgedUntil?: number;
   /** Historiska avsättningar (periodens `until`) som spelaren har godtagit eller som redan frågats om. */
   dismissalsDone?: string[];
   /** Behölls mot ledningens vilja: nästa motgång ger avsättningen utan val. */
@@ -1159,6 +1191,8 @@ export interface GameState {
   firedEvents: Record<string, number>;
   /** Valet i varje avgjort event: "eventId:nation" → alternativ (villkoret event_option). */
   eventChoices?: Record<string, string>;
+  /** Tidsbegränsade nationsmodifierare från events (modifiers.ts). */
+  modifiers?: NationModifier[];
   pendingEvents: PendingEvent[];
   /** Nationer som spelas av människor just nu (sätts av servern). Övriga väljer via AI. */
   humanNations: NationTag[];

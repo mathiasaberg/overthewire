@@ -12,6 +12,7 @@
  *   står där en vecka. Partisaner (`resistance` 0–100) växer i ockuperat land och sänker
  *   ockupantens utbyte; garnisoner håller dem nere.
  */
+import { modifierSum } from "./modifiers.js";
 import { isDemocracy, policyConsumerDemand, policyLossFactor, policyResistance } from "./policy.js";
 import { provinceValue } from "./peace.js";
 import type { GameState, NationEconomy, NationTag, Province } from "./state.js";
@@ -70,7 +71,7 @@ function inWar(state: GameState, tag: NationTag): boolean {
 export function consumerDemand(state: GameState, tag: NationTag): number {
   const d = CONSUMER_DEMAND[governmentOf(state, tag)];
   // Reglagen flyttar kravet (policy.ts), aldrig under 2 %.
-  return Math.max(0.02, Math.round(((inWar(state, tag) ? d.war : d.peace) + policyConsumerDemand(state, tag)) * 1000) / 1000);
+  return Math.max(0.02, Math.round(((inWar(state, tag) ? d.war : d.peace) + policyConsumerDemand(state, tag) + modifierSum(state, tag, "consumerDemand")) * 1000) / 1000);
 }
 
 /** Andel av IC som går till konsumtionsvaror (AI:n följer kravet, lite mer vid högt missnöje). */

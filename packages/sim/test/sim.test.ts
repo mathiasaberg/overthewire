@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { modifierFactor } from "../src/modifiers.js";
+import { purgeLeaders } from "../src/events.js";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
 import { signPeace } from "../src/peace.js";
 import { daylight, NIGHT_LAND_ATTACK, nightAttackFactor } from "../src/daylight.js";
@@ -3402,6 +3404,59 @@ describe("händelsemotorn 1936: nya villkor och effekter", () => {
     expect(s.factions?.find((f) => f.id === "axis")?.members).toEqual(["GER", "SLK"]);
     expect(leaderAvailable(s, s.leaders.tuk!)).toBe(false);
     expect(leaderUnavailableReason(s, s.leaders.tuk!)).toBe("purged");
+  });
+
+  it("utrensning med lott: rätt antal, viktat urval och fängslade som kommer tillbaka", () => {
+    const counts: Record<string, number> = {};
+    let released = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const s = withSlovakia();
+      s.rngState = seed;
+      s.leaders = Object.fromEntries(["a", "b", "c", "d", "e", "f"].map((id) => [id, { id, nation: "POL", name: id, rank: 2, skill: 3, traits: [] }]));
+      s.leaders.x = { id: "x", nation: "GER", name: "x", rank: 2, skill: 3, traits: [] };
+      const ids = purgeLeaders(s, { nation: "POL", leaders: ["a", "b", "c", "d", "e", "f", "x"], count: 3, weights: { a: 10 }, return_chance: 0.5, return_days: 10 });
+      expect(ids).toHaveLength(3);
+      expect(ids).not.toContain("x"); // fel nation
+      for (const id of ids) counts[id] = (counts[id] ?? 0) + 1;
+      const back = ids.filter((id) => s.leaders![id]!.purgedUntil !== undefined);
+      released += back.length;
+      for (const id of back) {
+        expect(leaderAvailable(s, s.leaders![id]!)).toBe(false);
+        expect(leaderUnavailableReason(s, s.leaders![id]!)).toMatch(/^imprisoned/);
+      }
+      if (back[0] && seed % 20 === 0) {
+        s.tick += 11 * 24;
+        expect(leaderAvailable(s, s.leaders![back[0]]!)).toBe(true);
+      }
+    }
+    expect(counts.a).toBeGreaterThan(180); // vikt 10 mot 1
+    expect(Object.keys(counts).length).toBe(6); // alla övriga kan drabbas
+    expect(released).toBeGreaterThan(200);
+    expect(released).toBeLessThan(400);
+  });
+
+  it("modifierare: verkan på industri, strid och konsumtion, avtar och går ut", () => {
+    const s = withSlovakia();
+    s.events = [
+      ev("purge", ["GER"], { date_after: "1939-09-01" }, [
+        { modifier: { nation: "GER", key: "industry", amount: -0.2, days: 10, name: "Planners purged" } },
+        { modifier: { nation: "GER", key: "landCombat", amount: -0.2, days: 10, fade: true, name: "After the purges" } },
+        { modifier: { nation: "GER", key: "consumerDemand", amount: 0.02, days: 10, name: "Concessions" } },
+      ]),
+    ];
+    const demand0 = consumerDemand(s, "GER");
+    run(s, 24);
+    expect(techFactor(s, "GER", "industry")).toBeCloseTo(0.8);
+    expect(techFactor(s, "POL", "industry")).toBeCloseTo(1);
+    expect(modifierFactor(s, "GER", "landCombat")).toBeCloseTo(0.8, 1);
+    expect(consumerDemand(s, "GER")).toBeCloseTo(demand0 + 0.02);
+    const f1 = modifierFactor(s, "GER", "landCombat");
+    run(s, 5 * 24);
+    expect(modifierFactor(s, "GER", "landCombat")).toBeGreaterThan(f1 + 0.05); // avtar
+    expect(techFactor(s, "GER", "industry")).toBeCloseTo(0.8); // avtar inte
+    run(s, 7 * 24);
+    expect(s.modifiers).toHaveLength(0);
+    expect(techFactor(s, "GER", "industry")).toBeCloseTo(1);
   });
 
   it("inbördeskrig: rebellerna tar provinserna och hälften av förbanden där, och krig utbryter", () => {

@@ -14,6 +14,7 @@
  */
 import { nightAttackFactor } from "./daylight.js";
 import { dissentCombatFactor } from "./dissent.js";
+import { modifierFactor } from "./modifiers.js";
 import { surpriseFactor } from "./intel.js";
 import { weatherAttackFactor } from "./weather.js";
 import { amphibiousFactor, shoreBombardment } from "./landing.js";
@@ -76,6 +77,7 @@ export function condition(state: GameState, u: Unit): number {
     (0.4 + 0.6 * (u.org / t.maxOrg)) *
     supplyCombatFactor(state, u) *
     quality *
+    modifierFactor(state, u.owner, "landCombat") *
     (1 + (EXPERIENCE_MAX_BONUS * (u.experience ?? 0)) / 100)
   );
 }

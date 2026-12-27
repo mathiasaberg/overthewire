@@ -76,6 +76,15 @@ if (LOAD) {
   scenarioId = loaded.scenario.id;
 }
 
+/**
+ * Ett nytt parti får ett eget slumpfrö, så att det som avgörs av lotten (t.ex. vilka som
+ * drabbas av utrensningarna) blir olika från parti till parti. SEED=n ger samma parti igen.
+ */
+function newSeed(): number {
+  return process.env.SEED ? Number(process.env.SEED) | 0 : (Math.random() * 0x7fffffff) | 0;
+}
+if (!LOAD) state.rngState = newSeed();
+
 // Ingen människa är ansluten vid start.
 state.humanNations = [];
 // Scenarion som kan väljas i lobbyn (de på världskartan).
@@ -98,6 +107,7 @@ const scenarioLoader = {
     const problems = checkScenario(loaded);
     if (problems.length) return `The scenario has errors: ${problems[0]}`;
     const s = createInitialState(loaded);
+    s.rngState = newSeed();
     return { state: s, mapId: loaded.scenario.map };
   },
 };

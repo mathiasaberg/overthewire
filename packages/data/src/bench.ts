@@ -9,6 +9,8 @@ const id = process.argv[2] ?? "world_1939";
 const days = Number(process.argv[3] ?? 60);
 const t0 = performance.now();
 const state = createInitialState(loadScenario(id));
+// SEED=n provkör med ett annat slumpfrö (standard: scenariots).
+if (process.env.SEED) state.rngState = Number(process.env.SEED) | 0;
 console.log(`Laddat ${id} på ${Math.round(performance.now() - t0)} ms: ${Object.keys(state.units).length} enheter`);
 
 const dayTimes: number[] = [];

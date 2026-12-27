@@ -4,6 +4,7 @@ import { maintainAirCommands, runAIAirCommands } from "./aircommands.js";
 import { holdFactor, runCommand, snapshotBattles } from "./command.js";
 import { dailyDissent, dissentCombatFactor, noteDissentEvents } from "./dissent.js";
 import { dailyPolicy, policyOrgFactor } from "./policy.js";
+import { expireModifiers, modifierFactor } from "./modifiers.js";
 import { runEvacuations } from "./evacuation.js";
 import { runRailways, runRegauging } from "./railway.js";
 import { dailyCooperation } from "./cooperation.js";
@@ -54,6 +55,7 @@ export type SimEvent =
   | { type: "dissentHigh"; nation: NationTag }
   | { type: "leaderLost"; nation: NationTag; leader: string; army: string; reason: string }
   | { type: "leaderImproved"; nation: NationTag; leader: string; skill: number }
+  | { type: "leadersPurged"; nation: NationTag; leaders: string[]; released: string[] }
   | { type: "commandCrisis"; id: string; nation: NationTag }
   | { type: "crisisResolved"; id: string; nation: NationTag; kind: CrisisKind; leader: string; option: CrisisOption }
   | { type: "armySurrendered"; nation: NationTag; army: string; name: string }
@@ -258,7 +260,7 @@ export function step(state: GameState): SimEvent[] {
       unit.entrench = Math.min(1, (unit.entrench ?? 0) + speed / (ENTRENCH_DAYS * HOURS_PER_DAY));
     }
     if (inBattle(state, id)) continue;
-    unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s * type.morale * leaderOrgRecovery(state, unit) * dissentCombatFactor(state, unit.owner) * policyOrgFactor(state, unit.owner));
+    unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s * type.morale * leaderOrgRecovery(state, unit) * dissentCombatFactor(state, unit.owner) * policyOrgFactor(state, unit.owner) * modifierFactor(state, unit.owner, "orgRecovery"));
     const before = unit.strength;
     unit.strength = Math.min(100, unit.strength + reinforceRate(state, unit, s));
     // Påfyllning späder ut erfarenheten.
@@ -289,6 +291,7 @@ export function step(state: GameState): SimEvent[] {
     runEconomy(state, events);
     dailyDissent(state, events);
     dailyPolicy(state);
+    expireModifiers(state);
     events.push({ type: "newDay", tick: state.tick });
   }
   return events;

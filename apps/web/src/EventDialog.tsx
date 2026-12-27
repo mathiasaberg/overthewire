@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Effect, GameState, Order } from "@otw/sim";
-import { HOURS_PER_DAY, POLICY_INFO } from "@otw/sim";
+import { HOURS_PER_DAY, MODIFIER_TEXT, POLICY_INFO } from "@otw/sim";
 
 const LAWS: Record<string, string> = {
   volunteer: "Volunteer army",
@@ -53,7 +53,20 @@ export function describeEffect(state: GameState, e: Effect): string | null {
   if ("civil_war" in e) return `Civil war: ${n(e.civil_war.rebel)} rises against ${n(e.civil_war.from)} (${e.civil_war.provinces.length} provinces${e.civil_war.units !== undefined ? `, ${Math.round(e.civil_war.units * 100)}% of the troops there` : ""})`;
   if ("create_faction" in e) return `${n(e.create_faction.leader)} founds the ${e.create_faction.name}${e.create_faction.members?.length ? ` with ${e.create_faction.members.map(n).join(", ")}` : ""}`;
   if ("expeditionary" in e) return `${n(e.expeditionary.from)} sends ${e.expeditionary.divisions} ${e.expeditionary.divisions === 1 ? "division" : "divisions"} of volunteers to ${n(e.expeditionary.to)}`;
-  if ("leaders_purged" in e) return `${n(e.leaders_purged.nation)}: ${e.leaders_purged.leaders.length} commanders purged (${e.leaders_purged.leaders.map((id) => state.leaders?.[id]?.name ?? id).slice(0, 4).join(", ")}${e.leaders_purged.leaders.length > 4 ? " …" : ""})`;
+  if ("leaders_purged" in e) {
+    const p = e.leaders_purged;
+    const pool = p.leaders.filter((id) => state.leaders?.[id]?.nation === p.nation && !state.leaders[id]!.purged);
+    const back = p.return_chance ? `; some may be released after ${Math.round((p.return_days ?? 900) / 365)} years` : "";
+    if (p.count !== undefined && p.count < pool.length) return `${n(p.nation)}: about ${p.count} of ${pool.length} senior commanders will be purged – nobody knows who${back}`;
+    return `${n(p.nation)}: ${pool.length} commanders purged (${pool.map((id) => state.leaders?.[id]?.name ?? id).slice(0, 4).join(", ")}${pool.length > 4 ? " …" : ""})${back}`;
+  }
+  if ("modifier" in e) {
+    const m = e.modifier;
+    const sign = m.amount > 0 ? "+" : "";
+    const pct = Math.round(m.amount * 100);
+    const span = m.days >= 365 ? `${Math.round((m.days / 365) * 10) / 10} years` : `${m.days} days`;
+    return `${n(m.nation)}: ${m.name} – ${MODIFIER_TEXT[m.key]} ${sign}${pct}${m.key === "consumerDemand" ? " % of IC" : " %"} for ${span}${m.fade ? ", fading" : ""}`;
+  }
   return null;
 }
 

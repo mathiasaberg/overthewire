@@ -1,4 +1,8 @@
 import {
+  activeModifiers,
+  dateAt,
+  modifierAmount,
+  MODIFIER_TEXT,
   consumerDemand,
   diploCostFactor,
   governmentFromSliders,
@@ -120,6 +124,27 @@ export function PoliticsPanel({ state, you, onOrder, onClose }: { state: GameSta
             </div>
           ))}
         </dl>
+        {activeModifiers(state, you).length > 0 && (
+          <>
+            <h3>Lasting effects of events</h3>
+            <dl className="sidestats policyeffects">
+              {activeModifiers(state, you).map((m, i) => {
+                const now = modifierAmount(state, m);
+                const d = dateAt(state.startDate, m.until);
+                return (
+                  <div key={i} title={`${m.name}${m.fade ? " (fading)" : ""}, until ${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`}>
+                    <dt>{m.name}</dt>
+                    <dd>
+                      {MODIFIER_TEXT[m.key]} {now > 0 ? "+" : ""}
+                      {Math.round(now * 1000) / 10}
+                      {m.key === "consumerDemand" ? "% of IC" : "%"}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </>
+        )}
         <p className="prodnote">
           The first two sliders decide the form of government. Like-minded governments drift towards friendship, hostile
           ideologies apart. Isolationism of +4 or more keeps the nation out of factions and alliances; events can still

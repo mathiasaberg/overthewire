@@ -122,6 +122,11 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       const l = state.leaders?.[e.leader];
       return entry(`${l?.name ?? "A commander"} has gained experience: skill ${e.skill}`, "good");
     }
+    case "leadersPurged": {
+      const names = e.leaders.map((id) => state.leaders?.[id]?.name ?? id);
+      const back = e.released.length ? `; ${e.released.length} of them may be released later` : "";
+      return entry(`${nation(e.nation)} purges ${names.length} commanders: ${names.join(", ")}${back}`, e.nation === you ? "bad" : "info");
+    }
     case "crisisResolved": {
       if (e.nation !== you) return null;
       const l = state.leaders?.[e.leader];

@@ -34,6 +34,9 @@
       ai_weight: 10
       effects:
         - set_flag: rhineland_decided
+        - add_dissent: { nation: GER, amount: 5 }
+        - add_neutrality: { nation: GER, amount: 5 }
+        - relations: { a: GER, b: FRA, amount: 15 }
 
 - id: rhineland_response
   title: German Troops on the Rhine
@@ -57,6 +60,8 @@
       effects:
         - set_flag: france_marches_rhineland
         - set_mobilization: { nation: FRA, law: extensive }
+        - add_dissent: { nation: FRA, amount: 5 }
+        - relations: { a: FRA, b: ENG, amount: -15 }
 
 - id: french_ultimatum
   title: The French Ultimatum
@@ -147,10 +152,12 @@
         - expeditionary: { from: GER, to: SPN, divisions: 1, types: [light_armor, armor, infantry] }
         - relations: { a: GER, b: SPN, amount: 50 }
         - relations: { a: GER, b: SPA, amount: -50 }
+        - relations: { a: GER, b: ENG, amount: -10 }
     - id: stay_out
       text: "Stay out of Spain"
       ai_weight: 15
-      effects: []
+      effects:
+        - relations: { a: GER, b: SPN, amount: -30 }
 
 - id: italian_volunteers
   title: The Corpo Truppe Volontarie
@@ -173,10 +180,13 @@
         - expeditionary: { from: ITA, to: SPN, divisions: 3, types: [infantry, light_armor] }
         - relations: { a: ITA, b: SPN, amount: 50 }
         - relations: { a: ITA, b: ENG, amount: -10 }
+        - modifier: { nation: ITA, key: buildCost, amount: 0.05, days: 900, name: The cost of the war in Spain }
     - id: stay_out
       text: "Keep the army for Africa"
       ai_weight: 15
-      effects: []
+      effects:
+        - relations: { a: ITA, b: SPN, amount: -30 }
+        - add_dissent: { nation: ITA, amount: 3 }
 
 - id: soviet_aid_to_spain
   title: Aid to the Spanish Republic
@@ -199,10 +209,13 @@
         - expeditionary: { from: SOV, to: SPA, divisions: 2, types: [light_armor, infantry] }
         - relations: { a: SOV, b: SPA, amount: 60 }
         - relations: { a: SOV, b: GER, amount: -20 }
+        - relations: { a: SOV, b: ENG, amount: -10 }
     - id: stay_out
       text: "Do not get drawn into Spain"
       ai_weight: 20
-      effects: []
+      effects:
+        - relations: { a: SOV, b: SPA, amount: -30 }
+        - add_dissent: { nation: SOV, amount: 2 }
 
 - id: non_intervention
   title: The Non-Intervention Committee
@@ -350,6 +363,8 @@
       ai_weight: 10
       effects:
         - set_flag: anti_comintern_decided
+        - relations: { a: GER, b: JAP, amount: -20 }
+        - relations: { a: GER, b: SOV, amount: 15 }
 
 - id: xian_incident
   title: The Xi'an Incident
@@ -382,12 +397,15 @@
         - add_dissent: { nation: CHI, amount: 10 }
 
 # ---------------------------------------------------------------- 1937
+# Utrensningarna: vilka som drabbas avgörs av lotten (de historiska offren är troligast), och en
+# del fängslas bara och kommer tillbaka. Att begränsa dem är ett vägval som kostar på annat håll
+# (följdeventet the_army_and_the_party). Bara Sovjet (design-events.md § 9).
 - id: great_purge
   title: The Great Purge
   description: >
     The NKVD has uncovered a 'military-fascist plot' in the Red Army. Marshal Tukhachevsky and
-    the best of the commanders stand accused. Only in Stalin's Soviet Union could the purge
-    reach this far.
+    the best of the commanders stand accused, and the lists are growing. Only in Stalin's Soviet
+    Union could a purge reach this far – but nobody can say in advance whom it will take.
   fire_for: [SOV]
   trigger:
     all:
@@ -398,17 +416,75 @@
     - id: purge
       text: "Root out the traitors"
       historical: true
-      ai_weight: 95
+      ai_weight: 90
       effects:
         - set_flag: great_purge_decided
-        - leaders_purged: { nation: SOV, leaders: [tukhachevsky, yakir, uborevich, blyukher, yegorov, kork, primakov] }
-        - add_dissent: { nation: SOV, amount: -5 }
+        - leaders_purged:
+            nation: SOV
+            leaders: [tukhachevsky, yegorov, blyukher, yakir, uborevich, kork, primakov, rokossovsky, meretskov, zhukov, konev, yeremenko, timoshenko]
+            count: 7
+            weights: { tukhachevsky: 4, yegorov: 3, blyukher: 3, yakir: 3, uborevich: 3, kork: 3, primakov: 3, rokossovsky: 2, meretskov: 1, zhukov: 0.5, konev: 0.5, yeremenko: 0.5, timoshenko: 0.3 }
+            return_chance: 0.25
+            return_days: 1000
+        - modifier: { nation: SOV, key: landCombat, amount: -0.2, days: 1460, fade: true, name: The Red Army after the purges }
+        - modifier: { nation: SOV, key: orgRecovery, amount: -0.25, days: 1460, fade: true, name: The Red Army after the purges }
+        - modifier: { nation: SOV, key: consumerDemand, amount: -0.01, days: 1095, name: The Terror }
+        - add_dissent: { nation: SOV, amount: -8 }
     - id: limit
-      text: "Limit the purge to the Party"
-      ai_weight: 5
+      text: "Limit the purge – the army is needed"
+      ai_weight: 10
       effects:
         - set_flag: great_purge_decided
-        - add_dissent: { nation: SOV, amount: 8 }
+        - set_flag: purge_limited
+        - add_dissent: { nation: SOV, amount: 10 }
+        - modifier: { nation: SOV, key: consumerDemand, amount: 0.01, days: 365, name: A loosened grip }
+
+- id: the_army_and_the_party
+  title: The Army and the Party
+  description: >
+    The generals have been spared, and they know it. In the Politburo there is talk of a Red
+    Bonaparte. The NKVD's lists are still there – someone has to answer for the failures of the
+    Five-Year Plan.
+  fire_for: [SOV]
+  trigger:
+    all:
+      - flag: purge_limited
+      - date_after: 1938-03-01
+      - not: { flag: army_and_party_decided }
+  mean_time_to_happen_days: 30
+  options:
+    - id: planners
+      text: "Purge the Party and the planners instead"
+      ai_weight: 50
+      effects:
+        - set_flag: army_and_party_decided
+        - modifier: { nation: SOV, key: industry, amount: -0.12, days: 730, fade: true, name: The planners purged }
+        - modifier: { nation: SOV, key: research, amount: -0.15, days: 730, fade: true, name: The engineers purged }
+        - add_dissent: { nation: SOV, amount: -5 }
+    - id: share_power
+      text: "Give the generals a say in the state"
+      ai_weight: 30
+      effects:
+        - set_flag: army_and_party_decided
+        - policy: { nation: SOV, slider: democratic, amount: -1 }
+        - policy: { nation: SOV, slider: standing_army, amount: -2 }
+        - modifier: { nation: SOV, key: consumerDemand, amount: 0.02, days: 1460, name: Concessions to the army }
+        - add_dissent: { nation: SOV, amount: 5 }
+    - id: strike_late
+      text: "Strike at the generals after all"
+      ai_weight: 20
+      effects:
+        - set_flag: army_and_party_decided
+        - leaders_purged:
+            nation: SOV
+            leaders: [tukhachevsky, yegorov, blyukher, yakir, uborevich, kork, primakov, rokossovsky, meretskov, zhukov, konev, yeremenko, timoshenko]
+            count: 6
+            weights: { tukhachevsky: 4, yegorov: 3, blyukher: 3, yakir: 3, uborevich: 3, kork: 3, primakov: 3, rokossovsky: 2, meretskov: 1, zhukov: 0.5, konev: 0.5, yeremenko: 0.5, timoshenko: 0.3 }
+            return_chance: 0.25
+            return_days: 900
+        - modifier: { nation: SOV, key: landCombat, amount: -0.2, days: 1200, fade: true, name: The Red Army after the purges }
+        - modifier: { nation: SOV, key: orgRecovery, amount: -0.25, days: 1200, fade: true, name: The Red Army after the purges }
+        - add_dissent: { nation: SOV, amount: -5 }
 
 - id: marco_polo_bridge
   title: The Marco Polo Bridge Incident
@@ -441,7 +517,8 @@
       ai_weight: 10
       effects:
         - set_flag: marco_polo_decided
-        - add_dissent: { nation: JAP, amount: 5 }
+        - add_dissent: { nation: JAP, amount: 10 }
+        - relations: { a: JAP, b: USA, amount: 15 }
 
 - id: panay_incident
   title: The Panay Incident
@@ -498,6 +575,8 @@
       ai_weight: 10
       effects:
         - set_flag: anschluss_decided
+        - add_dissent: { nation: GER, amount: 5 }
+        - relations: { a: GER, b: ITA, amount: 10 }
 
 - id: anschluss_vienna
   title: The Ultimatum to Vienna
@@ -576,6 +655,8 @@
       ai_weight: 10
       effects:
         - set_flag: sudeten_decided
+        - add_dissent: { nation: GER, amount: 8 }
+        - add_neutrality: { nation: GER, amount: 10 }
 
 - id: munich
   title: The Munich Conference
@@ -593,6 +674,8 @@
       effects:
         - set_flag: munich_agreed
         - relations: { a: ENG, b: CZE, amount: -30 }
+        - relations: { a: SOV, b: ENG, amount: -25 }
+        - relations: { a: SOV, b: FRA, amount: -25 }
     - id: stand
       text: "Stand by Czechoslovakia"
       ai_weight: 15
@@ -601,6 +684,8 @@
         - guarantee: { guarantor: ENG, target: CZE }
         - guarantee: { guarantor: FRA, target: CZE }
         - relations: { a: ENG, b: GER, amount: -40 }
+        - set_mobilization: { nation: ENG, law: limited }
+        - add_dissent: { nation: ENG, amount: 5 }
 
 - id: munich_prague
   title: The Munich Diktat
@@ -702,6 +787,7 @@
       ai_weight: 10
       effects:
         - set_flag: czech_end_decided
+        - add_dissent: { nation: GER, amount: 3 }
 
 - id: memel_ultimatum
   title: The Memel Ultimatum
@@ -760,6 +846,8 @@
       ai_weight: 10
       effects:
         - set_flag: poland_guarantee_decided
+        - relations: { a: ENG, b: POL, amount: -40 }
+        - add_neutrality: { nation: POL, amount: -10 }
 
 - id: guarantees_balkans
   title: Guarantees to Greece and Romania
@@ -842,6 +930,7 @@
       ai_weight: 15
       effects:
         - set_flag: pact_of_steel_decided
+        - relations: { a: ITA, b: GER, amount: -30 }
 
 - id: khalkhin_gol
   title: Khalkhin Gol
@@ -869,6 +958,9 @@
       ai_weight: 15
       effects:
         - set_flag: khalkhin_gol_decided
+        - add_dissent: { nation: SOV, amount: 3 }
+        - add_neutrality: { nation: JAP, amount: -10 }
+        - relations: { a: SOV, b: MON, amount: -30 }
 
 - id: approach_moscow
   title: An Approach to Moscow
@@ -948,6 +1040,7 @@
       ai_weight: 10
       effects:
         - set_flag: fall_weiss_decided
+        - add_dissent: { nation: GER, amount: 10 }
 
 - id: phoney_war
   title: The Phoney War

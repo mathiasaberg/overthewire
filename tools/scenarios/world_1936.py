@@ -169,6 +169,8 @@ LEADERS_1936 = [
     dict(id="uborevich", nation="SOV", name="Ieronim Uborevich", rank=2, skill=4, traits=["organiser"]),
     dict(id="kork", nation="SOV", name="August Kork", rank=2, skill=3, traits=[]),
     dict(id="primakov", nation="SOV", name="Vitaly Primakov", rank=1, skill=4, traits=["offensive_doctrine"]),
+    # Rokossovskij satt fängslad 1937–40; här avgör utrensningseventet om och hur länge.
+    dict(id="rokossovsky", nation="SOV", name="Konstantin Rokossovsky", rank=2, skill=5, traits=["panzer_leader", "defensive_doctrine"], promotions=[{"rank": 3, "date": "1942-09-30"}]),
     # Wehrmachts ledning före Blomberg–Fritsch-affären och Becks avgång 1938.
     dict(id="blomberg", nation="GER", name="Werner von Blomberg", rank=3, skill=3, traits=["organiser"], until="1938-01-27", reason="dismissed"),
     dict(id="fritsch", nation="GER", name="Werner von Fritsch", rank=3, skill=4, traits=["organiser"], until="1938-02-04", reason="dismissed"),

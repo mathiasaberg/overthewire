@@ -544,7 +544,34 @@ export const EffectSchema = z.union([
   z.object({ civil_war: z.object({ rebel: tag, from: tag, provinces: z.array(provinceId).min(1), units: z.number().min(0).max(1).optional() }) }).strict(),
   z.object({ create_faction: z.object({ id: z.string().regex(/^[a-z_]+$/), name: z.string(), leader: tag, members: z.array(tag).optional(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional() }) }).strict(),
   z.object({ expeditionary: z.object({ from: tag, to: tag, divisions: z.number().int().min(1).max(20), types: z.array(z.string()).optional() }) }).strict(),
-  z.object({ leaders_purged: z.object({ nation: tag, leaders: z.array(z.string()).min(1) }) }).strict(),
+  z
+    .object({
+      leaders_purged: z
+        .object({
+          nation: tag,
+          leaders: z.array(z.string()).min(1),
+          count: z.number().int().min(1).optional(),
+          weights: z.record(z.string(), z.number().positive()).optional(),
+          return_chance: z.number().min(0).max(1).optional(),
+          return_days: z.number().min(1).optional(),
+        })
+        .strict(),
+    })
+    .strict(),
+  z
+    .object({
+      modifier: z
+        .object({
+          nation: tag,
+          key: z.enum(["landCombat", "orgRecovery", "industry", "research", "manpower", "buildCost", "consumerDemand"]),
+          amount: z.number().min(-0.9).max(1),
+          days: z.number().min(1).max(3650),
+          fade: z.boolean().optional(),
+          name: z.string().min(1),
+        })
+        .strict(),
+    })
+    .strict(),
 ]);
 
 export const EventSchema = z.object({

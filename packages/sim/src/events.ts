@@ -18,6 +18,7 @@ import { detach } from "./leaders.js";
 import { nationModel } from "./research.js";
 import { economyOf } from "./production.js";
 import { nextRandom } from "./rng.js";
+import { addModifier } from "./modifiers.js";
 import type { Condition, Effect, EventDef, GameState, NationTag, PendingEvent, ProvinceId, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -191,15 +192,48 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
   } else if ("expeditionary" in e) {
     sendVolunteers(state, e.expeditionary.from, e.expeditionary.to, e.expeditionary.divisions, e.expeditionary.types, events);
   } else if ("leaders_purged" in e) {
-    for (const id of e.leaders_purged.leaders) {
-      const l = state.leaders?.[id];
-      if (l && l.nation === e.leaders_purged.nation) l.purged = true;
-    }
+    const ids = purgeLeaders(state, e.leaders_purged);
+    if (ids.length) events.push({ type: "leadersPurged", nation: e.leaders_purged.nation, leaders: ids, released: ids.filter((id) => state.leaders![id]!.purgedUntil !== undefined) });
+  } else if ("modifier" in e) {
+    const m = e.modifier;
+    if (state.nations[m.nation]) addModifier(state, { nation: m.nation, key: m.key, amount: m.amount, days: m.days, name: m.name, ...(m.fade ? { fade: true } : {}) });
   } else if ("fire_event" in e) {
     const def = state.events.find((d) => d.id === e.fire_event);
     if (def) for (const n of def.fire_for) fireEvent(state, def, n, events);
   }
   void nation;
+}
+
+type PurgeSpec = Extract<Effect, { leaders_purged: unknown }>["leaders_purged"];
+
+/**
+ * Utrensning: alla i listan, eller `count` dragna med lott (viktat). Bara befälhavare som finns
+ * och tjänstgör hos nationen räknas. En andel (`return_chance`) fängslas och kommer tillbaka.
+ * Returnerar de utrensade.
+ */
+export function purgeLeaders(state: GameState, spec: PurgeSpec): string[] {
+  const pool = spec.leaders.filter((id) => {
+    const l = state.leaders?.[id];
+    return l && l.nation === spec.nation && !l.purged && !l.killed && !l.captured;
+  });
+  let chosen = pool;
+  if (spec.count !== undefined && spec.count < pool.length) {
+    const left = [...pool];
+    chosen = [];
+    while (chosen.length < spec.count && left.length) {
+      const w = left.map((id) => spec.weights?.[id] ?? 1);
+      let r = nextRandom(state) * w.reduce((a, b) => a + b, 0);
+      let i = 0;
+      while (i < left.length - 1 && r >= w[i]!) r -= w[i++]!;
+      chosen.push(left.splice(i, 1)[0]!);
+    }
+  }
+  for (const id of chosen) {
+    const l = state.leaders![id]!;
+    l.purged = true;
+    if (spec.return_chance && nextRandom(state) < spec.return_chance) l.purgedUntil = state.tick + Math.round((spec.return_days ?? 900) * 24);
+  }
+  return chosen;
 }
 
 function fireEvent(state: GameState, def: EventDef, nation: NationTag, events: SimEvent[]) {

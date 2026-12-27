@@ -226,9 +226,12 @@ export function loadScenario(id: string): LoadedScenario {
     harbors: loadHarbors(scenario.map),
     technologies: loadTechnologies(),
     brigadeTypes: loadBrigadeTypes(),
-    // Gemensamma befälhavare (ev. till en annan nation) och scenariots egna.
+    // Gemensamma befälhavare (ev. till en annan nation) och scenariots egna; ett eget med samma
+    // id ersätter det gemensamma (t.ex. Rokossovskij 1936, innan utrensningarna avgjort hans öde).
     leaders: [
-      ...loadLeaders().map((l) => (scenario.leaderNations[l.id] ? { ...l, nation: scenario.leaderNations[l.id]! } : l)),
+      ...loadLeaders()
+        .filter((l) => !scenario.leaders.some((o) => o.id === l.id))
+        .map((l) => (scenario.leaderNations[l.id] ? { ...l, nation: scenario.leaderNations[l.id]! } : l)),
       ...scenario.leaders,
     ],
     shipTypes: loadShipTypes(),

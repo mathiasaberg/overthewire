@@ -41,6 +41,8 @@ export class Match {
   private sentOwners = new Map<string, string>();
   private sentPending = "";
   private sentCrises = "";
+  private sentModifiers = "";
+  private sentPolicies = "";
   /** Befälhavarnas föränderliga värden (erfarenhet, skicklighet, grad, avsättning) per id. */
   private sentLeaders = new Map<string, string>();
   private sentCapitulated = "";
@@ -197,6 +199,8 @@ export class Match {
     this.sentOwners = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.owner]));
     this.sentPending = JSON.stringify(this.state.pendingEvents);
     this.sentCrises = JSON.stringify(this.state.commandCrises ?? []);
+    this.sentModifiers = JSON.stringify(this.state.modifiers ?? []);
+    this.sentPolicies = JSON.stringify(this.state.policies ?? {});
     this.sentLeaders = new Map(Object.values(this.state.leaders ?? {}).map((l) => [l.id, leaderSig(l)]));
     this.sentCapitulated = JSON.stringify(this.state.capitulated);
     this.sentPeace = JSON.stringify(this.state.peaceOffers);
@@ -257,6 +261,17 @@ export class Match {
         (patch.leaders ??= []).push(l);
         this.sentLeaders.set(l.id, sig);
       }
+    }
+    // Eventens modifierare och reglagen (events kan flytta dem).
+    const mods = JSON.stringify(this.state.modifiers ?? []);
+    if (mods !== this.sentModifiers) {
+      patch.modifiers = this.state.modifiers ?? [];
+      this.sentModifiers = mods;
+    }
+    const pol = JSON.stringify(this.state.policies ?? {});
+    if (pol !== this.sentPolicies) {
+      patch.policies = this.state.policies ?? {};
+      this.sentPolicies = pol;
     }
     const capitulated = JSON.stringify(this.state.capitulated);
     if (capitulated !== this.sentCapitulated) {
@@ -698,6 +713,6 @@ function wingSignature(w: { id: string; base: string; command?: string; name: st
 }
 
 /** Det som ändras på en befälhavare under spelet (command.ts). */
-function leaderSig(l: { xp?: number; skill: number; rankBonus?: number; relievedUntil?: number; killed?: boolean; captured?: boolean; outOfFavour?: boolean; xpSpent?: number }): string {
-  return `${Math.floor(l.xp ?? 0)}|${l.skill}|${l.rankBonus ?? 0}|${l.relievedUntil ?? ""}|${l.killed ? 1 : 0}|${l.captured ? 1 : 0}|${l.outOfFavour ? 1 : 0}|${l.xpSpent ?? 0}`;
+function leaderSig(l: { xp?: number; skill: number; rankBonus?: number; relievedUntil?: number; killed?: boolean; captured?: boolean; outOfFavour?: boolean; xpSpent?: number; purged?: boolean; purgedUntil?: number }): string {
+  return `${Math.floor(l.xp ?? 0)}|${l.skill}|${l.rankBonus ?? 0}|${l.relievedUntil ?? ""}|${l.killed ? 1 : 0}|${l.captured ? 1 : 0}|${l.outOfFavour ? 1 : 0}|${l.xpSpent ?? 0}|${l.purged ? 1 : 0}|${l.purgedUntil ?? ""}`;
 }
