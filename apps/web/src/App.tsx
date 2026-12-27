@@ -214,6 +214,7 @@ export function App() {
           colors={(t) => state.nations[t]?.color ?? "#777"}
           multiplayer={game.players.length > 1}
           onChat={(text) => game.send({ type: "chat", text })}
+          blocked={hasEvent}
         />
         <EventDialog state={state} you={you.nation} onOrder={onOrder} />
         {!hasRealEvent && <CrisisDialog state={state} you={you.nation} onOrder={onOrder} />}
@@ -429,6 +430,7 @@ function EventLog({
   colors,
   multiplayer,
   onChat,
+  blocked,
 }: {
   entries: LogEntry[];
   chat: ChatEntry[];
@@ -437,6 +439,8 @@ function EventLog({
   colors: (tag: string) => string;
   multiplayer: boolean;
   onChat: (text: string) => void;
+  /** Ett event eller en kris visas: popuperna väntar tills den är besvarad. */
+  blocked?: boolean;
 }) {
   // Loggen ligger dockad längst ned på kartan; minimerad visar den bara senaste händelsen.
   const [open, setOpenRaw] = useState(() => {
@@ -478,7 +482,8 @@ function EventLog({
   // Vilka typer av händelser som också visas som popup (sparas i webbläsaren).
   const [popupCats, setPopupCats] = useState<LogCategory[]>(() => {
     try {
-      const v = JSON.parse(localStorage.getItem("otw.logPopups") ?? "null");
+      // Ny nyckel 2026-12-27: popuperna blev dialoger och standard blev "bara loggen".
+      const v = JSON.parse(localStorage.getItem("otw.logPopups2") ?? "null");
       return Array.isArray(v) ? v : DEFAULT_POPUPS;
     } catch {
       return DEFAULT_POPUPS;
@@ -488,32 +493,42 @@ function EventLog({
     setPopupCats((cur) => {
       const next = cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c];
       try {
-        localStorage.setItem("otw.logPopups", JSON.stringify(next));
+        localStorage.setItem("otw.logPopups2", JSON.stringify(next));
       } catch {
         /* privat läge: valet gäller bara den här sessionen */
       }
       return next;
     });
-  // Popupnotiser för nya poster av de valda typerna; försvinner efter åtta sekunder.
+  // Popups: nya poster av de valda typerna visas som eventdialoger med OK, en i taget (kö).
   const [popups, setPopups] = useState<LogEntry[]>([]);
   const lastSeen = useRef<number>(entries[0]?.id ?? 0);
   useEffect(() => {
     const fresh = entries.filter((e) => e.id > lastSeen.current && e.cat && popupCats.includes(e.cat));
     if (entries[0]) lastSeen.current = Math.max(lastSeen.current, entries[0].id);
     if (fresh.length === 0) return;
-    setPopups((p) => [...fresh.slice(0, 4).reverse(), ...p].slice(0, 4));
-    const ids = new Set(fresh.map((e) => e.id));
-    const t = setTimeout(() => setPopups((p) => p.filter((e) => !ids.has(e.id))), 8000);
-    return () => clearTimeout(t);
+    setPopups((p) => [...p, ...fresh.reverse()].slice(-50));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entries]);
-  const popupView = popups.length > 0 && (
-    <div className="logpopups">
-      {popups.map((e) => (
-        <div key={e.id} className={`logpopup ${e.tone}`} onClick={() => setPopups((p) => p.filter((x) => x.id !== e.id))} title="Click to dismiss">
-          <span className="logdate">{shortDate(startDate, e.tick)}</span> {e.text}
-        </div>
-      ))}
+  const first = popups[0];
+  const catName = (c?: LogCategory) => LOG_CATEGORIES.find((x) => x.id === c)?.name ?? "Event";
+  const popupView = first && !blocked && (
+    <div className={`eventdialog lognotice ${first.tone}`} role="dialog" aria-label={catName(first.cat)}>
+      <h2>{catName(first.cat)}</h2>
+      <p className="lognoticedate">{shortDate(startDate, first.tick)}</p>
+      <p>{first.text}</p>
+      <div className="lognoticebuttons">
+        <button className="primary" autoFocus onClick={() => setPopups((p) => p.slice(1))}>
+          OK
+        </button>
+        {popups.length > 1 && (
+          <button onClick={() => setPopups([])} title="Close all waiting popups (they stay in the log)">
+            Dismiss all ({popups.length})
+          </button>
+        )}
+      </div>
+      <p className="eventfoot">
+        Shown because “{catName(first.cat)}” is ticked under Popups in the log.
+      </p>
     </div>
   );
   const [text, setText] = useState("");
@@ -553,7 +568,7 @@ function EventLog({
         <button className={tab === "chat" && open ? "active" : ""} onClick={() => (setTab("chat"), setOpen(true))}>
           Chat{badge(unread, "messages")}
         </button>
-        <button className={tab === "popups" && open ? "active" : ""} onClick={() => (setTab("popups"), setOpen(true))} title="Choose which events also pop up on the map">
+        <button className={tab === "popups" && open ? "active" : ""} onClick={() => (setTab("popups"), setOpen(true))} title="Choose which events also pop up as a dialog">
           Popups
         </button>
         {!open && latest && (
@@ -567,7 +582,7 @@ function EventLog({
       </div>
       {!open ? null : tab === "popups" ? (
         <div className="loglist">
-          <p className="prodnote">Everything goes to the log. Ticked kinds of events also pop up on the map for a few seconds.</p>
+          <p className="prodnote">Everything goes to the log. Ticked kinds of events also pop up as a dialog that you close with OK.</p>
           {LOG_CATEGORIES.map((c) => (
             <label key={c.id} className="popupcat">
               <input type="checkbox" checked={popupCats.includes(c.id)} onChange={() => togglePopup(c.id)} /> {c.name}

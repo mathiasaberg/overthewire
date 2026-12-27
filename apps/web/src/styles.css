@@ -912,11 +912,6 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 
 /* Popupnotiser från loggen (valda typer av händelser). */
 /* Popupnotiserna uppe till höger, så att de inte täcker händelsedialoger mitt på kartan. */
-.logpopups { position: absolute; top: 8px; right: 10px; z-index: 12; display: flex; flex-direction: column; gap: 6px; width: min(440px, calc(100% - 20px)); pointer-events: none; }
-.logpopup { pointer-events: auto; cursor: pointer; padding: 8px 12px; background: rgba(43, 42, 36, 0.94); color: #f3ecd6; border-left: 5px solid #b9ad8c; border-radius: 3px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35); animation: popin 0.2s ease-out; }
-.logpopup.good { border-left-color: #6f9a4f; }
-.logpopup.bad { border-left-color: #c0513b; }
-.logpopup .logdate { opacity: 0.7; margin-right: 4px; }
 @keyframes popin { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .popupcat { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 30px; color: #efe6cf; cursor: pointer; }
 .popupcat input { width: auto; margin: 0; flex: none; }
@@ -967,3 +962,7 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 /* Forskningsfönstrets lista: dagarna kvar får alltid plats (stapeln krymper i stället). */
 .researchside .prodqueue .techbar { flex: 0 1 90px; min-width: 36px; width: auto; }
 .researchside .prodqueue .icsub { flex: none; white-space: nowrap; }
+.lognotice .lognoticedate { opacity: 0.65; margin: -4px 0 8px; font-size: 0.9em; }
+.lognotice.good h2 { color: #3d6a2c; }
+.lognotice.bad h2 { color: #8a3a2a; }
+.lognoticebuttons { display: flex; gap: 8px; }

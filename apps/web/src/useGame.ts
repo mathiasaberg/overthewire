@@ -50,8 +50,8 @@ export const LOG_CATEGORIES: { id: LogCategory; name: string }[] = [
   { id: "logistics", name: "Railways" },
   { id: "other", name: "Other" },
 ];
-/** Standard: krig och diplomati som popup, resten bara i loggen. */
-export const DEFAULT_POPUPS: LogCategory[] = ["war"];
+/** Standard: allt bara i loggen; spelaren väljer själv vilka typer som också blir popups. */
+export const DEFAULT_POPUPS: LogCategory[] = [];
 
 /** Vilken typ en simhändelse hör till. */
 export function categoryOf(type: string): LogCategory {
