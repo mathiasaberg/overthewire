@@ -16,7 +16,7 @@ import { capitulationStatus } from "./capitulation.js";
 import { changeRelation, relationOf } from "./relations.js";
 import { detach } from "./leaders.js";
 import { nationModel } from "./research.js";
-import { economyOf } from "./production.js";
+import { deployLocation, economyOf, frontDistances } from "./production.js";
 import { nextRandom } from "./rng.js";
 import { addModifier } from "./modifiers.js";
 import type { Condition, Effect, EventDef, GameState, NationTag, PendingEvent, ProvinceId, UnitId } from "./state.js";
@@ -194,6 +194,8 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
   } else if ("leaders_purged" in e) {
     const ids = purgeLeaders(state, e.leaders_purged);
     if (ids.length) events.push({ type: "leadersPurged", nation: e.leaders_purged.nation, leaders: ids, released: ids.filter((id) => state.leaders![id]!.purgedUntil !== undefined) });
+  } else if ("sea_redeploy" in e) {
+    seaRedeploy(state, e.sea_redeploy.nation, e.sea_redeploy.divisions, e.sea_redeploy.days, events);
   } else if ("modifier" in e) {
     const m = e.modifier;
     if (state.nations[m.nation]) addModifier(state, { nation: m.nation, key: m.key, amount: m.amount, days: m.days, name: m.name, ...(m.fade ? { fade: true } : {}) });
@@ -202,6 +204,31 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
     if (def) for (const n of def.fire_for) fireEvent(state, def, n, events);
   }
   void nation;
+}
+
+/**
+ * Överskeppning (t.ex. Japans divisioner till fastlandet 1937): upp till `divisions` divisioner
+ * som saknar landväg till fronten (öarna) lämnar kartan och kommer efter `days` dagar fram till
+ * den egna provins som ligger närmast fronten, som tåget i railway.ts. Abstrakt sjötransport,
+ * eftersom AI:n ännu inte kan sköta transportflottor (AI-landstigning väntar).
+ */
+function seaRedeploy(state: GameState, tag: NationTag, count: number, days: number, events: SimEvent[]) {
+  const toFront = frontDistances(state, tag);
+  const dest = deployLocation(state, tag);
+  if (!dest || !toFront.has(dest)) return;
+  const fighting = new Set(Object.values(state.battles ?? {}).flatMap((b) => [...b.attackers, ...b.defenders]));
+  const stranded = Object.values(state.units)
+    .filter((u) => u.owner === tag && !u.lentFrom && !u.rail && !fighting.has(u.id) && !toFront.has(u.location))
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .slice(0, count);
+  if (!stranded.length) return;
+  detach(state, stranded.map((u) => u.id));
+  for (const u of stranded) {
+    delete state.units[u.id];
+    u.path = [];
+    (state.railTransit ??= {})[u.id] = { unit: u, from: u.location, to: dest, departTick: state.tick, arriveTick: state.tick + Math.round(days * 24) };
+  }
+  void events;
 }
 
 type PurgeSpec = Extract<Effect, { leaders_purged: unknown }>["leaders_purged"];
@@ -339,6 +366,19 @@ function civilWar(state: GameState, rebel: NationTag, from: NationTag, provinces
     u.progress = 0;
     delete u.waitUntil;
     delete u.group;
+  }
+  // Arbetskraft och förråd delas efter befolkningen i de provinser som går över.
+  const pop = (tag: NationTag) => Object.values(state.provinces).reduce((sum, p) => sum + (p.owner === tag ? (p.population ?? 0) : 0), 0);
+  const total = pop(from);
+  const moved = [...set].reduce((sum, pid) => sum + (state.provinces[pid]!.population ?? 0), 0);
+  if (total > 0 && moved > 0) {
+    const f = moved / total;
+    const a = economyOf(state, from), b = economyOf(state, rebel);
+    const mp = (a.manpower ?? 0) * f, sup = (a.supplies ?? 0) * f;
+    a.manpower = (a.manpower ?? 0) - mp;
+    b.manpower = (b.manpower ?? 0) + mp;
+    a.supplies = (a.supplies ?? 0) - sup;
+    b.supplies = (b.supplies ?? 0) + sup;
   }
   moveProvinces(state, [...set], rebel, events);
   // Förband som stannar lojala tar sig till närmaste egna provins.

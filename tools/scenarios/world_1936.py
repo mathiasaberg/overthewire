@@ -80,7 +80,8 @@ REMOVED = {"SLK"}  # 1939 års Slovakien; 1936 är den vilande (DORMANT)
 # Vilande nationer som uppstår genom events (steg 4–5): de äger inget vid start men kan väljas i
 # lobbyn. Nationalisterna i Spanien (beslut 2026-12-27: båda sidor spelbara) och Slovakien 1939.
 DORMANT = {
-    "SPN": dict(name="Nationalist Spain", color="#8a6d3b", capital="burgos", template="SPA", population=11000, infra=0.4, neutrality=40,
+    # Afrikaarmén och officerskåren: bättre trupper än republikens milis (steg 6).
+    "SPN": dict(name="Nationalist Spain", color="#8a6d3b", capital="burgos", template="SPA", population=11000, infra=0.4, neutrality=40, quality=0.9,
                 policy=dict(democratic=4, political_left=3, hawk_dove=-2, interventionism=0, free_market=1, standing_army=3), playable=True,
                 note="Rises with the Spanish Civil War (July 1936)"),
     "SLK": dict(name="Slovakia", color="#7a8fb0", capital="bratislava", template="HUN", population=2655, infra=0.45, neutrality=45,
@@ -318,6 +319,8 @@ def main():
             m["lean"] = "comintern"
         if tag in DORMANT:
             m["dormant"] = d["note"]
+        if "quality" in d:
+            m["quality"] = d["quality"]
         nations.append(m)
     nations.sort(key=lambda n: n["tag"])
     for m in nations:
@@ -395,6 +398,10 @@ def main():
         "wings": wings,
     }
     os.makedirs(OUT_DIR, exist_ok=True)
+    out["rearmament"] = rearmament(src, out)
+    # Manchukuo är Japans lydstat: Kwantungarmén kan gå in i Kina därifrån och Manchukuo följer
+    # Japan i krig (steg 6; utan detta saknade Japan landfront mot Kina 1937).
+    out["puppets"] = {"MAN": "JAP"}
     out["leaders"] = LEADERS_1936
     out["leaderNations"] = LEADER_NATIONS_1936
     with open(os.path.join(OUT_DIR, "scenario.json"), "w") as f:
@@ -406,6 +413,34 @@ def main():
         counts[t] = counts.get(t, 0) + 1
     print("Nya ägare:", ", ".join(f"{t} {n}" for t, n in sorted(counts.items())))
     print(f"{len(nations)} nationer, {len(units)} divisioner, {len(fleets)} flottor, {len(wings)} flygflottiljer, {len(forts)} befästa provinser")
+
+
+# Upprustningen 1936–39 (steg 6): AI-nationerna bygger i fred mot styrkan i World 1939.
+# Spanien utelämnas (inbördeskriget avgör, och 1939 års SPA är Francos), likaså Kina, vars
+# 1939-armé också rymmer krigsherrarnas; Kinas mål är 1939 års armé minus krigsherrarnas 1936.
+REARM_SKIP = {"SPA", "SPN"}
+
+
+def rearmament(src, out):
+    from collections import Counter
+
+    div39 = Counter(u["owner"] for u in src["units"])
+    wing39 = Counter(w["owner"] for w in src.get("wings", []))
+    div36 = Counter(u["owner"] for u in out["units"])
+    wing36 = Counter(w["owner"] for w in out.get("wings", []))
+    tags = {n["tag"] for n in out["nations"]}
+    res = {}
+    for tag in sorted(tags - REARM_SKIP):
+        d = div39.get(tag, 0)
+        if tag == "CHI":
+            d -= sum(div36.get(t, 0) for t in WARLORDS)
+        w = wing39.get(tag, 0)
+        if d > div36.get(tag, 0) or w > wing36.get(tag, 0):
+            r = {"divisions": max(d, div36.get(tag, 0)), "by": "1939-09-01"}
+            if w > wing36.get(tag, 0):
+                r["wings"] = w
+            res[tag] = r
+    return res
 
 
 def write_events(land, owner, owner39, first):
@@ -537,7 +572,9 @@ def techs_1936(techs):
 def economy_1936(m):
     """Steg 2: teknik, mobilisering, neutralitet, missnöje, reglage, syntet, förråd och arbetskraft 1936."""
     tag = m["tag"]
-    levels = TECH_LEVELS_1936.get(tag) or (SECOND_TIER_1936 if tag in SECOND_TIER else MINOR_1936)
+    # Nationalisterna tar med sig armén och dess teknik: samma nivå som republiken.
+    src_tag = "SPA" if tag == "SPN" else tag
+    levels = TECH_LEVELS_1936.get(src_tag) or (SECOND_TIER_1936 if src_tag in SECOND_TIER else MINOR_1936)
     saved = w39.TECH_LEVELS.get(tag), w39.SECOND_TIER, w39.SECOND_TIER_LEVELS, w39.MINOR_LEVELS
     w39.TECH_LEVELS[tag] = levels
     try:

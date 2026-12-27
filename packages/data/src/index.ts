@@ -534,6 +534,8 @@ export function createInitialState({
     warStart: {},
     access: scenario.militaryAccess.map(([g, h]) => [g, h] as [string, string]),
     aiHold: scenario.aiHold.map((h) => ({ ...h })),
+    ...(Object.keys(scenario.puppets).length ? { puppets: { ...scenario.puppets } } : {}),
+    ...(Object.keys(scenario.rearmament).length ? { rearmament: Object.fromEntries(Object.entries(scenario.rearmament).map(([t, r]) => [t, { ...r }])) } : {}),
     navalPowers: [...scenario.navalPowers],
     ...(scenario.factions.length > 0
       ? {

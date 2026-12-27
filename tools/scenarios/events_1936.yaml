@@ -129,7 +129,10 @@
       ai_weight: 100
       effects:
         - set_flag: spanish_civil_war
-        - civil_war: { rebel: SPN, from: SPA, provinces: "@nationalist_spain", units: 0.5 }
+        - civil_war: { rebel: SPN, from: SPA, provinces: "@nationalist_spain", units: 0.65 }
+        - set_mobilization: { nation: SPA, law: extensive }
+        - set_mobilization: { nation: SPN, law: extensive }
+        - modifier: { nation: SPA, key: landCombat, amount: -0.25, days: 540, fade: true, name: The militias of the Republic }
 
 - id: condor_legion
   title: Intervention in Spain
@@ -149,7 +152,7 @@
       historical: true
       ai_weight: 85
       effects:
-        - expeditionary: { from: GER, to: SPN, divisions: 1, types: [light_armor, armor, infantry] }
+        - expeditionary: { from: GER, to: SPN, divisions: 2, types: [light_armor, armor, infantry] }
         - relations: { a: GER, b: SPN, amount: 50 }
         - relations: { a: GER, b: SPA, amount: -50 }
         - relations: { a: GER, b: ENG, amount: -10 }
@@ -177,7 +180,7 @@
       historical: true
       ai_weight: 85
       effects:
-        - expeditionary: { from: ITA, to: SPN, divisions: 3, types: [infantry, light_armor] }
+        - expeditionary: { from: ITA, to: SPN, divisions: 4, types: [infantry, light_armor] }
         - relations: { a: ITA, b: SPN, amount: 50 }
         - relations: { a: ITA, b: ENG, amount: -10 }
         - modifier: { nation: ITA, key: buildCost, amount: 0.05, days: 900, name: The cost of the war in Spain }
@@ -509,7 +512,14 @@
         - declare_war: { attacker: JAP, defender: SHX, no_calls: true }
         - declare_war: { attacker: JAP, defender: GXC, no_calls: true }
         - declare_war: { attacker: JAP, defender: CHC, no_calls: true }
+        - sea_redeploy: { nation: JAP, divisions: 14, days: 21 }
         - hold_offensive: { nation: CHI, against: JAP, firm: true }
+        - hold_offensive: { nation: CHI, against: MAN, firm: true }
+        - hold_offensive: { nation: SHX, against: JAP, firm: true }
+        - hold_offensive: { nation: SHX, against: MAN, firm: true }
+        - hold_offensive: { nation: GXC, against: JAP, firm: true }
+        - hold_offensive: { nation: CHC, against: JAP, firm: true }
+        - hold_offensive: { nation: CHC, against: MAN, firm: true }
         - set_mobilization: { nation: JAP, law: extensive }
         - set_mobilization: { nation: CHI, law: extensive }
     - id: settle

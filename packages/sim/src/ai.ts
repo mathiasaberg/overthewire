@@ -19,6 +19,7 @@
  *
  * Allt är deterministiskt: sorterad iteration och ingen slump.
  */
+import { masterOf, puppetsOf } from "./puppets.js";
 import { militaryAI } from "./cooperation.js";
 import { freeTransports, isAirborne } from "./paradrop.js";
 import { crossesRiver, power, RIVER_ATTACK_FACTOR } from "./combat.js";
@@ -150,8 +151,14 @@ function planNation(state: GameState, tag: NationTag, shared: Shared) {
   const borders = (pid: ProvinceId) => state.provinces[pid]!.neighbors.some((n) => isHostile(state, tag, state.provinces[n]!));
   const front = own.filter(borders);
   // Allierades frontprovinser mot våra fiender (bara allierade vi har passage hos, dvs. inte i krig med).
-  const allies = (state.factions ?? [])
-    .flatMap((f) => (f.members.includes(tag) ? f.members : []))
+  // Lydstater och herren räknas som allierade (t.ex. Japan vid Manchukuos front mot Kina).
+  const allies = [
+    ...new Set([
+      ...(state.factions ?? []).flatMap((f) => (f.members.includes(tag) ? f.members : [])),
+      ...puppetsOf(state, tag),
+      ...(masterOf(state, tag) ? [masterOf(state, tag)!] : []),
+    ]),
+  ]
     .filter((m) => m !== tag && !state.capitulated.includes(m) && hasAccess(state, tag, m))
     .sort();
   const allyFront = allies.flatMap((m) => (shared.byController.get(m) ?? []).filter(borders)).sort();

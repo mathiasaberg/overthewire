@@ -1899,8 +1899,17 @@
    "capital": "burgos",
    "neutrality": 50,
    "techs": [
+    "art_aa_1936",
+    "art_infantry_guns_1936",
+    "art_model_1936",
     "cav_model_1918",
-    "inf_model_1918"
+    "cav_model_1936",
+    "inf_model_1918",
+    "inf_model_1936",
+    "inf_supply_1936",
+    "mil_model_1936",
+    "mot_model_1936",
+    "mtn_model_1936"
    ],
    "gauge": "iberian",
    "policy": {
@@ -1913,7 +1922,8 @@
    },
    "colonialPopulation": 1023,
    "population": 11000,
-   "dormant": "Rises with the Spanish Civil War (July 1936)"
+   "dormant": "Rises with the Spanish Civil War (July 1936)",
+   "quality": 0.9
   },
   {
    "tag": "SWE",
@@ -17754,6 +17764,151 @@
    "base": "toledo_iii"
   }
  ],
+ "rearmament": {
+  "AST": {
+   "divisions": 6,
+   "by": "1939-09-01",
+   "wings": 1
+  },
+  "BEL": {
+   "divisions": 22,
+   "by": "1939-09-01",
+   "wings": 1
+  },
+  "BUL": {
+   "divisions": 10,
+   "by": "1939-09-01"
+  },
+  "CAN": {
+   "divisions": 2,
+   "by": "1939-09-01",
+   "wings": 1
+  },
+  "CHI": {
+   "divisions": 88,
+   "by": "1939-09-01",
+   "wings": 2
+  },
+  "DEN": {
+   "divisions": 2,
+   "by": "1939-09-01",
+   "wings": 1
+  },
+  "ENG": {
+   "divisions": 45,
+   "by": "1939-09-01",
+   "wings": 14
+  },
+  "FIN": {
+   "divisions": 14,
+   "by": "1939-09-01",
+   "wings": 1
+  },
+  "FRA": {
+   "divisions": 80,
+   "by": "1939-09-01",
+   "wings": 12
+  },
+  "GER": {
+   "divisions": 101,
+   "by": "1939-09-01",
+   "wings": 21
+  },
+  "GRE": {
+   "divisions": 15,
+   "by": "1939-09-01",
+   "wings": 1
+  },
+  "HOL": {
+   "divisions": 13,
+   "by": "1939-09-01",
+   "wings": 2
+  },
+  "HUN": {
+   "divisions": 25,
+   "by": "1939-09-01",
+   "wings": 1
+  },
+  "ITA": {
+   "divisions": 77,
+   "by": "1939-09-01",
+   "wings": 13
+  },
+  "JAP": {
+   "divisions": 60,
+   "by": "1939-09-01",
+   "wings": 10
+  },
+  "MAN": {
+   "divisions": 6,
+   "by": "1939-09-01"
+  },
+  "MON": {
+   "divisions": 4,
+   "by": "1939-09-01"
+  },
+  "NOR": {
+   "divisions": 6,
+   "by": "1939-09-01",
+   "wings": 1
+  },
+  "POL": {
+   "divisions": 58,
+   "by": "1939-09-01",
+   "wings": 3
+  },
+  "POR": {
+   "divisions": 4,
+   "by": "1939-09-01",
+   "wings": 1
+  },
+  "ROM": {
+   "divisions": 29,
+   "by": "1939-09-01",
+   "wings": 2
+  },
+  "SAF": {
+   "divisions": 1,
+   "by": "1939-09-01",
+   "wings": 1
+  },
+  "SLK": {
+   "divisions": 4,
+   "by": "1939-09-01"
+  },
+  "SOV": {
+   "divisions": 138,
+   "by": "1939-09-01",
+   "wings": 21
+  },
+  "SWE": {
+   "divisions": 6,
+   "by": "1939-09-01",
+   "wings": 2
+  },
+  "SWI": {
+   "divisions": 15,
+   "by": "1939-09-01"
+  },
+  "TUR": {
+   "divisions": 25,
+   "by": "1939-09-01",
+   "wings": 1
+  },
+  "USA": {
+   "divisions": 25,
+   "by": "1939-09-01",
+   "wings": 9
+  },
+  "YUG": {
+   "divisions": 20,
+   "by": "1939-09-01",
+   "wings": 2
+  }
+ },
+ "puppets": {
+  "MAN": "JAP"
+ },
  "leaders": [
   {
    "id": "tukhachevsky",

@@ -60,6 +60,7 @@ export function describeEffect(state: GameState, e: Effect): string | null {
     if (p.count !== undefined && p.count < pool.length) return `${n(p.nation)}: about ${p.count} of ${pool.length} senior commanders will be purged – nobody knows who${back}`;
     return `${n(p.nation)}: ${pool.length} commanders purged (${pool.map((id) => state.leaders?.[id]?.name ?? id).slice(0, 4).join(", ")}${pool.length > 4 ? " …" : ""})${back}`;
   }
+  if ("sea_redeploy" in e) return `${n(e.sea_redeploy.nation)} ships up to ${e.sea_redeploy.divisions} divisions to the front (${e.sea_redeploy.days} days at sea)`;
   if ("modifier" in e) {
     const m = e.modifier;
     const sign = m.amount > 0 ? "+" : "";

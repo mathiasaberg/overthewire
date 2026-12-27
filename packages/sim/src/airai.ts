@@ -28,6 +28,7 @@ import { airDistanceKm, airTypeOf, canBaseAt, effectiveAirBase, rebaseBlocker, r
 import { MISSIONS_BY_ROLE, setAirMission, targetDistanceKm } from "./airwar.js";
 import { isSeaZone } from "./naval.js";
 import { economyOf, queueProduction } from "./production.js";
+import { rearmamentWings } from "./rearmament.js";
 import type { AirMissionType, GameState, NationTag, ProvinceId, Wing } from "./state.js";
 
 const AIR_AI_HOUR = 7;
@@ -282,6 +283,16 @@ export function runAirAI(state: GameState) {
     if (state.humanNations.includes(tag) || state.capitulated.includes(tag)) continue;
     // Under en spelares militära kontroll: AI:n bygger flyg men styr det inte.
     if (militaryAI(state, tag)) planAir(state, tag);
-    if (weekly && state.wars.some(([a, b]) => a === tag || b === tag)) planWings(state, tag);
+    if (!weekly) continue;
+    if (state.wars.some(([a, b]) => a === tag || b === tag)) planWings(state, tag);
+    else {
+      // Upprustning i fred (rearmament.ts): bygg mot målet, inräknat det som redan står i kön.
+      const goal = rearmamentWings(state, tag);
+      if (goal !== null) {
+        const own = Object.values(state.wings ?? {}).filter((w) => w.owner === tag).length;
+        const queued = economyOf(state, tag).queue.filter((q) => state.airTypes?.[q.type]).length;
+        if (own + queued < goal) planWings(state, tag);
+      }
+    }
   }
 }

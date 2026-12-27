@@ -450,6 +450,10 @@ export const ScenarioSchema = z.object({
   aiHold: z
     .array(z.object({ nation: tag, against: tag, firm: z.boolean().optional(), defensive: z.boolean().optional() }).strict())
     .default([]),
+  /** Lydstater vid start: lydstat → herre (puppets.ts), t.ex. Manchukuo under Japan. */
+  puppets: z.record(tag, tag).default({}),
+  /** Upprustning i fred för AI (rearmament.ts): mål för divisioner och flygflottiljer vid ett datum. */
+  rearmament: z.record(tag, z.object({ divisions: z.number().int().min(0), wings: z.number().int().min(0).optional(), by: isoDate }).strict()).default({}),
   /** Befälhavare som bara finns i det här scenariot (t.ex. de utrensade sovjetiska generalerna 1936). */
   leaders: z.array(LeaderSchema).default([]),
   /** Gemensamma befälhavare som hör till en annan nation i det här scenariot (krigsherrarna 1936). */
@@ -558,6 +562,7 @@ export const EffectSchema = z.union([
         .strict(),
     })
     .strict(),
+  z.object({ sea_redeploy: z.object({ nation: tag, divisions: z.number().int().min(1).max(60), days: z.number().min(1).max(90) }).strict() }).strict(),
   z
     .object({
       modifier: z

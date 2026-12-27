@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { modifierFactor } from "../src/modifiers.js";
 import { purgeLeaders } from "../src/events.js";
+import { rearmamentDivisions } from "../src/rearmament.js";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
 import { signPeace } from "../src/peace.js";
 import { daylight, NIGHT_LAND_ATTACK, nightAttackFactor } from "../src/daylight.js";
@@ -3457,6 +3458,23 @@ describe("händelsemotorn 1936: nya villkor och effekter", () => {
     run(s, 7 * 24);
     expect(s.modifiers).toHaveLength(0);
     expect(techFactor(s, "GER", "industry")).toBeCloseTo(1);
+  });
+
+  it("upprustning i fred: målet växer jämnt mot datumet, bara för AI med historisk AI", () => {
+    const s = withSlovakia();
+    const start = Object.values(s.units).filter((u) => u.owner === "GER").length;
+    s.rearmament = { GER: { divisions: start + 10, by: "1939-09-11" } };
+    expect(rearmamentDivisions(s, "GER")).toBe(start);
+    s.tick = 5 * 24;
+    expect(rearmamentDivisions(s, "GER")).toBe(start + 5);
+    s.tick = 30 * 24;
+    expect(rearmamentDivisions(s, "GER")).toBe(start + 10);
+    expect(rearmamentDivisions(s, "POL")).toBeNull();
+    s.humanNations = ["GER"];
+    expect(rearmamentDivisions(s, "GER")).toBeNull();
+    s.humanNations = [];
+    s.settings = { historicalAI: false };
+    expect(rearmamentDivisions(s, "GER")).toBeNull();
   });
 
   it("inbördeskrig: rebellerna tar provinserna och hälften av förbanden där, och krig utbryter", () => {

@@ -559,6 +559,7 @@ export type Effect =
         return_days?: number;
       };
     }
+  | { sea_redeploy: { nation: NationTag; divisions: number; days: number } }
   | { modifier: { nation: NationTag; key: ModifierKey; amount: number; days: number; fade?: boolean; name: string } }
   | { grant_access: { guest: NationTag; host: NationTag } }
   | { revoke_access: { guest: NationTag; host: NationTag } };
@@ -940,6 +941,15 @@ export interface SeaBattle {
 }
 
 /** Inrikespolitikens reglage (policy.ts). */
+/** Upprustningsmål: antal divisioner och flygflottiljer vid datumet `by` (rearmament.ts). */
+export interface Rearmament {
+  divisions: number;
+  wings?: number;
+  by: string;
+  /** Antalet vid start (sätts första gången målet räknas). */
+  start?: { divisions: number; wings: number; tick: number };
+}
+
 /** Vad en nationsmodifierare påverkar (modifiers.ts). */
 export type ModifierKey = "landCombat" | "orgRecovery" | "industry" | "research" | "manpower" | "buildCost" | "consumerDemand";
 
@@ -1191,6 +1201,8 @@ export interface GameState {
   firedEvents: Record<string, number>;
   /** Valet i varje avgjort event: "eventId:nation" → alternativ (villkoret event_option). */
   eventChoices?: Record<string, string>;
+  /** Upprustning i fred för AI med historisk AI (rearmament.ts): mål per nation. */
+  rearmament?: Record<NationTag, Rearmament>;
   /** Tidsbegränsade nationsmodifierare från events (modifiers.ts). */
   modifiers?: NationModifier[];
   pendingEvents: PendingEvent[];
