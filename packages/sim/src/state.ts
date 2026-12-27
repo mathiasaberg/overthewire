@@ -498,7 +498,22 @@ export type Condition =
   | { event_option: { event: string; option: string; nation?: NationTag } }
   | { dissent_above: { nation: NationTag; value: number } }
   | { relation_above: { a: NationTag; b: NationTag; value: number } }
-  | { relation_below: { a: NationTag; b: NationTag; value: number } };
+  | { relation_below: { a: NationTag; b: NationTag; value: number } }
+  /** Fiendens trupper står i eller intill nationens egna kärnprovinser. */
+  | { enemy_near: { nation: NationTag } }
+  /** Krigspoängen för `a` mot `b` (peace.ts) är under eller över ett värde. */
+  | { war_score: { a: NationTag; b: NationTag; below?: number; above?: number } }
+  | { researched: { nation: NationTag; tech: string } }
+  /** En av nationens arméer har kapitulerat i en ficka inom `days` dagar. */
+  | { army_surrendered: { nation: NationTag; days: number } }
+  /** Grundindustrin (stormakt: t.ex. 40). */
+  | { ic_above: { nation: NationTag; value: number } }
+  | { in_any_faction: { nation: NationTag } }
+  | { faction_leader: { nation: NationTag } }
+  /** Statsskicket är ett av de angivna (policy.ts). */
+  | { government_is: { nation: NationTag; types: string[] } }
+  /** Kriget mellan a och b har pågått minst `days` dagar. */
+  | { at_war_days: { a: NationTag; b: NationTag; days: number } };
 
 export type Effect =
   | { set_flag: string }
@@ -559,6 +574,16 @@ export type Effect =
         return_days?: number;
       };
     }
+  /** Vapenstillestånd/separatfred med `with` och dess sida; ockuperat land avträds om cede. */
+  | { separate_peace: { nation: NationTag; with: NationTag; cede?: boolean } }
+  /** Lämnar fraktionen, sluter fred med den nya sidan och går med i `faction` (mot den gamla ledaren). */
+  | { switch_side: { nation: NationTag; faction: string } }
+  /** Regeringen flyttar: ny huvudstad i bästa egna kontrollerade provinsen. */
+  | { move_capital: { nation: NationTag } }
+  /** Beställer förband i produktionskön (betalas med IC och arbetskraft som vanligt). */
+  | { queue_units: { nation: NationTag; type: string; count: number } }
+  /** Exilregering: `host` får en andel av nationens arbetskraft och flottor och dess förband i värdens land. */
+  | { exile: { nation: NationTag; host: NationTag; share: number } }
   | { sea_redeploy: { nation: NationTag; divisions: number; days: number } }
   | { modifier: { nation: NationTag; key: ModifierKey; amount: number; days: number; fade?: boolean; name: string } }
   | { grant_access: { guest: NationTag; host: NationTag } }
@@ -567,6 +592,8 @@ export type Effect =
 export interface EventOption {
   id: string;
   text: string;
+  /** Bara för AI-nationer (sidbyten, separatfred: design-events.md § 9.1). */
+  ai_only?: boolean;
   ai_weight: number;
   historical: boolean;
   effects: Effect[];
@@ -576,8 +603,14 @@ export interface EventDef {
   id: string;
   title: string;
   description: string;
+  /**
+   * Nationerna eventet gäller; "*" = alla. I lägesevents står THIS för nationen och ENEMY,
+   * ENEMY_LEADER och ALLY_LEADER fylls i när eventet avfyras (events.ts, bindEvent).
+   */
   fire_for: NationTag[];
   trigger: Condition;
+  /** Avfyras bara för AI-nationer. */
+  ai_only?: boolean;
   mean_time_to_happen_days: number;
   options: EventOption[];
 }
@@ -591,6 +624,8 @@ export interface PendingEvent {
   firedTick: number;
   /** Efter denna tick väljer AI:n åt spelaren. */
   deadlineTick: number;
+  /** Platshållarna i ett lägesevent (THIS, ENEMY …) → nationer. */
+  bind?: Record<string, NationTag>;
 }
 
 /** Ett fredsförslag som väntar på svar från en mänsklig spelare. */
@@ -1201,6 +1236,8 @@ export interface GameState {
   firedEvents: Record<string, number>;
   /** Valet i varje avgjort event: "eventId:nation" → alternativ (villkoret event_option). */
   eventChoices?: Record<string, string>;
+  /** Arméer som kapitulerat i en ficka: nation → ticks (command.ts; villkoret army_surrendered). */
+  surrenders?: Record<NationTag, number[]>;
   /** Upprustning i fred för AI med historisk AI (rearmament.ts): mål per nation. */
   rearmament?: Record<NationTag, Rearmament>;
   /** Tidsbegränsade nationsmodifierare från events (modifiers.ts). */

@@ -49,12 +49,14 @@ export type SimEvent =
   | { type: "attackStalled"; unitId: UnitId; province: ProvinceId }
   | { type: "warDeclared"; attacker: NationTag; defender: NationTag }
   | { type: "eventFired"; key: string; eventId: string; nation: NationTag }
-  | { type: "eventResolved"; key: string; eventId: string; nation: NationTag; option: string }
+  | { type: "eventResolved"; key: string; eventId: string; nation: NationTag; option: string; bind?: Record<string, NationTag> }
   | { type: "provinceTransferred"; province: ProvinceId; from: NationTag; to: NationTag }
   | { type: "capitulated"; nation: NationTag; to: NationTag | null }
   | { type: "dissentHigh"; nation: NationTag }
   | { type: "leaderLost"; nation: NationTag; leader: string; army: string; reason: string }
   | { type: "leaderImproved"; nation: NationTag; leader: string; skill: number }
+  | { type: "capitalMoved"; nation: NationTag; from: ProvinceId; to: ProvinceId }
+  | { type: "exileFormed"; nation: NationTag; host: NationTag; divisions: number; manpower: number }
   | { type: "leadersPurged"; nation: NationTag; leaders: string[]; released: string[] }
   | { type: "commandCrisis"; id: string; nation: NationTag }
   | { type: "crisisResolved"; id: string; nation: NationTag; kind: CrisisKind; leader: string; option: CrisisOption }

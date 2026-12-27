@@ -596,4 +596,5 @@ function surrender(state: GameState, events: SimEvent[], a: Army, l: Leader | un
   if (a.hold?.promoted) addDissent(state, a.owner, 5);
   if (l) capture(state, events, a, l);
   events.push({ type: "armySurrendered", nation: a.owner, army: a.id, name: a.name });
+  ((state.surrenders ??= {})[a.owner] ??= []).push(state.tick);
 }

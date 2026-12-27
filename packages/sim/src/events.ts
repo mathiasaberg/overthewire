@@ -11,12 +11,14 @@
 import { shiftPolicy } from "./policy.js";
 import { addWar, atWar } from "./diplomacy.js";
 import { addMember, declareWar, factionOf, hasGuarantee, neutralityOf, pactBetween, removeMember, setNeutrality } from "./factions.js";
-import { afterTerritoryChange, annexNation } from "./peace.js";
+import { afterTerritoryChange, annexNation, signPeace, warScore } from "./peace.js";
+import { masterOf, puppetsOf } from "./puppets.js";
+import { governmentOfNation } from "./policy.js";
 import { capitulationStatus } from "./capitulation.js";
 import { changeRelation, relationOf } from "./relations.js";
 import { detach } from "./leaders.js";
 import { nationModel } from "./research.js";
-import { deployLocation, economyOf, frontDistances } from "./production.js";
+import { deployLocation, economyOf, frontDistances, queueProduction } from "./production.js";
 import { nextRandom } from "./rng.js";
 import { addModifier } from "./modifiers.js";
 import type { Condition, Effect, EventDef, GameState, NationTag, PendingEvent, ProvinceId, UnitId } from "./state.js";
@@ -48,7 +50,7 @@ export function checkCondition(state: GameState, c: Condition, startDate: string
     return !!cap && state.provinces[cap]?.controller !== c.capital_lost.nation;
   }
   if ("territory_below" in c) {
-    const st = capitulationStatus(state, c.territory_below.nation);
+    const st = memo(state, `t:${c.territory_below.nation}`, () => capitulationStatus(state, c.territory_below.nation));
     return st.owned > 0 && st.share < c.territory_below.share;
   }
   if ("capitulated" in c) return state.capitulated.includes(c.capitulated.nation);
@@ -64,14 +66,121 @@ export function checkCondition(state: GameState, c: Condition, startDate: string
   if ("dissent_above" in c) return (state.economy[c.dissent_above.nation]?.dissent ?? 0) > c.dissent_above.value;
   if ("relation_above" in c) return relationOf(state, c.relation_above.a, c.relation_above.b) > c.relation_above.value;
   if ("relation_below" in c) return relationOf(state, c.relation_below.a, c.relation_below.b) < c.relation_below.value;
+  if ("enemy_near" in c) return memo(state, `n:${c.enemy_near.nation}`, () => enemyNear(state, c.enemy_near.nation));
+  if ("war_score" in c) {
+    const { a, b, below, above } = c.war_score;
+    if (!atWar(state, a, b)) return false;
+    const s = memo(state, `w:${a}:${b}`, () => warScore(state, a, b));
+    return (below === undefined || s < below) && (above === undefined || s > above);
+  }
+  if ("researched" in c) return !!state.research?.[c.researched.nation]?.done.includes(c.researched.tech);
+  if ("army_surrendered" in c) {
+    const since = state.tick - c.army_surrendered.days * 24;
+    return (state.surrenders?.[c.army_surrendered.nation] ?? []).some((t) => t >= since);
+  }
+  if ("ic_above" in c) return (state.economy[c.ic_above.nation]?.icBase ?? state.economy[c.ic_above.nation]?.ic ?? 0) > c.ic_above.value;
+  if ("in_any_faction" in c) return !!factionOf(state, c.in_any_faction.nation);
+  if ("faction_leader" in c) return factionOf(state, c.faction_leader.nation)?.leader === c.faction_leader.nation;
+  if ("at_war_days" in c) {
+    const { a, b, days } = c.at_war_days;
+    if (!atWar(state, a, b)) return false;
+    const start = state.warStart[a < b ? `${a}-${b}` : `${b}-${a}`];
+    return start !== undefined && state.tick - start >= days * 24;
+  }
+  if ("government_is" in c) {
+    const g = governmentOfNation(state, c.government_is.nation);
+    return !!g && c.government_is.types.includes(g);
+  }
   return false;
+}
+
+/** Dyra villkor (krigspoäng, territorium, fiender nära) räknas högst en gång per tick. */
+const memoCache = new WeakMap<GameState, { tick: number; values: Map<string, unknown> }>();
+function memo<T>(state: GameState, key: string, f: () => T): T {
+  let m = memoCache.get(state);
+  if (!m || m.tick !== state.tick) memoCache.set(state, (m = { tick: state.tick, values: new Map() }));
+  if (!m.values.has(key)) m.values.set(key, f());
+  return m.values.get(key) as T;
+}
+
+/** Fiendetrupper i eller intill nationens egna kärnprovinser. */
+function enemyNear(state: GameState, tag: NationTag): boolean {
+  if (!state.wars.some(([a, b]) => a === tag || b === tag)) return false;
+  const near = new Set<ProvinceId>();
+  for (const p of Object.values(state.provinces)) {
+    if (p.owner !== tag || (p.core !== undefined && p.core !== tag) || p.colonial) continue;
+    near.add(p.id);
+    for (const n of p.neighbors) near.add(n);
+  }
+  return Object.values(state.units).some((u) => near.has(u.location) && atWar(state, tag, u.owner));
+}
+
+// --- Lägesevents: platshållare ---------------------------------------------------------
+
+/** Platshållarna i ett lägesevent för en nation (THIS, ENEMY, ENEMY_LEADER, ALLY_LEADER). */
+export function eventBinding(state: GameState, nation: NationTag): Record<string, NationTag> {
+  const bind: Record<string, NationTag> = { THIS: nation };
+  const enemies = state.wars.flatMap(([a, b]) => (a === nation ? [b] : b === nation ? [a] : [])).sort();
+  if (enemies.length) {
+    // Den som håller huvudstaden, annars den som håller mest av landet, annars den starkaste.
+    const cap = state.nations[nation]?.capital;
+    const capHolder = cap ? state.provinces[cap]?.controller : undefined;
+    let enemy = capHolder && enemies.includes(capHolder) ? capHolder : undefined;
+    if (!enemy) {
+      const held = new Map<NationTag, number>();
+      for (const p of Object.values(state.provinces)) if (p.owner === nation && enemies.includes(p.controller)) held.set(p.controller, (held.get(p.controller) ?? 0) + 1 + (p.victoryPoints ?? 0));
+      enemy = [...held.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]))[0]?.[0];
+    }
+    enemy ??= [...enemies].sort((x, y) => (state.economy[y]?.ic ?? 0) - (state.economy[x]?.ic ?? 0) || x.localeCompare(y))[0]!;
+    bind.ENEMY = enemy;
+    bind.ENEMY_LEADER = factionOf(state, enemy)?.leader ?? enemy;
+  }
+  const f = factionOf(state, nation);
+  if (f && f.leader !== nation) bind.ALLY_LEADER = f.leader;
+  return bind;
+}
+
+/** Byter platshållare (hela strängar) mot nationer; okända blir "—" (finns inte, villkor faller). */
+export function bindValue<T>(x: T, bind: Record<string, NationTag> | undefined): T {
+  if (!bind) return x;
+  if (typeof x === "string") return (/^(THIS|ENEMY|ENEMY_LEADER|ALLY_LEADER)$/.test(x) ? (bind[x] ?? "—") : x) as T;
+  if (Array.isArray(x)) return x.map((v) => bindValue(v, bind)) as T;
+  if (x && typeof x === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(x)) out[k] = bindValue(v, bind);
+    return out as T;
+  }
+  return x;
+}
+
+/** Texten med {THIS}, {ENEMY} … ersatta av nationernas namn (för gränssnittet). */
+export function bindText(state: GameState, text: string, bind: Record<string, NationTag> | undefined): string {
+  if (!bind) return text;
+  return text.replace(/\{(THIS|ENEMY|ENEMY_LEADER|ALLY_LEADER)\}/g, (_, k: string) => (bind[k] ? (state.nations[bind[k]!]?.name ?? bind[k]!) : "the enemy"));
+}
+
+/** Nationerna ett event gäller ("*" = alla). */
+function fireTargets(state: GameState, def: EventDef): NationTag[] {
+  return def.fire_for.includes("*") ? Object.keys(state.nations).sort() : def.fire_for;
+}
+
+/** Har eventet platshållare (är ett lägesevent)? */
+const usesBinding = new WeakMap<EventDef, boolean>();
+function isBound(def: EventDef): boolean {
+  let v = usesBinding.get(def);
+  if (v === undefined) {
+    v = def.fire_for.includes("*") || /"(THIS|ENEMY|ENEMY_LEADER|ALLY_LEADER)"/.test(JSON.stringify([def.trigger, def.options]));
+    usesBinding.set(def, v);
+  }
+  return v;
 }
 
 /** Nationen finns: inte vilande, inte kapitulerad och äger land. */
 export function nationExists(state: GameState, tag: NationTag): boolean {
   const n = state.nations[tag];
   if (!n || n.dormant || state.capitulated.includes(tag)) return false;
-  return Object.values(state.provinces).some((p) => p.owner === tag);
+  // Ägarna räknas en gång per tick (lägeseventen frågar för alla nationer varje dag).
+  return memo(state, "owners", () => new Set(Object.values(state.provinces).map((p) => p.owner))).has(tag);
 }
 
 /** Provinserna byter ägare (och kontroll); returnerar de som faktiskt bytte. */
@@ -101,6 +210,8 @@ function wake(state: GameState, tag: NationTag) {
 }
 
 function applyEffect(state: GameState, nation: NationTag, e: Effect, events: SimEvent[]) {
+  // Effekter kan ändra ägare, krig och territorium: villkorens cache gäller inte längre.
+  memoCache.delete(state);
   if ("set_flag" in e) {
     state.flags[e.set_flag] = true;
   } else if ("declare_war" in e) {
@@ -194,6 +305,17 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
   } else if ("leaders_purged" in e) {
     const ids = purgeLeaders(state, e.leaders_purged);
     if (ids.length) events.push({ type: "leadersPurged", nation: e.leaders_purged.nation, leaders: ids, released: ids.filter((id) => state.leaders![id]!.purgedUntil !== undefined) });
+  } else if ("separate_peace" in e) {
+    separatePeace(state, e.separate_peace.nation, e.separate_peace.with, !!e.separate_peace.cede, events);
+  } else if ("switch_side" in e) {
+    switchSide(state, e.switch_side.nation, e.switch_side.faction, events);
+  } else if ("move_capital" in e) {
+    moveCapital(state, e.move_capital.nation, events);
+  } else if ("queue_units" in e) {
+    const q = e.queue_units;
+    for (let i = 0; i < q.count; i++) if (queueProduction(state, q.nation, q.type, 1) !== null) break;
+  } else if ("exile" in e) {
+    exileGovernment(state, e.exile.nation, e.exile.host, e.exile.share, events);
   } else if ("sea_redeploy" in e) {
     seaRedeploy(state, e.sea_redeploy.nation, e.sea_redeploy.divisions, e.sea_redeploy.days, events);
   } else if ("modifier" in e) {
@@ -231,6 +353,95 @@ function seaRedeploy(state: GameState, tag: NationTag, count: number, days: numb
   void events;
 }
 
+/**
+ * Separatfred: `tag` sluter fred med `other`, dess fraktionskamrater, herre och lydstater som den
+ * är i krig med, på läget i dag. Med cede avträds det de håller av landet till dem; annars går det
+ * tillbaka. Nationen lämnar sin fraktion (annars skulle kallelserna dra in den igen).
+ */
+function separatePeace(state: GameState, tag: NationTag, other: NationTag, cede: boolean, events: SimEvent[]) {
+  if (!state.nations[tag] || !state.nations[other]) return;
+  const side = new Set<NationTag>([other]);
+  const f = factionOf(state, other);
+  for (const m of f?.members ?? []) side.add(m);
+  for (const t of [...side]) {
+    const master = masterOf(state, t);
+    if (master) side.add(master);
+    for (const p of puppetsOf(state, t)) side.add(p);
+  }
+  const foes = [...side].filter((t) => atWar(state, tag, t)).sort();
+  if (!foes.length) return;
+  if (factionOf(state, tag)) removeMember(state, tag, events, "separatePeace");
+  for (const foe of foes) {
+    const demands = cede ? Object.keys(state.provinces).filter((id) => state.provinces[id]!.owner === tag && state.provinces[id]!.controller === foe).sort() : [];
+    signPeace(state, { from: foe, to: tag, demands, concessions: [] }, events);
+  }
+  afterTerritoryChange(state);
+}
+
+/** Sidbyte (Italien 1943, Rumänien 1944): fred med den nya sidan, in i dess fraktion, krig mot den gamla. */
+function switchSide(state: GameState, tag: NationTag, factionId: string, events: SimEvent[]) {
+  // `faction` kan också vara en nation (t.ex. ENEMY): dess fraktion.
+  const target = (state.factions ?? []).find((f) => f.id === factionId) ?? (state.nations[factionId] ? factionOf(state, factionId) : undefined);
+  if (!target || target.members.includes(tag)) return;
+  const old = factionOf(state, tag);
+  separatePeace(state, tag, target.leader, false, events);
+  if (factionOf(state, tag)) removeMember(state, tag, events, "left");
+  addMember(state, tag, target.id, events);
+  if (old && old.leader !== tag && !state.capitulated.includes(old.leader)) declareWar(state, tag, old.leader, events);
+}
+
+/** Ny huvudstad: den värdefullaste egna provinsen som nationen själv håller, helst inte vid fronten. */
+function moveCapital(state: GameState, tag: NationTag, events: SimEvent[]) {
+  const n = state.nations[tag];
+  if (!n) return;
+  const front = (id: ProvinceId) => state.provinces[id]!.neighbors.some((x) => { const c = state.provinces[x]?.controller; return !!c && atWar(state, tag, c); });
+  const cands = Object.keys(state.provinces)
+    .filter((id) => { const p = state.provinces[id]!; return p.owner === tag && p.controller === tag; })
+    .sort((a, b) => {
+      const pa = state.provinces[a]!, pb = state.provinces[b]!;
+      return Number(front(a)) - Number(front(b)) || Number(!!pa.colonial) - Number(!!pb.colonial) || (pb.victoryPoints ?? 0) - (pa.victoryPoints ?? 0) || (pb.population ?? 0) - (pa.population ?? 0) || a.localeCompare(b);
+    });
+  const cap = cands[0];
+  if (!cap || cap === n.capital) return;
+  const from = n.capital;
+  n.capital = cap;
+  events.push({ type: "capitalMoved", nation: tag, from: from ?? "", to: cap });
+}
+
+/**
+ * Exilregering (Fria franska-mönstret): värden får en andel av nationens arbetskraft (som den
+ * själv bygger förband av), nationens flottor utanför dess hamnar och dess förband som står i
+ * värdens eller dess allierades land.
+ */
+function exileGovernment(state: GameState, tag: NationTag, host: NationTag, share: number, events: SimEvent[]) {
+  if (!state.nations[tag] || !state.nations[host] || tag === host) return;
+  const a = economyOf(state, tag), b = economyOf(state, host);
+  const mp = (a.manpower ?? 0) * share;
+  a.manpower = (a.manpower ?? 0) - mp;
+  b.manpower = (b.manpower ?? 0) + mp;
+  const friendlyTo = (c: NationTag) => c === host || (factionOf(state, c) && factionOf(state, c) === factionOf(state, host));
+  const moved: UnitId[] = [];
+  for (const u of Object.values(state.units)) {
+    if (u.owner !== tag) continue;
+    const c = state.provinces[u.location]?.controller;
+    if (c && c !== tag && friendlyTo(c)) moved.push(u.id);
+  }
+  detach(state, moved);
+  for (const id of moved) {
+    const u = state.units[id]!;
+    u.model ??= nationModel(state, tag, u.type);
+    u.owner = host;
+    u.path = [];
+  }
+  for (const f of Object.values(state.fleets ?? {})) {
+    if (f.owner !== tag) continue;
+    const base = state.provinces[f.base];
+    if (base && base.owner === tag && base.controller === tag) continue;
+    f.owner = host;
+  }
+  events.push({ type: "exileFormed", nation: tag, host, divisions: moved.length, manpower: Math.round(mp) });
+}
+
 type PurgeSpec = Extract<Effect, { leaders_purged: unknown }>["leaders_purged"];
 
 /**
@@ -263,7 +474,7 @@ export function purgeLeaders(state: GameState, spec: PurgeSpec): string[] {
   return chosen;
 }
 
-function fireEvent(state: GameState, def: EventDef, nation: NationTag, events: SimEvent[]) {
+function fireEvent(state: GameState, def: EventDef, nation: NationTag, events: SimEvent[], bind?: Record<string, NationTag>) {
   const key = `${def.id}:${nation}`;
   if (state.firedEvents[key] !== undefined || state.capitulated.includes(nation)) return;
   state.firedEvents[key] = state.tick;
@@ -273,28 +484,37 @@ function fireEvent(state: GameState, def: EventDef, nation: NationTag, events: S
     nation,
     firedTick: state.tick,
     deadlineTick: state.tick + EVENT_DEADLINE_HOURS,
+    ...(bind ? { bind } : {}),
   };
   events.push({ type: "eventFired", key, eventId: def.id, nation });
   if (state.humanNations.includes(nation)) {
     state.pendingEvents.push(pending);
   } else {
-    resolveEvent(state, pending, aiChoice(state, def), events);
+    resolveEvent(state, pending, aiChoice(state, def, nation), events);
   }
 }
 
-function aiChoice(state: GameState, def: EventDef): string {
+/** Alternativen nationen kan välja: AI-alternativ (sidbyten, separatfred) bara för AI-nationer. */
+export function optionsFor(state: GameState, def: EventDef, nation: NationTag) {
+  const human = state.humanNations.includes(nation);
+  const opts = def.options.filter((o) => !o.ai_only || !human);
+  return opts.length ? opts : def.options;
+}
+
+function aiChoice(state: GameState, def: EventDef, nation: NationTag): string {
+  const options = optionsFor(state, def, nation);
   if (state.settings.historicalAI) {
-    const historical = def.options.find((o) => o.historical);
+    const historical = options.find((o) => o.historical);
     if (historical) return historical.id;
   }
-  const total = def.options.reduce((s, o) => s + Math.max(0, o.ai_weight), 0);
-  if (total <= 0) return def.options[0]!.id;
+  const total = options.reduce((s, o) => s + Math.max(0, o.ai_weight), 0);
+  if (total <= 0) return options[0]!.id;
   let r = nextRandom(state) * total;
-  for (const o of def.options) {
+  for (const o of options) {
     r -= Math.max(0, o.ai_weight);
     if (r <= 0) return o.id;
   }
-  return def.options[def.options.length - 1]!.id;
+  return options[options.length - 1]!.id;
 }
 
 function resolveEvent(state: GameState, pending: PendingEvent, optionId: string, events: SimEvent[]) {
@@ -302,9 +522,9 @@ function resolveEvent(state: GameState, pending: PendingEvent, optionId: string,
   const option = def?.options.find((o) => o.id === optionId);
   state.pendingEvents = state.pendingEvents.filter((p) => p.key !== pending.key);
   if (!def || !option) return;
-  events.push({ type: "eventResolved", key: pending.key, eventId: def.id, nation: pending.nation, option: option.id });
+  events.push({ type: "eventResolved", key: pending.key, eventId: def.id, nation: pending.nation, option: option.id, ...(pending.bind ? { bind: pending.bind } : {}) });
   (state.eventChoices ??= {})[pending.key] = option.id;
-  for (const e of option.effects) applyEffect(state, pending.nation, e, events);
+  for (const e of option.effects) applyEffect(state, pending.nation, bindValue(e, pending.bind), events);
 }
 
 /** En spelare väljer ett alternativ. Returnerar ett felmeddelande (engelska) eller null. */
@@ -313,7 +533,7 @@ export function chooseEventOption(state: GameState, issuer: NationTag, key: stri
   if (!pending) return "That event is no longer pending";
   if (pending.nation !== issuer) return "That event is not yours";
   const def = state.events.find((d) => d.id === pending.eventId);
-  if (!def?.options.some((o) => o.id === optionId)) return "Unknown option";
+  if (!def || !optionsFor(state, def, issuer).some((o) => o.id === optionId)) return "Unknown option";
   resolveEvent(state, pending, optionId, events);
   return null;
 }
@@ -325,20 +545,32 @@ export function processEvents(state: GameState, events: SimEvent[], newDay: bool
     const def = state.events.find((d) => d.id === p.eventId);
     if (!def) continue;
     if (state.tick >= p.deadlineTick || !state.humanNations.includes(p.nation)) {
-      resolveEvent(state, p, aiChoice(state, def), events);
+      resolveEvent(state, p, aiChoice(state, def, p.nation), events);
     }
   }
   if (!newDay) return;
+  // Platshållarna räknas en gång per nation och dag, och bara när ett lägesevent behöver dem.
+  const binds = new Map<NationTag, Record<string, NationTag>>();
+  const bindFor = (n: NationTag) => {
+    let b = binds.get(n);
+    if (!b) binds.set(n, (b = eventBinding(state, n)));
+    return b;
+  };
   for (const def of state.events) {
-    for (const nation of def.fire_for) {
+    const bound = isBound(def);
+    for (const nation of fireTargets(state, def)) {
       if (state.firedEvents[`${def.id}:${nation}`] !== undefined) continue;
       if (!state.nations[nation] || state.capitulated.includes(nation)) continue;
       // Vilande nationer får events först när de finns (utom det som väcker dem, som skickas till den gamla).
       if (state.nations[nation]!.dormant) continue;
-      if (!checkCondition(state, def.trigger, state.startDate)) continue;
+      if (def.ai_only && state.humanNations.includes(nation)) continue;
+      // Lägesevents för "*": bara nationer som finns (äger land).
+      if (bound && def.fire_for.includes("*") && !nationExists(state, nation)) continue;
+      const bind = bound ? bindFor(nation) : undefined;
+      if (!checkCondition(state, bound ? bindValue(def.trigger, bind) : def.trigger, state.startDate)) continue;
       const mtth = def.mean_time_to_happen_days;
       // Sannolikhet per dag så att medelväntetiden blir mtth dagar.
-      if (mtth <= 0 || nextRandom(state) < 1 / mtth) fireEvent(state, def, nation, events);
+      if (mtth <= 0 || nextRandom(state) < 1 / mtth) fireEvent(state, def, nation, events, bind);
     }
   }
 }

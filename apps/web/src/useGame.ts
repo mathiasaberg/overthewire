@@ -1,7 +1,7 @@
 import type { DiploResult } from "./NationDialog.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { applyPatch, type ClientMessage, type PlayerInfo, type ServerMessage } from "@otw/protocol";
-import { allied, atWar, CRISIS_OPTION_TEXT, type GameState, type SimEvent, GOVERNMENT_NAMES, POLICY_INFO } from "@otw/sim";
+import { allied, atWar, bindText, CRISIS_OPTION_TEXT, type GameState, type SimEvent, GOVERNMENT_NAMES, POLICY_INFO } from "@otw/sim";
 
 export type ConnStatus = "connecting" | "open" | "closed";
 
@@ -108,7 +108,8 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       const def = state.events.find((d) => d.id === e.eventId);
       const opt = def?.options.find((o) => o.id === e.option);
       if (!def || !opt) return null;
-      return entry(`${nation(e.nation)}: ${def.title} – “${opt.text}”`, "info");
+      const bind = e.bind;
+      return entry(`${nation(e.nation)}: ${bindText(state, def.title, bind)} – “${bindText(state, opt.text, bind)}”`, "info");
     }
     case "provinceTransferred":
       return entry(`${province(e.province)} transferred to ${nation(e.to)}`, e.to === you ? "good" : e.from === you ? "bad" : "info");
@@ -122,6 +123,10 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
       const l = state.leaders?.[e.leader];
       return entry(`${l?.name ?? "A commander"} has gained experience: skill ${e.skill}`, "good");
     }
+    case "capitalMoved":
+      return entry(`${nation(e.nation)} moves its capital to ${province(e.to)}`, e.nation === you ? "bad" : "info");
+    case "exileFormed":
+      return entry(`${nation(e.nation)}: a government in exile with ${nation(e.host)} (${e.divisions} divisions, ${e.manpower}k men)`, e.host === you ? "good" : "info");
     case "leadersPurged": {
       const names = e.leaders.map((id) => state.leaders?.[id]?.name ?? id);
       const back = e.released.length ? `; ${e.released.length} of them may be released later` : "";

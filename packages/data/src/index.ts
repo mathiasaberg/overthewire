@@ -217,6 +217,12 @@ export function loadScenario(id: string): LoadedScenario {
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
   }
+  // Lägeseventen (events/situations.yaml) gäller alla scenarier på världskartan.
+  if (scenario.map === "world") {
+    const raw = (process.env.NO_SIT ? [] : parseYaml(readFileSync(join(ROOT, "events", "situations.yaml"), "utf8"))) as unknown;
+    const own = new Set(events.map((e) => e.id));
+    events = [...events, ...EventSchema.array().parse(raw ?? []).filter((e) => !own.has(e.id))];
+  }
   return {
     scenario,
     events,
@@ -375,7 +381,7 @@ export function checkScenario({ scenario, events, map, unitTypes, technologies =
   const eventIds = new Set(events.map((e) => e.id));
   if (eventIds.size !== events.length) errors.push("Dubbletter bland event-id");
   for (const e of events) {
-    for (const t of e.fire_for) if (!tags.has(t)) errors.push(`Event ${e.id}: okänd nation ${t}`);
+    for (const t of e.fire_for) if (t !== "*" && !tags.has(t)) errors.push(`Event ${e.id}: okänd nation ${t}`);
     const json = JSON.stringify(e);
     for (const m of json.matchAll(/"(?:fire_event|event_fired)":"([a-z0-9_]+)"/g)) {
       if (!eventIds.has(m[1]!)) errors.push(`Event ${e.id}: refererar okänt event ${m[1]}`);

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Effect, GameState, Order } from "@otw/sim";
-import { HOURS_PER_DAY, MODIFIER_TEXT, POLICY_INFO } from "@otw/sim";
+import { bindText, bindValue, HOURS_PER_DAY, MODIFIER_TEXT, POLICY_INFO } from "@otw/sim";
 
 const LAWS: Record<string, string> = {
   volunteer: "Volunteer army",
@@ -60,6 +60,11 @@ export function describeEffect(state: GameState, e: Effect): string | null {
     if (p.count !== undefined && p.count < pool.length) return `${n(p.nation)}: about ${p.count} of ${pool.length} senior commanders will be purged – nobody knows who${back}`;
     return `${n(p.nation)}: ${pool.length} commanders purged (${pool.map((id) => state.leaders?.[id]?.name ?? id).slice(0, 4).join(", ")}${pool.length > 4 ? " …" : ""})${back}`;
   }
+  if ("separate_peace" in e) return `${n(e.separate_peace.nation)} makes a separate peace with ${n(e.separate_peace.with)} and its allies${e.separate_peace.cede ? ", giving up the land they hold" : ""}, and leaves its faction`;
+  if ("switch_side" in e) return `${n(e.switch_side.nation)} changes sides`;
+  if ("move_capital" in e) return `${n(e.move_capital.nation)} moves its capital`;
+  if ("queue_units" in e) return `${n(e.queue_units.nation)} orders ${e.queue_units.count} ${e.queue_units.type} divisions (paid with industry and manpower)`;
+  if ("exile" in e) return `A government in exile: ${n(e.exile.host)} takes over ${n(e.exile.nation)}'s troops on its side's soil, its fleets abroad and ${Math.round(e.exile.share * 100)}% of its manpower`;
   if ("sea_redeploy" in e) return `${n(e.sea_redeploy.nation)} ships up to ${e.sea_redeploy.divisions} divisions to the front (${e.sea_redeploy.days} days at sea)`;
   if ("modifier" in e) {
     const m = e.modifier;
@@ -80,14 +85,17 @@ export function EventDialog({ state, you, onOrder }: { state: GameState; you: st
   if (!def) return null;
   const days = Math.max(0, Math.ceil((pending.deadlineTick - state.tick) / HOURS_PER_DAY));
   const more = state.pendingEvents.filter((p) => p.nation === you).length - 1;
-  const shown = def.options.find((o) => o.id === hover);
-  const effects = shown ? shown.effects.map((e) => describeEffect(state, e)).filter((x): x is string => !!x) : [];
+  // AI-alternativen (sidbyten, separatfred) visas inte för spelare; platshållarna fylls i.
+  const options = def.options.filter((o) => !o.ai_only);
+  const shown = options.find((o) => o.id === hover);
+  const effects = shown ? shown.effects.map((e) => describeEffect(state, bindValue(e, pending.bind))).filter((x): x is string => !!x) : [];
+  const title = bindText(state, def.title, pending.bind);
   return (
-    <div className="eventdialog" role="dialog" aria-label={def.title}>
-      <h2>{def.title}</h2>
-      <p>{def.description}</p>
+    <div className="eventdialog" role="dialog" aria-label={title}>
+      <h2>{title}</h2>
+      <p>{bindText(state, def.description, pending.bind)}</p>
       <div className="eventoptions" onMouseLeave={() => setHover(null)}>
-        {def.options.map((o) => {
+        {options.map((o) => {
           return (
             <button
               key={o.id}
@@ -95,7 +103,7 @@ export function EventDialog({ state, you, onOrder }: { state: GameState; you: st
               onFocus={() => setHover(o.id)}
               onClick={() => onOrder({ type: "eventChoice", key: pending.key, option: o.id })}
             >
-              {o.text}
+              {bindText(state, o.text, pending.bind)}
             </button>
           );
         })}

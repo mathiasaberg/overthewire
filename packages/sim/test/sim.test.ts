@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { modifierFactor } from "../src/modifiers.js";
-import { purgeLeaders } from "../src/events.js";
+import { addWar } from "../src/diplomacy.js";
+import { emptyEconomy } from "../src/production.js";
+import { bindText, EVENT_DEADLINE_HOURS, optionsFor, purgeLeaders } from "../src/events.js";
 import { rearmamentDivisions } from "../src/rearmament.js";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
 import { signPeace } from "../src/peace.js";
@@ -3509,5 +3511,115 @@ describe("händelsemotorn 1936: nya villkor och effekter", () => {
     run(s, 24);
     expect(v.owner).toBe("GER");
     expect(v.volunteer).toBeUndefined();
+  });
+});
+
+describe("lägesevents: platshållare, AI-val, separatfred, sidbyte och ny huvudstad", () => {
+  const opt = (id: string, effects: unknown[], extra: Partial<EventDef["options"][number]> = {}): EventDef["options"][number] => ({ id, text: id, ai_weight: 1, historical: false, effects: effects as Effect[], ...extra });
+  function world() {
+    const s = makeState();
+    s.nations.GER!.capital = "a";
+    s.nations.POL!.capital = "x";
+    s.humanNations = [];
+    s.settings = { historicalAI: true };
+    addWar(s, "GER", "POL");
+    return s;
+  }
+
+  it('"*" och THIS/ENEMY: eventet gäller den som förlorat huvudstaden, med fienden ifylld', () => {
+    const s = world();
+    s.provinces.x!.controller = "GER";
+    addUnit(s, "g1", "GER", "x");
+    s.events = [
+      {
+        id: "flees", title: "{THIS} flees", description: "{ENEMY} holds the capital", fire_for: ["*"], mean_time_to_happen_days: 0,
+        trigger: { all: [{ at_war_any: { nation: "THIS" } }, { capital_lost: { nation: "THIS" } }, { enemy_near: { nation: "THIS" } }] } as Condition,
+        options: [opt("move", [{ move_capital: { nation: "THIS" } }, { add_dissent: { nation: "ENEMY", amount: 7 } }], { historical: true })],
+      },
+    ];
+    const ev = run(s, 24);
+    expect(s.firedEvents["flees:POL"]).toBeDefined();
+    expect(s.firedEvents["flees:GER"]).toBeUndefined();
+    expect(s.nations.POL!.capital).toBe("y");
+    expect(s.economy.GER?.dissent).toBeGreaterThan(6);
+    const r = ev.find((e) => e.type === "eventResolved");
+    expect(r && "bind" in r ? r.bind : undefined).toEqual({ THIS: "POL", ENEMY: "GER", ENEMY_LEADER: "GER" });
+    expect(bindText(s, "{THIS} flees from {ENEMY}", { THIS: "POL", ENEMY: "GER" })).toBe("Poland flees from Germany");
+  });
+
+  it("AI-alternativ visas inte för spelare och väljs inte åt dem", () => {
+    const s = world();
+    s.humanNations = ["POL"];
+    const def: EventDef = { id: "e", title: "", description: "", fire_for: ["POL"], mean_time_to_happen_days: 0, trigger: { at_war_any: { nation: "POL" } } as Condition, options: [opt("peace", [], { ai_only: true, historical: true }), opt("fight", [])] };
+    expect(optionsFor(s, def, "POL").map((o) => o.id)).toEqual(["fight"]);
+    s.events = [def];
+    run(s, 24);
+    expect(applyOrder(s, "POL", { type: "eventChoice", key: "e:POL", option: "peace" })).toMatchObject({ ok: false, reason: "Unknown option" });
+    s.tick += EVENT_DEADLINE_HOURS + 1;
+    run(s, 1);
+    expect(s.eventChoices?.["e:POL"]).toBe("fight");
+  });
+
+  it("separatfred avträder det fienden håller, och sidbyte ger krig mot den gamla ledaren", () => {
+    const s = world();
+    s.factions = [
+      { id: "axis", name: "Axis", leader: "GER", members: ["GER"], color: "#555" },
+      { id: "allies", name: "Allies", leader: "SWE", members: ["SWE", "POL"], color: "#36c" },
+    ];
+    s.provinces.x!.controller = "GER";
+    s.events = [ { id: "p", title: "", description: "", fire_for: ["POL"], mean_time_to_happen_days: 0, trigger: { at_war_any: { nation: "POL" } } as Condition, options: [opt("p", [{ separate_peace: { nation: "POL", with: "GER", cede: true } }], { historical: true })] } ];
+    run(s, 24);
+    expect(atWar(s, "GER", "POL")).toBe(false);
+    expect(s.provinces.x!.owner).toBe("GER");
+    expect(s.factions.find((f) => f.id === "allies")!.members).toEqual(["SWE"]);
+
+    const t = world();
+    t.factions = [
+      { id: "axis", name: "Axis", leader: "GER", members: ["GER"], color: "#555" },
+      { id: "allies", name: "Allies", leader: "SWE", members: ["SWE", "POL"], color: "#36c" },
+    ];
+    t.wars = [];
+    addWar(t, "SWE", "GER");
+    addWar(t, "POL", "GER");
+    t.events = [ { id: "s", title: "", description: "", fire_for: ["POL"], mean_time_to_happen_days: 0, trigger: { at_war_any: { nation: "POL" } } as Condition, options: [opt("s", [{ switch_side: { nation: "POL", faction: "GER" } }], { historical: true })] } ];
+    run(t, 24);
+    expect(t.factions.find((f) => f.id === "axis")!.members).toContain("POL");
+    expect(atWar(t, "POL", "GER")).toBe(false);
+    expect(atWar(t, "POL", "SWE")).toBe(true);
+  });
+
+  it("vapenstillestånd med exilregering: förbanden hos de allierade och en del av arbetskraften går till ledaren", () => {
+    const s = world();
+    s.factions = [{ id: "allies", name: "Allies", leader: "SWE", members: ["SWE", "POL"], color: "#36c" }];
+    s.access = [["POL", "SWE"]];
+    addUnit(s, "p1", "POL", "n"); // i Sverige
+    addUnit(s, "p2", "POL", "y"); // hemma
+    s.economy.POL = { ...emptyEconomy(), manpower: 100 };
+    s.economy.SWE = { ...emptyEconomy(), manpower: 0 };
+    s.provinces.x!.controller = "GER";
+    s.events = [
+      {
+        id: "arm", title: "", description: "", fire_for: ["POL"], mean_time_to_happen_days: 0, trigger: { capital_lost: { nation: "THIS" } } as Condition,
+        options: [opt("arm", [{ exile: { nation: "THIS", host: "ALLY_LEADER", share: 0.25 } }, { separate_peace: { nation: "THIS", with: "ENEMY", cede: true } }], { historical: true })],
+      },
+    ];
+    run(s, 24);
+    expect(s.units.p1!.owner).toBe("SWE");
+    expect(s.units.p2!.owner).toBe("POL");
+    expect(s.economy.SWE!.manpower).toBeGreaterThan(24);
+    expect(s.provinces.x!.owner).toBe("GER");
+    expect(atWar(s, "POL", "GER")).toBe(false);
+  });
+
+  it("krigspoäng och krigets längd som villkor", () => {
+    const s = world();
+    s.provinces.y!.controller = "GER";
+    const day = (c: unknown) => checkCondition(s, c as Condition, s.startDate);
+    expect(day({ war_score: { a: "POL", b: "GER", below: -20 } })).toBe(true);
+    expect(day({ war_score: { a: "GER", b: "POL", above: 20 } })).toBe(true);
+    expect(day({ war_score: { a: "GER", b: "SWE", above: -100 } })).toBe(false); // inte i krig
+    expect(day({ at_war_days: { a: "GER", b: "POL", days: 10 } })).toBe(false);
+    s.tick += 11 * 24;
+    expect(day({ at_war_days: { a: "POL", b: "GER", days: 10 } })).toBe(true);
   });
 });

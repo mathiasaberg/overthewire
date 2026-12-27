@@ -1,0 +1,401 @@
+# Lägesevents (plan/design-events.md § 4 B): utlöses av ett läge i stället för ett datum och kan
+# hända vilket år som helst, för den det gäller. Gemensamma för alla scenarier (laddas efter
+# scenariots egna events).
+#
+# Platshållare: THIS = nationen eventet gäller; ENEMY = huvudfienden (den som håller huvudstaden,
+# annars mest av landet, annars den starkaste); ENEMY_LEADER = ENEMY:s fraktionsledare; ALLY_LEADER
+# = nationens fraktionsledare. I texten skrivs de {THIS}, {ENEMY} osv.
+#
+# Principer: vägval där båda valen kostar (§ 9.6); sidbyten och separatfred bara för AI (ai_only,
+# § 9.1); de särpräglade (The Great Patriotic War, The Generals' Plot) bara för länder med de
+# förutsättningarna (§ 9.5). Varje event händer högst en gång per nation.
+#
+# Statsskick (policy.ts): demokratier = social_democrat, left_liberal, social_liberal,
+# market_liberal, social_conservative; diktaturer = paternal_autocrat, fascist,
+# national_socialist, leninist, stalinist.
+
+- id: government_flees
+  title: The Government Flees
+  description: >
+    {ENEMY} holds our capital. The ministries are packing their files onto trains, and the
+    cabinet must decide where the war will be run from now – if it is to be run at all.
+  fire_for: ["*"]
+  trigger:
+    all:
+      - at_war_any: { nation: THIS }
+      - capital_lost: { nation: THIS }
+  mean_time_to_happen_days: 0
+  options:
+    - id: relocate
+      text: "Move the government and fight on"
+      historical: true
+      ai_weight: 80
+      effects:
+        - move_capital: { nation: THIS }
+        - add_dissent: { nation: THIS, amount: 5 }
+        - modifier: { nation: THIS, key: industry, amount: -0.1, days: 180, fade: true, name: The government in flight }
+    - id: no_retreat
+      text: "No retreat – rally the nation from the field"
+      ai_weight: 0
+      effects:
+        - add_dissent: { nation: THIS, amount: 12 }
+        - modifier: { nation: THIS, key: manpower, amount: 0.1, days: 180, name: The call to arms }
+        - modifier: { nation: THIS, key: industry, amount: -0.2, days: 180, fade: true, name: "No ministries, no plan" }
+    - id: armistice
+      text: "Ask {ENEMY} for an armistice"
+      ai_only: true
+      ai_weight: 20
+      effects:
+        - separate_peace: { nation: THIS, with: ENEMY, cede: true }
+        - add_dissent: { nation: THIS, amount: -10 }
+
+- id: armistice_government
+  title: An Armistice Government
+  description: >
+    The army is broken and more than half of the country is in the hands of {ENEMY}. Some in the
+    cabinet want an armistice while something can still be saved. Others say the war can go on
+    from the empire and from the territory of our allies.
+  fire_for: ["*"]
+  trigger:
+    all:
+      - ic_above: { nation: THIS, value: 60 }
+      - at_war_any: { nation: THIS }
+      - capital_lost: { nation: THIS }
+      - territory_below: { nation: THIS, share: 0.5 }
+  mean_time_to_happen_days: 3
+  options:
+    - id: armistice
+      text: "Sign the armistice – those abroad may fight on"
+      ai_only: true
+      historical: true
+      ai_weight: 70
+      effects:
+        # Exilregeringen först: de som står hos de allierade och flottorna i främmande hamnar går
+        # över till fraktionsledaren tillsammans med en fjärdedel av arbetskraften.
+        - exile: { nation: THIS, host: ALLY_LEADER, share: 0.25 }
+        - separate_peace: { nation: THIS, with: ENEMY, cede: true }
+        - set_neutrality: { nation: THIS, value: 85 }
+        - add_dissent: { nation: THIS, amount: -15 }
+    - id: fight_on
+      text: "Fight on from the empire"
+      ai_weight: 30
+      effects:
+        - move_capital: { nation: THIS }
+        - add_dissent: { nation: THIS, amount: 10 }
+        - modifier: { nation: THIS, key: manpower, amount: -0.25, days: 365, name: A nation under occupation }
+    - id: last_stand
+      text: "A last stand on home soil"
+      ai_weight: 0
+      effects:
+        - add_dissent: { nation: THIS, amount: 15 }
+        - modifier: { nation: THIS, key: landCombat, amount: 0.1, days: 120, fade: true, name: The last stand }
+        - modifier: { nation: THIS, key: industry, amount: -0.15, days: 365, name: A country in ruins }
+
+- id: great_patriotic_war
+  title: The Great Patriotic War
+  description: >
+    {ENEMY}'s armies are deep inside the Soviet Union. This is no longer a war of the Party but of
+    the whole people – the question is what the Party is prepared to give for it.
+  fire_for: [SOV]
+  trigger:
+    all:
+      - at_war_any: { nation: SOV }
+      - ic_above: { nation: ENEMY, value: 40 }
+      - territory_below: { nation: SOV, share: 0.92 }
+  mean_time_to_happen_days: 0
+  options:
+    - id: holy_war
+      text: "A holy war for the Motherland"
+      historical: true
+      ai_weight: 70
+      effects:
+        - set_mobilization: { nation: SOV, law: total }
+        - add_dissent: { nation: SOV, amount: -15 }
+        - modifier: { nation: SOV, key: manpower, amount: 0.25, days: 730, name: The Motherland calls }
+        - modifier: { nation: SOV, key: consumerDemand, amount: 0.01, days: 730, name: Concessions to the people and the Church }
+    - id: party
+      text: "Total mobilisation under the Party"
+      ai_weight: 30
+      effects:
+        - set_mobilization: { nation: SOV, law: total }
+        - add_dissent: { nation: SOV, amount: -5 }
+        - modifier: { nation: SOV, key: industry, amount: 0.1, days: 730, name: Labour discipline }
+        - modifier: { nation: SOV, key: consumerDemand, amount: -0.02, days: 730, name: Labour discipline }
+
+- id: total_war
+  title: Total War
+  description: >
+    The war against {ENEMY} is going badly. The regime can demand everything of the nation – the
+    factories, the women, the last reserves of consumer goods – or try to keep life at home as
+    normal as possible.
+  fire_for: ["*"]
+  trigger:
+    all:
+      - ic_above: { nation: THIS, value: 50 }
+      - government_is: { nation: THIS, types: [paternal_autocrat, fascist, national_socialist] }
+      - at_war_any: { nation: THIS }
+      - any:
+          - army_surrendered: { nation: THIS, days: 60 }
+          - war_score: { a: THIS, b: ENEMY, below: -20 }
+  mean_time_to_happen_days: 7
+  options:
+    - id: total
+      text: "Total war – the shortest war"
+      historical: true
+      ai_weight: 75
+      effects:
+        - set_mobilization: { nation: THIS, law: total }
+        - modifier: { nation: THIS, key: industry, amount: 0.12, days: 1095, name: Total war }
+        - modifier: { nation: THIS, key: consumerDemand, amount: -0.03, days: 1095, name: Total war }
+        - add_dissent: { nation: THIS, amount: 5 }
+    - id: normal
+      text: "Keep life at home as it is"
+      ai_weight: 25
+      effects:
+        - add_dissent: { nation: THIS, amount: -3 }
+        - modifier: { nation: THIS, key: manpower, amount: -0.1, days: 365, name: Reserved occupations }
+
+- id: king_dismisses_dictator
+  title: The King Dismisses the Dictator
+  description: >
+    {ENEMY} stands on our soil and the war is lost in all but name. At the palace the King has
+    received the generals. The dictator can be dismissed tonight – and the country taken out of
+    the war, or even turned against its allies.
+  fire_for: [ITA, ROM, BUL, HUN, YUG]
+  trigger:
+    all:
+      - in_any_faction: { nation: THIS }
+      - not: { faction_leader: { nation: THIS } }
+      - enemy_near: { nation: THIS }
+      - war_score: { a: THIS, b: ENEMY, below: -25 }
+      - dissent_above: { nation: THIS, value: 40 }
+  mean_time_to_happen_days: 14
+  options:
+    - id: switch
+      text: "Dismiss the dictator and change sides"
+      ai_only: true
+      historical: true
+      ai_weight: 60
+      effects:
+        - switch_side: { nation: THIS, faction: ENEMY }
+        - add_dissent: { nation: THIS, amount: -20 }
+    - id: armistice
+      text: "Dismiss the dictator and ask for an armistice"
+      ai_only: true
+      ai_weight: 25
+      effects:
+        - separate_peace: { nation: THIS, with: ENEMY }
+        - set_neutrality: { nation: THIS, value: 70 }
+        - add_dissent: { nation: THIS, amount: -15 }
+    - id: fight_on
+      text: "The regime stays – fight on"
+      ai_weight: 15
+      effects:
+        - add_dissent: { nation: THIS, amount: 10 }
+    - id: crack_down
+      text: "Arrest the plotters around the King"
+      ai_weight: 0
+      effects:
+        - add_dissent: { nation: THIS, amount: -5 }
+        - modifier: { nation: THIS, key: landCombat, amount: -0.05, days: 365, name: An army that does not trust its masters }
+        - modifier: { nation: THIS, key: industry, amount: -0.05, days: 365, name: The secret police everywhere }
+
+- id: generals_plot
+  title: The Generals' Plot
+  description: >
+    A bomb has gone off at headquarters. The conspirators – generals, diplomats, a few men of the
+    old Prussian families – want to make peace in the West before {ENEMY} reaches the frontier.
+  fire_for: [GER]
+  trigger:
+    all:
+      - at_war_any: { nation: GER }
+      - enemy_near: { nation: GER }
+      - dissent_above: { nation: GER, value: 50 }
+      - war_score: { a: GER, b: ENEMY, below: -20 }
+  mean_time_to_happen_days: 30
+  options:
+    - id: crush
+      text: "Crush the conspiracy"
+      historical: true
+      ai_weight: 70
+      effects:
+        - leaders_purged:
+            nation: GER
+            leaders: [hoepner, kluge, rommel, leeb, brauchitsch, witzleben, stulpnagel, guderian, manstein]
+            count: 3
+            weights: { hoepner: 4, kluge: 3, rommel: 3, leeb: 1, brauchitsch: 1, guderian: 0.5, manstein: 0.5 }
+        - add_dissent: { nation: GER, amount: -10 }
+        - modifier: { nation: GER, key: landCombat, amount: -0.05, days: 365, fade: true, name: The army after the plot }
+    - id: coup
+      text: "The coup succeeds: seek peace in the West"
+      ai_only: true
+      ai_weight: 30
+      effects:
+        - separate_peace: { nation: GER, with: ENG }
+        - separate_peace: { nation: GER, with: USA }
+        - separate_peace: { nation: GER, with: FRA }
+        - policy: { nation: GER, slider: democratic, amount: -3 }
+        - add_dissent: { nation: GER, amount: -10 }
+    - id: concessions
+      text: "Give the generals a free hand at the front"
+      ai_weight: 0
+      effects:
+        - policy: { nation: GER, slider: democratic, amount: -1 }
+        - policy: { nation: GER, slider: standing_army, amount: -1 }
+        - add_dissent: { nation: GER, amount: -5 }
+        - modifier: { nation: GER, key: consumerDemand, amount: 0.02, days: 365, name: The regime's lost authority }
+
+- id: change_of_sides
+  title: Change of Sides
+  description: >
+    {ENEMY} is at our borders and our great ally can no longer protect us. The opposition, the
+    court and part of the army are ready to go over to the side that is winning.
+  fire_for: [ROM, BUL, FIN, HUN, SLK, YUG, GRE, TUR, IRQ, PER, MAN, SIA]
+  ai_only: true
+  trigger:
+    all:
+      - in_any_faction: { nation: THIS }
+      - not: { faction_leader: { nation: THIS } }
+      - not: { ic_above: { nation: THIS, value: 50 } }
+      - ic_above: { nation: ENEMY, value: 50 }
+      - enemy_near: { nation: THIS }
+      - war_score: { a: THIS, b: ENEMY, below: -30 }
+      - at_war_days: { a: THIS, b: ENEMY, days: 180 }
+  mean_time_to_happen_days: 21
+  options:
+    - id: switch
+      text: "Change sides"
+      historical: true
+      ai_weight: 60
+      effects:
+        - switch_side: { nation: THIS, faction: ENEMY }
+        - add_dissent: { nation: THIS, amount: -10 }
+    - id: fight_on
+      text: "Stay loyal to our allies"
+      ai_weight: 40
+      effects:
+        - add_dissent: { nation: THIS, amount: 10 }
+
+- id: separate_peace_minor
+  title: A Separate Peace
+  description: >
+    The war with {ENEMY} has gone on long enough and is lost. Their terms are hard, but the nation
+    would survive.
+  fire_for: ["*"]
+  ai_only: true
+  trigger:
+    all:
+      - at_war_any: { nation: THIS }
+      - not: { ic_above: { nation: THIS, value: 50 } }
+      # En regering som förlorat huvudstaden sitter i exil och sluter ingen fred (Norge, Nederländerna).
+      - not: { capital_lost: { nation: THIS } }
+      - not: { event_option: { event: government_flees, option: relocate, nation: THIS } }
+      - ic_above: { nation: ENEMY, value: 50 }
+      - at_war_days: { a: THIS, b: ENEMY, days: 365 }
+      - war_score: { a: THIS, b: ENEMY, below: -40 }
+      - enemy_near: { nation: THIS }
+  mean_time_to_happen_days: 30
+  options:
+    - id: peace
+      text: "Accept their terms"
+      historical: true
+      ai_weight: 60
+      effects:
+        - separate_peace: { nation: THIS, with: ENEMY, cede: true }
+        - add_dissent: { nation: THIS, amount: -10 }
+    - id: fight_on
+      text: "Fight on"
+      ai_weight: 40
+      effects:
+        - add_dissent: { nation: THIS, amount: 5 }
+
+- id: volkssturm
+  title: The Last Levy
+  description: >
+    {ENEMY} is on our own soil. Every man who can carry a rifle – the old, the boys, the workers
+    from the factories – can be called up in a militia of the last hour.
+  fire_for: ["*"]
+  trigger:
+    all:
+      - ic_above: { nation: THIS, value: 50 }
+      - at_war_any: { nation: THIS }
+      - enemy_near: { nation: THIS }
+      - territory_below: { nation: THIS, share: 0.85 }
+  mean_time_to_happen_days: 10
+  options:
+    - id: call_up
+      text: "Call them all up"
+      historical: true
+      ai_weight: 70
+      effects:
+        - set_mobilization: { nation: THIS, law: total }
+        - queue_units: { nation: THIS, type: militia, count: 8 }
+        - add_dissent: { nation: THIS, amount: 5 }
+        - modifier: { nation: THIS, key: industry, amount: -0.05, days: 365, name: Workers taken from the factories }
+    - id: spare
+      text: "Spare the old and the young"
+      ai_weight: 30
+      effects:
+        - add_dissent: { nation: THIS, amount: -3 }
+
+- id: change_of_leadership
+  title: A Change of Leadership
+  description: >
+    After the defeats against {ENEMY} the government has lost the confidence of parliament. A new
+    prime minister would promise to wage the war without mercy – the old one would promise to keep
+    the country united.
+  fire_for: ["*"]
+  trigger:
+    all:
+      - government_is: { nation: THIS, types: [social_democrat, left_liberal, social_liberal, market_liberal, social_conservative] }
+      - at_war_any: { nation: THIS }
+      - dissent_above: { nation: THIS, value: 20 }
+      - any:
+          - army_surrendered: { nation: THIS, days: 90 }
+          - war_score: { a: THIS, b: ENEMY, below: -10 }
+  mean_time_to_happen_days: 20
+  options:
+    - id: new_leader
+      text: "A new prime minister for the war"
+      historical: true
+      ai_weight: 70
+      effects:
+        - policy: { nation: THIS, slider: hawk_dove, amount: -2 }
+        - policy: { nation: THIS, slider: interventionism, amount: -1 }
+        - add_dissent: { nation: THIS, amount: -8 }
+    - id: stay
+      text: "The government stays"
+      ai_weight: 30
+      effects:
+        - add_dissent: { nation: THIS, amount: 5 }
+        - modifier: { nation: THIS, key: consumerDemand, amount: -0.01, days: 365, name: Business as usual }
+
+- id: unconditional_surrender
+  title: Unconditional Surrender?
+  description: >
+    The war against {ENEMY} is being won. Shall we demand unconditional surrender – and make the
+    enemy fight to the last – or leave the door open for those who would negotiate?
+  fire_for: ["*"]
+  trigger:
+    all:
+      - faction_leader: { nation: THIS }
+      - ic_above: { nation: ENEMY, value: 50 }
+      - war_score: { a: THIS, b: ENEMY, above: 40 }
+      - at_war_days: { a: THIS, b: ENEMY, days: 365 }
+  mean_time_to_happen_days: 30
+  options:
+    - id: demand
+      text: "Nothing but unconditional surrender"
+      historical: true
+      ai_weight: 70
+      effects:
+        - add_dissent: { nation: THIS, amount: -5 }
+        - add_dissent: { nation: ENEMY, amount: -10 }
+        - modifier: { nation: ENEMY, key: landCombat, amount: 0.05, days: 730, name: No surrender }
+    - id: open_door
+      text: "Leave the door open"
+      ai_weight: 30
+      effects:
+        - relations: { a: THIS, b: ENEMY, amount: 30 }
+        - add_dissent: { nation: ENEMY, amount: 10 }
+        - add_dissent: { nation: THIS, amount: 3 }
