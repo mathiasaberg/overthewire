@@ -33,6 +33,7 @@ import { canCommand, armyOf,
   type Ground,
   type WeatherKind,
 } from "@otw/sim";
+import { expandArmies, formations, sameSet, toggleFormation } from "../armySelect.js";
 import { drawWeatherSymbol, shownOnMap, symbolOf, SYMBOL_NAMES, WeatherIcon, type WeatherSymbol } from "../weatherSymbols.js";
 import { tickLabel, type Arrival } from "../arrival.js";
 import { BattleView, UnitView } from "../UnitView.js";
@@ -547,7 +548,12 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
   const boxRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<LoadedMap | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<UnitId[]>([]);
+  const [selected, setSelectedRaw] = useState<UnitId[]>([]);
+  // Arméer väljs alltid hela (armySelect.ts).
+  const setSelected = useCallback(
+    (next: UnitId[] | ((s: UnitId[]) => UnitId[])) => setSelectedRaw((prev) => expandArmies(latest.current.state, typeof next === "function" ? next(prev) : next)),
+    [],
+  );
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
   // Valda flottor (egna eller främmande, för att titta). Utesluter valda divisioner.
   const [selectedFleets, setSelectedFleets] = useState<string[]>([]);
@@ -1117,16 +1123,18 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           const all = ids.every((id) => selected.includes(id));
           setSelected(all ? selected.filter((id) => !ids.includes(id)) : [...new Set([...selected, ...ids])]);
         } else {
-          // Klick på en stapel som redan är vald bläddrar: hela stapeln → första divisionen →
-          // nästa … → hela stapeln igen. Den valda divisionen läggs överst i stapeln.
-          const order = stackOrder(latest.current.state, hit.stack.units);
+          // Klick på en stapel som redan är vald bläddrar mellan formationerna: hela stapeln →
+          // första armén (eller fria divisionen) → nästa … → hela stapeln igen. Arméer väljs hela.
+          const st = latest.current.state;
+          const order = stackOrder(st, hit.stack.units);
+          const forms = formations(st, order.flatMap((id) => st.units[id] ?? []));
           const inStack = selected.filter((id) => ids.includes(id));
           const onlyThis = selected.length > 0 && inStack.length === selected.length;
-          if (ids.length === 1) setSelected(onlyThis ? [] : ids);
-          else if (onlyThis && inStack.length === ids.length) setSelected([order[0]!]);
-          else if (onlyThis && inStack.length === 1) {
-            const i = order.indexOf(inStack[0]!);
-            setSelected(i >= order.length - 1 ? order : [order[i + 1]!]);
+          if (forms.length === 1) setSelected(onlyThis && inStack.length === ids.length ? [] : ids);
+          else if (onlyThis && inStack.length === ids.length) setSelected(forms[0]!);
+          else if (onlyThis) {
+            const i = forms.findIndex((f) => sameSet(f, inStack));
+            setSelected(i < 0 || i >= forms.length - 1 ? ids : forms[i + 1]!);
           } else setSelected(ids);
         }
         setSelectedProvince(null);
@@ -1347,10 +1355,12 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           st,
           Object.values(st.units).filter((u) => u.location === first.location && u.owner === first.owner),
         );
-        if (order.length < 2) return;
-        const i = sel.length === 1 ? order.indexOf(sel[0]!) : e.shiftKey ? 0 : -1;
-        const next = (i + (e.shiftKey ? -1 : 1) + order.length) % order.length;
-        setSelected([order[next]!]);
+        const forms = formations(st, order.flatMap((id) => st.units[id] ?? []));
+        if (forms.length < 2) return;
+        const cur = forms.findIndex((f) => sameSet(f, sel));
+        const i = cur >= 0 ? cur : e.shiftKey ? 0 : -1;
+        const next = (i + (e.shiftKey ? -1 : 1) + forms.length) % forms.length;
+        setSelected(forms[next]!);
       } else if (k === "m" && latest.current.selected.length > 0) setMoveMode((m) => !m);
       else if (k === "v") setMapMode((m) => (m === "political" ? "supply" : "political"));
       else if (k === "r") setMapMode((m) => (m === "resources" ? "political" : "resources"));
@@ -1597,7 +1607,7 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
           coarse={coarse}
           open={panelOpen}
           onOpen={setPanelOpen}
-          onToggle={(id) => setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]))}
+          onToggle={(id) => setSelected((sel) => toggleFormation(latest.current.state, sel, id))}
           onSelectOnly={(id) => setSelected([id])}
           onDetails={setDetailUnit}
           onMove={() => setMoveMode(true)}

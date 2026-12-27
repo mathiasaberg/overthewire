@@ -10,7 +10,7 @@ import { dailyCooperation } from "./cooperation.js";
 import { harshWinter, updateWeather, WINTER_ATTRITION, WINTER_TECH } from "./weather.js";
 import { runAI } from "./ai.js";
 import { checkCapitulations } from "./capitulation.js";
-import { leaderOrgRecovery, maintainArmies, runAIArmies } from "./leaders.js";
+import { keepArmiesTogether, leaderOrgRecovery, maintainArmies, runAIArmies } from "./leaders.js";
 import { evictFleets, moveFleets } from "./naval.js";
 import { processLandings } from "./landing.js";
 import { computeSeaControl } from "./seacontrol.js";
@@ -227,6 +227,9 @@ export function step(state: GameState): SimEvent[] {
     events.push({ type: "unitMoved", unitId: id, from: from.id, to: next });
     captureIfHostile(state, unit.owner, target, events);
   }
+
+  // En armé står alltid i en provins (leaders.ts).
+  keepArmiesTogether(state);
 
   // 3. Försörjning: återhämtning, påfyllning och förslitning.
   for (const id of Object.keys(state.units).sort()) {

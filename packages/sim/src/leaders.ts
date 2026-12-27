@@ -10,7 +10,7 @@
  *   och de skickligaste generalerna får var sin del, så stor som deras befälsgräns.
  */
 import { militaryAI } from "./cooperation.js";
-import type { Army, GameState, Leader, LeaderExit, LeaderTrait, NationTag, Province, Terrain, Unit, UnitId } from "./state.js";
+import type { Army, GameState, Leader, LeaderExit, LeaderTrait, NationTag, Province, ProvinceId, Terrain, Unit, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 import { nightAttackFactor } from "./daylight.js";
 import { groundAt } from "./weather.js";
@@ -73,7 +73,7 @@ export const TRAIT_BONUS = 0.1;
 /** Organisationen återhämtar sig så här mycket snabbare med en organisatör. */
 export const ORGANISER_BONUS = 0.25;
 /** Hur ofta AI:n organiserar om sina arméer (timmar). */
-export const AI_ARMY_INTERVAL = 30 * 24;
+export const AI_ARMY_INTERVAL = 7 * 24;
 
 export const TRAIT_INFO: Record<LeaderTrait, { name: string; text: string }> = {
   panzer_leader: { name: "Panzer leader", text: "+10 % fire for armoured and motorised divisions" },
@@ -325,6 +325,8 @@ const cleanName = (name: string) => name.replace(/\s+/g, " ").trim().slice(0, 40
 export function createArmy(state: GameState, issuer: NationTag, name: string, unitIds: UnitId[]): string | null {
   const ids = ownUnits(state, issuer, unitIds);
   if (typeof ids === "string") return ids;
+  const apart = sameProvince(state, ids);
+  if (apart) return apart;
   // Utan namn får armén ett automatiskt (sammanslagning i sidopanelen).
   const n = cleanName(name) || autoArmyName(state, issuer, ids.length);
   detach(state, ids);
@@ -358,7 +360,10 @@ export function addToArmy(state: GameState, issuer: NationTag, armyId: string, u
   if (typeof a === "string") return a;
   const ids = ownUnits(state, issuer, unitIds);
   if (typeof ids === "string") return ids;
+  const apart = sameProvince(state, ids, a);
+  if (apart) return apart;
   detach(state, ids);
+  if (!state.armies?.[a.id]) state.armies![a.id] = a; // armén själv kan ha tömts av detach (alla flyttade inom den)
   a.units.push(...ids);
   touch();
   return null;
@@ -427,9 +432,9 @@ const ORDINAL = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ([
 const FORMATION: Record<Leader["rank"], string> = { 1: "Corps", 2: "Army", 3: "Army Group" };
 
 /**
- * AI-nationer: en gång i månaden ersätts deras arméer. Divisionerna sorteras väst–öst (så att
- * varje armé blir en sammanhängande frontdel) och delas mellan de bästa generalerna, var och
- * en med så många divisioner som befälsgränsen tillåter.
+ * AI-nationer: en gång i veckan ersätts deras arméer. En armé står alltid i en provins, så de
+ * största staplarna får de bästa generalerna, var och en med så många divisioner som
+ * befälsgränsen tillåter (en stor stapel kan få flera arméer).
  */
 export function runAIArmies(state: GameState) {
   // Första timmen i spelet och sedan en gång per intervall.
@@ -456,19 +461,73 @@ export function runAIArmies(state: GameState) {
     for (const id of Object.keys(state.armies)) if (state.armies[id]!.owner === tag && !kept.includes(state.armies[id]!)) delete state.armies[id];
     units = units.filter((u) => !keptUnits.has(u.id));
     if (leaders.length === 0) continue;
-    const xOf = (u: Unit) => state.provinces[u.location]?.lon ?? state.provinces[u.location]?.x ?? 0;
-    units.sort((a, b) => xOf(a) - xOf(b) || a.id.localeCompare(b.id));
-    let i = 0;
+    const stacks = new Map<ProvinceId, UnitId[]>();
+    for (const u of units) {
+      const s = stacks.get(u.location);
+      if (s) s.push(u.id);
+      else stacks.set(u.location, [u.id]);
+    }
+    const queue = [...stacks.entries()].filter(([, ids]) => ids.length >= 2).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
     const counts: Record<number, number> = {};
-    for (const l of leaders) {
-      if (i >= units.length) break;
-      const rank = leaderRank(state, l);
-      const take = units.slice(i, i + COMMAND_LIMIT[rank]).map((u) => u.id);
-      i += take.length;
-      counts[rank] = (counts[rank] ?? 0) + 1;
-      state.nextArmy ??= 1;
-      const id = `a${state.nextArmy++}`;
-      state.armies[id] = { id, owner: tag, name: `${ORDINAL(counts[rank]!)} ${FORMATION[rank]}`, leader: l.id, units: take };
+    let li = 0;
+    for (const [, ids] of queue) {
+      let i = 0;
+      while (i < ids.length && li < leaders.length) {
+        const l = leaders[li++]!;
+        const rank = leaderRank(state, l);
+        const take = ids.slice(i, i + COMMAND_LIMIT[rank]);
+        i += take.length;
+        counts[rank] = (counts[rank] ?? 0) + 1;
+        state.nextArmy ??= 1;
+        const id = `a${state.nextArmy++}`;
+        state.armies[id] = { id, owner: tag, name: `${ORDINAL(counts[rank]!)} ${FORMATION[rank]}`, leader: l.id, units: take };
+        if (ids.length - i < 2) break; // en ensam division blir kvar utan armé
+      }
+      if (li >= leaders.length) break;
     }
   }
+}
+
+/**
+ * En armé står alltid i en provins. Divisioner som hamnat på annan plats (reträtt, järnväg,
+ * landstigning, AI:ns enskilda förflyttningar) lämnar armén: den största delen (generalen följer
+ * den) blir kvar. Hos spelare blir två eller fler på samma ställe en ny armé med automatiskt
+ * namn; en ensam division och AI:ns avvikare blir fria.
+ */
+export function keepArmiesTogether(state: GameState) {
+  if (!state.armies) return;
+  for (const id of Object.keys(state.armies).sort()) {
+    const a = state.armies[id];
+    if (!a) continue;
+    const at = new Map<ProvinceId, UnitId[]>();
+    for (const uid of a.units) {
+      const u = state.units[uid];
+      if (!u) continue;
+      const l = at.get(u.location);
+      if (l) l.push(uid);
+      else at.set(u.location, [uid]);
+    }
+    if (at.size <= 1) continue;
+    // Den största delen blir kvar; vid lika den som har arméns första division.
+    const parts = [...at.entries()].sort((x, y) => y[1].length - x[1].length || a.units.indexOf(x[1][0]!) - a.units.indexOf(y[1][0]!));
+    const strays = parts.slice(1);
+    const gone = new Set(strays.flatMap(([, ids]) => ids));
+    a.units = a.units.filter((uid) => !gone.has(uid));
+    touch();
+    if (militaryAI(state, a.owner)) continue;
+    for (const [, ids] of strays) {
+      if (ids.length < 2) continue;
+      state.nextArmy ??= 1;
+      const nid = `a${state.nextArmy++}`;
+      state.armies[nid] = { id: nid, owner: a.owner, name: autoArmyName(state, a.owner, ids.length), units: ids };
+    }
+  }
+}
+
+/** Divisionerna måste stå i samma provins (och i samma provins som armén) för att bilda eller gå med i en armé. */
+function sameProvince(state: GameState, ids: UnitId[], army?: Army): string | null {
+  const locs = new Set(ids.map((id) => state.units[id]?.location));
+  const armyLoc = army?.units.map((id) => state.units[id]?.location).find((l) => l !== undefined);
+  if (armyLoc) locs.add(armyLoc);
+  return locs.size > 1 ? "An army can only be formed of divisions in one province" : null;
 }

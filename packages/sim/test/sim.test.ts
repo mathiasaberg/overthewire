@@ -11,6 +11,7 @@ import { economyView, initPublicBuildings, knownBuildingsAt, rememberBuildings, 
 import { hasAccess } from "../src/diplomacy.js";
 import {
   admiralFire,
+  keepArmiesTogether,
   autoArmyName,
   aiChoice,
   breakoutFactor,
@@ -1573,6 +1574,34 @@ describe("arméer och generaler", () => {
     // Divisioner från olika provinser kan inte gå som en grupp.
     fast.location = "b";
     expect(applyOrder(s, "GER", { type: "moveGroup", unitIds: ["g1", "g2"], target: "a" }).ok).toBe(false);
+  });
+
+  it("en armé står i en provins: bildas bara där, går och stannar hel, och avvikare lämnar den", () => {
+    const s = withLeaders();
+    for (const id of ["g1", "g2", "g3", "g4"]) addUnit(s, id, "GER", "b");
+    addUnit(s, "g5", "GER", "a");
+    expect(applyOrder(s, "GER", { type: "createArmy", name: "", unitIds: ["g1", "g5"] }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "createArmy", name: "", unitIds: ["g1", "g2", "g3", "g4"] }).ok).toBe(true);
+    const a = armyOf(s, "g1")!;
+    expect(applyOrder(s, "GER", { type: "addToArmy", armyId: a.id, unitIds: ["g5"] }).ok).toBe(false);
+    // En marschorder för en division flyttar hela armén som en grupp; halt stoppar alla.
+    expect(applyOrder(s, "GER", { type: "move", unitId: "g1", target: "c" }).ok).toBe(true);
+    expect(["g2", "g3", "g4"].every((id) => s.units[id]!.path.length > 0 && s.units[id]!.group === s.units.g1!.group)).toBe(true);
+    applyOrder(s, "GER", { type: "halt", unitId: "g2" });
+    expect(["g1", "g3", "g4"].every((id) => s.units[id]!.path.length === 0)).toBe(true);
+    // Två divisioner hamnar på annan plats (t.ex. reträtt): de bildar en ny armé, generalen följer de flesta.
+    s.armies![a.id]!.leader = "rommel";
+    s.units.g3!.location = "a";
+    s.units.g4!.location = "a";
+    keepArmiesTogether(s);
+    expect(armyOf(s, "g1")!.units).toEqual(["g1", "g2"]);
+    const split = armyOf(s, "g3")!;
+    expect(split.id).not.toBe(a.id);
+    expect(split.units).toEqual(["g3", "g4"]);
+    expect(split.leader).toBeUndefined();
+    s.units.g2!.location = "c";
+    keepArmiesTogether(s);
+    expect(armyOf(s, "g2")).toBeUndefined(); // ensam: fri
   });
 
   it("generaler: bara egna och tillgängliga, och en general leder en armé åt gången", () => {

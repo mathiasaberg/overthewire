@@ -3,7 +3,7 @@ import { disembark, embark } from "./landing.js";
 import { paradrop } from "./paradrop.js";
 import { rebaseWing, renameWing } from "./air.js";
 import { recallWing, setAirMission } from "./airwar.js";
-import { addToArmy, createArmy, disbandArmy, removeFromArmy, renameArmy, setArmyLeader } from "./leaders.js";
+import { addToArmy, armyOf, createArmy, disbandArmy, removeFromArmy, renameArmy, setArmyLeader } from "./leaders.js";
 import {
   cancelPact,
   declareWar,
@@ -403,15 +403,29 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
   if (unit.owner !== issuer) return { ok: false, reason: "That unit is not yours" };
 
   switch (order.type) {
-    case "halt":
-      unit.airdrop = undefined; // avbryter ett fallskärmshopp som inte hunnit iväg
-      delete unit.rail; // avbryter en strategisk omgruppering som inte hunnit rulla iväg
-      unit.waitUntil = undefined;
-      delete unit.group;
-      unit.path = [];
-      unit.progress = 0;
+    case "halt": {
+      // Hela armén stannar (en armé står alltid i en provins).
+      const army = armyOf(state, unit.id);
+      for (const id of army ? army.units : [unit.id]) {
+        const u = state.units[id];
+        if (!u || u.location !== unit.location) continue;
+        u.airdrop = undefined; // avbryter ett fallskärmshopp som inte hunnit iväg
+        delete u.rail; // avbryter en strategisk omgruppering som inte hunnit rulla iväg
+        u.waitUntil = undefined;
+        delete u.group;
+        u.path = [];
+        u.progress = 0;
+      }
       return { ok: true };
+    }
     case "move": {
+      // En division i en armé går inte ensam: hela armén går som en enhet (moveGroup).
+      const army = armyOf(state, unit.id);
+      if (army) {
+        const ids = army.units.filter((id) => state.units[id]?.location === unit.location);
+        const err = moveGroup(state, issuer, ids, order.target, order.arriveTick);
+        return err ? { ok: false, reason: err } : { ok: true };
+      }
       if (unit.airdrop) return { ok: false, reason: "The division is boarding transport planes (halt to cancel the drop)" };
       delete unit.rail; // en vanlig marschorder ersätter en omgruppering som inte rullat iväg
       delete unit.group;

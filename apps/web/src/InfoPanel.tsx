@@ -1,6 +1,7 @@
 import { GenBadge } from "./generation.js";
 import { NationLink } from "./NationDialog.js";
 import { ArrivalPicker, tickLabel, type Arrival } from "./arrival.js";
+import { formations } from "./armySelect.js";
 import { SYMBOL_NAMES, symbolOf, WeatherIcon } from "./weatherSymbols.js";
 import { brigadeModelLabel, unitModelLabel, modelOf, nationModel, canCommand, daylight, lightName, DISMANTLE_DAYS, distanceKm, evacuable, evacuationBlocker, gaugeMismatch, MIN_EVACUATION, partners, railCapacity, railUsed, recallBlocker, RESTART_DAYS, TRANSIT_LOSS,
   CLIMATE_NAMES,
@@ -43,7 +44,7 @@ import { brigadeModelLabel, unitModelLabel, modelOf, nationModel, canCommand, da
   type Unit,
   type UnitId,
 } from "@otw/sim";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { warNote } from "./DiplomacyPanel.js";
 import { ResourceIcon, SymbolIcon, TERRAIN_NAMES } from "./map/MapCanvas.js";
 import { knownTo, supplyText, unitStatus } from "./status.js";
@@ -264,6 +265,8 @@ function selectedArmy(state: GameState, you: NationTag, units: Unit[]): { army: 
  */
 function ArmyBlock({ state, you, units, onOrder, onSelectMany }: { state: GameState; you: NationTag; units: Unit[]; onOrder: (o: Order) => void; onSelectMany?: (ids: UnitId[]) => void }) {
   const [renaming, setRenaming] = useState<string | null>(null);
+  // Delning: bocka för de divisioner som ska lämna armén.
+  const [splitting, setSplitting] = useState<UnitId[] | null>(null);
   const own = units.filter((u) => canCommand(state, you, u.owner));
   if (own.length === 0) return null;
   const sel = selectedArmy(state, you, units);
@@ -274,7 +277,8 @@ function ArmyBlock({ state, you, units, onOrder, onSelectMany }: { state: GameSt
     const a = armyOf(state, u.id)?.id ?? "";
     groups.set(a, (groups.get(a) ?? 0) + 1);
   }
-  const canMerge = own.length > 1 && (groups.size > 1 || groups.has(""));
+  // Bara divisioner i samma provins kan slås ihop (en armé står i en provins).
+  const canMerge = own.length > 1 && (groups.size > 1 || groups.has("")) && new Set(own.map((u) => u.location)).size === 1;
   const target = [...groups].filter(([a]) => a).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
   const targetArmy = target ? state.armies?.[target] : undefined;
   const merge = canMerge && (
@@ -294,7 +298,6 @@ function ArmyBlock({ state, you, units, onOrder, onSelectMany }: { state: GameSt
   const limit = l ? COMMAND_LIMIT[leaderRank(state, l)] : null;
   const bonus = l ? Math.round(5 * l.skill * Math.min(1, (limit ?? 1) / Math.max(1, all.length))) : 0;
   const generals = availableLeaders(state, a.owner);
-  const elsewhere = all.length - own.length;
   if (!sel.whole) {
     // En del av armén vald: dela av, eller välj hela armén igen.
     return (
@@ -369,23 +372,49 @@ function ArmyBlock({ state, you, units, onOrder, onSelectMany }: { state: GameSt
           })}
         </select>
       </label>
-      {elsewhere > 0 && (
-        <p className="sidenote">
-          {elsewhere} more {elsewhere === 1 ? "division" : "divisions"} of this army elsewhere.{" "}
-          {onSelectMany && (
-            <button className="linkbtn" onClick={() => onSelectMany(all)}>
-              Select all
+      {splitting ? (
+        <div className="armysplit">
+          <p className="sidenote">Tick the divisions that leave {a.name}:</p>
+          {all.map((id) => {
+            const u = state.units[id]!;
+            return (
+              <label key={id} className="armysplitrow">
+                <input type="checkbox" checked={splitting.includes(id)} onChange={(e) => setSplitting(e.target.checked ? [...splitting, id] : splitting.filter((x) => x !== id))} />
+                {u.name}
+              </label>
+            );
+          })}
+          <div className="armyactions">
+            <button
+              className="small primary"
+              disabled={splitting.length === 0 || splitting.length === all.length}
+              title={splitting.length > 1 ? "The ticked divisions form a new formation with a name of its own" : "The ticked division leaves the army"}
+              onClick={() => {
+                onOrder(splitting.length > 1 ? { type: "createArmy", name: "", unitIds: splitting } : { type: "removeFromArmy", unitIds: splitting });
+                setSplitting(null);
+              }}
+            >
+              Split off {splitting.length || ""}
+            </button>
+            <button className="small" onClick={() => setSplitting(null)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="armyactions">
+          {merge}
+          {all.length > 1 && (
+            <button className="small" onClick={() => setSplitting([])} title="Choose divisions to detach from the army">
+              Split…
             </button>
           )}
-        </p>
+          <button className="small" onClick={() => onOrder({ type: "disbandArmy", armyId: a.id })} title="Dissolve the army: the divisions stay where they are, without army or commander">
+            Dissolve
+          </button>
+        </div>
       )}
-      <div className="armyactions">
-        {merge}
-        <button className="small" onClick={() => onOrder({ type: "disbandArmy", armyId: a.id })} title="Dissolve the army: the divisions stay where they are, without army or commander">
-          Dissolve
-        </button>
-      </div>
-      <p className="sidenote">The army moves as one: every step together, at the pace of its slowest division. Pick a division in the list to split it off.</p>
+      <p className="sidenote">The army moves as one: every step together, at the pace of its slowest division.</p>
     </div>
   );
 }
@@ -550,7 +579,7 @@ export function UnitPanel({
             <UnitChips
               state={state}
               you={you}
-              units={stackSorted(state, nearby)}
+              units={formations(state, stackSorted(state, nearby)).flat().flatMap((id) => state.units[id] ?? [])}
               selected={selected}
               onToggle={(id, additive) => (additive || coarse ? onToggle(id) : onSelectOnly(id))}
               onDetails={onDetails}
@@ -573,7 +602,7 @@ export function UnitPanel({
         <p className="sidehint">
           {coarse
             ? "Tap more units to add them · Move, then the destination – or long-press a province"
-            : "Right-click a province to move or attack · Click a division to pick it, Shift+click to add · Click the stack again or Tab to cycle · I for details"}
+            : "Right-click a province to move or attack · Click a division or army to pick it (an army is always picked whole), Shift+click to add · Click the stack again or Tab to cycle · I for details"}
         </p>
       </div>
     </aside>
@@ -1059,9 +1088,14 @@ export function UnitChips({
   onToggle?: (id: UnitId, additive: boolean) => void;
   onDetails?: (id: UnitId) => void;
 }) {
+  let lastArmy: string | undefined | null = null;
   return (
     <div className="chips">
       {units.map((u) => {
+        // Arméns divisioner står ihop under arméns namn (de väljs alltid tillsammans).
+        const army = u.owner === you || allied(state, you, u.owner) ? armyOf(state, u.id) : undefined;
+        const header = army && army.id !== lastArmy ? army : undefined;
+        lastArmy = army?.id;
         const t = state.unitTypes[u.type] ? statsOf(state, u) : undefined;
         const org = t ? u.org / t.maxOrg : 0;
         const brigade = u.brigade ? state.brigadeTypes?.[u.brigade] : undefined;
@@ -1069,7 +1103,14 @@ export function UnitChips({
         // Främmande divisioner: bara typen, inte namn, styrka eller organisation.
         const known = knownTo(state, you, u.owner, u.seen);
         return (
-          <div className="chipwrap" key={u.id}>
+          <Fragment key={u.id}>
+          {header && (
+            <div className="chiparmy" style={{ borderLeftColor: state.nations[u.owner]?.color ?? "#777" }}>
+              {header.name}
+              {header.leader && state.leaders?.[header.leader] ? ` · ${state.leaders[header.leader]!.name}` : ""}
+            </div>
+          )}
+          <div className={`chipwrap ${army ? "inarmy" : ""}`}>
             <button
               className={`chip ${selected.includes(u.id) ? "on" : ""}`}
               disabled={!onToggle}
@@ -1117,6 +1158,7 @@ export function UnitChips({
               </button>
             )}
           </div>
+          </Fragment>
         );
       })}
     </div>
