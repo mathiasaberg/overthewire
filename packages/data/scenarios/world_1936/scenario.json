@@ -2523,7 +2523,6 @@
   },
   "afar": {
    "industry": 0.032,
-   "fort": 3,
    "owner": "ETH"
   },
   "agadir": {
@@ -2596,7 +2595,7 @@
   "al_jawf": {
    "industry": 0.076,
    "colonial": true,
-   "fort": 3
+   "fort": 2
   },
   "al_kufrah": {
    "industry": 0.076,
@@ -2835,7 +2834,7 @@
   },
   "aosta": {
    "industry": 0.266,
-   "fort": 3
+   "fort": 2
   },
   "apia": {
    "industry": 0.228,
@@ -2927,7 +2926,7 @@
   },
   "arsenyev": {
    "industry": 0.3,
-   "fort": 3
+   "fort": 2
   },
   "arua": {
    "industry": 0.288,
@@ -2962,7 +2961,7 @@
   "assab": {
    "industry": 0.209,
    "colonial": true,
-   "fort": 3
+   "fort": 2
   },
   "asti": {
    "industry": 0.712
@@ -3405,7 +3404,7 @@
   },
   "blagoveshchensk": {
    "industry": 0.562,
-   "fort": 3
+   "fort": 2
   },
   "boa_vista_ii": {
    "industry": 0.028,
@@ -3560,7 +3559,8 @@
   },
   "brno": {
    "industry": 2.09,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 2
   },
   "broken_hill": {
    "industry": 0.104
@@ -3744,7 +3744,8 @@
   },
   "ceske_budejovice": {
    "industry": 1.113,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 2
   },
   "chandigarh": {
    "industry": 0.486,
@@ -4006,11 +4007,11 @@
   },
   "cuneo": {
    "industry": 0.266,
-   "fort": 3
+   "fort": 2
   },
   "cuneo_ii": {
    "industry": 0.266,
-   "fort": 3
+   "fort": 2
   },
   "dacca": {
    "industry": 0.774,
@@ -4252,8 +4253,7 @@
    "industry": 1.36
   },
   "dusseldorf": {
-   "industry": 4.513,
-   "fort": 2
+   "industry": 4.513
   },
   "dyatkovo": {
    "industry": 0.112
@@ -4350,7 +4350,6 @@
   "essen": {
    "industry": 4.513,
    "victoryPoints": 5,
-   "fort": 2,
    "aa": 4
   },
   "eure": {
@@ -4476,8 +4475,7 @@
    "navalBase": 4
   },
   "freiburg": {
-   "industry": 1.692,
-   "fort": 4
+   "industry": 1.692
   },
   "fresno": {
    "industry": 2.261
@@ -4613,7 +4611,7 @@
   "ghadamis": {
    "industry": 0.076,
    "colonial": true,
-   "fort": 3
+   "fort": 2
   },
   "ghanzi": {
    "industry": 0.054,
@@ -5173,8 +5171,8 @@
   },
   "illichivsk": {
    "industry": 0.3,
-   "fort": 3,
-   "airBase": 6
+   "airBase": 6,
+   "fort": 3
   },
   "iloilo": {
    "industry": 0.209
@@ -5361,15 +5359,18 @@
   },
   "jihlava": {
    "industry": 1.113,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 1
   },
   "jihocesky": {
    "industry": 0.42,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 1
   },
   "jihomoravsky": {
    "industry": 0.42,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 1
   },
   "jijel": {
    "industry": 0.17,
@@ -5564,7 +5565,8 @@
   },
   "karlovarsky": {
    "industry": 0.42,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 2
   },
   "karlstad": {
    "industry": 0.95
@@ -5787,8 +5789,8 @@
   },
   "komsomolsk_na_amure": {
    "industry": 0.562,
-   "fort": 3,
-   "airBase": 4
+   "airBase": 4,
+   "fort": 2
   },
   "kongolo": {
    "industry": 0.257,
@@ -5816,7 +5818,8 @@
   },
   "kosice": {
    "industry": 1.376,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 1
   },
   "koslin": {
    "industry": 0.901
@@ -5871,7 +5874,7 @@
   },
   "krasnokamensk": {
    "industry": 0.3,
-   "fort": 3
+   "fort": 2
   },
   "krasnoyarsk": {
    "industry": 0.112
@@ -5931,8 +5934,7 @@
    "colonial": true
   },
   "kuyavian_pomeranian": {
-   "industry": 0.152,
-   "fort": 2
+   "industry": 0.152
   },
   "kuybyshev": {
    "industry": 1.515
@@ -6064,7 +6066,7 @@
   },
   "lesozavodsk": {
    "industry": 0.112,
-   "fort": 3
+   "fort": 2
   },
   "lewiston": {
    "industry": 0.722
@@ -6089,7 +6091,7 @@
   },
   "liege": {
    "industry": 2.66,
-   "fort": 4
+   "fort": 3
   },
   "lille": {
    "industry": 2.8,
@@ -6464,8 +6466,7 @@
    "industry": 0.3
   },
   "mannheim": {
-   "industry": 4.513,
-   "fort": 4
+   "industry": 4.513
   },
   "manzhouli": {
    "industry": 0.123
@@ -6714,8 +6715,8 @@
   },
   "minsk_ii": {
    "industry": 0.112,
-   "fort": 3,
-   "airBase": 8
+   "airBase": 8,
+   "fort": 3
   },
   "minsk_iii": {
    "industry": 0.112
@@ -6892,7 +6893,7 @@
   "murzuq": {
    "industry": 0.076,
    "colonial": true,
-   "fort": 3
+   "fort": 2
   },
   "mwanza": {
    "industry": 0.288,
@@ -7042,7 +7043,7 @@
   },
   "neryungri": {
    "industry": 0.3,
-   "fort": 3
+   "fort": 2
   },
   "nevers": {
    "industry": 0.21
@@ -7100,8 +7101,7 @@
    "owner": "AUS"
   },
   "niedersachsen": {
-   "industry": 0.34,
-   "fort": 2
+   "industry": 0.34
   },
   "niedersachsen_ii": {
    "industry": 0.34
@@ -7407,7 +7407,6 @@
   },
   "oldenburg": {
    "industry": 0.901,
-   "fort": 2,
    "navalBase": 10,
    "airBase": 4,
    "aa": 3,
@@ -7415,7 +7414,8 @@
   },
   "olomouc": {
    "industry": 1.113,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 2
   },
   "olyokminsk": {
    "industry": 0.112
@@ -7521,7 +7521,8 @@
   },
   "ostrava": {
    "industry": 2.09,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 2
   },
   "ottawa": {
    "industry": 1.966,
@@ -7642,7 +7643,8 @@
   },
   "pardubice": {
    "industry": 1.113,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 2
   },
   "paris": {
    "industry": 2.8,
@@ -7744,7 +7746,8 @@
   },
   "pizen": {
    "industry": 1.113,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 2
   },
   "ploiesti": {
    "industry": 0.56,
@@ -7757,7 +7760,8 @@
   },
   "plzensky": {
    "industry": 0.42,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 2
   },
   "podlachian": {
    "industry": 0.152
@@ -7847,15 +7851,16 @@
    "industry": 5.575,
    "victoryPoints": 10,
    "aa": 1,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 2
   },
   "primor_ye": {
    "industry": 0.112,
-   "fort": 3
+   "fort": 2
   },
   "primor_ye_ii": {
    "industry": 0.112,
-   "fort": 3
+   "fort": 2
   },
   "primor_ye_iii": {
    "industry": 0.112
@@ -8057,7 +8062,8 @@
   },
   "reichenberg": {
    "industry": 1.113,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 2
   },
   "reims": {
    "industry": 0.56,
@@ -8081,8 +8087,7 @@
    "colonial": true
   },
   "rheinland_pfalz": {
-   "industry": 0.34,
-   "fort": 2
+   "industry": 0.34
   },
   "riau": {
    "industry": 0.057,
@@ -8190,13 +8195,12 @@
    "industry": 0.3
   },
   "saarbrucken": {
-   "industry": 2.822,
-   "fort": 4
+   "industry": 2.822
   },
   "sabha": {
    "industry": 0.209,
    "colonial": true,
-   "fort": 3
+   "fort": 2
   },
   "sachsen": {
    "industry": 0.34
@@ -8425,9 +8429,9 @@
   "sevastopol": {
    "industry": 0.562,
    "victoryPoints": 5,
-   "fort": 3,
    "navalBase": 8,
-   "airBase": 4
+   "airBase": 4,
+   "fort": 3
   },
   "severo_kurilsk": {
    "industry": 0.072,
@@ -8518,7 +8522,6 @@
   },
   "shkoder": {
    "industry": 0.225,
-   "fort": 3,
    "owner": "ALB"
   },
   "sholapur": {
@@ -8575,9 +8578,9 @@
    "industry": 0.774,
    "colonial": true,
    "victoryPoints": 10,
-   "fort": 4,
    "navalBase": 10,
-   "airBase": 4
+   "airBase": 4,
+   "fort": 2
   },
   "sinuiju": {
    "industry": 0.344,
@@ -8872,7 +8875,7 @@
   },
   "svobodnyy": {
    "industry": 0.3,
-   "fort": 3
+   "fort": 2
   },
   "swietokrzyskie": {
    "industry": 0.152
@@ -9068,7 +9071,6 @@
   },
   "tirana": {
    "industry": 0.699,
-   "fort": 3,
    "owner": "ALB",
    "victoryPoints": 3
   },
@@ -9177,8 +9179,8 @@
   },
   "trieste": {
    "industry": 1.33,
-   "fort": 3,
-   "navalBase": 6
+   "navalBase": 6,
+   "fort": 2
   },
   "trinidad": {
    "industry": 0.272
@@ -9240,8 +9242,8 @@
   "turin": {
    "industry": 3.543,
    "victoryPoints": 5,
-   "fort": 3,
-   "airBase": 6
+   "airBase": 6,
+   "fort": 2
   },
   "turkmenabat": {
    "industry": 0.562
@@ -9264,7 +9266,7 @@
   },
   "udine": {
    "industry": 0.712,
-   "fort": 3
+   "fort": 2
   },
   "ufa": {
    "industry": 1.515
@@ -9460,13 +9462,12 @@
   },
   "vladivostok": {
    "industry": 0.945,
-   "fort": 3,
    "navalBase": 8,
-   "airBase": 6
+   "airBase": 6,
+   "fort": 2
   },
   "vlore": {
    "industry": 0.225,
-   "fort": 3,
    "owner": "ALB"
   },
   "volgodonsk": {
@@ -9896,7 +9897,7 @@
   "zuwara": {
    "industry": 0.209,
    "colonial": true,
-   "fort": 3
+   "fort": 2
   },
   "zvezdnyj": {
    "industry": 0.038,
@@ -11171,7 +11172,8 @@
   },
   "bratislava": {
    "victoryPoints": 5,
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 1
   },
   "cochabamba": {
    "victoryPoints": 5
@@ -11273,19 +11275,19 @@
    "victoryPoints": 5
   },
   "anatoliki_makedonia_kai_thraki": {
-   "fort": 6
+   "fort": 1
   },
   "kavala": {
-   "fort": 6
+   "fort": 1
   },
   "seres": {
-   "fort": 6
+   "fort": 1
   },
   "thessaloniki": {
-   "fort": 6
+   "fort": 1
   },
   "viipuri": {
-   "fort": 6
+   "fort": 4
   },
   "bergen": {
    "navalBase": 4
@@ -11294,13 +11296,16 @@
    "navalBase": 4
   },
   "banska_bystrica": {
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 1
   },
   "presov": {
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 1
   },
   "presov_ii": {
-   "owner": "CZE"
+   "owner": "CZE",
+   "fort": 1
   },
   "zilina": {
    "owner": "CZE"
@@ -11309,526 +11314,2979 @@
  "units": [
   {
    "owner": "GER",
-   "name": "3. Infanterie-Division",
-   "type": "infantry",
-   "location": "pomeranian"
-  },
-  {
-   "owner": "GER",
-   "name": "32. Infanterie-Division",
-   "type": "infantry",
-   "location": "koslin"
-  },
-  {
-   "owner": "GER",
-   "name": "50. Infanterie-Division",
-   "type": "infantry",
-   "location": "west_pomeranian_iii"
-  },
-  {
-   "owner": "GER",
-   "name": "2. Infanterie-Division (mot.)",
-   "type": "motorized",
-   "location": "west_pomeranian_ii"
-  },
-  {
-   "owner": "GER",
-   "name": "20. Infanterie-Division (mot.)",
-   "type": "motorized",
-   "location": "west_pomeranian"
-  },
-  {
-   "owner": "GER",
-   "name": "3. Panzer-Division",
-   "type": "armor",
-   "location": "stettin"
-  },
-  {
-   "owner": "GER",
-   "name": "23. Infanterie-Division",
-   "type": "infantry",
-   "location": "lubusz"
-  },
-  {
-   "owner": "GER",
-   "name": "218. Infanterie-Division",
-   "type": "infantry",
-   "location": "grunberg",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "GER",
-   "name": "Brigade Netze",
-   "type": "infantry",
-   "location": "west_pomeranian_iii",
-   "strength": 40
-  },
-  {
-   "owner": "GER",
-   "name": "73. Infanterie-Division",
-   "type": "infantry",
-   "location": "lubusz"
-  },
-  {
-   "owner": "GER",
-   "name": "206. Infanterie-Division",
-   "type": "infantry",
-   "location": "west_pomeranian_ii"
-  },
-  {
-   "owner": "GER",
-   "name": "208. Infanterie-Division",
-   "type": "infantry",
-   "location": "koslin"
-  },
-  {
-   "owner": "GER",
-   "name": "11. Infanterie-Division",
-   "type": "infantry",
-   "location": "allenstein",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "GER",
-   "name": "61. Infanterie-Division",
+   "name": "1. Infanterie-Division",
    "type": "infantry",
    "location": "konigsberg"
   },
   {
    "owner": "GER",
-   "name": "21. Infanterie-Division",
-   "type": "infantry",
-   "location": "lyck"
-  },
-  {
-   "owner": "GER",
-   "name": "228. Infanterie-Division",
+   "name": "11. Infanterie-Division",
    "type": "infantry",
    "location": "chernyakhovsk"
   },
   {
    "owner": "GER",
-   "name": "1. Infanterie-Division",
+   "name": "21. Infanterie-Division",
    "type": "infantry",
-   "location": "pomeranian"
+   "location": "allenstein"
   },
   {
    "owner": "GER",
-   "name": "217. Infanterie-Division",
+   "name": "2. Infanterie-Division",
    "type": "infantry",
-   "location": "koslin"
+   "location": "stettin"
   },
   {
    "owner": "GER",
-   "name": "Panzer-Division Kempf",
-   "type": "armor",
-   "location": "west_pomeranian_iii"
-  },
-  {
-   "owner": "GER",
-   "name": "10. Panzer-Division",
-   "type": "armor",
-   "location": "west_pomeranian_ii"
-  },
-  {
-   "owner": "GER",
-   "name": "1. Kavallerie-Brigade",
-   "type": "cavalry",
-   "location": "lubusz",
-   "strength": 50
-  },
-  {
-   "owner": "GER",
-   "name": "Brigade Lötzen",
+   "name": "12. Infanterie-Division",
    "type": "infantry",
-   "location": "breslau",
-   "strength": 40
+   "location": "west_pomeranian",
+   "brigade": "artillery"
   },
   {
    "owner": "GER",
-   "name": "Brigade Goldap",
+   "name": "3. Infanterie-Division",
    "type": "infantry",
-   "location": "oppeln",
-   "strength": 40
+   "location": "berlin"
   },
   {
    "owner": "GER",
-   "name": "Brigade Eberhardt",
+   "name": "23. Infanterie-Division",
    "type": "infantry",
-   "location": "allenstein",
-   "strength": 40
+   "location": "brandenburg_iii"
   },
   {
    "owner": "GER",
-   "name": "10. Infanterie-Division",
+   "name": "3. Panzer-Division",
+   "type": "light_armor",
+   "location": "brandenburg_iv"
+  },
+  {
+   "owner": "GER",
+   "name": "4. Infanterie-Division",
    "type": "infantry",
-   "location": "breslau",
+   "location": "dresden"
+  },
+  {
+   "owner": "GER",
+   "name": "14. Infanterie-Division",
+   "type": "infantry",
+   "location": "sachsen"
+  },
+  {
+   "owner": "GER",
+   "name": "24. Infanterie-Division",
+   "type": "infantry",
+   "location": "brandenburg_ii",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "GER",
+   "name": "5. Infanterie-Division",
+   "type": "infantry",
+   "location": "stuttgart"
+  },
+  {
+   "owner": "GER",
+   "name": "25. Infanterie-Division",
+   "type": "infantry",
+   "location": "baden_wurttemberg"
+  },
+  {
+   "owner": "GER",
+   "name": "6. Infanterie-Division",
+   "type": "infantry",
+   "location": "niedersachsen"
+  },
+  {
+   "owner": "GER",
+   "name": "16. Infanterie-Division",
+   "type": "infantry",
+   "location": "essen"
+  },
+  {
+   "owner": "GER",
+   "name": "7. Infanterie-Division",
+   "type": "infantry",
+   "location": "munich",
    "brigade": "artillery"
   },
   {
    "owner": "GER",
    "name": "17. Infanterie-Division",
    "type": "infantry",
-   "location": "oppeln"
+   "location": "rosenheim"
   },
   {
    "owner": "GER",
-   "name": "24. Infanterie-Division",
+   "name": "Gebirgsbrigade",
+   "type": "mountain",
+   "location": "ingolstadt",
+   "strength": 50
+  },
+  {
+   "owner": "GER",
+   "name": "8. Infanterie-Division",
    "type": "infantry",
-   "location": "lower_silesian_iii"
-  },
-  {
-   "owner": "GER",
-   "name": "30. Infanterie-Division",
-   "type": "infantry",
-   "location": "lower_silesian_iv"
-  },
-  {
-   "owner": "GER",
-   "name": "Leibstandarte SS Adolf Hitler",
-   "type": "motorized",
-   "location": "lower_silesian_ii",
-   "strength": 35
-  },
-  {
-   "owner": "GER",
-   "name": "1. Panzer-Division",
-   "type": "armor",
-   "location": "oppeln"
-  },
-  {
-   "owner": "GER",
-   "name": "4. Panzer-Division",
-   "type": "armor",
-   "location": "gleiwitz"
-  },
-  {
-   "owner": "GER",
-   "name": "1. Leichte Division",
-   "type": "motorized",
    "location": "breslau"
   },
   {
    "owner": "GER",
-   "name": "2. Leichte Division",
-   "type": "motorized",
-   "location": "lower_silesian_iv"
-  },
-  {
-   "owner": "GER",
-   "name": "13. Infanterie-Division (mot.)",
-   "type": "motorized",
-   "location": "lower_silesian_ii"
-  },
-  {
-   "owner": "GER",
-   "name": "29. Infanterie-Division (mot.)",
-   "type": "motorized",
-   "location": "lower_silesian_iii"
-  },
-  {
-   "owner": "GER",
-   "name": "19. Infanterie-Division",
+   "name": "18. Infanterie-Division",
    "type": "infantry",
-   "location": "lower_silesian"
+   "location": "lower_silesian_ii"
   },
   {
    "owner": "GER",
    "name": "28. Infanterie-Division",
    "type": "infantry",
-   "location": "gleiwitz"
-  },
-  {
-   "owner": "GER",
-   "name": "44. Infanterie-Division",
-   "type": "infantry",
-   "location": "lower_silesian_iv"
-  },
-  {
-   "owner": "GER",
-   "name": "5. Panzer-Division",
-   "type": "armor",
-   "location": "lower_silesian_ii"
-  },
-  {
-   "owner": "GER",
-   "name": "27. Infanterie-Division",
-   "type": "infantry",
-   "location": "lower_silesian_iii"
-  },
-  {
-   "owner": "GER",
-   "name": "62. Infanterie-Division",
-   "type": "infantry",
-   "location": "lower_silesian",
+   "location": "lower_silesian_iii",
    "brigade": "artillery"
-  },
-  {
-   "owner": "GER",
-   "name": "221. Infanterie-Division",
-   "type": "infantry",
-   "location": "gleiwitz"
   },
   {
    "owner": "GER",
    "name": "9. Infanterie-Division",
    "type": "infantry",
-   "location": "saarbrucken"
+   "location": "kassel"
   },
   {
    "owner": "GER",
    "name": "15. Infanterie-Division",
    "type": "infantry",
-   "location": "rheinland_pfalz",
-   "brigade": "artillery"
+   "location": "hessen"
   },
   {
    "owner": "GER",
-   "name": "33. Infanterie-Division",
-   "type": "infantry",
-   "location": "mannheim"
-  },
-  {
-   "owner": "GER",
-   "name": "34. Infanterie-Division",
-   "type": "infantry",
-   "location": "wiesbaden"
-  },
-  {
-   "owner": "GER",
-   "name": "36. Infanterie-Division",
-   "type": "infantry",
-   "location": "heidelberg"
-  },
-  {
-   "owner": "GER",
-   "name": "52. Infanterie-Division",
-   "type": "infantry",
-   "location": "frankfurt"
-  },
-  {
-   "owner": "GER",
-   "name": "71. Infanterie-Division",
-   "type": "infantry",
-   "location": "freiburg",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "GER",
-   "name": "75. Infanterie-Division",
-   "type": "infantry",
-   "location": "stuttgart"
-  },
-  {
-   "owner": "GER",
-   "name": "79. Infanterie-Division",
-   "type": "infantry",
-   "location": "cologne"
-  },
-  {
-   "owner": "GER",
-   "name": "246. Infanterie-Division",
-   "type": "infantry",
-   "location": "nordrhein_westfalen"
-  },
-  {
-   "owner": "GER",
-   "name": "5. Infanterie-Division",
-   "type": "infantry",
-   "location": "freiburg"
-  },
-  {
-   "owner": "GER",
-   "name": "25. Infanterie-Division",
-   "type": "infantry",
-   "location": "stuttgart",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "GER",
-   "name": "35. Infanterie-Division",
-   "type": "infantry",
-   "location": "saarbrucken"
-  },
-  {
-   "owner": "GER",
-   "name": "78. Infanterie-Division",
-   "type": "infantry",
-   "location": "heidelberg"
-  },
-  {
-   "owner": "GER",
-   "name": "212. Infanterie-Division",
-   "type": "infantry",
-   "location": "mannheim"
-  },
-  {
-   "owner": "GER",
-   "name": "215. Infanterie-Division",
-   "type": "infantry",
-   "location": "ulm"
-  },
-  {
-   "owner": "GER",
-   "name": "260. Infanterie-Division",
-   "type": "infantry",
-   "location": "baden_wurttemberg",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "GER",
-   "name": "262. Infanterie-Division",
-   "type": "infantry",
-   "location": "wiesbaden"
-  },
-  {
-   "owner": "GER",
-   "name": "16. Infanterie-Division",
-   "type": "infantry",
-   "location": "rheinland_pfalz"
-  },
-  {
-   "owner": "GER",
-   "name": "26. Infanterie-Division",
-   "type": "infantry",
-   "location": "cologne"
-  },
-  {
-   "owner": "GER",
-   "name": "69. Infanterie-Division",
-   "type": "infantry",
-   "location": "dusseldorf"
-  },
-  {
-   "owner": "GER",
-   "name": "86. Infanterie-Division",
-   "type": "infantry",
-   "location": "wuppertal",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "GER",
-   "name": "87. Infanterie-Division",
-   "type": "infantry",
-   "location": "essen"
-  },
-  {
-   "owner": "GER",
-   "name": "211. Infanterie-Division",
-   "type": "infantry",
-   "location": "nordrhein_westfalen"
-  },
-  {
-   "owner": "GER",
-   "name": "214. Infanterie-Division",
-   "type": "infantry",
-   "location": "wiesbaden"
-  },
-  {
-   "owner": "GER",
-   "name": "227. Infanterie-Division",
-   "type": "infantry",
-   "location": "saarbrucken"
-  },
-  {
-   "owner": "GER",
-   "name": "216. Infanterie-Division",
-   "type": "infantry",
-   "location": "essen",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "GER",
-   "name": "225. Infanterie-Division",
-   "type": "infantry",
-   "location": "dusseldorf"
-  },
-  {
-   "owner": "GER",
-   "name": "253. Infanterie-Division",
-   "type": "infantry",
-   "location": "wuppertal"
-  },
-  {
-   "owner": "GER",
-   "name": "254. Infanterie-Division",
-   "type": "infantry",
-   "location": "cologne"
+   "name": "2. Panzer-Division",
+   "type": "light_armor",
+   "location": "hessen_ii"
   },
   {
    "owner": "GER",
    "name": "22. Infanterie-Division",
    "type": "infantry",
-   "location": "kassel"
+   "location": "hamburg"
   },
   {
    "owner": "GER",
-   "name": "93. Infanterie-Division",
+   "name": "30. Infanterie-Division",
    "type": "infantry",
-   "location": "sachsen_anhalt",
-   "brigade": "artillery"
+   "location": "niedersachsen_iii"
   },
   {
    "owner": "GER",
-   "name": "95. Infanterie-Division",
-   "type": "infantry",
-   "location": "hessen"
-  },
-  {
-   "owner": "GER",
-   "name": "223. Infanterie-Division",
-   "type": "infantry",
-   "location": "braunschweig"
-  },
-  {
-   "owner": "GER",
-   "name": "231. Infanterie-Division",
-   "type": "infantry",
-   "location": "erfurt"
-  },
-  {
-   "owner": "GER",
-   "name": "251. Infanterie-Division",
-   "type": "infantry",
-   "location": "hessen_ii"
-  },
-  {
-   "owner": "GER",
-   "name": "263. Infanterie-Division",
+   "name": "19. Infanterie-Division",
    "type": "infantry",
    "location": "hanover",
    "brigade": "artillery"
   },
   {
    "owner": "GER",
-   "name": "267. Infanterie-Division",
+   "name": "31. Infanterie-Division",
    "type": "infantry",
-   "location": "bielefeld"
+   "location": "braunschweig"
   },
   {
    "owner": "GER",
-   "name": "268. Infanterie-Division",
-   "type": "infantry",
-   "location": "jena"
+   "name": "1. Kavallerie-Brigade",
+   "type": "cavalry",
+   "location": "niedersachsen_iii",
+   "strength": 50
   },
   {
    "owner": "GER",
-   "name": "269. Infanterie-Division",
-   "type": "infantry",
-   "location": "magdeburg"
+   "name": "1. Panzer-Division",
+   "type": "light_armor",
+   "location": "erfurt"
   },
   {
-   "owner": "GER",
-   "name": "7. Flieger-Division",
-   "type": "paratrooper",
-   "location": "berlin",
+   "owner": "FRA",
+   "name": "42e Division d'Infanterie",
+   "type": "infantry",
+   "location": "metz"
+  },
+  {
+   "owner": "FRA",
+   "name": "Secteur fortifié de Metz",
+   "type": "garrison",
+   "location": "nancy",
    "strength": 60
   },
   {
-   "owner": "POL",
-   "name": "8 Dywizja Piechoty",
+   "owner": "FRA",
+   "name": "Secteur fortifié de Thionville",
+   "type": "garrison",
+   "location": "moselle",
+   "strength": 60
+  },
+  {
+   "owner": "FRA",
+   "name": "Secteur fortifié de Boulay",
+   "type": "garrison",
+   "location": "meuse_ii",
+   "strength": 60
+  },
+  {
+   "owner": "FRA",
+   "name": "43e Division d'Infanterie",
    "type": "infantry",
-   "location": "masovian"
+   "location": "strasbourg"
+  },
+  {
+   "owner": "FRA",
+   "name": "Secteur fortifié de Haguenau",
+   "type": "garrison",
+   "location": "bas_rhin",
+   "strength": 60
+  },
+  {
+   "owner": "FRA",
+   "name": "Secteur fortifié de Colmar",
+   "type": "garrison",
+   "location": "moselle",
+   "strength": 60
+  },
+  {
+   "owner": "FRA",
+   "name": "Secteur fortifié du Bas-Rhin",
+   "type": "garrison",
+   "location": "mulhouse",
+   "strength": 60
+  },
+  {
+   "owner": "FRA",
+   "name": "2e Division d'Infanterie",
+   "type": "infantry",
+   "location": "metz"
+  },
+  {
+   "owner": "FRA",
+   "name": "3e Division d'Infanterie",
+   "type": "infantry",
+   "location": "meuse",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "FRA",
+   "name": "Secteur fortifié de Montmédy",
+   "type": "garrison",
+   "location": "moselle",
+   "strength": 60
+  },
+  {
+   "owner": "FRA",
+   "name": "1re Division d'Infanterie",
+   "type": "infantry",
+   "location": "lille"
+  },
+  {
+   "owner": "FRA",
+   "name": "4e Division d'Infanterie",
+   "type": "infantry",
+   "location": "aisne"
+  },
+  {
+   "owner": "FRA",
+   "name": "1re Division Légère Mécanique",
+   "type": "light_armor",
+   "location": "amiens"
+  },
+  {
+   "owner": "FRA",
+   "name": "5e Division d'Infanterie",
+   "type": "infantry",
+   "location": "paris"
+  },
+  {
+   "owner": "FRA",
+   "name": "9e Division d'Infanterie",
+   "type": "infantry",
+   "location": "melun",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "FRA",
+   "name": "11e Division d'Infanterie",
+   "type": "infantry",
+   "location": "loiret"
+  },
+  {
+   "owner": "FRA",
+   "name": "12e Division d'Infanterie",
+   "type": "infantry",
+   "location": "reims"
+  },
+  {
+   "owner": "FRA",
+   "name": "13e Division d'Infanterie",
+   "type": "infantry",
+   "location": "marne"
+  },
+  {
+   "owner": "FRA",
+   "name": "14e Division d'Infanterie",
+   "type": "infantry",
+   "location": "ardennes",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "FRA",
+   "name": "2e Division de Cavalerie",
+   "type": "cavalry",
+   "location": "oise"
+  },
+  {
+   "owner": "FRA",
+   "name": "3e Division de Cavalerie",
+   "type": "cavalry",
+   "location": "meuse"
+  },
+  {
+   "owner": "FRA",
+   "name": "15e Division d'Infanterie",
+   "type": "infantry",
+   "location": "dijon"
+  },
+  {
+   "owner": "FRA",
+   "name": "16e Division d'Infanterie",
+   "type": "infantry",
+   "location": "haute_marne_ii"
+  },
+  {
+   "owner": "FRA",
+   "name": "4e Division de Cavalerie",
+   "type": "cavalry",
+   "location": "jura"
+  },
+  {
+   "owner": "FRA",
+   "name": "17e Division d'Infanterie",
+   "type": "infantry",
+   "location": "lyon"
+  },
+  {
+   "owner": "FRA",
+   "name": "25e Division d'Infanterie",
+   "type": "infantry",
+   "location": "saint_etienne",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "FRA",
+   "name": "5e Division de Cavalerie",
+   "type": "cavalry",
+   "location": "ain"
+  },
+  {
+   "owner": "FRA",
+   "name": "Secteur fortifié de la Savoie",
+   "type": "garrison",
+   "location": "hautes_alpes",
+   "strength": 60
+  },
+  {
+   "owner": "FRA",
+   "name": "Secteur fortifié des Alpes-Maritimes",
+   "type": "garrison",
+   "location": "savoie",
+   "strength": 60
+  },
+  {
+   "owner": "FRA",
+   "name": "27e Division d'Infanterie",
+   "type": "infantry",
+   "location": "grenoble"
+  },
+  {
+   "owner": "FRA",
+   "name": "28e Division d'Infanterie",
+   "type": "infantry",
+   "location": "annecy"
+  },
+  {
+   "owner": "FRA",
+   "name": "18e Division d'Infanterie",
+   "type": "infantry",
+   "location": "nantes"
+  },
+  {
+   "owner": "FRA",
+   "name": "19e Division d'Infanterie",
+   "type": "infantry",
+   "location": "morbihan",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "FRA",
+   "name": "21e Division d'Infanterie",
+   "type": "infantry",
+   "location": "angers"
+  },
+  {
+   "owner": "FRA",
+   "name": "Division d'Alger",
+   "type": "infantry",
+   "location": "algiers",
+   "strength": 80
+  },
+  {
+   "owner": "FRA",
+   "name": "Division d'Oran",
+   "type": "infantry",
+   "location": "m_sila",
+   "strength": 80
+  },
+  {
+   "owner": "FRA",
+   "name": "Division de Constantine",
+   "type": "infantry",
+   "location": "chlef",
+   "strength": 80,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "FRA",
+   "name": "Division de Marrakech",
+   "type": "infantry",
+   "location": "kenitra",
+   "strength": 80
+  },
+  {
+   "owner": "FRA",
+   "name": "Division de Fès",
+   "type": "infantry",
+   "location": "casablanca",
+   "strength": 80
+  },
+  {
+   "owner": "FRA",
+   "name": "Division de Meknès",
+   "type": "infantry",
+   "location": "meknes",
+   "strength": 80
+  },
+  {
+   "owner": "FRA",
+   "name": "Division de Tunis",
+   "type": "infantry",
+   "location": "tunis",
+   "strength": 80,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "FRA",
+   "name": "Division de Cochinchine-Cambodge",
+   "type": "infantry",
+   "location": "saigon",
+   "strength": 70
+  },
+  {
+   "owner": "FRA",
+   "name": "Division du Tonkin",
+   "type": "infantry",
+   "location": "kampong_cham",
+   "strength": 70
+  },
+  {
+   "owner": "FRA",
+   "name": "Division de l'AOF",
+   "type": "infantry",
+   "location": "dakar",
+   "strength": 60
+  },
+  {
+   "owner": "FRA",
+   "name": "Troupes du Levant",
+   "type": "infantry",
+   "location": "damascus",
+   "strength": 70,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "ENG",
+   "name": "1st Infantry Division",
+   "type": "infantry",
+   "location": "london"
+  },
+  {
+   "owner": "ENG",
+   "name": "2nd Infantry Division",
+   "type": "infantry",
+   "location": "portsmouth"
+  },
+  {
+   "owner": "ENG",
+   "name": "3rd Infantry Division",
+   "type": "infantry",
+   "location": "southampton"
+  },
+  {
+   "owner": "ENG",
+   "name": "4th Infantry Division",
+   "type": "infantry",
+   "location": "london"
+  },
+  {
+   "owner": "ENG",
+   "name": "5th Infantry Division",
+   "type": "infantry",
+   "location": "leeds",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "ENG",
+   "name": "49th Infantry Division (TA)",
+   "type": "infantry",
+   "location": "bradford",
+   "strength": 40
+  },
+  {
+   "owner": "ENG",
+   "name": "50th Infantry Division (TA)",
+   "type": "infantry",
+   "location": "manchester",
+   "strength": 40
+  },
+  {
+   "owner": "ENG",
+   "name": "42nd Infantry Division (TA)",
+   "type": "infantry",
+   "location": "manchester",
+   "strength": 40
+  },
+  {
+   "owner": "ENG",
+   "name": "55th Infantry Division (TA)",
+   "type": "infantry",
+   "location": "bradford",
+   "strength": 40
+  },
+  {
+   "owner": "ENG",
+   "name": "48th Infantry Division (TA)",
+   "type": "infantry",
+   "location": "warwickshire",
+   "strength": 40,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "ENG",
+   "name": "53rd Infantry Division (TA)",
+   "type": "infantry",
+   "location": "herefordshire",
+   "strength": 40
+  },
+  {
+   "owner": "ENG",
+   "name": "44th Infantry Division (TA)",
+   "type": "infantry",
+   "location": "london",
+   "strength": 40
+  },
+  {
+   "owner": "ENG",
+   "name": "54th Infantry Division (TA)",
+   "type": "infantry",
+   "location": "southend_on_sea",
+   "strength": 40
+  },
+  {
+   "owner": "ENG",
+   "name": "56th Infantry Division (TA)",
+   "type": "infantry",
+   "location": "kent",
+   "strength": 40
+  },
+  {
+   "owner": "ENG",
+   "name": "51st Infantry Division (TA)",
+   "type": "infantry",
+   "location": "glasgow",
+   "strength": 40,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "ENG",
+   "name": "52nd Infantry Division (TA)",
+   "type": "infantry",
+   "location": "edinburgh",
+   "strength": 40
+  },
+  {
+   "owner": "ENG",
+   "name": "43rd Infantry Division (TA)",
+   "type": "infantry",
+   "location": "cardiff",
+   "strength": 40
+  },
+  {
+   "owner": "ENG",
+   "name": "British Troops in Egypt",
+   "type": "infantry",
+   "location": "beer_sheva",
+   "strength": 60
+  },
+  {
+   "owner": "ENG",
+   "name": "Cairo Brigade",
+   "type": "infantry",
+   "location": "al_aqabah",
+   "strength": 60
+  },
+  {
+   "owner": "ENG",
+   "name": "Palestine Brigade",
+   "type": "infantry",
+   "location": "jerusalem",
+   "strength": 50,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "ENG",
+   "name": "1st Indian Division",
+   "type": "infantry",
+   "location": "peshawar",
+   "strength": 80
+  },
+  {
+   "owner": "ENG",
+   "name": "2nd Indian Division",
+   "type": "infantry",
+   "location": "saidu",
+   "strength": 80
+  },
+  {
+   "owner": "ENG",
+   "name": "Peshawar District",
+   "type": "infantry",
+   "location": "rawalpindi",
+   "strength": 80
+  },
+  {
+   "owner": "ENG",
+   "name": "Waziristan District",
+   "type": "infantry",
+   "location": "srinagar",
+   "strength": 80
+  },
+  {
+   "owner": "ENG",
+   "name": "3rd Indian Division",
+   "type": "infantry",
+   "location": "delhi",
+   "strength": 80,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "ENG",
+   "name": "4th Indian Division",
+   "type": "infantry",
+   "location": "hisar",
+   "strength": 80
+  },
+  {
+   "owner": "ENG",
+   "name": "1st Indian Cavalry Brigade",
+   "type": "cavalry",
+   "location": "agra",
+   "strength": 50
+  },
+  {
+   "owner": "ENG",
+   "name": "Southern Command (India)",
+   "type": "infantry",
+   "location": "bombay",
+   "strength": 60
+  },
+  {
+   "owner": "ENG",
+   "name": "Malaya Command",
+   "type": "infantry",
+   "location": "singapore",
+   "strength": 60
+  },
+  {
+   "owner": "ENG",
+   "name": "Hong Kong Garrison",
+   "type": "garrison",
+   "location": "yuen_long",
+   "strength": 60
+  },
+  {
+   "owner": "ENG",
+   "name": "Malta Garrison",
+   "type": "garrison",
+   "location": "mellie_a",
+   "strength": 50
+  },
+  {
+   "owner": "ENG",
+   "name": "Burma Defence Force",
+   "type": "infantry",
+   "location": "rangoon",
+   "strength": 40
+  },
+  {
+   "owner": "CAN",
+   "name": "1st Canadian Division (Militia)",
+   "type": "infantry",
+   "location": "ottawa",
+   "strength": 40
+  },
+  {
+   "owner": "CAN",
+   "name": "2nd Canadian Division (Militia)",
+   "type": "infantry",
+   "location": "montreal",
+   "strength": 40
+  },
+  {
+   "owner": "AST",
+   "name": "1st Australian Division (Militia)",
+   "type": "infantry",
+   "location": "sydney",
+   "strength": 40
+  },
+  {
+   "owner": "AST",
+   "name": "2nd Australian Division (Militia)",
+   "type": "infantry",
+   "location": "canberra",
+   "strength": 40
+  },
+  {
+   "owner": "AST",
+   "name": "3rd Australian Division (Militia)",
+   "type": "infantry",
+   "location": "melbourne",
+   "strength": 40
+  },
+  {
+   "owner": "NZL",
+   "name": "New Zealand Military Forces",
+   "type": "infantry",
+   "location": "auckland",
+   "strength": 30
+  },
+  {
+   "owner": "SAF",
+   "name": "Union Defence Force",
+   "type": "infantry",
+   "location": "johannesburg",
+   "strength": 40
+  },
+  {
+   "owner": "USA",
+   "name": "1st Infantry Division",
+   "type": "infantry",
+   "location": "washington_d_c",
+   "strength": 50
+  },
+  {
+   "owner": "USA",
+   "name": "3rd Infantry Division",
+   "type": "infantry",
+   "location": "harrisburg",
+   "strength": 50
+  },
+  {
+   "owner": "USA",
+   "name": "2nd Infantry Division",
+   "type": "infantry",
+   "location": "san_antonio",
+   "strength": 50
+  },
+  {
+   "owner": "USA",
+   "name": "1st Cavalry Division",
+   "type": "cavalry",
+   "location": "austin",
+   "strength": 60
+  },
+  {
+   "owner": "USA",
+   "name": "Hawaiian Division",
+   "type": "infantry",
+   "location": "honolulu",
+   "strength": 70
+  },
+  {
+   "owner": "USA",
+   "name": "Philippine Division",
+   "type": "infantry",
+   "location": "manila",
+   "strength": 60,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "USA",
+   "name": "Panama Canal Department",
+   "type": "garrison",
+   "location": "panama_city",
+   "strength": 50
+  },
+  {
+   "owner": "USA",
+   "name": "26th Infantry Division (NG)",
+   "type": "infantry",
+   "location": "boston",
+   "strength": 35
+  },
+  {
+   "owner": "USA",
+   "name": "43rd Infantry Division (NG)",
+   "type": "infantry",
+   "location": "lewiston",
+   "strength": 35
+  },
+  {
+   "owner": "USA",
+   "name": "44th Infantry Division (NG)",
+   "type": "infantry",
+   "location": "burlington",
+   "strength": 35
+  },
+  {
+   "owner": "USA",
+   "name": "27th Infantry Division (NG)",
+   "type": "infantry",
+   "location": "philadelphia",
+   "strength": 35
+  },
+  {
+   "owner": "USA",
+   "name": "28th Infantry Division (NG)",
+   "type": "infantry",
+   "location": "new_york",
+   "strength": 35,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "USA",
+   "name": "29th Infantry Division (NG)",
+   "type": "infantry",
+   "location": "harrisburg",
+   "strength": 35
+  },
+  {
+   "owner": "USA",
+   "name": "30th Infantry Division (NG)",
+   "type": "infantry",
+   "location": "atlanta",
+   "strength": 35
+  },
+  {
+   "owner": "USA",
+   "name": "31st Infantry Division (NG)",
+   "type": "infantry",
+   "location": "greenville",
+   "strength": 35
+  },
+  {
+   "owner": "USA",
+   "name": "32nd Infantry Division (NG)",
+   "type": "infantry",
+   "location": "chicago",
+   "strength": 35
+  },
+  {
+   "owner": "USA",
+   "name": "33rd Infantry Division (NG)",
+   "type": "infantry",
+   "location": "milwaukee",
+   "strength": 35,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "USA",
+   "name": "34th Infantry Division (NG)",
+   "type": "infantry",
+   "location": "urbana",
+   "strength": 35
+  },
+  {
+   "owner": "USA",
+   "name": "35th Infantry Division (NG)",
+   "type": "infantry",
+   "location": "houston",
+   "strength": 35
+  },
+  {
+   "owner": "USA",
+   "name": "36th Infantry Division (NG)",
+   "type": "infantry",
+   "location": "beaumont",
+   "strength": 35
+  },
+  {
+   "owner": "USA",
+   "name": "37th Infantry Division (NG)",
+   "type": "infantry",
+   "location": "columbus",
+   "strength": 35
+  },
+  {
+   "owner": "USA",
+   "name": "38th Infantry Division (NG)",
+   "type": "infantry",
+   "location": "cincinnati",
+   "strength": 35,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "USA",
+   "name": "40th Infantry Division (NG)",
+   "type": "infantry",
+   "location": "los_angeles",
+   "strength": 35
+  },
+  {
+   "owner": "USA",
+   "name": "41st Infantry Division (NG)",
+   "type": "infantry",
+   "location": "california",
+   "strength": 35
+  },
+  {
+   "owner": "USA",
+   "name": "45th Infantry Division (NG)",
+   "type": "infantry",
+   "location": "denver",
+   "strength": 35
+  },
+  {
+   "owner": "SOV",
+   "name": "1-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "leningrad"
+  },
+  {
+   "owner": "SOV",
+   "name": "2-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "gatchina"
+  },
+  {
+   "owner": "SOV",
+   "name": "3-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "luga"
+  },
+  {
+   "owner": "SOV",
+   "name": "4-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "slantsy"
+  },
+  {
+   "owner": "SOV",
+   "name": "5-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "novgorod_iii",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "6-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "velikiy_novgorod"
+  },
+  {
+   "owner": "SOV",
+   "name": "7-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "tikhvin",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "8-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "staraya_russa",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "9-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "leningrad_ii",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "10-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "novgorod",
+   "strength": 70,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "11-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "minsk_ii"
+  },
+  {
+   "owner": "SOV",
+   "name": "12-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "barysaw"
+  },
+  {
+   "owner": "SOV",
+   "name": "13-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "minsk_iii"
+  },
+  {
+   "owner": "SOV",
+   "name": "14-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "minsk_iv"
+  },
+  {
+   "owner": "SOV",
+   "name": "15-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "minsk",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "16-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "babruysk"
+  },
+  {
+   "owner": "SOV",
+   "name": "17-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "vitebsk_iii"
+  },
+  {
+   "owner": "SOV",
+   "name": "18-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "mahilyow"
+  },
+  {
+   "owner": "SOV",
+   "name": "19-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "polatsk",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "20-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "orsha",
+   "strength": 70,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "21-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "vitebsk_ii",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "22-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "vitsyebsk",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "23-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "gomel_iii",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "24-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "gomel",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "1-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "mazyr"
+  },
+  {
+   "owner": "SOV",
+   "name": "2-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "gomel_ii"
+  },
+  {
+   "owner": "SOV",
+   "name": "3-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "mogilev"
+  },
+  {
+   "owner": "SOV",
+   "name": "4-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "smolensk_ii"
+  },
+  {
+   "owner": "SOV",
+   "name": "5-y Mekhanizirovanny Korpus",
+   "type": "light_armor",
+   "location": "minsk"
+  },
+  {
+   "owner": "SOV",
+   "name": "25-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "kiev",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "26-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "brovary"
+  },
+  {
+   "owner": "SOV",
+   "name": "27-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "bila_tserkva"
+  },
+  {
+   "owner": "SOV",
+   "name": "28-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "chernobyl"
+  },
+  {
+   "owner": "SOV",
+   "name": "29-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "nizhyn"
+  },
+  {
+   "owner": "SOV",
+   "name": "30-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "chernihiv",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "31-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "zhytomyr_iii"
+  },
+  {
+   "owner": "SOV",
+   "name": "32-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "chernihiv_ii"
+  },
+  {
+   "owner": "SOV",
+   "name": "33-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "korosten",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "34-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "cherkasy",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "35-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "zhytomyr_ii",
+   "strength": 70,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "36-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "uman",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "37-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "cherkasy_ii",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "38-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "zhytomyr",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "5-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "mazyr"
+  },
+  {
+   "owner": "SOV",
+   "name": "6-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "vinnytsya"
+  },
+  {
+   "owner": "SOV",
+   "name": "7-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "konotop"
+  },
+  {
+   "owner": "SOV",
+   "name": "8-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "poltava"
+  },
+  {
+   "owner": "SOV",
+   "name": "45-y Mekhanizirovanny Korpus",
+   "type": "light_armor",
+   "location": "vinnytsya"
+  },
+  {
+   "owner": "SOV",
+   "name": "39-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "kharkov",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "40-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "shebekino",
+   "strength": 70,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "41-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "belgorod",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "42-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "kharkiv",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "43-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "poltava_ii",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "44-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "belgorod_ii",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "9-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "kursk"
+  },
+  {
+   "owner": "SOV",
+   "name": "10-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "gubkin"
+  },
+  {
+   "owner": "SOV",
+   "name": "45-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "moscow",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "46-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "sergiyev_posad"
+  },
+  {
+   "owner": "SOV",
+   "name": "47-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "klin"
+  },
+  {
+   "owner": "SOV",
+   "name": "48-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "orekhovo_zuevo"
+  },
+  {
+   "owner": "SOV",
+   "name": "49-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "serpukhov"
+  },
+  {
+   "owner": "SOV",
+   "name": "50-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "obninsk",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "51-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "kolomna",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "52-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "moskovskaya",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "53-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "kimry",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "54-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "kaluga_iii",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "11-y Mekhanizirovanny Korpus",
+   "type": "light_armor",
+   "location": "vladimir"
+  },
+  {
+   "owner": "SOV",
+   "name": "55-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "taganrog",
+   "strength": 70,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "56-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "shakhty",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "57-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "krasnodar_ii",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "58-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "yeysk",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "59-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "belaya_kalitva",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "11-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "rostov_ii"
+  },
+  {
+   "owner": "SOV",
+   "name": "12-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "voroshilovgrad"
+  },
+  {
+   "owner": "SOV",
+   "name": "60-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "tiflis",
+   "strength": 70,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "61-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "rustavi",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "62-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "tskhinvali",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "63-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "ordzhonikidze",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "64-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "yerevan",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "65-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "kuybyshev",
+   "strength": 70,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "66-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "buzuluk",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "67-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "ulyanovsk",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "68-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "balakovo",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "69-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "sverdlovsk",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "70-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "nizhny_tagil",
+   "strength": 70,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "71-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "chelyabinsk",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "72-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "novosibirsk",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "73-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "tomsk",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "74-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "novokuznetsk",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "75-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "pavlodar",
+   "strength": 70,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "76-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "tashkent",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "77-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "shymkent",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "78-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "fargona",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "13-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "qyzylorda"
+  },
+  {
+   "owner": "SOV",
+   "name": "14-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "turkmenabat"
+  },
+  {
+   "owner": "SOV",
+   "name": "79-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "chita"
+  },
+  {
+   "owner": "SOV",
+   "name": "80-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "krasnokamensk",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "81-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "severobaykalsk"
+  },
+  {
+   "owner": "SOV",
+   "name": "82-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "irkutsk"
+  },
+  {
+   "owner": "SOV",
+   "name": "15-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "bodaybo"
+  },
+  {
+   "owner": "SOV",
+   "name": "16-ya Kavaleriyskaya Diviziya",
+   "type": "cavalry",
+   "location": "zima"
+  },
+  {
+   "owner": "SOV",
+   "name": "7-y Mekhanizirovanny Korpus",
+   "type": "light_armor",
+   "location": "neryungri"
+  },
+  {
+   "owner": "SOV",
+   "name": "83-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "vladivostok"
+  },
+  {
+   "owner": "SOV",
+   "name": "84-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "primor_ye_ii"
+  },
+  {
+   "owner": "SOV",
+   "name": "85-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "primor_ye",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "86-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "arsenyev"
+  },
+  {
+   "owner": "SOV",
+   "name": "87-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "partizansk"
+  },
+  {
+   "owner": "SOV",
+   "name": "88-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "primor_ye_iii"
+  },
+  {
+   "owner": "SOV",
+   "name": "89-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "lesozavodsk"
+  },
+  {
+   "owner": "SOV",
+   "name": "90-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "kavalerovo",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "91-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "primor_ye_iv",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "92-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "blagoveshchensk",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "93-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "komsomolsk_na_amure",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "94-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "svobodnyy",
+   "strength": 70
+  },
+  {
+   "owner": "SOV",
+   "name": "95-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "komsomolsk_na_amure",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "SOV",
+   "name": "96-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "primor_ye_iv"
+  },
+  {
+   "owner": "SOV",
+   "name": "97-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "lesozavodsk"
+  },
+  {
+   "owner": "SOV",
+   "name": "98-ya Strelkovaya Diviziya",
+   "type": "infantry",
+   "location": "kavalerovo"
+  },
+  {
+   "owner": "MON",
+   "name": "1st Mongolian Cavalry Division",
+   "type": "cavalry",
+   "location": "ulaanbaatar",
+   "strength": 50
+  },
+  {
+   "owner": "MON",
+   "name": "2nd Mongolian Cavalry Division",
+   "type": "cavalry",
+   "location": "erdenet",
+   "strength": 50
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Gavinana",
+   "type": "infantry",
+   "location": "mendefera"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Gran Sasso",
+   "type": "infantry",
+   "location": "asmara"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Sabauda",
+   "type": "infantry",
+   "location": "assab"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Sila",
+   "type": "infantry",
+   "location": "gode"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Assietta",
+   "type": "infantry",
+   "location": "boosaaso"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Cosseria",
+   "type": "infantry",
+   "location": "luuq"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Pusteria",
+   "type": "mountain",
+   "location": "gaalkacyo"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione CC.NN. 23 Marzo",
+   "type": "infantry",
+   "location": "eyl",
+   "strength": 80
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione CC.NN. 28 Ottobre",
+   "type": "infantry",
+   "location": "gedo",
+   "strength": 80
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione CC.NN. 21 Aprile",
+   "type": "infantry",
+   "location": "mereeg",
+   "strength": 80,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione CC.NN. 3 Gennaio",
+   "type": "infantry",
+   "location": "mogadishu",
+   "strength": 80
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione CC.NN. 1 Febbraio",
+   "type": "infantry",
+   "location": "kismaayo",
+   "strength": 80
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Eritrea I",
+   "type": "infantry",
+   "location": "asmara",
+   "strength": 80
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Eritrea II",
+   "type": "infantry",
+   "location": "mendefera",
+   "strength": 80
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Peloritana",
+   "type": "infantry",
+   "location": "mogadishu",
+   "strength": 80
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Libia",
+   "type": "infantry",
+   "location": "mereeg",
+   "strength": 80
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione CC.NN. Tevere",
+   "type": "infantry",
+   "location": "gedo",
+   "strength": 80
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Superga",
+   "type": "infantry",
+   "location": "turin"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Cagliari",
+   "type": "infantry",
+   "location": "asti"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Monviso",
+   "type": "infantry",
+   "location": "cuneo",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Assietta II",
+   "type": "infantry",
+   "location": "aosta"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Taurinense",
+   "type": "mountain",
+   "location": "cuneo_ii"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Cuneense",
+   "type": "mountain",
+   "location": "verbano_cusio_ossola"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Legnano",
+   "type": "infantry",
+   "location": "milan"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Cremona",
+   "type": "infantry",
+   "location": "bergamo"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Sforzesca",
+   "type": "infantry",
+   "location": "verbano_cusio_ossola"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Tridentina",
+   "type": "mountain",
+   "location": "asti"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Pasubio",
+   "type": "infantry",
+   "location": "venice"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Torino",
+   "type": "infantry",
+   "location": "verona"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Trieste",
+   "type": "infantry",
+   "location": "pordenone",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Julia",
+   "type": "mountain",
+   "location": "trento"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Granatieri di Sardegna",
+   "type": "infantry",
+   "location": "rome"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Piave",
+   "type": "infantry",
+   "location": "perugia"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Lupi di Toscana",
+   "type": "infantry",
+   "location": "pescara"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Bari",
+   "type": "infantry",
+   "location": "naples"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Pinerolo",
+   "type": "infantry",
+   "location": "foggia"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Brennero",
+   "type": "infantry",
+   "location": "potenza"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Aosta",
+   "type": "infantry",
+   "location": "palermo"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Napoli",
+   "type": "infantry",
+   "location": "vibo_valentia"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Libia I",
+   "type": "infantry",
+   "location": "tripoli",
+   "strength": 70,
+   "brigade": "artillery"
+  },
+  {
+   "owner": "ITA",
+   "name": "Divisione Libia II",
+   "type": "infantry",
+   "location": "zuwara",
+   "strength": 70
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-2 Shidan",
+   "type": "infantry",
+   "location": "hsinking"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-7 Shidan",
+   "type": "infantry",
+   "location": "liaoyuan"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-16 Shidan",
+   "type": "infantry",
+   "location": "siping"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-4 Shidan",
+   "type": "infantry",
+   "location": "harbin"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-8 Shidan",
+   "type": "infantry",
+   "location": "shangzhi"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-12 Shidan",
+   "type": "infantry",
+   "location": "shenyeng"
+  },
+  {
+   "owner": "JAP",
+   "name": "Kwantung Independent Garrison",
+   "type": "garrison",
+   "location": "anshan",
+   "strength": 70
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-19 Shidan",
+   "type": "infantry",
+   "location": "keijo"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-20 Shidan",
+   "type": "infantry",
+   "location": "kaesong"
+  },
+  {
+   "owner": "JAP",
+   "name": "Konoe Shidan",
+   "type": "infantry",
+   "location": "tokyo"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-1 Shidan",
+   "type": "infantry",
+   "location": "maebashi",
+   "brigade": "artillery"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-14 Shidan",
+   "type": "infantry",
+   "location": "utsunomiya"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-3 Shidan",
+   "type": "infantry",
+   "location": "osaka"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-10 Shidan",
+   "type": "infantry",
+   "location": "kobe"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-5 Shidan",
+   "type": "infantry",
+   "location": "hiroshima"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-11 Shidan",
+   "type": "infantry",
+   "location": "hiroshima_ii"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-6 Shidan",
+   "type": "infantry",
+   "location": "fukuoka"
+  },
+  {
+   "owner": "JAP",
+   "name": "Dai-9 Shidan",
+   "type": "infantry",
+   "location": "sendai"
+  },
+  {
+   "owner": "MAN",
+   "name": "Manchukuo Imperial Guards",
+   "type": "militia",
+   "location": "hsinking",
+   "strength": 70
+  },
+  {
+   "owner": "MAN",
+   "name": "1st Manchukuo Army District",
+   "type": "militia",
+   "location": "liaoyuan",
+   "strength": 70
+  },
+  {
+   "owner": "MAN",
+   "name": "2nd Manchukuo Army District",
+   "type": "militia",
+   "location": "siping",
+   "strength": 70
+  },
+  {
+   "owner": "MAN",
+   "name": "3rd Manchukuo Army District",
+   "type": "militia",
+   "location": "songyuan",
+   "strength": 70
+  },
+  {
+   "owner": "CHI",
+   "name": "36th Division",
+   "type": "infantry",
+   "location": "nanking",
+   "strength": 80
+  },
+  {
+   "owner": "CHI",
+   "name": "87th Division",
+   "type": "infantry",
+   "location": "maanshan",
+   "strength": 80
+  },
+  {
+   "owner": "CHI",
+   "name": "88th Division",
+   "type": "infantry",
+   "location": "zhenjiang",
+   "strength": 80
+  },
+  {
+   "owner": "CHI",
+   "name": "2nd Division",
+   "type": "infantry",
+   "location": "taizhou",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "3rd Division",
+   "type": "infantry",
+   "location": "xuanzhou",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "11th Division",
+   "type": "infantry",
+   "location": "hefei",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "9th Division",
+   "type": "infantry",
+   "location": "shanghai",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "14th Division",
+   "type": "infantry",
+   "location": "nantong",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "57th Division",
+   "type": "infantry",
+   "location": "wuxi",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "10th Division",
+   "type": "infantry",
+   "location": "hankow",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "13th Division",
+   "type": "infantry",
+   "location": "xiaogan",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "52nd Division",
+   "type": "infantry",
+   "location": "huangshi",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "54th Division",
+   "type": "infantry",
+   "location": "macheng",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "25th Division",
+   "type": "infantry",
+   "location": "zhengzhou",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "32nd Division",
+   "type": "infantry",
+   "location": "henan_iii",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "47th Division",
+   "type": "infantry",
+   "location": "luoyang",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "85th Division",
+   "type": "infantry",
+   "location": "pingdingshan",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "22nd Division",
+   "type": "infantry",
+   "location": "jinan",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "74th Division",
+   "type": "infantry",
+   "location": "laiwu",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "81st Division",
+   "type": "infantry",
+   "location": "zibo",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "29th Division",
+   "type": "infantry",
+   "location": "peiping",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "37th Division",
+   "type": "infantry",
+   "location": "tientsin",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "38th Division",
+   "type": "infantry",
+   "location": "baoding",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "132nd Division",
+   "type": "infantry",
+   "location": "xuanhua",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "1st Division",
+   "type": "infantry",
+   "location": "xian",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "17th Division",
+   "type": "infantry",
+   "location": "tongchuan",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "42nd Division",
+   "type": "infantry",
+   "location": "baoji",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "49th Division",
+   "type": "infantry",
+   "location": "ankang",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "41st Division",
+   "type": "infantry",
+   "location": "chengdu",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "45th Division",
+   "type": "infantry",
+   "location": "leshan",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "95th Division",
+   "type": "infantry",
+   "location": "nanchong",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "96th Division",
+   "type": "infantry",
+   "location": "sichuan_iii",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "151st Division",
+   "type": "infantry",
+   "location": "canton",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "152nd Division",
+   "type": "infantry",
+   "location": "qingyuan",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "153rd Division",
+   "type": "infantry",
+   "location": "shenzhen",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "154th Division",
+   "type": "infantry",
+   "location": "guangdong_iv",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "5th Division",
+   "type": "infantry",
+   "location": "nanchang",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "6th Division",
+   "type": "infantry",
+   "location": "fengcheng",
+   "strength": 50
+  },
+  {
+   "owner": "CHI",
+   "name": "8th Division",
+   "type": "infantry",
+   "location": "jiangxi_v",
+   "strength": 50
+  },
+  {
+   "owner": "SHX",
+   "name": "Shanxi 1st Division",
+   "type": "infantry",
+   "location": "taiyuan",
+   "strength": 45
+  },
+  {
+   "owner": "SHX",
+   "name": "Shanxi 2nd Division",
+   "type": "infantry",
+   "location": "yangquan",
+   "strength": 45
+  },
+  {
+   "owner": "SHX",
+   "name": "Shanxi 3rd Division",
+   "type": "infantry",
+   "location": "jiexiu",
+   "strength": 45
+  },
+  {
+   "owner": "SHX",
+   "name": "Shanxi 4th Division",
+   "type": "infantry",
+   "location": "shanxi",
+   "strength": 45
+  },
+  {
+   "owner": "SHX",
+   "name": "Shanxi 5th Division",
+   "type": "infantry",
+   "location": "inner_mongol_ii",
+   "strength": 45
+  },
+  {
+   "owner": "SHX",
+   "name": "Shanxi 6th Division",
+   "type": "infantry",
+   "location": "linfen",
+   "strength": 45
+  },
+  {
+   "owner": "SHX",
+   "name": "Shanxi 7th Division",
+   "type": "infantry",
+   "location": "anyang",
+   "strength": 45
+  },
+  {
+   "owner": "SHX",
+   "name": "Shanxi 8th Division",
+   "type": "infantry",
+   "location": "datong",
+   "strength": 45
+  },
+  {
+   "owner": "SHX",
+   "name": "Suiyuan Cavalry",
+   "type": "cavalry",
+   "location": "jiaozuo",
+   "strength": 40
+  },
+  {
+   "owner": "SHX",
+   "name": "Fu Zuoyi's 35th Army",
+   "type": "infantry",
+   "location": "hohhot",
+   "strength": 50
+  },
+  {
+   "owner": "GXC",
+   "name": "Guangxi 1st Division",
+   "type": "infantry",
+   "location": "guilin",
+   "strength": 55
+  },
+  {
+   "owner": "GXC",
+   "name": "Guangxi 2nd Division",
+   "type": "infantry",
+   "location": "guangxi_vi",
+   "strength": 55
+  },
+  {
+   "owner": "GXC",
+   "name": "Guangxi 3rd Division",
+   "type": "infantry",
+   "location": "guangxi_ii",
+   "strength": 55
+  },
+  {
+   "owner": "GXC",
+   "name": "Guangxi 4th Division",
+   "type": "infantry",
+   "location": "guangxi_v",
+   "strength": 55
+  },
+  {
+   "owner": "GXC",
+   "name": "Guangxi 5th Division",
+   "type": "infantry",
+   "location": "liuzhou",
+   "strength": 55
+  },
+  {
+   "owner": "GXC",
+   "name": "Guangxi 6th Division",
+   "type": "infantry",
+   "location": "hechi",
+   "strength": 55
+  },
+  {
+   "owner": "GXC",
+   "name": "Guangxi 7th Division",
+   "type": "infantry",
+   "location": "guangxi_iv",
+   "strength": 55
+  },
+  {
+   "owner": "GXC",
+   "name": "Guangxi 8th Division",
+   "type": "infantry",
+   "location": "guangxi",
+   "strength": 55
+  },
+  {
+   "owner": "GXC",
+   "name": "Guangxi 9th Division",
+   "type": "infantry",
+   "location": "nanning",
+   "strength": 55
+  },
+  {
+   "owner": "GXC",
+   "name": "Guangxi 10th Division",
+   "type": "infantry",
+   "location": "guangxi_iii",
+   "strength": 55
+  },
+  {
+   "owner": "YUN",
+   "name": "Yunnan 1st Division",
+   "type": "infantry",
+   "location": "kunming",
+   "strength": 45
+  },
+  {
+   "owner": "YUN",
+   "name": "Yunnan 2nd Division",
+   "type": "infantry",
+   "location": "yuxi",
+   "strength": 45
+  },
+  {
+   "owner": "YUN",
+   "name": "Yunnan 3rd Division",
+   "type": "infantry",
+   "location": "panzhihua",
+   "strength": 45
+  },
+  {
+   "owner": "YUN",
+   "name": "Yunnan 4th Division",
+   "type": "infantry",
+   "location": "mengzi",
+   "strength": 45
+  },
+  {
+   "owner": "YUN",
+   "name": "Yunnan 5th Division",
+   "type": "infantry",
+   "location": "dali",
+   "strength": 45
+  },
+  {
+   "owner": "YUN",
+   "name": "Yunnan 6th Division",
+   "type": "infantry",
+   "location": "simao",
+   "strength": 45
+  },
+  {
+   "owner": "XSM",
+   "name": "Ma Hongkui's 15th Route Army",
+   "type": "infantry",
+   "location": "yinchuan",
+   "strength": 45
+  },
+  {
+   "owner": "XSM",
+   "name": "Ningxia Cavalry",
+   "type": "infantry",
+   "location": "wuhai",
+   "strength": 45
+  },
+  {
+   "owner": "XSM",
+   "name": "Ma Bufang's New 2nd Division",
+   "type": "cavalry",
+   "location": "lanzhou",
+   "strength": 45
+  },
+  {
+   "owner": "XSM",
+   "name": "Qinghai Cavalry",
+   "type": "cavalry",
+   "location": "qinghai",
+   "strength": 45
+  },
+  {
+   "owner": "XSM",
+   "name": "Ma Buqing's Cavalry",
+   "type": "cavalry",
+   "location": "zhangye",
+   "strength": 45
+  },
+  {
+   "owner": "CHC",
+   "name": "Red Army 1st Front Army",
+   "type": "infantry",
+   "location": "shaanxi_ii",
+   "strength": 40
+  },
+  {
+   "owner": "CHC",
+   "name": "Red Army 15th Corps",
+   "type": "infantry",
+   "location": "yulin",
+   "strength": 40
+  },
+  {
+   "owner": "CHC",
+   "name": "Shaanbei Guerrillas",
+   "type": "militia",
+   "location": "shaanxi",
+   "strength": 40
+  },
+  {
+   "owner": "CZE",
+   "name": "1. Pěší Divize",
+   "type": "infantry",
+   "location": "prague"
+  },
+  {
+   "owner": "CZE",
+   "name": "2. Pěší Divize",
+   "type": "infantry",
+   "location": "stredocesky"
+  },
+  {
+   "owner": "CZE",
+   "name": "3. Pěší Divize",
+   "type": "infantry",
+   "location": "stredocesky_ii"
+  },
+  {
+   "owner": "CZE",
+   "name": "1. Rychlá Divize",
+   "type": "cavalry",
+   "location": "pizen"
+  },
+  {
+   "owner": "CZE",
+   "name": "4. Pěší Divize",
+   "type": "infantry",
+   "location": "brno"
+  },
+  {
+   "owner": "CZE",
+   "name": "5. Pěší Divize",
+   "type": "infantry",
+   "location": "jihomoravsky"
+  },
+  {
+   "owner": "CZE",
+   "name": "6. Pěší Divize",
+   "type": "infantry",
+   "location": "olomouc"
+  },
+  {
+   "owner": "CZE",
+   "name": "2. Rychlá Divize",
+   "type": "cavalry",
+   "location": "zlin"
+  },
+  {
+   "owner": "CZE",
+   "name": "7. Pěší Divize",
+   "type": "infantry",
+   "location": "bratislava"
+  },
+  {
+   "owner": "CZE",
+   "name": "8. Pěší Divize",
+   "type": "infantry",
+   "location": "jihomoravsky"
+  },
+  {
+   "owner": "CZE",
+   "name": "9. Pěší Divize",
+   "type": "infantry",
+   "location": "brno"
+  },
+  {
+   "owner": "CZE",
+   "name": "10. Pěší Divize",
+   "type": "infantry",
+   "location": "kosice"
+  },
+  {
+   "owner": "CZE",
+   "name": "11. Pěší Divize",
+   "type": "infantry",
+   "location": "presov_ii"
+  },
+  {
+   "owner": "CZE",
+   "name": "12. Pěší Divize",
+   "type": "infantry",
+   "location": "presov"
+  },
+  {
+   "owner": "CZE",
+   "name": "3. Rychlá Divize",
+   "type": "cavalry",
+   "location": "banska_bystrica"
+  },
+  {
+   "owner": "CZE",
+   "name": "Hraniční pásmo I",
+   "type": "garrison",
+   "location": "reichenberg",
+   "strength": 60
+  },
+  {
+   "owner": "CZE",
+   "name": "Hraniční pásmo II",
+   "type": "garrison",
+   "location": "stredocesky_ii",
+   "strength": 60
+  },
+  {
+   "owner": "AUS",
+   "name": "1. Division",
+   "type": "infantry",
+   "location": "vienna",
+   "strength": 70
+  },
+  {
+   "owner": "AUS",
+   "name": "2. Division",
+   "type": "infantry",
+   "location": "niederosterreich_iii",
+   "strength": 70
+  },
+  {
+   "owner": "AUS",
+   "name": "Schnelle Division",
+   "type": "cavalry",
+   "location": "niederosterreich_ii",
+   "strength": 60
+  },
+  {
+   "owner": "AUS",
+   "name": "4. Division",
+   "type": "infantry",
+   "location": "linz",
+   "strength": 70
+  },
+  {
+   "owner": "AUS",
+   "name": "5. Division",
+   "type": "infantry",
+   "location": "graz",
+   "strength": 70
+  },
+  {
+   "owner": "AUS",
+   "name": "6. Division",
+   "type": "mountain",
+   "location": "innsbruck",
+   "strength": 70
+  },
+  {
+   "owner": "AUS",
+   "name": "7. Division",
+   "type": "mountain",
+   "location": "salzburg_ii",
+   "strength": 70
+  },
+  {
+   "owner": "AUS",
+   "name": "3. Division",
+   "type": "infantry",
+   "location": "vienna",
+   "strength": 70
+  },
+  {
+   "owner": "ALB",
+   "name": "Albanian Army",
+   "type": "infantry",
+   "location": "tirana",
+   "strength": 40
+  },
+  {
+   "owner": "ALB",
+   "name": "Albanian Gendarmerie",
+   "type": "militia",
+   "location": "shkoder",
+   "strength": 40
+  },
+  {
+   "owner": "ETH",
+   "name": "Kebur Zabangna (Imperial Guard)",
+   "type": "infantry",
+   "location": "addis_ababa",
+   "strength": 70
+  },
+  {
+   "owner": "ETH",
+   "name": "Army of Ras Getachew",
+   "type": "militia",
+   "location": "debre_markos",
+   "strength": 70
+  },
+  {
+   "owner": "ETH",
+   "name": "Army of Ras Kassa",
+   "type": "militia",
+   "location": "dese",
+   "strength": 70
+  },
+  {
+   "owner": "ETH",
+   "name": "Army of Ras Seyoum",
+   "type": "militia",
+   "location": "bahir_dar",
+   "strength": 70
+  },
+  {
+   "owner": "ETH",
+   "name": "Army of Ras Mulugeta",
+   "type": "militia",
+   "location": "afar",
+   "strength": 70
+  },
+  {
+   "owner": "ETH",
+   "name": "Army of Ras Imru",
+   "type": "militia",
+   "location": "bahir_dar",
+   "strength": 70
+  },
+  {
+   "owner": "ETH",
+   "name": "Army of Ras Desta Damtew",
+   "type": "militia",
+   "location": "awasa",
+   "strength": 70
+  },
+  {
+   "owner": "ETH",
+   "name": "Army of Dejazmach Nasibu",
+   "type": "militia",
+   "location": "dire_dawa",
+   "strength": 70
+  },
+  {
+   "owner": "ETH",
+   "name": "Army of Ras Mokonnen",
+   "type": "militia",
+   "location": "somali_ii",
+   "strength": 70
+  },
+  {
+   "owner": "SPA",
+   "name": "1.ª División Orgánica",
+   "type": "infantry",
+   "location": "toledo_iii"
+  },
+  {
+   "owner": "SPA",
+   "name": "División de Caballería",
+   "type": "cavalry",
+   "location": "madrid",
+   "strength": 70
+  },
+  {
+   "owner": "SPA",
+   "name": "2.ª División Orgánica",
+   "type": "infantry",
+   "location": "seville",
+   "strength": 80
+  },
+  {
+   "owner": "SPA",
+   "name": "3.ª División Orgánica",
+   "type": "infantry",
+   "location": "valencia_ii",
+   "strength": 80
+  },
+  {
+   "owner": "SPA",
+   "name": "4.ª División Orgánica",
+   "type": "infantry",
+   "location": "barcelona",
+   "strength": 80
+  },
+  {
+   "owner": "SPA",
+   "name": "5.ª División Orgánica",
+   "type": "infantry",
+   "location": "zaragoza",
+   "strength": 80
+  },
+  {
+   "owner": "SPA",
+   "name": "6.ª División Orgánica",
+   "type": "infantry",
+   "location": "burgos",
+   "strength": 80
+  },
+  {
+   "owner": "SPA",
+   "name": "7.ª División Orgánica",
+   "type": "infantry",
+   "location": "valladolid",
+   "strength": 80
+  },
+  {
+   "owner": "SPA",
+   "name": "8.ª División Orgánica",
+   "type": "infantry",
+   "location": "lugo",
+   "strength": 80
+  },
+  {
+   "owner": "SPA",
+   "name": "Ejército de África – Legión",
+   "type": "infantry",
+   "location": "tangier",
+   "strength": 90
+  },
+  {
+   "owner": "SPA",
+   "name": "Ejército de África – Regulares",
+   "type": "infantry",
+   "location": "cadiz",
+   "strength": 90
+  },
+  {
+   "owner": "SPA",
+   "name": "Comandancia de Baleares",
+   "type": "garrison",
+   "location": "palma",
+   "strength": 60
+  },
+  {
+   "owner": "SPA",
+   "name": "Comandancia de Canarias",
+   "type": "garrison",
+   "location": "las_palmas",
+   "strength": 60
   },
   {
    "owner": "POL",
@@ -11845,13 +14303,6 @@
   },
   {
    "owner": "POL",
-   "name": "Nowogródzka Brygada Kawalerii",
-   "type": "cavalry",
-   "location": "podlachian",
-   "strength": 50
-  },
-  {
-   "owner": "POL",
    "name": "4 Dywizja Piechoty",
    "type": "infantry",
    "location": "bydgoszcz"
@@ -11861,12 +14312,6 @@
    "name": "9 Dywizja Piechoty",
    "type": "infantry",
    "location": "grudziadz"
-  },
-  {
-   "owner": "POL",
-   "name": "15 Dywizja Piechoty",
-   "type": "infantry",
-   "location": "inowroclaw"
   },
   {
    "owner": "POL",
@@ -11889,12 +14334,6 @@
   },
   {
    "owner": "POL",
-   "name": "14 Dywizja Piechoty",
-   "type": "infantry",
-   "location": "poznan"
-  },
-  {
-   "owner": "POL",
    "name": "17 Dywizja Piechoty",
    "type": "infantry",
    "location": "greater_poland_iii"
@@ -11905,12 +14344,6 @@
    "type": "infantry",
    "location": "greater_poland_ii",
    "brigade": "artillery"
-  },
-  {
-   "owner": "POL",
-   "name": "26 Dywizja Piechoty",
-   "type": "infantry",
-   "location": "greater_poland"
   },
   {
    "owner": "POL",
@@ -11925,12 +14358,6 @@
    "type": "cavalry",
    "location": "bydgoszcz",
    "strength": 50
-  },
-  {
-   "owner": "POL",
-   "name": "2 Dywizja Piechoty Legionów",
-   "type": "infantry",
-   "location": "lodz"
   },
   {
    "owner": "POL",
@@ -11952,13 +14379,6 @@
   },
   {
    "owner": "POL",
-   "name": "Wołyńska Brygada Kawalerii",
-   "type": "cavalry",
-   "location": "lodz_iv",
-   "strength": 50
-  },
-  {
-   "owner": "POL",
    "name": "Kresowa Brygada Kawalerii",
    "type": "cavalry",
    "location": "katowice",
@@ -11972,12 +14392,6 @@
   },
   {
    "owner": "POL",
-   "name": "7 Dywizja Piechoty",
-   "type": "infantry",
-   "location": "katowice"
-  },
-  {
-   "owner": "POL",
    "name": "23 Dywizja Piechoty",
    "type": "infantry",
    "location": "lodz_ii"
@@ -11987,13 +14401,6 @@
    "name": "55 Dywizja Piechoty",
    "type": "infantry",
    "location": "kielce"
-  },
-  {
-   "owner": "POL",
-   "name": "21 Dywizja Piechoty",
-   "type": "mountain",
-   "location": "lodz_iv",
-   "brigade": "artillery"
   },
   {
    "owner": "POL",
@@ -12018,12 +14425,6 @@
   },
   {
    "owner": "POL",
-   "name": "22 Dywizja Piechoty",
-   "type": "mountain",
-   "location": "rzeszow"
-  },
-  {
-   "owner": "POL",
    "name": "38 Dywizja Piechoty",
    "type": "infantry",
    "location": "subcarpathian"
@@ -12037,13 +14438,6 @@
   },
   {
    "owner": "POL",
-   "name": "3 Brygada Górska",
-   "type": "mountain",
-   "location": "subcarpathian_ii",
-   "strength": 50
-  },
-  {
-   "owner": "POL",
    "name": "3 Dywizja Piechoty Legionów",
    "type": "infantry",
    "location": "lodz_iv"
@@ -12053,12 +14447,6 @@
    "name": "12 Dywizja Piechoty",
    "type": "infantry",
    "location": "lodz_ii"
-  },
-  {
-   "owner": "POL",
-   "name": "13 Dywizja Piechoty",
-   "type": "infantry",
-   "location": "kielce"
   },
   {
    "owner": "POL",
@@ -12081,12 +14469,6 @@
   },
   {
    "owner": "POL",
-   "name": "39 Dywizja Piechoty",
-   "type": "infantry",
-   "location": "warszawa"
-  },
-  {
-   "owner": "POL",
    "name": "Wileńska Brygada Kawalerii",
    "type": "cavalry",
    "location": "katowice",
@@ -12097,12 +14479,6 @@
    "name": "18 Dywizja Piechoty",
    "type": "infantry",
    "location": "podlachian"
-  },
-  {
-   "owner": "POL",
-   "name": "33 Dywizja Piechoty",
-   "type": "infantry",
-   "location": "bialystok"
   },
   {
    "owner": "POL",
@@ -12117,12 +14493,6 @@
    "type": "cavalry",
    "location": "warszawa",
    "strength": 50
-  },
-  {
-   "owner": "POL",
-   "name": "1 Dywizja Piechoty Legionów",
-   "type": "infantry",
-   "location": "masovian"
   },
   {
    "owner": "POL",
@@ -12144,12 +14514,6 @@
   },
   {
    "owner": "POL",
-   "name": "45 Dywizja Piechoty",
-   "type": "infantry",
-   "location": "lodz_iii"
-  },
-  {
-   "owner": "POL",
    "name": "Warszawska Brygada Pancerno-Motorowa",
    "type": "motorized",
    "location": "kuyavian_pomeranian",
@@ -12161,12 +14525,6 @@
    "type": "infantry",
    "location": "subcarpathian",
    "brigade": "artillery"
-  },
-  {
-   "owner": "POL",
-   "name": "11 Dywizja Piechoty",
-   "type": "infantry",
-   "location": "drohobycz"
   },
   {
    "owner": "POL",
@@ -12183,1691 +14541,10 @@
   },
   {
    "owner": "POL",
-   "name": "Korpus Ochrony Pogranicza (Polesie)",
-   "type": "infantry",
-   "location": "volyn",
-   "strength": 50
-  },
-  {
-   "owner": "POL",
    "name": "Korpus Ochrony Pogranicza (Podole)",
    "type": "infantry",
    "location": "tarnopol",
    "strength": 50
-  },
-  {
-   "owner": "SOV",
-   "name": "201-ya Vozdushno-desantnaya Brigada",
-   "type": "paratrooper",
-   "location": "moscow",
-   "strength": 40
-  },
-  {
-   "owner": "SOV",
-   "name": "2nd Rifle Division",
-   "type": "infantry",
-   "location": "minsk_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "4th Rifle Division",
-   "type": "infantry",
-   "location": "minsk_iii"
-  },
-  {
-   "owner": "SOV",
-   "name": "5th Rifle Division",
-   "type": "infantry",
-   "location": "barysaw"
-  },
-  {
-   "owner": "SOV",
-   "name": "8th Rifle Division",
-   "type": "infantry",
-   "location": "minsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "27th Rifle Division",
-   "type": "infantry",
-   "location": "minsk_iv",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "33rd Rifle Division",
-   "type": "infantry",
-   "location": "babruysk"
-  },
-  {
-   "owner": "SOV",
-   "name": "50th Rifle Division",
-   "type": "infantry",
-   "location": "vitebsk_iii"
-  },
-  {
-   "owner": "SOV",
-   "name": "52nd Rifle Division",
-   "type": "infantry",
-   "location": "mahilyow"
-  },
-  {
-   "owner": "SOV",
-   "name": "55th Rifle Division",
-   "type": "infantry",
-   "location": "polatsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "100th Rifle Division",
-   "type": "infantry",
-   "location": "vitebsk_ii",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "139th Rifle Division",
-   "type": "infantry",
-   "location": "orsha"
-  },
-  {
-   "owner": "SOV",
-   "name": "143rd Rifle Division",
-   "type": "infantry",
-   "location": "gomel"
-  },
-  {
-   "owner": "SOV",
-   "name": "145th Rifle Division",
-   "type": "infantry",
-   "location": "mazyr"
-  },
-  {
-   "owner": "SOV",
-   "name": "4th Cavalry Division",
-   "type": "cavalry",
-   "location": "vitsyebsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "6th Cavalry Division",
-   "type": "cavalry",
-   "location": "gomel_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "7th Cavalry Division",
-   "type": "cavalry",
-   "location": "gomel_iii"
-  },
-  {
-   "owner": "SOV",
-   "name": "11th Cavalry Division",
-   "type": "cavalry",
-   "location": "mogilev"
-  },
-  {
-   "owner": "SOV",
-   "name": "24th Cavalry Division",
-   "type": "cavalry",
-   "location": "smolensk_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "36th Cavalry Division",
-   "type": "cavalry",
-   "location": "pskov_iii"
-  },
-  {
-   "owner": "SOV",
-   "name": "15th Tank Corps",
-   "type": "armor",
-   "location": "homyel"
-  },
-  {
-   "owner": "SOV",
-   "name": "44th Rifle Division",
-   "type": "infantry",
-   "location": "zhytomyr_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "45th Rifle Division",
-   "type": "infantry",
-   "location": "khmel_nyts_kyy",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "60th Rifle Division",
-   "type": "infantry",
-   "location": "khmelnytskyy"
-  },
-  {
-   "owner": "SOV",
-   "name": "72nd Rifle Division",
-   "type": "infantry",
-   "location": "zhytomyr"
-  },
-  {
-   "owner": "SOV",
-   "name": "81st Rifle Division",
-   "type": "infantry",
-   "location": "vinnytsya"
-  },
-  {
-   "owner": "SOV",
-   "name": "87th Rifle Division",
-   "type": "infantry",
-   "location": "zhytomyr_iii"
-  },
-  {
-   "owner": "SOV",
-   "name": "96th Rifle Division",
-   "type": "infantry",
-   "location": "korosten",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "97th Rifle Division",
-   "type": "infantry",
-   "location": "bila_tserkva"
-  },
-  {
-   "owner": "SOV",
-   "name": "99th Rifle Division",
-   "type": "infantry",
-   "location": "gomel"
-  },
-  {
-   "owner": "SOV",
-   "name": "3rd Cavalry Division",
-   "type": "cavalry",
-   "location": "kiev"
-  },
-  {
-   "owner": "SOV",
-   "name": "5th Cavalry Division",
-   "type": "cavalry",
-   "location": "brovary"
-  },
-  {
-   "owner": "SOV",
-   "name": "14th Cavalry Division",
-   "type": "cavalry",
-   "location": "chernobyl"
-  },
-  {
-   "owner": "SOV",
-   "name": "16th Cavalry Division",
-   "type": "cavalry",
-   "location": "uman"
-  },
-  {
-   "owner": "SOV",
-   "name": "32nd Cavalry Division",
-   "type": "cavalry",
-   "location": "mazyr"
-  },
-  {
-   "owner": "SOV",
-   "name": "34th Cavalry Division",
-   "type": "cavalry",
-   "location": "cherkasy"
-  },
-  {
-   "owner": "SOV",
-   "name": "25th Tank Corps",
-   "type": "armor",
-   "location": "odessa_iii"
-  },
-  {
-   "owner": "SOV",
-   "name": "24th Rifle Division",
-   "type": "infantry",
-   "location": "leningrad"
-  },
-  {
-   "owner": "SOV",
-   "name": "43rd Rifle Division",
-   "type": "infantry",
-   "location": "gatchina"
-  },
-  {
-   "owner": "SOV",
-   "name": "49th Rifle Division",
-   "type": "infantry",
-   "location": "luga",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "70th Rifle Division",
-   "type": "infantry",
-   "location": "slantsy"
-  },
-  {
-   "owner": "SOV",
-   "name": "90th Rifle Division",
-   "type": "infantry",
-   "location": "novgorod_iii"
-  },
-  {
-   "owner": "SOV",
-   "name": "123rd Rifle Division",
-   "type": "infantry",
-   "location": "velikiy_novgorod"
-  },
-  {
-   "owner": "SOV",
-   "name": "142nd Rifle Division",
-   "type": "infantry",
-   "location": "tikhvin"
-  },
-  {
-   "owner": "SOV",
-   "name": "18th Rifle Division",
-   "type": "infantry",
-   "location": "petrozavodsk",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "168th Rifle Division",
-   "type": "infantry",
-   "location": "karelia"
-  },
-  {
-   "owner": "SOV",
-   "name": "54th Rifle Division",
-   "type": "infantry",
-   "location": "murmansk"
-  },
-  {
-   "owner": "SOV",
-   "name": "104th Rifle Division",
-   "type": "infantry",
-   "location": "murmansk_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "14th Rifle Division",
-   "type": "infantry",
-   "location": "murmansk"
-  },
-  {
-   "owner": "SOV",
-   "name": "22nd Rifle Division",
-   "type": "infantry",
-   "location": "vladivostok"
-  },
-  {
-   "owner": "SOV",
-   "name": "26th Rifle Division",
-   "type": "infantry",
-   "location": "primor_ye_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "32nd Rifle Division",
-   "type": "infantry",
-   "location": "primor_ye"
-  },
-  {
-   "owner": "SOV",
-   "name": "39th Rifle Division",
-   "type": "infantry",
-   "location": "arsenyev",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "40th Rifle Division",
-   "type": "infantry",
-   "location": "partizansk"
-  },
-  {
-   "owner": "SOV",
-   "name": "59th Rifle Division",
-   "type": "infantry",
-   "location": "primor_ye_iii"
-  },
-  {
-   "owner": "SOV",
-   "name": "105th Rifle Division",
-   "type": "infantry",
-   "location": "lesozavodsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "3rd Rifle Division",
-   "type": "infantry",
-   "location": "komsomolsk_na_amure"
-  },
-  {
-   "owner": "SOV",
-   "name": "12th Rifle Division",
-   "type": "infantry",
-   "location": "primor_ye_iv",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "34th Rifle Division",
-   "type": "infantry",
-   "location": "lesozavodsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "66th Rifle Division",
-   "type": "infantry",
-   "location": "kavalerovo"
-  },
-  {
-   "owner": "SOV",
-   "name": "69th Rifle Division",
-   "type": "infantry",
-   "location": "primor_ye_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "78th Rifle Division",
-   "type": "infantry",
-   "location": "arsenyev"
-  },
-  {
-   "owner": "SOV",
-   "name": "102nd Rifle Division",
-   "type": "infantry",
-   "location": "blagoveshchensk",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "35th Rifle Division",
-   "type": "infantry",
-   "location": "svobodnyy"
-  },
-  {
-   "owner": "SOV",
-   "name": "65th Rifle Division",
-   "type": "infantry",
-   "location": "chita"
-  },
-  {
-   "owner": "SOV",
-   "name": "93rd Rifle Division",
-   "type": "infantry",
-   "location": "krasnokamensk"
-  },
-  {
-   "owner": "SOV",
-   "name": "94th Rifle Division",
-   "type": "infantry",
-   "location": "severobaykalsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "8th Cavalry Division",
-   "type": "cavalry",
-   "location": "irkutsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "15th Cavalry Division",
-   "type": "cavalry",
-   "location": "bodaybo"
-  },
-  {
-   "owner": "SOV",
-   "name": "1st Rifle Division",
-   "type": "infantry",
-   "location": "moscow",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "6th Rifle Division",
-   "type": "infantry",
-   "location": "sergiyev_posad"
-  },
-  {
-   "owner": "SOV",
-   "name": "7th Rifle Division",
-   "type": "infantry",
-   "location": "serpukhov"
-  },
-  {
-   "owner": "SOV",
-   "name": "9th Rifle Division",
-   "type": "infantry",
-   "location": "orekhovo_zuevo"
-  },
-  {
-   "owner": "SOV",
-   "name": "10th Rifle Division",
-   "type": "infantry",
-   "location": "klin"
-  },
-  {
-   "owner": "SOV",
-   "name": "11th Rifle Division",
-   "type": "infantry",
-   "location": "obninsk",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "13th Rifle Division",
-   "type": "infantry",
-   "location": "kalinin"
-  },
-  {
-   "owner": "SOV",
-   "name": "15th Rifle Division",
-   "type": "infantry",
-   "location": "torzhok"
-  },
-  {
-   "owner": "SOV",
-   "name": "16th Rifle Division",
-   "type": "infantry",
-   "location": "moskovskaya"
-  },
-  {
-   "owner": "SOV",
-   "name": "17th Rifle Division",
-   "type": "infantry",
-   "location": "klin"
-  },
-  {
-   "owner": "SOV",
-   "name": "19th Rifle Division",
-   "type": "infantry",
-   "location": "kharkov",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "20th Rifle Division",
-   "type": "infantry",
-   "location": "shebekino"
-  },
-  {
-   "owner": "SOV",
-   "name": "21st Rifle Division",
-   "type": "infantry",
-   "location": "belgorod"
-  },
-  {
-   "owner": "SOV",
-   "name": "23rd Rifle Division",
-   "type": "infantry",
-   "location": "kharkiv"
-  },
-  {
-   "owner": "SOV",
-   "name": "25th Rifle Division",
-   "type": "infantry",
-   "location": "poltava_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "28th Rifle Division",
-   "type": "infantry",
-   "location": "orel",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "29th Rifle Division",
-   "type": "infantry",
-   "location": "mtsensk"
-  },
-  {
-   "owner": "SOV",
-   "name": "30th Rifle Division",
-   "type": "infantry",
-   "location": "zheleznogorsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "31st Rifle Division",
-   "type": "infantry",
-   "location": "kaluga_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "37th Rifle Division",
-   "type": "infantry",
-   "location": "taganrog"
-  },
-  {
-   "owner": "SOV",
-   "name": "38th Rifle Division",
-   "type": "infantry",
-   "location": "shakhty",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "41st Rifle Division",
-   "type": "infantry",
-   "location": "krasnodar_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "42nd Rifle Division",
-   "type": "infantry",
-   "location": "kabardin_balkar"
-  },
-  {
-   "owner": "SOV",
-   "name": "46th Rifle Division",
-   "type": "infantry",
-   "location": "pyatigorsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "47th Rifle Division",
-   "type": "infantry",
-   "location": "tiflis"
-  },
-  {
-   "owner": "SOV",
-   "name": "48th Rifle Division",
-   "type": "infantry",
-   "location": "rustavi",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "51st Rifle Division",
-   "type": "infantry",
-   "location": "tskhinvali"
-  },
-  {
-   "owner": "SOV",
-   "name": "53rd Rifle Division",
-   "type": "infantry",
-   "location": "baku"
-  },
-  {
-   "owner": "SOV",
-   "name": "56th Rifle Division",
-   "type": "infantry",
-   "location": "ganca"
-  },
-  {
-   "owner": "SOV",
-   "name": "58th Rifle Division",
-   "type": "infantry",
-   "location": "yerevan"
-  },
-  {
-   "owner": "SOV",
-   "name": "61st Rifle Division",
-   "type": "infantry",
-   "location": "tashkent",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "62nd Rifle Division",
-   "type": "infantry",
-   "location": "shymkent"
-  },
-  {
-   "owner": "SOV",
-   "name": "63rd Rifle Division",
-   "type": "infantry",
-   "location": "ashgabat"
-  },
-  {
-   "owner": "SOV",
-   "name": "64th Rifle Division",
-   "type": "infantry",
-   "location": "balkanabat"
-  },
-  {
-   "owner": "SOV",
-   "name": "67th Rifle Division",
-   "type": "infantry",
-   "location": "kuybyshev"
-  },
-  {
-   "owner": "SOV",
-   "name": "68th Rifle Division",
-   "type": "infantry",
-   "location": "buzuluk",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "71st Rifle Division",
-   "type": "infantry",
-   "location": "ulyanovsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "73rd Rifle Division",
-   "type": "infantry",
-   "location": "balakovo"
-  },
-  {
-   "owner": "SOV",
-   "name": "74th Rifle Division",
-   "type": "infantry",
-   "location": "sverdlovsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "75th Rifle Division",
-   "type": "infantry",
-   "location": "nizhny_tagil"
-  },
-  {
-   "owner": "SOV",
-   "name": "76th Rifle Division",
-   "type": "infantry",
-   "location": "chelyabinsk",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "77th Rifle Division",
-   "type": "infantry",
-   "location": "novosibirsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "79th Rifle Division",
-   "type": "infantry",
-   "location": "tomsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "80th Rifle Division",
-   "type": "infantry",
-   "location": "novokuznetsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "83rd Rifle Division",
-   "type": "infantry",
-   "location": "kiev"
-  },
-  {
-   "owner": "SOV",
-   "name": "84th Rifle Division",
-   "type": "infantry",
-   "location": "brovary",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "85th Rifle Division",
-   "type": "infantry",
-   "location": "bila_tserkva"
-  },
-  {
-   "owner": "SOV",
-   "name": "86th Rifle Division",
-   "type": "infantry",
-   "location": "chernobyl"
-  },
-  {
-   "owner": "SOV",
-   "name": "88th Rifle Division",
-   "type": "infantry",
-   "location": "odessa_iv"
-  },
-  {
-   "owner": "SOV",
-   "name": "89th Rifle Division",
-   "type": "infantry",
-   "location": "odessa_iii"
-  },
-  {
-   "owner": "SOV",
-   "name": "91st Rifle Division",
-   "type": "infantry",
-   "location": "voznesensk",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "92nd Rifle Division",
-   "type": "infantry",
-   "location": "illichivsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "95th Rifle Division",
-   "type": "infantry",
-   "location": "odessa_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "98th Rifle Division",
-   "type": "infantry",
-   "location": "mykolayiv"
-  },
-  {
-   "owner": "SOV",
-   "name": "101st Rifle Division",
-   "type": "infantry",
-   "location": "smolensk_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "103rd Rifle Division",
-   "type": "infantry",
-   "location": "orsha",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "SOV",
-   "name": "106th Rifle Division",
-   "type": "infantry",
-   "location": "smolensk"
-  },
-  {
-   "owner": "SOV",
-   "name": "107th Rifle Division",
-   "type": "infantry",
-   "location": "vitsyebsk"
-  },
-  {
-   "owner": "SOV",
-   "name": "10th Cavalry Division",
-   "type": "cavalry",
-   "location": "krasnodar_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "12th Cavalry Division",
-   "type": "cavalry",
-   "location": "rostov_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "18th Cavalry Division",
-   "type": "cavalry",
-   "location": "tashkent"
-  },
-  {
-   "owner": "SOV",
-   "name": "19th Cavalry Division",
-   "type": "cavalry",
-   "location": "shymkent"
-  },
-  {
-   "owner": "SOV",
-   "name": "20th Cavalry Division",
-   "type": "cavalry",
-   "location": "fargona"
-  },
-  {
-   "owner": "SOV",
-   "name": "21st Cavalry Division",
-   "type": "cavalry",
-   "location": "turkmenabat"
-  },
-  {
-   "owner": "FRA",
-   "name": "1re Division d'Infanterie Motorisée",
-   "type": "motorized",
-   "location": "lille"
-  },
-  {
-   "owner": "FRA",
-   "name": "9e Division d'Infanterie Motorisée",
-   "type": "motorized",
-   "location": "aisne"
-  },
-  {
-   "owner": "FRA",
-   "name": "25e Division d'Infanterie Motorisée",
-   "type": "motorized",
-   "location": "calais"
-  },
-  {
-   "owner": "FRA",
-   "name": "1re Division Légère Mécanique",
-   "type": "armor",
-   "location": "amiens"
-  },
-  {
-   "owner": "FRA",
-   "name": "2e Division Légère Mécanique",
-   "type": "armor",
-   "location": "oise"
-  },
-  {
-   "owner": "FRA",
-   "name": "21e Division d'Infanterie",
-   "type": "infantry",
-   "location": "ardennes"
-  },
-  {
-   "owner": "FRA",
-   "name": "60e Division d'Infanterie",
-   "type": "infantry",
-   "location": "reims"
-  },
-  {
-   "owner": "FRA",
-   "name": "68e Division d'Infanterie",
-   "type": "infantry",
-   "location": "rouen"
-  },
-  {
-   "owner": "FRA",
-   "name": "5e Division d'Infanterie Motorisée",
-   "type": "motorized",
-   "location": "aisne"
-  },
-  {
-   "owner": "FRA",
-   "name": "12e Division d'Infanterie Motorisée",
-   "type": "motorized",
-   "location": "lille"
-  },
-  {
-   "owner": "FRA",
-   "name": "15e Division d'Infanterie Motorisée",
-   "type": "motorized",
-   "location": "ardennes"
-  },
-  {
-   "owner": "FRA",
-   "name": "4e Division d'Infanterie",
-   "type": "infantry",
-   "location": "oise",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "43e Division d'Infanterie",
-   "type": "infantry",
-   "location": "amiens"
-  },
-  {
-   "owner": "FRA",
-   "name": "1re Division Légère de Cavalerie",
-   "type": "cavalry",
-   "location": "reims"
-  },
-  {
-   "owner": "FRA",
-   "name": "4e Division Légère de Cavalerie",
-   "type": "cavalry",
-   "location": "meuse"
-  },
-  {
-   "owner": "FRA",
-   "name": "1re Division d'Infanterie Nord-Africaine",
-   "type": "infantry",
-   "location": "calais"
-  },
-  {
-   "owner": "FRA",
-   "name": "2e Division d'Infanterie Nord-Africaine",
-   "type": "infantry",
-   "location": "marne"
-  },
-  {
-   "owner": "FRA",
-   "name": "18e Division d'Infanterie",
-   "type": "infantry",
-   "location": "ardennes",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "22e Division d'Infanterie",
-   "type": "infantry",
-   "location": "meuse"
-  },
-  {
-   "owner": "FRA",
-   "name": "53e Division d'Infanterie",
-   "type": "infantry",
-   "location": "reims"
-  },
-  {
-   "owner": "FRA",
-   "name": "55e Division d'Infanterie",
-   "type": "infantry",
-   "location": "aisne"
-  },
-  {
-   "owner": "FRA",
-   "name": "61e Division d'Infanterie",
-   "type": "infantry",
-   "location": "marne",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "71e Division d'Infanterie",
-   "type": "infantry",
-   "location": "meuse_ii"
-  },
-  {
-   "owner": "FRA",
-   "name": "2e Division Légère de Cavalerie",
-   "type": "cavalry",
-   "location": "metz"
-  },
-  {
-   "owner": "FRA",
-   "name": "3e Division Légère de Cavalerie",
-   "type": "cavalry",
-   "location": "oise"
-  },
-  {
-   "owner": "FRA",
-   "name": "5e Division Légère de Cavalerie",
-   "type": "cavalry",
-   "location": "nancy"
-  },
-  {
-   "owner": "FRA",
-   "name": "3e Division d'Infanterie Coloniale",
-   "type": "infantry",
-   "location": "troyes"
-  },
-  {
-   "owner": "FRA",
-   "name": "3e Division d'Infanterie Motorisée",
-   "type": "motorized",
-   "location": "metz"
-  },
-  {
-   "owner": "FRA",
-   "name": "2e Division d'Infanterie",
-   "type": "infantry",
-   "location": "moselle"
-  },
-  {
-   "owner": "FRA",
-   "name": "11e Division d'Infanterie",
-   "type": "infantry",
-   "location": "nancy",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "20e Division d'Infanterie",
-   "type": "infantry",
-   "location": "meuse_ii"
-  },
-  {
-   "owner": "FRA",
-   "name": "26e Division d'Infanterie",
-   "type": "infantry",
-   "location": "meuse"
-  },
-  {
-   "owner": "FRA",
-   "name": "42e Division d'Infanterie",
-   "type": "infantry",
-   "location": "bas_rhin"
-  },
-  {
-   "owner": "FRA",
-   "name": "47e Division d'Infanterie",
-   "type": "infantry",
-   "location": "haute_marne_iii",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "51e Division d'Infanterie",
-   "type": "infantry",
-   "location": "strasbourg"
-  },
-  {
-   "owner": "FRA",
-   "name": "56e Division d'Infanterie",
-   "type": "infantry",
-   "location": "marne"
-  },
-  {
-   "owner": "FRA",
-   "name": "58e Division d'Infanterie",
-   "type": "infantry",
-   "location": "haute_saone"
-  },
-  {
-   "owner": "FRA",
-   "name": "4e Division d'Infanterie Nord-Africaine",
-   "type": "infantry",
-   "location": "haute_marne",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "13e Division d'Infanterie",
-   "type": "infantry",
-   "location": "bas_rhin"
-  },
-  {
-   "owner": "FRA",
-   "name": "16e Division d'Infanterie",
-   "type": "infantry",
-   "location": "strasbourg"
-  },
-  {
-   "owner": "FRA",
-   "name": "23e Division d'Infanterie",
-   "type": "infantry",
-   "location": "mulhouse"
-  },
-  {
-   "owner": "FRA",
-   "name": "24e Division d'Infanterie",
-   "type": "infantry",
-   "location": "moselle",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "44e Division d'Infanterie",
-   "type": "infantry",
-   "location": "nancy"
-  },
-  {
-   "owner": "FRA",
-   "name": "45e Division d'Infanterie",
-   "type": "infantry",
-   "location": "haute_saone"
-  },
-  {
-   "owner": "FRA",
-   "name": "52e Division d'Infanterie",
-   "type": "infantry",
-   "location": "metz"
-  },
-  {
-   "owner": "FRA",
-   "name": "54e Division d'Infanterie",
-   "type": "infantry",
-   "location": "haute_marne_iii",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "62e Division d'Infanterie",
-   "type": "infantry",
-   "location": "meuse_ii"
-  },
-  {
-   "owner": "FRA",
-   "name": "63e Division d'Infanterie",
-   "type": "infantry",
-   "location": "besancon"
-  },
-  {
-   "owner": "FRA",
-   "name": "67e Division d'Infanterie",
-   "type": "infantry",
-   "location": "haute_marne_ii"
-  },
-  {
-   "owner": "FRA",
-   "name": "70e Division d'Infanterie",
-   "type": "infantry",
-   "location": "haute_marne",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "27e Division d'Infanterie Alpine",
-   "type": "mountain",
-   "location": "hautes_alpes"
-  },
-  {
-   "owner": "FRA",
-   "name": "28e Division d'Infanterie Alpine",
-   "type": "mountain",
-   "location": "savoie"
-  },
-  {
-   "owner": "FRA",
-   "name": "30e Division d'Infanterie Alpine",
-   "type": "mountain",
-   "location": "grenoble"
-  },
-  {
-   "owner": "FRA",
-   "name": "64e Division d'Infanterie Alpine",
-   "type": "mountain",
-   "location": "annecy",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "65e Division d'Infanterie Alpine",
-   "type": "mountain",
-   "location": "nice"
-  },
-  {
-   "owner": "FRA",
-   "name": "66e Division d'Infanterie Alpine",
-   "type": "mountain",
-   "location": "hautes_alpes"
-  },
-  {
-   "owner": "FRA",
-   "name": "1re Division d'Infanterie Coloniale",
-   "type": "infantry",
-   "location": "paris"
-  },
-  {
-   "owner": "FRA",
-   "name": "2e Division d'Infanterie Coloniale",
-   "type": "infantry",
-   "location": "melun",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "41e Division d'Infanterie",
-   "type": "infantry",
-   "location": "loiret"
-  },
-  {
-   "owner": "FRA",
-   "name": "57e Division d'Infanterie",
-   "type": "infantry",
-   "location": "eure"
-  },
-  {
-   "owner": "FRA",
-   "name": "87e Division d'Infanterie",
-   "type": "infantry",
-   "location": "eure_et_loir"
-  },
-  {
-   "owner": "FRA",
-   "name": "81e Division d'Infanterie d'Afrique",
-   "type": "infantry",
-   "location": "gabes",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "82e Division d'Infanterie d'Afrique",
-   "type": "infantry",
-   "location": "zarzis"
-  },
-  {
-   "owner": "FRA",
-   "name": "83e Division d'Infanterie d'Afrique",
-   "type": "infantry",
-   "location": "sfax"
-  },
-  {
-   "owner": "FRA",
-   "name": "88e Division d'Infanterie d'Afrique",
-   "type": "infantry",
-   "location": "gafsa"
-  },
-  {
-   "owner": "FRA",
-   "name": "84e Division d'Infanterie d'Afrique",
-   "type": "infantry",
-   "location": "algiers",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "85e Division d'Infanterie d'Afrique",
-   "type": "infantry",
-   "location": "m_sila"
-  },
-  {
-   "owner": "FRA",
-   "name": "Division d'Oran",
-   "type": "infantry",
-   "location": "chlef"
-  },
-  {
-   "owner": "FRA",
-   "name": "Division de Constantine",
-   "type": "infantry",
-   "location": "tiaret"
-  },
-  {
-   "owner": "FRA",
-   "name": "Division de Casablanca",
-   "type": "infantry",
-   "location": "meknes",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "Division de Fès",
-   "type": "infantry",
-   "location": "kenitra"
-  },
-  {
-   "owner": "FRA",
-   "name": "Division de Meknès",
-   "type": "infantry",
-   "location": "fez"
-  },
-  {
-   "owner": "FRA",
-   "name": "Division de Marrakech",
-   "type": "infantry",
-   "location": "ouezzane"
-  },
-  {
-   "owner": "FRA",
-   "name": "86e Division d'Infanterie d'Afrique",
-   "type": "infantry",
-   "location": "damascus",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "191e Division d'Infanterie",
-   "type": "infantry",
-   "location": "douma",
-   "strength": 70
-  },
-  {
-   "owner": "FRA",
-   "name": "192e Division d'Infanterie",
-   "type": "infantry",
-   "location": "dar_a",
-   "strength": 70
-  },
-  {
-   "owner": "FRA",
-   "name": "Division du Tonkin",
-   "type": "infantry",
-   "location": "hanoi",
-   "strength": 60
-  },
-  {
-   "owner": "FRA",
-   "name": "Division de Cochinchine-Cambodge",
-   "type": "infantry",
-   "location": "saigon",
-   "strength": 60,
-   "brigade": "artillery"
-  },
-  {
-   "owner": "FRA",
-   "name": "Troupes de l'AOF",
-   "type": "infantry",
-   "location": "dakar",
-   "strength": 50
-  },
-  {
-   "owner": "FRA",
-   "name": "Troupes de la Côte française des Somalis",
-   "type": "infantry",
-   "location": "djibouti",
-   "strength": 30
-  },
-  {
-   "owner": "ENG",
-   "name": "1st Infantry Division",
-   "type": "infantry",
-   "location": "southampton"
-  },
-  {
-   "owner": "ENG",
-   "name": "2nd Infantry Division",
-   "type": "infantry",
-   "location": "portsmouth"
-  },
-  {
-   "owner": "ENG",
-   "name": "3rd Infantry Division",
-   "type": "infantry",
-   "location": "oxford"
-  },
-  {
-   "owner": "ENG",
-   "name": "4th Infantry Division",
-   "type": "infantry",
-   "location": "london"
-  },
-  {
-   "owner": "ENG",
-   "name": "5th Infantry Division",
-   "type": "infantry",
-   "location": "wiltshire",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "ENG",
-   "name": "1st Armoured Division",
-   "type": "armor",
-   "location": "brighton"
-  },
-  {
-   "owner": "ENG",
-   "name": "12th Infantry Division",
-   "type": "infantry",
-   "location": "london"
-  },
-  {
-   "owner": "ENG",
-   "name": "18th Infantry Division",
-   "type": "infantry",
-   "location": "oxford"
-  },
-  {
-   "owner": "ENG",
-   "name": "44th Infantry Division",
-   "type": "infantry",
-   "location": "kent"
-  },
-  {
-   "owner": "ENG",
-   "name": "1st London Division",
-   "type": "infantry",
-   "location": "southend_on_sea"
-  },
-  {
-   "owner": "ENG",
-   "name": "2nd London Division",
-   "type": "infantry",
-   "location": "brighton",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "ENG",
-   "name": "43rd Infantry Division",
-   "type": "infantry",
-   "location": "somerset"
-  },
-  {
-   "owner": "ENG",
-   "name": "45th Infantry Division",
-   "type": "infantry",
-   "location": "plymouth"
-  },
-  {
-   "owner": "ENG",
-   "name": "15th Infantry Division",
-   "type": "infantry",
-   "location": "glasgow"
-  },
-  {
-   "owner": "ENG",
-   "name": "51st Infantry Division",
-   "type": "infantry",
-   "location": "edinburgh"
-  },
-  {
-   "owner": "ENG",
-   "name": "52nd Infantry Division",
-   "type": "infantry",
-   "location": "dundee",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "ENG",
-   "name": "23rd Infantry Division",
-   "type": "infantry",
-   "location": "middlesbrough"
-  },
-  {
-   "owner": "ENG",
-   "name": "50th Infantry Division",
-   "type": "infantry",
-   "location": "newcastle"
-  },
-  {
-   "owner": "ENG",
-   "name": "42nd Infantry Division",
-   "type": "infantry",
-   "location": "manchester"
-  },
-  {
-   "owner": "ENG",
-   "name": "55th Infantry Division",
-   "type": "infantry",
-   "location": "bradford"
-  },
-  {
-   "owner": "ENG",
-   "name": "66th Infantry Division",
-   "type": "infantry",
-   "location": "stoke",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "ENG",
-   "name": "46th Infantry Division",
-   "type": "infantry",
-   "location": "leeds"
-  },
-  {
-   "owner": "ENG",
-   "name": "49th Infantry Division",
-   "type": "infantry",
-   "location": "nottingham"
-  },
-  {
-   "owner": "ENG",
-   "name": "48th Infantry Division",
-   "type": "infantry",
-   "location": "warwickshire"
-  },
-  {
-   "owner": "ENG",
-   "name": "61st Infantry Division",
-   "type": "infantry",
-   "location": "herefordshire"
-  },
-  {
-   "owner": "ENG",
-   "name": "38th Infantry Division",
-   "type": "infantry",
-   "location": "cardiff",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "ENG",
-   "name": "53rd Infantry Division",
-   "type": "infantry",
-   "location": "bristol"
-  },
-  {
-   "owner": "ENG",
-   "name": "7th Infantry Division",
-   "type": "infantry",
-   "location": "jerusalem",
-   "strength": 70
-  },
-  {
-   "owner": "ENG",
-   "name": "8th Infantry Division",
-   "type": "infantry",
-   "location": "beer_sheva",
-   "strength": 70
-  },
-  {
-   "owner": "ENG",
-   "name": "Sudan Defence Force",
-   "type": "infantry",
-   "location": "khartoum",
-   "strength": 40,
-   "brigade": "artillery"
-  },
-  {
-   "owner": "ENG",
-   "name": "King's African Rifles",
-   "type": "infantry",
-   "location": "nairobi",
-   "strength": 40
-  },
-  {
-   "owner": "ENG",
-   "name": "Malta Garrison",
-   "type": "infantry",
-   "location": "mellie_a",
-   "strength": 30
-  },
-  {
-   "owner": "ENG",
-   "name": "Malaya Command",
-   "type": "infantry",
-   "location": "singapore",
-   "strength": 60
-  },
-  {
-   "owner": "ENG",
-   "name": "Hong Kong Garrison",
-   "type": "infantry",
-   "location": "yuen_long",
-   "strength": 40
-  },
-  {
-   "owner": "ENG",
-   "name": "Burma Rifles",
-   "type": "infantry",
-   "location": "rangoon",
-   "strength": 40,
-   "brigade": "artillery"
-  },
-  {
-   "owner": "ENG",
-   "name": "Peshawar District",
-   "type": "infantry",
-   "location": "peshawar",
-   "strength": 60
-  },
-  {
-   "owner": "ENG",
-   "name": "Kohat District",
-   "type": "infantry",
-   "location": "saidu",
-   "strength": 60
-  },
-  {
-   "owner": "ENG",
-   "name": "Waziristan District",
-   "type": "infantry",
-   "location": "rawalpindi",
-   "strength": 60
-  },
-  {
-   "owner": "ENG",
-   "name": "Rawalpindi District",
-   "type": "infantry",
-   "location": "rawalpindi",
-   "strength": 60
-  },
-  {
-   "owner": "ENG",
-   "name": "Quetta District",
-   "type": "infantry",
-   "location": "quetta",
-   "strength": 60,
-   "brigade": "artillery"
-  },
-  {
-   "owner": "ENG",
-   "name": "Lahore District",
-   "type": "infantry",
-   "location": "lahore",
-   "strength": 60
-  },
-  {
-   "owner": "ENG",
-   "name": "Meerut District",
-   "type": "infantry",
-   "location": "delhi",
-   "strength": 60
-  },
-  {
-   "owner": "ENG",
-   "name": "Deccan District",
-   "type": "infantry",
-   "location": "bidar",
-   "strength": 50
-  },
-  {
-   "owner": "CAN",
-   "name": "1st Canadian Infantry Division",
-   "type": "infantry",
-   "location": "toronto",
-   "strength": 60
-  },
-  {
-   "owner": "CAN",
-   "name": "2nd Canadian Infantry Division",
-   "type": "infantry",
-   "location": "oshawa",
-   "strength": 60
-  },
-  {
-   "owner": "AST",
-   "name": "1st Division (Militia)",
-   "type": "infantry",
-   "location": "sydney",
-   "strength": 50
-  },
-  {
-   "owner": "AST",
-   "name": "2nd Division (Militia)",
-   "type": "infantry",
-   "location": "canberra",
-   "strength": 50
-  },
-  {
-   "owner": "AST",
-   "name": "1st Cavalry Division (Militia)",
-   "type": "infantry",
-   "location": "parkes",
-   "strength": 50
-  },
-  {
-   "owner": "AST",
-   "name": "3rd Division (Militia)",
-   "type": "infantry",
-   "location": "melbourne",
-   "strength": 50
-  },
-  {
-   "owner": "AST",
-   "name": "4th Division (Militia)",
-   "type": "infantry",
-   "location": "ballarat",
-   "strength": 50
-  },
-  {
-   "owner": "AST",
-   "name": "5th Division (Militia)",
-   "type": "infantry",
-   "location": "brisbane",
-   "strength": 50
-  },
-  {
-   "owner": "NZL",
-   "name": "New Zealand Territorial Force",
-   "type": "infantry",
-   "location": "christchurch",
-   "strength": 50
-  },
-  {
-   "owner": "SAF",
-   "name": "Union Defence Force",
-   "type": "infantry",
-   "location": "johannesburg",
-   "strength": 60
   },
   {
    "owner": "IRE",
@@ -13877,1256 +14554,11 @@
    "strength": 50
   },
   {
-   "owner": "USA",
-   "name": "1st Infantry Division",
-   "type": "infantry",
-   "location": "new_york",
-   "strength": 70
-  },
-  {
-   "owner": "USA",
-   "name": "2nd Infantry Division",
-   "type": "infantry",
-   "location": "san_antonio",
-   "strength": 70
-  },
-  {
-   "owner": "USA",
-   "name": "3rd Infantry Division",
-   "type": "infantry",
-   "location": "seattle",
-   "strength": 60
-  },
-  {
-   "owner": "USA",
-   "name": "1st Cavalry Division",
-   "type": "cavalry",
-   "location": "el_paso",
-   "strength": 70
-  },
-  {
-   "owner": "USA",
-   "name": "2nd Cavalry Division",
-   "type": "cavalry",
-   "location": "salina",
-   "strength": 50
-  },
-  {
-   "owner": "USA",
-   "name": "7th Cavalry Brigade (Mechanized)",
-   "type": "armor",
-   "location": "louisville",
-   "strength": 40
-  },
-  {
-   "owner": "USA",
-   "name": "Hawaiian Division",
-   "type": "infantry",
-   "location": "honolulu",
-   "strength": 80
-  },
-  {
    "owner": "PHI",
    "name": "1st Regular Division",
    "type": "infantry",
    "location": "baguio",
    "strength": 40
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Superga",
-   "type": "infantry",
-   "location": "turin"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Sforzesca",
-   "type": "infantry",
-   "location": "cuneo"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Ravenna",
-   "type": "infantry",
-   "location": "asti"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Livorno",
-   "type": "infantry",
-   "location": "aosta"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Assietta",
-   "type": "infantry",
-   "location": "cuneo_ii"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Cacciatori delle Alpi",
-   "type": "infantry",
-   "location": "verbano_cusio_ossola"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Forlì",
-   "type": "infantry",
-   "location": "genoa"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Cosseria",
-   "type": "infantry",
-   "location": "cuneo"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Cuneo",
-   "type": "infantry",
-   "location": "cuneo_ii"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Modena",
-   "type": "infantry",
-   "location": "asti",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Cremona",
-   "type": "infantry",
-   "location": "turin"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Legnano",
-   "type": "infantry",
-   "location": "genoa"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Cagliari",
-   "type": "infantry",
-   "location": "aosta"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione alpina Taurinense",
-   "type": "mountain",
-   "location": "aosta"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione alpina Tridentina",
-   "type": "mountain",
-   "location": "turin"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione alpina Cuneense",
-   "type": "mountain",
-   "location": "asti"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione alpina Pusteria",
-   "type": "mountain",
-   "location": "verbano_cusio_ossola"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione motorizzata Trento",
-   "type": "motorized",
-   "location": "verona"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione motorizzata Trieste",
-   "type": "motorized",
-   "location": "parma"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione corazzata Ariete",
-   "type": "light_armor",
-   "location": "bergamo"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione corazzata Littorio",
-   "type": "light_armor",
-   "location": "brescia"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione celere Eugenio di Savoia",
-   "type": "cavalry",
-   "location": "bologna"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione celere Emanuele Filiberto Testa di Ferro",
-   "type": "cavalry",
-   "location": "milan"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione celere Principe Amedeo Duca d'Aosta",
-   "type": "cavalry",
-   "location": "trento"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Pasubio",
-   "type": "infantry",
-   "location": "venice"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Piave",
-   "type": "infantry",
-   "location": "genoa"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Torino",
-   "type": "infantry",
-   "location": "florence",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Sassari",
-   "type": "infantry",
-   "location": "trieste"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Re",
-   "type": "infantry",
-   "location": "udine"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Isonzo",
-   "type": "infantry",
-   "location": "pordenone"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Bergamo",
-   "type": "infantry",
-   "location": "venice"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Lombardia",
-   "type": "infantry",
-   "location": "bozen"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Friuli",
-   "type": "infantry",
-   "location": "trento"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Messina",
-   "type": "infantry",
-   "location": "verona"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Brennero",
-   "type": "infantry",
-   "location": "bologna"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione corazzata Centauro",
-   "type": "light_armor",
-   "location": "taranto"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione alpina Julia",
-   "type": "mountain",
-   "location": "bari"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Pavia",
-   "type": "infantry",
-   "location": "zuwara"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Bologna",
-   "type": "infantry",
-   "location": "tripoli"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Brescia",
-   "type": "infantry",
-   "location": "misrata"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Savona",
-   "type": "infantry",
-   "location": "mizdah"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Sabratha",
-   "type": "infantry",
-   "location": "ghadamis"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Sirte",
-   "type": "infantry",
-   "location": "surt"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione CC.NN. 23 Marzo",
-   "type": "infantry",
-   "location": "hun"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione CC.NN. 28 Ottobre",
-   "type": "infantry",
-   "location": "palermo",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione libica 1",
-   "type": "infantry",
-   "location": "sabha",
-   "strength": 70
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione libica 2",
-   "type": "infantry",
-   "location": "banghazi",
-   "strength": 70
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Marmarica",
-   "type": "infantry",
-   "location": "darnah"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Cirene",
-   "type": "infantry",
-   "location": "banghazi"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Catanzaro",
-   "type": "infantry",
-   "location": "tubruq"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione CC.NN. 3 Gennaio",
-   "type": "infantry",
-   "location": "awjilah"
-  },
-  {
-   "owner": "ITA",
-   "name": "1a Divisione Eritrea",
-   "type": "infantry",
-   "location": "asmara",
-   "strength": 60
-  },
-  {
-   "owner": "ITA",
-   "name": "2a Divisione Eritrea",
-   "type": "infantry",
-   "location": "mendefera",
-   "strength": 60,
-   "brigade": "artillery"
-  },
-  {
-   "owner": "ITA",
-   "name": "Comando Truppe Somalia",
-   "type": "infantry",
-   "location": "mogadishu",
-   "strength": 50
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Regina",
-   "type": "infantry",
-   "location": "rodos",
-   "strength": 70
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Aosta",
-   "type": "infantry",
-   "location": "palermo"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Napoli",
-   "type": "infantry",
-   "location": "vibo_valentia"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Sabauda",
-   "type": "infantry",
-   "location": "cagliari"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Calabria",
-   "type": "infantry",
-   "location": "sassari"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Piemonte",
-   "type": "infantry",
-   "location": "potenza"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Bari",
-   "type": "infantry",
-   "location": "cosenza"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Taro",
-   "type": "infantry",
-   "location": "bari"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Parma",
-   "type": "infantry",
-   "location": "foggia",
-   "brigade": "artillery"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Siena",
-   "type": "infantry",
-   "location": "taranto"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Lupi di Toscana",
-   "type": "infantry",
-   "location": "rome"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Po",
-   "type": "infantry",
-   "location": "perugia"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Pinerolo",
-   "type": "infantry",
-   "location": "arezzo"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Marche",
-   "type": "infantry",
-   "location": "siena"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Acqui",
-   "type": "infantry",
-   "location": "pescara"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Puglie",
-   "type": "infantry",
-   "location": "ancona"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Firenze",
-   "type": "infantry",
-   "location": "florence"
-  },
-  {
-   "owner": "ITA",
-   "name": "Divisione Casale",
-   "type": "infantry",
-   "location": "naples"
-  },
-  {
-   "owner": "JAP",
-   "name": "Imperial Guards Division",
-   "type": "infantry",
-   "location": "tokyo"
-  },
-  {
-   "owner": "JAP",
-   "name": "20th Division",
-   "type": "infantry",
-   "location": "keijo"
-  },
-  {
-   "owner": "JAP",
-   "name": "19th Division",
-   "type": "infantry",
-   "location": "chongjin"
-  },
-  {
-   "owner": "JAP",
-   "name": "Taiwan Mixed Brigade",
-   "type": "infantry",
-   "location": "taihoku",
-   "strength": 40
-  },
-  {
-   "owner": "CHI",
-   "name": "1st Division",
-   "type": "infantry",
-   "location": "luoyang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "2nd Division",
-   "type": "infantry",
-   "location": "zhengzhou",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "3rd Division",
-   "type": "infantry",
-   "location": "henan",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "4th Division",
-   "type": "infantry",
-   "location": "pingdingshan",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "5th Division",
-   "type": "infantry",
-   "location": "nanyang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "6th Division",
-   "type": "infantry",
-   "location": "luohe",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "7th Division",
-   "type": "infantry",
-   "location": "henan_ii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "8th Division",
-   "type": "infantry",
-   "location": "shaanxi_iii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "9th Division",
-   "type": "infantry",
-   "location": "hancheng",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "10th Division",
-   "type": "infantry",
-   "location": "shiyan",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "11th Division",
-   "type": "infantry",
-   "location": "xiangyang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "12th Division",
-   "type": "infantry",
-   "location": "henan_iv",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "13th Division",
-   "type": "infantry",
-   "location": "xian",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "14th Division",
-   "type": "infantry",
-   "location": "tongchuan",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "15th Division",
-   "type": "infantry",
-   "location": "baoji",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "16th Division",
-   "type": "infantry",
-   "location": "hancheng",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "17th Division",
-   "type": "infantry",
-   "location": "shaanxi_iii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "18th Division",
-   "type": "infantry",
-   "location": "ankang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "20th Division",
-   "type": "infantry",
-   "location": "shiyan",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "21st Division",
-   "type": "infantry",
-   "location": "hancheng",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "23rd Division",
-   "type": "infantry",
-   "location": "tongchuan",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "24th Division",
-   "type": "infantry",
-   "location": "luoyang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "25th Division",
-   "type": "infantry",
-   "location": "shaanxi_iii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "26th Division",
-   "type": "infantry",
-   "location": "xian",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "27th Division",
-   "type": "infantry",
-   "location": "jiangxi_xii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "28th Division",
-   "type": "infantry",
-   "location": "shangrao",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "29th Division",
-   "type": "infantry",
-   "location": "quzhou",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "30th Division",
-   "type": "infantry",
-   "location": "jiangxi_xi",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "31st Division",
-   "type": "infantry",
-   "location": "jingdezhen",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "32nd Division",
-   "type": "infantry",
-   "location": "zhejiang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "33rd Division",
-   "type": "infantry",
-   "location": "zhejiang_ii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "34th Division",
-   "type": "infantry",
-   "location": "anhui_iii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "35th Division",
-   "type": "infantry",
-   "location": "jiangxi_x",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "36th Division",
-   "type": "infantry",
-   "location": "jinhua",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "37th Division",
-   "type": "infantry",
-   "location": "shaowu",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "38th Division",
-   "type": "infantry",
-   "location": "fujian_iii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "39th Division",
-   "type": "infantry",
-   "location": "zhejiang_iii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "40th Division",
-   "type": "infantry",
-   "location": "fengcheng",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "41st Division",
-   "type": "infantry",
-   "location": "nanping",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "42nd Division",
-   "type": "infantry",
-   "location": "shaoguan",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "43rd Division",
-   "type": "infantry",
-   "location": "guangdong_iii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "44th Division",
-   "type": "infantry",
-   "location": "guangdong_iv",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "45th Division",
-   "type": "infantry",
-   "location": "lianxian",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "46th Division",
-   "type": "infantry",
-   "location": "chenzhou",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "47th Division",
-   "type": "infantry",
-   "location": "zixing",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "48th Division",
-   "type": "infantry",
-   "location": "qingyuan",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "49th Division",
-   "type": "infantry",
-   "location": "guangdong_v",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "54th Division",
-   "type": "infantry",
-   "location": "xiangyang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "55th Division",
-   "type": "infantry",
-   "location": "hubei_iv",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "56th Division",
-   "type": "infantry",
-   "location": "nanyang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "57th Division",
-   "type": "infantry",
-   "location": "shiyan",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "58th Division",
-   "type": "infantry",
-   "location": "hubei_ii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "59th Division",
-   "type": "infantry",
-   "location": "henan_ii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "60th Division",
-   "type": "infantry",
-   "location": "yichang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "61st Division",
-   "type": "infantry",
-   "location": "henan",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "62nd Division",
-   "type": "infantry",
-   "location": "jianmen",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "63rd Division",
-   "type": "infantry",
-   "location": "pingdingshan",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "64th Division",
-   "type": "infantry",
-   "location": "hubei_iii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "65th Division",
-   "type": "infantry",
-   "location": "luohe",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "66th Division",
-   "type": "infantry",
-   "location": "henan_iv",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "67th Division",
-   "type": "infantry",
-   "location": "shishou",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "68th Division",
-   "type": "infantry",
-   "location": "fengjie",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "69th Division",
-   "type": "infantry",
-   "location": "luoyang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "70th Division",
-   "type": "infantry",
-   "location": "ankang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "71st Division",
-   "type": "infantry",
-   "location": "henan_v",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "73rd Division",
-   "type": "infantry",
-   "location": "tianshui",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "76th Division",
-   "type": "infantry",
-   "location": "changsha",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "77th Division",
-   "type": "infantry",
-   "location": "hunan_vii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "78th Division",
-   "type": "infantry",
-   "location": "yiyang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "79th Division",
-   "type": "infantry",
-   "location": "hunan_v",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "80th Division",
-   "type": "infantry",
-   "location": "jiangxi_ii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "81st Division",
-   "type": "infantry",
-   "location": "yichun",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "82nd Division",
-   "type": "infantry",
-   "location": "jiangxi_iii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "83rd Division",
-   "type": "infantry",
-   "location": "changde",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "84th Division",
-   "type": "infantry",
-   "location": "hengyang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "85th Division",
-   "type": "infantry",
-   "location": "shishou",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "86th Division",
-   "type": "infantry",
-   "location": "jiangxi",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "87th Division",
-   "type": "infantry",
-   "location": "xinyu",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "88th Division",
-   "type": "infantry",
-   "location": "hunan_iv",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "89th Division",
-   "type": "infantry",
-   "location": "hunan_iii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "90th Division",
-   "type": "infantry",
-   "location": "shaoyang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "91st Division",
-   "type": "infantry",
-   "location": "jian",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "92nd Division",
-   "type": "infantry",
-   "location": "hunan_vi",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "93rd Division",
-   "type": "infantry",
-   "location": "zixing",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "94th Division",
-   "type": "infantry",
-   "location": "jianmen",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "95th Division",
-   "type": "infantry",
-   "location": "yongzhou",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "96th Division",
-   "type": "infantry",
-   "location": "fengcheng",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "97th Division",
-   "type": "infantry",
-   "location": "chenzhou",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "98th Division",
-   "type": "infantry",
-   "location": "hubei_iii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "99th Division",
-   "type": "infantry",
-   "location": "jiangxi_vii",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "100th Division",
-   "type": "infantry",
-   "location": "yichang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "101st Division",
-   "type": "infantry",
-   "location": "chungking",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "102nd Division",
-   "type": "infantry",
-   "location": "luzhou",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "103rd Division",
-   "type": "infantry",
-   "location": "nanchong",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "104th Division",
-   "type": "infantry",
-   "location": "zunyi",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "105th Division",
-   "type": "infantry",
-   "location": "chongqing",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "106th Division",
-   "type": "infantry",
-   "location": "wanzhou",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "112th Division",
-   "type": "infantry",
-   "location": "guiyang",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "113th Division",
-   "type": "infantry",
-   "location": "anshun",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "114th Division",
-   "type": "infantry",
-   "location": "guizhou",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "116th Division",
-   "type": "infantry",
-   "location": "zunyi",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "120th Division (8th Route Army)",
-   "type": "infantry",
-   "location": "tongchuan",
-   "strength": 50
-  },
-  {
-   "owner": "CHI",
-   "name": "New Fourth Army",
-   "type": "infantry",
-   "location": "zhejiang",
-   "strength": 40
-  },
-  {
-   "owner": "CHI",
-   "name": "200th Division",
-   "type": "motorized",
-   "location": "changsha",
-   "strength": 60
   },
   {
    "owner": "SIK",
@@ -15158,12 +14590,6 @@
   },
   {
    "owner": "ROM",
-   "name": "Divizia 11 Infanterie",
-   "type": "infantry",
-   "location": "chisinau"
-  },
-  {
-   "owner": "ROM",
    "name": "Divizia 12 Infanterie",
    "type": "infantry",
    "location": "orhei"
@@ -15176,12 +14602,6 @@
   },
   {
    "owner": "ROM",
-   "name": "Divizia 14 Infanterie",
-   "type": "infantry",
-   "location": "iasi"
-  },
-  {
-   "owner": "ROM",
    "name": "Divizia 15 Infanterie",
    "type": "infantry",
    "location": "balti"
@@ -15191,12 +14611,6 @@
    "name": "Divizia 21 Infanterie",
    "type": "infantry",
    "location": "bacau"
-  },
-  {
-   "owner": "ROM",
-   "name": "Divizia 1 Cavalerie",
-   "type": "cavalry",
-   "location": "galati"
   },
   {
    "owner": "ROM",
@@ -15218,12 +14632,6 @@
   },
   {
    "owner": "ROM",
-   "name": "Divizia 7 Infanterie",
-   "type": "infantry",
-   "location": "tirgu_mures"
-  },
-  {
-   "owner": "ROM",
    "name": "Divizia 16 Infanterie",
    "type": "infantry",
    "location": "bistrita"
@@ -15236,12 +14644,6 @@
   },
   {
    "owner": "ROM",
-   "name": "Divizia 18 Infanterie",
-   "type": "infantry",
-   "location": "baia_mare"
-  },
-  {
-   "owner": "ROM",
    "name": "Divizia 19 Infanterie",
    "type": "infantry",
    "location": "deva"
@@ -15251,12 +14653,6 @@
    "name": "Divizia 20 Infanterie",
    "type": "infantry",
    "location": "sibiu"
-  },
-  {
-   "owner": "ROM",
-   "name": "Divizia 8 Infanterie",
-   "type": "infantry",
-   "location": "oradea"
   },
   {
    "owner": "ROM",
@@ -15278,12 +14674,6 @@
   },
   {
    "owner": "ROM",
-   "name": "Divizia 3 Infanterie",
-   "type": "infantry",
-   "location": "pitesti"
-  },
-  {
-   "owner": "ROM",
    "name": "Divizia 9 Infanterie",
    "type": "infantry",
    "location": "constanta"
@@ -15296,12 +14686,6 @@
   },
   {
    "owner": "ROM",
-   "name": "Divizia 4 Infanterie",
-   "type": "infantry",
-   "location": "suceava"
-  },
-  {
-   "owner": "ROM",
    "name": "Divizia 5 Infanterie",
    "type": "infantry",
    "location": "cernauti"
@@ -15311,13 +14695,6 @@
    "name": "Brigada 1 Mixtă Munte",
    "type": "mountain",
    "location": "brasov",
-   "strength": 50
-  },
-  {
-   "owner": "ROM",
-   "name": "Brigada 2 Mixtă Munte",
-   "type": "mountain",
-   "location": "sibiu",
    "strength": 50
   },
   {
@@ -15336,12 +14713,6 @@
   },
   {
    "owner": "HUN",
-   "name": "1. gyalogdandár",
-   "type": "infantry",
-   "location": "budapest"
-  },
-  {
-   "owner": "HUN",
    "name": "2. gyalogdandár",
    "type": "infantry",
    "location": "szekesfehervar"
@@ -15354,12 +14725,6 @@
   },
   {
    "owner": "HUN",
-   "name": "4. gyalogdandár",
-   "type": "infantry",
-   "location": "gyor"
-  },
-  {
-   "owner": "HUN",
    "name": "5. gyalogdandár",
    "type": "infantry",
    "location": "miskolc"
@@ -15369,13 +14734,6 @@
    "name": "6. gyalogdandár",
    "type": "infantry",
    "location": "kaposvar"
-  },
-  {
-   "owner": "HUN",
-   "name": "1. lovasdandár",
-   "type": "cavalry",
-   "location": "szeged",
-   "strength": 50
   },
   {
    "owner": "HUN",
@@ -15400,12 +14758,6 @@
   },
   {
    "owner": "HUN",
-   "name": "7. gyalogdandár",
-   "type": "infantry",
-   "location": "miskolc"
-  },
-  {
-   "owner": "HUN",
    "name": "9. gyalogdandár",
    "type": "infantry",
    "location": "debrecen"
@@ -15418,12 +14770,6 @@
   },
   {
    "owner": "HUN",
-   "name": "11. gyalogdandár",
-   "type": "infantry",
-   "location": "szolnok"
-  },
-  {
-   "owner": "HUN",
    "name": "12. gyalogdandár",
    "type": "infantry",
    "location": "ungvar"
@@ -15433,12 +14779,6 @@
    "name": "13. gyalogdandár",
    "type": "infantry",
    "location": "transcarpathia"
-  },
-  {
-   "owner": "HUN",
-   "name": "15. gyalogdandár",
-   "type": "infantry",
-   "location": "debrecen"
   },
   {
    "owner": "HUN",
@@ -15460,12 +14800,6 @@
   },
   {
    "owner": "HUN",
-   "name": "19. gyalogdandár",
-   "type": "infantry",
-   "location": "gyor"
-  },
-  {
-   "owner": "HUN",
    "name": "20. gyalogdandár",
    "type": "infantry",
    "location": "szombathely"
@@ -15475,12 +14809,6 @@
    "name": "21. gyalogdandár",
    "type": "infantry",
    "location": "szekesfehervar"
-  },
-  {
-   "owner": "YUG",
-   "name": "Dunavska divizija",
-   "type": "infantry",
-   "location": "belgrade"
   },
   {
    "owner": "YUG",
@@ -15496,12 +14824,6 @@
   },
   {
    "owner": "YUG",
-   "name": "1. konjička divizija",
-   "type": "cavalry",
-   "location": "kragujevac"
-  },
-  {
-   "owner": "YUG",
    "name": "Savska divizija",
    "type": "infantry",
    "location": "zagreb"
@@ -15511,12 +14833,6 @@
    "name": "Osječka divizija",
    "type": "infantry",
    "location": "karlovac"
-  },
-  {
-   "owner": "YUG",
-   "name": "2. konjička divizija",
-   "type": "cavalry",
-   "location": "bjelovarsko_bilogorska"
   },
   {
    "owner": "YUG",
@@ -15538,12 +14854,6 @@
   },
   {
    "owner": "YUG",
-   "name": "Vrbaska divizija",
-   "type": "infantry",
-   "location": "mostar"
-  },
-  {
-   "owner": "YUG",
    "name": "Vardarska divizija",
    "type": "infantry",
    "location": "skopje"
@@ -15556,12 +14866,6 @@
   },
   {
    "owner": "YUG",
-   "name": "Kosovska divizija",
-   "type": "infantry",
-   "location": "kavadartsi"
-  },
-  {
-   "owner": "YUG",
    "name": "Moravska divizija",
    "type": "infantry",
    "location": "nis"
@@ -15571,12 +14875,6 @@
    "name": "Timočka divizija",
    "type": "infantry",
    "location": "pomoravski"
-  },
-  {
-   "owner": "YUG",
-   "name": "3. konjička divizija",
-   "type": "cavalry",
-   "location": "borski"
   },
   {
    "owner": "YUG",
@@ -15595,12 +14893,6 @@
    "name": "Jadranska divizija",
    "type": "mountain",
    "location": "pec"
-  },
-  {
-   "owner": "BUL",
-   "name": "1-va Sofiyska Diviziya",
-   "type": "infantry",
-   "location": "sofia"
   },
   {
    "owner": "BUL",
@@ -15629,12 +14921,6 @@
   },
   {
    "owner": "BUL",
-   "name": "4-ta Preslavska Diviziya",
-   "type": "infantry",
-   "location": "varna"
-  },
-  {
-   "owner": "BUL",
    "name": "3-ta Balkanska Diviziya",
    "type": "infantry",
    "location": "burgas"
@@ -15659,12 +14945,6 @@
   },
   {
    "owner": "GRE",
-   "name": "1. Merarchia Pezikou",
-   "type": "infantry",
-   "location": "ioanina"
-  },
-  {
-   "owner": "GRE",
    "name": "8. Merarchia Pezikou",
    "type": "infantry",
    "location": "kerkira"
@@ -15677,12 +14957,6 @@
   },
   {
    "owner": "GRE",
-   "name": "3. Merarchia Pezikou",
-   "type": "infantry",
-   "location": "katerini"
-  },
-  {
-   "owner": "GRE",
    "name": "10. Merarchia Pezikou",
    "type": "infantry",
    "location": "seres"
@@ -15692,12 +14966,6 @@
    "name": "11. Merarchia Pezikou",
    "type": "infantry",
    "location": "larissa"
-  },
-  {
-   "owner": "GRE",
-   "name": "12. Merarchia Pezikou",
-   "type": "infantry",
-   "location": "kavala"
   },
   {
    "owner": "GRE",
@@ -15719,12 +14987,6 @@
   },
   {
    "owner": "GRE",
-   "name": "14. Merarchia Pezikou",
-   "type": "infantry",
-   "location": "seres"
-  },
-  {
-   "owner": "GRE",
    "name": "4. Merarchia Pezikou",
    "type": "infantry",
    "location": "athens"
@@ -15737,21 +14999,9 @@
   },
   {
    "owner": "GRE",
-   "name": "13. Merarchia Pezikou",
-   "type": "infantry",
-   "location": "patra"
-  },
-  {
-   "owner": "GRE",
    "name": "5. Merarchia Pezikou",
    "type": "infantry",
    "location": "iraklio"
-  },
-  {
-   "owner": "TUR",
-   "name": "1. Piyade Tümeni",
-   "type": "infantry",
-   "location": "edirne"
   },
   {
    "owner": "TUR",
@@ -15779,12 +15029,6 @@
   },
   {
    "owner": "TUR",
-   "name": "22. Piyade Tümeni",
-   "type": "infantry",
-   "location": "bursa"
-  },
-  {
-   "owner": "TUR",
    "name": "1. Süvari Tümeni",
    "type": "cavalry",
    "location": "manisa"
@@ -15806,12 +15050,6 @@
    "name": "62. Piyade Tümeni",
    "type": "infantry",
    "location": "bursa"
-  },
-  {
-   "owner": "TUR",
-   "name": "3. Piyade Tümeni",
-   "type": "infantry",
-   "location": "ankara"
   },
   {
    "owner": "TUR",
@@ -15839,12 +15077,6 @@
   },
   {
    "owner": "TUR",
-   "name": "57. Piyade Tümeni",
-   "type": "infantry",
-   "location": "manisa"
-  },
-  {
-   "owner": "TUR",
    "name": "9. Piyade Tümeni",
    "type": "infantry",
    "location": "erzurum_ii"
@@ -15869,12 +15101,6 @@
   },
   {
    "owner": "TUR",
-   "name": "29. Piyade Tümeni",
-   "type": "infantry",
-   "location": "rize"
-  },
-  {
-   "owner": "TUR",
    "name": "39. Piyade Tümeni",
    "type": "infantry",
    "location": "agri"
@@ -15893,23 +15119,9 @@
   },
   {
    "owner": "FIN",
-   "name": "2. Divisioona",
-   "type": "infantry",
-   "location": "viipuri",
-   "strength": 70
-  },
-  {
-   "owner": "FIN",
    "name": "4. Divisioona",
    "type": "infantry",
    "location": "kouvola",
-   "strength": 70
-  },
-  {
-   "owner": "FIN",
-   "name": "5. Divisioona",
-   "type": "infantry",
-   "location": "helsinki",
    "strength": 70
   },
   {
@@ -15928,23 +15140,9 @@
   },
   {
    "owner": "FIN",
-   "name": "6. Divisioona",
-   "type": "infantry",
-   "location": "viipuri",
-   "strength": 70
-  },
-  {
-   "owner": "FIN",
    "name": "7. Divisioona",
    "type": "infantry",
    "location": "joensuu",
-   "strength": 70
-  },
-  {
-   "owner": "FIN",
-   "name": "8. Divisioona",
-   "type": "infantry",
-   "location": "kouvola",
    "strength": 70
   },
   {
@@ -15963,23 +15161,9 @@
   },
   {
    "owner": "FIN",
-   "name": "13. Divisioona",
-   "type": "infantry",
-   "location": "jyvaskyla",
-   "strength": 60
-  },
-  {
-   "owner": "FIN",
    "name": "1. Divisioona",
    "type": "infantry",
    "location": "helsinki",
-   "strength": 70
-  },
-  {
-   "owner": "FIN",
-   "name": "3. Divisioona",
-   "type": "infantry",
-   "location": "kouvola",
    "strength": 70
   },
   {
@@ -16089,21 +15273,9 @@
   },
   {
    "owner": "BEL",
-   "name": "1re Division d'Infanterie",
-   "type": "infantry",
-   "location": "brussels"
-  },
-  {
-   "owner": "BEL",
    "name": "4e Division d'Infanterie",
    "type": "infantry",
    "location": "gent"
-  },
-  {
-   "owner": "BEL",
-   "name": "9e Division d'Infanterie",
-   "type": "infantry",
-   "location": "hasselt"
   },
   {
    "owner": "BEL",
@@ -16119,21 +15291,9 @@
   },
   {
    "owner": "BEL",
-   "name": "15e Division d'Infanterie",
-   "type": "infantry",
-   "location": "liege"
-  },
-  {
-   "owner": "BEL",
    "name": "2e Division d'Infanterie",
    "type": "infantry",
    "location": "liege"
-  },
-  {
-   "owner": "BEL",
-   "name": "3e Division d'Infanterie",
-   "type": "infantry",
-   "location": "hasselt"
   },
   {
    "owner": "BEL",
@@ -16149,21 +15309,9 @@
   },
   {
    "owner": "BEL",
-   "name": "5e Division d'Infanterie",
-   "type": "infantry",
-   "location": "brussels"
-  },
-  {
-   "owner": "BEL",
    "name": "6e Division d'Infanterie",
    "type": "infantry",
    "location": "charleroi"
-  },
-  {
-   "owner": "BEL",
-   "name": "10e Division d'Infanterie",
-   "type": "infantry",
-   "location": "gent"
   },
   {
    "owner": "BEL",
@@ -16179,21 +15327,9 @@
   },
   {
    "owner": "BEL",
-   "name": "16e Division d'Infanterie",
-   "type": "infantry",
-   "location": "brussels"
-  },
-  {
-   "owner": "BEL",
    "name": "17e Division d'Infanterie",
    "type": "infantry",
    "location": "hasselt"
-  },
-  {
-   "owner": "BEL",
-   "name": "18e Division d'Infanterie",
-   "type": "infantry",
-   "location": "liege"
   },
   {
    "owner": "BEL",
@@ -16209,33 +15345,15 @@
   },
   {
    "owner": "BEL",
-   "name": "1re Division de Cavalerie",
-   "type": "cavalry",
-   "location": "mbandaka"
-  },
-  {
-   "owner": "BEL",
    "name": "2e Division de Cavalerie",
    "type": "cavalry",
    "location": "kisangani"
   },
   {
    "owner": "HOL",
-   "name": "1e Divisie",
-   "type": "infantry",
-   "location": "arnhem"
-  },
-  {
-   "owner": "HOL",
    "name": "2e Divisie",
    "type": "infantry",
    "location": "utrecht"
-  },
-  {
-   "owner": "HOL",
-   "name": "3e Divisie",
-   "type": "infantry",
-   "location": "amsterdam"
   },
   {
    "owner": "HOL",
@@ -16251,21 +15369,9 @@
   },
   {
    "owner": "HOL",
-   "name": "6e Divisie",
-   "type": "infantry",
-   "location": "amsterdam"
-  },
-  {
-   "owner": "HOL",
    "name": "7e Divisie",
    "type": "infantry",
    "location": "utrecht"
-  },
-  {
-   "owner": "HOL",
-   "name": "8e Divisie",
-   "type": "infantry",
-   "location": "arnhem"
   },
   {
    "owner": "HOL",
@@ -16282,30 +15388,10 @@
   },
   {
    "owner": "HOL",
-   "name": "1e Divisie KNIL",
-   "type": "infantry",
-   "location": "batavia",
-   "strength": 50
-  },
-  {
-   "owner": "HOL",
    "name": "2e Divisie KNIL",
    "type": "infantry",
    "location": "bandar_lampung",
    "strength": 50
-  },
-  {
-   "owner": "HOL",
-   "name": "3e Divisie KNIL",
-   "type": "infantry",
-   "location": "surabaya",
-   "strength": 50
-  },
-  {
-   "owner": "SWI",
-   "name": "1. Division",
-   "type": "infantry",
-   "location": "basel"
   },
   {
    "owner": "SWI",
@@ -16315,31 +15401,13 @@
   },
   {
    "owner": "SWI",
-   "name": "3. Division",
-   "type": "infantry",
-   "location": "zurich"
-  },
-  {
-   "owner": "SWI",
    "name": "4. Division",
    "type": "infantry",
    "location": "zurich"
   },
   {
    "owner": "SWI",
-   "name": "5. Division",
-   "type": "infantry",
-   "location": "saint_gallen"
-  },
-  {
-   "owner": "SWI",
    "name": "6. Division",
-   "type": "infantry",
-   "location": "basel"
-  },
-  {
-   "owner": "SWI",
-   "name": "7. Division",
    "type": "infantry",
    "location": "basel"
   },
@@ -16351,22 +15419,9 @@
   },
   {
    "owner": "SWI",
-   "name": "9. Division",
-   "type": "mountain",
-   "location": "lugano"
-  },
-  {
-   "owner": "SWI",
    "name": "Gebirgsbrigade 10",
    "type": "mountain",
    "location": "chur",
-   "strength": 50
-  },
-  {
-   "owner": "SWI",
-   "name": "Gebirgsbrigade 11",
-   "type": "mountain",
-   "location": "saint_gallen",
    "strength": 50
   },
   {
@@ -16378,23 +15433,9 @@
   },
   {
    "owner": "SWI",
-   "name": "Leichte Brigade 1",
-   "type": "cavalry",
-   "location": "sion",
-   "strength": 40
-  },
-  {
-   "owner": "SWI",
    "name": "Leichte Brigade 2",
    "type": "cavalry",
    "location": "geneva",
-   "strength": 40
-  },
-  {
-   "owner": "SWI",
-   "name": "Leichte Brigade 3",
-   "type": "cavalry",
-   "location": "chur",
    "strength": 40
   },
   {
@@ -16468,168 +15509,6 @@
    "strength": 60
   },
   {
-   "owner": "SPA",
-   "name": "División 11",
-   "type": "infantry",
-   "location": "toledo_iii"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 12",
-   "type": "infantry",
-   "location": "madrid"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 13",
-   "type": "infantry",
-   "location": "cuenca"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 21",
-   "type": "infantry",
-   "location": "seville"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 22",
-   "type": "infantry",
-   "location": "huelva"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 23",
-   "type": "infantry",
-   "location": "cadiz"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 31",
-   "type": "infantry",
-   "location": "valencia_ii"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 32",
-   "type": "infantry",
-   "location": "castello"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 33",
-   "type": "infantry",
-   "location": "albacete_ii"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 41",
-   "type": "infantry",
-   "location": "barcelona"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 42",
-   "type": "infantry",
-   "location": "mataro"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 43",
-   "type": "infantry",
-   "location": "andorra"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 51",
-   "type": "infantry",
-   "location": "zaragoza"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 52",
-   "type": "infantry",
-   "location": "teruel"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 53",
-   "type": "infantry",
-   "location": "huesca"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 61",
-   "type": "infantry",
-   "location": "burgos"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 62",
-   "type": "infantry",
-   "location": "palencia"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 63",
-   "type": "infantry",
-   "location": "vitoria_2"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 71",
-   "type": "infantry",
-   "location": "valladolid"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 72",
-   "type": "infantry",
-   "location": "burgos"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 73",
-   "type": "infantry",
-   "location": "madrid"
-  },
-  {
-   "owner": "SPA",
-   "name": "División de Caballería",
-   "type": "cavalry",
-   "location": "guadalajara_ii"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 81",
-   "type": "infantry",
-   "location": "vigo"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 82",
-   "type": "infantry",
-   "location": "lugo"
-  },
-  {
-   "owner": "SPA",
-   "name": "División 83",
-   "type": "infantry",
-   "location": "orense"
-  },
-  {
-   "owner": "SPA",
-   "name": "Ejército de África (Ceuta)",
-   "type": "infantry",
-   "location": "tangier"
-  },
-  {
-   "owner": "SPA",
-   "name": "Ejército de África (Melilla)",
-   "type": "infantry",
-   "location": "cadiz"
-  },
-  {
    "owner": "POR",
    "name": "1.ª Divisão",
    "type": "infantry",
@@ -16656,76 +15535,6 @@
    "type": "infantry",
    "location": "guarda",
    "strength": 50
-  },
-  {
-   "owner": "MAN",
-   "name": "Manchukuo Imperial Army (Hsinking)",
-   "type": "infantry",
-   "location": "hsinking",
-   "strength": 40
-  },
-  {
-   "owner": "MAN",
-   "name": "Manchukuo Imperial Army (Mukden)",
-   "type": "infantry",
-   "location": "shenyeng",
-   "strength": 40
-  },
-  {
-   "owner": "MAN",
-   "name": "Manchukuo Imperial Army (Harbin)",
-   "type": "infantry",
-   "location": "harbin",
-   "strength": 40
-  },
-  {
-   "owner": "MAN",
-   "name": "Manchukuo Imperial Army (Tsitsihar)",
-   "type": "infantry",
-   "location": "daqing",
-   "strength": 40
-  },
-  {
-   "owner": "MAN",
-   "name": "Hsingan Cavalry",
-   "type": "cavalry",
-   "location": "baicheng",
-   "strength": 40
-  },
-  {
-   "owner": "MAN",
-   "name": "Manchukuo Imperial Army (Jehol)",
-   "type": "infantry",
-   "location": "chengde",
-   "strength": 40
-  },
-  {
-   "owner": "MON",
-   "name": "5th Cavalry Division (MPRA)",
-   "type": "cavalry",
-   "location": "choibalsan",
-   "strength": 40
-  },
-  {
-   "owner": "MON",
-   "name": "6th Cavalry Division (MPRA)",
-   "type": "cavalry",
-   "location": "buyant_uhaa",
-   "strength": 40
-  },
-  {
-   "owner": "MON",
-   "name": "8th Cavalry Division (MPRA)",
-   "type": "cavalry",
-   "location": "ulaanbaatar",
-   "strength": 40
-  },
-  {
-   "owner": "MON",
-   "name": "7th Cavalry Division (MPRA)",
-   "type": "cavalry",
-   "location": "ulaanbaatar",
-   "strength": 40
   },
   {
    "owner": "IRQ",
@@ -17071,7 +15880,24 @@
   ]
  ],
  "historicalAI": true,
- "militaryAccess": [],
+ "militaryAccess": [
+  [
+   "JAP",
+   "MAN"
+  ],
+  [
+   "SOV",
+   "MON"
+  ],
+  [
+   "USA",
+   "PAN"
+  ],
+  [
+   "USA",
+   "PHI"
+  ]
+ ],
  "aiHold": [],
  "navalPowers": [
   "ENG",
@@ -17101,18 +15927,6 @@
    "base": "oldenburg",
    "ships": [
     {
-     "type": "battlecruiser",
-     "name": "Scharnhorst"
-    },
-    {
-     "type": "battlecruiser",
-     "name": "Gneisenau"
-    },
-    {
-     "type": "heavy_cruiser",
-     "name": "Admiral Hipper"
-    },
-    {
      "type": "heavy_cruiser",
      "name": "Deutschland"
     },
@@ -17131,14 +15945,6 @@
     {
      "type": "light_cruiser",
      "name": "Aufklärungsgruppe 2"
-    },
-    {
-     "type": "destroyer",
-     "name": "1. Zerstörerflottille"
-    },
-    {
-     "type": "destroyer",
-     "name": "2. Zerstörerflottille"
     }
    ]
   },
@@ -17148,20 +15954,8 @@
    "base": "flensburg",
    "ships": [
     {
-     "type": "heavy_cruiser",
-     "name": "Blücher"
-    },
-    {
      "type": "light_cruiser",
      "name": "Leichte Kreuzer Ostsee"
-    },
-    {
-     "type": "destroyer",
-     "name": "3. Zerstörerflottille"
-    },
-    {
-     "type": "destroyer",
-     "name": "4. Zerstörerflottille"
     }
    ]
   },
@@ -17177,22 +15971,6 @@
     {
      "type": "submarine",
      "name": "U-Flottille Saltzwedel"
-    },
-    {
-     "type": "submarine",
-     "name": "U-Flottille Lohs"
-    },
-    {
-     "type": "submarine",
-     "name": "U-Flottille Emsmann"
-    },
-    {
-     "type": "submarine",
-     "name": "U-Flottille Hundius"
-    },
-    {
-     "type": "submarine",
-     "name": "U-Flottille Wegener"
     }
    ]
   },
@@ -17232,10 +16010,6 @@
     {
      "type": "battlecruiser",
      "name": "HMS Repulse"
-    },
-    {
-     "type": "carrier",
-     "name": "HMS Ark Royal"
     },
     {
      "type": "light_cruiser",
@@ -17442,14 +16216,6 @@
    "name": "Force de Raid",
    "base": "brest",
    "ships": [
-    {
-     "type": "battlecruiser",
-     "name": "Dunkerque"
-    },
-    {
-     "type": "battlecruiser",
-     "name": "Strasbourg"
-    },
     {
      "type": "light_cruiser",
      "name": "4e Division de Croiseurs"
@@ -17715,10 +16481,6 @@
      "name": "Oktyabrskaya Revolutsiya"
     },
     {
-     "type": "light_cruiser",
-     "name": "Kirov"
-    },
-    {
      "type": "destroyer",
      "name": "Baltic Destroyer Division"
     },
@@ -17859,10 +16621,6 @@
      "name": "USS Saratoga"
     },
     {
-     "type": "carrier",
-     "name": "USS Enterprise"
-    },
-    {
      "type": "heavy_cruiser",
      "name": "Cruiser Division 4"
     },
@@ -17931,10 +16689,6 @@
     {
      "type": "carrier",
      "name": "USS Ranger"
-    },
-    {
-     "type": "carrier",
-     "name": "USS Yorktown"
     },
     {
      "type": "heavy_cruiser",
@@ -18056,14 +16810,6 @@
     {
      "type": "battlecruiser",
      "name": "Hiei"
-    },
-    {
-     "type": "carrier",
-     "name": "Sōryū"
-    },
-    {
-     "type": "carrier",
-     "name": "Hiryū"
     },
     {
      "type": "carrier",
@@ -18560,27 +17306,9 @@
  "wings": [
   {
    "owner": "GER",
-   "name": "Jagdgeschwader 2 Richthofen",
-   "type": "fighter",
-   "base": "berlin"
-  },
-  {
-   "owner": "GER",
-   "name": "Jagdgeschwader 26",
-   "type": "fighter",
-   "base": "cologne"
-  },
-  {
-   "owner": "GER",
    "name": "Jagdgeschwader 51",
    "type": "fighter",
    "base": "munich"
-  },
-  {
-   "owner": "GER",
-   "name": "Jagdgeschwader 52",
-   "type": "fighter",
-   "base": "stuttgart"
   },
   {
    "owner": "GER",
@@ -18590,38 +17318,14 @@
   },
   {
    "owner": "GER",
-   "name": "Jagdgeschwader 1",
-   "type": "fighter",
-   "base": "konigsberg"
-  },
-  {
-   "owner": "GER",
    "name": "Zerstörergeschwader 1",
    "type": "heavy_fighter",
    "base": "oldenburg"
   },
   {
    "owner": "GER",
-   "name": "Zerstörergeschwader 76",
-   "type": "heavy_fighter",
-   "base": "breslau"
-  },
-  {
-   "owner": "GER",
    "name": "Sturzkampfgeschwader 1",
    "type": "cas",
-   "base": "konigsberg"
-  },
-  {
-   "owner": "GER",
-   "name": "Sturzkampfgeschwader 2",
-   "type": "cas",
-   "base": "breslau"
-  },
-  {
-   "owner": "GER",
-   "name": "Kampfgeschwader 1",
-   "type": "tactical",
    "base": "konigsberg"
   },
   {
@@ -18632,21 +17336,9 @@
   },
   {
    "owner": "GER",
-   "name": "Kampfgeschwader 4",
-   "type": "tactical",
-   "base": "hanover"
-  },
-  {
-   "owner": "GER",
    "name": "Kampfgeschwader 26",
    "type": "tactical",
    "base": "hamburg"
-  },
-  {
-   "owner": "GER",
-   "name": "Kampfgeschwader 27",
-   "type": "tactical",
-   "base": "hanover"
   },
   {
    "owner": "GER",
@@ -18656,21 +17348,9 @@
   },
   {
    "owner": "GER",
-   "name": "Kampfgeschwader 53",
-   "type": "tactical",
-   "base": "cologne"
-  },
-  {
-   "owner": "GER",
    "name": "Kampfgeschwader 55",
    "type": "tactical",
    "base": "stuttgart"
-  },
-  {
-   "owner": "GER",
-   "name": "Küstenfliegergruppe 506",
-   "type": "naval_bomber",
-   "base": "hamburg"
   },
   {
    "owner": "GER",
@@ -18680,21 +17360,9 @@
   },
   {
    "owner": "ENG",
-   "name": "No. 11 Group",
-   "type": "fighter",
-   "base": "london"
-  },
-  {
-   "owner": "ENG",
    "name": "No. 12 Group",
    "type": "fighter",
    "base": "peterborough"
-  },
-  {
-   "owner": "ENG",
-   "name": "No. 13 Group",
-   "type": "fighter",
-   "base": "newcastle"
   },
   {
    "owner": "ENG",
@@ -18710,21 +17378,9 @@
   },
   {
    "owner": "ENG",
-   "name": "No. 3 Group",
-   "type": "strategic",
-   "base": "norfolk"
-  },
-  {
-   "owner": "ENG",
    "name": "No. 4 Group",
    "type": "strategic",
    "base": "leeds"
-  },
-  {
-   "owner": "ENG",
-   "name": "No. 5 Group",
-   "type": "strategic",
-   "base": "lincolnshire"
   },
   {
    "owner": "ENG",
@@ -18740,39 +17396,9 @@
   },
   {
    "owner": "ENG",
-   "name": "Far East Command",
-   "type": "tactical",
-   "base": "singapore"
-  },
-  {
-   "owner": "ENG",
    "name": "RAF India",
    "type": "tactical",
    "base": "peshawar"
-  },
-  {
-   "owner": "CAN",
-   "name": "Royal Canadian Air Force",
-   "type": "fighter",
-   "base": "ottawa"
-  },
-  {
-   "owner": "AST",
-   "name": "Royal Australian Air Force",
-   "type": "tactical",
-   "base": "melbourne"
-  },
-  {
-   "owner": "SAF",
-   "name": "South African Air Force",
-   "type": "fighter",
-   "base": "johannesburg"
-  },
-  {
-   "owner": "FRA",
-   "name": "Groupement de Chasse 21",
-   "type": "fighter",
-   "base": "lille"
   },
   {
    "owner": "FRA",
@@ -18800,12 +17426,6 @@
   },
   {
    "owner": "FRA",
-   "name": "Groupement de Bombardement 9",
-   "type": "tactical",
-   "base": "tours"
-  },
-  {
-   "owner": "FRA",
    "name": "Groupement de Bombardement 10",
    "type": "tactical",
    "base": "lyon"
@@ -18830,21 +17450,9 @@
   },
   {
    "owner": "FRA",
-   "name": "Groupement de Chasse Afrique du Nord",
-   "type": "fighter",
-   "base": "algiers"
-  },
-  {
-   "owner": "FRA",
    "name": "Groupement de Bombardement Afrique",
    "type": "tactical",
    "base": "tunis"
-  },
-  {
-   "owner": "ITA",
-   "name": "1° Stormo Caccia",
-   "type": "fighter",
-   "base": "turin"
   },
   {
    "owner": "ITA",
@@ -18872,12 +17480,6 @@
   },
   {
    "owner": "ITA",
-   "name": "8° Stormo Bombardamento",
-   "type": "tactical",
-   "base": "rome"
-  },
-  {
-   "owner": "ITA",
    "name": "9° Stormo Bombardamento",
    "type": "tactical",
    "base": "naples"
@@ -18902,21 +17504,9 @@
   },
   {
    "owner": "ITA",
-   "name": "2° Stormo Caccia (Libia)",
-   "type": "fighter",
-   "base": "tripoli"
-  },
-  {
-   "owner": "ITA",
    "name": "10° Stormo Bombardamento (Libia)",
    "type": "tactical",
    "base": "banghazi"
-  },
-  {
-   "owner": "SOV",
-   "name": "VVS Moskovskogo VO",
-   "type": "fighter",
-   "base": "moscow"
   },
   {
    "owner": "SOV",
@@ -18944,12 +17534,6 @@
   },
   {
    "owner": "SOV",
-   "name": "VVS Odesskogo VO",
-   "type": "fighter",
-   "base": "illichivsk"
-  },
-  {
-   "owner": "SOV",
    "name": "VVS Zakavkazskogo VO",
    "type": "fighter",
    "base": "tiflis"
@@ -18971,12 +17555,6 @@
    "name": "Bombardirovochnaya Brigada Minsk",
    "type": "tactical",
    "base": "minsk_ii"
-  },
-  {
-   "owner": "SOV",
-   "name": "Bombardirovochnaya Brigada Smolensk",
-   "type": "tactical",
-   "base": "smolensk_iii"
   },
   {
    "owner": "SOV",
@@ -19004,12 +17582,6 @@
   },
   {
    "owner": "SOV",
-   "name": "1-ya Armiya Osobogo Naznacheniya",
-   "type": "strategic",
-   "base": "moscow"
-  },
-  {
-   "owner": "SOV",
    "name": "3-ya Armiya Osobogo Naznacheniya",
    "type": "strategic",
    "base": "taganrog"
@@ -19033,18 +17605,6 @@
    "base": "vladivostok"
   },
   {
-   "owner": "SOV",
-   "name": "Transportnaya Aviabrigada",
-   "type": "transport_plane",
-   "base": "moscow"
-  },
-  {
-   "owner": "JAP",
-   "name": "Hikō Dai-3 Shūdan",
-   "type": "tactical",
-   "base": "keijo"
-  },
-  {
    "owner": "JAP",
    "name": "Rikugun Hikō Sentai (Naichi)",
    "type": "fighter",
@@ -19058,12 +17618,6 @@
   },
   {
    "owner": "JAP",
-   "name": "Kisarazu Kōkūtai",
-   "type": "naval_bomber",
-   "base": "tokyo"
-  },
-  {
-   "owner": "JAP",
    "name": "Takao Kōkūtai",
    "type": "naval_bomber",
    "base": "kaohsiung"
@@ -19073,18 +17627,6 @@
    "name": "Dai-12 Kōkūtai",
    "type": "fighter",
    "base": "kaohsiung"
-  },
-  {
-   "owner": "JAP",
-   "name": "Dai-13 Kōkūtai",
-   "type": "tactical",
-   "base": "kagoshima"
-  },
-  {
-   "owner": "USA",
-   "name": "1st Pursuit Group",
-   "type": "fighter",
-   "base": "detroit"
   },
   {
    "owner": "USA",
@@ -19100,12 +17642,6 @@
   },
   {
    "owner": "USA",
-   "name": "3rd Attack Group",
-   "type": "cas",
-   "base": "shreveport"
-  },
-  {
-   "owner": "USA",
    "name": "19th Bombardment Group",
    "type": "tactical",
    "base": "los_angeles"
@@ -19118,21 +17654,9 @@
   },
   {
    "owner": "USA",
-   "name": "Patrol Wing 5",
-   "type": "naval_bomber",
-   "base": "washington_d_c"
-  },
-  {
-   "owner": "USA",
    "name": "Hawaiian Air Force",
    "type": "fighter",
    "base": "honolulu"
-  },
-  {
-   "owner": "POL",
-   "name": "Brygada Pościgowa",
-   "type": "fighter",
-   "base": "warszawa"
   },
   {
    "owner": "POL",
@@ -19148,27 +17672,9 @@
   },
   {
    "owner": "CHI",
-   "name": "Chinese Air Force Fighter Group",
-   "type": "fighter",
-   "base": "chungking"
-  },
-  {
-   "owner": "CHI",
    "name": "Chinese Air Force Bomber Group",
    "type": "tactical",
    "base": "chengdu"
-  },
-  {
-   "owner": "FIN",
-   "name": "Lentorykmentti 2",
-   "type": "fighter",
-   "base": "helsinki"
-  },
-  {
-   "owner": "SWE",
-   "name": "Flygflottilj F 8",
-   "type": "fighter",
-   "base": "stockholm"
   },
   {
    "owner": "SWE",
@@ -19177,40 +17683,10 @@
    "base": "stockholm"
   },
   {
-   "owner": "NOR",
-   "name": "Hærens Flyvevesen",
-   "type": "fighter",
-   "base": "oslo"
-  },
-  {
-   "owner": "DEN",
-   "name": "Hærens Flyvertropper",
-   "type": "fighter",
-   "base": "kobenhavn"
-  },
-  {
-   "owner": "HOL",
-   "name": "1e Luchtvaartregiment",
-   "type": "fighter",
-   "base": "utrecht"
-  },
-  {
    "owner": "HOL",
    "name": "2e Luchtvaartregiment",
    "type": "tactical",
    "base": "utrecht"
-  },
-  {
-   "owner": "BEL",
-   "name": "Aéronautique Militaire",
-   "type": "fighter",
-   "base": "brussels"
-  },
-  {
-   "owner": "ROM",
-   "name": "Aeronautica Regală Română",
-   "type": "fighter",
-   "base": "bucharest"
   },
   {
    "owner": "ROM",
@@ -19219,52 +17695,16 @@
    "base": "bucharest"
   },
   {
-   "owner": "HUN",
-   "name": "Magyar Királyi Honvéd Légierő",
-   "type": "fighter",
-   "base": "budapest"
-  },
-  {
-   "owner": "YUG",
-   "name": "Vazduhoplovstvo Vojske",
-   "type": "fighter",
-   "base": "belgrade"
-  },
-  {
    "owner": "YUG",
    "name": "Bombarderski Puk",
    "type": "tactical",
    "base": "belgrade"
   },
   {
-   "owner": "GRE",
-   "name": "Polemikí Aeroporía",
-   "type": "fighter",
-   "base": "athens"
-  },
-  {
-   "owner": "TUR",
-   "name": "Türk Hava Kuvvetleri",
-   "type": "fighter",
-   "base": "ankara"
-  },
-  {
-   "owner": "SPA",
-   "name": "Ejército del Aire",
-   "type": "fighter",
-   "base": "toledo_iii"
-  },
-  {
    "owner": "SPA",
    "name": "Grupo de Bombardeo",
    "type": "tactical",
    "base": "toledo_iii"
-  },
-  {
-   "owner": "POR",
-   "name": "Aeronáutica Militar",
-   "type": "fighter",
-   "base": "lisbon"
   }
  ]
 }

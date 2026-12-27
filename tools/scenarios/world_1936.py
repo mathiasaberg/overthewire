@@ -17,8 +17,10 @@ Steg 2 (ekonomi, forskning, politik): industrin skalas om mot 1936 per land (IC_
 per land och område (TECH_LEVELS_1936, samma motor som 1939), mobilisering, neutralitet, missnöje,
 reglage, syntetkapacitet, förråd och arbetskraft 1936.
 
-Stridsordningen stäms av i steg 3. Tills dess är 1939-förbanden kvar där ägaren är densamma
-(provisoriskt).
+Steg 3 (stridsordning): stormakterna, Kina med krigsherrarna, Spanien och de nya länderna har
+egna listor (world_1936_oob.py); övriga länder behåller 1939 års förband. Flottorna är 1939 års
+utan fartyg som inte var i tjänst 1936, flyget en andel av 1939 års flottiljer, befästningarna
+1936 års linjer.
 
 Kör:  python3 tools/scenarios/world_1936.py
 """
@@ -29,6 +31,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 import world_1939_oob as w39  # noqa: E402  (startteknikens motor och skolorna)
+import world_1936_oob as oob  # noqa: E402  (stridsordning 1936)
+import math  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 SRC = os.path.join(ROOT, "packages/data/scenarios/world_1939/scenario.json")
@@ -259,9 +263,44 @@ def main():
     def owner36(pid):
         return owner.get(pid, owner39.get(pid))
 
-    units = [u for u in src["units"] if u["owner"] not in REMOVED and owner36(u["location"]) == u["owner"]]
-    fleets = [f for f in src["fleets"] if f["owner"] not in REMOVED and owner36(f["base"]) == f["owner"]]
-    wings = [w for w in src["wings"] if w["owner"] not in REMOVED and owner36(w["base"]) == w["owner"]]
+    def controller36(pid):
+        return prov.get(pid, {}).get("controller") or owner36(pid)
+
+    units, problems = place_units(land, controller36)
+    kept = {}
+    for u in src["units"]:
+        if u["owner"] in REMOVED | oob.OWN_OOB or owner36(u["location"]) != u["owner"]:
+            continue
+        # Fredsstyrka 1936 för de länder som var mobiliserade 1939 (var n:te förband tas med).
+        k = kept[u["owner"]] = kept.get(u["owner"], 0) + 1
+        share = oob.PEACETIME_SHARE.get(u["owner"], 1.0)
+        if math.floor(k * share) > math.floor((k - 1) * share):
+            units.append(u)
+    fleets = []
+    for f in src["fleets"]:
+        if f["owner"] in REMOVED or owner36(f["base"]) != f["owner"]:
+            continue
+        ships = [sh for sh in f["ships"] if sh["name"] not in oob.SHIPS_AFTER_1936]
+        if ships:
+            fleets.append({**f, "ships": ships})
+    wings = []
+    seen = {}
+    for w in src["wings"]:
+        if w["owner"] in REMOVED or owner36(w["base"]) != w["owner"]:
+            continue
+        # Var n:te flottilj tas med, så att andelen blir ungefär rätt och spridningen behålls.
+        k = seen[w["owner"]] = seen.get(w["owner"], 0) + 1
+        share = oob.AIR_SHARE_1936.get(w["owner"], oob.AIR_SHARE_DEFAULT)
+        if math.floor(k * share) > math.floor((k - 1) * share):
+            wings.append(w)
+    # Befästningar 1936.
+    w39.FORT_LINES[:] = oob.FORT_LINES_1936
+    w39.FORT_PROVINCES.clear()
+    w39.FORT_PROVINCES.update(oob.FORT_PROVINCES_1936)
+    forts = w39.assign_forts({"provinces": prov}, land)
+    access = sorted({(t, h) for t, _, _, _, h in oob.GROUPS if h} | {("JAP", "MAN"), ("SOV", "MON")})
+    for p_ in problems:
+        print("VARNING:", p_)
 
     out = {
         "id": "world_1936",
@@ -274,7 +313,7 @@ def main():
         "units": units,
         "wars": [["ITA", "ETH"]],
         "historicalAI": True,
-        "militaryAccess": [],
+        "militaryAccess": [list(a) for a in access],
         "aiHold": [],
         "navalPowers": src["navalPowers"],
         "factions": [f for f in src["factions"] if f["id"] == "comintern"],
@@ -295,7 +334,63 @@ def main():
     for t in changed.values():
         counts[t] = counts.get(t, 0) + 1
     print("Nya ägare:", ", ".join(f"{t} {n}" for t, n in sorted(counts.items())))
-    print(f"{len(nations)} nationer, {len(units)} divisioner, {len(fleets)} flottor, {len(wings)} flygflottiljer (provisoriskt)")
+    print(f"{len(nations)} nationer, {len(units)} divisioner, {len(fleets)} flottor, {len(wings)} flygflottiljer, {len(forts)} befästa provinser")
+
+
+def place_units(land, controller):
+    """Placerar 1936 års grupper som World 1939 gör: närmaste provinser, högst tre per provins."""
+    def dist_km(p, lon, lat):
+        dx = (p["lon"] - lon + 540) % 360 - 180
+        return 111.2 * math.hypot(dx * math.cos(math.radians((p["lat"] + lat) / 2)), p["lat"] - lat)
+
+    by_ctrl = {}
+    for p in land:
+        by_ctrl.setdefault(controller(p["id"]), []).append(p)
+    occupancy = {}
+    units = []
+    problems = []
+    for tag, lon, lat, us, host in oob.GROUPS:
+        cand = sorted(by_ctrl.get(host or tag, []), key=lambda p: (dist_km(p, lon, lat), p["id"]))
+        cand = [p for p in cand if occupancy.get(p["id"], 0) < w39.MAX_PER_PROVINCE]
+        if not cand:
+            problems.append(f"{tag}: inga provinser nära {lon},{lat}")
+            continue
+        if dist_km(cand[0], lon, lat) > w39.MAX_DIST_KM:
+            problems.append(f"{tag} ({us[0][0]}): närmaste provins {cand[0]['id']} ligger {dist_km(cand[0], lon, lat):.0f} km bort")
+        slots = cand[: max(1, math.ceil(len(us) / 2))]
+        i = 0
+        for name, typ, strength in us:
+            while True:
+                if i >= len(slots):
+                    extra = [p for p in cand if p not in slots and occupancy.get(p["id"], 0) < w39.MAX_PER_PROVINCE]
+                    slots += extra[:1]
+                    i = len(slots) - 1 if extra else 0
+                pid = slots[i % len(slots)]["id"]
+                i += 1
+                if occupancy.get(pid, 0) < w39.MAX_PER_PROVINCE:
+                    break
+            occupancy[pid] = occupancy.get(pid, 0) + 1
+            u = {"owner": tag, "name": name, "type": typ, "location": pid}
+            if strength != 100:
+                u["strength"] = strength
+            units.append(u)
+    names = {}
+    for u in units:
+        names[(u["owner"], u["name"])] = names.get((u["owner"], u["name"]), 0) + 1
+    problems += [f"Dubblettnamn: {o} {n}" for (o, n), c in names.items() if c > 1]
+    # Pansar i länder med mest lätta stridsvagnar; artilleribrigader som 1939.
+    for u in units:
+        if u["type"] == "armor" and u["owner"] in w39.LIGHT_ARMOR_NATIONS | {"GER", "SOV", "CZE"}:
+            u["type"] = "light_armor"
+    seen = {}
+    for u in units:
+        share = w39.ARTILLERY_SHARE.get(u["owner"])
+        if not share or u["type"] not in ("infantry", "mountain"):
+            continue
+        k = seen[u["owner"]] = seen.get(u["owner"], 0) + 1
+        if k % round(1 / share) == 0:
+            u["brigade"] = "artillery"
+    return units, problems
 
 
 def techs_1936(techs):
