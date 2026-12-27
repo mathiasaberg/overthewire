@@ -2,7 +2,7 @@
 """
 Scenariot "World 1936" (1 januari 1936), byggt på World 1939 (plan/design-1936.md).
 
-Steg 1: nationer och gränser 1936.
+Steg 1: nationer och gränser 1936. Steg 2: ekonomi, forskning och politik 1936.
 - Österrike (AUS), Tjeckoslovakien (CZE, med Slovakien och Karpato-Ukraina), Albanien (ALB) och
   Etiopien (ETH) är egna länder; Slovakien (SLK) finns inte; Memel är litauiskt; Hatay hör till
   Franska Syrien.
@@ -13,14 +13,22 @@ Steg 1: nationer och gränser 1936.
 
 Gränserna tas fram ur kartans ursprungsregioner (provinsens första `source`, t.ex. "AUT:Tirol").
 
-Stridsordningen, ekonomin och tekniken stäms av i senare steg. Tills dess är 1939-förbanden
-kvar där ägaren är densamma (provisoriskt), och teknikerna från 1937–39 är borttagna.
+Steg 2 (ekonomi, forskning, politik): industrin skalas om mot 1936 per land (IC_1936), startteknik
+per land och område (TECH_LEVELS_1936, samma motor som 1939), mobilisering, neutralitet, missnöje,
+reglage, syntetkapacitet, förråd och arbetskraft 1936.
+
+Stridsordningen stäms av i steg 3. Tills dess är 1939-förbanden kvar där ägaren är densamma
+(provisoriskt).
 
 Kör:  python3 tools/scenarios/world_1936.py
 """
 import json
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import world_1939_oob as w39  # noqa: E402  (startteknikens motor och skolorna)
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 SRC = os.path.join(ROOT, "packages/data/scenarios/world_1939/scenario.json")
@@ -69,6 +77,63 @@ REMOVED = {"SLK"}
 POPULATION_1936 = {"GER": 67000, "HUN": 8950, "LIT": 2575 + 150}
 # Spelbara 1936 utöver 1939 års (beslut 2026-12-27: Spanien).
 PLAYABLE_1936 = {"SPA"}
+
+# --- Steg 2: ekonomi, forskning och politik 1936 ----------------------------------------
+# Industrin skalas om per land mot 1936 (World 1939 är kalibrerad mot 1938–39). Ungefärligt:
+# Tyskland mitt i upprustningen, Sovjet i andra femårsplanen, USA och Japan före uppgången,
+# Österrike i depressionen. Övriga länder IC_DEFAULT.
+IC_1936 = {"GER": 0.85, "SOV": 0.75, "USA": 0.85, "ENG": 0.9, "JAP": 0.8, "FRA": 1.0, "ITA": 0.95, "AUS": 0.7, "CZE": 1.05, "ALB": 0.3, "ETH": 0.4}
+IC_DEFAULT = 0.95
+# Teknisk nivå 1936 per område: 1936 = områdets tekniker från 1936 är klara, annars bara grunderna (1918).
+ALL_1936 = {a: 1936 for a in ["infantry", "armor", "artillery", "naval", "aircraft", "industry", "electronics", "land_doctrine", "naval_doctrine", "air_doctrine", "secret"]}
+TECH_LEVELS_1936 = {
+    "GER": dict(ALL_1936),
+    "ENG": dict(ALL_1936, secret=1918),
+    "FRA": dict(ALL_1936, electronics=1918, secret=1918),
+    "USA": dict(ALL_1936, armor=1918, land_doctrine=1918, secret=1918),
+    "SOV": dict(ALL_1936, naval=1918, electronics=1918, naval_doctrine=1918, secret=1918),
+    "ITA": dict(ALL_1936, electronics=1918, secret=1918),
+    "JAP": dict(ALL_1936, electronics=1918, secret=1918),
+    "POL": {"infantry": 1936, "artillery": 1936, "aircraft": 1936, "land_doctrine": 1936},
+    "CZE": {"infantry": 1936, "armor": 1936, "artillery": 1936, "industry": 1936, "aircraft": 1936, "land_doctrine": 1936},
+    "CHI": {"infantry": 1936},
+}
+SECOND_TIER_1936 = {"infantry": 1936, "artillery": 1936}
+MINOR_1936 = {"infantry": 1918}
+SECOND_TIER = w39.SECOND_TIER | {"AUS", "CZE"}
+# Mobilisering 1936: värnplikt i Frankrike, Sovjet, Polen, Tjeckoslovakien, Finland och Schweiz;
+# Tyskland har haft allmän värnplikt sedan 1935 (begränsad); Italien mobiliserat för Etiopien.
+MOBILIZATION_1936 = {
+    "GER": "limited", "SOV": "extensive", "FRA": "extensive", "POL": "extensive", "CZE": "extensive", "FIN": "extensive",
+    "SWI": "extensive", "ITA": "extensive", "JAP": "limited", "ENG": "volunteer", "USA": "volunteer", "AST": "volunteer",
+    "CAN": "volunteer", "NZL": "volunteer", "SAF": "volunteer", "IRE": "volunteer",
+}
+# Neutralitet 1936 (ingen har krigsorsak än). Övriga: 1939 års värde + 10 (högst 90).
+NEUTRALITY_1936 = {
+    "GER": 40, "ITA": 25, "ETH": 30, "SOV": 50, "JAP": 45, "MAN": 45, "ENG": 60, "FRA": 55, "USA": 95, "POL": 45,
+    "CHI": 30, "CHC": 30, "SPA": 70, "CZE": 55, "AUS": 70, "MON": 40,
+}
+# Missnöje 1936: Spanien före inbördeskriget, Folkfrontens Frankrike, det splittrade Kina.
+DISSENT_1936 = {"SPA": 30, "FRA": 15, "CHI": 25, "GER": 3, "ITA": 8, "JAP": 8, "AUS": 15, "CHC": 5, "SHX": 15, "GXC": 10, "YUN": 10, "XSM": 15, "ETH": 20, "ALB": 10, "CZE": 8}
+# Reglage som skiljer sig från 1939: västmakterna duvor (eftergiftspolitiken), Spanien Folkfrontens
+# republik, Tyskland ännu inte fullt upprustat.
+POLICY_1936 = {
+    "ENG": {"hawk_dove": 3},
+    "FRA": {"hawk_dove": 3},
+    "GER": {"hawk_dove": -2, "standing_army": 2},
+    "SPA": {"democratic": -2, "political_left": -3, "hawk_dove": 1, "interventionism": 0, "free_market": -1, "standing_army": -1},
+}
+# Syntetkapacitet och förråd 1936: Leunaverken före fyraårsplanen, inget Buna än.
+SYNTH_1936 = {"GER": {"syntheticOil": 1.0, "syntheticRare": 0.3}, "JAP": {"syntheticOil": 0.1}, "ENG": {"syntheticOil": 0.1}}
+STOCK_1936 = {"GER": {"rare": 180}}
+# Arbetskraftsreserv vid start (tusental).
+MANPOWER_1936 = {"GER": 800, "SOV": 2500, "FRA": 900, "POL": 400, "JAP": 600, "ENG": 300, "USA": 150, "CHI": 1200, "SHX": 150, "GXC": 150, "YUN": 100, "XSM": 80, "CHC": 40}
+# Självförsörjning av livsmedel för de nya länderna.
+FOOD_1936 = {"AUS": 0.75, "CZE": 0.95, "ALB": 0.9, "ETH": 1.0, "SHX": 0.95, "GXC": 1.0, "YUN": 1.0, "XSM": 0.95, "CHC": 0.9}
+# Befolkning: Italien utan Albanien.
+POPULATION_1936["ITA"] = 43250
+# Segerpoäng för de nya ländernas huvudstäder.
+VP_1936 = {"tirana": 3, "addis_ababa": 5, "taiyuan": 3, "guilin": 3, "kunming": 3, "yinchuan": 2, "shaanxi_ii": 2}
 
 
 def main():
@@ -165,7 +230,7 @@ def main():
     chi["population"] = max(1000, chi["population"] - sum(NEW_NATIONS[t]["population"] for t in WARLORDS))
     for tag, d in NEW_NATIONS.items():
         tpl = by_tag[d["template"]]
-        m = {k: json.loads(json.dumps(v)) for k, v in tpl.items() if k not in ("lean", "claims", "stockDays", "syntheticOil", "syntheticRare", "researchBonus", "experience", "belligerence", "mobilization")}
+        m = {k: json.loads(json.dumps(v)) for k, v in tpl.items() if k not in ("lean", "claims", "manpower", "dissent", "foodSelfSufficiency", "population", "stockDays", "syntheticOil", "syntheticRare", "researchBonus", "experience", "belligerence", "mobilization")}
         cap = d["capital"]
         if cap is None or cap not in owned.get(tag, []):
             cands = sorted(owned.get(tag, []), key=lambda pid: -(byid[pid].get("cityPop") or 0))
@@ -179,6 +244,16 @@ def main():
             m["lean"] = "comintern"
         nations.append(m)
     nations.sort(key=lambda n: n["tag"])
+    for m in nations:
+        economy_1936(m)
+
+    # Industri 1936 och segerpoäng.
+    for pid, s in prov.items():
+        if "industry" in s:
+            t = owner.get(pid, owner39.get(pid))
+            s["industry"] = round(s["industry"] * IC_1936.get(t, IC_DEFAULT), 3)
+    for pid, vp in VP_1936.items():
+        prov.setdefault(pid, {})["victoryPoints"] = max(vp, prov.get(pid, {}).get("victoryPoints", 0))
 
     # --- Förband (provisoriskt): 1939 års där ägaren äger platsen 1936 ---------------
     def owner36(pid):
@@ -224,7 +299,7 @@ def main():
 
 
 def techs_1936(techs):
-    """Första utkastet: 1939 års tekniker utan dem från 1937 och senare (årtalet i id:t)."""
+    """Provisoriskt (ersätts i economy_1936): 1939 års tekniker utan dem från 1937 och senare."""
     out = []
     for t in techs:
         m = re.search(r"_(19\d\d)$", t)
@@ -232,6 +307,43 @@ def techs_1936(techs):
             continue
         out.append(t)
     return out
+
+
+def economy_1936(m):
+    """Steg 2: teknik, mobilisering, neutralitet, missnöje, reglage, syntet, förråd och arbetskraft 1936."""
+    tag = m["tag"]
+    levels = TECH_LEVELS_1936.get(tag) or (SECOND_TIER_1936 if tag in SECOND_TIER else MINOR_1936)
+    saved = w39.TECH_LEVELS.get(tag), w39.SECOND_TIER, w39.SECOND_TIER_LEVELS, w39.MINOR_LEVELS
+    w39.TECH_LEVELS[tag] = levels
+    try:
+        m["techs"] = w39.start_techs(tag, {"syntheticOil": SYNTH_1936.get(tag, {}).get("syntheticOil")})
+    finally:
+        if saved[0] is None:
+            w39.TECH_LEVELS.pop(tag, None)
+        else:
+            w39.TECH_LEVELS[tag] = saved[0]
+    if tag in MOBILIZATION_1936:
+        m["mobilization"] = MOBILIZATION_1936[tag]
+    else:
+        m.pop("mobilization", None)
+    m["neutrality"] = NEUTRALITY_1936.get(tag, min(90, m.get("neutrality", w39.DEFAULT_NEUTRALITY) + 10))
+    if tag in DISSENT_1936:
+        m["dissent"] = DISSENT_1936[tag]
+    if tag in POLICY_1936 and "policy" in m:
+        m["policy"] = {**m["policy"], **POLICY_1936[tag]}
+    for k in ("syntheticOil", "syntheticRare", "stockDays"):
+        m.pop(k, None)
+    m.update(SYNTH_1936.get(tag, {}))
+    if tag in STOCK_1936:
+        m["stockDays"] = STOCK_1936[tag]
+    if tag in MANPOWER_1936:
+        m["manpower"] = MANPOWER_1936[tag]
+    if tag in FOOD_1936:
+        m["foodSelfSufficiency"] = FOOD_1936[tag]
+    # Erfarenhet 1936: Italien i Etiopien, Japan i Manchuriet, Kina i inbördeskriget.
+    m["experience"] = {"JAP": 10, "ITA": 5, "CHI": 5, "CHC": 5}.get(tag, 0) or None
+    if m["experience"] is None:
+        m.pop("experience")
 
 
 if __name__ == "__main__":

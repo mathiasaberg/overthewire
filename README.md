@@ -149,7 +149,8 @@ Inspirerad av HoI2 men förenklad (`packages/sim/src/supply.ts`):
 
 Plan: `plan/design-1936.md`. Genereras av `tools/scenarios/world_1936.py` ur World 1939.
 - **Klart (steg 1):** gränser och nationer 1 januari 1936. Österrike, Tjeckoslovakien (med Slovakien och Karpato-Ukraina), Albanien och Etiopien är egna länder; Memel är litauiskt och Hatay franskt. Kina har krigsherrarna Shanxi, Guangxi Clique, Yunnan, Xibei San Ma och Communist China; Japan har Manchukuo men ingen ockupation i Kina. Italien är i krig med Etiopien (norra Tigray ockuperat). Bara Komintern finns som fraktion. Spanien är spelbart.
-- **Provisoriskt:** stridsordning, flottor och flyg är 1939 års där ägaren är densamma, och tekniken är 1939 års utan teknikerna från 1937–39. Inga events ännu. Det byts ut i steg 2–5 (ekonomi och forskning, stridsordning, händelsemotorn, events 1936–39).
+- **Klart (steg 2):** ekonomi, forskning och politik 1936. Industrin är omskalad mot 1936 (USA 221, Sovjet 130, Storbritannien 121, Tyskland 111, Frankrike 95, Japan 76, Italien 54, Tjeckoslovakien 21, Österrike 10). Startteknik per land och område med samma motor som 1939 (stormakterna har 1936 års tekniker i sina starka områden, andra rangens länder infanteri och artilleri, småstater och krigsherrar bara grunderna). Mobilisering 1936 (Frankrike, Sovjet, Polen och Tjeckoslovakien med värnplikt, Tyskland begränsad, Italien mobiliserat för Etiopien, Storbritannien och USA frivilliga), högre neutralitet, missnöje (Spanien 30, Kina 25, Frankrike 15), västmakterna som duvor, Spanien som Folkfrontens republik, Tysklands syntetbränsle före fyraårsplanen och mindre förråd.
+- **Provisoriskt:** stridsordning, flottor och flyg är 1939 års där ägaren är densamma. Inga events ännu. Det byts ut i steg 3–5 (stridsordning, händelsemotorn, events 1936–39).
 
 ### Scenariot World 1939
 
