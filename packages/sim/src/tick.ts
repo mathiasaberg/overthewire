@@ -45,7 +45,7 @@ export type SimEvent =
   | { type: "unitRetreated"; unitId: UnitId; from: ProvinceId; to: ProvinceId }
   | { type: "unitDestroyed"; unitId: UnitId; owner: NationTag; name: string; province: ProvinceId; encircled?: boolean }
   | { type: "tradeSigned"; trade: Trade }
-  | { type: "tradeEnded"; trade: Trade; reason: "cancelled" | "war" | "route" }
+  | { type: "tradeEnded"; trade: Trade; reason: "cancelled" | "war" | "route" | "embargo" }
   | { type: "attackStalled"; unitId: UnitId; province: ProvinceId }
   | { type: "warDeclared"; attacker: NationTag; defender: NationTag }
   | { type: "eventFired"; key: string; eventId: string; nation: NationTag }

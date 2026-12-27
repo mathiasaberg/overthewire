@@ -152,6 +152,20 @@ export function TradePanel({
         connected to the homeland.
       </p>
 
+      {(() => {
+        // Handelsstopp och lån och arrende som berör oss (events).
+        const n = (t: string) => state.nations[t]?.name ?? t;
+        const lines = [
+          ...(state.embargoes ?? []).filter((e) => e.from === you || e.to === you).map((e) => `${n(e.from)} embargoes ${e.resources?.map((r) => r).join(", ") ?? "all trade"} to ${n(e.to)}`),
+          ...(state.lendLease ?? []).filter((l) => l.from === you || l.to === you).map((l) => `Lend-Lease: ${n(l.from)} → ${n(l.to)}, ${Math.round(l.share * 100)}% of industry${l.delivered !== undefined ? ` (${l.delivered} IC arriving a day)` : ""}`),
+        ];
+        return lines.length ? (
+          <>
+            <h3>Embargoes and Lend-Lease</h3>
+            <ul className="prodqueue">{lines.map((t) => <li key={t}>{t}</li>)}</ul>
+          </>
+        ) : null;
+      })()}
       <h3>Trade agreements</h3>
       {trades.filter((t) => t.importer === you || t.exporter === you).length === 0 ? (
         <p className="prodnote">No trade agreements.</p>

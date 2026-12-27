@@ -144,6 +144,8 @@ export interface StatePatch {
   /** Frågor om befälhavare (command.ts). */
   commandCrises?: GameState["commandCrises"];
   modifiers?: GameState["modifiers"];
+  embargoes?: GameState["embargoes"];
+  lendLease?: GameState["lendLease"];
   policies?: GameState["policies"];
   /** Befälhavare vars erfarenhet, skicklighet, grad eller tjänst ändrats. */
   leaders?: NonNullable<GameState["leaders"]>[string][];
@@ -286,6 +288,8 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   if (patch.pendingEvents) next.pendingEvents = patch.pendingEvents;
   if (patch.commandCrises) next.commandCrises = patch.commandCrises;
   if (patch.modifiers) next.modifiers = patch.modifiers;
+  if (patch.embargoes) next.embargoes = patch.embargoes;
+  if (patch.lendLease) next.lendLease = patch.lendLease;
   if (patch.policies) next.policies = patch.policies;
   if (patch.leaders) {
     next.leaders = { ...(next.leaders ?? {}) };

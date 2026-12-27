@@ -12,7 +12,8 @@ import { shiftPolicy } from "./policy.js";
 import { addWar, atWar } from "./diplomacy.js";
 import { addMember, declareWar, factionOf, hasGuarantee, neutralityOf, pactBetween, removeMember, setNeutrality } from "./factions.js";
 import { afterTerritoryChange, annexNation, signPeace, warScore } from "./peace.js";
-import { masterOf, puppetsOf } from "./puppets.js";
+import { makePuppet, masterOf, puppetsOf } from "./puppets.js";
+import { newFleet, shipyard } from "./naval.js";
 import { governmentOfNation } from "./policy.js";
 import { capitulationStatus } from "./capitulation.js";
 import { changeRelation, relationOf } from "./relations.js";
@@ -21,7 +22,7 @@ import { nationModel } from "./research.js";
 import { deployLocation, economyOf, frontDistances, queueProduction } from "./production.js";
 import { nextRandom } from "./rng.js";
 import { addModifier } from "./modifiers.js";
-import type { Condition, Effect, EventDef, GameState, NationTag, PendingEvent, ProvinceId, UnitId } from "./state.js";
+import type { Condition, Effect, EventDef, GameState, NationTag, PendingEvent, ProvinceId, Ship, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
 /** Så lång tid en spelare har på sig att välja (speltimmar). */
@@ -46,7 +47,9 @@ export function checkCondition(state: GameState, c: Condition, startDate: string
     return ms < Date.parse(`${c.date_before}T00:00:00Z`);
   }
   if ("capital_lost" in c) {
-    const cap = state.nations[c.capital_lost.nation]?.capital;
+    // Den egentliga huvudstaden, även sedan regeringen flytt (move_capital).
+    const n = state.nations[c.capital_lost.nation];
+    const cap = n?.homeCapital ?? n?.capital;
     return !!cap && state.provinces[cap]?.controller !== c.capital_lost.nation;
   }
   if ("territory_below" in c) {
@@ -316,6 +319,20 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
     for (let i = 0; i < q.count; i++) if (queueProduction(state, q.nation, q.type, 1) !== null) break;
   } else if ("exile" in e) {
     exileGovernment(state, e.exile.nation, e.exile.host, e.exile.share, events);
+  } else if ("embargo" in e) {
+    const { from, to, resources } = e.embargo;
+    state.embargoes = (state.embargoes ?? []).filter((x) => !(x.from === from && x.to === to));
+    state.embargoes.push({ from, to, ...(resources ? { resources } : {}) });
+  } else if ("end_embargo" in e) {
+    state.embargoes = (state.embargoes ?? []).filter((x) => !(x.from === e.end_embargo.from && x.to === e.end_embargo.to));
+  } else if ("lend_lease" in e) {
+    const { from, to, share } = e.lend_lease;
+    state.lendLease = (state.lendLease ?? []).filter((x) => !(x.from === from && x.to === to));
+    if (share > 0) state.lendLease.push({ from, to, share });
+  } else if ("transfer_ships" in e) {
+    transferShips(state, e.transfer_ships.from, e.transfer_ships.to, e.transfer_ships.type, e.transfer_ships.count, events);
+  } else if ("make_puppet" in e) {
+    if (nationExists(state, e.make_puppet.nation) && nationExists(state, e.make_puppet.master)) makePuppet(state, e.make_puppet.nation, e.make_puppet.master, events);
   } else if ("sea_redeploy" in e) {
     seaRedeploy(state, e.sea_redeploy.nation, e.sea_redeploy.divisions, e.sea_redeploy.days, events);
   } else if ("modifier" in e) {
@@ -404,6 +421,7 @@ function moveCapital(state: GameState, tag: NationTag, events: SimEvent[]) {
   const cap = cands[0];
   if (!cap || cap === n.capital) return;
   const from = n.capital;
+  n.homeCapital ??= from;
   n.capital = cap;
   events.push({ type: "capitalMoved", nation: tag, from: from ?? "", to: cap });
 }
@@ -440,6 +458,27 @@ function exileGovernment(state: GameState, tag: NationTag, host: NationTag, shar
     f.owner = host;
   }
   events.push({ type: "exileFormed", nation: tag, host, divisions: moved.length, manpower: Math.round(mp) });
+}
+
+/** Fartyg byter ägare (Destroyers for Bases): de i hamn först, som en ny flotta i mottagarens varv. */
+function transferShips(state: GameState, from: NationTag, to: NationTag, type: string, count: number, events: SimEvent[]) {
+  const yard = shipyard(state, to);
+  if (!yard || !state.fleets) return;
+  const moved: Ship[] = [];
+  const fleets = Object.values(state.fleets)
+    .filter((f) => f.owner === from && !f.cargo?.length)
+    .sort((a, b) => Number(a.location !== a.base) - Number(b.location !== b.base) || a.id.localeCompare(b.id));
+  for (const f of fleets) {
+    for (const s of [...f.ships]) {
+      if (moved.length >= count) break;
+      if (s.type !== type) continue;
+      f.ships = f.ships.filter((x) => x !== s);
+      moved.push({ ...s, owner: to });
+    }
+    if (f.ships.length === 0) delete state.fleets[f.id];
+  }
+  if (moved.length) newFleet(state, to, `${state.nations[from]?.name ?? from} ${type.replace("_", " ")}s`, yard, yard, moved);
+  void events;
 }
 
 type PurgeSpec = Extract<Effect, { leaders_purged: unknown }>["leaders_purged"];
@@ -549,6 +588,14 @@ export function processEvents(state: GameState, events: SimEvent[], newDay: bool
     }
   }
   if (!newDay) return;
+  // En befriad huvudstad: regeringen flyttar tillbaka.
+  for (const n of Object.values(state.nations)) {
+    if (n.homeCapital && state.provinces[n.homeCapital]?.controller === n.tag) {
+      events.push({ type: "capitalMoved", nation: n.tag, from: n.capital ?? "", to: n.homeCapital });
+      n.capital = n.homeCapital;
+      delete n.homeCapital;
+    }
+  }
   // Platshållarna räknas en gång per nation och dag, och bara när ett lägesevent behöver dem.
   const binds = new Map<NationTag, Record<string, NationTag>>();
   const bindFor = (n: NationTag) => {

@@ -62,6 +62,11 @@ export function describeEffect(state: GameState, e: Effect): string | null {
   }
   if ("separate_peace" in e) return `${n(e.separate_peace.nation)} makes a separate peace with ${n(e.separate_peace.with)} and its allies${e.separate_peace.cede ? ", giving up the land they hold" : ""}, and leaves its faction`;
   if ("switch_side" in e) return `${n(e.switch_side.nation)} changes sides`;
+  if ("embargo" in e) return `${n(e.embargo.from)} stops ${e.embargo.resources ? e.embargo.resources.join(" and ") : "all"} trade with ${n(e.embargo.to)}`;
+  if ("end_embargo" in e) return `${n(e.end_embargo.from)} lifts its embargo on ${n(e.end_embargo.to)}`;
+  if ("lend_lease" in e) return e.lend_lease.share > 0 ? `Lend-Lease: ${Math.round(e.lend_lease.share * 100)}% of ${n(e.lend_lease.from)}'s industry goes to ${n(e.lend_lease.to)} while a trade route is open` : `Lend-Lease from ${n(e.lend_lease.from)} to ${n(e.lend_lease.to)} ends`;
+  if ("transfer_ships" in e) return `${n(e.transfer_ships.from)} hands over ${e.transfer_ships.count} ${e.transfer_ships.type.replace("_", " ")} flotillas to ${n(e.transfer_ships.to)}`;
+  if ("make_puppet" in e) return `${n(e.make_puppet.nation)} becomes a puppet of ${n(e.make_puppet.master)}`;
   if ("move_capital" in e) return `${n(e.move_capital.nation)} moves its capital`;
   if ("queue_units" in e) return `${n(e.queue_units.nation)} orders ${e.queue_units.count} ${e.queue_units.type} divisions (paid with industry and manpower)`;
   if ("exile" in e) return `A government in exile: ${n(e.exile.host)} takes over ${n(e.exile.nation)}'s troops on its side's soil, its fleets abroad and ${Math.round(e.exile.share * 100)}% of its manpower`;

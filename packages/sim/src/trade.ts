@@ -25,6 +25,11 @@ import { techFactor } from "./research.js";
 import type { GameState, NationTag, Resource, Trade } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
+/** Har `from` stoppat handeln med `to` för råvaran (events: embargo)? */
+export function embargoed(state: GameState, from: NationTag, to: NationTag, r: Resource): boolean {
+  return !!state.embargoes?.some((e) => e.from === from && e.to === to && (!e.resources || e.resources.includes(r)));
+}
+
 /** Pris i IC per enhet och dag. */
 export const TRADE_PRICE: Record<Resource, number> = { coal: 0.05, ore: 0.08, oil: 0.3, rare: 0.4, food: 0.1 };
 /** AI-exportörer behåller så här många dagars förbrukning i lager innan de säljer. */
@@ -179,6 +184,7 @@ export function proposeTrade(
   if (!(amount >= MIN_TRADE)) return `The smallest trade is ${MIN_TRADE} per day`;
   if (state.humanNations.includes(partner)) return "Propose trades with other players through diplomacy";
   const exporter = buy ? partner : from, importer = buy ? from : partner;
+  if (embargoed(state, exporter, importer, resource)) return `${state.nations[exporter]?.name ?? exporter} has placed an embargo on ${state.nations[importer]?.name ?? importer}`;
   if (!tradeRoute(state, exporter, importer)) return "There is no trade route (war or blockade)";
   const name = state.nations[partner]!.name;
   if (buy) {
@@ -256,6 +262,7 @@ export function cancelTrade(state: GameState, tag: NationTag, id: string, events
  */
 export function runTrade(state: GameState, events: SimEvent[]): Map<NationTag, number> {
   const icDelta = new Map<NationTag, number>();
+  runLendLease(state, icDelta);
   if (!state.trades?.length) return icDelta;
   const routes = new Map<string, "sea" | "land" | null>();
   const ctx = routeContext(state);
@@ -267,9 +274,9 @@ export function runTrade(state: GameState, events: SimEvent[]): Map<NationTag, n
         state.capitulated.includes(t.exporter) || state.capitulated.includes(t.importer) ? null : tradeRoute(state, t.exporter, t.importer, ctx),
       );
     }
-    if (!routes.get(key)) {
+    if (!routes.get(key) || embargoed(state, t.exporter, t.importer, t.resource)) {
       state.trades = state.trades.filter((x) => x !== t);
-      events.push({ type: "tradeEnded", trade: t, reason: atWar(state, t.exporter, t.importer) ? "war" : "route" });
+      events.push({ type: "tradeEnded", trade: t, reason: atWar(state, t.exporter, t.importer) ? "war" : routes.get(key) ? "embargo" : "route" });
       continue;
     }
     const from = state.economy?.[t.exporter]?.stock;
@@ -299,6 +306,24 @@ export function runTrade(state: GameState, events: SimEvent[]): Map<NationTag, n
     }
   }
   return icDelta;
+}
+
+/**
+ * Lån och arrende: givaren lämnar en andel av sin IC (gårdagens) till mottagaren varje dag, om en
+ * handelsväg finns. Över havet sänker rädare en del, som för handeln.
+ */
+function runLendLease(state: GameState, icDelta: Map<NationTag, number>) {
+  for (const ll of state.lendLease ?? []) {
+    if (state.capitulated.includes(ll.from) || state.capitulated.includes(ll.to)) { ll.delivered = 0; continue; }
+    const route = tradeRoute(state, ll.from, ll.to);
+    if (!route) { ll.delivered = 0; continue; }
+    const sent = (state.economy?.[ll.from]?.ic ?? 0) * ll.share;
+    const lost = route === "sea" ? routeLoss(state, seaRoute(state, ll.from, ll.to) ?? [], ll.to) : 0;
+    const got = sent * (1 - lost);
+    icDelta.set(ll.from, (icDelta.get(ll.from) ?? 0) - sent);
+    icDelta.set(ll.to, (icDelta.get(ll.to) ?? 0) + got);
+    ll.delivered = Math.round(got * 10) / 10;
+  }
 }
 
 /** AI-nationernas handel: köp det som saknas, säg upp det som inte behövs. */
@@ -352,7 +377,7 @@ export function runAITrade(state: GameState, events: SimEvent[]) {
         .sort((x, y) => y.spare - x.spare || (x.s < y.s ? -1 : 1));
       for (const { s, spare } of sellers) {
         if (missing < MIN_TRADE) break;
-        if (!tradeRoute(state, s, tag, ctx)) continue;
+        if (embargoed(state, s, tag, r) || !tradeRoute(state, s, tag, ctx)) continue;
         const amount = Math.min(missing, spare);
         addTrade(state, s, tag, r, amount, events);
         missing -= amount;
@@ -386,6 +411,7 @@ export function playerTradeBlocker(state: GameState, from: NationTag, partner: N
   if (!(amount >= MIN_TRADE)) return `The smallest trade is ${MIN_TRADE} per day`;
   if (!(price >= 0) || price > 1000) return "Invalid price";
   const exporter = buy ? partner : from, importer = buy ? from : partner;
+  if (embargoed(state, exporter, importer, resource)) return `${state.nations[exporter]?.name ?? exporter} has placed an embargo on ${state.nations[importer]?.name ?? importer}`;
   if (!tradeRoute(state, exporter, importer)) return "There is no trade route (war or blockade)";
   return null;
 }

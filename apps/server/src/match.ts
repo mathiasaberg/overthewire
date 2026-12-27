@@ -42,6 +42,7 @@ export class Match {
   private sentPending = "";
   private sentCrises = "";
   private sentModifiers = "";
+  private sentDealings = "";
   private sentPolicies = "";
   /** Befälhavarnas föränderliga värden (erfarenhet, skicklighet, grad, avsättning) per id. */
   private sentLeaders = new Map<string, string>();
@@ -263,6 +264,12 @@ export class Match {
       }
     }
     // Eventens modifierare och reglagen (events kan flytta dem).
+    const dealings = JSON.stringify([this.state.embargoes ?? [], this.state.lendLease ?? []]);
+    if (dealings !== this.sentDealings) {
+      patch.embargoes = this.state.embargoes ?? [];
+      patch.lendLease = this.state.lendLease ?? [];
+      this.sentDealings = dealings;
+    }
     const mods = JSON.stringify(this.state.modifiers ?? []);
     if (mods !== this.sentModifiers) {
       patch.modifiers = this.state.modifiers ?? [];

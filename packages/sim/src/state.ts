@@ -83,6 +83,8 @@ export interface Province {
 export interface Nation {
   tag: NationTag;
   name: string;
+  /** Den egentliga huvudstaden medan regeringen sitter någon annanstans (events: move_capital). */
+  homeCapital?: ProvinceId;
   /** Färg som hex, t.ex. "#6b6b6b". */
   color: string;
   /** Visas som spelbar i lobbyn. */
@@ -584,6 +586,14 @@ export type Effect =
   | { queue_units: { nation: NationTag; type: string; count: number } }
   /** Exilregering: `host` får en andel av nationens arbetskraft och flottor och dess förband i värdens land. */
   | { exile: { nation: NationTag; host: NationTag; share: number } }
+  /** Handelsstopp från `from` till `to` (alla råvaror om resources saknas). */
+  | { embargo: { from: NationTag; to: NationTag; resources?: Resource[] } }
+  | { end_embargo: { from: NationTag; to: NationTag } }
+  /** Lån och arrende: en andel av givarens IC går till mottagaren så länge en handelsväg finns. */
+  | { lend_lease: { from: NationTag; to: NationTag; share: number } }
+  /** Fartyg av en typ (t.ex. 50 jagare) går från en nation till en annan som en ny flotta. */
+  | { transfer_ships: { from: NationTag; to: NationTag; type: string; count: number } }
+  | { make_puppet: { nation: NationTag; master: NationTag } }
   | { sea_redeploy: { nation: NationTag; divisions: number; days: number } }
   | { modifier: { nation: NationTag; key: ModifierKey; amount: number; days: number; fade?: boolean; name: string } }
   | { grant_access: { guest: NationTag; host: NationTag } }
@@ -1236,6 +1246,10 @@ export interface GameState {
   firedEvents: Record<string, number>;
   /** Valet i varje avgjort event: "eventId:nation" → alternativ (villkoret event_option). */
   eventChoices?: Record<string, string>;
+  /** Handelsstopp (trade.ts). */
+  embargoes?: { from: NationTag; to: NationTag; resources?: Resource[] }[];
+  /** Lån och arrende (trade.ts): andel av givarens IC per dag. */
+  lendLease?: { from: NationTag; to: NationTag; share: number; delivered?: number }[];
   /** Arméer som kapitulerat i en ficka: nation → ticks (command.ts; villkoret army_surrendered). */
   surrenders?: Record<NationTag, number[]>;
   /** Upprustning i fred för AI med historisk AI (rearmament.ts): mål per nation. */

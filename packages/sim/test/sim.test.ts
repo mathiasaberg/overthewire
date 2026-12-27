@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { modifierFactor } from "../src/modifiers.js";
 import { addWar } from "../src/diplomacy.js";
 import { emptyEconomy } from "../src/production.js";
-import { bindText, EVENT_DEADLINE_HOURS, optionsFor, purgeLeaders } from "../src/events.js";
+import { bindText, EVENT_DEADLINE_HOURS, optionsFor, processEvents, purgeLeaders } from "../src/events.js";
+import { embargoed, proposeTrade, runTrade } from "../src/trade.js";
 import { rearmamentDivisions } from "../src/rearmament.js";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
 import { signPeace } from "../src/peace.js";
@@ -3623,3 +3624,34 @@ describe("lägesevents: platshållare, AI-val, separatfred, sidbyte och ny huvud
     expect(day({ at_war_days: { a: "POL", b: "GER", days: 10 } })).toBe(true);
   });
 });
+
+describe("neutralitetsåren: handelsstopp, lån och arrende, fartyg och lydstater via events", () => {
+  it("handelsstopp bryter avtal och stoppar nya; lån och arrende flyttar IC längs handelsvägen", () => {
+    const s = makeState();
+    s.humanNations = [];
+    s.economy.GER = { ...emptyEconomy(), ic: 100, stock: { oil: 100 } };
+    s.economy.SWE = { ...emptyEconomy(), ic: 20, stock: {} };
+    s.trades = [{ id: "t1", exporter: "GER", importer: "SWE", resource: "oil", amount: 1, price: 0.3, since: 0 }];
+    applyEffectsForTest(s, [{ embargo: { from: "GER", to: "SWE", resources: ["oil"] } }, { lend_lease: { from: "GER", to: "SWE", share: 0.1 } }]);
+    expect(embargoed(s, "GER", "SWE", "oil")).toBe(true);
+    expect(embargoed(s, "GER", "SWE", "coal")).toBe(false);
+    const ev: SimEvent[] = [];
+    const delta = runTrade(s, ev);
+    expect(s.trades).toHaveLength(0);
+    expect(ev.some((e) => e.type === "tradeEnded" && e.reason === "embargo")).toBe(true);
+    expect(delta.get("GER")).toBeCloseTo(-10);
+    expect(delta.get("SWE")).toBeCloseTo(10);
+    expect(proposeTrade(s, "SWE", "GER", "oil", 1, true, [])).toMatch(/embargo/);
+    applyEffectsForTest(s, [{ end_embargo: { from: "GER", to: "SWE" } }]);
+    expect(embargoed(s, "GER", "SWE", "oil")).toBe(false);
+  });
+});
+
+function applyEffectsForTest(s: GameState, effects: unknown[]) {
+  s.events = [{ id: `fx${s.tick}`, title: "", description: "", fire_for: ["GER"], mean_time_to_happen_days: 0, trigger: { date_after: "1900-01-01" } as Condition, options: [{ id: "a", text: "", ai_weight: 1, historical: true, effects: effects as Effect[] }] }];
+  s.humanNations = s.humanNations.filter((t) => t !== "GER");
+  s.settings = { historicalAI: true };
+  const ev: SimEvent[] = [];
+  processEvents(s, ev, true);
+  s.tick++;
+}

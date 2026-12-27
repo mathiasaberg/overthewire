@@ -222,6 +222,12 @@
   trigger:
     all:
       - date_after: 1940-06-14
+      # Lägesvillkor: väst är upptaget eller har fallit.
+      - any:
+          - capital_lost: { nation: FRA }
+          - capitulated: { nation: FRA }
+          - territory_below: { nation: FRA, share: 0.9 }
+          - at_war_days: { a: GER, b: FRA, days: 270 }
       - not: { at_war: { a: SOV, b: LIT } }
       - not: { at_war: { a: SOV, b: LAT } }
       - not: { at_war: { a: SOV, b: EST } }
@@ -308,13 +314,17 @@
 - id: italy_enters_war
   title: Italy Enters the War
   description: >
-    With France collapsing, Mussolini announces from the balcony of the Palazzo
+    With France collapsing, Mussolini can announce from the balcony of the Palazzo
     Venezia that Italy is at war with Britain and France.
   fire_for: [ITA]
   trigger:
     all:
       - date_after: 1940-06-10
       - at_war: { a: GER, b: FRA }
+      # Lägesvillkor (design-events § 6): Frankrike håller på att falla.
+      - any:
+          - capital_lost: { nation: FRA }
+          - territory_below: { nation: FRA, share: 0.8 }
       - not: { flag: italy_war_decided }
   mean_time_to_happen_days: 0
   options:
@@ -646,11 +656,15 @@
       effects:
         - add_neutrality: { nation: USA, amount: -20 }
         - policy: { nation: USA, slider: interventionism, amount: -2 }
+        - lend_lease: { from: USA, to: ENG, share: 0.08 }
+        - relations: { a: USA, b: GER, amount: -30 }
         - set_flag: lend_lease_decided
     - id: isolation
       text: "Keep America out of it"
       ai_weight: 10
       effects:
+        - relations: { a: USA, b: ENG, amount: -30 }
+        - add_neutrality: { nation: USA, amount: 10 }
         - set_flag: lend_lease_decided
 
 - id: barbarossa
@@ -663,6 +677,12 @@
     all:
       - date_after: 1941-06-22
       - not: { at_war: { a: GER, b: SOV } }
+      # Lägesvillkor: inte så länge Frankrike fortfarande slåss.
+      - any:
+          - not: { at_war: { a: GER, b: FRA } }
+          - capital_lost: { nation: FRA }
+          - capitulated: { nation: FRA }
+          - event_option: { event: armistice_government, option: armistice, nation: FRA }
       - not: { flag: barbarossa_decided }
   mean_time_to_happen_days: 0
   options:
@@ -811,6 +831,9 @@
     all:
       - date_after: 1941-12-07
       - not: { at_war: { a: JAP, b: USA } }
+      # Lägesvillkor: Japan valde söderut och USA stoppade oljan.
+      - flag: strike_south
+      - event_option: { event: oil_embargo, option: embargo, nation: USA }
       - not: { flag: pearl_harbor_decided }
   mean_time_to_happen_days: 0
   options:
@@ -896,6 +919,7 @@
     all:
       - date_after: 1941-04-13
       - not: { at_war: { a: JAP, b: SOV } }
+      - not: { flag: strike_north }
       - not: { flag: soviet_japanese_pact_decided }
   mean_time_to_happen_days: 0
   options:
@@ -962,6 +986,9 @@
     all:
       - date_after: 1942-11-08
       - at_war: { a: ENG, b: GER }
+      # Lägesvillkor: USA är med och kriget går inte för dåligt.
+      - at_war: { a: USA, b: GER }
+      - not: { war_score: { a: ENG, b: GER, below: -30 } }
       - not: { flag: allied_offensive_decided }
   mean_time_to_happen_days: 0
   options:
@@ -976,3 +1003,488 @@
         - allow_offensive: { nation: HOL, against: GER }
         - allow_offensive: { nation: LUX, against: GER }
         - set_flag: allied_offensive_decided
+
+# ---------------------------------------------------------------- Neutralitetsåren 1939–41
+# (plan/design-events.md § 4 A.) Datum där världen ännu liknar den historiska, men med
+# lägesvillkor: "Frankrike har fallit" = huvudstaden förlorad, kapitulation eller vapenstillestånd.
+# Vägval: båda valen kostar (§ 9.6).
+
+- id: cash_and_carry
+  title: Cash and Carry
+  description: >
+    The Neutrality Acts forbid American arms sales to nations at war. The President asks Congress to
+    let Britain and France buy for cash and carry the goods home in their own ships.
+  fire_for: [USA]
+  trigger:
+    all:
+      - date_after: 1939-11-04
+      - at_war: { a: ENG, b: GER }
+      - not: { at_war_any: { nation: USA } }
+  mean_time_to_happen_days: 0
+  options:
+    - id: cash
+      text: "Cash and carry"
+      historical: true
+      ai_weight: 85
+      effects:
+        - relations: { a: USA, b: ENG, amount: 20 }
+        - relations: { a: USA, b: FRA, amount: 20 }
+        - relations: { a: USA, b: GER, amount: -20 }
+        - add_neutrality: { nation: USA, amount: -5 }
+    - id: strict
+      text: "Strict neutrality – no trade with the belligerents"
+      ai_weight: 15
+      effects:
+        - embargo: { from: USA, to: ENG }
+        - embargo: { from: USA, to: FRA }
+        - embargo: { from: USA, to: GER }
+        - add_neutrality: { nation: USA, amount: 10 }
+        - add_dissent: { nation: USA, amount: -3 }
+
+- id: neutrality_patrol
+  title: The Neutrality Patrol
+  description: >
+    German submarines are sinking ships in the western Atlantic. The US Navy could patrol the
+    hemisphere's waters and report every belligerent warship it sees – to London.
+  fire_for: [USA]
+  trigger:
+    all:
+      - date_after: 1939-10-03
+      - at_war: { a: ENG, b: GER }
+      - not: { at_war_any: { nation: USA } }
+  mean_time_to_happen_days: 0
+  options:
+    - id: patrol
+      text: "Patrol the western Atlantic"
+      historical: true
+      ai_weight: 85
+      effects:
+        - add_neutrality: { nation: USA, amount: -5 }
+        - relations: { a: USA, b: GER, amount: -10 }
+        - relations: { a: USA, b: ENG, amount: 10 }
+    - id: home
+      text: "Keep the fleet in home waters"
+      ai_weight: 15
+      effects:
+        - relations: { a: USA, b: ENG, amount: -10 }
+        - add_dissent: { nation: USA, amount: -2 }
+
+- id: destroyers_for_bases
+  title: Destroyers for Bases
+  description: >
+    France has fallen and Britain fights on alone, short of escorts. Churchill asks for fifty old
+    American destroyers; in return the United States would get bases from Newfoundland to the
+    Caribbean.
+  fire_for: [USA]
+  trigger:
+    all:
+      - date_after: 1940-09-02
+      - at_war: { a: ENG, b: GER }
+      - not: { at_war_any: { nation: USA } }
+      - any:
+          - capital_lost: { nation: FRA }
+          - capitulated: { nation: FRA }
+          - event_option: { event: armistice_government, option: armistice, nation: FRA }
+  mean_time_to_happen_days: 0
+  options:
+    - id: accept
+      text: "Fifty destroyers for the bases"
+      historical: true
+      ai_weight: 85
+      effects:
+        - transfer_ships: { from: USA, to: ENG, type: destroyer, count: 4 }
+        - grant_access: { guest: USA, host: ENG }
+        - add_neutrality: { nation: USA, amount: -10 }
+        - relations: { a: USA, b: GER, amount: -20 }
+        - relations: { a: USA, b: ENG, amount: 20 }
+    - id: decline
+      text: "The Navy needs its ships"
+      ai_weight: 15
+      effects:
+        - relations: { a: USA, b: ENG, amount: -20 }
+
+- id: lend_lease_soviet
+  title: Lend-Lease to the Soviet Union
+  description: >
+    The Soviet Union is fighting for its life against Germany. Lend-Lease could be extended to Moscow
+    – trucks, locomotives, aluminium and food by the Arctic convoys and through Persia.
+  fire_for: [USA]
+  trigger:
+    all:
+      - date_after: 1941-10-01
+      - event_option: { event: lend_lease, option: pass, nation: USA }
+      - at_war: { a: SOV, b: GER }
+  mean_time_to_happen_days: 0
+  options:
+    - id: extend
+      text: "Extend Lend-Lease to the Soviet Union"
+      historical: true
+      ai_weight: 85
+      effects:
+        - lend_lease: { from: USA, to: SOV, share: 0.05 }
+        - relations: { a: USA, b: SOV, amount: 40 }
+        - add_dissent: { nation: USA, amount: 3 }
+    - id: britain_only
+      text: "Britain first"
+      ai_weight: 15
+      effects:
+        - relations: { a: USA, b: SOV, amount: -20 }
+        - relations: { a: USA, b: ENG, amount: 10 }
+
+- id: molotov_visit
+  title: The Molotov Visit
+  description: >
+    Molotov is in Berlin. Ribbentrop proposes that the Soviet Union join the Tripartite Pact and
+    turn south towards the Persian Gulf and India. Moscow's price would be Finland, Bulgaria and the
+    Straits.
+  fire_for: [SOV]
+  trigger:
+    all:
+      - date_after: 1940-11-12
+      - not: { at_war: { a: SOV, b: GER } }
+      - in_faction: { nation: GER, faction: axis }
+      - not: { in_faction: { nation: SOV, faction: axis } }
+  mean_time_to_happen_days: 0
+  options:
+    - id: decline
+      text: "Ask too much and keep a free hand"
+      historical: true
+      ai_weight: 85
+      effects:
+        - relations: { a: SOV, b: GER, amount: -15 }
+    - id: join
+      text: "Join the Tripartite Pact"
+      ai_weight: 15
+      effects:
+        - join_faction: { nation: SOV, faction: axis }
+        - relations: { a: SOV, b: ENG, amount: -60 }
+        - relations: { a: SOV, b: USA, amount: -40 }
+        - add_dissent: { nation: SOV, amount: 5 }
+
+- id: strike_north_or_south
+  title: Strike North or South?
+  description: >
+    The war in China drags on. The Army looks north to the Soviet Far East, the Navy south to the oil
+    of the Dutch East Indies and the rubber of Malaya. Tokyo must choose.
+  fire_for: [JAP]
+  trigger:
+    all:
+      - date_after: 1940-07-01
+      - not: { at_war: { a: JAP, b: SOV } }
+      - not: { at_war: { a: JAP, b: USA } }
+      - not: { flag: strike_north }
+      - not: { flag: strike_south }
+  mean_time_to_happen_days: 0
+  options:
+    - id: south
+      text: "Southward – to the oil"
+      historical: true
+      ai_weight: 75
+      effects:
+        - set_flag: strike_south
+        - relations: { a: JAP, b: USA, amount: -10 }
+        - relations: { a: JAP, b: ENG, amount: -10 }
+    - id: north
+      text: "Northward – against the Soviet Union"
+      ai_weight: 25
+      effects:
+        - set_flag: strike_north
+        - casus_belli: { nation: JAP, against: SOV }
+        - relations: { a: JAP, b: SOV, amount: -50 }
+        - relations: { a: JAP, b: GER, amount: 20 }
+
+- id: occupation_of_indochina
+  title: The Occupation of Indochina
+  description: >
+    France can no longer defend its Asian colonies. Japan can demand bases and the right to station
+    troops in Indochina – cutting China's supply route from Haiphong.
+  fire_for: [JAP]
+  trigger:
+    all:
+      - date_after: 1940-09-22
+      - controls_count: { nation: FRA, provinces: [hanoi, viet_tri, lao_chi, yen_bai, dong_hoi, vinh, hue, quang_ngai, qui_nhon, saigon, phnom_penh, battambang, kampong_cham, vientiane, louangphrabang, pakxe], min: 1 }
+      - not: { at_war: { a: JAP, b: FRA } }
+      - any:
+          - capital_lost: { nation: FRA }
+          - event_option: { event: armistice_government, option: armistice, nation: FRA }
+  mean_time_to_happen_days: 0
+  options:
+    - id: occupy
+      text: "Demand the bases"
+      historical: true
+      ai_weight: 85
+      effects:
+        - transfer_provinces: { provinces: [hanoi, viet_tri, lao_chi, yen_bai, dong_hoi, vinh, hue, quang_ngai, qui_nhon, saigon, phnom_penh, battambang, kampong_cham, vientiane, louangphrabang, pakxe], to: JAP }
+        - relations: { a: JAP, b: USA, amount: -30 }
+        - relations: { a: JAP, b: FRA, amount: -40 }
+    - id: refrain
+      text: "Leave Indochina to the French"
+      ai_weight: 15
+      effects:
+        - relations: { a: JAP, b: USA, amount: 10 }
+        - add_dissent: { nation: JAP, amount: 5 }
+
+- id: oil_embargo
+  title: The Oil Embargo
+  description: >
+    Japanese troops are in Indochina. Washington can freeze Japanese assets and stop the oil – Japan
+    imports most of its fuel from America – knowing that Tokyo may then decide to take the oil of
+    the Indies by force.
+  fire_for: [USA]
+  trigger:
+    all:
+      - controls_count: { nation: JAP, provinces: [hanoi, viet_tri, lao_chi, yen_bai, dong_hoi, vinh, hue, quang_ngai, qui_nhon, saigon, phnom_penh, battambang, kampong_cham, vientiane, louangphrabang, pakxe], min: 1 }
+      - not: { at_war: { a: USA, b: JAP } }
+  mean_time_to_happen_days: 60
+  options:
+    - id: embargo
+      text: "Freeze the assets and stop the oil"
+      historical: true
+      ai_weight: 85
+      effects:
+        - embargo: { from: USA, to: JAP, resources: [oil, rare] }
+        - embargo: { from: HOL, to: JAP, resources: [oil] }
+        - casus_belli: { nation: JAP, against: USA }
+        - relations: { a: USA, b: JAP, amount: -50 }
+    - id: trade
+      text: "Keep trading – avoid a war in the Pacific"
+      ai_weight: 15
+      effects:
+        - relations: { a: USA, b: JAP, amount: 20 }
+        - relations: { a: USA, b: ENG, amount: -15 }
+        - relations: { a: USA, b: CHI, amount: -30 }
+
+- id: hendaye_meeting
+  title: The Meeting at Hendaye
+  description: >
+    Hitler meets Franco at the French border and asks Spain to enter the war and take Gibraltar. Spain
+    is exhausted after the civil war, but the Mediterranean is within reach.
+  fire_for: [SPA]
+  trigger:
+    all:
+      - date_after: 1940-10-23
+      - at_peace: { nation: SPA }
+      - at_war: { a: GER, b: ENG }
+      - any:
+          - capital_lost: { nation: FRA }
+          - capitulated: { nation: FRA }
+          - event_option: { event: armistice_government, option: armistice, nation: FRA }
+  mean_time_to_happen_days: 0
+  options:
+    - id: stay_out
+      text: "Demand too much – and stay out"
+      historical: true
+      ai_weight: 85
+      effects:
+        - relations: { a: SPA, b: GER, amount: -10 }
+        - relations: { a: SPA, b: ENG, amount: 10 }
+    - id: join
+      text: "Join the Axis and take Gibraltar"
+      ai_weight: 15
+      effects:
+        - join_faction: { nation: SPA, faction: axis }
+        - declare_war: { attacker: SPA, defender: ENG }
+        - add_dissent: { nation: SPA, amount: 15 }
+        - modifier: { nation: SPA, key: industry, amount: -0.1, days: 365, name: A country still in ruins }
+
+- id: blue_division
+  title: The Blue Division
+  description: >
+    Germany has attacked the Soviet Union. In Madrid the Falange calls for volunteers to fight
+    Bolshevism – without Spain entering the war.
+  fire_for: [SPA]
+  trigger:
+    all:
+      - date_after: 1941-06-24
+      - at_war: { a: GER, b: SOV }
+      - at_peace: { nation: SPA }
+  mean_time_to_happen_days: 3
+  options:
+    - id: send
+      text: "Send the Blue Division"
+      historical: true
+      ai_weight: 85
+      effects:
+        - expeditionary: { from: SPA, to: GER, divisions: 1, types: [infantry] }
+        - relations: { a: SPA, b: SOV, amount: -50 }
+        - relations: { a: SPA, b: GER, amount: 30 }
+        - relations: { a: SPA, b: ENG, amount: -10 }
+    - id: refrain
+      text: "Keep Spain's sons at home"
+      ai_weight: 15
+      effects:
+        - relations: { a: SPA, b: GER, amount: -20 }
+
+- id: transit_through_sweden
+  title: Transit through Sweden
+  description: >
+    Norway is in German hands. Berlin demands that German soldiers on leave and their equipment may
+    travel by Swedish railways between Germany and Norway.
+  fire_for: [SWE]
+  trigger:
+    all:
+      - date_after: 1940-06-18
+      - at_peace: { nation: SWE }
+      - any:
+          - capital_lost: { nation: NOR }
+          - capitulated: { nation: NOR }
+      - not: { at_war: { a: GER, b: SWE } }
+  mean_time_to_happen_days: 0
+  options:
+    - id: allow
+      text: "Allow the transit traffic"
+      historical: true
+      ai_weight: 85
+      effects:
+        - grant_access: { guest: GER, host: SWE }
+        - relations: { a: SWE, b: GER, amount: 20 }
+        - relations: { a: SWE, b: ENG, amount: -20 }
+        - add_dissent: { nation: SWE, amount: 3 }
+    - id: refuse
+      text: "Refuse"
+      ai_weight: 15
+      effects:
+        - casus_belli: { nation: GER, against: SWE }
+        - relations: { a: SWE, b: GER, amount: -40 }
+
+- id: occupation_of_iceland
+  title: The Occupation of Iceland
+  description: >
+    Denmark is occupied, and Iceland – Danish crown territory – lies unguarded astride the North
+    Atlantic convoy routes.
+  fire_for: [ENG]
+  trigger:
+    all:
+      - date_after: 1940-05-10
+      - at_war: { a: ENG, b: GER }
+      - exists: { nation: ICL }
+      - at_peace: { nation: ICL }
+      - any:
+          - capital_lost: { nation: DEN }
+          - capitulated: { nation: DEN }
+  mean_time_to_happen_days: 0
+  options:
+    - id: occupy
+      text: "Occupy Iceland"
+      historical: true
+      ai_weight: 85
+      effects:
+        - make_puppet: { nation: ICL, master: ENG }
+        - relations: { a: ENG, b: ICL, amount: -30 }
+    - id: refrain
+      text: "Respect Icelandic neutrality"
+      ai_weight: 15
+      effects:
+        - relations: { a: ENG, b: ICL, amount: 20 }
+        - add_dissent: { nation: ENG, amount: 2 }
+
+- id: yugoslavia_joins_axis
+  title: Yugoslavia and the Tripartite Pact
+  description: >
+    Hungary, Romania and Bulgaria have joined the Axis; Yugoslavia is surrounded. Prince Paul is
+    summoned to Berchtesgaden and offered Salonika for signing.
+  fire_for: [YUG]
+  trigger:
+    all:
+      - date_after: 1941-03-25
+      - at_peace: { nation: YUG }
+      - in_faction: { nation: BUL, faction: axis }
+      - not: { in_any_faction: { nation: YUG } }
+  mean_time_to_happen_days: 0
+  options:
+    - id: join
+      text: "Sign the pact"
+      historical: true
+      ai_weight: 80
+      effects:
+        - join_faction: { nation: YUG, faction: axis }
+        - add_dissent: { nation: YUG, amount: 20 }
+    - id: refuse
+      text: "Refuse"
+      ai_weight: 20
+      effects:
+        - relations: { a: YUG, b: GER, amount: -40 }
+        - casus_belli: { nation: GER, against: YUG }
+
+- id: yugoslav_coup
+  title: The Belgrade Coup
+  description: >
+    Crowds in Belgrade shout "Better war than the pact!" Officers of the air force have deposed the
+    regent's government. The new government can leave the Axis – and face Germany.
+  fire_for: [YUG]
+  trigger:
+    all:
+      - event_option: { event: yugoslavia_joins_axis, option: join, nation: YUG }
+      - in_faction: { nation: YUG, faction: axis }
+      - dissent_above: { nation: YUG, value: 15 }
+  mean_time_to_happen_days: 2
+  options:
+    - id: coup
+      text: "Better war than the pact"
+      historical: true
+      ai_weight: 70
+      effects:
+        - leave_faction: { nation: YUG }
+        - casus_belli: { nation: GER, against: YUG }
+        - add_dissent: { nation: YUG, amount: -20 }
+    - id: suppress
+      text: "Suppress the coup"
+      ai_weight: 30
+      effects:
+        - add_dissent: { nation: YUG, amount: 10 }
+        - modifier: { nation: YUG, key: landCombat, amount: -0.1, days: 365, name: A divided army }
+
+- id: directive_25
+  title: Directive 25
+  description: >
+    Yugoslavia has left the pact. Hitler orders that the country be destroyed "militarily and as a
+    nation" – the Balkans must be secure before the war in the East.
+  fire_for: [GER]
+  trigger:
+    all:
+      - event_option: { event: yugoslav_coup, option: coup, nation: YUG }
+      - not: { at_war: { a: GER, b: YUG } }
+  mean_time_to_happen_days: 7
+  options:
+    - id: invade
+      text: "Invade Yugoslavia"
+      historical: true
+      ai_weight: 85
+      effects:
+        - declare_war: { attacker: GER, defender: YUG }
+    - id: ignore
+      text: "Leave the Balkans for later"
+      ai_weight: 15
+      effects:
+        - add_dissent: { nation: GER, amount: 3 }
+        - relations: { a: GER, b: YUG, amount: -30 }
+
+- id: anglo_soviet_iran
+  title: The Anglo-Soviet Invasion of Iran
+  description: >
+    Reza Shah's Iran is neutral but friendly to Germany, and its railway is the safest route for
+    supplies to the Soviet Union. London and Moscow can occupy the country together.
+  fire_for: [ENG]
+  trigger:
+    all:
+      - date_after: 1941-08-25
+      - at_war: { a: ENG, b: GER }
+      - at_war: { a: SOV, b: GER }
+      - exists: { nation: PER }
+      - at_peace: { nation: PER }
+  mean_time_to_happen_days: 0
+  options:
+    - id: invade
+      text: "Occupy Iran"
+      historical: true
+      ai_weight: 85
+      effects:
+        - make_puppet: { nation: PER, master: ENG }
+        - grant_access: { guest: SOV, host: PER }
+        - relations: { a: ENG, b: PER, amount: -50 }
+        - relations: { a: SOV, b: PER, amount: -50 }
+    - id: refrain
+      text: "Respect Iranian neutrality"
+      ai_weight: 15
+      effects:
+        - relations: { a: ENG, b: SOV, amount: -20 }
