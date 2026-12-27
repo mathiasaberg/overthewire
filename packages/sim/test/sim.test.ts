@@ -11,7 +11,7 @@ import { daylight, NIGHT_LAND_ATTACK, nightAttackFactor } from "../src/daylight.
 import { raiseLocation } from "../src/production.js";
 import { computeSupply } from "../src/supply.js";
 import { gaugeMismatch, LOAD_HOURS, railCapacity, railUsed, REGAUGE_DAYS, runRailways, runRegauging } from "../src/railway.js";
-import { DISMANTLE_DAYS, evacuationBlocker, RESTART_DAYS, runEvacuations, TRANSIT_LOSS } from "../src/evacuation.js";
+import { DISMANTLE_DAYS, evacuationBlocker, evacuationReadiness, RESTART_DAYS, runEvacuations } from "../src/evacuation.js";
 import { dailyCooperation, militaryAI } from "../src/cooperation.js";
 import { economyView, initPublicBuildings, knownBuildingsAt, rememberBuildings, researchView } from "../src/intel.js";
 import { hasAccess } from "../src/diplomacy.js";
@@ -2816,31 +2816,51 @@ describe("logistik: strategisk omgruppering, spårvidd och evakuering", () => {
     expect(s.regauge!.y!.progress).toBeCloseTo(1 / REGAUGE_DAYS);
   });
 
+  it("evakuering: beredskapen följer planekonomi, auktoritärt styre och missnöje", () => {
+    const s = makeState();
+    s.provinces.a!.industry = 5.5;
+    expect(evacuationBlocker(s, "GER", "a", "c")).toMatch(/planned economy/); // inga reglage alls
+    s.policies = {
+      GER: { democratic: 5, political_left: -5, hawk_dove: 0, interventionism: 0, free_market: 5, standing_army: 0 },
+      SWE: { democratic: -4, political_left: 0, hawk_dove: 0, interventionism: 0, free_market: -2, standing_army: 0 },
+    };
+    const sov = evacuationReadiness(s, "GER");
+    expect(sov.possible).toBe(true);
+    expect(sov.speed).toBeGreaterThan(1.3);
+    expect(evacuationReadiness(s, "SWE").possible).toBe(false);
+    s.economy.GER = { ...emptyEconomy(), dissent: 50 };
+    expect(evacuationReadiness(s, "GER").possible).toBe(false); // greppet har släppt
+    s.economy.GER.dissent = 0;
+    s.nations.GER!.evacuationSpeed = 1.15; // evakueringsrådet
+    expect(evacuationReadiness(s, "GER").speed).toBeCloseTo(sov.speed * 1.15);
+  });
+
   it("evakuering: nedmontering, förlust på vägen och gradvis omstart", () => {
     const s = makeState();
-    expect(evacuationBlocker(s, "GER", "a", "c")).toMatch(/decision/);
-    s.nations.GER!.evacuation = true;
+    s.policies = { GER: { democratic: 5, political_left: -5, hawk_dove: 0, interventionism: 0, free_market: 5, standing_army: 0 } };
+    const r = evacuationReadiness(s, "GER");
     s.provinces.a!.industry = 5.5;
     s.provinces.c!.industry = 1;
     expect(applyOrder(s, "GER", { type: "evacuateIndustry", province: "a", to: "c" }).ok).toBe(true);
     expect(railUsed(s, "GER")).toBe(1);
-    for (let d = 0; d < DISMANTLE_DAYS; d++) {
+    for (let d = 0; d < Math.ceil(DISMANTLE_DAYS / r.speed) + 1; d++) {
       s.tick += 24;
       runEvacuations(s, []);
     }
     expect(s.provinces.a!.industry).toBeCloseTo(0.5);
     expect(railUsed(s, "GER")).toBe(0);
-    for (let d = 0; d < RESTART_DAYS + 5; d++) {
+    for (let d = 0; d < Math.ceil(RESTART_DAYS / r.speed) + 5; d++) {
       s.tick += 24;
       runEvacuations(s, []);
     }
-    expect(s.provinces.c!.industry).toBeCloseTo(1 + 5 * (1 - TRANSIT_LOSS), 1);
+    expect(s.provinces.c!.industry).toBeCloseTo(1 + 5 * (1 - r.loss), 1);
     expect(s.evacuations).toEqual([]);
   });
 
   it("evakuering: det som inte hunnit monteras ned går förlorat när provinsen faller", () => {
     const s = makeState();
-    s.nations.GER!.evacuation = true;
+    s.policies = { GER: { democratic: 5, political_left: -5, hawk_dove: 0, interventionism: 0, free_market: 5, standing_army: 0 } };
+    const r = evacuationReadiness(s, "GER");
     s.provinces.a!.industry = 5.5;
     applyOrder(s, "GER", { type: "evacuateIndustry", province: "a", to: "c" });
     s.tick += 24;
@@ -2850,7 +2870,7 @@ describe("logistik: strategisk omgruppering, spårvidd och evakuering", () => {
     s.tick += 24;
     runEvacuations(s, ev);
     expect(ev.some((e) => e.type === "evacuationLost")).toBe(true);
-    expect(s.provinces.a!.industry).toBeCloseTo(5.5 - 5 / DISMANTLE_DAYS);
+    expect(s.provinces.a!.industry).toBeCloseTo(5.5 - 5 / (DISMANTLE_DAYS / r.speed), 2);
   });
 });
 
@@ -3662,13 +3682,12 @@ describe("inrikes och ekonomi: teknikbyte, forskningsbonus, evakueringsrätt och
     applyEffectsForTest(s, [
       { share_techs: { from: "GER", to: "SWE", techs: ["t2", "t1"] } },
       { research_bonus: { nation: "SWE", area: "secret", amount: 0.3 } },
-      { allow_evacuation: { nation: "SWE", speed: 0.7 } },
+      { organise_evacuation: { nation: "SWE", speed: 1.15 } },
       { add_resource: { nation: "SWE", resource: "food", amount: -15 } },
     ]);
     expect(s.research.SWE!.done).toEqual(["t1", "t2"]);
     expect(s.research.SWE!.bonus?.secret).toBeCloseTo(0.3);
-    expect(s.nations.SWE!.evacuation).toBe(true);
-    expect(s.nations.SWE!.evacuationSpeed).toBe(0.7);
+    expect(s.nations.SWE!.evacuationSpeed).toBe(1.15);
     expect(s.economy.SWE!.stock!.food).toBe(0);
   });
 });

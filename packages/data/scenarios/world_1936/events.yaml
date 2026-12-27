@@ -4295,9 +4295,9 @@
     historical: true
     ai_weight: 85
     effects:
-    - allow_evacuation:
+    - organise_evacuation:
         nation: SOV
-        speed: 1.5
+        speed: 1.15
     - modifier:
         nation: SOV
         key: industry

@@ -83,8 +83,6 @@ export interface Province {
 export interface Nation {
   tag: NationTag;
   name: string;
-  /** Får evakuera industri (beslut via event, t.ex. Sovjets evakueringsråd 1941; evacuation.ts). */
-  evacuation?: boolean;
   /** Den egentliga huvudstaden medan regeringen sitter någon annanstans (events: move_capital). */
   homeCapital?: ProvinceId;
   /** Färg som hex, t.ex. "#6b6b6b". */
@@ -436,6 +434,8 @@ export interface Evacuation {
   travelHours: number;
   /** Dagar från framkomst till full kapacitet. */
   restartDays: number;
+  /** Andel som går förlorad på vägen (sätts vid start efter beredskapen). */
+  loss?: number;
   /** Nedmonterade laster: IC (efter förluster), framkomst och hur mycket som redan byggts upp. */
   shipments: { ic: number; arriveTick: number; applied: number }[];
   startTick: number;
@@ -598,8 +598,8 @@ export type Effect =
   /** Fartyg av en typ (t.ex. 50 jagare) går från en nation till en annan som en ny flotta. */
   | { transfer_ships: { from: NationTag; to: NationTag; type: string; count: number } }
   | { make_puppet: { nation: NationTag; master: NationTag } }
-  /** Nationen får evakuera industri (evacuation.ts); speed kortar tiderna. */
-  | { allow_evacuation: { nation: NationTag; speed?: number } }
+  /** Ett evakueringsråd (Sovjet 1941): organisationen gör evakueringen snabbare (evacuation.ts). */
+  | { organise_evacuation: { nation: NationTag; speed: number } }
   /** Forskningsbonus för ett område (andel, läggs till nationens). */
   | { research_bonus: { nation: NationTag; area: string; amount: number } }
   /** Tekniker byts: `to` får de av `from`s färdiga tekniker som listas (eller hela området). */

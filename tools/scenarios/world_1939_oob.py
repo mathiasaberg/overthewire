@@ -678,7 +678,8 @@ FOOD = {
     "USA": 1.15, "CAN": 1.8, "ARG": 2.0, "AST": 1.8, "NZL": 1.7, "SAF": 1.1, "CHI": 0.98, "MAN": 1.3,
 }
 # Evakuering av industri: Sovjets evakueringsråd 1941 (evacuation.ts).
-EVACUATION_SPEED = {"SOV": 1.5}
+# Evakueringens fart följer nu av reglagen och missnöjet (evacuation.ts) och evakueringsrådet (event).
+EVACUATION_SPEED = {}
 
 # Historiska anspråk (design-diplomati-2 § 6): provinser som kan krävas med diplomati.
 CLAIMS = {

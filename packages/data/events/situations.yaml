@@ -402,35 +402,6 @@
 
 # ---------------------------------------------------------------- Inrikes och ekonomi (§ 4 C)
 
-# Andra stora planekonomier kan också besluta om evakuering, men långsammare än Sovjet (§ 9.5).
-- id: evacuation_plan
-  title: A Plan to Evacuate Industry
-  description: >
-    {ENEMY} is on our soil and our factories lie in its path. The planning office believes that some
-    of them could be dismantled and moved – at great cost.
-  fire_for: ["*"]
-  trigger:
-    all:
-      - ic_above: { nation: THIS, value: 60 }
-      - policy_above: { nation: THIS, slider: free_market, value: 3 }
-      - at_war_any: { nation: THIS }
-      - territory_below: { nation: THIS, share: 0.95 }
-      - enemy_near: { nation: THIS }
-  mean_time_to_happen_days: 7
-  options:
-    - id: evacuate
-      text: "Prepare the evacuation"
-      historical: true
-      ai_weight: 60
-      effects:
-        - allow_evacuation: { nation: THIS, speed: 0.7 }
-        - modifier: { nation: THIS, key: industry, amount: -0.05, days: 365, fade: true, name: Industry prepared for evacuation }
-    - id: stay
-      text: "The factories stay"
-      ai_weight: 40
-      effects:
-        - add_dissent: { nation: THIS, amount: -2 }
-
 # Atombomben som kapplöpning, inte som vapen (§ 9.4).
 - id: manhattan_project
   title: The Manhattan Project

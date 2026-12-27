@@ -1,5 +1,7 @@
 import {
   activeModifiers,
+  EVAC_MIN,
+  evacuationReadiness,
   dateAt,
   modifierAmount,
   MODIFIER_TEXT,
@@ -67,6 +69,12 @@ export function PoliticsPanel({ state, you, onOrder, onClose }: { state: GameSta
     ["Dissent from losses", pct(policyLossFactor(state, you))],
     ["Diplomacy cost", pct(diploCostFactor(state, you))],
   ];
+  // Beredskap att evakuera industri (evacuation.ts): planekonomi, auktoritärt styre, grepp.
+  const ev = evacuationReadiness(state, you);
+  const evText = ev.possible
+    ? `${Math.round(ev.score * 100)}% – possible, ${Math.round(ev.speed * 100)}% speed, ${Math.round(ev.loss * 100)}% lost on the way`
+    : `${Math.round(ev.score * 100)}% – not possible (${Math.round(EVAC_MIN * 100)}% needed)`;
+  const evTitle = `Moving factories needs central planning (${Math.round(ev.planning * 100)}%), authoritarian rule (${Math.round(ev.authority * 100)}%) and a firm grip on society (${Math.round(ev.grip * 100)}%, falls with dissent)${ev.organisation > 1 ? `; an evacuation council speeds it up ×${ev.organisation}` : ""}.`;
   return (
     <div className="prodpanel mainpanel politicspanel" role="dialog" aria-label="Politics">
       <button className="closex" onClick={onClose} aria-label="Close">
@@ -123,6 +131,10 @@ export function PoliticsPanel({ state, you, onOrder, onClose }: { state: GameSta
               <dd>{v}</dd>
             </div>
           ))}
+          <div title={evTitle}>
+            <dt>Evacuating industry</dt>
+            <dd>{evText}</dd>
+          </div>
         </dl>
         {activeModifiers(state, you).length > 0 && (
           <>

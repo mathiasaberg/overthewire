@@ -2692,7 +2692,6 @@
     "drohobycz"
    ],
    "gauge": "broad",
-   "evacuationSpeed": 1.5,
    "foodSelfSufficiency": 1.05,
    "dissent": 8,
    "policy": {

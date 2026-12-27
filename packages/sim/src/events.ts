@@ -334,13 +334,9 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
     transferShips(state, e.transfer_ships.from, e.transfer_ships.to, e.transfer_ships.type, e.transfer_ships.count, events);
   } else if ("make_puppet" in e) {
     if (nationExists(state, e.make_puppet.nation) && nationExists(state, e.make_puppet.master)) makePuppet(state, e.make_puppet.nation, e.make_puppet.master, events);
-  } else if ("allow_evacuation" in e) {
-    const n = state.nations[e.allow_evacuation.nation];
-    if (n) {
-      // Den snabbaste rätten gäller (Sovjets evakueringsråd går före en allmän plan).
-      if (e.allow_evacuation.speed) n.evacuationSpeed = Math.max(n.evacuation && n.evacuationSpeed ? n.evacuationSpeed : 0, e.allow_evacuation.speed);
-      n.evacuation = true;
-    }
+  } else if ("organise_evacuation" in e) {
+    const n = state.nations[e.organise_evacuation.nation];
+    if (n) n.evacuationSpeed = Math.max(n.evacuationSpeed ?? 1, e.organise_evacuation.speed);
   } else if ("research_bonus" in e) {
     const { nation: tag, area, amount } = e.research_bonus;
     if (state.research?.[tag]) {

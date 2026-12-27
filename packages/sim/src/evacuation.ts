@@ -1,7 +1,18 @@
 /**
- * Evakuering av industri (design i plan/design-logistik.md), efter den sovjetiska evakueringen
+ * Evakuering av industri (design i plan/design-logistik.md § 5), efter den sovjetiska evakueringen
  * 1941: drygt 1 500 fabriker flyttades till Ural, Volga, Sibirien och Centralasien. Produktionen
  * föll kraftigt hösten 1941 och kom tillbaka under 1942.
+ *
+ * Beredskap (vem kan evakuera, och hur bra): det som gjorde den sovjetiska evakueringen möjlig var
+ * planekonomin (staten ägde fabrikerna och kunde beordra flytten och fördela vagnar, råvaror och
+ * byggmaterial), ett auktoritärt styre med fast grepp om samhället (partiapparaten, NKVD och
+ * arbetsdisciplinen flyttade miljoner arbetare med familjer), en organisation för uppgiften
+ * (evakueringsrådet) och djupet (industribaser i Ural och Sibirien utom räckhåll för fienden). I
+ * spelet: beredskap = (0,7 × planering² + 0,3 × auktoritet) × grepp, där planering och auktoritet
+ * är reglagen fri marknad–planekonomi och demokratisk–auktoritär (0–1) och greppet 1 − missnöje.
+ * Under EVAC_MIN går det inte; över den blir evakueringen snabbare och förlusterna mindre.
+ * Organisationen (`evacuationSpeed`, t.ex. evakueringsrådet via event) multiplicerar farten.
+ * Djupet följer av kartan: målet måste nås med järnväg genom eget land.
  *
  * - Order per provins: all industri över grundnivån (0,5 IC) monteras ned under DISMANTLE_DAYS
  *   dagar (lika mycket per dag). Det nedmonterade ger ingen IC förrän det byggts upp igen.
@@ -41,14 +52,45 @@ export function incomingIC(state: GameState, to: ProvinceId): number {
   let sum = 0;
   for (const e of state.evacuations ?? []) {
     if (e.to !== to) continue;
-    sum += e.remaining * (1 - TRANSIT_LOSS);
+    sum += e.remaining * (1 - (e.loss ?? TRANSIT_LOSS));
     for (const s of e.shipments) sum += s.ic - s.applied;
   }
   return sum;
 }
 
+/** Beredskap under detta: ingen evakuering. */
+export const EVAC_MIN = 0.55;
+
+export interface EvacuationReadiness {
+  /** 0–1. */
+  score: number;
+  possible: boolean;
+  /** Faktor på nedmontering och omstart (högre = snabbare). */
+  speed: number;
+  /** Andel som går förlorad på vägen. */
+  loss: number;
+  planning: number;
+  authority: number;
+  grip: number;
+  organisation: number;
+}
+
+/** Nationens beredskap för att evakuera industri (se filhuvudet). */
+export function evacuationReadiness(state: GameState, tag: NationTag): EvacuationReadiness {
+  const p = state.policies?.[tag];
+  const planning = p ? (p.free_market + 5) / 10 : 0;
+  const authority = p ? (p.democratic + 5) / 10 : 0;
+  const grip = Math.max(0, 1 - (state.economy?.[tag]?.dissent ?? 0) / 100);
+  const organisation = state.nations[tag]?.evacuationSpeed ?? 1;
+  const score = Math.round((0.7 * planning * planning + 0.3 * authority) * grip * 1000) / 1000;
+  const possible = score >= EVAC_MIN;
+  const speed = Math.max(0.4, 0.6 + (score - EVAC_MIN) * 2) * organisation;
+  const loss = Math.min(0.4, Math.max(0.15, 0.3 * (1.6 - score)));
+  return { score, possible, speed, loss, planning, authority, grip, organisation };
+}
+
 function speedOf(state: GameState, tag: NationTag): number {
-  return state.nations[tag]?.evacuationSpeed ?? 1;
+  return evacuationReadiness(state, tag).speed;
 }
 
 export function evacuationBlocker(state: GameState, issuer: NationTag, from: ProvinceId, to: ProvinceId): string | null {
@@ -57,13 +99,14 @@ export function evacuationBlocker(state: GameState, issuer: NationTag, from: Pro
   if (a.owner !== issuer || a.controller !== issuer) return `${a.name} is not in your hands`;
   if (b.owner !== issuer || b.controller !== issuer) return `${b.name} is not in your hands`;
   if (from === to) return "Choose another province";
-  // Unika förutsättningar (design-events § 9.5): bara efter ett beslut via event.
-  if (!state.nations[issuer]?.evacuation) return "Evacuating industry needs a decision – an evacuation council (event)";
+  // Unika förutsättningar (design-events § 9.5): planekonomi, auktoritärt styre och fast grepp.
+  const ready = evacuationReadiness(state, issuer);
+  if (!ready.possible) return `Moving whole factories needs a planned economy, authoritarian rule and a firm grip on society (readiness ${Math.round(ready.score * 100)}%, ${Math.round(EVAC_MIN * 100)}% needed)`;
   if ((state.evacuations ?? []).some((e) => e.from === from && e.remaining > 0)) return `${a.name} is already being evacuated`;
   const amount = evacuable(state, from);
   if (amount < MIN_EVACUATION) return `${a.name} has too little industry to move`;
   const room = MAX_PROVINCE_IC - (b.industry ?? BASE_IC) - incomingIC(state, to);
-  if (room < amount * (1 - TRANSIT_LOSS)) return `${b.name} has room for only ${Math.max(0, Math.floor(room * 10) / 10)} more IC`;
+  if (room < amount * (1 - ready.loss)) return `${b.name} has room for only ${Math.max(0, Math.floor(room * 10) / 10)} more IC`;
   if (!railRoute(state, issuer, from, to)) return "No rail link through friendly territory";
   return null;
 }
@@ -85,6 +128,7 @@ export function evacuateIndustry(state: GameState, issuer: NationTag, from: Prov
     perDay: Math.round((amount / (DISMANTLE_DAYS / speed)) * 1000) / 1000,
     travelHours: route.hours,
     restartDays: Math.round(RESTART_DAYS / speed),
+    loss: Math.round(evacuationReadiness(state, issuer).loss * 1000) / 1000,
     shipments: [],
     startTick: state.tick,
   };
@@ -119,7 +163,7 @@ export function runEvacuations(state: GameState, events: SimEvent[]) {
         from.industry = Math.max(BASE_IC, Math.round(((from.industry ?? BASE_IC) - d) * 1000) / 1000);
         e.remaining = Math.max(0, Math.round((e.remaining - d) * 1000) / 1000);
         if (e.remaining < 1e-6) e.remaining = 0;
-        e.shipments.push({ ic: Math.round(d * (1 - TRANSIT_LOSS) * 1000) / 1000, arriveTick: state.tick + e.travelHours, applied: 0 });
+        e.shipments.push({ ic: Math.round(d * (1 - (e.loss ?? TRANSIT_LOSS)) * 1000) / 1000, arriveTick: state.tick + e.travelHours, applied: 0 });
       }
     }
     // Lasterna: förlorade om målet fallit innan de kom fram, annars gradvis omstart.

@@ -1607,7 +1607,8 @@
         - modifier: { nation: ENG, key: buildCost, amount: 0.05, days: 180, name: Ships diverted to famine relief }
         - add_dissent: { nation: ENG, amount: -3 }
 
-# Evakueringen av industrin är unik för Sovjet (design-events § 9.5): evakueringsrådet ger rätten.
+# Evakueringsrådet: om industrin kan evakueras avgörs av planekonomi, auktoritärt styre och greppet
+# om samhället (evacuation.ts); rådet gör den snabbare. Att avstå behåller fabrikerna vid fronten.
 - id: evacuation_council
   title: The Evacuation Council
   description: >
@@ -1626,7 +1627,7 @@
       historical: true
       ai_weight: 85
       effects:
-        - allow_evacuation: { nation: SOV, speed: 1.5 }
+        - organise_evacuation: { nation: SOV, speed: 1.15 }
         - modifier: { nation: SOV, key: industry, amount: -0.1, days: 365, fade: true, name: Factories on the move }
     - id: hold
       text: "Every factory stays – defend them"

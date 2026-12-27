@@ -3,7 +3,7 @@ import { NationLink } from "./NationDialog.js";
 import { ArrivalPicker, tickLabel, type Arrival } from "./arrival.js";
 import { formations } from "./armySelect.js";
 import { SYMBOL_NAMES, symbolOf, WeatherIcon } from "./weatherSymbols.js";
-import { brigadeModelLabel, unitModelLabel, modelOf, nationModel, canCommand, daylight, lightName, DISMANTLE_DAYS, distanceKm, evacuable, evacuationBlocker, gaugeMismatch, MIN_EVACUATION, partners, railCapacity, railUsed, recallBlocker, RESTART_DAYS, TRANSIT_LOSS,
+import { brigadeModelLabel, unitModelLabel, modelOf, nationModel, canCommand, daylight, lightName, DISMANTLE_DAYS, distanceKm, evacuable, evacuationBlocker, evacuationReadiness, gaugeMismatch, MIN_EVACUATION, partners, railCapacity, railUsed, recallBlocker, RESTART_DAYS,
   CLIMATE_NAMES,
   GROUND_NAMES,
   groundAt,
@@ -933,7 +933,9 @@ function RailwaySection({ state, you, provinceId, onOrder }: { state: GameState;
   const arriving = Object.values(state.railTransit ?? {}).filter((t) => t.to === provinceId);
   const evacs = (state.evacuations ?? []).filter((e) => e.from === provinceId || e.to === provinceId);
   const mine = p.owner === you && p.controller === you;
-  const amount = mine ? evacuable(state, provinceId) : 0;
+  // Evakuering bara med beredskap (planekonomi, auktoritärt styre, fast grepp; se Politics).
+  const ready = evacuationReadiness(state, you);
+  const amount = mine && ready.possible ? evacuable(state, provinceId) : 0;
   const targets = useMemo(() => {
     if (!mine || amount < MIN_EVACUATION) return [];
     return Object.values(state.provinces)
@@ -971,7 +973,7 @@ function RailwaySection({ state, you, provinceId, onOrder }: { state: GameState;
         </p>
       ))}
       {amount >= MIN_EVACUATION && targets.length > 0 && (
-        <div className="evacuate" title={`Dismantle ${r1(amount)} IC over ${Math.round(DISMANTLE_DAYS / (state.nations[you]?.evacuationSpeed ?? 1))} days; ${Math.round(TRANSIT_LOSS * 100)}% is lost on the way, the rest restarts at the destination over ${Math.round(RESTART_DAYS / (state.nations[you]?.evacuationSpeed ?? 1))} days. Uses one place of rail capacity while dismantling.`}>
+        <div className="evacuate" title={`Dismantle ${r1(amount)} IC over ${Math.round(DISMANTLE_DAYS / ready.speed)} days; ${Math.round(ready.loss * 100)}% is lost on the way, the rest restarts at the destination over ${Math.round(RESTART_DAYS / ready.speed)} days. Uses one place of rail capacity while dismantling. Speed and losses follow the evacuation readiness (Politics).`}>
           <select value={dest} onChange={(e) => setDest(e.target.value)}>
             <option value="">Evacuate {r1(amount)} IC to…</option>
             {targets.map(({ q, km }) => (
