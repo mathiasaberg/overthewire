@@ -8,7 +8,8 @@
  *   fiender kontrollerar). Fientliga rädare längs sjövägen sänker en del av lasten.
  * - Avtalet bryts om parterna hamnar i krig med varandra eller handelsvägen försvinner.
  * - AI-nationer säljer det de har över och köper det de saknar, en gång i veckan.
- *   En spelare föreslår köp eller försäljning till en AI-nation, som svarar direkt.
+ *   En spelare föreslår köp eller försäljning till en AI-nation, som svarar direkt. Det en
+ *   AI-nation inte får av andra AI-nationer frågar den en spelare om (askHumans).
  * - Mellan spelare: förslaget (med valfritt pris, 0 = gåva) går som en diplomatisk förfrågan
  *   (kind "trade") som den andra spelaren svarar på inom 14 dagar (factions.ts).
  * - Byteshandel (som de historiska clearingavtalen: svensk malm mot tyskt kol, sovjetisk olja
@@ -19,6 +20,7 @@
  *   deras ekonomi i övrigt är dold.
  */
 import { atWar } from "./diplomacy.js";
+import { requestPlayerTrade } from "./factions.js";
 import { routeLoss, seaRoute } from "./seacontrol.js";
 import { INDUSTRY_USE, RESOURCES, RESOURCE_NAMES } from "./resources.js";
 import { techFactor } from "./research.js";
@@ -382,6 +384,36 @@ export function runAITrade(state: GameState, events: SimEvent[]) {
         addTrade(state, s, tag, r, amount, events);
         missing -= amount;
       }
+      if (missing >= MIN_TRADE) askHumans(state, tag, r, missing, ctx, events);
+    }
+  }
+}
+
+/** En AI-nation frågar samma spelare om samma råvara högst så här ofta. */
+const ASK_HUMAN_HOURS = 30 * 24;
+
+/**
+ * Handel med spelare (design-ai.md § 3 steg 5): det AI-nationerna inte får av varandra köper de av
+ * en spelare som har råvaran över, till marknadspris. Spelaren svarar inom 14 dagar (factions.ts);
+ * AI:n frågar samma spelare om samma råvara högst en gång i månaden.
+ */
+function askHumans(state: GameState, tag: NationTag, r: Resource, missing: number, ctx: ReturnType<typeof routeContext>, events: SimEvent[]) {
+  const humans = state.humanNations
+    .filter((h) => h !== tag && !state.capitulated.includes(h))
+    .map((h) => ({ h, spare: exportable(state, h, r) }))
+    .filter((x) => x.spare >= MIN_TRADE)
+    .sort((a, b) => b.spare - a.spare || (a.h < b.h ? -1 : 1));
+  for (const { h, spare } of humans) {
+    const key = `${tag}|${h}|trade:${r}`;
+    if ((state.diploCooldown?.[key] ?? 0) > state.tick) continue;
+    if (state.diploRequests?.some((q) => q.kind === "trade" && q.from === tag && q.to === h)) continue;
+    if (embargoed(state, h, tag, r) || !tradeRoute(state, h, tag, ctx)) continue;
+    const amount = Math.round(Math.min(missing, spare) * 10) / 10;
+    if (amount < MIN_TRADE) continue;
+    const price = Math.round(TRADE_PRICE[r] * amount * 100) / 100;
+    if (requestPlayerTrade(state, tag, h, r, amount, true, price, events) === null) {
+      (state.diploCooldown ??= {})[key] = state.tick + ASK_HUMAN_HOURS;
+      return;
     }
   }
 }

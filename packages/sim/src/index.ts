@@ -45,3 +45,4 @@ export * from "./modifiers.js";
 export * from "./rearmament.js";
 export * from "./amphibai.js";
 export * from "./aiproduction.js";
+export * from "./aidiplomacy.js";

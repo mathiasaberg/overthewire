@@ -10,6 +10,7 @@ import { runRailways, runRegauging } from "./railway.js";
 import { dailyCooperation } from "./cooperation.js";
 import { harshWinter, updateWeather, WINTER_ATTRITION, WINTER_TECH } from "./weather.js";
 import { runAI } from "./ai.js";
+import { runAIDiplomacy } from "./aidiplomacy.js";
 import { checkCapitulations } from "./capitulation.js";
 import { keepArmiesTogether, leaderOrgRecovery, maintainArmies, runAIArmies } from "./leaders.js";
 import { evictFleets, moveFleets } from "./naval.js";
@@ -279,6 +280,7 @@ export function step(state: GameState): SimEvent[] {
   processEvents(state, events, newDay);
   processPeace(state, events);
   processDiplo(state, events);
+  runAIDiplomacy(state, events);
   if (newDay) {
     dailyRelations(state);
     dailyCooperation(state, events);

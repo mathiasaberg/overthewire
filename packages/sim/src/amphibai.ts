@@ -18,6 +18,7 @@
 import { atWar, hasAccess } from "./diplomacy.js";
 import { isHostile } from "./diplomacy.js";
 import { disembark, embark, fleetCapacity, landingUnits, AMPHIBIOUS_FACTOR } from "./landing.js";
+import { airDistanceKm } from "./air.js";
 import { baseDistances, canDock, findSeaPath, fleetRange, isSeaZone, moveFleet, nearestBase, setFleetMission, shipTypeOf } from "./naval.js";
 import { findPath } from "./pathfinding.js";
 import { frontDistances } from "./production.js";
@@ -131,7 +132,7 @@ function enemyAtSea(state: GameState, tag: NationTag): Set<ProvinceId> {
 }
 
 function idleUnit(state: GameState, u: Unit, busy: Set<UnitId>, fighting: Set<UnitId>): boolean {
-  return !u.lentFrom && !u.rail && !u.landing && !u.airdrop && u.path.length === 0 && !busy.has(u.id) && !fighting.has(u.id);
+  return !u.rail && !u.landing && !u.airdrop && u.path.length === 0 && !busy.has(u.id) && !fighting.has(u.id);
 }
 
 function walkTo(state: GameState, u: Unit, to: ProvinceId): boolean {
@@ -264,6 +265,9 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>) {
   const busy = seaOpUnits(state);
   const own = Object.values(state.units).filter((u) => u.owner === tag).sort((a, b) => a.id.localeCompare(b.id));
   const ownAt = new Set(own.map((u) => u.location));
+  // Hamnar som lånade divisioner kan marschera till (deras eget land, inte vårt).
+  const lentAt = new Set<ProvinceId>();
+  for (const u of own) if (u.lentFrom) for (const id of landHops(state, tag, u.location).keys()) if (state.provinces[id]?.navalBase) lentAt.add(id);
   const hopCache = new Map<ProvinceId, Map<ProvinceId, number>>();
   const hopsFrom = (port: ProvinceId) => {
     let h = hopCache.get(port);
@@ -284,16 +288,19 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>) {
     let allowed = stranded.length;
     if (capital && !toFront.has(capital)) {
       const home = hopsFrom(capital);
-      const atHome = stranded.filter((u) => home.has(u.location));
+      const atHome = stranded.filter((u) => home.has(u.location) && !u.lentFrom);
+      const lent = stranded.filter((u) => u.lentFrom);
       const guard = ((state.homeGuard ??= {})[tag] ??= Math.ceil(atHome.length * HOME_GUARD));
-      // Bara från hemön: kolonialgarnisonerna (Indien, Afrika) stannar där de är.
-      allowed = Math.max(0, atHome.length - guard);
-      stranded.splice(0, stranded.length, ...atHome);
+      // Bara från hemön och lånade divisioner (expeditionsstyrkor från samväldet, aidiplomacy.ts):
+      // kolonialgarnisonerna (Indien, Afrika) stannar där de är.
+      allowed = Math.max(0, atHome.length - guard) + lent.length;
+      stranded.splice(0, stranded.length, ...lent, ...atHome);
     }
     if (allowed > 0) {
       // Hamnen: den egna hamn dit flest strandade kan marschera och dit flottan når.
       const ports = Object.keys(state.provinces)
-        .filter((id) => state.provinces[id]!.navalBase && state.provinces[id]!.controller === tag && !toFront.has(id))
+        // Egna hamnar, och allierade hamnar där lånade divisioner står (Halifax, Sydney).
+        .filter((id) => state.provinces[id]!.navalBase && !toFront.has(id) && (state.provinces[id]!.controller === tag || (lentAt.has(id) && canDock(state, tag, id))))
         .sort();
       let best: { port: ProvinceId; units: Unit[]; target: ProvinceId } | null = null;
       for (const port of ports) {
@@ -306,6 +313,8 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>) {
           .sort((a, b) => toFront.get(a)! - toFront.get(b)! || a.localeCompare(b));
         let target: ProvinceId | null = null, tScore = Infinity;
         for (const t of targets.slice(0, 12)) {
+          // Inom transporternas räckvidd (fågelvägen): Halifax–Liverpool går, Sydney–Alexandria inte.
+          if (airDistanceKm(state, port, t) > fleetRange(state, f)) continue;
           const path = safePath(state, f, port, t);
           if (!path) continue;
           const sc = toFront.get(t)! + path.length * FERRY_SEA_WEIGHT;

@@ -140,6 +140,9 @@ import {
   supplyAt,
   power,
   deployLocation,
+  researchOf,
+  runAIDiplomacy,
+  runAITrade,
   type Condition,
   type Effect,
   type EventDef,
@@ -777,6 +780,27 @@ describe("handel", () => {
     expect(s.trades).toEqual([]);
   });
 
+  it("AI frågar en spelare om det den inte får av AI-nationerna, högst en gång i månaden", () => {
+    const s = tradeState();
+    s.humanNations = ["SWE", "POL"]; // Tyskland är AI och saknar malm; Sverige är spelare med malm över
+    s.tick = 7 * 24 * 10;
+    const events: SimEvent[] = [];
+    runAITrade(s, events);
+    const req = s.diploRequests?.find((r) => r.kind === "trade");
+    expect(req?.from).toBe("GER");
+    expect(req?.to).toBe("SWE");
+    expect(req?.trade?.resource).toBe("ore");
+    expect(req?.trade?.buy).toBe(true);
+    // Spelaren avböjer (förfrågan försvinner): ingen ny fråga förrän efter en månad.
+    s.diploRequests = [];
+    s.tick += 7 * 24;
+    runAITrade(s, events);
+    expect(s.diploRequests).toEqual([]);
+    s.tick += 4 * 7 * 24;
+    runAITrade(s, events);
+    expect(s.diploRequests?.length).toBe(1);
+  });
+
   it("byteshandel: malm mot kol till samma marknadsvärde, betalningen går åt andra hållet", () => {
     const s = tradeState();
     economyOf(s, "SWE").stock!.coal = 0; // Sverige behöver kol
@@ -1370,6 +1394,37 @@ describe("segerpoäng", () => {
     expect(capitulationStatus(s, "POL").capitalLost).toBe(false);
     run(s, 25); // kapitulation prövas en gång per dag
     expect(s.capitulated).toEqual(["POL"]);
+  });
+});
+
+describe("AI ställer krav", () => {
+  it("utan historisk AI kräver AI:n sina anspråk när målet skulle säga ja; med historisk AI aldrig", () => {
+    const setup = () => {
+      const s = makeState();
+      s.humanNations = ["SWE"];
+      s.provinces.y!.claims = ["GER"];
+      s.neutrality = { GER: 10, POL: 100, SWE: 80 };
+      economyOf(s, "GER").ic = 300;
+      economyOf(s, "POL").ic = 10;
+      s.diploPoints = { GER: 100, POL: 0, SWE: 0 };
+      s.tick = 7 * 24 + 9;
+      return s;
+    };
+    // y är hälften av Polens land: Polen skulle säga nej, så AI:n frågar inte.
+    const s = setup();
+    runAIDiplomacy(s, []);
+    expect(s.provinces.y!.owner).toBe("POL");
+    expect(s.diploPoints!.GER).toBe(100);
+    // y är en liten del av landet: Polen säger klart ja.
+    const t = setup();
+    t.provinces.x!.victoryPoints = 10;
+    runAIDiplomacy(t, []);
+    expect(t.provinces.y!.owner).toBe("GER");
+    const u = setup();
+    u.provinces.x!.victoryPoints = 10;
+    u.settings = { historicalAI: true };
+    runAIDiplomacy(u, []);
+    expect(u.provinces.y!.owner).toBe("POL");
   });
 });
 
@@ -2019,6 +2074,41 @@ describe("flottan: grund", () => {
       addUnit(s, "g3", "GER", "b");
       return { s, f };
     }
+
+    it("AI-diplomati: strandade divisioner lånas till en partner som kan skeppa dem; ritningar till partnern", () => {
+      const { s } = landState();
+      s.provinces.i = { ...s.provinces.n!, id: "i", name: "i", owner: "SWE", controller: "SWE", neighbors: [], navalBase: 2, seaZones: ["S1"] };
+      s.factions = [{ id: "axis", name: "Axis", leader: "GER", members: ["GER", "SWE"], color: "#555555" }];
+      s.wars.push(["POL", "SWE"]);
+      s.humanNations = ["POL"];
+      for (let i = 0; i < 4; i++) addUnit(s, `sw${i}`, "SWE", "i");
+      s.technologies = {
+        rifles: { id: "rifles", name: "Infantry 1939", area: "infantry", year: 1939, days: 10, requires: [], model: true, effects: [{ units: ["infantry"], attack: 50 }] },
+        radar: { id: "radar", name: "Radar", area: "electronics", year: 1938, days: 10, requires: [], effects: [{ units: "all", defense: 5 }] },
+      };
+      researchOf(s, "GER").done.push("rifles", "radar");
+      economyOf(s, "GER").ic = 60;
+      s.diploPoints = { GER: 100, SWE: 0, POL: 0 };
+      s.tick = 7 * 24 * 3 + 9; // AI:ns timme i veckan
+      runAIDiplomacy(s, []);
+      // Sverige behåller en fjärdedel hemma och lånar ut resten till Tyskland, som har transporter.
+      const lent = Object.values(s.units).filter((u) => u.lentFrom === "SWE");
+      expect(lent.length).toBe(3);
+      expect(lent.every((u) => u.owner === "GER" && u.location === "i")).toBe(true);
+      // Utan hamn på ön når ingen transport dem: då lånas inget ut.
+      const t = landState().s;
+      t.provinces.i = { ...t.provinces.n!, id: "i", name: "i", owner: "SWE", controller: "SWE", neighbors: [] };
+      t.factions = s.factions;
+      t.wars.push(["POL", "SWE"]);
+      t.humanNations = ["POL"];
+      for (let i = 0; i < 4; i++) addUnit(t, `sw${i}`, "SWE", "i");
+      t.tick = s.tick;
+      runAIDiplomacy(t, []);
+      expect(Object.values(t.units).some((u) => u.lentFrom)).toBe(false);
+      // Tyskland ger Sverige en ritning (en i veckan): en ny modell av något Sverige har, inte radar.
+      expect(researchOf(s, "SWE").done).toEqual(["rifles"]);
+      expect(s.diploPoints!.GER).toBeLessThan(100);
+    });
 
     it("lastning efter kapacitet; ombord finns divisionerna inte på kartan", () => {
       const { s, f } = landState();
