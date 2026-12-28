@@ -661,19 +661,20 @@ describe("produktion", () => {
     econ.supplies = 0;
     econ.supplyTargetDays = 0;
     run(s, 24);
-    // Förbrukning: 6 × 0,4 × 50 % = 1,2. Påfyllning: 6 enheter × 1,2 poäng × 1 = 7,2.
+    // Förbrukning: 6 × 0,4 × 50 % = 1,2. Påfyllning: 6 enheter × 1,2 poäng × 100 IC × 0,004 = 2,88.
     expect(econ.supplyUsed).toBeCloseTo(1.2, 1);
-    expect(econ.reinforce).toBeCloseTo(7.2, 1);
-    expect(econ.supplyProduced).toBeCloseTo(8.4, 1);
+    expect(econ.reinforce).toBeCloseTo(2.88, 1);
+    expect(econ.supplyProduced).toBeCloseTo(4.08, 1);
     expect(econ.production).toBe(0);
-    expect(econ.unused).toBeCloseTo(30 - 2.4 - 8.4, 1);
+    expect(econ.unused).toBeCloseTo(30 - 2.4 - 4.08, 1);
     expect(econ.reinforceFunding).toBe(1);
     expect(econ.supplyFactor).toBe(1);
 
-    // Lagermål: 30 dagar → en tiondel av det som saknas tillverkas extra per dag.
+    // Lagermål: 30 dagars förbrukning (36); det som saknas fylls på med 3 % per dag, och det som
+    // blir över av IC:n läggs till hälften i lagret.
     applyOrder(s, "GER", { type: "setSupplyTarget", days: 30 });
     run(s, 24);
-    expect(econ.supplies).toBeGreaterThan(5);
+    expect(econ.supplies).toBeGreaterThan(3);
 
     // Utan IC tar lagret slut: trupperna får en del, påfyllningen stannar.
     for (const p of Object.values(s.provinces)) p.industry = 0;

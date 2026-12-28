@@ -59,14 +59,31 @@ export const OCCUPIED_IC_SHARE = 0.3;
 export const DEFAULT_SUPPLY_DAYS = 30;
 /** Valbara lagermål (dagar). */
 export const SUPPLY_TARGETS = [0, 15, 30, 60, 90];
-/** Lagret fylls mot målet med så här stor andel av skillnaden per dag. */
-const SUPPLY_FILL_RATE = 0.1;
+/**
+ * Lagret fylls mot målet med så här stor andel av skillnaden per dag (vid 30 dagars mål knappt en
+ * dags förbrukning). Med 0,1 (tre dagars förbrukning per dag) gick all IC till lagret efter ett
+ * fälttåg och produktionen stod still.
+ */
+const SUPPLY_FILL_RATE = 0.03;
 /** Förnödenheter per dag och division om enhetstypen inte anger något. */
 const DEFAULT_SUPPLY_USE = 0.4;
 /** Påfyllning per timme vid full försörjning och full finansiering (styrkepoäng). */
 export const REINFORCE_PER_HOUR = 0.05;
-/** Kostnad för påfyllning (förnödenheter) per styrkepoäng, som andel av divisionens pris. */
-const REINFORCE_COST_PER_POINT = 0.01;
+/**
+ * Kostnad för påfyllning (förnödenheter) per styrkepoäng, som andel av divisionens pris. En hel
+ * påfyllning kostar 40 % av en ny division: förlusterna är mest män (arbetskraften betalas fullt),
+ * och de sårade och en del av materielen kommer tillbaka. Med hela priset (0,01) åt påfyllningen
+ * all industri i ett stort krig: Sovjet byggde inte en division på ett halvår efter juni 1941.
+ */
+const REINFORCE_COST_PER_POINT = 0.004;
+/** Högsta andel av dagens IC som går till påfyllning. */
+export const REINFORCE_MAX_SHARE = 0.3;
+/** Högsta andel av IC:n per dag som produktionen kan ta ur förråden (lagret över målet). */
+export const STOCK_DRAW_SHARE = 0.5;
+/** Oanvänd IC blir förnödenheter i lagret med den här verkningsgraden ... */
+export const STOCKPILE_EFFICIENCY = 0.5;
+/** ... upp till så här många dagars förbrukning. */
+export const STOCKPILE_DAYS = 365;
 /** Organisation (andel av max) när en ny division sätts in. */
 const NEW_UNIT_ORG = 0.3;
 /** Längsta kö. */
@@ -410,9 +427,14 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     // 2. IC till förnödenheter: förbrukning och påfyllning, plus en del av det som fattas till målet.
     // Först det trupperna förbrukar och påfyllningen, sedan forskningen, sedan påfyllning av lagret.
     const stock = econ.supplies ?? 0;
-    const target = (econ.supplyTargetDays ?? DEFAULT_SUPPLY_DAYS) * (use + need);
-    const wanted = Math.max(0, use + need + (target - stock) * SUPPLY_FILL_RATE);
-    const base = Math.min(ic, use + need, wanted);
+    // Lagret ska räcka för förbrukningen (med påfyllningen i målet hamstrade en nation i storkrig
+    // all IC i lagret). Påfyllningen får högst REINFORCE_MAX_SHARE av dagens IC, så att nya
+    // divisioner fortfarande byggs i ett stort krig (Sovjet 1941 både fyllde på och satte upp
+    // hundratals nya divisioner; utan tak åt påfyllningen hela industrin under fälttågen).
+    const target = (econ.supplyTargetDays ?? DEFAULT_SUPPLY_DAYS) * use;
+    const needCap = Math.min(need, ic * REINFORCE_MAX_SHARE);
+    const wanted = Math.max(0, use + needCap + (target - stock) * SUPPLY_FILL_RATE);
+    const base = Math.min(ic, use + needCap, wanted);
     let rest = runResearch(state, tag, ic - base, events);
     const fill = Math.min(rest, wanted - base);
     rest -= fill;
@@ -427,7 +449,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     econ.supplyUsed = round1(use * factor);
 
     // 4. Påfyllning ur det som blir över, begränsad av förnödenheter och arbetskraft.
-    const supplyFunding = need > 0 ? Math.min(1, econ.supplies / need) : 1;
+    const supplyFunding = need > 0 ? Math.min(needCap / need, econ.supplies / need) : 1;
     const mpFunding = needMp > 0 ? Math.min(1, econ.manpower / needMp) : 1;
     econ.manpowerFunding = round2(mpFunding);
     econ.reinforceFunding = Math.min(supplyFunding, mpFunding);
@@ -439,7 +461,11 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     rest = runUpgrades(state, tag, ic, rest);
 
     // 5. AI fyller på kön.
-    let left = rest;
+    // Förråden: det som ligger i lagret utöver målet får användas till produktionen, upp till
+    // STOCK_DRAW_SHARE av IC:n per dag (materielen i förråd utrustar nya divisioner).
+    const spare = Math.max(0, econ.supplies - target);
+    const draw = Math.min(spare, ic * STOCK_DRAW_SHARE);
+    let left = rest + draw;
     if (!state.humanNations.includes(tag)) planAIProduction(state, tag, left);
 
     // 6. Produktion, uppifrån och ned.
@@ -452,8 +478,17 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       left -= give;
       spent += give;
     }
+    // Det som togs ur förråden dras av (först det som blev över av dagens IC).
+    const fromStock = Math.max(0, Math.min(draw, spent - rest));
+    econ.supplies -= fromStock;
+    left = Math.max(0, left - (draw - fromStock));
     econ.production = round1(spent);
     econ.unused = round1(Math.max(0, left));
+    // Det som blir över läggs i lagret (vapen och materiel i förråd), till hälften och upp till
+    // STOCKPILE_DAYS dagars förbrukning: Sovjets stilla industri 1940–41 blev förråden som fyllde
+    // på armén och satte upp de nya divisionerna 1941.
+    const cap = STOCKPILE_DAYS * use;
+    if (left > 0 && econ.supplies < cap) econ.supplies = Math.min(cap, econ.supplies + left * STOCKPILE_EFFICIENCY);
 
     // 7. Färdiga divisioner sätts in.
     for (const item of [...econ.queue]) {

@@ -346,6 +346,9 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
   } else if ("ai_focus" in e) {
     const { nation: n, against } = e.ai_focus;
     if (!state.aiFocus?.some((f) => f.nation === n && f.against === against)) (state.aiFocus ??= []).push({ nation: n, against });
+  } else if ("ai_plan" in e) {
+    const { nation: n, against } = e.ai_plan;
+    if (!state.aiPlan?.some((f) => f.nation === n && f.against === against)) (state.aiPlan ??= []).push({ nation: n, against });
   } else if ("make_puppet" in e) {
     if (nationExists(state, e.make_puppet.nation) && nationExists(state, e.make_puppet.master)) makePuppet(state, e.make_puppet.nation, e.make_puppet.master, events);
   } else if ("organise_evacuation" in e) {

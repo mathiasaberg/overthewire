@@ -552,6 +552,7 @@ export const EffectSchema = z.union([
   z.object({ transfer_ships: z.object({ from: etag, to: etag, type: z.string(), count: z.number().int().min(1).max(50) }).strict() }).strict(),
   z.object({ make_puppet: z.object({ nation: etag, master: etag }).strict() }).strict(),
   z.object({ ai_focus: z.object({ nation: etag, against: etag }).strict() }).strict(),
+  z.object({ ai_plan: z.object({ nation: etag, against: etag }).strict() }).strict(),
   z.object({ organise_evacuation: z.object({ nation: etag, speed: z.number().min(1).max(2) }).strict() }).strict(),
   z.object({ research_bonus: z.object({ nation: etag, area: TechAreaSchema, amount: z.number().min(-1).max(1) }).strict() }).strict(),
   z.object({ share_techs: z.object({ from: etag, to: etag, techs: z.array(z.string()).optional(), area: TechAreaSchema.optional() }).strict() }).strict(),

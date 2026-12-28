@@ -667,6 +667,34 @@
         - add_neutrality: { nation: USA, amount: 10 }
         - set_flag: lend_lease_decided
 
+# Beslutet om kriget i öster (31 juli 1940, bara AI): armén ska växa från 120 till 180 divisioner
+# och pansardivisionerna fördubblas inför ett anfall på Sovjet. Bara produktionen påverkas
+# (ai_plan); förflyttningen österut kommer med Aufmarsch Ost.
+- id: decision_east
+  title: The Decision for the East
+  description: >
+    At the Berghof the Führer tells his generals that Russia must be smashed in the spring. The army
+    is to grow to 180 divisions.
+  fire_for: [GER]
+  ai_only: true
+  trigger:
+    all:
+      - date_after: 1940-07-31
+      - not: { at_war: { a: GER, b: SOV } }
+      - any:
+          - not: { at_war: { a: GER, b: FRA } }
+          - capital_lost: { nation: FRA }
+          - capitulated: { nation: FRA }
+          - event_option: { event: armistice_government, option: armistice, nation: FRA }
+  mean_time_to_happen_days: 0
+  options:
+    - id: plan
+      text: "Prepare the army"
+      historical: true
+      ai_weight: 100
+      effects:
+        - ai_plan: { nation: GER, against: SOV }
+
 # Uppmarschen inför Barbarossa (bara AI; en spelare planerar själv): AI:n flyttar armén österut
 # redan i fred (design-ai.md steg 1).
 - id: aufmarsch_ost
@@ -939,6 +967,35 @@
       effects:
         - set_flag: germany_usa_decided
 
+# Sovjetisk hjälp till Kina 1937–41 (krediter för flygplan, artilleri och ammunition via Xinjiang),
+# som upphörde med neutralitetspakten med Japan. Kina hade för lite industri för att ens förse sin
+# armé (design-ai.md § 6).
+- id: soviet_aid_china
+  title: Soviet Aid to China
+  description: >
+    Soviet credits pay for aircraft, guns and ammunition that travel the long road through Xinjiang
+    to Chongqing. Every Japanese division held down in China is one less on the Manchurian border.
+  fire_for: [SOV]
+  trigger:
+    all:
+      - at_war: { a: CHI, b: JAP }
+      - not: { at_war: { a: SOV, b: CHI } }
+      - not: { flag: soviet_japanese_pact_decided }
+  mean_time_to_happen_days: 0
+  options:
+    - id: aid
+      text: "Keep the supplies flowing"
+      historical: true
+      ai_weight: 85
+      effects:
+        - lend_lease: { from: SOV, to: CHI, share: 0.03 }
+        - relations: { a: SOV, b: CHI, amount: 20 }
+    - id: stop
+      text: "Our own army needs it"
+      ai_weight: 15
+      effects:
+        - relations: { a: SOV, b: CHI, amount: -20 }
+
 - id: soviet_japanese_neutrality_pact
   title: The Soviet–Japanese Neutrality Pact
   description: >
@@ -959,6 +1016,7 @@
       ai_weight: 90
       effects:
         - non_aggression_pact: { a: JAP, b: SOV }
+        - lend_lease: { from: SOV, to: CHI, share: 0 }
         - set_flag: soviet_japanese_pact_decided
     - id: decline
       text: "Keep the northern option open"

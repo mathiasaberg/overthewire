@@ -8,13 +8,14 @@
  *     NAVY_SHARE_LAND när fienden står vid hemlandets gräns (Frankrike 1939, Italien vid Alperna).
  *     Andra nationer med fiender vid kusten bygger lite (NAVY_SHARE_COASTAL).
  *   - Armén får resten.
- * - **I krig** bygger armén mot kapprustningsmålet (fiendernas armé, högst 0,9 divisioner per
- *   IC). Det armén inte använder – målet nått eller arbetskraften slut – går först till
+ * - **I krig** bygger armén mot kapprustningsmålet (fiendernas armé och den planerade fiendens
+ *   enligt ai_plan och ai_focus, högst 0,9 divisioner per IC). Det armén inte använder – målet nått eller arbetskraften slut – går först till
  *   brigader på divisioner utan brigad (upp till BRIGADE_SHARE) och sedan till flyg och flotta. Inget blir över i krig
  *   (Italien 1940 stod annars med hela industrin stilla).
  * - **I fred** bygger AI:n mot upprustningsmålet (rearmament.ts) och sjömakterna bygger flottan
  *   (PEACE_NAVY_SHARE). Resten står stilla: en fredsekonomi.
- * - **Arméns mix:** mest infanteri (milis för små nationer i krig), pansar och motoriserat för
+ * - **Arméns mix:** mest infanteri (milis för små nationer i krig och för den som har fienden i
+ *   hemlandet och en armé under EMERGENCY_SHARE av målet), pansar och motoriserat för
  *   den som redan har sådant, bergsdivisioner för den som har. Var tredje infanteridivision får
  *   artilleri, eller pansarvärn när fiendens armé har minst ANTI_TANK_ABOVE pansar.
  * - **Flyg** (airai.ts: aiWingType) och **fartyg** (navalai.ts: aiShipType) väljs efter vad
@@ -40,6 +41,8 @@ export const PEACE_NAVY_SHARE = 0.2;
 export const BRIGADE_SHARE = 0.5;
 /** Fiendens andel pansar (hårda divisioner) som får AI:n att bygga pansarvärn. */
 export const ANTI_TANK_ABOVE = 0.1;
+/** Under så här stor andel av arméns mål, med fienden i hemlandet, bygger AI:n milis. */
+const EMERGENCY_SHARE = 0.6;
 /** Högst en flygflottilj per så här många IC (Tyskland 1940: ungefär 60). */
 const IC_PER_WING = 3;
 /** Samma krigsmål för armén som förut (production.ts). */
@@ -109,10 +112,16 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
   if (!war && rearm === null && rearmWings === null && shares.navy === 0) return;
   const ic = econ.ic ?? 0;
 
-  // Målen för antal divisioner och flottiljer.
+  // Målen för antal divisioner och flottiljer. Kapprustningen räknar också med den nation AI:n
+  // planerar krig mot (events: ai_plan och ai_focus), så att armén växer före anfallet och inte
+  // först efter (Tyskland stod 1940–41 still på 120 divisioner när bara Storbritannien var fiende).
+  const planned = new Set(
+    [...(state.aiFocus ?? []), ...(state.aiPlan ?? [])].filter((f) => f.nation === tag && !enemies.has(f.against) && !state.capitulated.includes(f.against)).map((f) => f.against),
+  );
   let divisions = 0, theirs = 0, enemyHard = 0, wings = 0;
   for (const u of Object.values(state.units)) {
     if (u.owner === tag) divisions++;
+    else if (planned.has(u.owner)) theirs++;
     else if (enemies.has(u.owner)) {
       theirs++;
       if ((state.unitTypes[u.type]?.softness ?? 1) <= 0.5) enemyHard++;
@@ -131,7 +140,8 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
   const used = queued(state, tag);
   let own = divisions + landQueued;
   const reserve = (econ.manpowerGrowth ?? 0) * 30;
-  const mix = landMix(state, tag, war, ic, enemyHard / Math.max(1, theirs));
+  const emergency = war && own < landTarget * EMERGENCY_SHARE && homelandFront(state, tag, enemies);
+  const mix = landMix(state, tag, war, ic, enemyHard / Math.max(1, theirs), emergency);
   if (mix) {
     while (used.land < budget.land && own < landTarget && room()) {
       const type = mix.cycle[(econ.nextItem - 1) % mix.cycle.length]!;
@@ -191,14 +201,16 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
 }
 
 /** Arméns byggcykel och understödsbrigad. */
-function landMix(state: GameState, tag: NationTag, war: boolean, ic: number, enemyHardShare: number) {
+function landMix(state: GameState, tag: NationTag, war: boolean, ic: number, enemyHardShare: number, emergency = false) {
   const can = (t: UnitTypeId) => !!state.unitTypes[t] && buildBlocker(state, tag, t) === null;
   if (!can("infantry")) return null;
   const owned = new Set(Object.values(state.units).filter((u) => u.owner === tag).map((u) => u.type));
   const has = (...types: UnitTypeId[]) => types.some((t) => owned.has(t));
   // Bästa byggbara typ i en familj (t.ex. tungt pansar före pansar före lätt pansar).
   const best = (...types: UnitTypeId[]) => types.find(can);
-  const cycle: UnitTypeId[] = war && ic < MILITIA_IC && can("militia") ? ["militia", "militia", "infantry"] : ["infantry", "infantry", "infantry"];
+  // Milis: för små nationer i krig, och för den som har fienden i hemlandet och en armé långt
+  // under målet (folkvärnet framför Moskva 1941): billigt, snabbt och mest arbetskraft.
+  const cycle: UnitTypeId[] = ((war && ic < MILITIA_IC) || emergency) && can("militia") ? ["militia", "militia", "infantry"] : ["infantry", "infantry", "infantry"];
   const armor = best("heavy_armor", "armor", "light_armor");
   if (armor && has("armor", "light_armor", "heavy_armor")) cycle.push(armor);
   const mobile = best("mechanized", "motorized");

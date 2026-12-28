@@ -36,7 +36,7 @@ MAX_DIST_KM = 600
 # växte från ungefär 140 till över 300 (ofta halvfulla, utan artilleri och befäl) divisioner till juni
 # 1941; spelets mål är mycket lägre eftersom divisionerna här är fulla och utrustade. USA:s armé växte från 9 till 36 divisioner till Pearl Harbor.
 REARMAMENT_1939 = {
-    "SOV": {"divisions": 160, "wings": 26, "by": "1941-06-22"},
+    "SOV": {"divisions": 200, "wings": 30, "by": "1941-06-22"},
     "USA": {"divisions": 30, "wings": 22, "by": "1941-12-07"},
     "JAP": {"divisions": 80, "wings": 18, "by": "1941-12-07"},
     "ITA": {"divisions": 80, "wings": 16, "by": "1940-06-10"},

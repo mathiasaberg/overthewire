@@ -603,6 +603,8 @@ export type Effect =
   | { make_puppet: { nation: NationTag; master: NationTag } }
   /** AI-uppmarsch: nationens AI behandlar gränsen mot `against` som en front redan i fred (ai.ts). */
   | { ai_focus: { nation: NationTag; against: NationTag } }
+  /** AI:n rustar för ett planerat krig (bara produktionen; aiproduction.ts). */
+  | { ai_plan: { nation: NationTag; against: NationTag } }
   /** Ett evakueringsråd (Sovjet 1941): organisationen gör evakueringen snabbare (evacuation.ts). */
   | { organise_evacuation: { nation: NationTag; speed: number } }
   /** Forskningsbonus för ett område (andel, läggs till nationens). */
@@ -1289,6 +1291,8 @@ export interface GameState {
   nextSeaOp?: number;
   /** AI-uppmarsch mot en nation man ännu inte är i krig med (events: ai_focus; ai.ts). */
   aiFocus?: { nation: NationTag; against: NationTag }[];
+  /** Planerat krig som AI:n rustar för (events: ai_plan; aiproduction.ts). */
+  aiPlan?: { nation: NationTag; against: NationTag }[];
   /** Inbördeskrig (rebell, gammal stat): slutar bara med kapitulation (peace.ts). */
   civilWars?: [NationTag, NationTag][];
   /** Handelsstopp (trade.ts). */

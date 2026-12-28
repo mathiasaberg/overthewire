@@ -8,3 +8,4 @@ dist/
 coverage/
 tools/mapgen/.cache/
 apps/server/saves/
+__pycache__/

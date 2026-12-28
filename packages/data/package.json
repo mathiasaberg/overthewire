@@ -11,7 +11,8 @@
     "validate": "tsx src/validate.ts",
     "test": "tsx src/validate.ts",
     "bench": "tsx src/bench.ts",
-    "milestones": "tsx src/milestones.ts"
+    "milestones": "tsx src/milestones.ts",
+    "balance": "tsx src/balance.ts"
   },
   "dependencies": {
     "@otw/sim": "workspace:*",
