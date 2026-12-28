@@ -76,8 +76,34 @@ export interface PeaceTerms {
   concessions: ProvinceId[];
   /** Bara fraktionsledaren: freden gäller alla medlemmar som är i krig med `to`. */
   forFaction?: boolean;
+  /**
+   * `to` är fraktionsledare: freden gäller dess medlemmar i krig med `from` också, och varje
+   * eftergift går till den medlem som håller provinsen (Finland 1944 med de allierade).
+   */
+  toFaction?: boolean;
   /** `to` blir lydstat under `from`. */
   puppet?: boolean;
+}
+
+/** Medlemmarna i `leader`s fraktion (med ledaren) som är i krig med `enemy`. */
+export function factionAtWar(state: GameState, leader: NationTag, enemy: NationTag): NationTag[] {
+  const f = factionOf(state, leader);
+  if (!f || f.leader !== leader) return atWar(state, leader, enemy) ? [leader] : [];
+  return f.members.filter((m) => atWar(state, m, enemy)).sort();
+}
+
+/** Krigspoäng för `a` mot `b` och, med `toFaction`, mot hela `b`s fraktion i krig med `a`. */
+function termsScore(state: GameState, t: PeaceTerms): number {
+  if (!t.toFaction) return warScore(state, t.from, t.to);
+  const side = new Set(factionAtWar(state, t.to, t.from));
+  let aHolds = 0, bHolds = 0;
+  for (const p of Object.values(state.provinces)) {
+    if (side.has(p.owner) && p.controller === t.from) aHolds += provinceValue(state, p);
+    else if (p.owner === t.from && side.has(p.controller)) bHolds += provinceValue(state, p);
+  }
+  const va = ownedValue(state, t.from);
+  const vb = [...side].reduce((s, m) => s + ownedValue(state, m), 0);
+  return Math.round(Math.max(-100, Math.min(100, (vb ? (100 * aHolds) / vb : 0) - (va ? (100 * bHolds) / va : 0))));
 }
 
 /**
@@ -92,9 +118,10 @@ export function peaceCost(state: GameState, t: PeaceTerms): number {
     const p = state.provinces[id];
     if (p) cost += (100 * provinceValue(state, p) * (p.controller === t.from ? 1 : 2)) / vTo;
   }
+  const side = t.toFaction ? new Set(factionAtWar(state, t.to, t.from)) : new Set([t.to]);
   for (const id of t.concessions) {
     const p = state.provinces[id];
-    if (p) cost -= (100 * provinceValue(state, p) * (p.controller === t.to ? 1 : 2)) / vFrom;
+    if (p) cost -= (100 * provinceValue(state, p) * (side.has(p.controller) ? 1 : 2)) / vFrom;
   }
   if (t.puppet) cost += PUPPET_PEACE_COST;
   return Math.round(cost);
@@ -127,7 +154,7 @@ export interface PeaceVerdict {
  * någon av parterna leder stort.
  */
 export function judgePeace(state: GameState, t: PeaceTerms): PeaceVerdict {
-  const score = warScore(state, t.from, t.to);
+  const score = termsScore(state, t);
   const cost = peaceCost(state, t);
   const days = warDays(state, t.from, t.to);
   if (days < PEACE_MIN_WAR_DAYS && Math.abs(score) < PEACE_DECISIVE_SCORE) {
@@ -140,10 +167,14 @@ export function judgePeace(state: GameState, t: PeaceTerms): PeaceVerdict {
  * Viljan att slåss: en AI-nation avträder eget land (det fienden ockuperar) först när den är
  * nära kapitulation – högst CONCEDE_MARGIN över sin kapitulationsgräns. Kina avträdde aldrig
  * de ockuperade provinserna 1937–45, Sovjet inte heller 1941–42; Finland 1940 med armén nära
- * sammanbrott.
+ * sammanbrott. En regering i exil eller som flyttat huvudstaden sluter ingen fred.
  */
 export const CONCEDE_MARGIN = 0.15;
 export function willingToConcede(state: GameState, tag: NationTag): boolean {
+  // En regering som flyttat eller gått i exil (Belgien, Nederländerna, Norge, Sovjet i Kujbysjev)
+  // sluter ingen fred så länge den gamla huvudstaden är i fiendens hand.
+  const home = state.nations[tag]?.homeCapital;
+  if (home && state.provinces[home]?.controller !== tag) return false;
   const c = capitulationStatus(state, tag);
   return c.share <= c.threshold + CONCEDE_MARGIN;
 }
@@ -173,6 +204,7 @@ export function validatePeace(state: GameState, t: PeaceTerms): string | null {
   for (const id of t.demands) if (state.provinces[id]?.owner !== t.to) return `${state.provinces[id]?.name ?? id} is not theirs to give`;
   for (const id of t.concessions) if (state.provinces[id]?.owner !== t.from) return `${state.provinces[id]?.name ?? id} is not yours to give`;
   if (t.forFaction && factionOf(state, t.from)?.leader !== t.from) return "Only a faction leader can make peace for the faction";
+  if (t.toFaction && factionOf(state, t.to)?.leader !== t.to) return "Only with a faction leader can you make peace with the whole faction";
   const pb = puppetBlocker(state, t.from);
   if (pb) return pb;
   if (t.puppet) {
@@ -201,6 +233,7 @@ export function proposePeace(state: GameState, t: PeaceTerms, events: SimEvent[]
     demands: [...t.demands].sort(),
     concessions: [...t.concessions].sort(),
     ...(t.forFaction ? { forFaction: true } : {}),
+    ...(t.toFaction ? { toFaction: true } : {}),
     ...(t.puppet ? { puppet: true } : {}),
     createdTick: state.tick,
     expiresTick: state.tick + PEACE_OFFER_HOURS,
@@ -261,50 +294,86 @@ export function processPeace(state: GameState, events: SimEvent[]) {
 const AI_PEACE_INTERVAL = 7 * HOURS_PER_DAY;
 /** Efter ett eget förslag väntar AI:n så här länge innan den föreslår fred till samma land igen. */
 const AI_PEACE_RETRY_HOURS = 30 * HOURS_PER_DAY;
-/** Kriget måste ha pågått så här länge innan AI:n själv föreslår fred. */
+/** Kriget måste ha pågått så här länge innan segraren själv föreslår fred (den som förlorar: PEACE_MIN_WAR_DAYS). */
 const AI_PEACE_MIN_DAYS = 60;
 /** Krigspoäng som får AI:n att föreslå fred: som vinnare (behåll det vi håller) eller förlorare. */
 const AI_PEACE_WIN_SCORE = 50;
 const AI_PEACE_LOSE_SCORE = -50;
 
 /**
- * AI-nationer föreslår fred själva, en gång i veckan:
- *  - den som leder med minst 50 kräver det den håller av motståndarens land,
- *  - den som ligger efter med minst 50 erbjuder det motståndaren redan håller, men bara nära
- *    kapitulation (willingToConcede).
- * Kriget måste ha pågått minst 60 dagar. En fraktionsledare sluter fred för hela fraktionen.
- * Motparten (AI) godtar om villkoren håller enligt judgePeace; en människa får frågan.
+ * AI-nationer föreslår fred själva, en gång i veckan (plan/design-ai.md § 3 steg 6):
+ *  - Den som leder med minst 50 kräver det den håller av motståndarens land. Utan historisk AI
+ *    efter läget: håller den motståndarens huvudstad kräver den bara sina kärnor och anspråk och
+ *    gör resten till lydstat; annars sina kärnor och anspråk om den håller några, annars allt
+ *    den håller. (Med historisk AI blir det ockupation genom kapitulationen, som 1940.)
+ *  - Den som ligger efter med minst 50 sluter separatfred nära kapitulation (willingToConcede):
+ *    den erbjuder det fienden håller. Är fienden med i en fraktion går förslaget till ledaren och
+ *    gäller hela fraktionen, och varje medlem får det den håller (Finland 1944).
+ * Kriget måste ha pågått minst 60 dagar (för den som förlorar 30). En fraktionsledare sluter fred
+ * för hela fraktionen. Motparten (AI) godtar om villkoren håller enligt judgePeace; en människa
+ * får frågan.
  */
 export function runAIPeace(state: GameState, events: SimEvent[]) {
   if (state.tick % AI_PEACE_INTERVAL !== 0 || state.wars.length === 0) return;
+  const free = state.settings?.historicalAI === false;
   for (const [a, b] of [...state.wars]) {
     for (const [from, to] of [[a, b], [b, a]] as const) {
       if (state.humanNations.includes(from) || state.capitulated.includes(from) || state.capitulated.includes(to)) continue;
-      if (!atWar(state, from, to) || warDays(state, from, to) < AI_PEACE_MIN_DAYS || inCivilWar(state, from, to)) continue;
+      if (!atWar(state, from, to) || warDays(state, from, to) < PEACE_MIN_WAR_DAYS || inCivilWar(state, from, to)) continue;
       const key = `${from}>${to}`;
       if (state.peaceCooldowns[key] !== undefined && state.tick < state.peaceCooldowns[key]!) continue;
       if (state.peaceOffers.some((o) => (o.from === from && o.to === to) || (o.from === to && o.to === from))) continue;
       const score = warScore(state, from, to);
-      let demands: ProvinceId[] = [];
-      let concessions: ProvinceId[] = [];
-      if (score >= AI_PEACE_WIN_SCORE) {
-        demands = Object.keys(state.provinces).filter((id) => state.provinces[id]!.owner === to && state.provinces[id]!.controller === from).sort();
-      } else if (score <= AI_PEACE_LOSE_SCORE && willingToConcede(state, from)) {
-        concessions = Object.keys(state.provinces).filter((id) => state.provinces[id]!.owner === from && state.provinces[id]!.controller === to).sort();
-      } else {
-        continue;
-      }
+      let terms: PeaceTerms | null = null;
+      if (score >= AI_PEACE_WIN_SCORE && warDays(state, from, to) >= AI_PEACE_MIN_DAYS) terms = winnerTerms(state, from, to, free);
+      else if (willingToConcede(state, from)) terms = loserTerms(state, from, to);
+      if (!terms) continue;
       // Kräver vi allt de äger blir det annektering; det låter vi kapitulationen sköta.
-      if (demands.length > 0 && !Object.values(state.provinces).some((p) => p.owner === to && !demands.includes(p.id))) continue;
+      if (terms.demands.length > 0 && !Object.values(state.provinces).some((p) => p.owner === to && !terms!.demands.includes(p.id))) continue;
       // Den som skulle förlora allt den äger förhandlar inte bort sig själv.
-      if (concessions.length > 0 && !Object.values(state.provinces).some((p) => p.owner === from && !concessions.includes(p.id))) continue;
+      if (terms.concessions.length > 0 && !Object.values(state.provinces).some((p) => p.owner === from && !terms!.concessions.includes(p.id))) continue;
       const f = factionOf(state, from);
-      const forFaction = f?.leader === from && f.members.some((m) => m !== from && atWar(state, m, to));
-      proposePeace(state, { from, to, demands, concessions, ...(forFaction ? { forFaction: true } : {}) }, events);
+      const forFaction = f?.leader === from && f.members.some((m) => m !== from && atWar(state, m, terms!.to));
+      proposePeace(state, { ...terms, ...(forFaction ? { forFaction: true } : {}) }, events);
       // Vänta innan nästa förslag (även om motparten svarade ja är kriget då slut).
-      if (atWar(state, from, to)) state.peaceCooldowns[key] = Math.max(state.peaceCooldowns[key] ?? 0, state.tick + AI_PEACE_RETRY_HOURS);
+      for (const k of [key, `${from}>${terms.to}`]) {
+        if (atWar(state, from, terms.to)) state.peaceCooldowns[k] = Math.max(state.peaceCooldowns[k] ?? 0, state.tick + AI_PEACE_RETRY_HOURS);
+      }
     }
   }
+}
+
+/** Segrarens villkor (se runAIPeace). */
+function winnerTerms(state: GameState, from: NationTag, to: NationTag, free: boolean): PeaceTerms | null {
+  const held = Object.keys(state.provinces).filter((id) => state.provinces[id]!.owner === to && state.provinces[id]!.controller === from).sort();
+  if (held.length === 0) return null;
+  if (!free) return { from, to, demands: held, concessions: [] };
+  const claims = held.filter((id) => state.provinces[id]!.core === from || !!state.provinces[id]!.claims?.includes(from));
+  const cap = state.nations[to]?.capital;
+  const capitalHeld = !!cap && state.provinces[cap]?.controller === from;
+  if (capitalHeld && !masterOf(state, to) && !puppetBlocker(state, from)) return { from, to, demands: claims, concessions: [], puppet: true };
+  return { from, to, demands: claims.length ? claims : held, concessions: [] };
+}
+
+/** Separatfred för den som förlorar (se runAIPeace). */
+function loserTerms(state: GameState, from: NationTag, to: NationTag): PeaceTerms | null {
+  const f = factionOf(state, to);
+  // Fienden är med i en fraktion vars ledare också är i krig med oss: förslaget går till ledaren.
+  const leader = f && f.leader !== to && atWar(state, f.leader, from) ? f.leader : to;
+  const viaLeader = !!f && f.leader === leader && factionAtWar(state, leader, from).length > 1;
+  const side = new Set(viaLeader ? factionAtWar(state, leader, from) : [to]);
+  const t: PeaceTerms = {
+    from,
+    to: leader,
+    demands: [],
+    concessions: Object.keys(state.provinces).filter((id) => state.provinces[id]!.owner === from && side.has(state.provinces[id]!.controller)).sort(),
+    ...(viaLeader ? { toFaction: true } : {}),
+  };
+  if (termsScore(state, t) > AI_PEACE_LOSE_SCORE) return null;
+  if (state.peaceOffers.some((o) => (o.from === from && o.to === leader) || (o.from === leader && o.to === from))) return null;
+  const k = `${from}>${leader}`;
+  if (state.peaceCooldowns[k] !== undefined && state.tick < state.peaceCooldowns[k]!) return null;
+  return t;
 }
 
 /** Verkställer freden: land byter ägare, resten lämnas tillbaka, kriget upphör. */
@@ -317,6 +386,15 @@ export function signPeace(state: GameState, t: PeaceTerms, events: SimEvent[], w
         if (m !== t.from && atWar(state, m, t.to)) signPeace(state, { from: m, to: t.to, demands: [], concessions: [] }, events, true);
       }
     }
+  }
+  // Fred med en fraktionsledare: medlemmarna i krig med oss får sin del (det de håller) och fred.
+  if (t.toFaction && factionOf(state, t.to)?.leader === t.to) {
+    for (const m of factionAtWar(state, t.to, t.from)) {
+      if (m === t.to) continue;
+      const theirs = t.concessions.filter((id) => state.provinces[id]?.controller === m);
+      signPeace(state, { from: t.from, to: m, demands: [], concessions: theirs }, events, true);
+    }
+    t = { ...t, concessions: t.concessions.filter((id) => state.provinces[id]?.owner === t.from) };
   }
   const transfer = (id: ProvinceId, to: NationTag) => {
     const p = state.provinces[id];

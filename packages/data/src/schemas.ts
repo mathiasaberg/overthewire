@@ -518,6 +518,7 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
     z.object({ date_before: isoDate }).strict(),
     z.object({ capital_lost: z.object({ nation: etag }) }).strict(),
     z.object({ territory_below: z.object({ nation: etag, share: z.number().min(0).max(1) }) }).strict(),
+    z.object({ near_capitulation: z.object({ nation: etag, margin: z.number().min(0).max(1).optional() }) }).strict(),
     z.object({ capitulated: z.object({ nation: etag }) }).strict(),
     z.object({ exists: z.object({ nation: etag }) }).strict(),
     z.object({ at_war_any: z.object({ nation: etag }) }).strict(),

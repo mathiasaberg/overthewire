@@ -1429,23 +1429,75 @@ describe("AI ställer krav", () => {
 });
 
 describe("AI föreslår fred", () => {
-  it("vinnaren kräver det den håller när kriget pågått i 60 dagar och den leder stort", () => {
+  function losing() {
     const s = makeState();
     s.provinces.n!.owner = "POL";
-    s.provinces.x!.victoryPoints = 6; // POL har kvar 3 av 11: nära kapitulation, avträder
+    s.provinces.x!.victoryPoints = 6; // POL har kvar 3 av 11: nära kapitulation
     s.nations.POL!.capital = "y";
     s.nations.GER!.capital = "a";
     s.humanNations = [];
     applyOrder(s, "GER", { type: "declareWar", target: "POL" });
     s.provinces.x!.controller = "GER";
     s.provinces.n!.controller = "GER";
-    run(s, 50 * 24);
+    return s;
+  }
+
+  it("den som förlorar sluter fred nära kapitulation efter 30 dagar och avträder det fienden håller", () => {
+    const s = losing();
+    run(s, 25 * 24);
     expect(atWar(s, "GER", "POL")).toBe(true); // för tidigt
-    run(s, 21 * 24);
+    run(s, 20 * 24);
     expect(atWar(s, "GER", "POL")).toBe(false);
     expect(s.provinces.x!.owner).toBe("GER");
     expect(s.provinces.n!.owner).toBe("GER");
     expect(s.provinces.y!.owner).toBe("POL");
+    // En regering som flyttat från huvudstaden (i fiendens hand) sluter ingen fred.
+    const t = losing();
+    t.nations.POL!.homeCapital = "x";
+    run(t, 45 * 24);
+    expect(atWar(t, "GER", "POL")).toBe(true);
+  });
+
+  it("segraren kräver efter 60 dagar det den håller; utan historisk AI efter läget", () => {
+    // Polen spelas av en människa: förslaget hamnar i kön.
+    const s = losing();
+    s.humanNations = ["POL"];
+    s.settings = { historicalAI: true };
+    run(s, 50 * 24);
+    expect(s.peaceOffers).toEqual([]);
+    run(s, 21 * 24);
+    expect(s.peaceOffers[0]?.from).toBe("GER");
+    expect(s.peaceOffers[0]?.demands).toEqual(["n", "x"]);
+    // Utan historisk AI: bara anspråken, och med huvudstaden i handen blir resten lydstat.
+    const t = losing();
+    t.humanNations = ["POL"];
+    t.provinces.x!.claims = ["GER"];
+    run(t, 71 * 24);
+    expect(t.peaceOffers[0]?.demands).toEqual(["x"]);
+    expect(t.peaceOffers[0]?.puppet).toBeUndefined();
+    const u = losing();
+    u.humanNations = ["POL"];
+    u.provinces.x!.claims = ["GER"];
+    u.provinces.y!.controller = "GER";
+    u.provinces.z = { ...u.provinces.y!, id: "z", name: "z", controller: "POL", neighbors: [], victoryPoints: 20 }; // Polen står kvar
+    u.provinces.x!.victoryPoints = 30; // men Tyskland leder stort
+    run(u, 71 * 24);
+    expect(u.capitulated).toEqual([]);
+    expect(u.peaceOffers[0]?.demands).toEqual(["x"]);
+    expect(u.peaceOffers[0]?.puppet).toBe(true);
+  });
+
+  it("separatfred med en fraktionsledare gäller hela fraktionen; varje medlem får det den håller", () => {
+    const s = losing();
+    s.provinces.n!.controller = "SWE"; // Sverige är med Tyskland och håller n
+    s.factions = [{ id: "axis", name: "Axis", leader: "GER", members: ["GER", "SWE"], color: "#555555" }];
+    applyOrder(s, "SWE", { type: "declareWar", target: "POL" });
+    s.provinces.n!.controller = "SWE";
+    run(s, 45 * 24);
+    expect(atWar(s, "GER", "POL")).toBe(false);
+    expect(atWar(s, "SWE", "POL")).toBe(false);
+    expect(s.provinces.x!.owner).toBe("GER");
+    expect(s.provinces.n!.owner).toBe("SWE");
   });
 });
 

@@ -490,6 +490,8 @@ export type Condition =
   | { capital_lost: { nation: NationTag } }
   /** Nationen kontrollerar mindre än `share` av värdet av sitt land (kapitulationens mått). */
   | { territory_below: { nation: NationTag; share: number } }
+  /** Nationen är nära kapitulation: högst `margin` (standard 0,15) över sin kapitulationsgräns (peace.ts: willingToConcede). */
+  | { near_capitulation: { nation: NationTag; margin?: number } }
   | { capitulated: { nation: NationTag } }
   /** Nationen finns: äger land, har inte kapitulerat och är inte vilande. */
   | { exists: { nation: NationTag } }
@@ -664,6 +666,8 @@ export interface PeaceOffer {
   concessions: ProvinceId[];
   /** Ledaren sluter fred för hela fraktionen (alla medlemmar i krig med `to`). */
   forFaction?: boolean;
+  /** `to` är fraktionsledare: freden gäller hela dess fraktion, och eftergifterna går till den medlem som håller dem. */
+  toFaction?: boolean;
   /** `to` blir lydstat (puppet) under `from`. */
   puppet?: boolean;
   createdTick: number;

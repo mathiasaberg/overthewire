@@ -294,6 +294,9 @@
       - at_war_days: { a: THIS, b: ENEMY, days: 365 }
       - war_score: { a: THIS, b: ENEMY, below: -40 }
       - enemy_near: { nation: THIS }
+      # Viljan att slåss: först nära sammanbrottet (Kina 1937–45 slöt aldrig fred), som AI:ns egen
+      # separatfred (peace.ts); eventet gör det till ett vägval med slump.
+      - near_capitulation: { nation: THIS }
   mean_time_to_happen_days: 30
   options:
     - id: peace

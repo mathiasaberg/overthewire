@@ -11,7 +11,7 @@
 import { shiftPolicy } from "./policy.js";
 import { addWar, atWar } from "./diplomacy.js";
 import { addMember, declareWar, factionOf, hasGuarantee, neutralityOf, pactBetween, removeMember, setNeutrality } from "./factions.js";
-import { afterTerritoryChange, annexNation, signPeace, warScore } from "./peace.js";
+import { afterTerritoryChange, annexNation, CONCEDE_MARGIN, signPeace, warScore } from "./peace.js";
 import { makePuppet, masterOf, puppetsOf } from "./puppets.js";
 import { newFleet, shipyard } from "./naval.js";
 import { governmentOfNation } from "./policy.js";
@@ -55,6 +55,10 @@ export function checkCondition(state: GameState, c: Condition, startDate: string
   if ("territory_below" in c) {
     const st = memo(state, `t:${c.territory_below.nation}`, () => capitulationStatus(state, c.territory_below.nation));
     return st.owned > 0 && st.share < c.territory_below.share;
+  }
+  if ("near_capitulation" in c) {
+    const st = memo(state, `t:${c.near_capitulation.nation}`, () => capitulationStatus(state, c.near_capitulation.nation));
+    return st.owned > 0 && st.share <= st.threshold + (c.near_capitulation.margin ?? CONCEDE_MARGIN);
   }
   if ("capitulated" in c) return state.capitulated.includes(c.capitulated.nation);
   if ("exists" in c) return nationExists(state, c.exists.nation);
