@@ -17,7 +17,7 @@
 import { dissentCapitulation } from "./dissent.js";
 import { atWar } from "./diplomacy.js";
 import { factionOf, removeMember, setNeutrality } from "./factions.js";
-import { afterTerritoryChange, eliminateNation, provinceValue, signPeace } from "./peace.js";
+import { afterTerritoryChange, eliminateNation, heldValue, ownedValue, provinceValue, signPeace, withLedger } from "./peace.js";
 import type { GameState, NationTag } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -40,13 +40,9 @@ export interface CapitulationStatus {
 
 /** Hur nära kapitulation en nation är. */
 export function capitulationStatus(state: GameState, tag: NationTag): CapitulationStatus {
-  let held = 0, owned = 0;
-  for (const p of Object.values(state.provinces)) {
-    if (p.owner !== tag) continue;
-    const v = provinceValue(state, p);
-    owned += v;
-    if (p.controller === tag) held += v;
-  }
+  // Med värdeliggaren påslagen (peace.ts: withLedger) utan ett varv över alla provinser.
+  const owned = ownedValue(state, tag);
+  const held = heldValue(state, tag, tag);
   const cap = state.nations[tag]?.capital;
   const capitalLost = !!cap && state.provinces[cap]?.controller !== tag;
   // Missnöjet höjer gränsen: ett trött folk ger upp tidigare (dissent.ts).
@@ -58,13 +54,23 @@ export function capitulationStatus(state: GameState, tag: NationTag): Capitulati
 }
 
 export function checkCapitulations(state: GameState, events: SimEvent[]) {
-  for (const tag of Object.keys(state.nations).sort()) {
-    const nation = state.nations[tag]!;
-    if (!nation.capital || state.capitulated.includes(tag)) continue;
-    if (!state.wars.some(([a, b]) => a === tag || b === tag)) continue;
-    const st = capitulationStatus(state, tag);
-    if (st.owned === 0 || st.share >= st.threshold) continue;
-    capitulate(state, tag, events);
+  // Värdeliggaren (peace.ts) gäller bara medan ingen kapitulerar: hitta nästa i tur med den, och
+  // låt kapitulationen (som ändrar ägarskap) gå utan den. Samma ordning som förut (efter tagg).
+  let from = "";
+  for (;;) {
+    const next = withLedger(state, () =>
+      Object.keys(state.nations).sort().find((tag) => {
+        if (tag <= from) return false;
+        const nation = state.nations[tag]!;
+        if (!nation.capital || state.capitulated.includes(tag)) return false;
+        if (!state.wars.some(([a, b]) => a === tag || b === tag)) return false;
+        const st = capitulationStatus(state, tag);
+        return st.owned > 0 && st.share < st.threshold;
+      }),
+    );
+    if (!next) return;
+    capitulate(state, next, events);
+    from = next;
   }
 }
 

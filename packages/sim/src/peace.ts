@@ -50,8 +50,75 @@ export function provinceValue(state: GameState, p: Province): number {
   return (p.colonial ? COLONY_VALUE : 1) + victoryPointsOf(state, p);
 }
 
+/**
+ * Värdeliggaren: provinsvärdet per ägare (ägt, och per kontrollant). Byggs med ett varv över
+ * provinserna och gäller bara medan `withLedger` kör en funktion som inte ändrar ägarskap (eller
+ * anropar `invalidateLedger` när den gör det) – händelsernas villkor och kapitulationerna, där
+ * samma summor annars räknades om för varje nation och krigspar (5 % av simuleringen).
+ */
+interface Ledger {
+  owned: Map<NationTag, number>;
+  /** ägare → kontrollant → värde. */
+  held: Map<NationTag, Map<NationTag, number>>;
+}
+let ledgerState: GameState | null = null;
+let ledger: Ledger | null = null;
+function ledgerOf(state: GameState): Ledger | null {
+  if (ledgerState !== state) return null;
+  if (!ledger) {
+    const owned = new Map<NationTag, number>();
+    const held = new Map<NationTag, Map<NationTag, number>>();
+    for (const p of Object.values(state.provinces)) {
+      const v = provinceValue(state, p);
+      owned.set(p.owner, (owned.get(p.owner) ?? 0) + v);
+      let m = held.get(p.owner);
+      if (!m) held.set(p.owner, (m = new Map()));
+      m.set(p.controller, (m.get(p.controller) ?? 0) + v);
+    }
+    ledger = { owned, held };
+  }
+  return ledger;
+}
+/** Kör `fn` med värdeliggaren påslagen för `state`. */
+export function withLedger<T>(state: GameState, fn: () => T): T {
+  const prevState = ledgerState, prev = ledger;
+  ledgerState = state;
+  ledger = null;
+  try {
+    return fn();
+  } finally {
+    ledgerState = prevState;
+    ledger = prev;
+  }
+}
+/** Kör `fn` utan liggaren (den kan ändra ägarskap); liggaren byggs om efteråt. */
+export function withoutLedger<T>(fn: () => T): T {
+  const prevState = ledgerState;
+  ledgerState = null;
+  try {
+    return fn();
+  } finally {
+    ledgerState = prevState;
+    ledger = null;
+  }
+}
+/** Ägarskap eller kontroll har ändrats: liggaren byggs om vid nästa uppslag. */
+export function invalidateLedger() {
+  ledger = null;
+}
+/** Värdet av `owner`s land som `controller` håller (liggaren om den är påslagen). */
+export function heldValue(state: GameState, owner: NationTag, controller: NationTag): number {
+  const l = ledgerOf(state);
+  if (l) return l.held.get(owner)?.get(controller) ?? 0;
+  let v = 0;
+  for (const p of Object.values(state.provinces)) if (p.owner === owner && p.controller === controller) v += provinceValue(state, p);
+  return v;
+}
+
 /** Summan av provinsvärdet för allt nationen äger. */
 export function ownedValue(state: GameState, tag: NationTag): number {
+  const l = ledgerOf(state);
+  if (l) return l.owned.get(tag) ?? 0;
   let v = 0;
   for (const p of Object.values(state.provinces)) if (p.owner === tag) v += provinceValue(state, p);
   return v;
@@ -60,9 +127,14 @@ export function ownedValue(state: GameState, tag: NationTag): number {
 /** Krigspoäng för `a` mot `b`: positivt om `a` ligger bäst till. */
 export function warScore(state: GameState, a: NationTag, b: NationTag): number {
   let aHolds = 0, bHolds = 0;
-  for (const p of Object.values(state.provinces)) {
-    if (p.owner === b && p.controller === a) aHolds += provinceValue(state, p);
-    else if (p.owner === a && p.controller === b) bHolds += provinceValue(state, p);
+  if (ledgerOf(state)) {
+    aHolds = heldValue(state, b, a);
+    bHolds = heldValue(state, a, b);
+  } else {
+    for (const p of Object.values(state.provinces)) {
+      if (p.owner === b && p.controller === a) aHolds += provinceValue(state, p);
+      else if (p.owner === a && p.controller === b) bHolds += provinceValue(state, p);
+    }
   }
   const va = ownedValue(state, a), vb = ownedValue(state, b);
   const score = (vb ? (100 * aHolds) / vb : 0) - (va ? (100 * bHolds) / va : 0);

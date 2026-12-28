@@ -33,6 +33,8 @@ import type { SimEvent } from "./tick.js";
 const AMPHIB_HOUR = 7;
 /** Längsta väntan i hamnen på divisionerna innan flottan går med det som kommit. */
 const GATHER_DAYS = 12;
+/** En transportflotta utan uppdrag letar igen efter så här många dagar (planeringen är dyr). */
+const RETRY_DAYS = 3;
 /** En operation som inte är klar efter så här många dagar avbryts. */
 const MAX_OP_DAYS = 60;
 /** Andel av divisionerna på hemön som stannar hemma när huvudstaden ligger på en ö (Storbritannien,
@@ -257,7 +259,9 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>) {
   const fleets = Object.keys(state.fleets ?? {})
     .sort()
     .map((id) => state.fleets![id]!)
-    .filter((f) => f.owner === tag && transportsOf(state, f) && !opFleets.has(f.id) && !f.cargo?.length && !isSeaZone(state, f.location) && f.path.length === 0 && fleetCapacity(state, f) > 0);
+    .filter((f) => f.owner === tag && transportsOf(state, f) && !opFleets.has(f.id) && !f.cargo?.length && !isSeaZone(state, f.location) && f.path.length === 0 && fleetCapacity(state, f) > 0)
+    // En flotta som inte hittade något att göra försöker igen först efter RETRY_DAYS.
+    .filter((f) => (state.seaOpRetry?.[f.id] ?? 0) <= state.tick);
   if (amphibDebug.tag === tag) amphibDebug.log(`${state.tick} lediga transportflottor: ${fleets.map((f) => f.id).join(",") || "inga"}`);
   if (fleets.length === 0) return;
   const toFront = frontDistances(state, tag);
@@ -265,15 +269,15 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>) {
   const busy = seaOpUnits(state);
   const own = Object.values(state.units).filter((u) => u.owner === tag).sort((a, b) => a.id.localeCompare(b.id));
   const ownAt = new Set(own.map((u) => u.location));
-  // Hamnar som lånade divisioner kan marschera till (deras eget land, inte vårt).
-  const lentAt = new Set<ProvinceId>();
-  for (const u of own) if (u.lentFrom) for (const id of landHops(state, tag, u.location).keys()) if (state.provinces[id]?.navalBase) lentAt.add(id);
   const hopCache = new Map<ProvinceId, Map<ProvinceId, number>>();
   const hopsFrom = (port: ProvinceId) => {
     let h = hopCache.get(port);
     if (!h) hopCache.set(port, (h = landHops(state, tag, port)));
     return h;
   };
+  // Hamnar som lånade divisioner kan marschera till (deras eget land, inte vårt).
+  const lentAt = new Set<ProvinceId>();
+  for (const u of own) if (u.lentFrom) for (const id of hopsFrom(u.location).keys()) if (state.provinces[id]?.navalBase) lentAt.add(id);
   const enemyByProv = new Map<ProvinceId, Unit[]>();
   for (const e of Object.values(state.units)) if (atWar(state, tag, e.owner)) (enemyByProv.get(e.location) ?? enemyByProv.set(e.location, []).get(e.location)!).push(e);
 
@@ -398,6 +402,7 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>) {
         (state.seaOps ??= []).push({ id: nextOpId(state), nation: tag, fleet: f.id, kind: "invade", port: bestInv.port, zone: bestInv.zone, target: bestInv.target, units: sent.map((u) => u.id), stage: "gather", since: state.tick });
       }
     }
+    if (!state.seaOps?.some((o) => o.fleet === f.id)) (state.seaOpRetry ??= {})[f.id] = state.tick + RETRY_DAYS * 24;
   }
 }
 

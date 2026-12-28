@@ -11,7 +11,7 @@
 import { shiftPolicy } from "./policy.js";
 import { addWar, atWar } from "./diplomacy.js";
 import { addMember, declareWar, factionOf, hasGuarantee, neutralityOf, pactBetween, removeMember, setNeutrality } from "./factions.js";
-import { afterTerritoryChange, annexNation, CONCEDE_MARGIN, signPeace, warScore } from "./peace.js";
+import { afterTerritoryChange, annexNation, CONCEDE_MARGIN, signPeace, warScore, withLedger, withoutLedger } from "./peace.js";
 import { makePuppet, masterOf, puppetsOf } from "./puppets.js";
 import { newFleet, shipyard } from "./naval.js";
 import { governmentOfNation } from "./policy.js";
@@ -652,6 +652,12 @@ export function processEvents(state: GameState, events: SimEvent[], newDay: bool
     if (!b) binds.set(n, (b = eventBinding(state, n)));
     return b;
   };
+  // Villkoren läser samma värden (krigspoäng, andel kvar av landet) för många nationer: med
+  // värdeliggaren påslagen; själva eventen (som kan ändra ägarskap) körs utan den.
+  withLedger(state, () => checkAllEvents(state, events, bindFor));
+}
+
+function checkAllEvents(state: GameState, events: SimEvent[], bindFor: (n: NationTag) => Record<string, NationTag>) {
   for (const def of state.events) {
     const bound = isBound(def);
     for (const nation of fireTargets(state, def)) {
@@ -666,7 +672,7 @@ export function processEvents(state: GameState, events: SimEvent[], newDay: bool
       if (!checkCondition(state, bound ? bindValue(def.trigger, bind) : def.trigger, state.startDate)) continue;
       const mtth = def.mean_time_to_happen_days;
       // Sannolikhet per dag så att medelväntetiden blir mtth dagar.
-      if (mtth <= 0 || nextRandom(state) < 1 / mtth) fireEvent(state, def, nation, events, bind);
+      if (mtth <= 0 || nextRandom(state) < 1 / mtth) withoutLedger(() => fireEvent(state, def, nation, events, bind));
     }
   }
 }

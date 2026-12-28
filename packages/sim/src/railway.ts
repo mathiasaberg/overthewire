@@ -177,17 +177,19 @@ export function railCapacity(state: GameState, tag: NationTag): number {
 }
 
 /** Platser som används: divisioner som lastar eller rullar, och evakueringar som pågår. */
-export function railUsed(state: GameState, tag: NationTag): number {
+export function railUsed(state: GameState, tag: NationTag, own?: readonly Unit[]): number {
   let n = 0;
-  for (const u of Object.values(state.units)) if (u.owner === tag && u.rail?.departTick !== undefined) n++;
+  for (const u of own ?? Object.values(state.units)) if (u.owner === tag && u.rail?.departTick !== undefined) n++;
   for (const t of Object.values(state.railTransit ?? {})) if (t.unit.owner === tag) n++;
   for (const e of state.evacuations ?? []) if (e.owner === tag && e.remaining > 0) n++;
   return n;
 }
 
 /** Divisioner som väntar på tåg. */
-export function railWaiting(state: GameState, tag: NationTag): number {
-  return Object.values(state.units).filter((u) => u.owner === tag && u.rail && u.rail.departTick === undefined).length;
+export function railWaiting(state: GameState, tag: NationTag, own?: readonly Unit[]): number {
+  let n = 0;
+  for (const u of own ?? Object.values(state.units)) if (u.owner === tag && u.rail && u.rail.departTick === undefined) n++;
+  return n;
 }
 
 function inBattle(state: GameState, id: UnitId): boolean {

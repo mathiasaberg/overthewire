@@ -1286,6 +1286,8 @@ export interface GameState {
   eventChoices?: Record<string, string>;
   /** Ö-nationernas hemmaförsvar i antal divisioner (amphibai.ts). */
   homeGuard?: Record<NationTag, number>;
+  /** Tick då en ledig transportflotta tidigast planerar en sjöoperation igen (amphibai.ts). */
+  seaOpRetry?: Record<string, number>;
   /** AI:ns sjöoperationer (amphibai.ts). */
   seaOps?: SeaOp[];
   nextSeaOp?: number;

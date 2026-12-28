@@ -4,10 +4,21 @@ function pair(a: NationTag, b: NationTag): [NationTag, NationTag] {
   return a < b ? [a, b] : [b, a];
 }
 
+/**
+ * Uppslag för atWar, byggt om när krigslistan byts ut eller får ett nytt krig (krig läggs bara
+ * till med push och tas bort med filter, så samma lista med samma längd är oförändrad).
+ * atWar anropas miljontals gånger per speldag; en linjär sökning tog 5 % av simuleringen.
+ */
+const warIndex = new WeakMap<GameState["wars"], { length: number; pairs: Set<string> }>();
 export function atWar(state: GameState, a: NationTag, b: NationTag): boolean {
   if (a === b) return false;
-  const [x, y] = pair(a, b);
-  return state.wars.some(([p, q]) => p === x && q === y);
+  const wars = state.wars;
+  let idx = warIndex.get(wars);
+  if (!idx || idx.length !== wars.length) {
+    idx = { length: wars.length, pairs: new Set(wars.flatMap(([p, q]) => [`${p}|${q}`, `${q}|${p}`])) };
+    warIndex.set(wars, idx);
+  }
+  return idx.pairs.has(`${a}|${b}`);
 }
 
 /** Lägger till ett krig. Returnerar false om det redan finns eller är ogiltigt. */

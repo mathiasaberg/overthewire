@@ -92,7 +92,8 @@ export function productionShares(state: GameState, tag: NationTag): Record<Categ
   const naval = !!state.navalPowers?.includes(tag) && ic >= MIN_IC_FOR_SHIPS && !!shipyard(state, tag);
   let navy = 0;
   if (enemies.size) {
-    const coastal = [...enemies].some((e) => Object.values(state.provinces).some((p) => p.controller === e && p.navalBase));
+    let coastal = false;
+    for (const p of Object.values(state.provinces)) if (p.navalBase && enemies.has(p.controller)) { coastal = true; break; }
     if (naval) navy = homelandFront(state, tag, enemies) ? NAVY_SHARE_LAND : NAVY_SHARE;
     else if (coastal && ic >= MIN_IC_FOR_SHIPS && shipyard(state, tag)) navy = NAVY_SHARE_COASTAL;
   } else if (naval && state.settings?.historicalAI !== false) navy = PEACE_NAVY_SHARE;

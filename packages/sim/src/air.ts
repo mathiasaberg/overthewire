@@ -115,17 +115,32 @@ export function renameWing(state: GameState, tag: NationTag, wingId: string, nam
 
 /** Varje timme: ombaseringar som är framme, och återhämtning på basen. */
 export function moveWings(state: GameState) {
-  for (const id of Object.keys(state.wings ?? {}).sort()) {
+  const ids = Object.keys(state.wings ?? {}).sort();
+  for (const id of ids) {
     const w = state.wings![id]!;
-    if (w.rebase) {
-      if (state.tick < w.rebase.arriveTick) continue;
+    if (w.rebase && state.tick >= w.rebase.arriveTick) {
       w.base = w.rebase.to;
       w.rebase = undefined;
     }
+  }
+  // Antal flottiljer per bas (som wingsAt) en gång, i stället för en genomgång per flottilj.
+  const count = new Map<ProvinceId, number>();
+  for (const id of ids) {
+    const w = state.wings![id]!;
+    const at = w.rebase?.to ?? w.base;
+    count.set(at, (count.get(at) ?? 0) + 1);
+  }
+  for (const id of ids) {
+    const w = state.wings![id]!;
+    if (w.rebase) continue;
     const max = airTypeOf(state, w)?.maxOrg ?? 30;
+    if (w.org >= max) continue;
     // Under ett uppdrag hinner markpersonalen bara en fjärdedel: varje utflygning tär netto på organisationen.
-    const rate = WING_ORG_PER_HOUR * baseCapacityFactor(state, w.base) * (w.mission ? 0.25 : 1) * airCommandOrgRecovery(state, w);
-    if (w.org < max) w.org = Math.min(max, w.org + rate);
+    const level = Math.max(0.25, effectiveAirBase(state, w.base));
+    const n = count.get(w.base) ?? 0;
+    const capacity = n <= level ? 1 : level / n;
+    const rate = WING_ORG_PER_HOUR * capacity * (w.mission ? 0.25 : 1) * airCommandOrgRecovery(state, w);
+    w.org = Math.min(max, w.org + rate);
   }
 }
 

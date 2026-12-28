@@ -321,10 +321,11 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     return v;
   };
   // Prioritet: egna ockuperade provinser först, sedan de som ringar in fiender, sedan svagast försvarade.
+  // Nycklarna räknas en gång per mål (förr i jämförelsen, alltså många gånger per mål).
+  const key = new Map([...targets].map((t) => [t, { own: state.provinces[t]!.owner === tag ? 0 : 1, pocket: pocketOf(t), def: defenseOf(t) }]));
   const orderedTargets = [...targets].sort((a, b) => {
-    const pa = state.provinces[a]!, pb = state.provinces[b]!;
-    const la = pa.owner === tag ? 0 : 1, lb = pb.owner === tag ? 0 : 1;
-    return la - lb || pocketOf(b) - pocketOf(a) || defenseOf(a) - defenseOf(b) || a.localeCompare(b);
+    const ka = key.get(a)!, kb = key.get(b)!;
+    return ka.own - kb.own || kb.pocket - ka.pocket || ka.def - kb.def || a.localeCompare(b);
   });
 
   // Försvar som står kvar i varje egen provins (minskar när enheter ges anfallsorder).
@@ -439,7 +440,7 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
   const distCache = new Map<ProvinceId, Map<ProvinceId, number>>();
   // Järnvägen (steg 2): långa förflyttningar går med tåg när det finns plats; avståndet räknas då
   // som om reserven vore nära (RAIL_HOPS_BASE + en femtedel av stegen).
-  let railSlots = railCapacity(state, tag) * RAIL_QUEUE_FACTOR - railUsed(state, tag) - railWaiting(state, tag);
+  let railSlots = railCapacity(state, tag) * RAIL_QUEUE_FACTOR - railUsed(state, tag, shared.unitsOf.get(tag)) - railWaiting(state, tag, shared.unitsOf.get(tag));
   const effDist = (d: number) => (d >= RAIL_MIN_HOPS && railSlots > 0 ? RAIL_HOPS_BASE + d * 0.2 : d);
   for (const id of [...idle].sort()) {
     const u = state.units[id]!;
