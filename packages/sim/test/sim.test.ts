@@ -1420,6 +1420,8 @@ describe("kapitulation och kolonier", () => {
     expect(s.provinces.k!.owner).toBe("POL");
     expect(s.nations.POL!.capital).toBe("k");
     expect(s.factions![0]!.members).toEqual(["SWE"]);
+    expect(s.eventChoices?.["armistice_government:POL"]).toBe("armistice");
+    expect(s.eventChoices?.["armistice_government:POL"]).toBe("armistice");
   });
   it("utan imperium kapitulerar nationen som förut", () => {
     const s = setup(0);

@@ -155,6 +155,9 @@ function armistice(state: GameState, tag: NationTag, nearest: Map<string, Nation
   n.homeCapital = undefined;
   n.capital = [...rump].sort((a, b) => provinceValue(state, state.provinces[b]!) - provinceValue(state, state.provinces[a]!) || a.localeCompare(b))[0];
   setNeutrality(state, tag, 85);
+  // Samma utfall som lägeseventet om en vapenstilleståndsregering (events/situations.yaml), så
+  // att events som väntar på det (Indokina, Aufmarsch Ost) ser det.
+  (state.eventChoices ??= {})[`armistice_government:${tag}`] = "armistice";
   events.push({ type: "armistice", nation: tag });
   afterTerritoryChange(state);
 }
