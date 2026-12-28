@@ -1399,19 +1399,33 @@ describe("segerpoäng", () => {
 });
 
 describe("kapitulation och kolonier", () => {
-  it("kolonier som ingen ockupant når över land går till fraktionsledaren i krig med segraren", () => {
+  function setup(colonyVp: number) {
     const s = makeState();
     s.humanNations = ["GER", "POL", "SWE"];
-    s.provinces.k = { ...s.provinces.y!, id: "k", name: "k", owner: "POL", controller: "POL", neighbors: [], colonial: true };
+    s.provinces.k = { ...s.provinces.y!, id: "k", name: "k", owner: "POL", controller: "POL", neighbors: [], colonial: true, victoryPoints: colonyVp };
     s.factions = [{ id: "allies", name: "Allies", leader: "SWE", members: ["SWE", "POL"], color: "#3366aa" }];
     s.wars = [["GER", "POL"], ["GER", "SWE"]];
     s.nations.POL!.capital = "y";
     s.provinces.x!.controller = "GER";
+    s.provinces.x!.victoryPoints = 6; // kolonin är under 35 % av landet: kapitulationsläge
     s.provinces.y!.controller = "GER";
+    return s;
+  }
+  it("med ett imperium utom räckhåll blir det vapenstillestånd: fred, ockupanten behåller hemlandet", () => {
+    const s = setup(3);
+    run(s, 24);
+    expect(s.capitulated).not.toContain("POL");
+    expect(atWar(s, "GER", "POL")).toBe(false);
+    expect(s.provinces.y!.owner).toBe("GER");
+    expect(s.provinces.k!.owner).toBe("POL");
+    expect(s.nations.POL!.capital).toBe("k");
+    expect(s.factions![0]!.members).toEqual(["SWE"]);
+  });
+  it("utan imperium kapitulerar nationen som förut", () => {
+    const s = setup(0);
     run(s, 24);
     expect(s.capitulated).toContain("POL");
-    expect(s.provinces.y!.owner).toBe("GER");
-    expect(s.provinces.k!.owner).toBe("SWE");
+    expect(s.provinces.k!.owner).toBe("GER");
   });
 });
 

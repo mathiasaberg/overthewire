@@ -66,6 +66,7 @@ export type SimEvent =
   | { type: "policyChanged"; nation: NationTag; slider: PolicySlider; value: number }
   | { type: "governmentChanged"; nation: NationTag; from: string; to: string }
   | { type: "unrest"; nation: NationTag; province: ProvinceId }
+  | { type: "armistice"; nation: NationTag }
   | { type: "peaceProposed"; offerId: string; from: NationTag; to: NationTag }
   | { type: "peaceRejected"; offerId: string; from: NationTag; to: NationTag; reason: "declined" | "expired" }
   | { type: "peaceSigned"; from: NationTag; to: NationTag; gained: number; lost: number }

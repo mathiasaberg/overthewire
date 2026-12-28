@@ -6,17 +6,18 @@
  *
  * Kapitulation är annektering genom erövring:
  * - Provinser som fortfarande kontrolleras av nationen tas över av den fiende som står
- *   närmast (räknat i steg genom landet), så att landet delas längs fronterna. Det som ingen
- *   ockupant når över land (kolonier över havet) går till fraktionsledaren om den är i krig med
- *   segraren, annars till segraren.
+ *   närmast (räknat i steg genom landet), så att landet delas längs fronterna.
+ * - Behåller nationen land som ingen ockupant når över land (kolonier över havet, minst
+ *   ARMISTICE_MIN_VALUE) blir det i stället vapenstillestånd: fred, ockupanterna behåller
+ *   hemlandet, och nationen lever vidare som neutral med resten (Vichyfrankrike).
  * - Varje ockupant blir ägare till det den håller. Land som nationen själv ockuperade
  *   lämnas tillbaka till ägarna.
  * - Nationen upphör: krigen med den tar slut och dess enheter upplöses.
  */
 import { dissentCapitulation } from "./dissent.js";
 import { atWar } from "./diplomacy.js";
-import { factionOf } from "./factions.js";
-import { afterTerritoryChange, eliminateNation, provinceValue } from "./peace.js";
+import { factionOf, removeMember, setNeutrality } from "./factions.js";
+import { afterTerritoryChange, eliminateNation, provinceValue, signPeace } from "./peace.js";
 import type { GameState, NationTag } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -96,12 +97,20 @@ function capitulate(state: GameState, tag: NationTag, events: SimEvent[]) {
       queue.push(n);
     }
   }
-  // Det som ingen ockupant når över land (kolonierna över havet) fortsätter kriget med de allierade:
-  // det går till fraktionsledaren om den är i krig med segraren (Franska Ekvatorialafrika och
-  // Belgiska Kongo med de allierade 1940, Nederländska Ostindien 1940–42). Förr fick Tyskland hela
-  // det franska imperiet och skeppade 40 divisioner till Sudan och Brittiska Guyana.
-  const f = factionOf(state, tag);
-  const heir = f && f.leader !== tag && !state.capitulated.includes(f.leader) && main && atWar(state, f.leader, main) ? f.leader : main;
+  // Vapenstillestånd i stället för kapitulation när nationen behåller land som ingen ockupant når
+  // över land (kolonierna över havet): den sluter fred, ockupanterna behåller det de håller och
+  // resten av hemlandet, och den lever vidare som neutral med imperiet (Vichyfrankrike 1940). Förr
+  // fick Tyskland hela det franska imperiet och skeppade ett 60-tal divisioner till Afrika och
+  // Sydamerika i stället för österut.
+  const rump = Object.keys(state.provinces).filter((id) => {
+    const p = state.provinces[id]!;
+    return p.owner === tag && p.controller === tag && !nearest.has(id);
+  });
+  const rumpValue = rump.reduce((v, id) => v + provinceValue(state, state.provinces[id]!), 0);
+  if (main && rump.length && rumpValue >= ARMISTICE_MIN_VALUE) {
+    armistice(state, tag, nearest, rump, events);
+    return;
+  }
   for (const id of Object.keys(state.provinces).sort()) {
     const p = state.provinces[id]!;
     if (p.controller === tag && p.owner !== tag) {
@@ -109,7 +118,7 @@ function capitulate(state: GameState, tag: NationTag, events: SimEvent[]) {
       continue;
     }
     if (p.controller === tag) {
-      const to = nearest.get(p.id) ?? heir;
+      const to = nearest.get(p.id) ?? main;
       if (to) p.controller = to;
     }
     if (p.owner === tag && p.controller !== tag) {
@@ -124,5 +133,28 @@ function capitulate(state: GameState, tag: NationTag, events: SimEvent[]) {
   }
   events.push({ type: "capitulated", nation: tag, to: main ?? null });
   eliminateNation(state, tag, main ?? null, events, true);
+  afterTerritoryChange(state);
+}
+
+/** Värdet (provinceValue) av det oåtkomliga landet som räcker för ett vapenstillestånd. */
+export const ARMISTICE_MIN_VALUE = 3;
+
+/** Vapenstillestånd (se capitulate): fred med alla fiender, nationen behåller `rump`. */
+function armistice(state: GameState, tag: NationTag, nearest: Map<string, NationTag>, rump: string[], events: SimEvent[]) {
+  for (const id of Object.keys(state.provinces).sort()) {
+    const p = state.provinces[id]!;
+    if (p.controller === tag && p.owner !== tag) p.controller = p.owner;
+    else if (p.owner === tag && p.controller !== tag) p.owner = p.controller;
+    else if (p.owner === tag && nearest.has(id)) p.owner = p.controller = nearest.get(id)!;
+  }
+  if (factionOf(state, tag)) removeMember(state, tag, events, "separatePeace");
+  const foes = state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : [])).sort();
+  for (const foe of foes) signPeace(state, { from: foe, to: tag, demands: [], concessions: [] }, events);
+  // Ny huvudstad: den värdefullaste provinsen som är kvar.
+  const n = state.nations[tag]!;
+  n.homeCapital = undefined;
+  n.capital = [...rump].sort((a, b) => provinceValue(state, state.provinces[b]!) - provinceValue(state, state.provinces[a]!) || a.localeCompare(b))[0];
+  setNeutrality(state, tag, 85);
+  events.push({ type: "armistice", nation: tag });
   afterTerritoryChange(state);
 }
