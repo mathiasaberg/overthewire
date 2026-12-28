@@ -1398,6 +1398,23 @@ describe("segerpoäng", () => {
   });
 });
 
+describe("kapitulation och kolonier", () => {
+  it("kolonier som ingen ockupant når över land går till fraktionsledaren i krig med segraren", () => {
+    const s = makeState();
+    s.humanNations = ["GER", "POL", "SWE"];
+    s.provinces.k = { ...s.provinces.y!, id: "k", name: "k", owner: "POL", controller: "POL", neighbors: [], colonial: true };
+    s.factions = [{ id: "allies", name: "Allies", leader: "SWE", members: ["SWE", "POL"], color: "#3366aa" }];
+    s.wars = [["GER", "POL"], ["GER", "SWE"]];
+    s.nations.POL!.capital = "y";
+    s.provinces.x!.controller = "GER";
+    s.provinces.y!.controller = "GER";
+    run(s, 24);
+    expect(s.capitulated).toContain("POL");
+    expect(s.provinces.y!.owner).toBe("GER");
+    expect(s.provinces.k!.owner).toBe("SWE");
+  });
+});
+
 describe("AI ställer krav", () => {
   it("utan historisk AI kräver AI:n sina anspråk när målet skulle säga ja; med historisk AI aldrig", () => {
     const setup = () => {

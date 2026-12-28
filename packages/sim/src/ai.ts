@@ -24,7 +24,7 @@ import { militaryAI } from "./cooperation.js";
 import { freeTransports, isAirborne } from "./paradrop.js";
 import { crossesRiver, power, RIVER_ATTACK_FACTOR } from "./combat.js";
 import { atWar, hasAccess, isHostile } from "./diplomacy.js";
-import { allied } from "./factions.js";
+import { allied, pactBetween } from "./factions.js";
 import { statsOf } from "./research.js";
 import { distanceKm, findPath } from "./pathfinding.js";
 import { supplyAt } from "./supply.js";
@@ -53,6 +53,8 @@ const EMPTY_MIN_SUPPLY = 0.5;
 const PULL_BACK_SUPPLY = 0.25;
 /** Hur mycket trupper hos neutrala grannar vid gränsen väger jämfört med fiendens. */
 const NEUTRAL_THREAT = 0.5;
+/** Andel av bevakningen mot en granne man har icke-angreppspakt med. */
+const PACT_THREAT = 0.25;
 /** Uppmarsch (aiFocus): grannen man förbereder ett anfall mot väger mer än en fiende. */
 const FOCUS_THREAT = 1.5;
 /** Andel av hotet mot en frontprovins som måste stå kvar som försvar när andra enheter anfaller. */
@@ -266,7 +268,11 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     let t = 0;
     for (const n of state.provinces[pid]!.neighbors) {
       for (const e of unitsAt.get(n) ?? []) {
-        if (e.owner !== tag && !atWar(state, tag, e.owner)) t += power(state, e, "attack") * (focus.has(e.owner) ? FOCUS_THREAT / NEUTRAL_THREAT : 1);
+        if (e.owner === tag || atWar(state, tag, e.owner)) continue;
+        // En granne med icke-angreppspakt bevakas mindre (Tyskland lämnade 1940 bara ett tiotal
+        // divisioner i öster); uppmarsch (ai_focus) väger alltid fullt.
+        const w = focus.has(e.owner) ? FOCUS_THREAT / NEUTRAL_THREAT : pactBetween(state, tag, e.owner) ? PACT_THREAT : 1;
+        t += power(state, e, "attack") * w;
       }
     }
     if (t <= 0) continue;

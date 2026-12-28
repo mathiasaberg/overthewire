@@ -6,13 +6,16 @@
  *
  * Kapitulation är annektering genom erövring:
  * - Provinser som fortfarande kontrolleras av nationen tas över av den fiende som står
- *   närmast (räknat i steg genom landet), så att landet delas längs fronterna.
+ *   närmast (räknat i steg genom landet), så att landet delas längs fronterna. Det som ingen
+ *   ockupant når över land (kolonier över havet) går till fraktionsledaren om den är i krig med
+ *   segraren, annars till segraren.
  * - Varje ockupant blir ägare till det den håller. Land som nationen själv ockuperade
  *   lämnas tillbaka till ägarna.
  * - Nationen upphör: krigen med den tar slut och dess enheter upplöses.
  */
 import { dissentCapitulation } from "./dissent.js";
 import { atWar } from "./diplomacy.js";
+import { factionOf } from "./factions.js";
 import { afterTerritoryChange, eliminateNation, provinceValue } from "./peace.js";
 import type { GameState, NationTag } from "./state.js";
 import type { SimEvent } from "./tick.js";
@@ -93,6 +96,12 @@ function capitulate(state: GameState, tag: NationTag, events: SimEvent[]) {
       queue.push(n);
     }
   }
+  // Det som ingen ockupant når över land (kolonierna över havet) fortsätter kriget med de allierade:
+  // det går till fraktionsledaren om den är i krig med segraren (Franska Ekvatorialafrika och
+  // Belgiska Kongo med de allierade 1940, Nederländska Ostindien 1940–42). Förr fick Tyskland hela
+  // det franska imperiet och skeppade 40 divisioner till Sudan och Brittiska Guyana.
+  const f = factionOf(state, tag);
+  const heir = f && f.leader !== tag && !state.capitulated.includes(f.leader) && main && atWar(state, f.leader, main) ? f.leader : main;
   for (const id of Object.keys(state.provinces).sort()) {
     const p = state.provinces[id]!;
     if (p.controller === tag && p.owner !== tag) {
@@ -100,7 +109,7 @@ function capitulate(state: GameState, tag: NationTag, events: SimEvent[]) {
       continue;
     }
     if (p.controller === tag) {
-      const to = nearest.get(p.id) ?? main;
+      const to = nearest.get(p.id) ?? heir;
       if (to) p.controller = to;
     }
     if (p.owner === tag && p.controller !== tag) {
