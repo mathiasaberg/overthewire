@@ -17,6 +17,8 @@
  *   industrin räcker till (minst MIN_IC_FOR_SHIPS).
  */
 import { militaryAI } from "./cooperation.js";
+import { seaOpFleets } from "./amphibai.js";
+import { fleetCapacity } from "./landing.js";
 import { atWar } from "./diplomacy.js";
 import { baseDistances, fleetRange, isSeaZone, moveFleet, setFleetMission, shipTypeOf, shipyard } from "./naval.js";
 import { queueProduction, economyOf } from "./production.js";
@@ -30,6 +32,8 @@ export const REPAIR_BELOW = 60;
 const READY_AT = 90;
 export const MIN_IC_FOR_SHIPS = 40;
 const NAVAL_AI_HOUR = 5;
+/** Under så här många divisioners lastförmåga bygger AI:n transporter först. */
+const MIN_LIFT = 3;
 
 const ships = (f: Fleet) => f.ships.filter((s) => s.strength > 0);
 const roleOf = (state: GameState, f: Fleet) => new Set(ships(f).map((s) => shipTypeOf(state, s)?.role));
@@ -108,10 +112,11 @@ function planNavy(state: GameState, tag: NationTag) {
   if (fleets.length === 0) return;
   const atWarNow = state.wars.some(([a, b]) => a === tag || b === tag);
 
-  // Transporter i hamn; skadade flottor hem för reparation.
+  // Transporter i hamn; skadade flottor hem för reparation. Flottor i en sjöoperation styrs av den.
   const active: Fleet[] = [];
+  const inOps = seaOpFleets(state);
   for (const f of fleets) {
-    if (inSeaBattle(state, f) || f.retreating || (f.cargo?.length ?? 0) > 0) continue;
+    if (inSeaBattle(state, f) || f.retreating || (f.cargo?.length ?? 0) > 0 || inOps.has(f.id)) continue;
     if (isTransportFleet(state, f)) {
       if (isSeaZone(state, f.location)) goHome(state, f, "port");
       else if (f.mission !== "port") setFleetMission(state, tag, f.id, "port");
@@ -220,7 +225,9 @@ function planShips(state: GameState, tag: NationTag) {
   if (econ.queue.some((q) => state.shipTypes?.[q.type])) return;
   const hasSubs = Object.values(state.fleets ?? {}).some((f) => f.owner === tag && isSubFleet(state, f));
   const enemyTrade = (state.trades ?? []).some((t) => t.route === "sea" && enemies.includes(t.importer));
-  const type = hasSubs && enemyTrade ? "submarine" : "destroyer";
+  // Transporter först om lastförmågan är liten (sjöoperationerna i amphibai.ts behöver dem).
+  const lift = Object.values(state.fleets ?? {}).filter((f) => f.owner === tag).reduce((n, f) => n + fleetCapacity(state, f), 0);
+  const type = lift < MIN_LIFT && state.shipTypes?.transport ? "transport" : hasSubs && enemyTrade ? "submarine" : "destroyer";
   if (state.shipTypes?.[type]) queueProduction(state, tag, type, 1);
 }
 

@@ -16,6 +16,7 @@ import { evictFleets, moveFleets } from "./naval.js";
 import { processLandings } from "./landing.js";
 import { computeSeaControl } from "./seacontrol.js";
 import { runNavalAI } from "./navalai.js";
+import { runAmphibAI } from "./amphibai.js";
 import { runAirAI } from "./airai.js";
 import { runParadropAI, runParadrops, type ParadropEvent } from "./paradrop.js";
 import { dailyWings, moveWings, type AirEvent } from "./air.js";
@@ -144,6 +145,7 @@ export function step(state: GameState): SimEvent[] {
   runAIAdmirals(state);
   runAIAirCommands(state);
   runNavalAI(state);
+  runAmphibAI(state, events);
   runAirAI(state);
   runParadropAI(state);
 

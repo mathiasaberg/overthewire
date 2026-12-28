@@ -43,3 +43,4 @@ export * from "./aircommands.js";
 export * from "./command.js";
 export * from "./modifiers.js";
 export * from "./rearmament.js";
+export * from "./amphibai.js";

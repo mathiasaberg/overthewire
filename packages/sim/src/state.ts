@@ -1001,6 +1001,23 @@ export interface SeaBattle {
 }
 
 /** Inrikespolitikens reglage (policy.ts). */
+/** En AI-sjöoperation (amphibai.ts): överskeppning till en hamn eller landstigning på en kust. */
+export interface SeaOp {
+  id: string;
+  nation: NationTag;
+  fleet: string;
+  kind: "ferry" | "invade";
+  /** Hamnen där divisionerna lastas. */
+  port: ProvinceId;
+  /** Målhamnen (ferry) eller kustprovinsen (invade). */
+  target: ProvinceId;
+  /** Havszonen landstigningen sker från (invade). */
+  zone?: ProvinceId;
+  units: UnitId[];
+  stage: "gather" | "sail" | "land" | "return";
+  since: number;
+}
+
 /** Upprustningsmål: antal divisioner och flygflottiljer vid datumet `by` (rearmament.ts). */
 export interface Rearmament {
   divisions: number;
@@ -1261,6 +1278,11 @@ export interface GameState {
   firedEvents: Record<string, number>;
   /** Valet i varje avgjort event: "eventId:nation" → alternativ (villkoret event_option). */
   eventChoices?: Record<string, string>;
+  /** Ö-nationernas hemmaförsvar i antal divisioner (amphibai.ts). */
+  homeGuard?: Record<NationTag, number>;
+  /** AI:ns sjöoperationer (amphibai.ts). */
+  seaOps?: SeaOp[];
+  nextSeaOp?: number;
   /** AI-uppmarsch mot en nation man ännu inte är i krig med (events: ai_focus; ai.ts). */
   aiFocus?: { nation: NationTag; against: NationTag }[];
   /** Inbördeskrig (rebell, gammal stat): slutar bara med kapitulation (peace.ts). */

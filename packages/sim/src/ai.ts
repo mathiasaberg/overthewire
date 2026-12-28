@@ -29,6 +29,7 @@ import { statsOf } from "./research.js";
 import { distanceKm, findPath } from "./pathfinding.js";
 import { supplyAt } from "./supply.js";
 import { orderRail, railCapacity, railUsed, railWaiting } from "./railway.js";
+import { seaOpUnits } from "./amphibai.js";
 import { BASE_IC, evacuable, evacuateIndustry, evacuationReadiness, incomingIC } from "./evacuation.js";
 import { MAX_PROVINCE_IC } from "./production.js";
 import type { SimEvent } from "./tick.js";
@@ -128,6 +129,8 @@ function prepare(state: GameState): Shared {
   for (const b of Object.values(state.battles)) for (const id of [...b.attackers, ...b.defenders]) fighting.add(id);
   // Divisioner som väntar på eller lastar på tåg (nya divisioner på väg till fronten) får inga order.
   for (const u of Object.values(state.units)) if (u.rail) fighting.add(u.id);
+  // Divisioner i en sjöoperation (amphibai.ts) styrs av den.
+  for (const id of seaOpUnits(state)) fighting.add(id);
   return { byController, unitsAt, unitsOf, fighting };
 }
 

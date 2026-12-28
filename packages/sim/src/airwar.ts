@@ -63,7 +63,9 @@ export const AIRBASE_DAMAGE = 0.006;
 /** Flygbasanfall: styrkeskada på flottiljer på marken per mjukt anfall, delat med ytförsvaret. */
 export const GROUND_WING_DAMAGE = 2;
 /** Sjöanfall: skada (styrka, organisation) per sjöanfallspoäng, delat med fartygets luftförsvar. */
-export const NAVAL_STRIKE_STR = 4;
+export /** Skada på fartyg i hamn jämfört med till sjöss. */
+const PORT_SHELTER = 0.4;
+const NAVAL_STRIKE_STR = 4;
 export const NAVAL_STRIKE_ORG = 2.5;
 /** Reparation per dag: bombskada respektive flygbasskada. */
 export const BOMB_REPAIR = 0.03;
@@ -498,9 +500,12 @@ function runStrikes(state: GameState, events: { push(e: AirWarEvent): unknown },
       const st = shipTypeOf(state, pick.sh);
       const def = Math.max(1, st?.airDefense ?? 4);
       const shot = t.navalAttack * f;
-      const loss = (shot * NAVAL_STRIKE_STR) / def;
+      // I hamn skyddar hamnens luftvärn, kajer och förtöjning (balans: tyska transporter i
+      // Flensburg sänktes annars på några veckor 1939).
+      const shelter = state.seaZones?.[target] ? 1 : PORT_SHELTER;
+      const loss = ((shot * NAVAL_STRIKE_STR) / def) * shelter;
       pick.sh.strength = Math.max(0, pick.sh.strength - loss);
-      pick.sh.org = Math.max(0, pick.sh.org - (shot * NAVAL_STRIKE_ORG) / def);
+      pick.sh.org = Math.max(0, pick.sh.org - ((shot * NAVAL_STRIKE_ORG) / def) * shelter);
       if (pick.sh.strength <= 0.5) {
         pick.fl.ships = pick.fl.ships.filter((x) => x !== pick.sh);
         events.push({ type: "shipSunk", owner: pick.fl.owner, name: pick.sh.name, shipType: pick.sh.type, zone: target });
