@@ -22,6 +22,7 @@
  * Kostnader är i "IC-dagar": en division som kostar 450 tar 450 IC under en dag, eller
  * 15 IC per dag i 30 dagar.
  */
+import { planAIProduction } from "./aiproduction.js";
 import { railRoute } from "./railway.js";
 import { runUpgrades } from "./upgrades.js";
 import { fleetOilUse, launchShip, shipyard } from "./naval.js";
@@ -51,7 +52,6 @@ import type {
   UnitId,
   UnitTypeId, BuildingKind } from "./state.js";
 import type { SimEvent } from "./tick.js";
-import { rearmamentDivisions } from "./rearmament.js";
 
 /** Andel av en ockuperad provins IC som ockupanten får. */
 export const OCCUPIED_IC_SHARE = 0.3;
@@ -69,14 +69,6 @@ export const REINFORCE_PER_HOUR = 0.05;
 const REINFORCE_COST_PER_POINT = 0.01;
 /** Organisation (andel av max) när en ny division sätts in. */
 const NEW_UNIT_ORG = 0.3;
-/** AI bygger tills den har så här många divisioner per fiendedivision. */
-const ARMS_RACE = 1.2;
-/** I krig: högst så här många divisioner per IC (förr ½; Sovjet och Tyskland kunde inte växa 1941). */
-const WAR_ARMY_PER_IC = 0.9;
-/** I krig får även en liten nation (t.ex. sidorna i ett inbördeskrig) bygga så här många divisioner. */
-const MIN_WAR_ARMY = 12;
-/** Under så här mycket IC bygger AI:n i krig mest milis (billig, se inbördeskriget i Spanien). */
-const MILITIA_IC = 20;
 /** Längsta kö. */
 export const MAX_QUEUE = 30;
 
@@ -658,55 +650,6 @@ export function deployLocation(state: GameState, tag: NationTag): ProvinceId | n
     frontier = next.sort();
   }
   return null;
-}
-
-/**
- * AI: bygger i krig (kapprustning) och i fred mot upprustningsmålet (rearmament.ts). Fyller kön tills den kan ta emot all IC som blir över efter påfyllning.
- * Mest infanteri; nationer som har pansar eller motoriserat bygger också sådant.
- */
-function planAIProduction(state: GameState, tag: NationTag, available: number) {
-  const econ = economyOf(state, tag);
-  const enemies = new Set(state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : [])));
-  const rearm = rearmamentDivisions(state, tag);
-  if (enemies.size === 0 && rearm === null) return;
-  // Kapprustning: bygg tills armén är något större än fiendernas tillsammans, men högst
-  // en division per 2 IC (annars bygger en stark nation i ett "låtsaskrig" i all oändlighet).
-  let own = econ.queue.length, theirs = 0;
-  for (const u of Object.values(state.units)) {
-    if (u.owner === tag) own++;
-    else if (enemies.has(u.owner)) theirs++;
-  }
-  const target = Math.max(enemies.size ? Math.min(Math.max(econ.ic * WAR_ARMY_PER_IC, MIN_WAR_ARMY), theirs * ARMS_RACE + 2) : 0, rearm ?? 0);
-  if (own >= target) return;
-  const has = (...types: UnitTypeId[]) => Object.values(state.units).some((u) => u.owner === tag && types.includes(u.type));
-  const can = (t: UnitTypeId) => !!state.unitTypes[t] && buildBlocker(state, tag, t) === null;
-  // Bästa byggbara typ i en familj (t.ex. tungt pansar före pansar före lätt pansar).
-  const best = (...types: UnitTypeId[]) => types.find(can);
-  const cycle: UnitTypeId[] = enemies.size && econ.ic < MILITIA_IC && can("militia") ? ["militia", "militia", "infantry"] : ["infantry", "infantry", "infantry"];
-  const armor = best("heavy_armor", "armor", "light_armor");
-  if (armor && has("armor", "light_armor", "heavy_armor")) cycle.push(armor);
-  const mobile = best("mechanized", "motorized");
-  if (mobile && has("motorized", "mechanized")) cycle.push(mobile);
-  if (has("mountain") && can("mountain")) cycle.push("mountain");
-  if (!can("infantry")) return;
-  // Var tredje infanteridivision får artilleri (eller pansarvärn när fienden har pansar).
-  const enemyArmor = Object.values(state.units).some((u) => enemies.has(u.owner) && (state.unitTypes[u.type]?.softness ?? 1) <= 0.5);
-  const support = [enemyArmor ? "anti_tank" : "artillery", "artillery"].find((b) => buildBlocker(state, tag, "infantry", b) === null);
-  const capacity = () => econ.queue.reduce((s, q) => {
-    const { cost, days } = itemCost(state, q, tag);
-    return s + Math.min(cost / days, cost - q.progress);
-  }, 0);
-  // Spara arbetskraft till påfyllning: bygg bara på det som överstiger en månads rekryter.
-  const reserve = (econ.manpowerGrowth ?? 0) * 30;
-  while (capacity() < available && econ.queue.length < MAX_QUEUE / 2 && own < target) {
-    const type = cycle[(econ.nextItem - 1) % cycle.length]!;
-    const brigade = type === "infantry" && support && econ.nextItem % 3 === 0 ? support : undefined;
-    const mp = itemCost(state, { type, brigade }, tag).manpower;
-    if ((econ.manpower ?? 0) - mp < reserve) break;
-    own++;
-    econ.manpower = (econ.manpower ?? 0) - mp;
-    econ.queue.push({ id: `${tag}-p${econ.nextItem++}`, type, ...(brigade ? { brigade } : {}), progress: 0, daily: 0 });
-  }
 }
 
 function ordinal(n: number): string {

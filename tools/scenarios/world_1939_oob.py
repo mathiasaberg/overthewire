@@ -30,6 +30,18 @@ MAX_PER_PROVINCE = 3
 MAX_DIST_KM = 600
 
 
+
+# Upprustning i fred för de neutrala stormakterna (rearmament.ts, design-ai.md § steg 4): mål för
+# divisioner och flygflottiljer när de gick in i kriget, i jämn takt från starten. Röda armén
+# växte från ungefär 140 till över 300 (ofta halvfulla, utan artilleri och befäl) divisioner till juni
+# 1941; spelets mål är mycket lägre eftersom divisionerna här är fulla och utrustade. USA:s armé växte från 9 till 36 divisioner till Pearl Harbor.
+REARMAMENT_1939 = {
+    "SOV": {"divisions": 160, "wings": 26, "by": "1941-06-22"},
+    "USA": {"divisions": 30, "wings": 22, "by": "1941-12-07"},
+    "JAP": {"divisions": 80, "wings": 18, "by": "1941-12-07"},
+    "ITA": {"divisions": 80, "wings": 16, "by": "1940-06-10"},
+}
+
 def ordinal(n):
     if 10 <= n % 100 <= 20:
         suf = "th"
@@ -1083,6 +1095,7 @@ def main():
         {"nation": "SOV", "key": "orgRecovery", "amount": -0.2, "days": 1000, "fade": True, "name": "The Red Army after the purges"},
     ]
     scen["navalPowers"] = NAVAL_POWERS
+    scen["rearmament"] = REARMAMENT_1939
     scen["factions"] = FACTIONS
     scen["pacts"] = PACTS
     scen["guarantees"] = GUARANTEES

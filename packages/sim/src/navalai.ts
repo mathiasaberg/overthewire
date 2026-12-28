@@ -12,16 +12,16 @@
  *   (utom den starkaste ytflottan) eskortuppdrag i zonen med störst rädhot mot egna vägar.
  * - **Reparation:** skadade flottor (snittstyrka under REPAIR_BELOW) går hem och ligger kvar
  *   tills de är lagade. Transporter ligger i hamn.
- * - **Nybyggen:** i krig med en kuststat och med varv lägger AI:n ett fartyg i taget i kön
- *   (ubåt om nationen redan har ubåtar och fienden har sjöhandel, annars jagare) om
- *   industrin räcker till (minst MIN_IC_FOR_SHIPS).
+ * - **Nybyggen:** andelen IC väljs i aiproduction.ts, typen här (aiShipType): transporter vid
+ *   liten lastförmåga, sjömakterna mot en sammansättning (FLEET_MIX), andra ubåtar och jagare.
+ *   Kräver minst MIN_IC_FOR_SHIPS.
  */
 import { militaryAI } from "./cooperation.js";
 import { seaOpFleets } from "./amphibai.js";
 import { fleetCapacity } from "./landing.js";
 import { atWar } from "./diplomacy.js";
-import { baseDistances, fleetRange, isSeaZone, moveFleet, setFleetMission, shipTypeOf, shipyard } from "./naval.js";
-import { queueProduction, economyOf } from "./production.js";
+import { baseDistances, fleetRange, isSeaZone, moveFleet, setFleetMission, shipTypeOf } from "./naval.js";
+import { buildBlocker, economyOf } from "./production.js";
 import { CONTROL_MIN, seaRoute } from "./seacontrol.js";
 import { inSeaBattle } from "./seabattle.js";
 import type { Fleet, GameState, NationTag, ProvinceId } from "./state.js";
@@ -216,30 +216,60 @@ function planNavy(state: GameState, tag: NationTag) {
 }
 
 /** Ett fartyg i taget i kön när nationen är i krig med en kuststat och har varv och industri. */
-function planShips(state: GameState, tag: NationTag) {
-  const econ = economyOf(state, tag);
-  if ((econ.ic ?? 0) < MIN_IC_FOR_SHIPS || !shipyard(state, tag)) return;
-  const enemies = state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : []));
-  const coastal = enemies.some((e) => Object.values(state.provinces).some((p) => p.controller === e && p.navalBase));
-  if (!coastal) return;
-  if (econ.queue.some((q) => state.shipTypes?.[q.type])) return;
-  const hasSubs = Object.values(state.fleets ?? {}).some((f) => f.owner === tag && isSubFleet(state, f));
-  const enemyTrade = (state.trades ?? []).some((t) => t.route === "sea" && enemies.includes(t.importer));
-  // Transporter först om lastförmågan är liten (sjöoperationerna i amphibai.ts behöver dem).
-  const lift = Object.values(state.fleets ?? {}).filter((f) => f.owner === tag).reduce((n, f) => n + fleetCapacity(state, f), 0);
-  const type = lift < MIN_LIFT && state.shipTypes?.transport ? "transport" : hasSubs && enemyTrade ? "submarine" : "destroyer";
-  if (state.shipTypes?.[type]) queueProduction(state, tag, type, 1);
+/** Önskad sammansättning (andel av fartygen) för en sjömakt, i fred och krig. */
+const FLEET_MIX: Record<"peace" | "war", Record<string, number>> = {
+  peace: { capital: 0.15, carrier: 0.1, cruiser: 0.25, screen: 0.35, submarine: 0.15 },
+  war: { capital: 0.08, carrier: 0.1, cruiser: 0.22, screen: 0.4, submarine: 0.2 },
+};
+
+/**
+ * Typ för nästa fartyg (aiproduction.ts). Transporter först när lastförmågan är liten (sjö-
+ * operationerna i amphibai.ts). En sjömakt bygger mot sammansättningen i FLEET_MIX (hangarfartyg
+ * bara om den redan har sådana); andra bygger ubåtar mot fiendens sjöhandel och annars jagare.
+ */
+export function aiShipType(state: GameState, tag: NationTag, war: boolean): string | null {
+  if (!state.shipTypes) return null;
+  const can = (t: string) => !!state.shipTypes?.[t] && buildBlocker(state, tag, t) === null;
+  const mine = Object.values(state.fleets ?? {}).filter((f) => f.owner === tag);
+  const types: string[] = mine.flatMap((f) => f.ships.filter((sh) => sh.strength > 0).map((sh) => sh.type));
+  const queuedTypes = economyOf(state, tag).queue.filter((q) => state.shipTypes?.[q.type]).map((q) => q.type);
+  const lift = mine.reduce((n, f) => n + fleetCapacity(state, f), 0) + queuedTypes.filter((t) => t === "transport").length * 2;
+  if (war && lift < MIN_LIFT && can("transport")) return "transport";
+  const all = [...types, ...queuedTypes];
+  const role = (t: string) => state.shipTypes?.[t]?.role;
+  if (!state.navalPowers?.includes(tag)) {
+    const enemies = state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : []));
+    const enemyTrade = (state.trades ?? []).some((t) => t.route === "sea" && enemies.includes(t.importer));
+    const subs = all.filter((t) => role(t) === "submarine").length;
+    return [enemyTrade && subs * 2 >= all.length - subs ? "submarine" : null, "destroyer", "submarine"].find((t) => t && can(t)) ?? null;
+  }
+  const warships = all.filter((t) => role(t) !== "transport");
+  const count = (r: string) => warships.filter((t) => role(t) === r).length;
+  const mix = FLEET_MIX[war ? "war" : "peace"];
+  const roles = Object.keys(mix)
+    .filter((r) => r !== "carrier" || count("carrier") > 0)
+    .sort((a, b) => count(a) / (warships.length + 1) - mix[a]! - (count(b) / (warships.length + 1) - mix[b]!));
+  const byRole: Record<string, string[]> = {
+    capital: ["battleship", "battlecruiser"],
+    carrier: ["carrier"],
+    cruiser: all.filter((t) => t === "light_cruiser").length <= all.filter((t) => t === "heavy_cruiser").length ? ["light_cruiser", "heavy_cruiser"] : ["heavy_cruiser", "light_cruiser"],
+    screen: ["destroyer"],
+    submarine: ["submarine"],
+  };
+  for (const r of roles) {
+    const t = byRole[r]!.find(can);
+    if (t) return t;
+  }
+  return null;
 }
 
-/** Varje dag: AI-nationernas flottor. Nybyggen en gång i veckan. */
+/** Varje dag: AI-nationernas flottor (nybyggena väljs i aiproduction.ts). */
 export function runNavalAI(state: GameState) {
   if (!state.fleets || state.tick % 24 !== NAVAL_AI_HOUR) return;
-  const weekly = Math.floor(state.tick / 24) % 7 === 0;
   for (const tag of Object.keys(state.nations).sort()) {
     if (state.humanNations.includes(tag) || state.capitulated.includes(tag)) continue;
     // Under en spelares militära kontroll: AI:n bygger fartyg men styr inte flottan.
     if (militaryAI(state, tag)) planNavy(state, tag);
-    if (weekly && state.wars.some(([a, b]) => a === tag || b === tag)) planShips(state, tag);
   }
 }
 

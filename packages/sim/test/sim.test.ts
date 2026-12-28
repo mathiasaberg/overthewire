@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import { modifierFactor } from "../src/modifiers.js";
 import { addWar } from "../src/diplomacy.js";
 import { AI_INTERVAL } from "../src/ai.js";
-import { emptyEconomy } from "../src/production.js";
+import { emptyEconomy, itemCost } from "../src/production.js";
 import { bindText, EVENT_DEADLINE_HOURS, optionsFor, processEvents, purgeLeaders } from "../src/events.js";
 import { embargoed, proposeTrade, runTrade } from "../src/trade.js";
 import { rearmamentDivisions } from "../src/rearmament.js";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
 import { signPeace } from "../src/peace.js";
+import { planAIProduction, productionShares } from "../src/aiproduction.js";
+import { aiShipType } from "../src/navalai.js";
 import { daylight, NIGHT_LAND_ATTACK, nightAttackFactor } from "../src/daylight.js";
 import { raiseLocation } from "../src/production.js";
 import { computeSupply } from "../src/supply.js";
@@ -482,8 +484,16 @@ describe("fred", () => {
     expect(applyOrder(s, "GER", { type: "proposePeace", target: "POL", demands: ["y"], concessions: [] }).ok).toBe(true);
     expect(atWar(s, "GER", "POL")).toBe(true); // avböjt
 
+    // Viljan att slåss: POL har kvar hälften av sitt land och avträder inget (Kina 1937–45).
+    const u = war();
+    u.provinces.y!.controller = "GER";
+    expect(capitulationStatus(u, "POL").share).toBeGreaterThan(0.45);
+    applyOrder(u, "GER", { type: "proposePeace", target: "POL", demands: ["y"], concessions: [] });
+    expect(atWar(u, "GER", "POL")).toBe(true);
+
     const t = war();
-    t.provinces.y!.controller = "GER"; // GER leder med 25 och kräver bara det den håller
+    t.provinces.y!.controller = "GER"; // GER leder och kräver bara det den håller
+    t.provinces.y!.victoryPoints = 8; // POL har kvar under 30 %: nära kapitulation, avträder
     addUnit(t, "g1", "GER", "y");
     const r = applyOrder(t, "GER", { type: "proposePeace", target: "POL", demands: ["y"], concessions: [] });
     expect(r.ok && r.events?.some((e) => e.type === "peaceSigned")).toBe(true);
@@ -1367,7 +1377,7 @@ describe("AI föreslår fred", () => {
   it("vinnaren kräver det den håller när kriget pågått i 60 dagar och den leder stort", () => {
     const s = makeState();
     s.provinces.n!.owner = "POL";
-    s.provinces.x!.victoryPoints = 1;
+    s.provinces.x!.victoryPoints = 6; // POL har kvar 3 av 11: nära kapitulation, avträder
     s.nations.POL!.capital = "y";
     s.nations.GER!.capital = "a";
     s.humanNations = [];
@@ -1917,7 +1927,7 @@ describe("flottan: grund", () => {
       expect(ger.location).toBe("b");
     });
 
-    it("skadade flottor går hem för reparation; AI:n bygger ett fartyg i taget i krig", () => {
+    it("skadade flottor går hem för reparation; AI:n väljer jagare i krig", () => {
       const { s, ger } = aiState();
       ger.location = "S1";
       for (const x of ger.ships) x.strength = 40;
@@ -1926,10 +1936,72 @@ describe("flottan: grund", () => {
       runNavalAI(s);
       expect(ger.path[ger.path.length - 1]).toBe("b");
       expect(ger.mission).toBe("port");
-      const queue = economyOf(s, "GER").queue;
-      expect(queue.filter((q) => s.shipTypes![q.type]).map((q) => q.type)).toEqual(["destroyer"]);
-      runNavalAI(s);
-      expect(queue.filter((q) => s.shipTypes![q.type]).length).toBe(1);
+      // Nybygget väljs i aiproduction.ts: Tyskland är ingen sjömakt och bygger jagare.
+      expect(aiShipType(s, "GER", true)).toBe("destroyer");
+    });
+  });
+
+  describe("AI:ns produktion efter läge", () => {
+    const fighter = { id: "fighter", name: "Fighter Wing", short: "FTR", role: "fighter" as const, airAttack: 8, softAttack: 1, hardAttack: 0.5, navalAttack: 0.5, strategicAttack: 0, airDefense: 6, surfaceDefense: 4, speed: 400, range: 300, maxOrg: 40, cost: 900, buildDays: 120, manpower: 1, oilUse: 1 };
+    function prodState() {
+      const s = navalState();
+      s.airTypes = { fighter };
+      s.provinces.a!.airBase = 2;
+      s.humanNations = ["POL", "SWE"];
+      s.wars = [["GER", "POL"]];
+      const econ = economyOf(s, "GER");
+      econ.ic = 60;
+      econ.manpower = 1000;
+      return { s, econ };
+    }
+    const daily = (s: GameState, econ: ReturnType<typeof economyOf>, kind: "ship" | "air" | "land") =>
+      econ.queue
+        .filter((q) => (kind === "ship" ? s.shipTypes![q.type] : kind === "air" ? s.airTypes![q.type] : !s.shipTypes![q.type] && !s.airTypes![q.type]))
+        .reduce((n, q) => n + itemCost(s, q, "GER").cost / itemCost(s, q, "GER").days, 0);
+
+    it("andelar: sjömakt utan landfront bygger flotta, med landfront mest armé; flyg från 30 IC", () => {
+      const { s } = prodState();
+      expect(productionShares(s, "GER")).toEqual({ land: 0.7, air: 0.25, navy: 0.05 }); // kustfiende
+      s.navalPowers = ["GER"];
+      expect(productionShares(s, "GER").navy).toBe(0.1); // Polen vid gränsen
+      s.provinces.b!.neighbors = ["a", "c"];
+      s.provinces.x!.neighbors = ["y", "n"];
+      expect(productionShares(s, "GER").navy).toBe(0.35);
+      s.wars = [];
+      s.settings = { historicalAI: true };
+      expect(productionShares(s, "GER")).toEqual({ land: 0.55, air: 0.25, navy: 0.2 }); // i fred
+      s.settings = { historicalAI: false };
+      economyOf(s, "GER").ic = 20;
+      expect(productionShares(s, "GER")).toEqual({ land: 1, air: 0, navy: 0 });
+    });
+
+    it("i krig: armén till målet, resten till flyg och flotta så att ingen IC blir över", () => {
+      const { s, econ } = prodState();
+      // Polen har inga divisioner: målet är två divisioner.
+      planAIProduction(s, "GER", 60);
+      expect(econ.queue.filter((q) => q.type === "infantry").length).toBe(2);
+      expect(daily(s, econ, "land") + daily(s, econ, "air") + daily(s, econ, "ship")).toBeGreaterThanOrEqual(60);
+      expect(daily(s, econ, "air")).toBeGreaterThan(30);
+      expect(econ.queue.some((q) => s.shipTypes![q.type])).toBe(true);
+      // I fred utan upprustning bygger en icke-sjömakt inget.
+      const t = prodState();
+      t.s.wars = [];
+      planAIProduction(t.s, "GER", 60);
+      expect(t.econ.queue).toEqual([]);
+    });
+
+    it("sjömakten bygger mot sammansättningen: det som fattas mest", () => {
+      const { s } = prodState();
+      s.navalPowers = ["GER"];
+      s.shipTypes!.submarine = { ...s.shipTypes!.destroyer!, id: "submarine", role: "submarine" };
+      // Flottan: en jagare och ett slagskepp (fred: 15 % slagskepp, 35 % jagare, 15 % ubåtar;
+      // kryssare kan inte byggas här). Störst brist: ubåtar.
+      expect(aiShipType(s, "GER", false)).toBe("submarine");
+      const f = Object.values(s.fleets!)[0]!;
+      for (let i = 0; i < 3; i++) f.ships.push({ id: `u${i}`, type: "submarine", name: `U${i}`, strength: 100, org: 30 });
+      expect(aiShipType(s, "GER", false)).toBe("destroyer");
+      for (let i = 0; i < 8; i++) f.ships.push({ id: `d${i}`, type: "destroyer", name: `Z${i}`, strength: 100, org: 30 });
+      expect(aiShipType(s, "GER", false)).toBe("battleship");
     });
   });
 

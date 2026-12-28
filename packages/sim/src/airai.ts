@@ -16,10 +16,9 @@
  *   med ledig plats som ligger närmast fronten, om den är klart närmare än den nuvarande.
  * - **Historisk återhållsamhet:** mot länder i aiHold (låtsaskriget) varken strategisk bombning
  *   eller förbindelseanfall; jakt, markstöd i strider och sjöanfall går.
- * - **Produktion:** i krig och med minst MIN_IC_FOR_WINGS lägger AI:n en flottilj i veckan i kön
- *   (högst en per AIR_QUEUE_IC industri samtidigt),
- *   jakt tills den är minst hälften av flygvapnet, annars störtbombare (om nationen har sådana)
- *   eller bombare.
+ * - **Produktion:** andelen IC väljs i aiproduction.ts; typen här (aiWingType): jakt tills den
+ *   är minst hälften av flygvapnet, en sjömakt var femte sjöbombare, annars störtbombare (om
+ *   nationen har sådana) eller bombare.
  */
 import { militaryAI } from "./cooperation.js";
 import { atWar } from "./diplomacy.js";
@@ -27,8 +26,7 @@ import { allied } from "./factions.js";
 import { airDistanceKm, airTypeOf, canBaseAt, effectiveAirBase, rebaseBlocker, rebaseWing, wingRange, wingsAt } from "./air.js";
 import { MISSIONS_BY_ROLE, setAirMission, targetDistanceKm } from "./airwar.js";
 import { isSeaZone } from "./naval.js";
-import { economyOf, queueProduction } from "./production.js";
-import { rearmamentWings } from "./rearmament.js";
+import { buildBlocker, economyOf } from "./production.js";
 import type { AirMissionType, GameState, NationTag, ProvinceId, Wing } from "./state.js";
 
 const AIR_AI_HOUR = 7;
@@ -42,7 +40,6 @@ export const BOMBING_COVER_RATIO = 1.5;
 /** Ombasering bara om den nya basen är minst så här mycket närmare fronten. */
 const REBASE_GAIN_KM = 250;
 export const MIN_IC_FOR_WINGS = 30;
-const AIR_QUEUE_IC = 40;
 
 const friendly = (state: GameState, a: NationTag, b: NationTag) => a === b || allied(state, a, b);
 const FIGHTER_ROLES = new Set(["fighter", "heavy_fighter"]);
@@ -261,38 +258,34 @@ function planAir(state: GameState, tag: NationTag) {
   }
 }
 
-/** En flottilj i taget i kön: jakt tills den är hälften av flygvapnet, annars attackplan. */
-function planWings(state: GameState, tag: NationTag) {
-  if (!state.airTypes) return;
-  const econ = economyOf(state, tag);
-  if ((econ.ic ?? 0) < MIN_IC_FOR_WINGS) return;
-  // Högst en flottilj i kön per AIR_QUEUE_IC industri.
-  if (econ.queue.filter((q) => state.airTypes?.[q.type]).length >= Math.max(1, Math.floor((econ.ic ?? 0) / AIR_QUEUE_IC))) return;
+/**
+ * Typ för nästa flygflottilj (aiproduction.ts): jakt tills den är hälften av flygvapnet, en
+ * sjömakt var femte sjöbombare, annars attackplan (störtbombare om nationen har sådana).
+ */
+export function aiWingType(state: GameState, tag: NationTag): string | null {
+  if (!state.airTypes) return null;
+  const can = (t: string) => !!state.airTypes?.[t] && buildBlocker(state, tag, t) === null;
   const own = Object.values(state.wings ?? {}).filter((w) => w.owner === tag);
-  const fighters = own.filter((w) => airTypeOf(state, w)?.role === "fighter").length;
-  const hasCas = own.some((w) => airTypeOf(state, w)?.role === "cas");
-  const type = fighters * 2 < own.length + 1 ? "fighter" : hasCas ? "cas" : "tactical";
-  if (state.airTypes[type]) queueProduction(state, tag, type, 1);
+  for (const q of economyOf(state, tag).queue) if (state.airTypes[q.type]) own.push({ type: q.type } as Wing);
+  const role = (w: Wing) => airTypeOf(state, w)?.role ?? state.airTypes?.[w.type]?.role;
+  const fighters = own.filter((w) => role(w) === "fighter").length;
+  const naval = own.filter((w) => role(w) === "naval_bomber").length;
+  const hasCas = own.some((w) => role(w) === "cas");
+  const order =
+    fighters * 2 < own.length + 1
+      ? ["fighter"]
+      : state.navalPowers?.includes(tag) && naval * 5 < own.length
+        ? ["naval_bomber", "tactical"]
+        : hasCas ? ["cas", "tactical"] : ["tactical", "cas"];
+  return [...order, "fighter"].find(can) ?? null;
 }
 
-/** Varje dag: AI-nationernas flyg. Nybyggen en gång i veckan. */
+/** Varje dag: AI-nationernas flyg (nybyggena väljs i aiproduction.ts). */
 export function runAirAI(state: GameState) {
   if (!state.wings || state.tick % 24 !== AIR_AI_HOUR) return;
-  const weekly = Math.floor(state.tick / 24) % 7 === 3;
   for (const tag of Object.keys(state.nations).sort()) {
     if (state.humanNations.includes(tag) || state.capitulated.includes(tag)) continue;
     // Under en spelares militära kontroll: AI:n bygger flyg men styr det inte.
     if (militaryAI(state, tag)) planAir(state, tag);
-    if (!weekly) continue;
-    if (state.wars.some(([a, b]) => a === tag || b === tag)) planWings(state, tag);
-    else {
-      // Upprustning i fred (rearmament.ts): bygg mot målet, inräknat det som redan står i kön.
-      const goal = rearmamentWings(state, tag);
-      if (goal !== null) {
-        const own = Object.values(state.wings ?? {}).filter((w) => w.owner === tag).length;
-        const queued = economyOf(state, tag).queue.filter((q) => state.airTypes?.[q.type]).length;
-        if (own + queued < goal) planWings(state, tag);
-      }
-    }
   }
 }

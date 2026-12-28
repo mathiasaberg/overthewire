@@ -10,8 +10,10 @@
  *   efter året 10 % kortare per år (högst 40 %). Nationella styrkor gör ett område snabbare.
  * - Effekter gäller alla enheter direkt när tekniken blir klar (modifierare per nation, cachade
  *   på listan med färdiga tekniker). Syntetbränsle och syntetiska material läggs till en gång.
- * - AI fyller sina platser med den tidigaste tillgängliga tekniken, styrkor först.
+ * - AI fyller sina platser med den tidigaste tillgängliga tekniken, styrkor först; flottans och
+ *   flygets tekniker tidigare efter hur stor del av IC:n som går dit (en sjömakt i krig: 0,7 år).
  */
+import { productionShares } from "./aiproduction.js";
 import { policyFactor } from "./policy.js";
 import { modifierFactor } from "./modifiers.js";
 import type { AirMissionType, AirType, GameState, NationResearch, NationTag, Ship, ShipType, TechArea, Technology, UnitType, UnitTypeId } from "./state.js";
@@ -36,6 +38,8 @@ const BEHIND_PER_YEAR = 0.1;
 const BEHIND_FLOOR = 0.6;
 /** Längsta kö. */
 const MAX_RESEARCH_QUEUE = 20;
+/** AI: en andel av IC till flotta eller flyg flyttar områdets tekniker så här många år per hel andel. */
+const SITUATION_YEARS = 2;
 /** AI:ns ordning mellan områden när åren är lika. */
 const AREA_ORDER: Record<TechArea, number> = {
   industry: 0,
@@ -833,8 +837,16 @@ function planAIResearch(state: GameState, tag: NationTag, r: NationResearch) {
   for (const u of Object.values(state.units)) if (u.owner === tag) owned.add(u.type);
   for (const w of Object.values(state.wings ?? {})) if (w.owner === tag) owned.add(w.type);
   for (const f of Object.values(state.fleets ?? {})) if (f.owner === tag) for (const sh of f.ships) owned.add(sh.type);
+  // Läget: en sjömakt forskar fram flottan tidigare, den som bygger mycket flyg flyget (aiproduction.ts).
+  const shares = productionShares(state, tag);
+  const situation: Partial<Record<TechArea, number>> = {
+    naval: shares.navy * SITUATION_YEARS,
+    naval_doctrine: shares.navy * SITUATION_YEARS,
+    aircraft: shares.air * SITUATION_YEARS,
+    air_doctrine: shares.air * SITUATION_YEARS,
+  };
   const score = (t: Technology) => {
-    let v = t.year - ((r.bonus?.[t.area] ?? 0) > 0 ? 0.75 : 0) + AREA_ORDER[t.area] * 0.1;
+    let v = t.year - ((r.bonus?.[t.area] ?? 0) > 0 ? 0.75 : 0) + AREA_ORDER[t.area] * 0.1 - (situation[t.area] ?? 0);
     if (t.model && t.effects.some((e) => ("units" in e && e.units !== "all" ? e.units : "ships" in e ? e.ships : "air" in e ? e.air : []).some((x) => owned.has(x)))) v -= 1.5;
     return v;
   };

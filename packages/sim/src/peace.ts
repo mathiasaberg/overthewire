@@ -17,6 +17,7 @@
  * Kapitulation (capitulation.ts) är annektering genom erövring: landet delas mellan
  * ockupanterna längs fronterna.
  */
+import { capitulationStatus } from "./capitulation.js";
 import { atWar, canEnter } from "./diplomacy.js";
 import { factionOf, onNationEliminated, removeMember } from "./factions.js";
 import { returnLentUnits } from "./cooperation.js";
@@ -135,8 +136,21 @@ export function judgePeace(state: GameState, t: PeaceTerms): PeaceVerdict {
   return { accept: cost <= score, cost, limit: score };
 }
 
+/**
+ * Viljan att slåss: en AI-nation avträder eget land (det fienden ockuperar) först när den är
+ * nära kapitulation – högst CONCEDE_MARGIN över sin kapitulationsgräns. Kina avträdde aldrig
+ * de ockuperade provinserna 1937–45, Sovjet inte heller 1941–42; Finland 1940 med armén nära
+ * sammanbrott.
+ */
+export const CONCEDE_MARGIN = 0.15;
+export function willingToConcede(state: GameState, tag: NationTag): boolean {
+  const c = capitulationStatus(state, tag);
+  return c.share <= c.threshold + CONCEDE_MARGIN;
+}
+
 /** Skulle AI:n godta förslaget? */
 export function aiAcceptsPeace(state: GameState, t: PeaceTerms): boolean {
+  if (t.demands.some((id) => state.provinces[id]?.owner === t.to) && !willingToConcede(state, t.to)) return false;
   return judgePeace(state, t).accept;
 }
 
@@ -256,7 +270,8 @@ const AI_PEACE_LOSE_SCORE = -50;
 /**
  * AI-nationer föreslår fred själva, en gång i veckan:
  *  - den som leder med minst 50 kräver det den håller av motståndarens land,
- *  - den som ligger efter med minst 50 erbjuder det motståndaren redan håller.
+ *  - den som ligger efter med minst 50 erbjuder det motståndaren redan håller, men bara nära
+ *    kapitulation (willingToConcede).
  * Kriget måste ha pågått minst 60 dagar. En fraktionsledare sluter fred för hela fraktionen.
  * Motparten (AI) godtar om villkoren håller enligt judgePeace; en människa får frågan.
  */
@@ -274,7 +289,7 @@ export function runAIPeace(state: GameState, events: SimEvent[]) {
       let concessions: ProvinceId[] = [];
       if (score >= AI_PEACE_WIN_SCORE) {
         demands = Object.keys(state.provinces).filter((id) => state.provinces[id]!.owner === to && state.provinces[id]!.controller === from).sort();
-      } else if (score <= AI_PEACE_LOSE_SCORE) {
+      } else if (score <= AI_PEACE_LOSE_SCORE && willingToConcede(state, from)) {
         concessions = Object.keys(state.provinces).filter((id) => state.provinces[id]!.owner === from && state.provinces[id]!.controller === to).sort();
       } else {
         continue;
