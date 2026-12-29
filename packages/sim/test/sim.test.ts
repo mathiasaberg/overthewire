@@ -1660,7 +1660,7 @@ describe("stridsmodell", () => {
     for (let i = 0; i < 10; i++) ids.push(addUnit(s, `g${i}`, "GER", "b").id);
     addUnit(s, "p1", "POL", "x");
     const r = battle(s, ids, ["p1"]);
-    expect(r.attackers.stacking).toBeCloseTo((8 + 2 * 0.5) / 10, 5);
+    expect(r.attackers.stacking).toBeCloseTo((8 + 0.75 + 0.75 ** 2) / 10, 5);
     expect(r.attackers.combinedArms).toBe(false);
     s.units.g0!.type = "armor";
     expect(battle(s, ids, ["p1"]).attackers.combinedArms).toBe(true);

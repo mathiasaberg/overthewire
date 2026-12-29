@@ -53,6 +53,8 @@ const ARMS_RACE = 1.2;
 const WAR_ARMY_PER_IC = 0.9;
 const MIN_WAR_ARMY = 12;
 const MILITIA_IC = 20;
+/** Pansar och motoriserat byggs av nationer med minst så här mycket IC (även utan sådana förband). */
+const ARMOR_MIN_IC = 40;
 
 type Category = "land" | "air" | "navy";
 
@@ -230,14 +232,23 @@ function landMix(state: GameState, tag: NationTag, war: boolean, ic: number, ene
   const has = (...types: UnitTypeId[]) => types.some((t) => owned.has(t));
   // Bästa byggbara typ i en familj (t.ex. tungt pansar före pansar före lätt pansar).
   const best = (...types: UnitTypeId[]) => types.find(can);
-  // Milis: för små nationer i krig, och för den som har fienden i hemlandet och en armé långt
-  // under målet (folkvärnet framför Moskva 1941): billigt, snabbt och mest arbetskraft.
-  const cycle: UnitTypeId[] = ((war && ic < MILITIA_IC) || emergency) && can("militia") ? ["militia", "militia", "infantry"] : ["infantry", "infantry", "infantry"];
-  // I nödläget bara milis och infanteri: flest divisioner för IC:n (pansar kostar två till fyra).
+  // Milis: för små nationer i krig (billigt, snabbt, mest arbetskraft). I nödläget (fienden i
+  // hemlandet, armén långt under målet) var fjärde division milis, som folkvärnet framför Moskva
+  // 1941 – inte hela produktionen.
+  const smallAtWar = war && ic < MILITIA_IC && can("militia");
+  const cycle: UnitTypeId[] = smallAtWar ? ["militia", "militia", "infantry"] : emergency && can("militia") ? ["infantry", "infantry", "militia"] : ["infantry", "infantry", "infantry"];
+  // Pansar och motoriserat för den som kan bygga det och har industri till det (inte bara den som
+  // råkar ha kvar sådana divisioner: förr byggde Tyskland och Sovjet aldrig nya när de första gått
+  // förlorade). Doktrinen styr hur mycket: Mobile Warfare dubbelt, Mass Assault mest infanteri.
   const armor = best("heavy_armor", "armor", "light_armor");
-  if (!emergency && armor && has("armor", "light_armor", "heavy_armor")) cycle.push(armor);
   const mobile = best("mechanized", "motorized");
-  if (!emergency && mobile && has("motorized", "mechanized")) cycle.push(mobile);
+  const done = new Set(state.research?.[tag]?.done ?? []);
+  const mechanised = ic >= ARMOR_MIN_IC || has("armor", "light_armor", "heavy_armor");
+  if (armor && mechanised && !smallAtWar) {
+    cycle.push(armor);
+    if (done.has("ldoc_mob_1936") && !emergency) cycle.push(armor);
+  }
+  if (!emergency && mobile && (mechanised || has("motorized", "mechanized")) && !smallAtWar) cycle.push(mobile);
   if (!emergency && has("mountain") && can("mountain")) cycle.push("mountain");
   const support = [enemyHardShare >= ANTI_TANK_ABOVE ? "anti_tank" : "artillery", "artillery"].find((b) => buildBlocker(state, tag, "infantry", b) === null);
   return { cycle, support };

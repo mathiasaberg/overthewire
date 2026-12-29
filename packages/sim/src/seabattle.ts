@@ -17,6 +17,7 @@
  * - **Återhämtning:** organisation +2/h i vänlig hamn, +0,5/h till sjöss utanför strid.
  *   Reparation i vänlig marinbas: styrka +2 % + 0,3 % per basnivå och dag.
  */
+import { NAVAL_STACK_DECAY, NAVAL_STACK_LIMIT, stackWeight } from "./combat.js";
 import { admiralDetection, admiralFire, admiralNightAction, admiralOrgRecovery, admiralProtection } from "./admirals.js";
 import { daylight, NIGHT_GUNS, NIGHT_SEA_DETECT, NIGHT_TORPEDO } from "./daylight.js";
 import { surpriseFactor } from "./intel.js";
@@ -153,6 +154,8 @@ function fire(state: GameState, shooters: Fleet[], targets: Fleet[], dmg: Map<Sh
   const surprise = surpriseFactor(state, shooters[0]?.owner, targets[0]?.owner);
   // Natt: torpeder (jagare, ubåtar) bättre, kanoner sämre.
   const dark = 1 - (shooters[0] ? daylight(state, shooters[0].location) : 1);
+  // Stapling: de första NAVAL_STACK_LIMIT fartygen på sidan skjuter fullt, resten allt mindre.
+  let k = 0;
   for (const f of shooters) {
     const nightAction = dark > 0 && admiralNightAction(state, f);
     for (const s of live(f)) {
@@ -170,7 +173,7 @@ function fire(state: GameState, shooters: Fleet[], targets: Fleet[], dmg: Map<Sh
       const nightMod = torpedo ? NIGHT_TORPEDO : nightAction ? 1 : NIGHT_GUNS;
       const night = dark > 0 ? 1 + (nightMod - 1) * dark : 1;
       const admiral = admiralFire(state, f, t.role, carrierAir);
-      const shot = base * (s.strength / 100) * ready * exp * surprise * night * admiral * (0.5 + nextRandom(state));
+      const shot = base * (s.strength / 100) * ready * exp * surprise * night * admiral * (0.5 + nextRandom(state)) * stackWeight(k++, NAVAL_STACK_LIMIT, NAVAL_STACK_DECAY);
       sum += shot;
       const tf = fleetOf.get(target);
       const def = Math.max(1, tt.seaDefense) * (tf ? admiralProtection(state, tf) : 1);

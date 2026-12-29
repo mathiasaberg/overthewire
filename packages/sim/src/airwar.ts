@@ -29,7 +29,7 @@ import { allied } from "./factions.js";
 import { airDistanceKm, airTypeOf, canBaseAt, wingRange } from "./air.js";
 import { isSeaZone, seaDistanceKm, shipTypeOf } from "./naval.js";
 import { nextRandom } from "./rng.js";
-import { damageUnit, mitigation } from "./combat.js";
+import { AIR_STACK_DECAY, AIR_STACK_LIMIT, damageUnit, mitigation, stackWeight } from "./combat.js";
 import { loseExcessCargo } from "./landing.js";
 import { airMissionFactor, statsOf, techFactor } from "./research.js";
 import type { AirCombat, AirMissionType, AirRole, GameState, NationTag, ProvinceId, Unit, Wing } from "./state.js";
@@ -295,6 +295,8 @@ export function runAirWar(state: GameState, events: { push(e: AirWarEvent): unkn
       const light = daylight(state, place);
       if (nextRandom(state) < Math.min(0.95, (DETECT_BASE * (0.3 + 0.7 * light) + RADAR_DETECT * radar) * spot)) {
         fought = true;
+        // Stapling: per sida skjuter de första AIR_STACK_LIMIT flottiljerna fullt, resten allt mindre.
+        const shooterIndex = new Map<NationTag, number>();
         for (const w of wings) {
           const t = airTypeOf(state, w);
           if (!t || w.strength <= 0) continue;
@@ -318,7 +320,9 @@ export function runAirWar(state: GameState, events: { push(e: AirWarEvent): unkn
           if (!tt) continue;
           const ready = 0.4 + (0.6 * w.org) / t.maxOrg;
           // Luftdoktriner för jaktens uppdrag (luftöverlägsenhet, avvärjning, eskort).
-          const shot = t.airAttack * (w.strength / 100) * ready * (1 + (w.experience ?? 0) / 200) * (0.5 + nextRandom(state)) * airMissionFactor(state, w.owner, w.mission!.type) * airCommandFire(state, w);
+          const k = shooterIndex.get(w.owner) ?? 0;
+          shooterIndex.set(w.owner, k + 1);
+          const shot = t.airAttack * (w.strength / 100) * ready * (1 + (w.experience ?? 0) / 200) * (0.5 + nextRandom(state)) * airMissionFactor(state, w.owner, w.mission!.type) * airCommandFire(state, w) * stackWeight(k, AIR_STACK_LIMIT, AIR_STACK_DECAY);
           const def = Math.max(1, tt.airDefense) * airCommandProtection(state, target);
           hit(target, (shot * AIR_STRENGTH_DAMAGE) / def, (shot * AIR_ORG_DAMAGE) / def, w.owner);
           if (fighter && !FIGHTER_MISSIONS.includes(target.mission!.type)) {
@@ -407,10 +411,15 @@ function runStrikes(state: GameState, events: { push(e: AirWarEvent): unknown },
     }
     return unitsAt.get(pid) ?? [];
   };
+  // Stapling: per nation, mål och uppdrag gör de första AIR_STACK_LIMIT flottiljerna full verkan.
+  const strikeIndex = new Map<string, number>();
   for (const id of Object.keys(state.wings ?? {}).sort()) {
     const w = state.wings![id]!;
     const m = w.mission;
     if (!m || FIGHTER_MISSIONS.includes(m.type) || w.strength <= 0.5) continue;
+    const key = `${w.owner}|${m.target}|${m.type}`;
+    const k = strikeIndex.get(key) ?? 0;
+    strikeIndex.set(key, k + 1);
     const t = airTypeOf(state, w);
     if (!t) continue;
     const target = m.target;
@@ -426,6 +435,7 @@ function runStrikes(state: GameState, events: { push(e: AirWarEvent): unknown },
       flying *
       (1 / (1 + AA_ACCURACY * aaLevel)) *
       (0.75 + 0.5 * nextRandom(state)) *
+      stackWeight(k, AIR_STACK_LIMIT, AIR_STACK_DECAY) *
       // Luftdoktriner för uppdraget.
       airMissionFactor(state, w.owner, m.type) *
       // Flygbefälhavaren (aircommands.ts).

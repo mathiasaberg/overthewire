@@ -317,7 +317,7 @@ export function BattleView({
           <span title="Their fire after all modifiers">
             Fire <strong>{r1(s.fire)}</strong>
           </span>
-          {s.stacking < 1 && <span title="More than 8 divisions: each extra counts half">stacking ×{r1(s.stacking * 100) / 100}</span>}
+          {s.stacking < 1 && <span title="More than 8 divisions: each extra counts a quarter less than the one before">stacking ×{r1(s.stacking * 100) / 100}</span>}
           {s.combinedArms && <span title="Armour and infantry together">combined arms +10%</span>}
           <span title="Share of soft targets (decides soft vs hard attack against them)">softness {pct(s.softness)}</span>
           {attacking && s.units.some((x) => x.crossesRiver) && <span>river crossing</span>}

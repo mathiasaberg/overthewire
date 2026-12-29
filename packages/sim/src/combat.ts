@@ -52,8 +52,28 @@ const MITIGATION_REF = 6;
 const ORG_LOSS = 1.0; // organisationsförlust per skadepoäng
 const STR_LOSS = 0.2; // styrkeförlust per skadepoäng
 /** Divisioner per sida som räknas fullt; varje division därutöver räknas så här mycket. */
+/**
+ * Stapling (land, flyg, flotta): de första `limit` förbanden på en sida räknas fullt, varje
+ * förband därutöver allt mindre (gånger `decay` för vart och ett). Ett stort antal i samma strid
+ * ger alltså avtagande nytta: fronten är bara så bred, luftrummet så stort.
+ */
+export function stackWeight(k: number, limit: number, decay: number): number {
+  return k < limit ? 1 : Math.pow(decay, k - limit + 1);
+}
+/** Snittvikten för n förband (stackWeight för 0 … n−1). */
+export function stackFactor(n: number, limit: number, decay: number): number {
+  if (n <= limit) return 1;
+  const extra = (decay * (1 - Math.pow(decay, n - limit))) / (1 - decay);
+  return (limit + extra) / n;
+}
 export const STACK_LIMIT = 8;
-const STACK_EXTRA = 0.5;
+export const STACK_DECAY = 0.75;
+/** Flyg: flottiljer per sida och mål (eller luftstrid) som räknas fullt, och avtagandet därutöver. */
+export const AIR_STACK_LIMIT = 4;
+export const AIR_STACK_DECAY = 0.7;
+/** Flotta: fartyg per sida i ett sjöslag som skjuter fullt, och avtagandet därutöver. */
+export const NAVAL_STACK_LIMIT = 20;
+export const NAVAL_STACK_DECAY = 0.85;
 /** Extra eld för en sida med både pansar och infanteri. */
 export const COMBINED_ARMS_BONUS = 0.1;
 const ARMOR_SOFTNESS = 0.5;
@@ -240,7 +260,7 @@ function softnessOf(state: GameState, units: Unit[]): number {
 
 function sideModifiers(state: GameState, units: Unit[]): { stacking: number; combinedArms: boolean } {
   const n = units.length;
-  const stacking = n <= STACK_LIMIT ? 1 : (STACK_LIMIT + (n - STACK_LIMIT) * STACK_EXTRA) / n;
+  const stacking = stackFactor(n, STACK_LIMIT, STACK_DECAY);
   const soft = units.map((u) => statsOf(state, u).softness);
   const combinedArms = soft.some((x) => x <= ARMOR_SOFTNESS) && soft.some((x) => x >= INFANTRY_SOFTNESS);
   return { stacking, combinedArms };
