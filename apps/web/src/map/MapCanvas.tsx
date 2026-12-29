@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { canCommand, armyOf,
+import { canCommand, armyOf, SORTIE_HOURS,
   airCover,
   allied,
   atWar,
@@ -2411,6 +2411,13 @@ function drawOverlay(
       ctx.beginPath();
       ctx.arc(b.x, b.y, fighterMission && (w.mission.type !== "escort") ? 14 : 8, 0, Math.PI * 2);
       ctx.stroke();
+      // Sortierna: en prick flyger ut till målet och hem igen under varje pass (SORTIE_HOURS).
+      const phase = (state.tick % SORTIE_HOURS) / SORTIE_HOURS;
+      const t = phase < 0.5 ? phase * 2 : 2 - phase * 2;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(a.x + ox + (b.x - a.x) * t, a.y + oy + (b.y - a.y) * t, 2.5, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
     // Valda flottiljers ombasering: streckad linje till den nya basen.
