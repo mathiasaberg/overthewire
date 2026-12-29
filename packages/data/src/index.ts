@@ -12,6 +12,7 @@ import {
   INDUSTRY_USE,
   FOOD_START_DAYS,
   consumerDemand,
+  DEFAULT_WAR_ECONOMY,
   DEFAULT_POLICY,
   oilUseOf,
   industryOf,
@@ -663,7 +664,10 @@ export function createInitialState({
     if (!econ) continue;
     if (n.dissent) econ.dissent = n.dissent;
     const atWar = state.wars.some(([a, b]) => a === n.tag || b === n.tag);
-    void atWar;
+    // Krigsekonomin: scenariots värde är både startläget och fredsnivån.
+    const w = n.warEconomy ?? (atWar ? DEFAULT_WAR_ECONOMY.war : DEFAULT_WAR_ECONOMY.peace);
+    econ.warEconomy = w;
+    econ.warEconomyBase = n.warEconomyPeace ?? n.warEconomy ?? DEFAULT_WAR_ECONOMY.peace;
     econ.consumerShare = consumerDemand(state, n.tag);
   }
   // Byggen som var kända av alla vid start (underrättelser om byggen, intel.ts).

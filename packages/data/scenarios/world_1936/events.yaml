@@ -4333,6 +4333,12 @@
         amount: -0.1
         days: 1095
         name: The Armaments Ministry
+    - modifier:
+        nation: GER
+        key: warEconomyRate
+        amount: 1
+        days: 1095
+        name: The Armaments Ministry
     - add_dissent:
         nation: GER
         amount: 3
@@ -4380,6 +4386,18 @@
         amount: -0.02
         days: 1460
         name: Rationing
+    - modifier:
+        nation: USA
+        key: warEconomyRate
+        amount: 1.5
+        days: 1460
+        name: The Victory Program
+    - modifier:
+        nation: USA
+        key: warEconomy
+        amount: 0.15
+        days: 1460
+        name: Arsenal of Democracy
     - add_dissent:
         nation: USA
         amount: 3

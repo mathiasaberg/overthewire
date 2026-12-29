@@ -18,12 +18,25 @@ import { provinceValue } from "./peace.js";
 import type { GameState, NationEconomy, NationTag, Province } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
-export const MAX_CONSUMER_SHARE = 0.5;
-/** Konsumtionskrav (andel av IC) per statsskick, i fred och i krig. */
+export const MAX_CONSUMER_SHARE = 0.95;
+/**
+ * Konsumtionskrav (andel av IC) per statsskick: civil ekonomi (krigsekonomi 0) och fullt
+ * omställd (krigsekonomi 1). Kravet däremellan följer krigsekonomin (plan/design-krigsekonomi.md):
+ * historiskt gick 1–2 % av USA:s nationalinkomst till försvaret 1939 och 42 % 1943, Tysklands
+ * 23 % och 70 %.
+ */
 export const CONSUMER_DEMAND = {
-  democracy: { peace: 0.15, war: 0.1 },
-  authoritarian: { peace: 0.08, war: 0.05 },
+  democracy: { peace: 0.9, war: 0.12 },
+  authoritarian: { peace: 0.75, war: 0.06 },
 } as const;
+/**
+ * Omställningen per dag: krigsekonomin närmar sig målet (1 i krig, fredsnivån i fred) med denna
+ * andel av avståndet (i krig ungefär två tredjedelar på ett och ett halvt år; i fred långsammare).
+ */
+export const WAR_ECONOMY_RATE = 1 / 540;
+export const PEACE_ECONOMY_RATE = 1 / 1080;
+/** Krigsekonomi för en nation som scenariot inte anger: i krig och i fred. */
+export const DEFAULT_WAR_ECONOMY = { war: 0.5, peace: 0.15 };
 /** Missnöje per dag när konsumtionsvarorna saknas helt, och när maten saknas helt. */
 export const CONSUMER_DISSENT = 0.5;
 export const FOOD_DISSENT = 0.5;
@@ -67,11 +80,37 @@ function inWar(state: GameState, tag: NationTag): boolean {
   return state.wars.some(([a, b]) => a === tag || b === tag);
 }
 
+/** Krigsekonomin 0–1 (se NationEconomy.warEconomy); saknas den räknas den som full i krig. */
+export function warEconomyOf(state: GameState, tag: NationTag): number {
+  return state.economy?.[tag]?.warEconomy ?? (inWar(state, tag) ? 1 : 0);
+}
+/** Fasta krav utan krigsekonomi (ett läge utan scenariodata, t.ex. testerna): fred och krig. */
+const FIXED_DEMAND = { democracy: { peace: 0.15, war: 0.1 }, authoritarian: { peace: 0.08, war: 0.05 } } as const;
+
 /** Konsumtionskravet som andel av IC. */
 export function consumerDemand(state: GameState, tag: NationTag): number {
-  const d = CONSUMER_DEMAND[governmentOf(state, tag)];
+  const gov = governmentOf(state, tag);
+  const d = CONSUMER_DEMAND[gov];
+  const base =
+    state.economy?.[tag]?.warEconomy === undefined
+      ? FIXED_DEMAND[gov][inWar(state, tag) ? "war" : "peace"]
+      : d.peace - (d.peace - d.war) * warEconomyOf(state, tag);
   // Reglagen flyttar kravet (policy.ts), aldrig under 2 %.
-  return Math.max(0.02, Math.round(((inWar(state, tag) ? d.war : d.peace) + policyConsumerDemand(state, tag) + modifierSum(state, tag, "consumerDemand")) * 1000) / 1000);
+  return Math.max(0.02, Math.min(MAX_CONSUMER_SHARE, Math.round((base + policyConsumerDemand(state, tag) + modifierSum(state, tag, "consumerDemand")) * 1000) / 1000));
+}
+
+/**
+ * Omställningen för dagen: i krig mot 1, i fred mot fredsnivån (scenariot + modifieraren
+ * warEconomy). Modifieraren warEconomyRate snabbar på (t.ex. totalt krig, Speer).
+ */
+export function runWarEconomy(state: GameState, tag: NationTag, econ: NationEconomy) {
+  if (econ.warEconomy === undefined) return;
+  const war = inWar(state, tag);
+  const now = econ.warEconomy;
+  const peace = Math.min(1, Math.max(0, (econ.warEconomyBase ?? DEFAULT_WAR_ECONOMY.peace) + modifierSum(state, tag, "warEconomy")));
+  const target = war ? 1 : peace;
+  const rate = (war || target > now ? WAR_ECONOMY_RATE : PEACE_ECONOMY_RATE) * Math.max(0.1, 1 + modifierSum(state, tag, "warEconomyRate"));
+  econ.warEconomy = Math.round((now + (target - now) * rate) * 10000) / 10000;
 }
 
 /** Andel av IC som går till konsumtionsvaror (AI:n följer kravet, lite mer vid högt missnöje). */
@@ -81,7 +120,7 @@ export function consumerShare(state: GameState, tag: NationTag, econ: NationEcon
 }
 
 export function consumerBlocker(share: number): string | null {
-  if (!(share >= 0 && share <= MAX_CONSUMER_SHARE)) return "Consumer goods must be between 0 and 50 % of IC";
+  if (!(share >= 0 && share <= MAX_CONSUMER_SHARE)) return "Consumer goods must be between 0 and 95 % of IC";
   return null;
 }
 
@@ -131,6 +170,7 @@ export function provinceSupplyFactor(p: Province): number {
  * Anropas från produktionen efter råvarorna.
  */
 export function runConsumerGoods(state: GameState, tag: NationTag, econ: NationEconomy, ic: number): number {
+  runWarEconomy(state, tag, econ);
   const share = Math.min(MAX_CONSUMER_SHARE, consumerShare(state, tag, econ));
   const goods = ic * share;
   econ.consumerGoods = Math.round(goods * 10) / 10;

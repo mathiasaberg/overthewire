@@ -146,6 +146,10 @@ export const NationSchema = z.object({
   lean: z.string().optional(),
   /** Mobiliseringslag vid start. */
   mobilization: z.enum(["volunteer", "limited", "extensive", "total"]).default("limited"),
+  /** Krigsekonomi vid start och i fred, 0–1 (dissent.ts); saknas: standard efter krig/fred. */
+  warEconomy: z.number().min(0).max(1).optional(),
+  /** Fredsnivån som krigsekonomin går mot i fred (upprustning före kriget); saknas: warEconomy. */
+  warEconomyPeace: z.number().min(0).max(1).optional(),
 });
 
 export const TechEffectSchema = z.union([
@@ -455,8 +459,8 @@ export const ScenarioSchema = z.object({
     .array(
       z.object({
         nation: tag,
-        key: z.enum(["landCombat", "orgRecovery", "industry", "research", "manpower", "buildCost", "consumerDemand"]),
-        amount: z.number().min(-0.9).max(1),
+        key: z.enum(["landCombat", "orgRecovery", "industry", "research", "manpower", "buildCost", "consumerDemand", "warEconomy", "warEconomyRate"]),
+        amount: z.number().min(-0.9).max(2),
         days: z.number().min(1).max(3650),
         fade: z.boolean().optional(),
         name: z.string(),
@@ -611,8 +615,8 @@ export const EffectSchema = z.union([
       modifier: z
         .object({
           nation: etag,
-          key: z.enum(["landCombat", "orgRecovery", "industry", "research", "manpower", "buildCost", "consumerDemand"]),
-          amount: z.number().min(-0.9).max(1),
+          key: z.enum(["landCombat", "orgRecovery", "industry", "research", "manpower", "buildCost", "consumerDemand", "warEconomy", "warEconomyRate"]),
+          amount: z.number().min(-0.9).max(2),
           days: z.number().min(1).max(3650),
           fade: z.boolean().optional(),
           name: z.string().min(1),

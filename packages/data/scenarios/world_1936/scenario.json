@@ -431,6 +431,8 @@
    },
    "population": 15000,
    "mobilization": "extensive",
+   "warEconomy": 0.2,
+   "warEconomyPeace": 0.3,
    "dissent": 8,
    "foodSelfSufficiency": 0.95
   },
@@ -583,6 +585,8 @@
    "colonialPopulation": 490414,
    "manpower": 300,
    "mobilization": "volunteer",
+   "warEconomy": 0.05,
+   "warEconomyPeace": 0.25,
    "syntheticOil": 0.1
   },
   {
@@ -631,6 +635,8 @@
     "free_market": 0,
     "standing_army": 1
    },
+   "warEconomy": 0.5,
+   "warEconomyPeace": 0.15,
    "dissent": 20,
    "foodSelfSufficiency": 1.0
   },
@@ -734,7 +740,9 @@
    "population": 41500,
    "colonialPopulation": 70024,
    "manpower": 900,
-   "mobilization": "extensive"
+   "mobilization": "extensive",
+   "warEconomy": 0.1,
+   "warEconomyPeace": 0.3
   },
   {
    "tag": "GER",
@@ -820,6 +828,8 @@
    "population": 67000,
    "manpower": 800,
    "mobilization": "limited",
+   "warEconomy": 0.3,
+   "warEconomyPeace": 0.55,
    "syntheticOil": 1.0,
    "syntheticRare": 0.3,
    "stockDays": {
@@ -1124,7 +1134,9 @@
    "population": 43250,
    "colonialPopulation": 13297,
    "manpower": 700,
-   "mobilization": "extensive"
+   "mobilization": "extensive",
+   "warEconomy": 0.4,
+   "warEconomyPeace": 0.3
   },
   {
    "tag": "JAP",
@@ -1192,6 +1204,8 @@
    "colonialPopulation": 28800,
    "manpower": 600,
    "mobilization": "limited",
+   "warEconomy": 0.3,
+   "warEconomyPeace": 0.45,
    "syntheticOil": 0.1
   },
   {
@@ -1537,7 +1551,9 @@
    },
    "population": 34849,
    "manpower": 400,
-   "mobilization": "extensive"
+   "mobilization": "extensive",
+   "warEconomy": 0.2,
+   "warEconomyPeace": 0.3
   },
   {
    "tag": "POR",
@@ -1852,7 +1868,9 @@
    },
    "population": 170919,
    "manpower": 2500,
-   "mobilization": "extensive"
+   "mobilization": "extensive",
+   "warEconomy": 0.35,
+   "warEconomyPeace": 0.5
   },
   {
    "tag": "SPA",
@@ -2129,7 +2147,9 @@
    "population": 131000,
    "colonialPopulation": 2500,
    "manpower": 150,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "warEconomy": 0.0,
+   "warEconomyPeace": 0.02
   },
   {
    "tag": "VEN",

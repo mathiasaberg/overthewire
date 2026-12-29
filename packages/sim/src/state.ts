@@ -762,6 +762,14 @@ export interface NationEconomy {
   dissentDrivers?: Record<string, number>;
   /** Andel av IC till konsumtionsvaror som spelaren valt; IC till dem och kravet senaste dagen. */
   consumerShare?: number;
+  /**
+   * Krigsekonomi 0–1 (dissent.ts): hur långt ekonomin ställts om från civil till krigsproduktion.
+   * Konsumtionskravet går från fredens till krigets nivå med den. Stiger i krig, i fred mot
+   * nationens fredsnivå (scenariot och modifierare).
+   */
+  warEconomy?: number;
+  /** Fredsnivån för krigsekonomin (scenariot; modifieraren warEconomy läggs till). */
+  warEconomyBase?: number;
   consumerGoods?: number;
   consumerNeed?: number;
   /** Bokföring för missnöjet: förlorade divisioner i dag, segrar, landets värde och huvudstaden i går. */
@@ -1036,7 +1044,7 @@ export interface Rearmament {
 }
 
 /** Vad en nationsmodifierare påverkar (modifiers.ts). */
-export type ModifierKey = "landCombat" | "orgRecovery" | "industry" | "research" | "manpower" | "buildCost" | "consumerDemand";
+export type ModifierKey = "landCombat" | "orgRecovery" | "industry" | "research" | "manpower" | "buildCost" | "consumerDemand" | "warEconomy" | "warEconomyRate";
 
 /** Tidsbegränsad verkan på en nation, t.ex. Röda arméns kris efter utrensningarna. */
 export interface NationModifier {

@@ -125,6 +125,13 @@ MOBILIZATION_1936 = {
     "SWI": "extensive", "ITA": "extensive", "JAP": "limited", "ENG": "volunteer", "USA": "volunteer", "AST": "volunteer",
     "CAN": "volunteer", "NZL": "volunteer", "SAF": "volunteer", "IRE": "volunteer",
 }
+# Krigsekonomi 1 januari 1936 och fredsnivån den går mot (upprustningen 1936–39): Tyskland från
+# ~10 % av nationalinkomsten 1935 mot 23 % 1939 (fyraårsplanen), Sovjet, Japan och Italien
+# (Etiopien) rustar, demokratierna knappt (dissent.ts, plan/design-krigsekonomi.md).
+WAR_ECONOMY_1936 = {
+    "GER": (0.3, 0.55), "SOV": (0.35, 0.5), "JAP": (0.3, 0.45), "ITA": (0.4, 0.3), "ETH": (0.5, 0.15),
+    "ENG": (0.05, 0.25), "FRA": (0.1, 0.3), "USA": (0.0, 0.02), "POL": (0.2, 0.3), "CZE": (0.2, 0.3),
+}
 # Neutralitet 1936 (ingen har krigsorsak än). Övriga: 1939 års värde + 10 (högst 90).
 NEUTRALITY_1936 = {
     "GER": 40, "ITA": 25, "ETH": 30, "SOV": 50, "JAP": 45, "MAN": 45, "ENG": 60, "FRA": 55, "USA": 95, "POL": 45,
@@ -590,6 +597,10 @@ def economy_1936(m):
         m["mobilization"] = MOBILIZATION_1936[tag]
     else:
         m.pop("mobilization", None)
+    m.pop("warEconomy", None)
+    m.pop("warEconomyPeace", None)
+    if tag in WAR_ECONOMY_1936:
+        m["warEconomy"], m["warEconomyPeace"] = WAR_ECONOMY_1936[tag]
     m["neutrality"] = NEUTRALITY_1936.get(tag, min(90, m.get("neutrality", w39.DEFAULT_NEUTRALITY) + 10))
     if tag in DISSENT_1936:
         m["dissent"] = DISSENT_1936[tag]

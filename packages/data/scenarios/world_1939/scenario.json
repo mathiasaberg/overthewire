@@ -100,7 +100,8 @@
     "standing_army": -3
    },
    "population": 8260,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "warEconomy": 0.1
   },
   {
    "tag": "BEL",
@@ -330,7 +331,8 @@
     "standing_army": -3
    },
    "population": 11267,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "warEconomy": 0.1
   },
   {
    "tag": "CHI",
@@ -369,7 +371,8 @@
     "standing_army": 3
    },
    "population": 430000,
-   "manpower": 1500
+   "manpower": 1500,
+   "warEconomy": 0.6
   },
   {
    "tag": "CHL",
@@ -733,6 +736,7 @@
    "population": 47760,
    "colonialPopulation": 490414,
    "manpower": 300,
+   "warEconomy": 0.35,
    "syntheticOil": 0.15
   },
   {
@@ -838,7 +842,8 @@
     "standing_army": 4
    },
    "population": 3700,
-   "mobilization": "extensive"
+   "mobilization": "extensive",
+   "warEconomy": 0.3
   },
   {
    "tag": "FRA",
@@ -950,7 +955,8 @@
    "population": 41500,
    "colonialPopulation": 70024,
    "manpower": 900,
-   "mobilization": "extensive"
+   "mobilization": "extensive",
+   "warEconomy": 0.45
   },
   {
    "tag": "GER",
@@ -1134,6 +1140,7 @@
    "population": 86755,
    "manpower": 1200,
    "mobilization": "extensive",
+   "warEconomy": 0.55,
    "syntheticOil": 2.2,
    "syntheticRare": 1,
    "stockDays": {
@@ -1568,7 +1575,8 @@
    },
    "population": 44300,
    "colonialPopulation": 13297,
-   "manpower": 700
+   "manpower": 700,
+   "warEconomy": 0.3
   },
   {
    "tag": "JAP",
@@ -1696,6 +1704,7 @@
    "colonialPopulation": 28800,
    "manpower": 800,
    "mobilization": "extensive",
+   "warEconomy": 0.55,
    "syntheticOil": 0.2
   },
   {
@@ -1891,7 +1900,8 @@
     "free_market": 2,
     "standing_army": 3
    },
-   "population": 43000
+   "population": 43000,
+   "warEconomy": 0.4
   },
   {
    "tag": "MEX",
@@ -2076,7 +2086,8 @@
     "standing_army": -3
    },
    "population": 1707,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "warEconomy": 0.1
   },
   {
    "tag": "OMA",
@@ -2246,7 +2257,8 @@
    },
    "population": 34849,
    "manpower": 400,
-   "mobilization": "extensive"
+   "mobilization": "extensive",
+   "warEconomy": 0.5
   },
   {
    "tag": "POR",
@@ -2434,7 +2446,8 @@
     "standing_army": -3
    },
    "population": 10644,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "warEconomy": 0.1
   },
   {
    "tag": "SAL",
@@ -2704,7 +2717,8 @@
    },
    "population": 170919,
    "manpower": 3000,
-   "mobilization": "extensive"
+   "mobilization": "extensive",
+   "warEconomy": 0.5
   },
   {
    "tag": "SPA",
@@ -3123,7 +3137,8 @@
    "population": 131000,
    "colonialPopulation": 2500,
    "manpower": 150,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "warEconomy": 0.02
   },
   {
    "tag": "VEN",

@@ -3285,7 +3285,7 @@ describe("konsumtionsvaror och missnöje", () => {
     expect(econ.consumerNeed).toBeCloseTo(4.5, 5);
     expect(econ.consumerGoods).toBeCloseTo(4.5, 5);
     expect(applyOrder(s, "GER", { type: "setConsumerGoods", share: 0 }).ok).toBe(true);
-    expect(applyOrder(s, "GER", { type: "setConsumerGoods", share: 0.6 }).ok).toBe(false);
+    expect(applyOrder(s, "GER", { type: "setConsumerGoods", share: 0.96 }).ok).toBe(false);
     run(s, 24);
     expect(econ.dissentDrivers!.consumer).toBeCloseTo(CONSUMER_DISSENT, 5);
     const high = econ.dissent!;
@@ -3294,6 +3294,35 @@ describe("konsumtionsvaror och missnöje", () => {
     run(s, 48);
     expect(econ.dissentDrivers!.consumer).toBeCloseTo(-CONSUMER_RELIEF, 5);
     expect(econ.dissent!).toBeLessThan(high);
+  });
+
+  it("krigsekonomin: i krig ställs ekonomin om och konsumtionskravet sjunker; i fred mot fredsnivån", () => {
+    const s = eco();
+    s.nations.GER!.government = "democracy";
+    const econ = economyOf(s, "GER");
+    econ.warEconomy = 0;
+    econ.warEconomyBase = 0;
+    run(s, 24);
+    // Civil demokrati: 90 % av IC till konsumtionsvaror.
+    expect(consumerDemand(s, "GER")).toBeCloseTo(0.9, 3);
+    addWar(s, "GER", "POL");
+    run(s, 24 * 365);
+    // Ett år i krig: ungefär halva vägen (1 − e^(−365/540) ≈ 0,49).
+    expect(econ.warEconomy!).toBeGreaterThan(0.45);
+    expect(econ.warEconomy!).toBeLessThan(0.53);
+    expect(consumerDemand(s, "GER")).toBeCloseTo(0.9 - 0.78 * econ.warEconomy!, 2);
+    // Totalt krig (modifieraren) går fortare.
+    const before = econ.warEconomy!;
+    s.modifiers = [{ nation: "GER", key: "warEconomyRate", amount: 1, name: "Total war", start: s.tick, until: s.tick + 24 * 400 }];
+    run(s, 24 * 30);
+    expect(econ.warEconomy! - before).toBeGreaterThan(2 * (1 - before) * (1 - Math.exp(-30 / 540)) * 0.9);
+    // Fred: tillbaka mot fredsnivån, långsammare.
+    s.wars = [];
+    s.modifiers = [];
+    const top = econ.warEconomy!;
+    run(s, 24 * 30);
+    expect(econ.warEconomy!).toBeLessThan(top);
+    expect(top - econ.warEconomy!).toBeLessThan(top * (30 / 1080) * 1.1);
   });
 
   it("matbrist, förlorade divisioner och förlorat land höjer missnöjet; en seger sänker det", () => {

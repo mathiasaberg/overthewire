@@ -55,4 +55,6 @@ export const MODIFIER_TEXT: Record<ModifierKey, string> = {
   manpower: "recruitment",
   buildCost: "production cost",
   consumerDemand: "consumer goods demand",
+  warEconomy: "war economy in peace",
+  warEconomyRate: "war economy conversion speed",
 };

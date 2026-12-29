@@ -113,6 +113,7 @@
         - add_dissent: { nation: SOV, amount: -15 }
         - modifier: { nation: SOV, key: manpower, amount: 0.25, days: 730, name: The Motherland calls }
         - modifier: { nation: SOV, key: consumerDemand, amount: 0.01, days: 730, name: Concessions to the people and the Church }
+        - modifier: { nation: SOV, key: warEconomyRate, amount: 1, days: 730, name: Everything for the front }
     - id: party
       text: "Total mobilisation under the Party"
       ai_weight: 30
@@ -121,6 +122,7 @@
         - add_dissent: { nation: SOV, amount: -5 }
         - modifier: { nation: SOV, key: industry, amount: 0.1, days: 730, name: Labour discipline }
         - modifier: { nation: SOV, key: consumerDemand, amount: -0.02, days: 730, name: Labour discipline }
+        - modifier: { nation: SOV, key: warEconomyRate, amount: 1, days: 730, name: Everything for the front }
 
 - id: total_war
   title: Total War
@@ -147,6 +149,7 @@
         - set_mobilization: { nation: THIS, law: total }
         - modifier: { nation: THIS, key: industry, amount: 0.12, days: 1095, name: Total war }
         - modifier: { nation: THIS, key: consumerDemand, amount: -0.03, days: 1095, name: Total war }
+        - modifier: { nation: THIS, key: warEconomyRate, amount: 1, days: 730, name: Total war }
         - add_dissent: { nation: THIS, amount: 5 }
     - id: normal
       text: "Keep life at home as it is"

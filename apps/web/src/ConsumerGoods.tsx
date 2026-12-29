@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { consumerDemand, MAX_CONSUMER_SHARE, type GameState, type NationTag, type Order } from "@otw/sim";
+import { consumerDemand, MAX_CONSUMER_SHARE, warEconomyOf, type GameState, type NationTag, type Order } from "@otw/sim";
 
 /** Vad som driver missnöjet, i spelarens ord. */
 export const DISSENT_DRIVERS: Record<string, string> = {
@@ -46,6 +46,14 @@ export function ConsumerGoods({ state, you, onOrder }: { state: GameState; you: 
           {war ? " at war" : " at peace"}
         </span>
       </div>
+      <div className="icline">
+        <strong>War economy {Math.round(warEconomyOf(state, you) * 100)}%</strong>
+        <span className="icsub">
+          {war
+            ? "converting to war production: the people expect fewer consumer goods as it rises"
+            : "the peacetime level is set by rearmament programmes and events"}
+        </span>
+      </div>
       <div className="consumerctl">
         <input
           type="range"
@@ -78,7 +86,8 @@ export function ConsumerGoods({ state, you, onOrder }: { state: GameState; you: 
         </span>
       </div>
       <p className="prodnote">
-        Consumer goods come out of industry before supplies. Too few raise dissent, more than expected lowers it. So do
+        Consumer goods come out of industry before supplies. At war the economy converts step by step (about two
+        thirds of the way in a year and a half), and the expected share falls with it. Too few raise dissent, more than expected lowers it. So do
         food shortages, bombing, lost divisions and lost land; victories and conquests calm the people. Dissent weakens
         the troops and their recovery (up to −40%), industry (−25%) and recruitment (−50%), makes surrender come sooner,
         and from 50% provinces without troops may rise in unrest.

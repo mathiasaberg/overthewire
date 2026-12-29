@@ -594,6 +594,14 @@ MOBILIZATION = {
     "USA": "volunteer", "CAN": "volunteer", "AST": "volunteer", "NZL": "volunteer", "SAF": "volunteer",
     "IRE": "volunteer",
 }
+# Krigsekonomi 1 september 1939 (0 = civil ekonomi, 1 = fullt omställd; dissent.ts och
+# plan/design-krigsekonomi.md). Efter andelen av nationalinkomsten till försvaret: Tyskland 23–25 %
+# (tak ~70 %), Storbritannien 15 %, USA 1–2 %, Sovjet ~17 % 1940 men med planekonomins
+# förberedelser, Japan i krig med Kina sedan 1937, Italien 8 %. Övriga: 0,5 i krig, annars 0,15.
+WAR_ECONOMY = {
+    "GER": 0.55, "SOV": 0.5, "JAP": 0.55, "CHI": 0.6, "MAN": 0.4, "ITA": 0.3, "ENG": 0.35, "FRA": 0.45, "POL": 0.5,
+    "USA": 0.02, "CAN": 0.1, "AST": 0.1, "NZL": 0.1, "SAF": 0.1, "FIN": 0.3,
+}
 # Arbetskraftspool vid start (tusental); övriga får ett halvårs rekryter.
 MANPOWER = {
     "GER": 1200, "SOV": 3000, "FRA": 900, "ENG": 300, "ITA": 700, "JAP": 800, "USA": 150, "POL": 400,
@@ -1129,7 +1137,7 @@ def main():
             n["lean"] = LEAN[t]
         else:
             n.pop("lean", None)
-        for k in ("population", "colonialPopulation", "manpower", "mobilization", "syntheticOil", "syntheticRare", "stockDays"):
+        for k in ("population", "colonialPopulation", "manpower", "mobilization", "syntheticOil", "syntheticRare", "stockDays", "warEconomy", "warEconomyPeace"):
             n.pop(k, None)
         if t in POPULATION_SPLIT:
             n["population"], n["colonialPopulation"] = POPULATION_SPLIT[t]
@@ -1139,6 +1147,8 @@ def main():
             n["manpower"] = MANPOWER[t]
         if t in MOBILIZATION:
             n["mobilization"] = MOBILIZATION[t]
+        if t in WAR_ECONOMY:
+            n["warEconomy"] = WAR_ECONOMY[t]
         if t in SYNTHETIC_OIL:
             n["syntheticOil"] = SYNTHETIC_OIL[t]
         if t in SYNTHETIC_RARE:
