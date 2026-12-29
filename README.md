@@ -381,7 +381,7 @@ Flottan byggs i steg (se `plan/design-flotta-flyg.md`). Alla fem stegen är klar
 - **Bonus:** +5 % i luftstrid (eld och skydd) och på uppdrag per skicklighetsnivå. Egenskaper: *Fighter tactics* (+10 % för jakt), *Close support* (+15 % markstöd och förbindelseanfall), *Strategic bombing* (+15 % skada och 10 % mindre förluster för luftvärn), *Naval strike* (+15 % sjöanfall), *Night operations* (halva mörkerstraffet), *Air defence* (+20 % chans för jakten att hitta fienden), *Organiser* (organisationen återhämtar sig 25 % snabbare).
 - **Befälsgräns:** 4, 12 och 36 flottiljer efter grad; fler späds bonusen ut.
 - **AI-nationer** grupperar varje månad sina flottiljer väst–öst efter basen under de skickligaste befälhavarna.
-- Fönstret Armies listar också nationens amiraler och flygbefälhavare med grad, skicklighet och vad de leder.
+- Fönstret Armies listar också nationens amiraler och flygbefälhavare med grad, skicklighet och vad de leder. Flikarna **Divisions**, **Air** och **Navy** sammanställer alla divisioner (typ, provins, armé, styrka, organisation, erfarenhet, status; ett klick väljer divisionen på kartan), alla flygflottiljer (bas, uppdrag, kommando) och alla flottor (läge, uppdrag, fartyg, trupper ombord, amiral); ett klick på en rubrik sorterar.
 
 ### Erfarenhet, avsättningar och kriser
 

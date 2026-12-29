@@ -1,6 +1,7 @@
 import { tickLabel } from "./arrival.js";
 import { useState } from "react";
 import { CommanderLine } from "./AirPanel.js";
+import { DivisionTable, FleetTable, WingTable } from "./ForcesTables.js";
 import { railCapacity, railUsed,
   admiralFleet,
   AIR_COMMAND_LIMIT,
@@ -33,10 +34,11 @@ import { railCapacity, railUsed,
 } from "@otw/sim";
 
 /*
- * Fönstret Armies (O): nationens arméer och kampgrupper med general, storlek och bonus, och
- * listan över generaler. Divisioner läggs i arméer här (från det som är valt på kartan) eller
- * med Army-väljaren i sidopanelen.
+ * Fönstret Armies (O): flikar för arméerna (med general, storlek och bonus, flygkommandona och
+ * befälhavarna), alla divisioner, allt flyg och alla flottor. Divisioner läggs i arméer här (från
+ * det som är valt på kartan) eller med Army-väljaren i sidopanelen.
  */
+type ForcesTab = "armies" | "divisions" | "air" | "navy";
 
 
 function Stars({ n }: { n: number }) {
@@ -166,6 +168,7 @@ export function ArmiesPanel({
   const inArmy = new Set(armies.flatMap((a) => a.units));
   const loose = Object.values(state.units).filter((u) => u.owner === you && !inArmy.has(u.id));
   const ownSel = selection.filter((id) => state.units[id]?.owner === you);
+  const [tab, setTab] = useState<ForcesTab>("armies");
   const newArmy = () => {
     const used = new Set(armies.map((a) => a.name));
     let n = armies.length + 1;
@@ -179,7 +182,26 @@ export function ArmiesPanel({
         ×
       </button>
       <h2>Armies</h2>
+      <div className="forcestabs" role="tablist">
+        {(
+          [
+            ["armies", "Armies"],
+            ["divisions", "Divisions"],
+            ["air", "Air"],
+            ["navy", "Navy"],
+          ] as [ForcesTab, string][]
+        ).map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "tab active" : "tab"} onClick={() => setTab(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
       <div className="panelbody">
+      {tab === "divisions" && <DivisionTable state={state} you={you} onSelect={onSelect} />}
+      {tab === "air" && <WingTable state={state} you={you} />}
+      {tab === "navy" && <FleetTable state={state} you={you} />}
+      {tab === "armies" && (
+      <>
       <p className="prodnote">
         A general gives his army +{Math.round(SKILL_BONUS * 100)}% fire and protection per skill level, plus his traits. Corps commanders lead{" "}
         {COMMAND_LIMIT[1]} divisions at full effect, army commanders {COMMAND_LIMIT[2]} and army group commanders {COMMAND_LIMIT[3]}; beyond that the
@@ -213,6 +235,8 @@ export function ArmiesPanel({
       <CommanderTable state={state} you={you} service="army" title="Generals" onOrder={onOrder} />
       <CommanderTable state={state} you={you} service="navy" title="Admirals" onOrder={onOrder} />
       <CommanderTable state={state} you={you} service="air" title="Air commanders" onOrder={onOrder} />
+      </>
+      )}
       </div>
     </div>
   );
