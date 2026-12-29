@@ -498,6 +498,8 @@ Arbetskraften (manpower, i tusental man) visas i produktionspanelen och på knap
 LOAD=saves/autosave.json pnpm dev
 ```
 
+- Provkörningar med bara AI kan sparas som sparfiler: `pnpm --filter @otw/data outcomes world_1939 1946-01-01 0,1 --saves <katalog>` skriver `case-<frö>-<datum>.json` vid varje mätning (var sjätte månad med `--every 6`). De öppnas som vanliga sparfiler med `LOAD=`.
+
 ## Kartor
 
 Kartorna ligger i `packages/data/maps/<id>/`:
