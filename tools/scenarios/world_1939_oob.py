@@ -602,6 +602,10 @@ WAR_ECONOMY = {
     "GER": 0.55, "SOV": 0.5, "JAP": 0.55, "CHI": 0.6, "MAN": 0.4, "ITA": 0.3, "ENG": 0.35, "FRA": 0.45, "POL": 0.5,
     "USA": 0.02, "CAN": 0.1, "AST": 0.1, "NZL": 0.1, "SAF": 0.1, "FIN": 0.3,
 }
+# Outnyttjad kapacitet (andel IC som kan växa med krigsekonomin): arbetslöshet och stilla fabriker
+# efter depressionen. USA:s BNP växte 72 % 1939–44, Kanadas och Australiens mycket, Storbritanniens
+# 20 % (plan/design-krigsekonomi.md).
+IDLE_CAPACITY = {"USA": 0.7, "CAN": 0.5, "AST": 0.3, "NZL": 0.2, "SAF": 0.2, "ENG": 0.15}
 # Arbetskraftspool vid start (tusental); övriga får ett halvårs rekryter.
 MANPOWER = {
     "GER": 1200, "SOV": 3000, "FRA": 900, "ENG": 300, "ITA": 700, "JAP": 800, "USA": 150, "POL": 400,
@@ -1169,6 +1173,10 @@ def main():
             n["quality"] = QUALITY[n["tag"]]
         else:
             n.pop("quality", None)
+        if n["tag"] in IDLE_CAPACITY:
+            n["idleCapacity"] = IDLE_CAPACITY[n["tag"]]
+        else:
+            n.pop("idleCapacity", None)
     # Marinbaser och flottor 1939 (world_navy.py).
     by_id = {p["id"]: p for p in provs}
 

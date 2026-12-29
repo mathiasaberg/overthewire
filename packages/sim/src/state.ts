@@ -96,6 +96,11 @@ export interface Nation {
    * T.ex. Kina 1939: lätt beväpnade divisioner utan artilleri. Ersätts senare av forskning.
    */
   quality?: number;
+  /**
+   * Outnyttjad kapacitet: andel som IC kan växa med när ekonomin ställs om till krig (dissent.ts).
+   * IC × (1 + andel × krigsekonomi). USA 1939 efter depressionen: BNP +72 % till 1944.
+   */
+  idleCapacity?: number;
   /** Spårvidd på nationens järnvägar (railway.ts); standard om den saknas. */
   gauge?: Gauge;
   /** Faktor på hur fort industri monteras ned och startas om vid evakuering (evacuation.ts), standard 1. */

@@ -84,6 +84,15 @@ function inWar(state: GameState, tag: NationTag): boolean {
 export function warEconomyOf(state: GameState, tag: NationTag): number {
   return state.economy?.[tag]?.warEconomy ?? (inWar(state, tag) ? 1 : 0);
 }
+/**
+ * IC-faktor ur outnyttjad kapacitet: arbetslösa och stilla fabriker sätts i arbete när
+ * krigsbeställningarna kommer (USA 1940–44). 1 utan krigsekonomi eller kapacitet.
+ */
+export function idleCapacityFactor(state: GameState, tag: NationTag): number {
+  const slack = state.nations[tag]?.idleCapacity ?? 0;
+  const w = state.economy?.[tag]?.warEconomy;
+  return slack > 0 && w !== undefined ? 1 + slack * w : 1;
+}
 /** Fasta krav utan krigsekonomi (ett läge utan scenariodata, t.ex. testerna): fred och krig. */
 const FIXED_DEMAND = { democracy: { peace: 0.15, war: 0.1 }, authoritarian: { peace: 0.08, war: 0.05 } } as const;
 

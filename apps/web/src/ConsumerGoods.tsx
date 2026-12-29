@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { consumerDemand, MAX_CONSUMER_SHARE, warEconomyOf, type GameState, type NationTag, type Order } from "@otw/sim";
+import { consumerDemand, idleCapacityFactor, MAX_CONSUMER_SHARE, warEconomyOf, type GameState, type NationTag, type Order } from "@otw/sim";
 
 /** Vad som driver missnöjet, i spelarens ord. */
 export const DISSENT_DRIVERS: Record<string, string> = {
@@ -52,6 +52,8 @@ export function ConsumerGoods({ state, you, onOrder }: { state: GameState; you: 
           {war
             ? "converting to war production: the people expect fewer consumer goods as it rises"
             : "the peacetime level is set by rearmament programmes and events"}
+          {(state.nations[you]?.idleCapacity ?? 0) > 0 &&
+            ` · idle capacity put to work: +${Math.round((idleCapacityFactor(state, you) - 1) * 100)}% industry (up to +${Math.round((state.nations[you]!.idleCapacity ?? 0) * 100)}%)`}
         </span>
       </div>
       <div className="consumerctl">

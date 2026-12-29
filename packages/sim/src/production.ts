@@ -30,7 +30,7 @@ import { airfield, deployWing } from "./air.js";
 import { wingOilUse } from "./airwar.js";
 import { hasAccess, isHostile } from "./diplomacy.js";
 import { lawOf, manpowerCost, manpowerGrowthAll, MOBILIZATION } from "./manpower.js";
-import { dissentIcFactor, dissentRecruitFactor, provinceOutputFactor, runConsumerGoods } from "./dissent.js";
+import { dissentIcFactor, dissentRecruitFactor, idleCapacityFactor, provinceOutputFactor, runConsumerGoods } from "./dissent.js";
 import { FOOD_PER_THOUSAND, oilUseOf, resourceProductionAll, runResources } from "./resources.js";
 
 /** Rekryteringen när maten är helt slut (andel av den vanliga). */
@@ -387,7 +387,8 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     const econ = economyOf(state, tag);
     const icBase = Math.max(
       0,
-      (icOf.get(tag) ?? 0) * MOBILIZATION[lawOf(state, tag)].icFactor * techFactor(state, tag, "industry") * dissentIcFactor(state, tag) + (tradeIc.get(tag) ?? 0),
+      (icOf.get(tag) ?? 0) * MOBILIZATION[lawOf(state, tag)].icFactor * techFactor(state, tag, "industry") * dissentIcFactor(state, tag) * idleCapacityFactor(state, tag) +
+        (tradeIc.get(tag) ?? 0),
     );
     econ.icBase = round1(icBase);
 

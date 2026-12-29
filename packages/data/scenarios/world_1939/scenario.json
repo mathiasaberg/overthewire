@@ -101,7 +101,8 @@
    },
    "population": 8260,
    "mobilization": "volunteer",
-   "warEconomy": 0.1
+   "warEconomy": 0.1,
+   "idleCapacity": 0.3
   },
   {
    "tag": "BEL",
@@ -332,7 +333,8 @@
    },
    "population": 11267,
    "mobilization": "volunteer",
-   "warEconomy": 0.1
+   "warEconomy": 0.1,
+   "idleCapacity": 0.5
   },
   {
    "tag": "CHI",
@@ -737,7 +739,8 @@
    "colonialPopulation": 490414,
    "manpower": 300,
    "warEconomy": 0.35,
-   "syntheticOil": 0.15
+   "syntheticOil": 0.15,
+   "idleCapacity": 0.15
   },
   {
    "tag": "EST",
@@ -2087,7 +2090,8 @@
    },
    "population": 1707,
    "mobilization": "volunteer",
-   "warEconomy": 0.1
+   "warEconomy": 0.1,
+   "idleCapacity": 0.2
   },
   {
    "tag": "OMA",
@@ -2447,7 +2451,8 @@
    },
    "population": 10644,
    "mobilization": "volunteer",
-   "warEconomy": 0.1
+   "warEconomy": 0.1,
+   "idleCapacity": 0.2
   },
   {
    "tag": "SAL",
@@ -3138,7 +3143,8 @@
    "colonialPopulation": 2500,
    "manpower": 150,
    "mobilization": "volunteer",
-   "warEconomy": 0.02
+   "warEconomy": 0.02,
+   "idleCapacity": 0.7
   },
   {
    "tag": "VEN",

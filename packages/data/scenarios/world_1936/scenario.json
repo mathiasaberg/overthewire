@@ -90,7 +90,8 @@
     "standing_army": -3
    },
    "population": 8260,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "idleCapacity": 0.3
   },
   {
    "tag": "AUS",
@@ -267,7 +268,8 @@
     "standing_army": -3
    },
    "population": 11267,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "idleCapacity": 0.5
   },
   {
    "tag": "CHC",
@@ -584,6 +586,7 @@
    "population": 47760,
    "colonialPopulation": 490414,
    "manpower": 300,
+   "idleCapacity": 0.15,
    "mobilization": "volunteer",
    "warEconomy": 0.05,
    "warEconomyPeace": 0.25,
@@ -1438,7 +1441,8 @@
     "standing_army": -3
    },
    "population": 1707,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "idleCapacity": 0.2
   },
   {
    "tag": "OMA",
@@ -1668,7 +1672,8 @@
     "standing_army": -3
    },
    "population": 10644,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "idleCapacity": 0.2
   },
   {
    "tag": "SAL",
@@ -2148,6 +2153,7 @@
    "colonialPopulation": 2500,
    "manpower": 150,
    "mobilization": "volunteer",
+   "idleCapacity": 0.7,
    "warEconomy": 0.0,
    "warEconomyPeace": 0.02
   },

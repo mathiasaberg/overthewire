@@ -79,6 +79,7 @@ import {
   airCover,
   airSupplyCut,
   industryAll,
+  idleCapacityFactor,
   CARRIER_STRIKE,
   baseCapacityFactor,
   runNavalAI,
@@ -3323,6 +3324,19 @@ describe("konsumtionsvaror och missnöje", () => {
     run(s, 24 * 30);
     expect(econ.warEconomy!).toBeLessThan(top);
     expect(top - econ.warEconomy!).toBeLessThan(top * (30 / 1080) * 1.1);
+  });
+
+  it("outnyttjad kapacitet: IC växer med krigsekonomin", () => {
+    const s = eco();
+    const econ = economyOf(s, "GER");
+    run(s, 24);
+    const base = econ.icBase!;
+    s.nations.GER!.idleCapacity = 0.7;
+    econ.warEconomy = 0.5;
+    econ.warEconomyBase = 0.5;
+    expect(idleCapacityFactor(s, "GER")).toBeCloseTo(1.35, 5);
+    run(s, 24);
+    expect(econ.icBase!).toBeCloseTo(base * 1.35, 0);
   });
 
   it("matbrist, förlorade divisioner och förlorat land höjer missnöjet; en seger sänker det", () => {
