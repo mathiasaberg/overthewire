@@ -2,7 +2,8 @@
  * Utfallsmått (plan/design-spelarbalans.md): provkörningar med bara AI till krigsslutet, mätta som
  * fördelningen av utfall över många frön i stället för historiska datum. Visar vem som faller och
  * när, när stormakterna går i krig med varandra, och styrkekurvor per spelarnation (divisioner,
- * IC, flyg, fartyg och andel av segerpoängen per fraktion).
+ * IC, krigsproduktionens del av IC, krigsekonomin, flyg, fartyg och andel av segerpoängen per
+ * fraktion).
  *
  * Kör:  pnpm --filter @otw/data outcomes [scenario-id] [slutdatum] [frön, t.ex. 0,1,2,3,4]
  *         [--jobs N] [--from ÅÅÅÅ-MM-DD] [--refresh] [--every månader]
@@ -34,7 +35,7 @@ const PAIRS: [NationTag, NationTag][] = [
 interface Sample {
   date: string;
   /** Per spelarnation: divisioner, IC, flygflottiljer, fartyg. */
-  nations: Record<NationTag, { div: number; ic: number; air: number; ships: number }>;
+  nations: Record<NationTag, { div: number; ic: number; mil?: number; war?: number; air: number; ships: number }>;
   /** Andel av alla segerpoäng som fraktionen kontrollerar (neutral = utanför fraktion). */
   vp: Record<string, number>;
 }
@@ -92,7 +93,11 @@ function fingerprint(): string {
 
 function sample(state: GameState, date: string): Sample {
   const nations: Sample["nations"] = {};
-  for (const t of PLAYERS) nations[t] = { div: 0, ic: Math.round(state.economy?.[t]?.ic ?? 0), air: 0, ships: 0 };
+  for (const t of PLAYERS) {
+    const e = state.economy?.[t];
+    // IC, krigsproduktionens del (IC minus konsumtionsvaror) och krigsekonomin i procent.
+    nations[t] = { div: 0, ic: Math.round(e?.ic ?? 0), mil: Math.round((e?.ic ?? 0) - (e?.consumerGoods ?? 0)), war: Math.round(100 * (e?.warEconomy ?? 1)), air: 0, ships: 0 };
+  }
   for (const u of Object.values(state.units)) if (nations[u.owner]) nations[u.owner]!.div++;
   for (const w of Object.values(state.wings ?? {})) if (nations[w.owner]) nations[w.owner]!.air++;
   for (const f of Object.values(state.fleets ?? {})) if (nations[f.owner]) nations[f.owner]!.ships += f.ships.length;
@@ -203,7 +208,9 @@ function report(results: Map<number, Result>) {
     console.log(`  ${d} (${ss.length} frön)`);
     for (const t of PLAYERS) {
       const v = (f: (x: Sample["nations"][string]) => number) => span(ss.map((s) => f(s.nations[t]!)));
-      console.log(`    ${t.padEnd(4)} div ${v((x) => x.div).padEnd(16)} IC ${v((x) => x.ic).padEnd(16)} flyg ${v((x) => x.air).padEnd(14)} fartyg ${v((x) => x.ships)}`);
+      console.log(
+        `    ${t.padEnd(4)} div ${v((x) => x.div).padEnd(16)} IC ${v((x) => x.ic).padEnd(16)} krig ${v((x) => x.mil ?? x.ic).padEnd(16)} omst % ${v((x) => x.war ?? 100).padEnd(14)} flyg ${v((x) => x.air).padEnd(14)} fartyg ${v((x) => x.ships)}`,
+      );
     }
     const keys = [...new Set(ss.flatMap((s) => Object.keys(s.vp)))].sort();
     console.log(`    segerpoäng %: ${keys.map((k) => `${k} ${span(ss.map((s) => s.vp[k] ?? 0))}`).join(", ")}`);
