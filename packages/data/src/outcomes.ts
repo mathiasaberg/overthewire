@@ -14,6 +14,8 @@
  * - **--from DATUM**: börjar från ett sparat läge (snapshots/outcomes-<scenario>-<datum>-<frö>.json),
  *   skapas första gången; se milestones.ts. **--refresh** sparar om.
  * - **--every N** (standard 6): styrkorna mäts var N:e månad (den första i månaden).
+ * - **--saves KATALOG**: skriver en sparfil vid varje mätning (case-<frö>-<datum>.json, samma format
+ *   som serverns sparfiler), så att förloppet kan öppnas i spelet: LOAD=<fil> pnpm dev.
  */
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -69,6 +71,7 @@ const jobs = Number(flag("--jobs") ?? 2);
 const from = flag("--from");
 const refresh = flag("--refresh") !== undefined;
 const every = Number(flag("--every") ?? 6);
+const savesDir = flag("--saves");
 const id = args[0] ?? "world_1939";
 const endDate = args[1] ?? "1946-01-01";
 const seeds = (args[2] ?? "0").split(",").filter(Boolean).map(Number);
@@ -148,6 +151,12 @@ function runSeed(seed: number): Result {
   const wanted = new Set(PAIRS.map(([a, b]) => pairKey(a, b)));
   if (tr.samples.length === 0) tr.samples.push(sample(state, date()));
   const decided = () => DECIDED.some((g) => g.every((t) => tr.fell[t]));
+  const writeCase = () => {
+    if (!savesDir) return;
+    mkdirSync(savesDir, { recursive: true });
+    const save = { version: 1, scenarioId: id, mapId: loadScenario(id).scenario.map, savedAt: new Date().toISOString(), state };
+    writeFileSync(join(savesDir, `case-${seed}-${date()}.json`), JSON.stringify(save));
+  };
   while (date() < endDate && !decided()) {
     if (!saved && date() >= from!) {
       mkdirSync(join(root, "snapshots"), { recursive: true });
@@ -165,11 +174,15 @@ function runSeed(seed: number): Result {
     }
     const today = date();
     const [y, m, d] = today.split("-").map(Number) as [number, number, number];
-    if (d === 1 && (m - 1) % every === 0 && tr.samples.at(-1)!.date !== today) tr.samples.push(sample(state, today));
+    if (d === 1 && (m - 1) % every === 0 && tr.samples.at(-1)!.date !== today) {
+      tr.samples.push(sample(state, today));
+      writeCase();
+    }
     void y;
   }
   const end = date();
   if (tr.samples.at(-1)!.date !== end) tr.samples.push(sample(state, end));
+  writeCase();
   return { fell: tr.fell, wars: tr.wars, samples: tr.samples, end, seconds: (performance.now() - t0) / 1000, note };
 }
 
@@ -222,7 +235,7 @@ if (workerSeed !== undefined) {
   process.stdout.write(JSON.stringify(runSeed(Number(workerSeed))) + "\n");
 } else {
   const script = fileURLToPath(import.meta.url);
-  const passOn = [id, endDate, "0", "--every", String(every), ...(from ? ["--from", from] : []), ...(refresh ? ["--refresh"] : [])];
+  const passOn = [id, endDate, "0", "--every", String(every), ...(from ? ["--from", from] : []), ...(refresh ? ["--refresh"] : []), ...(savesDir ? ["--saves", savesDir] : [])];
   const runOne = (seed: number) =>
     new Promise<Result>((resolve, reject) => {
       const child = spawn(process.execPath, [...process.execArgv, script, ...passOn, "--worker", String(seed)], { stdio: ["ignore", "pipe", "inherit"] });
