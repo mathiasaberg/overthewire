@@ -14,7 +14,8 @@
     "milestones": "tsx src/milestones.ts",
     "balance": "tsx src/balance.ts",
     "outcomes": "tsx src/outcomes.ts",
-    "quality": "tsx src/quality.ts"
+    "quality": "tsx src/quality.ts",
+    "fronts": "tsx src/fronts.ts"
   },
   "dependencies": {
     "@otw/sim": "workspace:*",

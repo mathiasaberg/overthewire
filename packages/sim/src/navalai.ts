@@ -20,7 +20,7 @@ import { militaryAI } from "./cooperation.js";
 import { seaOpFleets } from "./amphibai.js";
 import { fleetCapacity } from "./landing.js";
 import { atWar } from "./diplomacy.js";
-import { baseDistances, fleetRange, isSeaZone, moveFleet, setFleetMission, shipTypeOf } from "./naval.js";
+import { baseDistances, fleetRange, isSeaZone, mergeFleets, moveFleet, setFleetMission, shipTypeOf } from "./naval.js";
 import { buildBlocker, economyOf } from "./production.js";
 import { CONTROL_MIN, seaRoute } from "./seacontrol.js";
 import { inSeaBattle } from "./seabattle.js";
@@ -34,6 +34,13 @@ export const MIN_IC_FOR_SHIPS = 40;
 const NAVAL_AI_HOUR = 5;
 /** Under så här många divisioners lastförmåga bygger AI:n transporter först. */
 const MIN_LIFT = 3;
+/**
+ * En sjömakt i krig vill kunna skeppa så här stor andel av sin armé (överskeppning och
+ * landstigning). Förr bara MIN_LIFT: USA hade 1943 lastförmåga för två divisioner och 220 hemma.
+ * Historiskt landsteg de allierade med åtta divisioner den första dagen i Normandie och skeppade
+ * hela arméer över Atlanten.
+ */
+const NAVAL_POWER_LIFT_SHARE = 0.12;
 
 const ships = (f: Fleet) => f.ships.filter((s) => s.strength > 0);
 const roleOf = (state: GameState, f: Fleet) => new Set(ships(f).map((s) => shipTypeOf(state, s)?.role));
@@ -115,7 +122,17 @@ function planNavy(state: GameState, tag: NationTag) {
   // Transporter i hamn; skadade flottor hem för reparation. Flottor i en sjöoperation styrs av den.
   const active: Fleet[] = [];
   const inOps = seaOpFleets(state);
+  // Lediga transportflottor i samma hamn slås ihop, så att lastförmågan räcker till en operation
+  // (nybyggda transporter blir annars var sin flotta med plats för en division).
+  const idleTransports = new Map<ProvinceId, Fleet>();
   for (const f of fleets) {
+    if (!isTransportFleet(state, f) || isSeaZone(state, f.location) || inOps.has(f.id) || (f.cargo?.length ?? 0) > 0 || f.path.length > 0) continue;
+    const into = idleTransports.get(f.location);
+    if (!into) idleTransports.set(f.location, f);
+    else mergeFleets(state, tag, f.id, into.id);
+  }
+  for (const f of fleets) {
+    if (!state.fleets?.[f.id]) continue;
     if (inSeaBattle(state, f) || f.retreating || (f.cargo?.length ?? 0) > 0 || inOps.has(f.id)) continue;
     if (isTransportFleet(state, f)) {
       if (isSeaZone(state, f.location)) goHome(state, f, "port");
@@ -233,8 +250,11 @@ export function aiShipType(state: GameState, tag: NationTag, war: boolean): stri
   const mine = Object.values(state.fleets ?? {}).filter((f) => f.owner === tag);
   const types: string[] = mine.flatMap((f) => f.ships.filter((sh) => sh.strength > 0).map((sh) => sh.type));
   const queuedTypes = economyOf(state, tag).queue.filter((q) => state.shipTypes?.[q.type]).map((q) => q.type);
-  const lift = mine.reduce((n, f) => n + fleetCapacity(state, f), 0) + queuedTypes.filter((t) => t === "transport").length * 2;
-  if (war && lift < MIN_LIFT && can("transport")) return "transport";
+  const perTransport = state.shipTypes.transport?.capacity ?? 1;
+  const lift = mine.reduce((n, f) => n + fleetCapacity(state, f), 0) + queuedTypes.filter((t) => t === "transport").length * perTransport;
+  const divisions = state.navalPowers?.includes(tag) ? Object.values(state.units).filter((u) => u.owner === tag).length : 0;
+  const wantLift = Math.max(MIN_LIFT, Math.round(divisions * NAVAL_POWER_LIFT_SHARE));
+  if (war && lift < wantLift && can("transport")) return "transport";
   const all = [...types, ...queuedTypes];
   const role = (t: string) => state.shipTypes?.[t]?.role;
   if (!state.navalPowers?.includes(tag)) {
