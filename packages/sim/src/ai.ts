@@ -24,12 +24,14 @@ import { militaryAI } from "./cooperation.js";
 import { freeTransports, isAirborne } from "./paradrop.js";
 import { crossesRiver, power, RIVER_ATTACK_FACTOR } from "./combat.js";
 import { atWar, hasAccess, isHostile } from "./diplomacy.js";
-import { allied, pactBetween } from "./factions.js";
+import { allied, factionOf, pactBetween } from "./factions.js";
+import { relationOf } from "./relations.js";
 import { statsOf } from "./research.js";
 import { distanceKm, findPath } from "./pathfinding.js";
 import { supplyAt } from "./supply.js";
 import { orderRail, railCapacity, railUsed, railWaiting } from "./railway.js";
 import { seaOpUnits } from "./amphibai.js";
+import { fleetCapacity } from "./landing.js";
 import { BASE_IC, evacuable, evacuateIndustry, evacuationReadiness, incomingIC } from "./evacuation.js";
 import { MAX_PROVINCE_IC } from "./production.js";
 import type { SimEvent } from "./tick.js";
@@ -55,6 +57,16 @@ const PULL_BACK_SUPPLY = 0.25;
 const NEUTRAL_THREAT = 0.5;
 /** Andel av bevakningen mot en granne man har icke-angreppspakt med. */
 const PACT_THREAT = 0.25;
+/** Kustförsvar: fienden måste kunna skeppa minst så många divisioner; hamnar inom så långt (km);
+ *  högst så många kustprovinser; garnisonerna motsvarar denna andel av hans lastförmåga (högst MAX). */
+const COAST_MIN_LIFT = 4;
+const COAST_REACH_KM = 1500;
+const COAST_WATCH = 8;
+const COAST_SHARE = 1;
+const COAST_MAX_LIFT = 40;
+/** Grannar med minst så goda relationer bevakas med denna andel av hotet. */
+const FRIENDLY_RELATION = 50;
+const FRIENDLY_THREAT = 0.25;
 /** Nationer i fred planerar markförband så här ofta (timmar). */
 const PEACE_INTERVAL = 24;
 /** Pakten väger allt mindre när grannens andel förband vid gränsen går från FROM till FROM + RANGE. */
@@ -291,20 +303,62 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     massCache.set(other, w);
     return w;
   };
+  // En granne som lutar åt vår fraktion (Spanien åt axeln) är vänligt sinnad även när relationerna
+  // är dåliga (aggressionen sänker dem mot alla).
+  const ourFaction = factionOf(state, tag)?.id;
+  const leansToUs = (other: NationTag) => !!ourFaction && state.lean?.[other] === ourFaction;
   for (const pid of own) {
     let t = 0;
     for (const n of state.provinces[pid]!.neighbors) {
       for (const e of unitsAt.get(n) ?? []) {
         if (e.owner === tag || atWar(state, tag, e.owner)) continue;
+        // Allierade bevakas inte alls (Tyskland mot Ungern och Slovakien, Italien mot Tyskland).
+        if (!focus.has(e.owner) && allied(state, tag, e.owner)) continue;
         // En granne med icke-angreppspakt bevakas mindre, så länge den inte masserar trupper vid
-        // gränsen; uppmarsch (ai_focus) väger alltid fullt.
-        const w = focus.has(e.owner) ? FOCUS_THREAT / NEUTRAL_THREAT : pactBetween(state, tag, e.owner) ? pactWeight(e.owner) : 1;
+        // gränsen; uppmarsch (ai_focus) väger alltid fullt. En vänligt sinnad granne (goda
+        // relationer, Spanien för Tyskland) också mindre.
+        const w = focus.has(e.owner)
+          ? FOCUS_THREAT / NEUTRAL_THREAT
+          : pactBetween(state, tag, e.owner)
+            ? pactWeight(e.owner)
+            : relationOf(state, tag, e.owner) >= FRIENDLY_RELATION || leansToUs(e.owner)
+              ? FRIENDLY_THREAT
+              : 1;
         t += power(state, e, "attack") * w;
       }
     }
     if (t <= 0) continue;
     if (!threat.has(pid)) watch.push(pid);
     threat.set(pid, (threat.get(pid) ?? 0) + t * NEUTRAL_THREAT);
+  }
+  // Kustförsvar: har fienden transporter står garnisoner i de värdefullaste kustprovinserna inom
+  // räckhåll för hans hamnar, i proportion till hur många divisioner han kan skeppa (Atlantvallen).
+  // Förr stod ingen tysk division vid Frankrikes kust.
+  const enemiesNow = [...new Set(state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : [])))];
+  if (enemiesNow.length > 0 && units.length > 0) {
+    let lift = 0;
+    for (const f of Object.values(state.fleets ?? {})) if (enemiesNow.includes(f.owner)) lift += fleetCapacity(state, f);
+    if (lift >= COAST_MIN_LIFT) {
+      const ports = Object.values(state.provinces).filter((p) => p.navalBase && enemiesNow.includes(p.controller));
+      const avgPower = units.reduce((s, u) => s + power(state, u, "defense"), 0) / units.length;
+      const cands = own
+        .filter((pid) => {
+          const p = state.provinces[pid]!;
+          return p.coastal && !threat.has(pid) && ports.some((q) => distanceKm(state, p, q) <= COAST_REACH_KM);
+        })
+        .map((pid) => {
+          const p = state.provinces[pid]!;
+          return { pid, value: 1 + (p.victoryPoints ?? 0) / 5 + (p.navalBase ? 1 : 0) + (p.industry ?? 0) / 2 };
+        })
+        .sort((a, b) => b.value - a.value || a.pid.localeCompare(b.pid))
+        .slice(0, COAST_WATCH);
+      const sum = cands.reduce((s, c) => s + c.value, 0);
+      const need = avgPower * Math.min(lift, COAST_MAX_LIFT) * COAST_SHARE;
+      for (const c of cands) {
+        threat.set(c.pid, (need * c.value) / sum);
+        watch.push(c.pid);
+      }
+    }
   }
   const guarded = [...front, ...watch, ...allyFront].sort();
 
