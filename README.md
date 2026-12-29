@@ -187,7 +187,7 @@ Utfall med bara AI (ett körningsexempel): Polen kapitulerar 1 oktober, Finland 
   | C | resten (Sibirien, Sahara, Amazonas …) | ~260 000 km² |
 
   Övergångarna mellan nivåerna jämnas ut. Resultatet är 2 738 landprovinser och 491 havszoner.
-- **Havszoner** namnges efter Natural Earths havsområden, till exempel North Sea och Tyrrhenian Sea. De används först när flottan finns. Sund (Gibraltar, Öresund, Stora Bält, Kertj, Messina) förbinder land över vatten.
+- **Havszoner** namnges efter Natural Earths havsområden, till exempel North Sea och Tyrrhenian Sea. De används först när flottan finns. Sund (Gibraltar, Öresund, Stora Bält, Lilla Bält, Storströmmen, Kertj, Messina) förbinder land över vatten.
 - **Terräng** omfattar även öken (från Natural Earth) och djungel (handritade områden).
 - **Ägarskap 1939** sätts per land, med kolonier och mandat till kolonialmakterna, plus undantag för bland annat Manchukuo, Karafuto, Spanska Marocko och Dodekanesos.
 - **I klienten** laddas en översikt i 1/4 upplösning direkt. Tiles i full upplösning laddas när man zoomar in. Gränslinjerna är förberäknade av kartgeneratorn (`borders.json`).
