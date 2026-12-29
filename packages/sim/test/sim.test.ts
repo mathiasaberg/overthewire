@@ -334,6 +334,20 @@ describe("strid", () => {
     expect(s.provinces.x!.controller).toBe("POL");
     expect(s.units.g1!.location).toBe("b");
   });
+
+  it("en anfallare med för lite organisation går inte in i striden igen", () => {
+    const s = makeState();
+    addUnit(s, "g1", "GER", "b");
+    addUnit(s, "p1", "POL", "x");
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    applyOrder(s, "GER", { type: "move", unitId: "g1", target: "x" });
+    // Nästan ingen organisation (under tiondelen): anfallet avbryts i stället för att börja.
+    s.units.g1!.org = 1;
+    const events = run(s, 1);
+    expect(events.some((e) => e.type === "attackStalled" && e.unitId === "g1")).toBe(true);
+    expect(s.units.g1!.path).toEqual([]);
+    expect(Object.keys(s.battles)).toEqual([]);
+  });
 });
 
 describe("determinism", () => {

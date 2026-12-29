@@ -135,6 +135,14 @@ export function fortFactor(level: number | undefined): number {
   return 1 + FORT_DEFENSE * (level ?? 0);
 }
 
+/**
+ * Under denna andel av max-organisation kan en enhet inte anfalla: anfallet avbryts och vägen
+ * töms. Förr gällde exakt 0, och en enhet som avbrutit hann återfå en timmes organisation och gick
+ * då in i striden igen med nästan ingen organisation, timme efter timme.
+ */
+export const BREAK_OFF_ORG = 0.1;
+const canAttack = (state: GameState, u: Unit) => u.org >= BREAK_OFF_ORG * statsOf(state, u).maxOrg;
+
 /** Hittar alla pågående strider utifrån enheternas lägen och vägar. */
 export function findBattles(state: GameState): Record<ProvinceId, Battle> {
   const byLocation = new Map<ProvinceId, Unit[]>();
@@ -148,7 +156,7 @@ export function findBattles(state: GameState): Record<ProvinceId, Battle> {
   for (const id of sortedIds(state.units)) {
     const a = state.units[id]!;
     const target = a.path[0];
-    if (target === undefined || a.org <= 0) continue;
+    if (target === undefined || !canAttack(state, a)) continue;
     const present = byLocation.get(target) ?? [];
     const enemies = present.filter((d) => atWar(state, a.owner, d.owner));
     if (enemies.length === 0) continue;
@@ -316,6 +324,18 @@ function retreatTarget(state: GameState, unit: Unit, battles: Record<ProvinceId,
 
 /** Avgör en timme av alla strider. Muterar state och lägger till händelser. */
 export function resolveBattles(state: GameState, events: SimEvent[]) {
+  // Enheter på väg in i en fiendeprovins utan organisation nog att anfalla stannar.
+  const occupied = new Map<ProvinceId, Set<NationTag>>();
+  for (const u of Object.values(state.units)) (occupied.get(u.location) ?? occupied.set(u.location, new Set()).get(u.location)!).add(u.owner);
+  for (const id of sortedIds(state.units)) {
+    const u = state.units[id]!;
+    const target = u.path[0];
+    if (target === undefined || canAttack(state, u)) continue;
+    if (![...(occupied.get(target) ?? [])].some((o) => atWar(state, u.owner, o))) continue;
+    u.path = [];
+    u.progress = 0;
+    events.push({ type: "attackStalled", unitId: id, province: target });
+  }
   const battles = findBattles(state);
 
   for (const pid of sortedIds(state.battles)) {
@@ -374,10 +394,10 @@ export function resolveBattles(state: GameState, events: SimEvent[]) {
         delete state.units[id];
       }
     }
-    // Anfallare utan organisation avbryter anfallet.
+    // Anfallare utan organisation nog avbryter anfallet.
     for (const id of b.attackers) {
       const u = state.units[id];
-      if (!u || u.org > 0) continue;
+      if (!u || canAttack(state, u)) continue;
       u.path = [];
       u.progress = 0;
       events.push({ type: "attackStalled", unitId: id, province: pid });
