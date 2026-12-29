@@ -737,6 +737,8 @@ export interface NationEconomy {
   /** Förnödenhetslager (1 IC under en dag tillverkar 1 förnödenhet). */
   /** IC till uppgraderingar senaste dagen och antal enheter som väntar på uppgradering. */
   upgradeIc?: number;
+  /** AI: nödläge med fienden i hemlandet (aiproduction.ts); uppgraderingar väntar då. */
+  aiEmergency?: boolean;
   upgradeWaiting?: number;
   supplies?: number;
   /** Lagermål i dagars förbrukning; IC går till förnödenheter tills målet nås. */

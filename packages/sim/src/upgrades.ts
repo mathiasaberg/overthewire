@@ -83,7 +83,8 @@ export function runUpgrades(state: GameState, tag: NationTag, ic: number, availa
     econ.upgradeIc = 0;
     return available;
   }
-  let budget = Math.max(0, Math.min(available, ic * UPGRADE_SHARE));
+  // En AI i nödläge (aiproduction.ts) sätter upp nya divisioner i stället för att uppgradera.
+  let budget = econ.aiEmergency && !state.humanNations.includes(tag) ? 0 : Math.max(0, Math.min(available, ic * UPGRADE_SHARE));
   let spent = 0;
   for (const c of list) {
     if (budget <= 1e-6) break;

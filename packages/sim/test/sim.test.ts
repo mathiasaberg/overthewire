@@ -2131,6 +2131,24 @@ describe("flottan: grund", () => {
       expect(t.econ.queue).toEqual([]);
     });
 
+    it("nödläge: fienden i hemlandet och armén långt under målet – allt till milis och infanteri", () => {
+      const { s, econ } = prodState();
+      s.navalPowers = ["GER"];
+      for (let i = 0; i < 10; i++) addUnit(s, `p${i}`, "POL", "y");
+      s.unitTypes.militia = { ...s.unitTypes.infantry!, id: "militia", cost: 140, buildDays: 20 };
+      // Ett ej påbörjat fartyg stryks ur kön.
+      econ.queue.push({ id: "GER-q1", type: "destroyer", progress: 0, daily: 0 });
+      planAIProduction(s, "GER", 60);
+      expect(econ.aiEmergency).toBe(true);
+      expect(econ.queue.some((q) => s.shipTypes![q.type])).toBe(false);
+      expect(econ.queue.filter((q) => q.type === "militia").length).toBeGreaterThan(0);
+      expect(econ.queue.every((q) => ["militia", "infantry", "fighter"].includes(q.type))).toBe(true);
+      // Utan fiendens övertag inget nödläge.
+      const t = prodState();
+      planAIProduction(t.s, "GER", 60);
+      expect(t.econ.aiEmergency).toBeUndefined();
+    });
+
     it("sjömakten bygger mot sammansättningen: det som fattas mest", () => {
       const { s } = prodState();
       s.navalPowers = ["GER"];

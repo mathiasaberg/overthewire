@@ -468,7 +468,13 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     let left = rest + draw;
     if (!state.humanNations.includes(tag)) planAIProduction(state, tag, left);
 
-    // 6. Produktion, uppifrån och ned.
+    // 6. Produktion, uppifrån och ned. En brigad till en division som inte längre finns byggs inte
+    // vidare (förr gick IC till den tills den var klar och sedan kastades); arbetskraften återgår.
+    for (const item of [...econ.queue]) {
+      if (!item.attachTo || state.units[item.attachTo]?.owner === tag) continue;
+      econ.queue.splice(econ.queue.indexOf(item), 1);
+      econ.manpower = (econ.manpower ?? 0) + itemCost(state, item, tag).manpower;
+    }
     let spent = 0;
     for (const item of econ.queue) {
       const { cost, days } = itemCost(state, item, tag);
