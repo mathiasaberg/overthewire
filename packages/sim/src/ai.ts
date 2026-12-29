@@ -73,10 +73,9 @@ const OFFENSE_WEIGHT = 0.8;
 /** Kraftsamling: ett anfallsmål per så här många frontprovinser (minst ett, högst MAX_AXES). */
 const FRONT_PER_AXIS = 8;
 const MAX_AXES = 4;
-/** Uppmarsch (ai_focus): högst så många uppmarschområden, ett per så många gränsprovinser, minst så långt isär. */
+/** Uppmarsch (ai_focus): högst så många uppmarschområden, ett per så många gränsprovinser. */
 const FOCUS_AXES = 6;
-const FOCUS_FRONT_PER_AXIS = 4;
-const FOCUS_AXIS_SPACING_KM = 200;
+const FOCUS_FRONT_PER_AXIS = 2;
 /** Uppmarsch (ai_focus): andel av arméns anfallskraft som samlas vid gränsen. */
 const FOCUS_SHARE = 0.7;
 /** Värdet av ett anfallsmål per fiendedivision som hamnar i en ficka om målet tas. */
@@ -286,7 +285,7 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     let w = massCache.get(other);
     if (w !== undefined) return w;
     const theirs = shared.unitsOf.get(other) ?? [];
-    const atBorder = theirs.filter((u) => state.provinces[u.location]!.neighbors.some((n) => ownSet.has(n))).length;
+    const atBorder = theirs.filter((u) => state.provinces[u.location]?.neighbors.some((n) => ownSet.has(n))).length;
     const share = theirs.length > 0 ? atBorder / theirs.length : 0;
     w = PACT_THREAT + (1 - PACT_THREAT) * Math.min(1, Math.max(0, (share - PACT_MASS_FROM) / PACT_MASS_RANGE));
     massCache.set(other, w);
@@ -457,15 +456,21 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     if (border.length === 0) continue;
     const cap = state.nations[enemy]?.capital ? state.provinces[state.nations[enemy]!.capital!] : undefined;
     const nAxes = Math.min(FOCUS_AXES, Math.max(1, Math.round(border.length / FOCUS_FRONT_PER_AXIS)));
-    const ranked = border
-      .map((pid) => ({ pid, d: cap ? distanceKm(state, state.provinces[pid]!, cap) : 0 }))
-      .sort((a, b) => a.d - b.d || a.pid.localeCompare(b.pid));
-    // Spridda längs gränsen: närmast huvudstaden först, sedan de som ligger längst från de valda.
+    // Jämnt fördelade längs gränsen (armégrupperna 1941): gränsen delas i nAxes lika delar efter
+    // läge längs gränsens huvudriktning, och i varje del väljs provinsen närmast fiendens huvudstad.
+    const lat = border.map((pid) => state.provinces[pid]!.lat ?? 0);
+    const lon = border.map((pid) => state.provinces[pid]!.lon ?? 0);
+    const byLat = Math.max(...lat) - Math.min(...lat) >= (Math.max(...lon) - Math.min(...lon)) * 0.6;
+    const along = [...border].sort((a, b) => {
+      const pa = state.provinces[a]!, pb = state.provinces[b]!;
+      return (byLat ? (pa.lat ?? 0) - (pb.lat ?? 0) : (pa.lon ?? 0) - (pb.lon ?? 0)) || a.localeCompare(b);
+    });
+    const dCap = (pid: ProvinceId) => (cap ? distanceKm(state, state.provinces[pid]!, cap) : 0);
     const chosen: ProvinceId[] = [];
-    for (const r of ranked) {
-      if (chosen.length >= nAxes) break;
-      const p = state.provinces[r.pid]!;
-      if (chosen.every((c) => distanceKm(state, state.provinces[c]!, p) >= FOCUS_AXIS_SPACING_KM)) chosen.push(r.pid);
+    for (let i = 0; i < nAxes; i++) {
+      const part = along.slice(Math.floor((i * along.length) / nAxes), Math.floor(((i + 1) * along.length) / nAxes));
+      const pick = part.sort((a, b) => dCap(a) - dCap(b) || a.localeCompare(b))[0];
+      if (pick) chosen.push(pick);
     }
     const ownAttack = units.reduce((sum, u) => sum + power(state, u, "attack"), 0);
     for (const stage of chosen) {
