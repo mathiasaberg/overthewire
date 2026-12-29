@@ -2531,262 +2531,312 @@
    "industry": 0.351
   },
   "haikou": {
-   "industry": 0.104,
+   "industry": 0.076,
+   "infra": 0.45,
    "colonial": true
   },
   "abadla": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "abakan": {
    "industry": 0.3
   },
   "abeche": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "aberdeen": {
    "industry": 0.272
   },
   "aberdeenshire": {
-   "industry": 0.198
+   "industry": 0.36
   },
   "abidjan": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true
   },
   "abilene": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "abu_kamal": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "abuja": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "accra": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "aceh": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "ad_damazin": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "addis_ababa": {
-   "industry": 0.448,
+   "industry": 0.22,
+   "infra": 0.45,
    "airBase": 4,
    "owner": "ETH",
    "victoryPoints": 5
   },
   "adelaide": {
-   "industry": 1.377
+   "industry": 1.415
   },
   "aden": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true,
    "navalBase": 4
   },
   "adrar": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "afar": {
-   "industry": 0.032,
+   "industry": 0.012,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "agadir": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "agana": {
-   "industry": 0.221,
+   "industry": 0.068,
+   "infra": 0.3,
    "colonial": true
   },
   "agen": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "agra": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "aguelhok": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "ahmedabad": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "ain": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "aisen_del_general_carlos_ibanez_del_campo": {
-   "industry": 0.048,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "aisen_del_general_carlos_ibanez_del_campo_ii": {
-   "industry": 0.048,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "aisen_del_general_carlos_ibanez_del_campo_iii": {
-   "industry": 0.048,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "aisne": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "ajaccio": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "akhtubinsk": {
    "industry": 0.112
   },
   "akita": {
-   "industry": 1.16
+   "industry": 1.28
   },
   "al_aqabah": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "al_ghaydah": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "al_hasakah": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "al_jaghbub": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true
   },
   "al_jawf": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true,
    "fort": 2
   },
   "al_kufrah": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true
   },
   "al_mafraq": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "al_mukalla": {
-   "industry": 0.288,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true
   },
   "al_ubayyid": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "alaska": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_16": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_ii": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_iii": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_iv": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_ix": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_v": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_vi": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_vii": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_viii": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_x": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_xi": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_xii": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_xiii": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_xiv": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alaska_xv": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "alba_lulia": {
    "industry": 0.294
   },
   "albacete": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "albacete_ii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "albuquerque": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "albury": {
-   "industry": 0.275
+   "industry": 0.285
   },
   "alekseyevka": {
    "industry": 0.112
   },
   "aleppo": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true
   },
   "algiers": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true,
    "airBase": 4
   },
   "alicante": {
-   "industry": 0.918
+   "industry": 0.954
   },
   "alice_springs": {
    "industry": 0.104
   },
   "allahabad": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "allenstein": {
@@ -2796,37 +2846,43 @@
    "industry": 1.515
   },
   "almeria": {
-   "industry": 0.486
+   "industry": 0.504
   },
   "alofi": {
-   "industry": 0.085,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "amaravati": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "ambon": {
-   "industry": 0.294,
+   "industry": 0.152,
+   "infra": 0.3,
    "colonial": true
   },
   "amhara": {
-   "industry": 0.032,
+   "industry": 0.012,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "amiens": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "amman": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "amravati": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "amsterdam": {
-   "industry": 2.622,
+   "industry": 4.37,
    "victoryPoints": 10,
    "navalBase": 6
   },
@@ -2834,48 +2890,57 @@
    "industry": 0.112
   },
   "anbyon": {
-   "industry": 0.072,
+   "industry": 0.024,
+   "infra": 0.3,
    "colonial": true
   },
   "anchorage": {
-   "industry": 0.408,
+   "industry": 0.128,
+   "infra": 0.3,
    "colonial": true
   },
   "ancona": {
-   "industry": 0.712
+   "industry": 0.807
   },
   "andaman_and_nicobar": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "andaman_and_nicobar_ii": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "andaman_and_nicobar_iii": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "andaman_and_nicobar_iv": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "andjouan": {
-   "industry": 0.06,
+   "industry": 0.03,
+   "infra": 0.3,
    "colonial": true
   },
   "andong": {
-   "industry": 0.184,
+   "industry": 0.072,
+   "infra": 0.3,
    "colonial": true
   },
   "andorra": {
-   "industry": 0.486
+   "industry": 0.504
   },
   "angers": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "angra_do_heroismo": {
-   "industry": 0.028,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "anhui": {
@@ -2888,7 +2953,7 @@
    "industry": 0.351
   },
   "annecy": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "anshan": {
    "industry": 0.617
@@ -2897,68 +2962,77 @@
    "industry": 0.218
   },
   "antananarivo": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true
   },
   "antsirabe": {
-   "industry": 0.32,
+   "industry": 0.14,
+   "infra": 0.3,
    "colonial": true
   },
   "aomori": {
-   "industry": 1.16
+   "industry": 1.28
   },
   "aosta": {
-   "industry": 0.266,
+   "industry": 0.304,
    "fort": 2
   },
   "apia": {
-   "industry": 0.228,
+   "industry": 0.095,
+   "infra": 0.3,
    "colonial": true
   },
   "aqtobe": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "ar_raqqah": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "arad": {
    "industry": 0.114
   },
   "arak": {
-   "industry": 0.32,
+   "industry": 0.12,
+   "infra": 0.15,
    "colonial": true
   },
   "aral": {
    "industry": 0.112
   },
   "arawa": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "arba_minch": {
-   "industry": 0.088,
+   "industry": 0.032,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "archangel": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "archipel_des_crozet": {
-   "industry": 0.06,
+   "industry": 0.03,
+   "infra": 0.3,
    "colonial": true
   },
   "archipel_des_kerguelen": {
-   "industry": 0.06,
+   "industry": 0.03,
+   "infra": 0.3,
    "colonial": true
   },
   "ardeche": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "ardennes": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "arezzo": {
-   "industry": 0.712
+   "industry": 0.807
   },
   "arizona": {
    "industry": 0.272
@@ -2979,24 +3053,27 @@
    "industry": 0.112
   },
   "arkhangel_sk_vi": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "arlit": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "arlon": {
-   "industry": 0.323
+   "industry": 0.418
   },
   "armavir": {
    "industry": 0.3
   },
   "arnhem": {
-   "industry": 0.522
+   "industry": 0.874
   },
   "arrecife": {
-   "industry": 0.144,
+   "industry": 0.072,
+   "infra": 0.3,
    "colonial": true
   },
   "arsenyev": {
@@ -3004,42 +3081,48 @@
    "fort": 2
   },
   "arua": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "aruba": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "arusha": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "arzamas": {
    "industry": 0.3
   },
   "asahikawa": {
-   "industry": 1.16
+   "industry": 1.28
   },
   "asansol": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "ashgabat": {
    "industry": 0.945
   },
   "asmara": {
-   "industry": 0.665,
+   "industry": 0.332,
+   "infra": 0.45,
    "colonial": true,
    "navalBase": 4
   },
   "assab": {
-   "industry": 0.209,
+   "industry": 0.085,
+   "infra": 0.3,
    "colonial": true,
    "fort": 2
   },
   "asti": {
-   "industry": 0.712
+   "industry": 0.807
   },
   "astrakhan": {
    "industry": 0.112
@@ -3048,91 +3131,104 @@
    "industry": 0.945
   },
   "ataq": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "atbarah": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "atka": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "atkarsk": {
    "industry": 0.112
   },
   "atlanta": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "atyrau": {
    "industry": 0.3
   },
   "aurangabad": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "austin": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "auxerre": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "aveyron": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "awasa": {
-   "industry": 0.088,
+   "industry": 0.032,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "awjilah": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "azores": {
-   "industry": 0.028,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "azores_ii": {
-   "industry": 0.028,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "azores_iii": {
-   "industry": 0.028,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "azores_iv": {
-   "industry": 0.028,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "babruysk": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "bacau": {
    "industry": 0.294
   },
   "bacolod": {
-   "industry": 0.342
+   "industry": 0.351
   },
   "badajoz": {
-   "industry": 0.486
+   "industry": 0.504
   },
   "badajoz_ii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "baden_wurttemberg": {
    "industry": 0.34
   },
   "bago": {
-   "industry": 0.288,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true
   },
   "bahawalpur": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "bahir_dar": {
-   "industry": 0.168,
+   "industry": 0.056,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "baia_mare": {
@@ -3162,61 +3258,73 @@
    "industry": 0.3
   },
   "ballarat": {
-   "industry": 0.275
+   "industry": 0.285
   },
   "ballari": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "balti": {
    "industry": 0.294
   },
   "baluchistan": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "baluchistan_ii": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "baluchistan_iii": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "bamako": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true
   },
   "bambari": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "banda_aceh": {
-   "industry": 0.494,
+   "industry": 0.304,
+   "infra": 0.45,
    "colonial": true
   },
   "bandar_lampung": {
-   "industry": 0.494,
+   "industry": 0.304,
+   "infra": 0.45,
    "colonial": true
   },
   "bandar_seri_begawan": {
-   "industry": 0.288,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true
   },
   "bandjarmasin": {
-   "industry": 0.494,
+   "industry": 0.304,
+   "infra": 0.45,
    "colonial": true
   },
   "banghazi": {
-   "industry": 1.064,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true,
    "airBase": 4
   },
   "bangor": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "bangui": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "baoji": {
@@ -3230,53 +3338,60 @@
    "industry": 0.399
   },
   "barbuda": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "barcaldine": {
    "industry": 0.104
   },
   "barcelona": {
-   "industry": 2.466,
+   "industry": 2.52,
    "victoryPoints": 3
   },
   "bari": {
-   "industry": 2.213
+   "industry": 2.536
   },
   "barysaw": {
    "industry": 0.3,
    "fort": 3
   },
   "bas_rhin": {
-   "industry": 0.21,
+   "industry": 0.3,
    "fort": 8
   },
   "basseterre": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "bata": {
-   "industry": 0.144,
+   "industry": 0.072,
+   "infra": 0.3,
    "colonial": true
   },
   "batagay": {
    "industry": 0.112
   },
   "batavia": {
-   "industry": 0.788,
+   "industry": 0.475,
+   "infra": 0.45,
    "colonial": true,
    "victoryPoints": 5
   },
   "batna": {
-   "industry": 0.32,
+   "industry": 0.12,
+   "infra": 0.15,
    "colonial": true
   },
   "battambang": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "baubau": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "bayern": {
@@ -3286,18 +3401,21 @@
    "industry": 0.34
   },
   "beaumont": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "bechar": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "bechar_ii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "beer_sheva": {
-   "industry": 0.288,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true
   },
   "bei_an": {
@@ -3311,15 +3429,18 @@
    "industry": 0.228
   },
   "beira": {
-   "industry": 0.218,
+   "industry": 0.162,
+   "infra": 0.45,
    "colonial": true
   },
   "beja": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "bejaia": {
-   "industry": 0.32,
+   "industry": 0.14,
+   "infra": 0.3,
    "colonial": true
   },
   "bekescsaba": {
@@ -3329,7 +3450,7 @@
    "industry": 0.112
   },
   "belfast": {
-   "industry": 0.972
+   "industry": 1.791
   },
   "belgorod": {
    "industry": 0.112
@@ -3338,26 +3459,31 @@
    "industry": 0.112
   },
   "belize_city": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "bemidji": {
    "industry": 0.272
   },
   "bengaluru": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "benguela": {
-   "industry": 0.067,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "beni": {
-   "industry": 0.475,
+   "industry": 0.162,
+   "infra": 0.15,
    "colonial": true
   },
   "beni_ounif": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "berdyansk": {
@@ -3367,7 +3493,7 @@
    "industry": 0.3
   },
   "bergamo": {
-   "industry": 1.33
+   "industry": 1.52
   },
   "berlin": {
    "industry": 4.513,
@@ -3376,99 +3502,113 @@
    "aa": 5
   },
   "besancon": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "bethel": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "bezhetsk": {
    "industry": 0.112
   },
   "beziers": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "bhilai": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "bhopal": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "bhubaneswar": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "biak": {
-   "industry": 0.162,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "bialystok": {
    "industry": 0.75
   },
   "biarritz": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "bidar": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "bielefeld": {
    "industry": 1.692
   },
   "big_delta": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "bikaner": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "bila_tserkva": {
    "industry": 0.3
   },
   "bilaspur": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "bilbao": {
-   "industry": 1.548
+   "industry": 1.584
   },
   "bilibino": {
    "industry": 0.112
   },
   "billings": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "bintulu": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "bir_lehlou": {
-   "industry": 0.054,
+   "industry": 0.018,
+   "infra": 0.3,
    "colonial": true
   },
   "birmingham": {
-   "industry": 3.621,
+   "industry": 3.68,
    "victoryPoints": 5
   },
   "bishop": {
    "industry": 0.272
   },
   "biskra": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "biskra_ii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "bismarck": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "bissau": {
-   "industry": 0.133,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "bistrita": {
@@ -3478,11 +3618,12 @@
    "industry": 0.112
   },
   "blagoveshchensk": {
-   "industry": 0.562,
+   "industry": 0.57,
    "fort": 2
   },
   "boa_vista_ii": {
-   "industry": 0.028,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "bodaybo": {
@@ -3492,34 +3633,38 @@
    "industry": 0.038
   },
   "boise": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "bologna": {
-   "industry": 1.33
+   "industry": 1.52
   },
   "bombay": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true,
    "victoryPoints": 5,
    "navalBase": 4
   },
   "bonaire": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "bontang": {
-   "industry": 0.162,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "boosaaso": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "boras": {
    "industry": 0.95
   },
   "bordeaux": {
-   "industry": 1.74,
+   "industry": 2.48,
    "victoryPoints": 3
   },
   "borisoglebsk": {
@@ -3536,32 +3681,33 @@
    "owner": "GXC"
   },
   "boston": {
-   "industry": 3.621,
+   "industry": 3.68,
    "navalBase": 6
   },
   "boulia": {
    "industry": 0.104
   },
   "bourges": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "bourke": {
    "industry": 0.104
   },
   "bournemouth": {
-   "industry": 0.972
+   "industry": 1.791
   },
   "boyarka": {
    "industry": 0.112
   },
   "bozen": {
-   "industry": 0.266
+   "industry": 0.304
   },
   "bradford": {
-   "industry": 1.62
+   "industry": 2.988
   },
   "brahmapur": {
-   "industry": 0.288,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true
   },
   "brandenburg": {
@@ -3580,27 +3726,28 @@
    "industry": 0.56
   },
   "bratsk": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "braunschweig": {
    "industry": 1.692
   },
   "brazzaville": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true
   },
   "bremen": {
    "industry": 2.822
   },
   "brescia": {
-   "industry": 0.266
+   "industry": 0.304
   },
   "breslau": {
    "industry": 2.822,
    "airBase": 6
   },
   "brest": {
-   "industry": 0.56,
+   "industry": 0.79,
    "navalBase": 10,
    "airBase": 4
   },
@@ -3608,29 +3755,32 @@
    "industry": 0.152
   },
   "bridgetown": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "brighton": {
-   "industry": 1.62,
+   "industry": 2.988,
    "radar": 2
   },
   "brikama": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "brisbane": {
-   "industry": 1.377
+   "industry": 1.415
   },
   "bristol": {
-   "industry": 1.62
+   "industry": 2.988
   },
   "british_columbia": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "brive": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "brno": {
    "industry": 2.09,
@@ -3647,7 +3797,7 @@
    "industry": 0.3
   },
   "brussels": {
-   "industry": 4.246,
+   "industry": 5.586,
    "victoryPoints": 10,
    "airBase": 4
   },
@@ -3677,25 +3827,28 @@
    "airBase": 4
   },
   "bugrino": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "bulawayo": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "burco": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "burgos": {
-   "industry": 0.486
+   "industry": 0.504
   },
   "burketown": {
    "industry": 0.104
   },
   "burlington": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "butte": {
    "industry": 0.272
@@ -3710,108 +3863,118 @@
    "industry": 0.75
   },
   "cabinda": {
-   "industry": 0.067,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "caceres_ii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "caceres_iii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "cadiz": {
-   "industry": 0.918
+   "industry": 0.954
   },
   "caen": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "cagliari": {
-   "industry": 1.33,
+   "industry": 1.52,
    "navalBase": 4,
    "airBase": 4
   },
   "cairns": {
-   "industry": 0.275
+   "industry": 0.285
   },
   "calais": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "calcutta": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true,
    "victoryPoints": 5
   },
   "calgary": {
-   "industry": 1.966
+   "industry": 2.052
   },
   "california": {
    "industry": 0.272
   },
   "cambridge_bay": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "campbell_islands": {
-   "industry": 0.085,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "canberra": {
-   "industry": 0.513,
+   "industry": 0.532,
    "victoryPoints": 5
   },
   "capenda_camulemba": {
-   "industry": 0.067,
+   "industry": 0.038,
+   "infra": 0.15,
    "colonial": true
   },
   "capitol_hill": {
-   "industry": 0.072,
+   "industry": 0.024,
+   "infra": 0.3,
    "colonial": true
   },
   "caras_severin": {
    "industry": 0.114
   },
   "cardiff": {
-   "industry": 1.62
+   "industry": 2.988
   },
   "carlisle": {
-   "industry": 0.513
+   "industry": 0.954
   },
   "carmarthenshire": {
-   "industry": 0.198
+   "industry": 0.36
   },
   "casablanca": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true,
    "navalBase": 4
   },
   "casper": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "castello": {
-   "industry": 0.486
+   "industry": 0.504
   },
   "castro": {
-   "industry": 0.048,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "catanzaro": {
-   "industry": 0.712
+   "industry": 0.807
   },
   "cayenne": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "cebu": {
-   "industry": 0.342
+   "industry": 0.351
   },
   "cedar_city": {
    "industry": 0.272
   },
   "cedar_rapids": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "ceerigaabo": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "cernauti": {
@@ -3823,11 +3986,13 @@
    "fort": 2
   },
   "chandigarh": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "chandrapur": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "changde": {
@@ -3849,37 +4014,40 @@
    "industry": 0.152
   },
   "charente_maritime": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "charleroi": {
-   "industry": 1.596
+   "industry": 2.09
   },
   "charleston": {
-   "industry": 1.36,
+   "industry": 1.377,
    "navalBase": 4
   },
   "charleville": {
    "industry": 0.104
   },
   "charlotte": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "charlottesville": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "charlottetown": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "chattogram": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "cheboksary": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "chegga": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "chelyabinsk": {
@@ -3896,11 +4064,12 @@
    "industry": 0.133
   },
   "cheongju": {
-   "industry": 0.576,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "cherbourg": {
-   "industry": 0.56,
+   "industry": 0.79,
    "navalBase": 6
   },
   "cherkasy": {
@@ -3910,7 +4079,7 @@
    "industry": 0.112
   },
   "chernihiv": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "chernihiv_ii": {
    "industry": 0.112
@@ -3925,56 +4094,62 @@
    "industry": 0.34
   },
   "cheyenne": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "chicago": {
-   "industry": 3.621,
+   "industry": 3.68,
    "victoryPoints": 5
   },
   "chicoutimi": {
-   "industry": 0.389
+   "industry": 0.408
   },
   "chifeng": {
    "industry": 0.617
   },
   "chimoio": {
-   "industry": 0.133,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "chisinau": {
    "industry": 0.931
   },
   "chita": {
-   "industry": 0.562,
+   "industry": 0.57,
    "airBase": 4
   },
   "chitungwiza": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "chlef": {
-   "industry": 0.32,
+   "industry": 0.14,
+   "infra": 0.3,
    "colonial": true
   },
   "choiseul": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "chokurdakh": {
    "industry": 0.112
   },
   "chongjin": {
-   "industry": 1.928
+   "industry": 2.136
   },
   "chongqing": {
    "industry": 0.028
   },
   "chosan": {
-   "industry": 0.072,
+   "industry": 0.024,
+   "infra": 0.15,
    "colonial": true
   },
   "chukchi_autonomous_okrug": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "chumikan": {
@@ -3986,22 +4161,22 @@
    "airBase": 4
   },
   "cincinnati": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "ciudad_real": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "ciudad_real_ii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "ciudad_real_iii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "clermont_ferrand": {
-   "industry": 1.05
+   "industry": 1.49
   },
   "cleveland": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "clovis": {
    "industry": 0.272
@@ -4013,14 +4188,16 @@
    "industry": 0.272
   },
   "coffs_harbour": {
-   "industry": 0.275
+   "industry": 0.285
   },
   "coimbatore": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "colima": {
-   "industry": 0.019,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "cologne": {
@@ -4030,18 +4207,20 @@
    "aa": 3
   },
   "colombo": {
-   "industry": 0.288,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true,
    "navalBase": 6
   },
   "colorado_springs": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "columbus": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "conakry": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true
   },
   "constanta": {
@@ -4049,18 +4228,20 @@
    "navalBase": 4
   },
   "constantine": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "coral_harbour": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "cordoba_ii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "cosenza": {
-   "industry": 0.266
+   "industry": 0.304
   },
   "cottbus": {
    "industry": 0.901
@@ -4069,35 +4250,38 @@
    "industry": 0.56
   },
   "creuse": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "cuenca": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "cuenca_ii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "cuenca_iii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "cuneo": {
-   "industry": 0.266,
+   "industry": 0.304,
    "fort": 2
   },
   "cuneo_ii": {
-   "industry": 0.266,
+   "industry": 0.304,
    "fort": 2
   },
   "dacca": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "daejeon": {
-   "industry": 0.928,
+   "industry": 0.44,
+   "infra": 0.45,
    "colonial": true
   },
   "dakar": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true,
    "navalBase": 4
   },
@@ -4109,14 +4293,16 @@
    "owner": "YUN"
   },
   "dallas": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "daloa": {
-   "industry": 0.32,
+   "industry": 0.14,
+   "infra": 0.3,
    "colonial": true
   },
   "damascus": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true
   },
   "dandong": {
@@ -4126,45 +4312,54 @@
    "industry": 0.617
   },
   "dar_a": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "dar_es_salaam": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "darnah": {
-   "industry": 0.209,
+   "industry": 0.085,
+   "infra": 0.3,
    "colonial": true
   },
   "darwin": {
-   "industry": 0.275
+   "industry": 0.285
   },
   "davao": {
-   "industry": 0.162,
+   "industry": 0.104,
+   "infra": 0.45,
    "colonial": true
   },
   "davenport": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "dawei": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "dayr_az_zawr": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "dayr_az_zawr_2": {
-   "industry": 0.32,
+   "industry": 0.12,
+   "infra": 0.15,
    "colonial": true
   },
   "dayr_az_zawr_ii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "debre_markos": {
-   "industry": 0.088,
+   "industry": 0.032,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "debrecen": {
@@ -4174,30 +4369,34 @@
    "industry": 0.152
   },
   "delhi": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true,
    "victoryPoints": 10
   },
   "dembi_dolo": {
-   "industry": 0.032,
+   "industry": 0.012,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "denpasar": {
-   "industry": 0.494,
+   "industry": 0.304,
+   "infra": 0.45,
    "colonial": true
   },
   "denver": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "des_moines": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "dese": {
-   "industry": 0.088,
+   "industry": 0.032,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "detroit": {
-   "industry": 3.621,
+   "industry": 3.68,
    "victoryPoints": 5,
    "airBase": 6
   },
@@ -4205,46 +4404,55 @@
    "industry": 0.294
   },
   "dhanbad": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "dibrugarh": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "dickinson": {
    "industry": 0.272
   },
   "diffa": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "dijon": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "dire_dawa": {
-   "industry": 0.168,
+   "industry": 0.056,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "djado": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true,
    "fort": 5
   },
   "djelfa": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "djelfa_ii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "djelfa_iii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "djibouti": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true,
    "fort": 5
   },
@@ -4258,33 +4466,38 @@
    "industry": 0.272
   },
   "doha": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "donets_k": {
    "industry": 0.112
   },
   "dong_hoi": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "dongola": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "dordogne": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "douala": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true
   },
   "douma": {
-   "industry": 0.32,
+   "industry": 0.12,
+   "infra": 0.15,
    "colonial": true
   },
   "dover": {
-   "industry": 0.198,
+   "industry": 0.36,
    "radar": 3
   },
   "dresden": {
@@ -4298,10 +4511,11 @@
    "industry": 0.399
   },
   "drome": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "dubai": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "dubbo": {
@@ -4315,7 +4529,7 @@
    "industry": 0.272
   },
   "dundee": {
-   "industry": 0.513,
+   "industry": 0.954,
    "airBase": 4
   },
   "dunhua": {
@@ -4325,7 +4539,7 @@
    "industry": 0.272
   },
   "durham": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "dusseldorf": {
    "industry": 4.513
@@ -4337,65 +4551,77 @@
    "industry": 0.104
   },
   "edinburgh": {
-   "industry": 1.62,
+   "industry": 2.988,
    "navalBase": 6,
    "radar": 2
   },
   "edmonton": {
-   "industry": 1.966
+   "industry": 2.052
   },
   "eilean_siar": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "eindhoven": {
-   "industry": 0.988
+   "industry": 1.634
   },
   "el_bayadh": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "el_bayadh_ii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "el_bayadh_iii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "el_bayadh_iv": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "el_bayadh_v": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "el_fasher": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "el_golea": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "el_oued": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "el_oued_ii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "el_oued_iii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "el_paso": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "elisabethville": {
-   "industry": 1.273,
+   "industry": 0.608,
+   "infra": 0.45,
    "colonial": true
   },
   "elista": {
@@ -4405,18 +4631,21 @@
    "industry": 0.272
   },
   "embu": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "en_nuhud": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "engels": {
    "industry": 0.3
   },
   "er_rachidia": {
-   "industry": 0.32,
+   "industry": 0.12,
+   "infra": 0.15,
    "colonial": true
   },
   "erfurt": {
@@ -4428,41 +4657,47 @@
    "aa": 4
   },
   "eure": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "eure_et_loir": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "evansville": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "eyl": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "eysturoyar": {
-   "industry": 0.104,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "eysturoyar_ii": {
-   "industry": 0.104,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "fada": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true,
    "fort": 5
   },
   "fairbanks": {
-   "industry": 0.221,
+   "industry": 0.068,
+   "infra": 0.3,
    "colonial": true
   },
   "falkland_islands": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "fargo": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "fargona": {
    "industry": 0.945
@@ -4471,12 +4706,13 @@
    "industry": 0.272
   },
   "faya_largeau": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true,
    "fort": 5
   },
   "fayetteville": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "fengcheng": {
    "industry": 0.067
@@ -4485,15 +4721,17 @@
    "industry": 0.028
   },
   "fes_boulemane": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "fez": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true
   },
   "flagstaff": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "flensburg": {
    "industry": 0.901,
@@ -4502,17 +4740,18 @@
    "radar": 1
   },
   "florence": {
-   "industry": 3.543
+   "industry": 4.056
   },
   "focsani": {
    "industry": 0.294
   },
   "foggia": {
-   "industry": 0.712,
+   "industry": 0.807,
    "airBase": 6
   },
   "fort_de_france": {
-   "industry": 0.32,
+   "industry": 0.14,
+   "infra": 0.3,
    "colonial": true
   },
   "fort_mcmurray": {
@@ -4525,27 +4764,30 @@
    "industry": 0.152
   },
   "fort_smith": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "fort_william": {
-   "industry": 0.198
+   "industry": 0.36
   },
   "francistown": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "frankfurt": {
    "industry": 4.513
   },
   "fredericton": {
-   "industry": 0.389
+   "industry": 0.408
   },
   "freeport": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "freetown": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true,
    "navalBase": 4
   },
@@ -4553,13 +4795,13 @@
    "industry": 1.692
   },
   "fresno": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "frolovo": {
    "industry": 0.112
   },
   "ft_worth": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "fuan": {
    "industry": 0.067
@@ -4574,18 +4816,20 @@
    "industry": 0.028
   },
   "fukui": {
-   "industry": 1.16
+   "industry": 1.28
   },
   "fukuoka": {
-   "industry": 3.088,
+   "industry": 3.416,
    "navalBase": 10
   },
   "funchal": {
-   "industry": 0.133,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "fusan": {
-   "industry": 0.928,
+   "industry": 0.44,
+   "infra": 0.45,
    "colonial": true
   },
   "fuxin": {
@@ -4598,47 +4842,55 @@
    "industry": 0.351
   },
   "gaalkacyo": {
-   "industry": 0.209,
+   "industry": 0.085,
+   "infra": 0.3,
    "colonial": true
   },
   "gabes": {
-   "industry": 0.32,
+   "industry": 0.14,
+   "infra": 0.3,
    "colonial": true
   },
   "gaborone": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "gafsa": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "galati": {
    "industry": 0.56
   },
   "gambell": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "ganca": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "gangneung": {
-   "industry": 0.184,
+   "industry": 0.072,
+   "infra": 0.3,
    "colonial": true
   },
   "ganzhou": {
    "industry": 0.351
   },
   "gao": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "garden_city": {
    "industry": 0.272
   },
   "garissa": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "gatchina": {
@@ -4652,55 +4904,63 @@
    "navalBase": 4
   },
   "gedaref": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "gedo": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true
   },
   "gemena": {
-   "industry": 0.257,
+   "industry": 0.085,
+   "infra": 0.15,
    "colonial": true
   },
   "genhe": {
    "industry": 0.048
   },
   "genoa": {
-   "industry": 2.213
+   "industry": 2.536
   },
   "gent": {
-   "industry": 1.596
+   "industry": 2.09
   },
   "george_town": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "georgetown": {
-   "industry": 0.288,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true
   },
   "geraldton": {
    "industry": 0.104
   },
   "ghadamis": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true,
    "fort": 2
   },
   "ghanzi": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "ghardaia": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "gifu": {
-   "industry": 0.232
+   "industry": 0.256
   },
   "gijon": {
-   "industry": 0.918
+   "industry": 0.954
   },
   "gillam": {
    "industry": 0.152
@@ -4712,11 +4972,12 @@
    "industry": 0.294
   },
   "gjoa_haven": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "glasgow": {
-   "industry": 2.583,
+   "industry": 4.779,
    "victoryPoints": 3
   },
   "glazov": {
@@ -4726,11 +4987,13 @@
    "industry": 2.822
   },
   "goba": {
-   "industry": 0.032,
+   "industry": 0.012,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "gode": {
-   "industry": 0.209,
+   "industry": 0.076,
+   "infra": 0.15,
    "colonial": true
   },
   "golmud": {
@@ -4748,7 +5011,8 @@
    "industry": 0.112
   },
   "gorakhpur": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "gorky": {
@@ -4759,26 +5023,28 @@
    "industry": 2.954
   },
   "goulimine": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "granada": {
-   "industry": 0.918
+   "industry": 0.954
   },
   "grand_forks": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "grand_island": {
    "industry": 0.272
   },
   "grand_junction": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "grand_prairie": {
    "industry": 0.152
   },
   "grand_turk": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "graz": {
@@ -4786,7 +5052,7 @@
    "owner": "AUS"
   },
   "great_falls": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "greater_poland": {
    "industry": 0.152
@@ -4798,24 +5064,25 @@
    "industry": 0.152
   },
   "greenville": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "grenoble": {
-   "industry": 1.05,
+   "industry": 1.49,
    "fort": 5
   },
   "grise_fiord": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "grodno": {
    "industry": 0.75
   },
   "groningen": {
-   "industry": 0.988
+   "industry": 1.634
   },
   "grozny": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "grudziadz": {
    "industry": 0.399
@@ -4827,17 +5094,19 @@
    "industry": 0.112
   },
   "grytviken": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "guadalajara_ii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "guadalajara_iii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "guadeloupe": {
-   "industry": 0.06,
+   "industry": 0.03,
+   "infra": 0.3,
    "colonial": true
   },
   "guangdong": {
@@ -4900,59 +5169,68 @@
    "industry": 0.028
   },
   "gujarat": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "guwahati": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "gwangju": {
-   "industry": 0.928,
+   "industry": 0.44,
+   "infra": 0.45,
    "colonial": true
   },
   "gwynedd": {
-   "industry": 0.198
+   "industry": 0.36
   },
   "gyor": {
    "industry": 0.665
   },
   "hadiboh": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "hadramawt": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "hadramawt_ii": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "hadramawt_iii": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "haifa": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "hailar": {
    "industry": 0.228
   },
   "halifax": {
-   "industry": 0.741,
+   "industry": 0.769,
    "navalBase": 6
   },
   "halmstad": {
    "industry": 0.95
   },
   "hamah": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "hamamatsu": {
-   "industry": 1.928
+   "industry": 2.136
   },
   "hamburg": {
    "industry": 4.513,
@@ -4961,18 +5239,21 @@
    "aa": 4
   },
   "hamgyong_namdo": {
-   "industry": 0.072,
+   "industry": 0.024,
+   "infra": 0.3,
    "colonial": true
   },
   "hamhung": {
-   "industry": 0.576,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "hancheng": {
    "industry": 0.133
   },
   "hanoi": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true,
    "victoryPoints": 3
   },
@@ -4986,44 +5267,48 @@
    "airBase": 4
   },
   "hargeisa": {
-   "industry": 0.288,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true
   },
   "harghita": {
    "industry": 0.114
   },
   "harrisburg": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "harstad": {
-   "industry": 0.076,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "hasselt": {
-   "industry": 0.845
+   "industry": 1.121
   },
   "hassi_messaoud": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "haute_marne": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "haute_marne_ii": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "haute_marne_iii": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "haute_saone": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "hautes_alpes": {
-   "industry": 0.21,
+   "industry": 0.3,
    "fort": 5
   },
   "heard_island_and_mcdonald_islands": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "hebei": {
@@ -5037,7 +5322,8 @@
    "industry": 1.692
   },
   "heijo": {
-   "industry": 0.928,
+   "industry": 0.44,
+   "infra": 0.45,
    "colonial": true
   },
   "henan": {
@@ -5056,7 +5342,7 @@
    "industry": 0.351
   },
   "herefordshire": {
-   "industry": 0.198
+   "industry": 0.36
   },
   "hessen": {
    "industry": 0.34
@@ -5068,78 +5354,88 @@
    "industry": 0.133
   },
   "highland": {
-   "industry": 0.198
+   "industry": 0.36
   },
   "hilo": {
-   "industry": 0.221,
+   "industry": 0.068,
+   "infra": 0.3,
    "colonial": true
   },
   "hirosaki": {
-   "industry": 0.616
+   "industry": 0.68
   },
   "hiroshima": {
-   "industry": 3.088,
+   "industry": 3.416,
    "navalBase": 10
   },
   "hiroshima_ii": {
-   "industry": 0.232
+   "industry": 0.256
   },
   "hisar": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "hobart": {
-   "industry": 0.085,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "hof": {
    "industry": 0.901
   },
   "hokkaido": {
-   "industry": 0.232
+   "industry": 0.256
   },
   "hokkaido_ii": {
-   "industry": 0.232
+   "industry": 0.256
   },
   "homs": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true
   },
   "homs_hims": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "homs_hims_ii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "homs_hims_iii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "homyel": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "honiara": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "honolulu": {
-   "industry": 0.68,
+   "industry": 0.255,
+   "infra": 0.45,
    "colonial": true,
    "victoryPoints": 5,
    "navalBase": 10,
    "airBase": 6
   },
   "hoonah": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "horlivka": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "houston": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "hsinking": {
    "industry": 0.617,
@@ -5147,14 +5443,16 @@
    "airBase": 6
   },
   "huambo": {
-   "industry": 0.351,
+   "industry": 0.257,
+   "infra": 0.45,
    "colonial": true
   },
   "huanren": {
    "industry": 0.123
   },
   "hubballi": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "hubei": {
@@ -5170,20 +5468,22 @@
    "industry": 0.028
   },
   "hue": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "huelva": {
-   "industry": 0.486
+   "industry": 0.504
   },
   "huesca": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "hughenden": {
    "industry": 0.104
   },
   "hun": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true
   },
   "hunan": {
@@ -5208,38 +5508,44 @@
    "industry": 0.028
   },
   "huntington": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "hydaburg": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "hyderabad": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "hyeson": {
-   "industry": 0.344,
+   "industry": 0.112,
+   "infra": 0.15,
    "colonial": true
   },
   "i_n_amenas": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true,
    "fort": 5
   },
   "i_n_salah": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "iasi": {
    "industry": 0.56
   },
   "ibadan": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "idaho_falls": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "igloolik": {
    "industry": 0.152
@@ -5253,15 +5559,17 @@
    "industry": 0.209
   },
   "imphal": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "indore": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "indre": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "ingolstadt": {
    "industry": 0.901
@@ -5300,37 +5608,41 @@
    "industry": 0.152
   },
   "inverness": {
-   "industry": 0.198,
+   "industry": 0.36,
    "navalBase": 8,
    "aa": 2
   },
   "ipswich": {
-   "industry": 0.513
+   "industry": 0.954
   },
   "iqaluit": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "irkutsk": {
    "industry": 0.945
   },
   "isabel": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "islands": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "ittoqqortoormiit": {
-   "industry": 0.104,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "ivanhoe": {
    "industry": 0.104
   },
   "ivanovo": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "ivanovo_ii": {
    "industry": 0.112
@@ -5342,7 +5654,7 @@
    "industry": 0.112
   },
   "iwaki": {
-   "industry": 1.16
+   "industry": 1.28
   },
   "izhevsk": {
    "industry": 0.945
@@ -5351,43 +5663,50 @@
    "industry": 0.294
   },
   "jabalpur": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "jackson": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "jaen": {
-   "industry": 0.486
+   "industry": 0.504
   },
   "jaen_ii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "jaipur": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "jambi": {
-   "industry": 0.294,
+   "industry": 0.152,
+   "infra": 0.3,
    "colonial": true
   },
   "jayapura": {
-   "industry": 0.162,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "jeju": {
-   "industry": 0.344,
+   "industry": 0.136,
+   "infra": 0.3,
    "colonial": true
   },
   "jena": {
    "industry": 0.901
   },
   "jerusalem": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "jhansi": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "jiamusi": {
@@ -5448,7 +5767,8 @@
    "fort": 1
   },
   "jijel": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "jilin": {
@@ -5461,7 +5781,8 @@
    "industry": 0.048
   },
   "jima": {
-   "industry": 0.088,
+   "industry": 0.032,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "jingdezhen": {
@@ -5474,20 +5795,21 @@
    "industry": 0.617
   },
   "jodhpur": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "johnson_city": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "jonkoping": {
    "industry": 0.95
   },
   "joplin": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "jura": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "jyekundo": {
    "industry": 0.028,
@@ -5497,46 +5819,54 @@
    "industry": 0.112
   },
   "kadugli": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "kaesong": {
-   "industry": 0.344,
+   "industry": 0.136,
+   "infra": 0.3,
    "colonial": true
   },
   "kagoshima": {
-   "industry": 1.928,
+   "industry": 2.136,
    "airBase": 6
   },
   "kalbarri": {
    "industry": 0.104
   },
   "kalimantan_barat": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "kalimantan_barat_ii": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true
   },
   "kalimantan_selatan": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "kalimantan_tengah": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true
   },
   "kalimantan_tengah_ii": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true
   },
   "kalimantan_timur": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true
   },
   "kalinin": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "kalmar": {
    "industry": 0.351,
@@ -5567,18 +5897,21 @@
    "industry": 0.112
   },
   "kamchatka": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "kamenka": {
    "industry": 0.112
   },
   "kampala": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "kampong_cham": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "kamyshin": {
@@ -5591,38 +5924,44 @@
    "industry": 0.112
   },
   "kanazawa": {
-   "industry": 1.928
+   "industry": 2.136
   },
   "kanggye": {
-   "industry": 0.344,
+   "industry": 0.112,
+   "infra": 0.15,
    "colonial": true
   },
   "kangirsuk": {
    "industry": 0.152
   },
   "kano": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "kanpur": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "kansas_city": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "kaohsiung": {
-   "industry": 0.928,
+   "industry": 0.44,
+   "infra": 0.45,
    "colonial": true,
    "navalBase": 4,
    "airBase": 6
   },
   "kaolack": {
-   "industry": 0.32,
+   "industry": 0.14,
+   "infra": 0.3,
    "colonial": true
   },
   "kapoeta": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "kaposvar": {
@@ -5632,7 +5971,8 @@
    "industry": 0.152
   },
   "karachi": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "karelia": {
@@ -5650,14 +5990,16 @@
    "industry": 0.104
   },
   "kasama": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "kasimov": {
    "industry": 0.112
   },
   "kassala": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "kassel": {
@@ -5670,14 +6012,16 @@
    "industry": 0.112
   },
   "kayes": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "kazan": {
    "industry": 1.515
   },
   "keijo": {
-   "industry": 0.928,
+   "industry": 0.44,
+   "infra": 0.45,
    "colonial": true,
    "victoryPoints": 5,
    "airBase": 4
@@ -5686,29 +6030,34 @@
    "industry": 0.112
   },
   "kenitra": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "kent": {
-   "industry": 0.198
+   "industry": 0.36
   },
   "kerch": {
    "industry": 0.3
   },
   "kerma": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "ketchikan": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "kgalagadi": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "khabarovsk": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "khandyga": {
@@ -5726,18 +6075,20 @@
    "airBase": 6
   },
   "khartoum": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "khatanga": {
    "industry": 0.112
   },
   "khenchela": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "kherson": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "kherson_ii": {
    "industry": 0.112
@@ -5750,7 +6101,7 @@
    "fort": 3
   },
   "khmelnytskyy": {
-   "industry": 0.562,
+   "industry": 0.57,
    "fort": 3
   },
   "kielce": {
@@ -5762,23 +6113,28 @@
    "airBase": 8
   },
   "kiffa": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "kigali": {
-   "industry": 0.798,
+   "industry": 0.38,
+   "infra": 0.45,
    "colonial": true
   },
   "kilchu": {
-   "industry": 0.184,
+   "industry": 0.072,
+   "infra": 0.3,
    "colonial": true
   },
   "kimbe": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "kimhyonggwon": {
-   "industry": 0.072,
+   "industry": 0.024,
+   "infra": 0.3,
    "colonial": true
   },
   "kimry": {
@@ -5788,11 +6144,13 @@
    "industry": 0.3
   },
   "kingston": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "kiribati": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "kirov": {
@@ -5811,15 +6169,18 @@
    "industry": 0.112
   },
   "kisangani": {
-   "industry": 0.798,
+   "industry": 0.38,
+   "infra": 0.45,
    "colonial": true
   },
   "kismaayo": {
-   "industry": 0.399,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true
   },
   "kisumu": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "klagenfurt": {
@@ -5833,13 +6194,14 @@
    "industry": 0.3
   },
   "knoxville": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "kobe": {
-   "industry": 3.088
+   "industry": 3.416
   },
   "kodiak": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "kodinskiy": {
@@ -5855,20 +6217,23 @@
    "industry": 0.112
   },
   "kommuneqarfik_sermersooq": {
-   "industry": 0.104,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "kommuneqarfik_sermersooq_ii": {
-   "industry": 0.104,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "komsomolsk_na_amure": {
-   "industry": 0.562,
+   "industry": 0.57,
    "airBase": 4,
    "fort": 2
   },
   "kongolo": {
-   "industry": 0.257,
+   "industry": 0.085,
+   "infra": 0.15,
    "colonial": true
   },
   "konigsberg": {
@@ -5887,7 +6252,8 @@
    "industry": 0.3
   },
   "kos": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true,
    "navalBase": 4
   },
@@ -5900,25 +6266,29 @@
    "industry": 0.901
   },
   "kosrae": {
-   "industry": 0.072,
+   "industry": 0.024,
+   "infra": 0.3,
    "colonial": true
   },
   "kosti": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "kostroma": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "kostroma_ii": {
    "industry": 0.112
   },
   "kota": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "kota_kinabalu": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "kotelnich": {
@@ -5961,7 +6331,7 @@
    "industry": 0.112
   },
   "kremenchuk": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "kristianstad": {
    "industry": 0.351
@@ -5973,11 +6343,13 @@
    "industry": 0.945
   },
   "kuala_lumpur": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "kuching": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "kugluktuk": {
@@ -5992,11 +6364,12 @@
    "industry": 0.104
   },
   "kupang": {
-   "industry": 0.294,
+   "industry": 0.152,
+   "infra": 0.3,
    "colonial": true
   },
   "kurgan": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "kursk": {
    "industry": 0.112
@@ -6005,7 +6378,8 @@
    "industry": 0.3
   },
   "kuwait_city": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "kuyavian_pomeranian": {
@@ -6021,41 +6395,49 @@
    "industry": 0.152
   },
   "la_rochelle": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "laayoune": {
-   "industry": 0.144,
+   "industry": 0.072,
+   "infra": 0.3,
    "colonial": true
   },
   "labasa": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "labrador_city": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "ladakh": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "lafayette": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "laghouat": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "laghouat_ii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "lahat": {
-   "industry": 0.162,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "lahore": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "lamar": {
@@ -6066,50 +6448,57 @@
    "owner": "XSM"
   },
   "lao_chi": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "laredo": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "las_cruces": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "las_palmas": {
-   "industry": 0.27,
+   "industry": 0.126,
+   "infra": 0.3,
    "colonial": true
   },
   "las_vegas": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "lata": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "latakia": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "lautoka": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "laverton": {
    "industry": 0.104
   },
   "le_havre": {
-   "industry": 1.05
+   "industry": 1.49
   },
   "leeds": {
-   "industry": 2.583,
+   "industry": 4.779,
    "airBase": 6
   },
   "leeward_islands": {
-   "industry": 0.06,
+   "industry": 0.03,
+   "infra": 0.3,
    "colonial": true
   },
   "lehututu": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "leipzig": {
@@ -6127,10 +6516,11 @@
    "industry": 0.112
   },
   "leon": {
-   "industry": 0.486
+   "industry": 0.504
   },
   "leopoldville": {
-   "industry": 1.273,
+   "industry": 0.608,
+   "infra": 0.45,
    "colonial": true
   },
   "leshan": {
@@ -6144,10 +6534,10 @@
    "fort": 2
   },
   "lewiston": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "lexington": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "lgov": {
    "industry": 0.112
@@ -6165,24 +6555,25 @@
    "industry": 0.399
   },
   "liege": {
-   "industry": 2.66,
+   "industry": 3.486,
    "fort": 3
   },
   "lille": {
-   "industry": 2.8,
+   "industry": 3.97,
    "victoryPoints": 5,
    "airBase": 6,
    "aa": 2
   },
   "lilongwe": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "limoges": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "lincolnshire": {
-   "industry": 0.198,
+   "industry": 0.36,
    "airBase": 8,
    "radar": 2
   },
@@ -6203,7 +6594,7 @@
    "industry": 0.152
   },
   "little_rock": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "liupanshui": {
    "industry": 0.351
@@ -6213,14 +6604,16 @@
    "owner": "GXC"
   },
   "livingstone": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "livny": {
    "industry": 0.3
   },
   "lodwar": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "lodz": {
@@ -6237,20 +6630,21 @@
    "industry": 0.152
   },
   "loiret": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "lome": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true
   },
   "london": {
-   "industry": 2.583,
+   "industry": 4.779,
    "victoryPoints": 30,
    "airBase": 10,
    "aa": 4
   },
   "londonderry_derry": {
-   "industry": 0.513
+   "industry": 0.954
   },
   "longreach": {
    "industry": 0.104
@@ -6259,27 +6653,30 @@
    "industry": 0.133
   },
   "lorca": {
-   "industry": 0.486
+   "industry": 0.504
   },
   "lorengau": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "los_angeles": {
-   "industry": 3.621,
+   "industry": 3.68,
    "victoryPoints": 5,
    "navalBase": 10,
    "airBase": 6
   },
   "louangphrabang": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "louisville": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "lourenco_marques": {
-   "industry": 0.351,
+   "industry": 0.257,
+   "infra": 0.45,
    "colonial": true
   },
   "lower_silesian": {
@@ -6295,17 +6692,18 @@
    "industry": 0.34
   },
   "lozere": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "luan": {
    "industry": 0.351
   },
   "luanda": {
-   "industry": 0.351,
+   "industry": 0.257,
+   "infra": 0.45,
    "colonial": true
   },
   "lubbock": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "lublin": {
    "industry": 0.152
@@ -6320,18 +6718,20 @@
    "industry": 0.75
   },
   "ludhiana": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "luga": {
    "industry": 0.112
   },
   "luganville": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "lugo": {
-   "industry": 0.18,
+   "industry": 0.198,
    "navalBase": 6
   },
   "luhans_k": {
@@ -6347,11 +6747,13 @@
    "industry": 0.351
   },
   "lusaka": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "luuq": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true
   },
   "luzhou": {
@@ -6364,177 +6766,211 @@
    "industry": 0.901
   },
   "lyon": {
-   "industry": 2.8,
+   "industry": 3.97,
    "victoryPoints": 5,
    "airBase": 6
   },
   "m_sila": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "m_sila_ii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "ma_an": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "mackay": {
-   "industry": 0.275
+   "industry": 0.285
   },
   "madinat_ath_thawrah": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "madras": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "madrid": {
-   "industry": 0.18,
+   "industry": 0.198,
    "victoryPoints": 10
   },
   "madurai": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "maebashi": {
-   "industry": 1.16
+   "industry": 1.28
   },
   "mafraq": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "mafraq_ii": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "magadan": {
    "industry": 0.3
   },
   "magallanes_y_antartica_chilena": {
-   "industry": 0.048,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "magallanes_y_antartica_chilena_ii": {
-   "industry": 0.048,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "magallanes_y_antartica_chilena_iii": {
-   "industry": 0.048,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "magallanes_y_antartica_chilena_iv": {
-   "industry": 0.048,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "magdeburg": {
    "industry": 1.692
   },
   "mahalapye": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "mahilyow": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "maiduguri": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "maio": {
-   "industry": 0.028,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "makassar": {
-   "industry": 0.788,
+   "industry": 0.475,
+   "infra": 0.45,
    "colonial": true
   },
   "makhachkala": {
    "industry": 0.945
   },
   "malabo": {
-   "industry": 0.144,
+   "industry": 0.072,
+   "infra": 0.3,
    "colonial": true
   },
   "malaga": {
-   "industry": 1.548
+   "industry": 1.584
   },
   "malaita": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "malakal": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "malegaon": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "malindi": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "malmo": {
    "industry": 1.776
   },
   "maluku": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "maluku_ii": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "maluku_iii": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "maluku_iv": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "maluku_utara": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "maluku_utara_ii": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "maluku_utara_iii": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "maluku_utara_iv": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "manado": {
-   "industry": 0.294,
+   "industry": 0.152,
+   "infra": 0.3,
    "colonial": true
   },
   "manbij": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "manchester": {
-   "industry": 2.583,
+   "industry": 4.779,
    "victoryPoints": 5,
    "aa": 2
   },
   "mandalay": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "mandera": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "mangaluru": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "mangyshlak": {
@@ -6547,14 +6983,16 @@
    "industry": 0.123
   },
   "manzini": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "maoming": {
    "industry": 0.351
   },
   "maradah": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "marathon": {
@@ -6564,26 +7002,30 @@
    "industry": 0.351
   },
   "marne": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "marquesas_islands": {
-   "industry": 0.06,
+   "industry": 0.03,
+   "infra": 0.3,
    "colonial": true
   },
   "marquesas_islands_ii": {
-   "industry": 0.06,
+   "industry": 0.03,
+   "infra": 0.3,
    "colonial": true
   },
   "marrakesh": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "marsabit": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "marseille": {
-   "industry": 2.8,
+   "industry": 3.97,
    "victoryPoints": 5,
    "navalBase": 10,
    "airBase": 4,
@@ -6593,7 +7035,8 @@
    "industry": 0.038
   },
   "maseru": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "masovian": {
@@ -6603,100 +7046,114 @@
    "industry": 0.152
   },
   "mataram": {
-   "industry": 0.294,
+   "industry": 0.152,
+   "infra": 0.3,
    "colonial": true
   },
   "mataro": {
-   "industry": 0.486
+   "industry": 0.504
   },
   "matsue": {
-   "industry": 0.616
+   "industry": 0.68
   },
   "matsumoto": {
-   "industry": 1.16
+   "industry": 1.28
   },
   "matsuyama": {
-   "industry": 1.928
+   "industry": 2.136
   },
   "maumere": {
-   "industry": 0.162,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "maun": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "mavinga": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.15,
    "colonial": true
   },
   "mawlamyine": {
-   "industry": 0.288,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true
   },
   "mayenne": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "mayotte": {
-   "industry": 0.06,
+   "industry": 0.03,
+   "infra": 0.3,
    "colonial": true
   },
   "mazyr": {
    "industry": 0.3
   },
   "mbale": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "mbandaka": {
-   "industry": 0.475,
+   "industry": 0.162,
+   "infra": 0.15,
    "colonial": true
   },
   "mbeya": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "mbuji_mayi": {
-   "industry": 1.273,
+   "industry": 0.608,
+   "infra": 0.45,
    "colonial": true
   },
   "medan": {
-   "industry": 0.788,
+   "industry": 0.475,
+   "infra": 0.45,
    "colonial": true
   },
   "medford": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "meizhou": {
    "industry": 0.133
   },
   "meknes": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "meknes_tafilalet": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "melbourne": {
-   "industry": 1.377,
+   "industry": 1.415,
    "victoryPoints": 3,
    "airBase": 4
   },
   "melilla": {
-   "industry": 0.486
+   "industry": 0.504
   },
   "melitopol": {
    "industry": 0.3
   },
   "mellie_a": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true,
    "navalBase": 8,
    "airBase": 4
   },
   "melun": {
-   "industry": 1.05
+   "industry": 1.49
   },
   "memel": {
    "industry": 1.007,
@@ -6704,10 +7161,11 @@
    "owner": "LIT"
   },
   "memphis": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "mendefera": {
-   "industry": 0.399,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true
   },
   "mengzi": {
@@ -6715,39 +7173,40 @@
    "owner": "YUN"
   },
   "mereeg": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "metz": {
-   "industry": 1.05,
+   "industry": 1.49,
    "fort": 8
   },
   "meuse": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "meuse_ii": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "mezen": {
    "industry": 0.112
   },
   "miami": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "michurinsk": {
    "industry": 0.3
   },
   "middlesbrough": {
-   "industry": 0.972
+   "industry": 1.791
   },
   "mie": {
-   "industry": 0.232
+   "industry": 0.256
   },
   "mikhaylovka": {
    "industry": 0.3
   },
   "milan": {
-   "industry": 3.543,
+   "industry": 4.056,
    "victoryPoints": 5,
    "airBase": 8,
    "aa": 2
@@ -6759,29 +7218,33 @@
    "industry": 0.112
   },
   "milne_bay": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "milne_bay_ii": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "milne_bay_iii": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "milwaukee": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "mindelo": {
-   "industry": 0.067,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "mindoro_occidental": {
    "industry": 0.038
   },
   "minneapolis": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "minsk": {
    "industry": 0.112,
@@ -6803,34 +7266,38 @@
    "industry": 0.112
   },
   "mirpur_khas": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "miskolc": {
    "industry": 1.244
   },
   "misrata": {
-   "industry": 0.399,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true
   },
   "missoula": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "mitchell": {
    "industry": 0.272
   },
   "miyazaki": {
-   "industry": 1.16
+   "industry": 1.28
   },
   "mizdah": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true
   },
   "mobile": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "mogadishu": {
-   "industry": 1.064,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "mogilev": {
@@ -6843,36 +7310,40 @@
    "industry": 0.945
   },
   "mongu": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "mont_fleuri": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "montana": {
    "industry": 0.272
   },
   "montgomery": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "montpellier": {
-   "industry": 1.05
+   "industry": 1.49
   },
   "montreal": {
-   "industry": 1.966,
+   "industry": 2.052,
    "victoryPoints": 3
   },
   "monywa": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "mopipi": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "morbihan": {
-   "industry": 0.21,
+   "industry": 0.3,
    "navalBase": 4
   },
   "mordovia": {
@@ -6882,10 +7353,11 @@
    "industry": 0.104
   },
   "morioka": {
-   "industry": 1.16
+   "industry": 1.28
   },
   "moroni": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "morshansk": {
@@ -6898,36 +7370,41 @@
    "aa": 4
   },
   "moselle": {
-   "industry": 0.21,
+   "industry": 0.3,
    "fort": 8
   },
   "moshi": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "moskovskaya": {
    "industry": 0.112
   },
   "mostaganem": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "mouhili": {
-   "industry": 0.06,
+   "industry": 0.03,
+   "infra": 0.3,
    "colonial": true
   },
   "mount_isa": {
    "industry": 0.104
   },
   "moyale": {
-   "industry": 0.032,
+   "industry": 0.012,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "mozhga": {
    "industry": 0.112
   },
   "mt_hagen": {
-   "industry": 0.085,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "mtsensk": {
@@ -6937,11 +7414,12 @@
    "industry": 0.617
   },
   "mulhouse": {
-   "industry": 1.05,
+   "industry": 1.49,
    "fort": 8
   },
   "multan": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "munich": {
@@ -6951,11 +7429,11 @@
    "aa": 2
   },
   "murcia": {
-   "industry": 0.918,
+   "industry": 0.954,
    "navalBase": 6
   },
   "murmansk": {
-   "industry": 0.562,
+   "industry": 0.57,
    "victoryPoints": 3,
    "navalBase": 4
   },
@@ -6966,16 +7444,19 @@
    "industry": 0.3
   },
   "murzuq": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true,
    "fort": 2
   },
   "mwanza": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "myitkyina": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "mykolayiv": {
@@ -6985,66 +7466,76 @@
    "industry": 0.112
   },
   "n_djamena": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "naama": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "naama_ii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "naberezhnyye_chelny": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "nagano": {
-   "industry": 1.928
+   "industry": 2.136
   },
   "nagoya": {
-   "industry": 3.088,
+   "industry": 3.416,
    "victoryPoints": 5
   },
   "nagpur": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "nairobi": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "nakhodka": {
    "industry": 0.3
   },
   "nakuru": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "nampo": {
-   "industry": 0.928,
+   "industry": 0.44,
+   "infra": 0.45,
    "colonial": true
   },
   "nampula": {
-   "industry": 0.133,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "namtu": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "namur": {
-   "industry": 0.845
+   "industry": 1.121
   },
   "nanchong": {
    "industry": 0.351
   },
   "nancy": {
-   "industry": 1.05,
+   "industry": 1.49,
    "airBase": 6
   },
   "nanded": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "nanning": {
@@ -7055,13 +7546,13 @@
    "industry": 0.133
   },
   "nantes": {
-   "industry": 1.05
+   "industry": 1.49
   },
   "nanyang": {
    "industry": 0.351
   },
   "naples": {
-   "industry": 3.543,
+   "industry": 4.056,
    "victoryPoints": 3,
    "navalBase": 6,
    "airBase": 6
@@ -7070,50 +7561,58 @@
    "industry": 0.112
   },
   "nashville": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "nasir": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "nationalparken": {
-   "industry": 0.104,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true
   },
   "nationalparken_ii": {
-   "industry": 0.104,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "nationalparken_iii": {
-   "industry": 0.104,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "navarra": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "naxcivan": {
    "industry": 0.3
   },
   "naypyidaw": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "nebraska": {
    "industry": 0.272
   },
   "nekemte": {
-   "industry": 0.088,
+   "industry": 0.032,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "nelidovo": {
    "industry": 0.112
   },
   "nellore": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "nema": {
-   "industry": 0.32,
+   "industry": 0.12,
+   "infra": 0.15,
    "colonial": true
   },
   "neryungri": {
@@ -7121,46 +7620,51 @@
    "fort": 2
   },
   "nevers": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "new_ireland": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "new_orleans": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "new_south_wales": {
    "industry": 0.104
   },
   "new_york": {
-   "industry": 3.621,
+   "industry": 3.68,
    "victoryPoints": 10,
    "navalBase": 8
   },
   "newcastle": {
-   "industry": 1.62,
+   "industry": 2.988,
    "airBase": 6,
    "radar": 2
   },
   "newfoundland_and_labrador": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "ngeremlengui": {
-   "industry": 0.072,
+   "industry": 0.024,
+   "infra": 0.3,
    "colonial": true
   },
   "niamey": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "nice": {
-   "industry": 1.74,
+   "industry": 2.48,
    "fort": 5
   },
   "nicosia": {
-   "industry": 0.288,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true
   },
   "niederosterreich": {
@@ -7188,7 +7692,7 @@
    "industry": 0.34
   },
   "niigata": {
-   "industry": 1.928
+   "industry": 2.136
   },
   "ninde": {
    "industry": 0.133
@@ -7206,26 +7710,27 @@
    "industry": 0.112
   },
   "nizhenvartovsk": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "nizhny_tagil": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "nizhyn": {
    "industry": 0.3
   },
   "noginsk": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "nordland": {
-   "industry": 0.076,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "nordrhein_westfalen": {
    "industry": 0.34
   },
   "norfolk": {
-   "industry": 0.198,
+   "industry": 0.36,
    "airBase": 6
   },
   "norilsk": {
@@ -7235,90 +7740,107 @@
    "industry": 0.152
   },
   "north_bay": {
-   "industry": 0.389
+   "industry": 0.408
   },
   "north_darfur": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "north_gyeongsang": {
-   "industry": 0.072,
+   "industry": 0.024,
+   "infra": 0.15,
    "colonial": true
   },
   "north_kordufan": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "north_kordufan_ii": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "north_platte": {
    "industry": 0.272
   },
   "northern": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "northern_ii": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "northern_territory": {
    "industry": 0.104
   },
   "northern_territory_ii": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "northern_territory_iii": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "northern_territory_iv": {
    "industry": 0.104
   },
   "northern_territory_v": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "northwest_territories": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "northwest_territories_ii": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "northwest_territories_iii": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "northwest_territories_iv": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "northwest_territories_v": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "norwich": {
-   "industry": 0.513,
+   "industry": 0.954,
    "radar": 3
   },
   "notio_aigaio": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "nottingham": {
-   "industry": 1.62
+   "industry": 2.988
   },
   "nouadhibou": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "noumea": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "novgorod": {
@@ -7343,7 +7865,7 @@
    "industry": 0.3
   },
   "novorossiysk": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "novosibirsk": {
    "industry": 1.515
@@ -7355,94 +7877,112 @@
    "industry": 0.085
   },
   "nunavut": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "nunavut_ii": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "nunavut_iii": {
    "industry": 0.152
   },
   "nunavut_iv": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "nunavut_ix": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "nunavut_v": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "nunavut_vi": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "nunavut_vii": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "nunavut_viii": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "nunavut_x": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "nunavut_xi": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "nunavut_xii": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "nunavut_xiii": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "nunavut_xiv": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "nur_sultan": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "nurnberg": {
    "industry": 2.822
   },
   "nusa_tenggara_timur": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "nusaybin": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "nuuk": {
-   "industry": 0.104,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "nyala": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "oban": {
-   "industry": 0.085,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "obihiro": {
-   "industry": 0.616
+   "industry": 0.68
   },
   "obninsk": {
    "industry": 0.3
   },
   "odessa": {
-   "industry": 0.722,
+   "industry": 0.739,
    "victoryPoints": 5
   },
   "odessa_ii": {
@@ -7458,27 +7998,29 @@
    "fort": 3
   },
   "ogden": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "oise": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "oita": {
-   "industry": 1.16
+   "industry": 1.28
   },
   "okayama": {
-   "industry": 1.928
+   "industry": 2.136
   },
   "okha": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "okinawa": {
-   "industry": 0.072,
+   "industry": 0.024,
+   "infra": 0.3,
    "colonial": true
   },
   "olbia": {
-   "industry": 0.266
+   "industry": 0.304
   },
   "oldenburg": {
    "industry": 0.901,
@@ -7496,7 +8038,7 @@
    "industry": 0.112
   },
   "omaha": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "omsk": {
    "industry": 1.515
@@ -7511,15 +8053,16 @@
    "industry": 0.56
   },
   "oral": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "oran": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true,
    "navalBase": 6
   },
   "ordzhonikidze": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "orebro": {
    "industry": 0.95
@@ -7531,62 +8074,68 @@
    "industry": 0.3
   },
   "orel": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "orenburg": {
    "industry": 0.945
   },
   "orense": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "orhei": {
    "industry": 0.114
   },
   "oriental": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "oriental_ii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "oriental_iii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "oriental_iv": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "oriental_v": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "oriental_vi": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "orleans": {
-   "industry": 1.05
+   "industry": 1.49
   },
   "orne": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "orsha": {
    "industry": 0.3
   },
   "orsk": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "osaka": {
-   "industry": 3.088,
+   "industry": 3.416,
    "victoryPoints": 5
   },
   "oshawa": {
-   "industry": 0.741
+   "industry": 0.769
   },
   "oskemen": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "ostergotland": {
    "industry": 0.351
@@ -7600,88 +8149,104 @@
    "fort": 2
   },
   "ottawa": {
-   "industry": 1.966,
+   "industry": 2.052,
    "victoryPoints": 5,
    "airBase": 4
   },
   "ouagadougou": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true
   },
   "ouargla": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "ouargla_ii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "ouargla_iii": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "ouargla_iv": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true,
    "fort": 5
   },
   "ouezzane": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "oujda": {
-   "industry": 0.32,
+   "industry": 0.14,
+   "infra": 0.3,
    "colonial": true
   },
   "oxford": {
-   "industry": 0.513
+   "industry": 0.954
   },
   "padang": {
-   "industry": 0.494,
+   "industry": 0.304,
+   "infra": 0.45,
    "colonial": true
   },
   "padangsidempuan": {
-   "industry": 0.294,
+   "industry": 0.152,
+   "infra": 0.3,
    "colonial": true
   },
   "pago_pago": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "pakxe": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "palangkaraya": {
-   "industry": 0.162,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "palembang": {
-   "industry": 0.788,
+   "industry": 0.475,
+   "infra": 0.45,
    "colonial": true
   },
   "palencia": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "palermo": {
-   "industry": 2.213
+   "industry": 2.536
   },
   "palikir": {
-   "industry": 0.072,
+   "industry": 0.024,
+   "infra": 0.3,
    "colonial": true
   },
   "pallasovka": {
    "industry": 0.112
   },
   "palma": {
-   "industry": 0.918
+   "industry": 0.954
   },
   "palu": {
-   "industry": 0.494,
+   "industry": 0.304,
+   "infra": 0.45,
    "colonial": true
   },
   "pangkalpinang": {
-   "industry": 0.162,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "panzhihua": {
@@ -7689,31 +8254,38 @@
    "owner": "YUN"
   },
   "papeete": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "papua": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "papua_barat": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "papua_barat_ii": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "para_ii": {
-   "industry": 0.019,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "para_iii": {
-   "industry": 0.019,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "paramaribo": {
-   "industry": 0.294,
+   "industry": 0.152,
+   "infra": 0.3,
    "colonial": true
   },
   "pardubice": {
@@ -7722,7 +8294,7 @@
    "fort": 2
   },
   "paris": {
-   "industry": 2.8,
+   "industry": 3.97,
    "victoryPoints": 30,
    "airBase": 10,
    "aa": 3
@@ -7731,7 +8303,7 @@
    "industry": 0.104
   },
   "parma": {
-   "industry": 0.266,
+   "industry": 0.304,
    "navalBase": 8
   },
   "partizansk": {
@@ -7741,11 +8313,12 @@
    "industry": 0.901
   },
   "patna": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "pavlodar": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "pecos": {
    "industry": 0.272
@@ -7754,54 +8327,57 @@
    "industry": 0.665
   },
   "pekanbaru": {
-   "industry": 0.494,
+   "industry": 0.304,
+   "infra": 0.45,
    "colonial": true
   },
   "penza": {
    "industry": 0.112
   },
   "penzance": {
-   "industry": 0.198
+   "industry": 0.36
   },
   "perpignan": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "perth": {
-   "industry": 1.377
+   "industry": 1.415
   },
   "perugia": {
-   "industry": 0.712
+   "industry": 0.807
   },
   "pescara": {
-   "industry": 1.33
+   "industry": 1.52
   },
   "peshawar": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true,
    "airBase": 4
   },
   "peterborough": {
-   "industry": 0.513,
+   "industry": 0.954,
    "airBase": 8
   },
   "petropavlovsk": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "petropavlovsk_kamchatsky": {
    "industry": 0.3
   },
   "petrozavodsk": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "philadelphia": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "phnom_penh": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true
   },
   "phoenix": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "pierre": {
    "industry": 0.272
@@ -7829,7 +8405,7 @@
    "victoryPoints": 5
   },
   "plymouth": {
-   "industry": 0.972,
+   "industry": 1.791,
    "navalBase": 8,
    "airBase": 4
   },
@@ -7842,11 +8418,12 @@
    "industry": 0.152
   },
   "pointe_a_pitre": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "poitier": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "polatsk": {
    "industry": 0.3,
@@ -7862,62 +8439,72 @@
    "industry": 0.34
   },
   "pond_inlet": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "ponta_delgada": {
-   "industry": 0.067,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "pontianak": {
-   "industry": 0.494,
+   "industry": 0.304,
+   "infra": 0.45,
    "colonial": true
   },
   "pordenone": {
-   "industry": 0.266
+   "industry": 0.304
   },
   "port_blair": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "port_burwell": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "port_louis": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "port_moresby": {
-   "industry": 0.152,
+   "industry": 0.067,
+   "infra": 0.3,
    "colonial": true
   },
   "port_sudan": {
-   "industry": 0.288,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true
   },
   "port_vila": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "portland": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "porto_novo": {
-   "industry": 0.028,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "portsmouth": {
-   "industry": 0.972,
+   "industry": 1.791,
    "navalBase": 10,
    "aa": 3,
    "radar": 2
   },
   "potenza": {
-   "industry": 0.712
+   "industry": 0.807
   },
   "powys": {
-   "industry": 0.198
+   "industry": 0.36
   },
   "poznan": {
    "industry": 1.254
@@ -7944,13 +8531,13 @@
    "industry": 0.112
   },
   "prince_george": {
-   "industry": 0.389
+   "industry": 0.408
   },
   "provideniya": {
    "industry": 0.112
   },
   "pskov": {
-   "industry": 0.562,
+   "industry": 0.57,
    "fort": 3
   },
   "pskov_ii": {
@@ -7971,11 +8558,13 @@
    "industry": 0.114
   },
   "puerto_williams": {
-   "industry": 0.048,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "pune": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "put_lenina": {
@@ -7985,22 +8574,26 @@
    "industry": 0.3
   },
   "qaanaaq": {
-   "industry": 0.104,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "qaraghandy": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "qasigiannguit": {
-   "industry": 0.104,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "qasserine": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "qeqertasuaq": {
-   "industry": 0.104,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "qinghai": {
@@ -8015,7 +8608,8 @@
    "owner": "GXC"
   },
   "quang_ngai": {
-   "industry": 0.32,
+   "industry": 0.14,
+   "infra": 0.3,
    "colonial": true
   },
   "quanzhou": {
@@ -8028,11 +8622,13 @@
    "industry": 0.152
   },
   "quebec_iii": {
-   "industry": 0.048,
+   "industry": 0.009,
+   "infra": 0.15,
    "colonial": true
   },
   "quebec_iv": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "queensland": {
@@ -8042,15 +8638,18 @@
    "industry": 0.104
   },
   "queensland_iii": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "quetta": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "qui_nhon": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "quilpie": {
@@ -8066,74 +8665,86 @@
    "industry": 0.133
   },
   "qyzylorda": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "raba": {
-   "industry": 0.162,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "rajasthan": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "rajkot": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "rajshahi": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "raleigh": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "rampur": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "ranchi": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "rangoon": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true,
    "victoryPoints": 3
   },
   "rangpur": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "rankin_inlet": {
    "industry": 0.152
   },
   "rapid_city": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "rason": {
-   "industry": 0.616
+   "industry": 0.68
   },
   "rawalpindi": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "red_sea": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "red_sea_ii": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "regensburg": {
    "industry": 0.901
   },
   "reggane": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "regina": {
-   "industry": 0.389
+   "industry": 0.408
   },
   "reichenberg": {
    "industry": 1.113,
@@ -8141,42 +8752,47 @@
    "fort": 2
   },
   "reims": {
-   "industry": 0.56,
+   "industry": 0.79,
    "airBase": 8
   },
   "relizane": {
-   "industry": 0.06,
+   "industry": 0.03,
+   "infra": 0.3,
    "colonial": true
   },
   "rennes": {
-   "industry": 1.05
+   "industry": 1.49
   },
   "reno": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "resita": {
    "industry": 0.294
   },
   "resolute": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "rheinland_pfalz": {
    "industry": 0.34
   },
   "riau": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "ribeira_brava": {
-   "industry": 0.028,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "richmond": {
    "industry": 0.104
   },
   "rif_dimashq": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "riverton": {
@@ -8186,13 +8802,14 @@
    "industry": 0.152
   },
   "rochester": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "rockhampton": {
-   "industry": 0.275
+   "industry": 0.285
   },
   "rodos": {
-   "industry": 0.209,
+   "industry": 0.085,
+   "infra": 0.3,
    "colonial": true
   },
   "roebourne": {
@@ -8202,13 +8819,14 @@
    "industry": 0.104
   },
   "rome": {
-   "industry": 3.543,
+   "industry": 4.056,
    "victoryPoints": 20,
    "airBase": 10,
    "aa": 2
   },
   "roseau": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "rosenheim": {
@@ -8242,13 +8860,14 @@
    "industry": 0.272
   },
   "rouen": {
-   "industry": 1.74
+   "industry": 2.48
   },
   "rowne": {
    "industry": 0.75
   },
   "rusanovo": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "rustavi": {
@@ -8273,7 +8892,8 @@
    "industry": 2.822
   },
   "sabha": {
-   "industry": 0.209,
+   "industry": 0.076,
+   "infra": 0.15,
    "colonial": true,
    "fort": 2
   },
@@ -8290,58 +8910,68 @@
    "industry": 0.112
   },
   "saidu": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "saigon": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true,
    "victoryPoints": 3,
    "navalBase": 4
   },
   "saint_etienne": {
-   "industry": 1.05
+   "industry": 1.49
   },
   "saint_helena": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "saint_john_s": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "sakha_yakutia": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "sakha_yakutia_ii": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "sakhalin": {
-   "industry": 0.232
+   "industry": 0.256
   },
   "sakhalin_ii": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "sakhalin_iii": {
-   "industry": 0.072,
+   "industry": 0.024,
+   "infra": 0.3,
    "colonial": true
   },
   "sakhalin_iv": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "sal": {
-   "industry": 0.028,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "salamanca": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "salamanca_ii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "salekhard": {
    "industry": 0.112
@@ -8350,14 +8980,15 @@
    "industry": 0.272
   },
   "salisbury": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "salsk": {
    "industry": 0.3
   },
   "salt_lake_city": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "salzburg": {
    "industry": 0.28,
@@ -8368,77 +8999,88 @@
    "owner": "AUS"
   },
   "samarinda": {
-   "industry": 0.494,
+   "industry": 0.304,
+   "infra": 0.45,
    "colonial": true
   },
   "sambalpur": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "san_angelo": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "san_antonio": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "san_francisco": {
-   "industry": 3.621,
+   "industry": 3.68,
    "victoryPoints": 5,
    "navalBase": 8
   },
   "san_juan": {
-   "industry": 1.088,
+   "industry": 0.399,
+   "infra": 0.45,
    "colonial": true
   },
   "san_sebastian": {
-   "industry": 0.918
+   "industry": 0.954
   },
   "sand_point": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "sandspit": {
-   "industry": 0.048,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "sangar": {
    "industry": 0.112
   },
   "santa_catarina": {
-   "industry": 0.028,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "santa_cruz": {
-   "industry": 0.057,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "santa_cruz_de_tenerife": {
-   "industry": 0.27,
+   "industry": 0.126,
+   "infra": 0.3,
    "colonial": true
   },
   "santa_fe": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "santo_antonio": {
-   "industry": 0.028,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "sao_filipe": {
-   "industry": 0.028,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "sao_tome": {
-   "industry": 0.067,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "saone_et_loire": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "sapporo": {
-   "industry": 3.088
+   "industry": 3.416
   },
   "saransk": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "saratov": {
    "industry": 0.112
@@ -8447,7 +9089,7 @@
    "industry": 0.112
   },
   "saskatoon": {
-   "industry": 0.389
+   "industry": 0.408
   },
   "saskylakh": {
    "industry": 0.112
@@ -8456,34 +9098,35 @@
    "industry": 0.112
   },
   "sassari": {
-   "industry": 0.712
+   "industry": 0.807
   },
   "sault_ste_marie": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "savannah": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "savoie": {
-   "industry": 0.21,
+   "industry": 0.3,
    "fort": 5
   },
   "schefferville": {
    "industry": 0.152
   },
   "seattle": {
-   "industry": 3.621,
+   "industry": 3.68,
    "navalBase": 8
   },
   "sefra": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "segezha": {
    "industry": 0.112
   },
   "sendai": {
-   "industry": 3.088
+   "industry": 3.416
   },
   "sept_iles": {
    "industry": 0.152
@@ -8498,18 +9141,20 @@
    "industry": 0.3
   },
   "setif": {
-   "industry": 0.32,
+   "industry": 0.14,
+   "infra": 0.3,
    "colonial": true
   },
   "sevastopol": {
-   "industry": 0.562,
+   "industry": 0.57,
    "victoryPoints": 5,
    "navalBase": 8,
    "airBase": 4,
    "fort": 3
   },
   "severo_kurilsk": {
-   "industry": 0.072,
+   "industry": 0.024,
+   "infra": 0.3,
    "colonial": true
   },
   "severobaykalsk": {
@@ -8519,10 +9164,11 @@
    "industry": 0.3
   },
   "seville": {
-   "industry": 2.466
+   "industry": 2.52
   },
   "sfax": {
-   "industry": 0.32,
+   "industry": 0.14,
+   "infra": 0.3,
    "colonial": true
   },
   "shaanxi": {
@@ -8538,14 +9184,16 @@
    "industry": 0.028
   },
   "shakhty": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "shalaurova": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "shan": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "shangrao": {
@@ -8573,18 +9221,19 @@
    "industry": 0.112
   },
   "shendi": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "shenyeng": {
    "industry": 0.617
   },
   "shiga": {
-   "industry": 0.232,
+   "industry": 0.256,
    "navalBase": 8
   },
   "shimonoseki": {
-   "industry": 1.16
+   "industry": 1.28
   },
   "shishou": {
    "industry": 0.133
@@ -8593,21 +9242,22 @@
    "industry": 0.218
   },
   "shizuoka": {
-   "industry": 1.928
+   "industry": 2.136
   },
   "shkoder": {
-   "industry": 0.225,
+   "industry": 0.255,
    "owner": "ALB"
   },
   "sholapur": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "shostka": {
    "industry": 0.3
   },
   "shreveport": {
-   "industry": 1.36,
+   "industry": 1.377,
    "airBase": 6
   },
   "shuangyashan": {
@@ -8617,7 +9267,7 @@
    "industry": 0.3
   },
   "shymkent": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "sibiu": {
    "industry": 0.294
@@ -8635,14 +9285,16 @@
    "industry": 0.028
   },
   "sidi_bel_abbes": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "siena": {
-   "industry": 0.712
+   "industry": 0.807
   },
   "siliguri": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "simao": {
@@ -8650,7 +9302,8 @@
    "owner": "YUN"
   },
   "singapore": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true,
    "victoryPoints": 10,
    "navalBase": 10,
@@ -8658,21 +9311,24 @@
    "fort": 2
   },
   "sinuiju": {
-   "industry": 0.344,
+   "industry": 0.136,
+   "infra": 0.3,
    "colonial": true
   },
   "sioux_falls": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "siping": {
    "industry": 0.389
   },
   "sittwe": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "skagway": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "slantsy": {
@@ -8699,42 +9355,48 @@
    "industry": 0.112
   },
   "sochi": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "sokol": {
    "industry": 0.112
   },
   "somali": {
-   "industry": 0.032,
+   "industry": 0.012,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "somali_ii": {
-   "industry": 0.032,
+   "industry": 0.012,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "somali_iii": {
-   "industry": 0.032,
+   "industry": 0.012,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "somerset": {
-   "industry": 0.198
+   "industry": 0.36
   },
   "songyuan": {
    "industry": 0.228
   },
   "soria": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "sorong": {
-   "industry": 0.162,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "souk_ahras": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "souss_massa_draa": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "south_australia": {
@@ -8744,63 +9406,69 @@
    "industry": 0.104
   },
   "south_australia_iii": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "south_dakota": {
    "industry": 0.272
   },
   "south_gyeongsang": {
-   "industry": 0.072,
+   "industry": 0.024,
+   "infra": 0.3,
    "colonial": true
   },
   "southampton": {
-   "industry": 0.972
+   "industry": 1.791
   },
   "southaven": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "southend_on_sea": {
-   "industry": 1.62,
+   "industry": 2.988,
    "navalBase": 6,
    "radar": 3
   },
   "southern_nations_nationalities_and_peoples": {
-   "industry": 0.032,
+   "industry": 0.012,
+   "infra": 0.15,
    "owner": "ETH"
   },
   "spokane": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "springfield": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "srednekolymsk": {
    "industry": 0.112
   },
   "srinagar": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "st_augustin": {
    "industry": 0.152
   },
   "st_brieuc": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "st_cloud": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "st_denis": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true
   },
   "st_john_s": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "st_louis": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "stalingrad": {
    "industry": 0.945,
@@ -8813,20 +9481,21 @@
    "industry": 0.75
   },
   "stanley": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "staraya_russa": {
    "industry": 0.112
   },
   "starsy_oskol": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "stavropol": {
    "industry": 0.112
   },
   "stavropol_2": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "steiermark": {
    "industry": 0.28,
@@ -8837,7 +9506,7 @@
    "owner": "AUS"
   },
   "sterlitamak": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "stettin": {
    "industry": 1.692
@@ -8848,7 +9517,7 @@
    "airBase": 4
   },
   "stoke": {
-   "industry": 0.972
+   "industry": 1.791
   },
   "stony_rapids": {
    "industry": 0.152
@@ -8857,7 +9526,7 @@
    "industry": 0.901
   },
   "strasbourg": {
-   "industry": 1.05,
+   "industry": 1.49,
    "fort": 8
   },
   "stredocesky": {
@@ -8882,37 +9551,44 @@
    "industry": 0.114
   },
   "sudbury": {
-   "industry": 0.389
+   "industry": 0.408
   },
   "sukhumi": {
    "industry": 0.3
   },
   "sukkur": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "sulawesi_tengah": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "sulawesi_tenggara": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "sulu": {
    "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "sumatera_barat": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "sumatera_utara": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "sumenep": {
-   "industry": 0.162,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "sumy": {
@@ -8925,23 +9601,27 @@
    "industry": 0.272
   },
   "surabaya": {
-   "industry": 0.788,
+   "industry": 0.475,
+   "infra": 0.45,
    "colonial": true,
    "navalBase": 6
   },
   "surgut": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "surt": {
-   "industry": 0.209,
+   "industry": 0.085,
+   "infra": 0.3,
    "colonial": true
   },
   "svalbard": {
-   "industry": 0.076,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "svalbard_ii": {
-   "industry": 0.076,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "sverdlovsk": {
@@ -8956,15 +9636,15 @@
    "industry": 0.152
   },
   "sydney": {
-   "industry": 1.377,
+   "industry": 1.415,
    "victoryPoints": 3,
    "navalBase": 6
   },
   "syktyvkar": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "syracuse": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "szeged": {
    "industry": 0.665
@@ -8982,33 +9662,38 @@
    "industry": 0.209
   },
   "tadla_azilal": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "tadmur": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "tafea": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "taganrog": {
-   "industry": 0.562,
+   "industry": 0.57,
    "airBase": 4
   },
   "taihoku": {
-   "industry": 0.928,
+   "industry": 0.44,
+   "infra": 0.45,
    "colonial": true
   },
   "taldyqorghan": {
    "industry": 0.3
   },
   "tallahassee": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "tamanrasset": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true,
    "fort": 5
   },
@@ -9019,66 +9704,75 @@
    "industry": 0.112
   },
   "tampa": {
-   "industry": 3.621
+   "industry": 3.68
   },
   "tangier": {
-   "industry": 1.548,
+   "industry": 1.584,
    "navalBase": 6
   },
   "tanjung_pandan": {
-   "industry": 0.162,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "taoudenni": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "tarakan": {
-   "industry": 0.162,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "taranto": {
-   "industry": 1.33,
+   "industry": 1.52,
    "navalBase": 10,
    "aa": 2
   },
   "tarbes": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "tarnopol": {
    "industry": 0.75
   },
   "tarragona": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "tashkent": {
    "industry": 1.515
   },
   "taunggyi": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "tawi_tawi": {
    "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "taza": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "tebessa": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "telukbutun": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "tennant_creek": {
    "industry": 0.104
   },
   "ternate": {
-   "industry": 0.162,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "ternopil": {
@@ -9088,33 +9782,36 @@
    "industry": 0.152
   },
   "teruel": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "thargomindah": {
    "industry": 0.104
   },
   "the_hague": {
-   "industry": 2.622
+   "industry": 4.37
   },
   "thompson": {
    "industry": 0.152
   },
   "thunder_bay": {
-   "industry": 0.389
+   "industry": 0.408
   },
   "tianshui": {
    "industry": 0.351
   },
   "tiarat": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "tiaret": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "tidjikdja": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "tiflis": {
@@ -9131,11 +9828,13 @@
    "industry": 0.112
   },
   "timbuktu": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "timimoun": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "timisoara": {
@@ -9145,7 +9844,7 @@
    "industry": 0.152
   },
   "tirana": {
-   "industry": 0.699,
+   "industry": 0.801,
    "owner": "ALB",
    "victoryPoints": 3
   },
@@ -9153,7 +9852,8 @@
    "industry": 0.294
   },
   "tiris_zemmour": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "tirol": {
@@ -9161,42 +9861,46 @@
    "owner": "AUS"
   },
   "tiruchirappalli": {
-   "industry": 0.486,
+   "industry": 0.324,
+   "infra": 0.45,
    "colonial": true
   },
   "tmassa": {
-   "industry": 0.076,
+   "industry": 0.028,
+   "infra": 0.15,
    "colonial": true
   },
   "tokar": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "tokushima": {
-   "industry": 1.16
+   "industry": 1.28
   },
   "tokyo": {
-   "industry": 3.088,
+   "industry": 3.416,
    "victoryPoints": 30,
    "navalBase": 10,
    "airBase": 10,
    "aa": 2
   },
   "toledo": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "toledo_ii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "toledo_iii": {
-   "industry": 0.18,
+   "industry": 0.198,
    "airBase": 4
   },
   "tomsk": {
    "industry": 0.945
   },
   "tongatapu": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "tongchuan": {
@@ -9209,38 +9913,41 @@
    "industry": 0.067
   },
   "topeka": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "toronto": {
-   "industry": 1.966,
+   "industry": 2.052,
    "victoryPoints": 3
   },
   "torshavn": {
-   "industry": 0.104,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "torzhok": {
    "industry": 0.112
   },
   "tottori": {
-   "industry": 0.616
+   "industry": 0.68
   },
   "touggourt": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "toulouse": {
-   "industry": 1.74
+   "industry": 2.48
   },
   "tours": {
-   "industry": 1.05,
+   "industry": 1.49,
    "airBase": 4
   },
   "townsville": {
-   "industry": 0.275
+   "industry": 0.285
   },
   "tozeur": {
-   "industry": 0.06,
+   "industry": 0.02,
+   "infra": 0.15,
    "colonial": true
   },
   "transcarpathia": {
@@ -9251,10 +9958,10 @@
    "industry": 0.272
   },
   "trento": {
-   "industry": 0.712
+   "industry": 0.807
   },
   "trieste": {
-   "industry": 1.33,
+   "industry": 1.52,
    "navalBase": 6,
    "fort": 2
   },
@@ -9262,48 +9969,54 @@
    "industry": 0.272
   },
   "tripoli": {
-   "industry": 1.064,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true,
    "navalBase": 4,
    "airBase": 4
   },
   "troms": {
-   "industry": 0.076,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "troyes": {
-   "industry": 0.56
+   "industry": 0.79
   },
   "tshabong": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "tskhinvali": {
    "industry": 0.112
   },
   "tuamotu_gambier": {
-   "industry": 0.06,
+   "industry": 0.03,
+   "infra": 0.3,
    "colonial": true
   },
   "tubruq": {
-   "industry": 0.399,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true,
    "navalBase": 4
   },
   "tucson": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "tula": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "tulcea": {
    "industry": 0.294
   },
   "tulsa": {
-   "industry": 2.261
+   "industry": 2.295
   },
   "tunis": {
-   "industry": 0.84,
+   "industry": 0.45,
+   "infra": 0.45,
    "colonial": true,
    "navalBase": 6,
    "airBase": 2
@@ -9312,17 +10025,18 @@
    "industry": 0.112
   },
   "turbat": {
-   "industry": 0.153,
+   "industry": 0.09,
+   "infra": 0.3,
    "colonial": true
   },
   "turin": {
-   "industry": 3.543,
+   "industry": 4.056,
    "victoryPoints": 5,
    "airBase": 6,
    "fort": 2
   },
   "turkmenabat": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "tver": {
    "industry": 0.112
@@ -9337,11 +10051,12 @@
    "industry": 0.112
   },
   "udaipur": {
-   "industry": 0.288,
+   "industry": 0.135,
+   "infra": 0.15,
    "colonial": true
   },
   "udine": {
-   "industry": 0.712,
+   "industry": 0.807,
    "fort": 2
   },
   "ufa": {
@@ -9371,10 +10086,11 @@
    "fort": 1
   },
   "urbana": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "ushuaia": {
-   "industry": 0.123,
+   "industry": 0.057,
+   "infra": 0.3,
    "colonial": true
   },
   "usinsk": {
@@ -9390,41 +10106,45 @@
    "industry": 0.152
   },
   "utqiagvik": {
-   "industry": 0.085,
+   "industry": 0.025,
+   "infra": 0.3,
    "colonial": true
   },
   "utrecht": {
-   "industry": 1.643,
+   "industry": 2.727,
    "airBase": 4
   },
   "utsunomiya": {
-   "industry": 1.928
+   "industry": 2.136
   },
   "val_d_or": {
    "industry": 0.152
   },
   "valencia_ii": {
-   "industry": 0.18
+   "industry": 0.198
   },
   "valladolid": {
-   "industry": 0.918
+   "industry": 0.954
   },
   "valparaiso": {
-   "industry": 0.048,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "vancouver": {
-   "industry": 1.966
+   "industry": 2.052
   },
   "varanasi": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "varmland": {
    "industry": 0.351
   },
   "varnek": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "vaslui": {
@@ -9440,7 +10160,7 @@
    "industry": 0.95
   },
   "velikiy_novgorod": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "velikiye_luki": {
    "industry": 0.3
@@ -9449,10 +10169,10 @@
    "industry": 0.112
   },
   "venice": {
-   "industry": 1.33
+   "industry": 1.52
   },
   "verbano_cusio_ossola": {
-   "industry": 0.266
+   "industry": 0.304
   },
   "vernal": {
    "industry": 0.272
@@ -9461,18 +10181,19 @@
    "industry": 0.272
   },
   "verona": {
-   "industry": 1.33
+   "industry": 1.52
   },
   "vibo_valentia": {
-   "industry": 0.266,
+   "industry": 0.304,
    "navalBase": 4,
    "airBase": 4
   },
   "vichy": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "victoria": {
-   "industry": 0.218,
+   "industry": 0.085,
+   "infra": 0.3,
    "colonial": true,
    "navalBase": 4
   },
@@ -9484,36 +10205,41 @@
    "owner": "AUS"
   },
   "vientiane": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "viet_tri": {
-   "industry": 0.32,
+   "industry": 0.14,
+   "infra": 0.3,
    "colonial": true
   },
   "vigo": {
-   "industry": 0.918
+   "industry": 0.954
   },
   "vilyuysk": {
    "industry": 0.112
   },
   "vinh": {
-   "industry": 0.52,
+   "industry": 0.28,
+   "infra": 0.45,
    "colonial": true
   },
   "vinnytsya": {
-   "industry": 0.562,
+   "industry": 0.57,
    "fort": 3
   },
   "viqueque": {
-   "industry": 0.028,
+   "industry": 0.019,
+   "infra": 0.3,
    "colonial": true
   },
   "visby": {
    "industry": 0.351
   },
   "vishakhapatnam": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "vitebsk": {
@@ -9527,10 +10253,10 @@
    "industry": 0.112
   },
   "vitoria_2": {
-   "industry": 0.918
+   "industry": 0.954
   },
   "vitsyebsk": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "vladimir": {
    "industry": 0.112
@@ -9545,7 +10271,7 @@
    "fort": 2
   },
   "vlore": {
-   "industry": 0.225,
+   "industry": 0.255,
    "owner": "ALB"
   },
   "volgodonsk": {
@@ -9627,7 +10353,7 @@
    "industry": 0.112
   },
   "voroshilovgrad": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "voznesensk": {
    "industry": 0.112
@@ -9642,7 +10368,8 @@
    "industry": 0.3
   },
   "wadi_halfa": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "wafangdian": {
@@ -9650,23 +10377,27 @@
    "navalBase": 6
   },
   "wailuku": {
-   "industry": 0.221,
+   "industry": 0.068,
+   "infra": 0.3,
    "colonial": true
   },
   "waingapu": {
-   "industry": 0.057,
+   "industry": 0.028,
+   "infra": 0.3,
    "colonial": true
   },
   "waitangi": {
-   "industry": 0.085,
+   "industry": 0.038,
+   "infra": 0.3,
    "colonial": true
   },
   "wajir": {
-   "industry": 0.054,
+   "industry": 0.027,
+   "infra": 0.15,
    "colonial": true
   },
   "wakayama": {
-   "industry": 1.16
+   "industry": 1.28
   },
   "walla_walla": {
    "industry": 0.272
@@ -9678,7 +10409,8 @@
    "industry": 0.351
   },
   "warangal": {
-   "industry": 0.774,
+   "industry": 0.522,
+   "infra": 0.45,
    "colonial": true
   },
   "warszawa": {
@@ -9688,24 +10420,25 @@
    "aa": 2
   },
   "warwickshire": {
-   "industry": 0.198,
+   "industry": 0.36,
    "aa": 2
   },
   "washington_d_c": {
-   "industry": 3.621,
+   "industry": 3.68,
    "victoryPoints": 30,
    "navalBase": 10,
    "airBase": 8
   },
   "waterloo": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "wau": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "wausau": {
-   "industry": 0.722
+   "industry": 0.739
   },
   "weipa": {
    "industry": 0.104
@@ -9729,14 +10462,16 @@
    "industry": 0.34
   },
   "western": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true
   },
   "western_australia": {
    "industry": 0.104
   },
   "western_cape": {
-   "industry": 0.028,
+   "industry": 0.009,
+   "infra": 0.3,
    "colonial": true
   },
   "whitehorse": {
@@ -9746,26 +10481,28 @@
    "industry": 0.104
   },
   "wichita": {
-   "industry": 1.36
+   "industry": 1.377
   },
   "wiesbaden": {
    "industry": 2.822
   },
   "willemstad": {
-   "industry": 0.162,
+   "industry": 0.076,
+   "infra": 0.3,
    "colonial": true
   },
   "wilno": {
    "industry": 1.254
   },
   "wiltshire": {
-   "industry": 0.198
+   "industry": 0.36
   },
   "winnipeg": {
-   "industry": 1.226
+   "industry": 1.282
   },
   "wonsan": {
-   "industry": 0.344,
+   "industry": 0.136,
+   "infra": 0.3,
    "colonial": true
   },
   "wuhai": {
@@ -9801,10 +10538,11 @@
    "industry": 0.218
   },
   "yakutsk": {
-   "industry": 0.562
+   "industry": 0.57
   },
   "yamal_nenets": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "yanji": {
@@ -9829,7 +10567,8 @@
    "industry": 0.152
   },
   "yen_bai": {
-   "industry": 0.17,
+   "industry": 0.06,
+   "infra": 0.15,
    "colonial": true
   },
   "yerevan": {
@@ -9856,10 +10595,11 @@
    "industry": 0.351
   },
   "yonne": {
-   "industry": 0.21
+   "industry": 0.3
   },
   "yuen_long": {
-   "industry": 0.054,
+   "industry": 0.036,
+   "infra": 0.3,
    "colonial": true,
    "navalBase": 6
   },
@@ -9879,21 +10619,24 @@
    "owner": "YUN"
   },
   "yuzhno_sakhalinsk": {
-   "industry": 0.184,
+   "industry": 0.072,
+   "infra": 0.3,
    "colonial": true
   },
   "zanzibar": {
-   "industry": 0.288,
+   "industry": 0.162,
+   "infra": 0.3,
    "colonial": true
   },
   "zaporozhye": {
    "industry": 0.945
   },
   "zaragoza": {
-   "industry": 1.548
+   "industry": 1.584
   },
   "zarzis": {
-   "industry": 0.17,
+   "industry": 0.08,
+   "infra": 0.3,
    "colonial": true,
    "fort": 5
   },
@@ -9901,7 +10644,8 @@
    "industry": 0.112
   },
   "zemlya_bunge": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "zhangye": {
@@ -9939,7 +10683,8 @@
    "industry": 0.067
   },
   "zhob": {
-   "industry": 0.153,
+   "industry": 0.072,
+   "infra": 0.15,
    "colonial": true
   },
   "zhuanghe": {
@@ -9959,7 +10704,8 @@
    "industry": 0.3
   },
   "zinder": {
-   "industry": 0.32,
+   "industry": 0.12,
+   "infra": 0.15,
    "colonial": true
   },
   "zixing": {
@@ -9973,12 +10719,14 @@
    "industry": 0.218
   },
   "zuwara": {
-   "industry": 0.209,
+   "industry": 0.085,
+   "infra": 0.3,
    "colonial": true,
    "fort": 2
   },
   "zvezdnyj": {
-   "industry": 0.038,
+   "industry": 0.015,
+   "infra": 0.3,
    "colonial": true
   },
   "zyryanka": {
@@ -10300,13 +11048,13 @@
    "industry": 0.104
   },
   "braganca": {
-   "industry": 0.085
+   "industry": 0.114
   },
   "brasilia": {
    "industry": 0.731
   },
   "buenos_aires": {
-   "industry": 2.109,
+   "industry": 2.119,
    "victoryPoints": 5
   },
   "bur_said": {
@@ -10351,7 +11099,7 @@
    "industry": 0.085
   },
   "castelo_branco": {
-   "industry": 0.085
+   "industry": 0.114
   },
   "chabahar": {
    "industry": 0.067
@@ -10372,13 +11120,13 @@
    "industry": 0.418
   },
   "ciudad_juarez": {
-   "industry": 0.836
+   "industry": 0.845
   },
   "concepcion": {
-   "industry": 1.282
+   "industry": 1.368
   },
   "cordoba": {
-   "industry": 2.109
+   "industry": 2.119
   },
   "corum": {
    "industry": 0.048
@@ -10477,7 +11225,7 @@
    "industry": 0.048
   },
   "evora": {
-   "industry": 0.237
+   "industry": 0.304
   },
   "farah": {
    "industry": 0.067
@@ -10513,10 +11261,10 @@
    "industry": 0.133
   },
   "guadalajara": {
-   "industry": 0.836
+   "industry": 0.845
   },
   "guarda": {
-   "industry": 0.085
+   "industry": 0.114
   },
   "ha_il": {
    "industry": 0.009
@@ -10707,7 +11455,7 @@
    "victoryPoints": 5
   },
   "lisbon": {
-   "industry": 1.168,
+   "industry": 1.51,
    "victoryPoints": 5,
    "navalBase": 4,
    "airBase": 2
@@ -10740,7 +11488,7 @@
    "industry": 0.731
   },
   "manila": {
-   "industry": 0.551,
+   "industry": 0.57,
    "victoryPoints": 10,
    "navalBase": 6,
    "airBase": 4
@@ -10785,11 +11533,11 @@
    "industry": 0.048
   },
   "mexico_city": {
-   "industry": 0.836,
+   "industry": 0.845,
    "victoryPoints": 5
   },
   "monterrey": {
-   "industry": 0.836
+   "industry": 0.845
   },
   "mostar": {
    "industry": 0.266
@@ -10804,7 +11552,7 @@
    "industry": 0.123
   },
   "naga": {
-   "industry": 0.342
+   "industry": 0.351
   },
   "najaf": {
    "industry": 0.209
@@ -10895,10 +11643,10 @@
    "industry": 1.092
   },
   "portimao": {
-   "industry": 0.237
+   "industry": 0.304
   },
   "porto": {
-   "industry": 1.168
+   "industry": 1.51
   },
   "porto_alegre": {
    "industry": 0.731
@@ -10907,7 +11655,7 @@
    "industry": 0.275
   },
   "presidencia_roque_saenz_pena": {
-   "industry": 0.418
+   "industry": 0.427
   },
   "prijedor": {
    "industry": 0.266
@@ -10946,7 +11694,7 @@
    "industry": 0.788
   },
   "rio_gallegos": {
-   "industry": 0.418
+   "industry": 0.427
   },
   "riyadh": {
    "industry": 0.171,
@@ -11013,7 +11761,7 @@
    "industry": 0.275
   },
   "santiago": {
-   "industry": 2.052,
+   "industry": 2.185,
    "victoryPoints": 5,
    "navalBase": 4
   },
@@ -11114,19 +11862,19 @@
    "industry": 0.408
   },
   "tijuana": {
-   "industry": 0.836
+   "industry": 0.845
   },
   "tokat": {
    "industry": 0.048
   },
   "torreon": {
-   "industry": 0.836
+   "industry": 0.845
   },
   "trabzon": {
    "industry": 0.399
   },
   "trelew": {
-   "industry": 0.418
+   "industry": 0.427
   },
   "trindade": {
    "industry": 0.142

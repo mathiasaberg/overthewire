@@ -563,7 +563,7 @@ IC_TARGET = {
     "EGY": 6, "POR": 6, "SIA": 4, "CHL": 4, "IRQ": 3, "VEN": 3, "COL": 3, "PHI": 3, "PRU": 3, "SAU": 2,
     "CUB": 2, "AFG": 1,
 }
-COLONIAL_WEIGHT = 0.3
+COLONIAL_WEIGHT = 0.15
 
 # Befolkning 1939 i tusental (Wikipedia, "List of countries by population in 1939"; uppskattning
 # där landet saknas i listan). För imperier delas siffran i kärnland och kolonier; listans
@@ -994,6 +994,28 @@ def mark_colonies(scen, provs):
         del setup[pid]
 
 
+# Infrastruktur i kolonierna: inte moderlandets (förr fick hela Brittiska Afrika Storbritanniens
+# 0,8). Låg i inlandet, något bättre vid kusten (hamnar, kustbanor) och i storstäderna.
+COLONIAL_INFRA = 0.15
+COLONIAL_COAST_INFRA = 0.3
+COLONIAL_CITY_INFRA = 0.45
+COLONIAL_CITY_POP = 500_000
+
+
+def colonial_infra(scen, provs):
+    setup = scen["provinces"]
+    for p in provs:
+        entry = setup.get(p["id"])
+        if not entry or not entry.get("colonial"):
+            continue
+        if p.get("cityPop", 0) >= COLONIAL_CITY_POP:
+            entry["infra"] = COLONIAL_CITY_INFRA
+        elif p.get("coastal"):
+            entry["infra"] = COLONIAL_COAST_INFRA
+        else:
+            entry["infra"] = COLONIAL_INFRA
+
+
 def calibrate_industry(scen, provs, controller):
     setup = scen["provinces"]
     nations = {n["tag"]: n for n in scen["nations"]}
@@ -1094,6 +1116,7 @@ def main():
             u["brigade"] = "artillery"
 
     mark_colonies(scen, provs)
+    colonial_infra(scen, provs)
     calibrate_industry(scen, provs, controller)
     for pid in YANGTZE_PORTS:
         scen["provinces"].setdefault(pid, {})["port"] = True
