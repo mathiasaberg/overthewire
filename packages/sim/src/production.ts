@@ -55,6 +55,19 @@ import type { SimEvent } from "./tick.js";
 
 /** Andel av en ockuperad provins IC som ockupanten får. */
 export const OCCUPIED_IC_SHARE = 0.3;
+/**
+ * Andel av IC i en provins som nationen äger men som är någon annans kärnland (erövrad och
+ * annekterad, t.ex. Polen och Frankrike efter kapitulationen). Förr gav sådan mark full IC, och
+ * Tysklands industri växte med 60 % till 1941; historiskt växte BNP med 14 % 1939–44
+ * (plan/design-krigsekonomi.md).
+ */
+export const ANNEXED_IC_SHARE = 0.5;
+
+/** Andel av provinsens IC som kontrollanten får (egen mark, annekterad mark, ockuperad mark). */
+function controlShare(p: { owner: NationTag; controller: NationTag; core?: NationTag }): number {
+  if (p.owner !== p.controller) return OCCUPIED_IC_SHARE;
+  return p.core !== undefined && p.core !== p.owner ? ANNEXED_IC_SHARE : 1;
+}
 /** Standardmål för förnödenhetslagret, i dagars förbrukning. */
 export const DEFAULT_SUPPLY_DAYS = 30;
 /** Valbara lagermål (dagar). */
@@ -121,9 +134,9 @@ export function industryOf(state: GameState, tag: NationTag): { total: number; o
   let owned = 0, occupied = 0;
   for (const p of Object.values(state.provinces)) {
     if (p.controller !== tag) continue;
-    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0)) * provinceOutputFactor(p);
+    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0)) * provinceOutputFactor(p) * controlShare(p);
     if (p.owner === tag) owned += ic;
-    else occupied += ic * OCCUPIED_IC_SHARE;
+    else occupied += ic;
   }
   return { total: owned + occupied, owned, occupied };
 }
@@ -134,9 +147,9 @@ export function industryAll(state: GameState): Map<NationTag, number> {
   const occupied = new Map<NationTag, number>();
   for (const id of Object.keys(state.provinces).sort()) {
     const p = state.provinces[id]!;
-    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0)) * provinceOutputFactor(p);
+    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0)) * provinceOutputFactor(p) * controlShare(p);
     if (p.owner === p.controller) owned.set(p.controller, (owned.get(p.controller) ?? 0) + ic);
-    else occupied.set(p.controller, (occupied.get(p.controller) ?? 0) + ic * OCCUPIED_IC_SHARE);
+    else occupied.set(p.controller, (occupied.get(p.controller) ?? 0) + ic);
   }
   const total = new Map<NationTag, number>();
   for (const t of new Set([...owned.keys(), ...occupied.keys()])) total.set(t, (owned.get(t) ?? 0) + (occupied.get(t) ?? 0));

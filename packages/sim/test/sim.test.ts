@@ -622,6 +622,13 @@ describe("produktion", () => {
     s.provinces.x!.controller = "GER";
     expect(industryOf(s, "GER").total).toBe(33);
     expect(industryOf(s, "POL").total).toBe(10);
+    // Annekterad mark (någon annans kärnland) ger hälften, egen kärna fullt.
+    s.provinces.x!.owner = "GER";
+    s.provinces.x!.core = "POL";
+    expect(industryOf(s, "GER").total).toBe(35);
+    expect(industryAll(s).get("GER")).toBe(35);
+    s.provinces.x!.core = "GER";
+    expect(industryOf(s, "GER").total).toBe(40);
   });
 
   it("beställningar byggs parallellt med tak per dag och sätts in i huvudstaden", () => {
