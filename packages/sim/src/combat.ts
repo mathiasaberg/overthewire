@@ -23,7 +23,8 @@ import { atWar, hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { nextRandom } from "./rng.js";
 import { supplyCombatFactor } from "./supply.js";
-import { statsOf } from "./research.js";
+import { statsOf, techMods } from "./research.js";
+import { slider } from "./policy.js";
 import type { Battle, GameState, NationTag, ProvinceId, Terrain, Unit, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -61,7 +62,26 @@ const INFANTRY_SOFTNESS = 0.8;
 export const ENTRENCH_MAX_BONUS = 0.3;
 export const ENTRENCH_DAYS = 10;
 /** Erfarenhet: eldbonus vid 100 och tillväxt per stridstimme. */
-export const EXPERIENCE_MAX_BONUS = 0.25;
+/** Erfarenhet 100 ger så här mycket mer eld (0,5 = +50 %); utbildningen ger förbanden en grund. */
+export const EXPERIENCE_MAX_BONUS = 0.5;
+/**
+ * Utbildning (erfarenhet 0–100 som nya förband och påfyllning får): grund + doktrinforskningen
+ * (stabsdoktrin och skolornas steg, effekten `training`) − ett per steg mot värnpliktsarmé
+ * (reglaget yrkesarmé–värnplikt). Ersätter den fasta truppkvaliteten (plan/design-krigsekonomi.md):
+ * en armé med lång tradition och genomarbetad doktrin utbildar bättre även i krig.
+ */
+export const TRAINING_BASE = 10;
+export const TRAINING_PER_DRAFT_STEP = 1;
+export const TRAINING_MAX = 60;
+
+/** Utbildningsnivån för nya förband och påfyllning (0 i ett läge utan reglage och forskning). */
+export function trainingOf(state: GameState, tag: NationTag): number {
+  const research = !!state.research?.[tag]?.done.length;
+  if (!research && !state.policies) return 0;
+  const tech = research ? techMods(state, tag).training : 0;
+  const draft = state.policies ? slider(state, tag, "standing_army") : 0;
+  return Math.max(0, Math.min(TRAINING_MAX, TRAINING_BASE + tech - TRAINING_PER_DRAFT_STEP * draft));
+}
 const EXPERIENCE_PER_HOUR = 0.1;
 
 function sortedIds(record: Record<string, unknown>) {

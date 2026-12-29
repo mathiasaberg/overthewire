@@ -2491,6 +2491,7 @@
   line: Common
   days: 102
   effects:
+  - {training: 15}
   - {units: all, org: 3}
   description: Professional staff work and war games.
 - id: ldoc_infantry_1937
@@ -2501,6 +2502,7 @@
   days: 108
   requires: [ldoc_staff_1936]
   effects:
+  - {training: 4}
   - units: [infantry, mountain, militia, garrison, paratrooper]
     defense: 4
     soft_attack: 3
@@ -2513,6 +2515,7 @@
   days: 126
   requires: [ldoc_staff_1936]
   effects:
+  - {training: 4}
   - {units: all, supply: -4}
   description: Supply planned with the operation.
 - id: ldoc_night_1942
@@ -2523,6 +2526,7 @@
   days: 138
   requires: [ldoc_infantry_1937]
   effects:
+  - {training: 4}
   - {units: all, soft_attack: 3}
   description: Attacks and infiltration at night.
 - id: ldoc_urban_1943
@@ -2533,6 +2537,7 @@
   days: 144
   requires: [ldoc_night_1942]
   effects:
+  - {training: 4}
   - units: [infantry, mountain, militia, garrison, paratrooper]
     defense: 5
   description: Lessons of Stalingrad.
@@ -2544,6 +2549,7 @@
   days: 138
   requires: [ldoc_infantry_1937]
   effects:
+  - {training: 4}
   - {landing: 20}
   description: Landing doctrine and specialised landing craft.
 - id: ldoc_mob_1936
@@ -2555,6 +2561,7 @@
   requires: [ldoc_staff_1936]
   exclusive: land_school
   effects:
+  - {training: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     speed: 5
     org: 3
@@ -2567,6 +2574,7 @@
   days: 114
   requires: [ldoc_mob_1936, ldoc_mob_spearhead_1937]
   effects:
+  - {training: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     soft_attack: 5
     hard_attack: 5
@@ -2579,6 +2587,7 @@
   days: 120
   requires: [ldoc_mob_1938]
   effects:
+  - {training: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     soft_attack: 6
     hard_attack: 6
@@ -2592,6 +2601,7 @@
   days: 132
   requires: [ldoc_mob_1939]
   effects:
+  - {training: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized, infantry]
     org: 4
     defense: 4
@@ -2604,6 +2614,7 @@
   days: 144
   requires: [ldoc_mob_1941]
   effects:
+  - {training: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized, infantry, mountain, militia, garrison, paratrooper]
     defense: 6
   description: Mobile reserves for counter-attacks.
@@ -2615,6 +2626,7 @@
   days: 156
   requires: [ldoc_mob_1943]
   effects:
+  - {training: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     org: 5
     soft_attack: 5
@@ -2628,6 +2640,7 @@
   requires: [ldoc_staff_1936]
   exclusive: land_school
   effects:
+  - {training: 4}
   - units: [infantry, mountain, militia, garrison, paratrooper, motorized, mechanized]
     soft_attack: 5
   - brigades: [artillery]
@@ -2641,6 +2654,7 @@
   days: 114
   requires: [ldoc_fire_1936]
   effects:
+  - {training: 4}
   - brigades: [artillery, sp_artillery, rocket_artillery]
     soft_attack: 10
   description: Forward observers at company level.
@@ -2652,6 +2666,7 @@
   days: 120
   requires: [ldoc_fire_1938]
   effects:
+  - {training: 4}
   - {units: all, soft_attack: 4, hard_attack: 4}
   description: Infantry, tanks and guns working together.
 - id: ldoc_fire_1941
@@ -2662,6 +2677,7 @@
   days: 132
   requires: [ldoc_fire_1939]
   effects:
+  - {training: 4}
   - brigades: [artillery, rocket_artillery, sp_artillery]
     soft_attack: 12
   description: All guns' shells landing at once.
@@ -2673,6 +2689,7 @@
   days: 144
   requires: [ldoc_fire_1941]
   effects:
+  - {training: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     soft_attack: 5
     defense: 5
@@ -2685,6 +2702,7 @@
   days: 156
   requires: [ldoc_fire_1943]
   effects:
+  - {training: 4}
   - {units: all, soft_attack: 5}
   - {air_mission: ground_support, value: 15}
   description: Cab-rank close air support and artillery.
@@ -2697,6 +2715,7 @@
   requires: [ldoc_staff_1936]
   exclusive: land_school
   effects:
+  - {training: 4}
   - units: [infantry, mountain, militia, garrison, paratrooper, cavalry]
     morale: 8
   - {manpower: 5}
@@ -2709,6 +2728,7 @@
   days: 114
   requires: [ldoc_mass_1936]
   effects:
+  - {training: 4}
   - {units: all, soft_attack: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     speed: 3
@@ -2721,6 +2741,7 @@
   days: 120
   requires: [ldoc_mass_1938]
   effects:
+  - {training: 4}
   - units: [infantry, mountain, militia, garrison, paratrooper]
     soft_attack: 6
     org: 3
@@ -2733,6 +2754,7 @@
   days: 132
   requires: [ldoc_mass_1939]
   effects:
+  - {training: 4}
   - {manpower: 8}
   - {reinforce: -10}
   description: Total mobilisation and rapid replacement.
@@ -2744,6 +2766,7 @@
   days: 144
   requires: [ldoc_mass_1941]
   effects:
+  - {training: 4}
   - {units: all, soft_attack: 5}
   - brigades: [artillery, rocket_artillery]
     soft_attack: 10
@@ -2756,6 +2779,7 @@
   days: 156
   requires: [ldoc_mass_1943]
   effects:
+  - {training: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     org: 5
     speed: 5
@@ -2769,6 +2793,7 @@
   requires: [ldoc_staff_1936]
   exclusive: land_school
   effects:
+  - {training: 4}
   - units: [infantry, mountain, militia, garrison, paratrooper]
     defense: 6
   description: 'The methodical battle: planning, fortification, controlled advance.'
@@ -2780,6 +2805,7 @@
   days: 114
   requires: [ldoc_plan_1936]
   effects:
+  - {training: 4}
   - units: [infantry, mountain, militia, garrison, paratrooper]
     defense: 6
     toughness: 4
@@ -2792,6 +2818,7 @@
   days: 120
   requires: [ldoc_plan_1938]
   effects:
+  - {training: 4}
   - {units: all, org: 4}
   description: Rehearsed and fully supported attacks.
 - id: ldoc_plan_1941
@@ -2802,6 +2829,7 @@
   days: 132
   requires: [ldoc_plan_1939]
   effects:
+  - {training: 4}
   - units: [infantry, mountain, militia, garrison, paratrooper]
     defense: 8
   description: Fortified fronts and strongpoints.
@@ -2813,6 +2841,7 @@
   days: 144
   requires: [ldoc_plan_1941]
   effects:
+  - {training: 4}
   - {units: all, soft_attack: 5, org: 3}
   description: Set-piece offensives with overwhelming preparation.
 - id: ldoc_plan_1945
@@ -2823,6 +2852,7 @@
   days: 156
   requires: [ldoc_plan_1943]
   effects:
+  - {training: 4}
   - {units: all, defense: 6}
   description: Post-war positional defence.
 - id: ndoc_fleet_1936
@@ -4565,6 +4595,7 @@
   days: 120
   requires: [ldoc_infantry_1937]
   effects:
+  - {training: 4}
   - units: [mountain]
     soft_attack: 5
     defense: 5
@@ -4577,6 +4608,7 @@
   days: 132
   requires: [ldoc_logistics_1940]
   effects:
+  - {training: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     supply: -5
     oil: -5
@@ -4589,6 +4621,7 @@
   days: 108
   requires: [ldoc_mob_1936]
   effects:
+  - {training: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     speed: 3
     soft_attack: 3
@@ -4601,6 +4634,7 @@
   days: 120
   requires: [ldoc_mob_spearhead_1937]
   effects:
+  - {training: 4}
   - units: [infantry, mountain, militia, garrison, paratrooper]
     defense: 4
   description: Trading space for time with mobile rearguards.
@@ -4612,6 +4646,7 @@
   days: 144
   requires: [ldoc_mob_1941]
   effects:
+  - {training: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     defense: 4
     org: 3
@@ -4624,6 +4659,7 @@
   days: 150
   requires: [ldoc_mob_1941]
   effects:
+  - {training: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     soft_attack: 4
     hard_attack: 4
@@ -4637,6 +4673,7 @@
   days: 120
   requires: [ldoc_fire_1938]
   effects:
+  - {training: 4}
   - brigades: [artillery]
     soft_attack: 6
   description: Destroy the enemy before closing.
@@ -4648,6 +4685,7 @@
   days: 126
   requires: [ldoc_fire_standoff_1939]
   effects:
+  - {training: 4}
   - {units: all, org: 2, soft_attack: 3}
   description: Support weapons pooled at division.
 - id: ldoc_fire_rct_1942
@@ -4658,6 +4696,7 @@
   days: 138
   requires: [ldoc_fire_1941, ldoc_fire_integrated_1940]
   effects:
+  - {training: 4}
   - {units: all, org: 3, defense: 3}
   description: Self-contained regiments with their own guns and engineers.
 - id: ldoc_fire_defence_1944
@@ -4668,6 +4707,7 @@
   days: 150
   requires: [ldoc_fire_rct_1942]
   effects:
+  - {training: 4}
   - {units: all, defense: 5}
   description: Defence in depth with tanks, guns and air.
 - id: ldoc_mass_front_1937
@@ -4678,6 +4718,7 @@
   days: 108
   requires: [ldoc_mass_1936]
   effects:
+  - {training: 4}
   - units: [infantry, mountain, militia, garrison, paratrooper]
     org: 3
   description: Broad-front offensives that overload the defence.
@@ -4689,6 +4730,7 @@
   days: 120
   requires: [ldoc_mass_1936]
   effects:
+  - {training: 4}
   - units: [infantry, mountain, militia, garrison, paratrooper]
     defense: 4
   description: Encircled units fight on.
@@ -4700,6 +4742,7 @@
   days: 132
   requires: [ldoc_mass_pocket_1939]
   effects:
+  - {training: 4}
   - units: [infantry, mountain, militia, garrison, paratrooper]
     defense: 4
     toughness: 3
@@ -4712,6 +4755,7 @@
   days: 138
   requires: [ldoc_mass_1939]
   effects:
+  - {training: 4}
   - units: [infantry, mountain, militia, garrison, paratrooper]
     soft_attack: 5
   description: Small groups seep through the line at night.
@@ -4723,6 +4767,7 @@
   days: 138
   requires: [ldoc_mass_1938]
   effects:
+  - {training: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     org: 3
     speed: 3
@@ -4735,6 +4780,7 @@
   days: 126
   requires: [ldoc_plan_1938]
   effects:
+  - {training: 4}
   - units: [infantry, mountain, militia, garrison, paratrooper]
     defense: 5
   description: Every position, fire plan and counter-attack prepared.
@@ -4746,6 +4792,7 @@
   days: 138
   requires: [ldoc_plan_preplanned_1940]
   effects:
+  - {training: 4}
   - {units: all, org: 4}
   description: Army-level control of every operation.
 - id: ldoc_plan_attrition_1942
@@ -4756,6 +4803,7 @@
   days: 138
   requires: [ldoc_plan_1939]
   effects:
+  - {training: 4}
   - brigades: [artillery]
     soft_attack: 8
   description: Wear the enemy down with guns before attacking.
@@ -4767,6 +4815,7 @@
   days: 150
   requires: [ldoc_plan_central_1942, ldoc_plan_attrition_1942]
   effects:
+  - {training: 4}
   - {units: all, soft_attack: 5}
   description: Set-piece breakthrough battles (Alamein, Cobra).
 - id: ndoc_mines_1938

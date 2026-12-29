@@ -79,6 +79,8 @@ import {
   airCover,
   airSupplyCut,
   industryAll,
+  EXPERIENCE_MAX_BONUS,
+  trainingOf,
   idleCapacityFactor,
   CARRIER_STRIKE,
   baseCapacityFactor,
@@ -1650,7 +1652,7 @@ describe("stridsmodell", () => {
     expect(battle(s, ids, ["p1"]).attackers.combinedArms).toBe(true);
     const fresh = battle(s, ["g1"], ["p1"]).attackers.units[0]!.fire;
     s.units.g1!.experience = 100;
-    expect(battle(s, ["g1"], ["p1"]).attackers.units[0]!.fire).toBeCloseTo(fresh * 1.25, 5);
+    expect(battle(s, ["g1"], ["p1"]).attackers.units[0]!.fire).toBeCloseTo(fresh * (1 + EXPERIENCE_MAX_BONUS), 5);
   });
 
   it("nedgrävning byggs upp när enheten står still och försvinner när den går", () => {
@@ -3324,6 +3326,25 @@ describe("konsumtionsvaror och missnöje", () => {
     run(s, 24 * 30);
     expect(econ.warEconomy!).toBeLessThan(top);
     expect(top - econ.warEconomy!).toBeLessThan(top * (30 / 1080) * 1.1);
+  });
+
+  it("utbildning: ur doktrinerna och reglaget; nya förband och påfyllning får den som erfarenhet", () => {
+    const s = eco();
+    // Utan reglage och forskning (ett testläge) ingen utbildning.
+    expect(trainingOf(s, "GER")).toBe(0);
+    s.policies = { GER: { democratic: 0, political_left: 0, hawk_dove: 0, interventionism: 0, free_market: 0, standing_army: 4 } };
+    expect(trainingOf(s, "GER")).toBe(10 - 4);
+    s.technologies = { ...s.technologies, doc_x: { id: "doc_x", name: "Staff", area: "land_doctrine", year: 1936, days: 10, effects: [{ training: 15 }] } as never };
+    s.research = { GER: { done: ["doc_x"], active: [], queue: [], progress: {} } };
+    expect(trainingOf(s, "GER")).toBe(21);
+    const u = addUnit(s, "g1", "GER", "a");
+    u.experience = 61;
+    u.strength = 50;
+    run(s, 24 * 10);
+    // Påfyllningen drar erfarenheten mot utbildningen, inte mot noll.
+    expect(u.strength).toBeGreaterThan(50);
+    expect(u.experience!).toBeLessThan(61);
+    expect(u.experience!).toBeGreaterThan(21);
   });
 
   it("outnyttjad kapacitet: IC växer med krigsekonomin", () => {

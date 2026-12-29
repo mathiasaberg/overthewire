@@ -23,7 +23,7 @@ import { runParadropAI, runParadrops, type ParadropEvent } from "./paradrop.js";
 import { dailyWings, moveWings, type AirEvent } from "./air.js";
 import { runAirWar, type AirWarEvent } from "./airwar.js";
 import { recoverShips, repairShips, resolveSeaBattles, type SeaEvent } from "./seabattle.js";
-import { brigadeOf, ENTRENCH_DAYS, inBattle, resolveBattles } from "./combat.js";
+import { brigadeOf, ENTRENCH_DAYS, inBattle, resolveBattles, trainingOf } from "./combat.js";
 import { processEvents } from "./events.js";
 import { processPeace, runAIPeace } from "./peace.js";
 import { reinforceRate, runEconomy } from "./production.js";
@@ -269,8 +269,12 @@ export function step(state: GameState): SimEvent[] {
     unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s * type.morale * leaderOrgRecovery(state, unit) * dissentCombatFactor(state, unit.owner) * policyOrgFactor(state, unit.owner) * modifierFactor(state, unit.owner, "orgRecovery"));
     const before = unit.strength;
     unit.strength = Math.min(100, unit.strength + reinforceRate(state, unit, s));
-    // Påfyllning späder ut erfarenheten.
-    if (unit.experience && unit.strength > before) unit.experience *= before / unit.strength;
+    // Påfyllning späder ut erfarenheten mot nationens utbildning (combat.ts).
+    if (unit.strength > before) {
+      const training = trainingOf(state, unit.owner);
+      const exp = unit.experience ?? 0;
+      if (exp !== training) unit.experience = (exp * before + training * (unit.strength - before)) / unit.strength;
+    }
   }
 
   // 4. Events och kapitulationer.

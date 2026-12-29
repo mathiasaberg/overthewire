@@ -387,9 +387,12 @@ CN_ZONES = [
     (102.7, 25.0, 5),   # Yunnan
     (106.7, 26.6, 4),   # Guizhou
 ]
+# Bara centralarméns tyskutbildade divisioner (de 40 första) är infanteri; resten är lätt beväpnade
+# provinsarméer utan artilleri, här milis (Kinas låga stridsvärde som mekanik, inte som en fast faktor).
+CN_CENTRAL = 40
 for lon, lat, k in CN_ZONES:
     ns, _cn_pool = _cn_pool[:k], _cn_pool[k:]
-    g("CHI", lon, lat, jp(ns, 50))
+    g("CHI", lon, lat, jp([n for n in ns if n <= CN_CENTRAL], 50) + U([f"{ordinal(n)} Division" for n in ns if n > CN_CENTRAL], "militia", 50))
 g("CHI", 109.5, 36.6, U(["115th Division (8th Route Army)", "120th Division (8th Route Army)",
                          "129th Division (8th Route Army)"], "infantry", 50))
 g("CHI", 118.3, 30.0, U(["New Fourth Army"], "infantry", 40))
@@ -623,13 +626,10 @@ CORE_BOX = {"JAP": (129.5, 146.0, 30.0, 45.6)}
 # Sjömakter: den som är i krig med en av dem är blockerad (ingen sjöhandel) tills flottan finns.
 NAVAL_POWERS = ["ENG", "FRA", "ITA", "JAP", "USA"]
 
-# Truppkvalitet (faktor på stridskraften) tills forskning och doktriner finns. Speglar ledning,
-# eldkraft och taktik 1939–40: tysk taktisk överlägsenhet, Röda arméns problem efter utrensningarna,
-# Kinas lätt beväpnade divisioner.
-QUALITY = {
-    "CHI": 0.5, "SIK": 0.5, "TIB": 0.5, "MAN": 0.6, "SOV": 0.75, "ITA": 0.75, "HOL": 0.7, "BEL": 0.75,
-    "FRA": 0.8, "POL": 0.85, "FIN": 1.1,
-}
+# Truppkvalitet (fast faktor på stridskraften): används inte längre. Skillnaderna kommer i stället
+# ur mekaniken (plan/design-krigsekonomi.md): doktrinerna och utbildningen (combat.ts), erfarenheten,
+# befälhavarna, utrensningarnas modifierare och utrustningen (Kinas milis, teknikerna).
+QUALITY = {}
 # Historisk AI-återhållsamhet. Låtsaskriget: varken Tyskland eller de allierade anfaller i väst
 # förrän Fall Gelb (event). Kina försvarar sig (vinteroffensiven 1939–40 styrs av events).
 AI_HOLD = [
@@ -748,7 +748,8 @@ TECH_LEVELS = {
     "ENG": {"infantry": 1938, "armor": 1938, "artillery": 1939, "naval": 1939, "aircraft": 1939, "industry": 1939, "electronics": 1939, "land_doctrine": 1938, "naval_doctrine": 1939, "air_doctrine": 1939},
     "FRA": {"infantry": 1938, "armor": 1938, "artillery": 1939, "naval": 1938, "aircraft": 1937, "industry": 1938, "electronics": 1937, "land_doctrine": 1939, "naval_doctrine": 1938, "air_doctrine": 1937},
     "USA": {"infantry": 1938, "armor": 1937, "artillery": 1938, "naval": 1939, "aircraft": 1939, "industry": 1939, "electronics": 1938, "land_doctrine": 1937, "naval_doctrine": 1939, "air_doctrine": 1938},
-    "SOV": {"infantry": 1938, "armor": 1938, "artillery": 1939, "naval": 1937, "aircraft": 1938, "industry": 1938, "electronics": 1936, "land_doctrine": 1938, "naval_doctrine": 1937, "air_doctrine": 1938},
+    # Landdoktrin 1936: utrensningarna slog ut Tuchatjevskijs djupa operationer 1937–38.
+    "SOV": {"infantry": 1938, "armor": 1938, "artillery": 1939, "naval": 1937, "aircraft": 1938, "industry": 1938, "electronics": 1936, "land_doctrine": 1936, "naval_doctrine": 1937, "air_doctrine": 1938},
     "ITA": {"infantry": 1937, "armor": 1936, "artillery": 1937, "naval": 1939, "aircraft": 1938, "industry": 1937, "electronics": 1936, "land_doctrine": 1937, "naval_doctrine": 1938, "air_doctrine": 1937},
     "JAP": {"infantry": 1938, "armor": 1936, "artillery": 1937, "naval": 1939, "aircraft": 1939, "industry": 1938, "electronics": 1936, "land_doctrine": 1938, "naval_doctrine": 1939, "air_doctrine": 1938},
     "POL": {"infantry": 1937, "armor": 1936, "artillery": 1938, "naval": 1937, "aircraft": 1937, "industry": 1937, "land_doctrine": 1936, "air_doctrine": 1936},

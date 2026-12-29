@@ -89,9 +89,9 @@
     "free_market": -2,
     "standing_army": -3
    },
+   "idleCapacity": 0.3,
    "population": 8260,
-   "mobilization": "volunteer",
-   "idleCapacity": 0.3
+   "mobilization": "volunteer"
   },
   {
    "tag": "AUS",
@@ -133,7 +133,6 @@
    "infra": 0.8,
    "playable": false,
    "capital": "brussels",
-   "quality": 0.75,
    "neutrality": 90,
    "techs": [
     "art_aa_1936",
@@ -267,9 +266,9 @@
     "free_market": -3,
     "standing_army": -3
    },
+   "idleCapacity": 0.5,
    "population": 11267,
-   "mobilization": "volunteer",
-   "idleCapacity": 0.5
+   "mobilization": "volunteer"
   },
   {
    "tag": "CHC",
@@ -278,7 +277,6 @@
    "infra": 0.1,
    "playable": false,
    "capital": "shaanxi_ii",
-   "quality": 0.5,
    "neutrality": 30,
    "techs": [
     "cav_model_1918",
@@ -306,7 +304,6 @@
    "infra": 0.2,
    "playable": true,
    "capital": "chungking",
-   "quality": 0.5,
    "neutrality": 30,
    "techs": [
     "cav_model_1918",
@@ -397,7 +394,6 @@
    "infra": 0.6,
    "playable": false,
    "capital": "prague",
-   "quality": 0.85,
    "neutrality": 55,
    "techs": [
     "arm_light_1936",
@@ -583,10 +579,10 @@
     "free_market": -3,
     "standing_army": -3
    },
+   "idleCapacity": 0.15,
    "population": 47760,
    "colonialPopulation": 490414,
    "manpower": 300,
-   "idleCapacity": 0.15,
    "mobilization": "volunteer",
    "warEconomy": 0.05,
    "warEconomyPeace": 0.25,
@@ -650,7 +646,6 @@
    "infra": 0.4,
    "playable": false,
    "capital": "helsinki",
-   "quality": 1.1,
    "neutrality": 80,
    "techs": [
     "art_aa_1936",
@@ -686,7 +681,6 @@
    "infra": 0.75,
    "playable": true,
    "capital": "paris",
-   "quality": 0.8,
    "neutrality": 55,
    "techs": [
     "adoc_battlefield_1936",
@@ -893,7 +887,6 @@
    "infra": 0.2,
    "playable": false,
    "capital": "guilin",
-   "quality": 0.5,
    "neutrality": 50,
    "techs": [
     "cav_model_1918",
@@ -933,7 +926,6 @@
    "infra": 0.8,
    "playable": false,
    "capital": "amsterdam",
-   "quality": 0.7,
    "neutrality": 90,
    "techs": [
     "art_aa_1936",
@@ -1072,7 +1064,6 @@
    "infra": 0.6,
    "playable": true,
    "capital": "rome",
-   "quality": 0.75,
    "neutrality": 25,
    "techs": [
     "adoc_battlefield_1936",
@@ -1300,7 +1291,6 @@
    "infra": 0.4,
    "playable": false,
    "capital": "hsinking",
-   "quality": 0.6,
    "neutrality": 45,
    "techs": [
     "art_aa_1936",
@@ -1440,9 +1430,9 @@
     "free_market": -1,
     "standing_army": -3
    },
+   "idleCapacity": 0.2,
    "population": 1707,
-   "mobilization": "volunteer",
-   "idleCapacity": 0.2
+   "mobilization": "volunteer"
   },
   {
    "tag": "OMA",
@@ -1521,7 +1511,6 @@
    "infra": 0.45,
    "playable": true,
    "capital": "warszawa",
-   "quality": 0.85,
    "neutrality": 45,
    "techs": [
     "art_aa_1936",
@@ -1671,9 +1660,9 @@
     "free_market": -2,
     "standing_army": -3
    },
+   "idleCapacity": 0.2,
    "population": 10644,
-   "mobilization": "volunteer",
-   "idleCapacity": 0.2
+   "mobilization": "volunteer"
   },
   {
    "tag": "SAL",
@@ -1710,7 +1699,6 @@
    "infra": 0.2,
    "playable": false,
    "capital": "taiyuan",
-   "quality": 0.5,
    "neutrality": 50,
    "techs": [
     "cav_model_1918",
@@ -1750,7 +1738,6 @@
    "infra": 0.1,
    "playable": false,
    "capital": "tihwa",
-   "quality": 0.5,
    "neutrality": 80,
    "techs": [
     "cav_model_1918",
@@ -1798,7 +1785,6 @@
    "infra": 0.35,
    "playable": true,
    "capital": "moscow",
-   "quality": 0.75,
    "neutrality": 50,
    "techs": [
     "adoc_battlefield_1936",
@@ -2036,7 +2022,6 @@
    "infra": 0.05,
    "playable": false,
    "capital": "lhasa",
-   "quality": 0.5,
    "neutrality": 80,
    "techs": [
     "cav_model_1918",
@@ -2149,11 +2134,11 @@
     "free_market": -3,
     "standing_army": -4
    },
+   "idleCapacity": 0.7,
    "population": 131000,
    "colonialPopulation": 2500,
    "manpower": 150,
    "mobilization": "volunteer",
-   "idleCapacity": 0.7,
    "warEconomy": 0.0,
    "warEconomyPeace": 0.02
   },
@@ -2178,7 +2163,6 @@
    "infra": 0.1,
    "playable": false,
    "capital": "yinchuan",
-   "quality": 0.5,
    "neutrality": 50,
    "techs": [
     "cav_model_1918",
@@ -2251,7 +2235,6 @@
    "infra": 0.15,
    "playable": false,
    "capital": "kunming",
-   "quality": 0.5,
    "neutrality": 60,
    "techs": [
     "cav_model_1918",

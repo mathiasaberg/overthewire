@@ -13,7 +13,8 @@
     "bench": "tsx src/bench.ts",
     "milestones": "tsx src/milestones.ts",
     "balance": "tsx src/balance.ts",
-    "outcomes": "tsx src/outcomes.ts"
+    "outcomes": "tsx src/outcomes.ts",
+    "quality": "tsx src/quality.ts"
   },
   "dependencies": {
     "@otw/sim": "workspace:*",

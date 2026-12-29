@@ -345,6 +345,8 @@ export type TechEffect =
   | { convoy_defense: number }
   | { landing: number }
   | { upgrade_cost: number }
+  /** Utbildning: erfarenhet (0–100) som nya förband och påfyllning får (combat.ts). */
+  | { training: number }
   | { research: number }
   /** Kryptering och kodknäckning (intel.ts): +1 per teknik. */
   | { encryption: number }

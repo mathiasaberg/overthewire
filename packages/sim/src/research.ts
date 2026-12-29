@@ -147,6 +147,7 @@ export interface TechMods {
   convoyDefense: number;
   landing: number;
   upgradeCost: number;
+  training: number;
   airMission: Partial<Record<AirMissionType, number>>;
 }
 
@@ -183,6 +184,7 @@ function emptyMods(): TechMods {
     convoyDefense: 0,
     landing: 0,
     upgradeCost: 0,
+    training: 0,
     airMission: {},
   };
 }
@@ -258,6 +260,7 @@ function addEffects(m: TechMods, state: GameState, tech: Technology, withTypes: 
     else if ("convoy_defense" in e) m.convoyDefense += e.convoy_defense;
     else if ("landing" in e) m.landing += e.landing;
     else if ("upgrade_cost" in e) m.upgradeCost += e.upgrade_cost;
+    else if ("training" in e) m.training += e.training;
   }
 }
 
@@ -918,6 +921,7 @@ export function describeEffect(state: GameState, e: Technology["effects"][number
   if ("convoy_defense" in e) return `Convoy losses ${sign(-e.convoy_defense)}%`;
   if ("landing" in e) return `Amphibious assault ${sign(e.landing)}%`;
   if ("upgrade_cost" in e) return `Upgrade cost ${sign(e.upgrade_cost)}%`;
+  if ("training" in e) return `Training of new troops ${sign(e.training)}`;
   if ("research" in e) return `Research speed ${sign(e.research)}%`;
   if ("encryption" in e) return `Encryption ${sign(e.encryption)} (enemy intelligence sees less of us)`;
   if ("decryption" in e) return `Codebreaking ${sign(e.decryption)} (we see more of the enemy)`;

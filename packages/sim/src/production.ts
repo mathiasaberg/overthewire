@@ -22,6 +22,7 @@
  * Kostnader är i "IC-dagar": en division som kostar 450 tar 450 IC under en dag, eller
  * 15 IC per dag i 30 dagar.
  */
+import { trainingOf } from "./combat.js";
 import { planAIProduction } from "./aiproduction.js";
 import { railRoute } from "./railway.js";
 import { runUpgrades } from "./upgrades.js";
@@ -595,6 +596,9 @@ function createUnit(state: GameState, tag: NationTag, typeId: UnitTypeId, locati
     path: [],
     progress: 0,
   };
+  // Nya förband har nationens utbildning (combat.ts).
+  const training = trainingOf(state, tag);
+  if (training > 0) unit.experience = training;
   state.units[id] = unit;
   return unit;
 }

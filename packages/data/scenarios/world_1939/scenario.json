@@ -99,10 +99,10 @@
     "free_market": -2,
     "standing_army": -3
    },
+   "idleCapacity": 0.3,
    "population": 8260,
    "mobilization": "volunteer",
-   "warEconomy": 0.1,
-   "idleCapacity": 0.3
+   "warEconomy": 0.1
   },
   {
    "tag": "BEL",
@@ -111,7 +111,6 @@
    "infra": 0.8,
    "playable": false,
    "capital": "brussels",
-   "quality": 0.75,
    "neutrality": 80,
    "lean": "allies",
    "techs": [
@@ -331,10 +330,10 @@
     "free_market": -3,
     "standing_army": -3
    },
+   "idleCapacity": 0.5,
    "population": 11267,
    "mobilization": "volunteer",
-   "warEconomy": 0.1,
-   "idleCapacity": 0.5
+   "warEconomy": 0.1
   },
   {
    "tag": "CHI",
@@ -343,7 +342,6 @@
    "infra": 0.2,
    "playable": true,
    "capital": "chungking",
-   "quality": 0.5,
    "neutrality": 20,
    "lean": "allies",
    "techs": [
@@ -735,12 +733,12 @@
     "free_market": -3,
     "standing_army": -3
    },
+   "idleCapacity": 0.15,
    "population": 47760,
    "colonialPopulation": 490414,
    "manpower": 300,
    "warEconomy": 0.35,
-   "syntheticOil": 0.15,
-   "idleCapacity": 0.15
+   "syntheticOil": 0.15
   },
   {
    "tag": "EST",
@@ -796,7 +794,6 @@
    "infra": 0.4,
    "playable": false,
    "capital": "helsinki",
-   "quality": 1.1,
    "neutrality": 70,
    "techs": [
     "arm_light_1936",
@@ -855,7 +852,6 @@
    "infra": 0.75,
    "playable": true,
    "capital": "paris",
-   "quality": 0.8,
    "neutrality": 40,
    "techs": [
     "adoc_battlefield_1936",
@@ -1253,7 +1249,6 @@
    "infra": 0.8,
    "playable": false,
    "capital": "amsterdam",
-   "quality": 0.7,
    "neutrality": 85,
    "lean": "allies",
    "techs": [
@@ -1479,7 +1474,6 @@
    "infra": 0.6,
    "playable": true,
    "capital": "rome",
-   "quality": 0.75,
    "neutrality": 30,
    "lean": "axis",
    "techs": [
@@ -1855,7 +1849,6 @@
    "infra": 0.4,
    "playable": false,
    "capital": "hsinking",
-   "quality": 0.6,
    "neutrality": 30,
    "lean": "axis",
    "techs": [
@@ -2088,10 +2081,10 @@
     "free_market": -1,
     "standing_army": -3
    },
+   "idleCapacity": 0.2,
    "population": 1707,
    "mobilization": "volunteer",
-   "warEconomy": 0.1,
-   "idleCapacity": 0.2
+   "warEconomy": 0.1
   },
   {
    "tag": "OMA",
@@ -2200,7 +2193,6 @@
    "infra": 0.45,
    "playable": true,
    "capital": "warszawa",
-   "quality": 0.85,
    "neutrality": 20,
    "techs": [
     "adoc_battlefield_1936",
@@ -2449,10 +2441,10 @@
     "free_market": -2,
     "standing_army": -3
    },
+   "idleCapacity": 0.2,
    "population": 10644,
    "mobilization": "volunteer",
-   "warEconomy": 0.1,
-   "idleCapacity": 0.2
+   "warEconomy": 0.1
   },
   {
    "tag": "SAL",
@@ -2521,7 +2513,6 @@
    "infra": 0.1,
    "playable": false,
    "capital": "tihwa",
-   "quality": 0.5,
    "neutrality": 70,
    "techs": [
     "cav_model_1918",
@@ -2589,7 +2580,6 @@
    "infra": 0.35,
    "playable": true,
    "capital": "moscow",
-   "quality": 0.75,
    "neutrality": 40,
    "techs": [
     "adoc_battlefield_1936",
@@ -2658,10 +2648,7 @@
     "inf_mortars_1938",
     "inf_repair_1937",
     "inf_supply_1936",
-    "ldoc_infantry_1937",
     "ldoc_mass_1936",
-    "ldoc_mass_1938",
-    "ldoc_mass_front_1937",
     "ldoc_staff_1936",
     "mil_model_1936",
     "mot_model_1936",
@@ -2922,7 +2909,6 @@
    "infra": 0.05,
    "playable": false,
    "capital": "lhasa",
-   "quality": 0.5,
    "neutrality": 70,
    "techs": [
     "cav_model_1918",
@@ -3139,12 +3125,12 @@
     "free_market": -3,
     "standing_army": -4
    },
+   "idleCapacity": 0.7,
    "population": 131000,
    "colonialPopulation": 2500,
    "manpower": 150,
    "mobilization": "volunteer",
-   "warEconomy": 0.02,
-   "idleCapacity": 0.7
+   "warEconomy": 0.02
   },
   {
    "tag": "VEN",
@@ -16296,525 +16282,525 @@
   {
    "owner": "CHI",
    "name": "41st Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "nanping",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "42nd Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "shaoguan",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "43rd Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "guangdong_iii",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "44th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "guangdong_iv",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "45th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "lianxian",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "46th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "chenzhou",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "47th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "zixing",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "48th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "qingyuan",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "49th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "guangdong_v",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "50th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "liuzhou",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "51st Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "guangxi_v",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "52nd Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "guangxi_iv",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "53rd Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "guilin",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "54th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "xiangyang",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "55th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "hubei_iv",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "56th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "nanyang",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "57th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "shiyan",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "58th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "hubei_ii",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "59th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "henan_ii",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "60th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "yichang",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "61st Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "henan",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "62nd Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "jianmen",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "63rd Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "pingdingshan",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "64th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "hubei_iii",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "65th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "luohe",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "66th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "henan_iv",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "67th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "shishou",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "68th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "fengjie",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "69th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "luoyang",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "70th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "ankang",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "71st Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "henan_v",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "72nd Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "lanzhou",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "73rd Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "tianshui",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "74th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "qinghai",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "75th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "yinchuan",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "76th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "changsha",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "77th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "hunan_vii",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "78th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "yiyang",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "79th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "hunan_v",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "80th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "jiangxi_ii",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "81st Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "yichun",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "82nd Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "jiangxi_iii",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "83rd Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "changde",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "84th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "hengyang",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "85th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "shishou",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "86th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "jiangxi",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "87th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "xinyu",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "88th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "hunan_iv",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "89th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "hunan_iii",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "90th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "shaoyang",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "91st Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "jian",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "92nd Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "hunan_vi",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "93rd Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "zixing",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "94th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "jianmen",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "95th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "yongzhou",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "96th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "fengcheng",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "97th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "chenzhou",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "98th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "hubei_iii",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "99th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "jiangxi_vii",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "100th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "yichang",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "101st Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "chungking",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "102nd Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "luzhou",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "103rd Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "nanchong",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "104th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "zunyi",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "105th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "chongqing",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "106th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "wanzhou",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "107th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "kunming",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "108th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "yuxi",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "109th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "mengzi",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "110th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "panzhihua",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "111th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "xingyi",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "112th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "guiyang",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "113th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "anshun",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "114th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "guizhou",
    "strength": 50
   },
   {
    "owner": "CHI",
    "name": "116th Division",
-   "type": "infantry",
+   "type": "militia",
    "location": "zunyi",
    "strength": 50
   },

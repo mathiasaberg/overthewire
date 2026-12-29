@@ -13,6 +13,7 @@ import {
   FOOD_START_DAYS,
   consumerDemand,
   DEFAULT_WAR_ECONOMY,
+  trainingOf,
   DEFAULT_POLICY,
   oilUseOf,
   industryOf,
@@ -658,6 +659,11 @@ export function createInitialState({
   state.policies = Object.fromEntries(
     scenario.nations.map((n) => [n.tag, { ...(n.policy ?? DEFAULT_POLICY[n.government ?? "authoritarian"]) }]),
   );
+  // Utbildningen (combat.ts): förbanden vid start har minst nationens utbildning som erfarenhet.
+  for (const u of Object.values(state.units)) {
+    const t = trainingOf(state, u.owner);
+    if (t > (u.experience ?? 0)) u.experience = t;
+  }
   // Missnöje vid start och konsumtionsvarornas andel (spelarna börjar på kravet).
   for (const n of scenario.nations) {
     const econ = state.economy?.[n.tag];
