@@ -55,6 +55,11 @@ const PULL_BACK_SUPPLY = 0.25;
 const NEUTRAL_THREAT = 0.5;
 /** Andel av bevakningen mot en granne man har icke-angreppspakt med. */
 const PACT_THREAT = 0.25;
+/** Djupförsvar: provinser med minst så många segerpoäng inom så många steg bakom fronten får
+ *  en garnison på en division per DEPTH_MIN_VP segerpoäng, högst DEPTH_MAX_DIVS. */
+const DEPTH_MIN_VP = 5;
+const DEPTH_HOPS = 3;
+const DEPTH_MAX_DIVS = 3;
 /** Nationer i fred planerar markförband så här ofta (timmar). */
 const PEACE_INTERVAL = 24;
 /** Pakten väger allt mindre när grannens andel förband vid gränsen går från FROM till FROM + RANGE. */
@@ -306,7 +311,33 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     if (!threat.has(pid)) watch.push(pid);
     threat.set(pid, (threat.get(pid) ?? 0) + t * NEUTRAL_THREAT);
   }
-  const guarded = [...front, ...watch, ...allyFront].sort();
+  // Djupförsvar: värdefulla egna provinser (segerpoäng) nära fronten får en garnison även när
+  // de inte själva ligger vid fronten, så att ett genombrott inte går rakt in i en tom stad
+  // (Kiev 1941 låg två provinser från gränsen och stod annars tom när fronten gick förbi).
+  const depth: ProvinceId[] = [];
+  if (front.length > 0 && units.length > 0) {
+    const avgDef = units.reduce((sum, u) => sum + power(state, u, "defense"), 0) / units.length;
+    const ownSet2 = new Set(own);
+    const hops = new Map<ProvinceId, number>(front.map((pid) => [pid, 0]));
+    const queue = [...front];
+    for (let qi = 0; qi < queue.length; qi++) {
+      const cur = queue[qi]!;
+      const d = hops.get(cur)!;
+      if (d >= DEPTH_HOPS) continue;
+      for (const n of state.provinces[cur]!.neighbors) {
+        if (!ownSet2.has(n) || hops.has(n)) continue;
+        hops.set(n, d + 1);
+        queue.push(n);
+      }
+    }
+    for (const [pid, d] of [...hops].sort((a, b) => a[0].localeCompare(b[0]))) {
+      const vp = state.provinces[pid]!.victoryPoints ?? 0;
+      if (d === 0 || vp < DEPTH_MIN_VP || threat.has(pid)) continue;
+      threat.set(pid, avgDef * Math.min(DEPTH_MAX_DIVS, vp / DEPTH_MIN_VP));
+      depth.push(pid);
+    }
+  }
+  const guarded = [...front, ...watch, ...allyFront, ...depth].sort();
 
   // 2. Anfall.
   const targets = new Set<ProvinceId>();
