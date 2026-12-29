@@ -10,7 +10,8 @@
  * - **--from DATUM**: börjar från ett sparat läge (snapshots/<scenario>-<datum>-<frö>.json, med
  *   det som hänt före datumet). Finns det inte körs scenariot dit och läget sparas. För experiment
  *   som bara ändrar det som händer efter datumet (t.ex. Barbarossa från 1941-06-20); en varning
- *   skrivs om koden har ändrats sedan läget sparades. **--refresh** sparar om lägena.
+ *   skrivs om koden har ändrats sedan läget sparades, och de statiska definitionerna (events,
+ *   enhets-, fartygs- och flygtyper, tekniker) byts då till de aktuella. **--refresh** sparar om.
  */
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -105,7 +106,18 @@ function runSeed(seed: number): { outcomes: Record<string, Outcome>; seconds: nu
     const snap = JSON.parse(readFileSync(snapFile, "utf8")) as { state: GameState; tracking: Tracking; fingerprint: string };
     state = snap.state;
     tr = snap.tracking;
-    if (snap.fingerprint !== fingerprint()) note = `läget från ${from} sparades med annan kod`;
+    if (snap.fingerprint !== fingerprint()) {
+      note = `läget från ${from} sparades med annan kod (de statiska definitionerna är aktuella)`;
+      // Definitionerna (events, enhets-, fartygs- och flygtyper, tekniker) ligger i läget: byt till
+      // de aktuella, så att en ändring i datat efter datumet verkligen prövas.
+      const fresh = createInitialState(loadScenario(id));
+      state.events = fresh.events;
+      state.unitTypes = fresh.unitTypes;
+      state.brigadeTypes = fresh.brigadeTypes;
+      state.shipTypes = fresh.shipTypes;
+      state.airTypes = fresh.airTypes;
+      state.technologies = fresh.technologies;
+    }
   } else {
     state = createInitialState(loadScenario(id));
     if (seed) state.rngState = seed;

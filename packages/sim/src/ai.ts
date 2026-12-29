@@ -55,6 +55,11 @@ const PULL_BACK_SUPPLY = 0.25;
 const NEUTRAL_THREAT = 0.5;
 /** Andel av bevakningen mot en granne man har icke-angreppspakt med. */
 const PACT_THREAT = 0.25;
+/** Nationer i fred planerar markförband så här ofta (timmar). */
+const PEACE_INTERVAL = 24;
+/** Pakten väger allt mindre när grannens andel förband vid gränsen går från FROM till FROM + RANGE. */
+const PACT_MASS_FROM = 0.15;
+const PACT_MASS_RANGE = 0.25;
 /** Uppmarsch (aiFocus): grannen man förbereder ett anfall mot väger mer än en fiende. */
 const FOCUS_THREAT = 1.5;
 /** Andel av hotet mot en frontprovins som måste stå kvar som försvar när andra enheter anfaller. */
@@ -68,6 +73,12 @@ const OFFENSE_WEIGHT = 0.8;
 /** Kraftsamling: ett anfallsmål per så här många frontprovinser (minst ett, högst MAX_AXES). */
 const FRONT_PER_AXIS = 8;
 const MAX_AXES = 4;
+/** Uppmarsch (ai_focus): högst så många uppmarschområden, ett per så många gränsprovinser, minst så långt isär. */
+const FOCUS_AXES = 6;
+const FOCUS_FRONT_PER_AXIS = 4;
+const FOCUS_AXIS_SPACING_KM = 200;
+/** Uppmarsch (ai_focus): andel av arméns anfallskraft som samlas vid gränsen. */
+const FOCUS_SHARE = 0.7;
 /** Värdet av ett anfallsmål per fiendedivision som hamnar i en ficka om målet tas. */
 const POCKET_VALUE = 1.5;
 /** Järnvägen: förflyttningar på minst så här många steg går med tåg om det finns plats. */
@@ -90,7 +101,9 @@ export function runAI(state: GameState, events: SimEvent[] = []) {
   let shared: Shared | null = null;
   for (const tag of Object.keys(state.nations).sort()) {
     if (!militaryAI(state, tag)) continue;
-    if (!state.wars.some(([a, b]) => a === tag || b === tag)) continue;
+    // Nationer i fred planerar också (uppmarsch och bevakning, t.ex. Röda armén före juni 1941),
+    // men bara en gång per dygn. Förr stod de helt stilla: nya förband blev kvar där de byggdes.
+    if (!state.wars.some(([a, b]) => a === tag || b === tag) && state.tick % PEACE_INTERVAL !== 0) continue;
     shared ??= prepare(state);
     planNation(state, tag, shared, events);
   }
@@ -264,14 +277,29 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
   // inte blottar gränsen mot en möjlig fiende (t.ex. västgränsen under fälttåget i Polen).
   const watch: ProvinceId[] = [];
   const focus = new Set((state.aiFocus ?? []).filter((f) => f.nation === tag && !atWar(state, tag, f.against)).map((f) => f.against));
+  // En pakt skyddar inte mot en granne som samlar sin armé vid gränsen: andelen av grannens
+  // förband som står intill egen mark avgör hur mycket pakten väger (Tyskland 1940: ett tiotal
+  // divisioner i öster, pakten håller; juni 1941: nästan hela armén, Röda armén stod i väster).
+  const ownSet = new Set(own);
+  const massCache = new Map<NationTag, number>();
+  const pactWeight = (other: NationTag) => {
+    let w = massCache.get(other);
+    if (w !== undefined) return w;
+    const theirs = shared.unitsOf.get(other) ?? [];
+    const atBorder = theirs.filter((u) => state.provinces[u.location]!.neighbors.some((n) => ownSet.has(n))).length;
+    const share = theirs.length > 0 ? atBorder / theirs.length : 0;
+    w = PACT_THREAT + (1 - PACT_THREAT) * Math.min(1, Math.max(0, (share - PACT_MASS_FROM) / PACT_MASS_RANGE));
+    massCache.set(other, w);
+    return w;
+  };
   for (const pid of own) {
     let t = 0;
     for (const n of state.provinces[pid]!.neighbors) {
       for (const e of unitsAt.get(n) ?? []) {
         if (e.owner === tag || atWar(state, tag, e.owner)) continue;
-        // En granne med icke-angreppspakt bevakas mindre (Tyskland lämnade 1940 bara ett tiotal
-        // divisioner i öster); uppmarsch (ai_focus) väger alltid fullt.
-        const w = focus.has(e.owner) ? FOCUS_THREAT / NEUTRAL_THREAT : pactBetween(state, tag, e.owner) ? PACT_THREAT : 1;
+        // En granne med icke-angreppspakt bevakas mindre, så länge den inte masserar trupper vid
+        // gränsen; uppmarsch (ai_focus) väger alltid fullt.
+        const w = focus.has(e.owner) ? FOCUS_THREAT / NEUTRAL_THREAT : pactBetween(state, tag, e.owner) ? pactWeight(e.owner) : 1;
         t += power(state, e, "attack") * w;
       }
     }
@@ -417,6 +445,35 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     if (!stage) continue;
     const need = def * ATTACK_RATIO * STAGING_MARGIN - (staged.get(stage) ?? 0);
     if (need > 0) offense.set(stage, Math.max(offense.get(stage) ?? 0, need));
+  }
+
+  // 2c. Uppmarsch inför ett planerat anfall (ai_focus): armén samlas längs gränsen mot den
+  // framtida fienden, inte bara så mycket som dess trupper vid gränsen motiverar (då stod 1941
+  // bara ett 30-tal tyska divisioner vid gränsen och 120 kvar i Tyskland). Upp till FOCUS_AXES
+  // uppmarschområden efter vägen mot fiendens huvudstad; tillsammans ska de ta FOCUS_SHARE av
+  // arméns anfallskraft, eller mer om fienden står starkt vid gränsen.
+  for (const enemy of [...focus].sort()) {
+    const border = own.filter((pid) => state.provinces[pid]!.neighbors.some((n) => state.provinces[n]?.controller === enemy));
+    if (border.length === 0) continue;
+    const cap = state.nations[enemy]?.capital ? state.provinces[state.nations[enemy]!.capital!] : undefined;
+    const nAxes = Math.min(FOCUS_AXES, Math.max(1, Math.round(border.length / FOCUS_FRONT_PER_AXIS)));
+    const ranked = border
+      .map((pid) => ({ pid, d: cap ? distanceKm(state, state.provinces[pid]!, cap) : 0 }))
+      .sort((a, b) => a.d - b.d || a.pid.localeCompare(b.pid));
+    // Spridda längs gränsen: närmast huvudstaden först, sedan de som ligger längst från de valda.
+    const chosen: ProvinceId[] = [];
+    for (const r of ranked) {
+      if (chosen.length >= nAxes) break;
+      const p = state.provinces[r.pid]!;
+      if (chosen.every((c) => distanceKm(state, state.provinces[c]!, p) >= FOCUS_AXIS_SPACING_KM)) chosen.push(r.pid);
+    }
+    const ownAttack = units.reduce((sum, u) => sum + power(state, u, "attack"), 0);
+    for (const stage of chosen) {
+      let near = 0;
+      for (const n of state.provinces[stage]!.neighbors) for (const e of unitsAt.get(n) ?? []) if (e.owner === enemy) near += power(state, e, "defense");
+      const need = Math.max(near * ATTACK_RATIO * STAGING_MARGIN, (ownAttack * FOCUS_SHARE) / chosen.length) - (staged.get(stage) ?? 0);
+      if (need > 0) offense.set(stage, Math.max(offense.get(stage) ?? 0, need));
+    }
   }
 
   // 3. Försvar: fördela kvarvarande enheter till de mest hotade frontprovinserna (och till
