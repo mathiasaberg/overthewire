@@ -895,7 +895,9 @@ FORT_LINES = [
     ("Sovjetiska Fjärran östern", "SOV", ["MAN"], 3, None),
     ("Mława", "POL", ["GER", "DAN"], 2, (19.0, 21.5, 52.8, 54.5)),
 ]
-FORT_PROVINCES = {"singapore": 4, "sevastopol": 3}
+# Enskilda fästen. Kiev: Kievs befästa område (KiUR), Stalinlinjens starkaste, med Korosten norr
+# om – staden höll från juli till september 1941 (här låg den bara två provinser från gränsen).
+FORT_PROVINCES = {"singapore": 4, "sevastopol": 3, "kiev": 4, "korosten": 3}
 
 
 def assign_forts(scen, provs):

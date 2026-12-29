@@ -6770,6 +6770,7 @@
   "kiev": {
    "industry": 2.02,
    "victoryPoints": 10,
+   "fort": 4,
    "airBase": 8
   },
   "kiffa": {
@@ -6894,7 +6895,8 @@
    "industry": 0.15
   },
   "korosten": {
-   "industry": 0.4
+   "industry": 0.4,
+   "fort": 3
   },
   "kos": {
    "industry": 0.08,
