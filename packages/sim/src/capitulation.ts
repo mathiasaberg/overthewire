@@ -18,6 +18,7 @@ import { dissentCapitulation } from "./dissent.js";
 import { atWar } from "./diplomacy.js";
 import { factionOf, removeMember, setNeutrality } from "./factions.js";
 import { afterTerritoryChange, eliminateNation, heldValue, ownedValue, provinceValue, signPeace, withLedger } from "./peace.js";
+import { detach } from "./leaders.js";
 import type { GameState, NationTag } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
@@ -166,4 +167,33 @@ function armistice(state: GameState, tag: NationTag, nearest: Map<string, Nation
   (state.eventChoices ??= {})[`armistice_government:${tag}`] = "armistice";
   events.push({ type: "armistice", nation: tag });
   afterTerritoryChange(state);
+}
+
+/** Nationens divisioner i hemlandet utöver `keep` upplöses (krigsfångar; arbetskraften är förlorad). */
+export function disbandAtHome(state: GameState, tag: NationTag, keep: number) {
+  const home = Object.values(state.units)
+    .filter((u) => u.owner === tag && state.provinces[u.location] && !state.provinces[u.location]!.colonial)
+    .sort((a, b) => b.strength - a.strength || (a.id < b.id ? -1 : 1));
+  const gone = home.slice(keep).map((u) => u.id);
+  detach(state, gone);
+  for (const id of gone) delete state.units[id];
+}
+
+/**
+ * Vapenstillestånd med demarkationslinje (händelsen The Armistice at Compiègne): nationen får
+ * tillbaka `keep` och de kolonier som fienden höll, resten av hemlandet går till ockupanterna.
+ */
+export function partitionArmistice(state: GameState, tag: NationTag, by: NationTag, keep: string[], army: number, events: SimEvent[]) {
+  if (!state.nations[tag] || !atWar(state, tag, by)) return;
+  disbandAtHome(state, tag, army);
+  const free = new Set(keep.filter((id) => state.provinces[id]?.owner === tag));
+  const ceded = new Map<string, NationTag>();
+  for (const p of Object.values(state.provinces)) {
+    if (p.owner !== tag) continue;
+    if (free.has(p.id) || p.colonial) {
+      if (atWar(state, tag, p.controller)) p.controller = tag;
+    } else if (p.controller === tag) ceded.set(p.id, by);
+  }
+  const rump = free.size ? [...free] : Object.keys(state.provinces).filter((id) => state.provinces[id]!.owner === tag && !ceded.has(id));
+  if (rump.length) armistice(state, tag, ceded, rump, events);
 }

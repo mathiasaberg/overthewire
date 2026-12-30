@@ -3432,6 +3432,173 @@
     - add_dissent:
         nation: USA
         amount: -2
+- id: french_armistice
+  title: The Government at Bordeaux
+  description: 'Paris has fallen and the front has been torn open. Marshal Pétain says that it is time
+    to stop the fighting. Others want to carry on the war from Africa, with the fleet and the empire.
+
+    '
+  fire_for:
+  - FRA
+  trigger:
+    all:
+    - at_war:
+        a: GER
+        b: FRA
+    - capital_lost:
+        nation: FRA
+    - any:
+      - homeland_lost:
+          nation: FRA
+          share: 0.33
+      - all:
+        - homeland_lost:
+            nation: FRA
+            share: 0.15
+        - army_ratio_below:
+            a: FRA
+            b: GER
+            ratio: 0.25
+  mean_time_to_happen_days: 2
+  options:
+  - id: ask
+    text: Ask Germany for its terms
+    ai_only: true
+    historical: true
+    ai_weight: 85
+    effects:
+    - add_dissent:
+        nation: FRA
+        amount: -5
+  - id: empire
+    text: The war goes on from the empire
+    ai_weight: 15
+    effects:
+    - move_capital:
+        nation: FRA
+    - add_dissent:
+        nation: FRA
+        amount: 10
+    - modifier:
+        nation: FRA
+        key: manpower
+        amount: -0.25
+        days: 365
+        name: A nation under occupation
+  - id: last_stand
+    text: A last stand on home soil
+    ai_weight: 0
+    effects:
+    - add_dissent:
+        nation: FRA
+        amount: 15
+    - modifier:
+        nation: FRA
+        key: landCombat
+        amount: 0.1
+        days: 120
+        fade: true
+        name: The last stand
+    - modifier:
+        nation: FRA
+        key: industry
+        amount: -0.15
+        days: 365
+        name: A country in ruins
+- id: compiegne
+  title: The Armistice at Compiègne
+  description: 'France asks for terms. A French government in Vichy could keep order in the south and
+    keep the fleet and the colonies out of British hands. Or we could take the whole country – and leave
+    the empire and the fleet no reason to stay out of the war.
+
+    '
+  fire_for:
+  - GER
+  trigger:
+    all:
+    - at_war:
+        a: GER
+        b: FRA
+    - event_option:
+        event: french_armistice
+        option: ask
+        nation: FRA
+  mean_time_to_happen_days: 0
+  options:
+  - id: vichy
+    text: 'An armistice: we take the north and the Atlantic coast'
+    historical: true
+    ai_weight: 100
+    effects:
+    - exile:
+        nation: FRA
+        host: ENG
+        share: 0.1
+    - partition:
+        nation: FRA
+        by: GER
+        army: 8
+        keep:
+        - vichy
+        - lyon
+        - marseille
+        - nice
+        - toulouse
+        - clermont_ferrand
+        - saint_etienne
+        - grenoble
+        - montpellier
+        - limoges
+        - agen
+        - ain
+        - annecy
+        - ardeche
+        - aveyron
+        - beziers
+        - brive
+        - creuse
+        - dordogne
+        - drome
+        - hautes_alpes
+        - indre
+        - lozere
+        - perpignan
+        - savoie
+        - tarbes
+    - add_dissent:
+        nation: FRA
+        amount: -10
+    - relations:
+        a: FRA
+        b: ENG
+        amount: -40
+    - set_flag: vichy_france
+  - id: occupy
+    text: No terms – occupy all of France
+    ai_weight: 0
+    effects:
+    - occupy_homeland:
+        nation: FRA
+        by: GER
+    - modifier:
+        nation: GER
+        key: industry
+        amount: 0.05
+        days: 1095
+        name: French factories under German orders
+    - modifier:
+        nation: FRA
+        key: manpower
+        amount: 0.25
+        days: 1095
+        name: Free France
+    - add_dissent:
+        nation: FRA
+        amount: -15
+    - relations:
+        a: USA
+        b: GER
+        amount: -20
 - id: two_ocean_navy
   title: The Two-Ocean Navy
   description: 'With France beaten, America may have to face Germany and Japan alone, in two oceans at

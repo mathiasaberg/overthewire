@@ -41,13 +41,6 @@
         - add_dissent: { nation: THIS, amount: 12 }
         - modifier: { nation: THIS, key: manpower, amount: 0.1, days: 180, name: The call to arms }
         - modifier: { nation: THIS, key: industry, amount: -0.2, days: 180, fade: true, name: "No ministries, no plan" }
-    - id: armistice
-      text: "Ask {ENEMY} for an armistice"
-      ai_only: true
-      ai_weight: 20
-      effects:
-        - separate_peace: { nation: THIS, with: ENEMY, cede: true }
-        - add_dissent: { nation: THIS, amount: -10 }
 
 - id: armistice_government
   title: An Armistice Government
@@ -62,6 +55,10 @@
       - at_war_any: { nation: THIS }
       - capital_lost: { nation: THIS }
       - territory_below: { nation: THIS, share: 0.5 }
+      # Frankrike mot Tyskland avgörs av sitt eget vägval (french_armistice i World 1939).
+      - not: { event_option: { event: french_armistice, option: ask, nation: THIS } }
+      - not: { event_option: { event: french_armistice, option: empire, nation: THIS } }
+      - not: { event_option: { event: french_armistice, option: last_stand, nation: THIS } }
   mean_time_to_happen_days: 3
   options:
     - id: armistice

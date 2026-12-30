@@ -1450,6 +1450,34 @@ describe("kapitulation och kolonier", () => {
     expect(s.eventChoices?.["armistice_government:POL"]).toBe("armistice");
     expect(s.eventChoices?.["armistice_government:POL"]).toBe("armistice");
   });
+  it("partition: hemlandet delas vid demarkationslinjen, kolonierna och en liten armé blir kvar, fred", () => {
+    const s = setup(1);
+    s.provinces.y!.controller = "POL";
+    s.provinces.k!.controller = "GER";
+    for (let i = 0; i < 4; i++) addUnit(s, `py${i}`, "POL", "y");
+    applyEffectsForTest(s, [{ partition: { nation: "POL", by: "GER", keep: ["x"], army: 2 } }]);
+    expect(atWar(s, "GER", "POL")).toBe(false);
+    expect([s.provinces.x!.owner, s.provinces.x!.controller]).toEqual(["POL", "POL"]);
+    expect([s.provinces.y!.owner, s.provinces.y!.controller]).toEqual(["GER", "GER"]);
+    expect(s.provinces.k!.controller).toBe("POL");
+    expect(s.nations.POL!.capital).toBe("x");
+    const left = Object.values(s.units).filter((u) => u.owner === "POL");
+    expect(left.length).toBe(2);
+    expect(left.every((u) => u.location !== "y")).toBe(true);
+    expect(s.factions![0]!.members).toEqual(["SWE"]);
+  });
+  it("total ockupation: hemlandet besätts, förbanden där försvinner och kriget går vidare från kolonin", () => {
+    const s = setup(1);
+    s.provinces.x!.controller = "POL";
+    s.provinces.y!.controller = "POL";
+    addUnit(s, "py", "POL", "y");
+    applyEffectsForTest(s, [{ occupy_homeland: { nation: "POL", by: "GER" } }]);
+    expect(atWar(s, "GER", "POL")).toBe(true);
+    expect(s.provinces.x!.controller).toBe("GER");
+    expect(s.provinces.x!.owner).toBe("POL");
+    expect(s.units.py).toBeUndefined();
+    expect(s.nations.POL!.capital).toBe("k");
+  });
   it("utan imperium kapitulerar nationen som förut", () => {
     const s = setup(0);
     run(s, 24);

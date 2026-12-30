@@ -528,6 +528,8 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
     z.object({ date_before: isoDate }).strict(),
     z.object({ capital_lost: z.object({ nation: etag }) }).strict(),
     z.object({ territory_below: z.object({ nation: etag, share: z.number().min(0).max(1) }) }).strict(),
+    z.object({ homeland_lost: z.object({ nation: etag, share: z.number().min(0).max(1) }) }).strict(),
+    z.object({ army_ratio_below: z.object({ a: etag, b: etag, ratio: z.number().min(0) }) }).strict(),
     z.object({ near_capitulation: z.object({ nation: etag, margin: z.number().min(0).max(1).optional() }) }).strict(),
     z.object({ capitulated: z.object({ nation: etag }) }).strict(),
     z.object({ exists: z.object({ nation: etag }) }).strict(),
@@ -554,6 +556,8 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
 
 export const EffectSchema = z.union([
   z.object({ separate_peace: z.object({ nation: etag, with: etag, cede: z.boolean().optional() }).strict() }).strict(),
+  z.object({ partition: z.object({ nation: etag, by: etag, keep: z.array(provinceId).min(1), army: z.number().int().min(0).optional() }).strict() }).strict(),
+  z.object({ occupy_homeland: z.object({ nation: etag, by: etag }).strict() }).strict(),
   z.object({ switch_side: z.object({ nation: etag, faction: z.string() }).strict() }).strict(),
   z.object({ move_capital: z.object({ nation: etag }).strict() }).strict(),
   z.object({ embargo: z.object({ from: etag, to: etag, resources: z.array(z.enum(["coal", "ore", "oil", "rare", "food"])).optional() }).strict() }).strict(),

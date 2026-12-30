@@ -12,6 +12,7 @@ import { shiftPolicy } from "./policy.js";
 import { addWar, atWar } from "./diplomacy.js";
 import { addMember, declareWar, factionOf, hasGuarantee, neutralityOf, pactBetween, removeMember, setNeutrality } from "./factions.js";
 import { afterTerritoryChange, annexNation, CONCEDE_MARGIN, signPeace, warScore, withLedger, withoutLedger } from "./peace.js";
+import { disbandAtHome, partitionArmistice } from "./capitulation.js";
 import { makePuppet, masterOf, puppetsOf } from "./puppets.js";
 import { newFleet, shipyard } from "./naval.js";
 import { governmentOfNation } from "./policy.js";
@@ -55,6 +56,19 @@ export function checkCondition(state: GameState, c: Condition, startDate: string
   if ("territory_below" in c) {
     const st = memo(state, `t:${c.territory_below.nation}`, () => capitulationStatus(state, c.territory_below.nation));
     return st.owned > 0 && st.share < c.territory_below.share;
+  }
+  if ("homeland_lost" in c) {
+    const { nation: t, share } = c.homeland_lost;
+    const lost = memo(state, `h:${t}`, () => {
+      const home = Object.values(state.provinces).filter((p) => p.owner === t && !p.colonial);
+      return home.length ? home.filter((p) => atWar(state, t, p.controller)).length / home.length : 0;
+    });
+    return lost >= share;
+  }
+  if ("army_ratio_below" in c) {
+    const { a, b, ratio } = c.army_ratio_below;
+    const size = (t: NationTag) => memo(state, `a:${t}`, () => Object.values(state.units).filter((u) => u.owner === t).length);
+    return size(a) < ratio * size(b);
   }
   if ("near_capitulation" in c) {
     const st = memo(state, `t:${c.near_capitulation.nation}`, () => capitulationStatus(state, c.near_capitulation.nation));
@@ -322,6 +336,10 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
     if (ids.length) events.push({ type: "leadersPurged", nation: e.leaders_purged.nation, leaders: ids, released: ids.filter((id) => state.leaders![id]!.purgedUntil !== undefined) });
   } else if ("separate_peace" in e) {
     separatePeace(state, e.separate_peace.nation, e.separate_peace.with, !!e.separate_peace.cede, events);
+  } else if ("partition" in e) {
+    partitionArmistice(state, e.partition.nation, e.partition.by, e.partition.keep, e.partition.army ?? 8, events);
+  } else if ("occupy_homeland" in e) {
+    occupyHomeland(state, e.occupy_homeland.nation, e.occupy_homeland.by, events);
   } else if ("switch_side" in e) {
     switchSide(state, e.switch_side.nation, e.switch_side.faction, events);
   } else if ("move_capital" in e) {
@@ -428,6 +446,15 @@ function separatePeace(state: GameState, tag: NationTag, other: NationTag, cede:
     const demands = cede ? Object.keys(state.provinces).filter((id) => state.provinces[id]!.owner === tag && state.provinces[id]!.controller === foe).sort() : [];
     signPeace(state, { from: foe, to: tag, demands, concessions: [] }, events);
   }
+  afterTerritoryChange(state);
+}
+
+/** Total ockupation: hemlandet tas helt, förbanden där upplöses och regeringen flyttar till kolonierna. */
+function occupyHomeland(state: GameState, tag: NationTag, by: NationTag, events: SimEvent[]) {
+  if (!state.nations[tag] || !atWar(state, tag, by)) return;
+  disbandAtHome(state, tag, 0);
+  for (const p of Object.values(state.provinces)) if (p.owner === tag && p.controller === tag && !p.colonial) p.controller = by;
+  moveCapital(state, tag, events);
   afterTerritoryChange(state);
 }
 

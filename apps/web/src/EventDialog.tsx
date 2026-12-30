@@ -61,6 +61,8 @@ export function describeEffect(state: GameState, e: Effect): string | null {
     return `${n(p.nation)}: ${pool.length} commanders purged (${pool.map((id) => state.leaders?.[id]?.name ?? id).slice(0, 4).join(", ")}${pool.length > 4 ? " …" : ""})${back}`;
   }
   if ("separate_peace" in e) return `${n(e.separate_peace.nation)} makes a separate peace with ${n(e.separate_peace.with)} and its allies${e.separate_peace.cede ? ", giving up the land they hold" : ""}, and leaves its faction`;
+  if ("partition" in e) return `${n(e.partition.nation)} leaves the war and its faction, keeps its colonies, fleet and ${e.partition.keep.length} provinces at home; ${n(e.partition.by)} takes the rest`;
+  if ("occupy_homeland" in e) return `${n(e.occupy_homeland.by)} occupies all of ${n(e.occupy_homeland.nation)}; the government fights on from the colonies`;
   if ("switch_side" in e) return `${n(e.switch_side.nation)} changes sides`;
   if ("embargo" in e) return `${n(e.embargo.from)} stops ${e.embargo.resources ? e.embargo.resources.join(" and ") : "all"} trade with ${n(e.embargo.to)}`;
   if ("end_embargo" in e) return `${n(e.end_embargo.from)} lifts its embargo on ${n(e.end_embargo.to)}`;

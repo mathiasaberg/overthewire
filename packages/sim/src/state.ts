@@ -499,6 +499,10 @@ export type Condition =
   | { capital_lost: { nation: NationTag } }
   /** Nationen kontrollerar mindre än `share` av värdet av sitt land (kapitulationens mått). */
   | { territory_below: { nation: NationTag; share: number } }
+  /** Minst `share` av nationens kärnprovinser (utan kolonier) hålls av fiender. */
+  | { homeland_lost: { nation: NationTag; share: number } }
+  /** a har färre än `ratio` × b:s divisioner. */
+  | { army_ratio_below: { a: NationTag; b: NationTag; ratio: number } }
   /** Nationen är nära kapitulation: högst `margin` (standard 0,15) över sin kapitulationsgräns (peace.ts: willingToConcede). */
   | { near_capitulation: { nation: NationTag; margin?: number } }
   | { capitulated: { nation: NationTag } }
@@ -593,6 +597,13 @@ export type Effect =
       };
     }
   /** Vapenstillestånd/separatfred med `with` och dess sida; ockuperat land avträds om cede. */
+  /**
+   * Vapenstillestånd med demarkationslinje (Vichy): nationen behåller `keep` och kolonierna, resten
+   * av hemlandet går till `by` (eller den fiende som håller det). `army` divisioner får stå kvar hemma.
+   */
+  | { partition: { nation: NationTag; by: NationTag; keep: ProvinceId[]; army?: number } }
+  /** Hela hemlandet besätts, förbanden där upplöses, och regeringen fortsätter kriget från kolonierna. */
+  | { occupy_homeland: { nation: NationTag; by: NationTag } }
   | { separate_peace: { nation: NationTag; with: NationTag; cede?: boolean } }
   /** Lämnar fraktionen, sluter fred med den nya sidan och går med i `faction` (mot den gamla ledaren). */
   | { switch_side: { nation: NationTag; faction: string } }
