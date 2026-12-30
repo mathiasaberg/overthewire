@@ -41,12 +41,18 @@ export const NAVY_SHARE_COASTAL = 0.05;
 export const PEACE_NAVY_SHARE = 0.2;
 /** Andel av divisionerna som AI:n vill ge en brigad. */
 export const BRIGADE_SHARE = 0.5;
+/** När armén nått sitt mål: så stor andel av divisionerna får brigad i stället för fler divisioner. */
+export const BRIGADE_SHARE_FULL = 0.9;
+/** En landmakts flotta får högst så här stor andel även när armén och flyget lämnar IC över. */
+const NAVY_SHARE_LANDPOWER_MAX = 0.15;
 /** Fiendens andel pansar (hårda divisioner) som får AI:n att bygga pansarvärn. */
 export const ANTI_TANK_ABOVE = 0.1;
 /** Under så här stor andel av arméns mål, med fienden i hemlandet, bygger AI:n milis. */
 const EMERGENCY_SHARE = 0.6;
+/** Nödläget gäller också bara om armén är mindre än så här många gånger fiendens förband på eller vid eget land. */
+const EMERGENCY_NEAR = 0.9;
 /** Högst en flygflottilj per så här många IC (Tyskland 1940: ungefär 60). */
-const IC_PER_WING = 3;
+const IC_PER_WING = 2.5;
 /** Samma krigsmål för armén som förut (production.ts). */
 const ARMS_RACE = 1.2;
 const WAR_ARMY_PER_IC = 0.9;
@@ -141,7 +147,17 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
   const wingTarget = war ? Math.max(1, Math.floor(ic / IC_PER_WING)) : rearmWings ?? 0;
 
   let own = divisions + landQueued;
-  const emergency = homeland && own < landTarget * EMERGENCY_SHARE && theirs > divisions;
+  // Fiendens förband i eller intill eget land avgör, inte hela hans armé: förr räknades Tysklands
+  // divisioner i Frankrike med, och Sovjet stod i nödläge (milis, inget pansar, halvt flyg) till 1945.
+  let near = 0;
+  if (homeland && own < landTarget * EMERGENCY_SHARE) {
+    for (const u of Object.values(state.units)) {
+      if (!enemies.has(u.owner)) continue;
+      const p = state.provinces[u.location];
+      if (p && (p.owner === tag || p.neighbors.some((n) => state.provinces[n]?.controller === tag))) near++;
+    }
+  }
+  const emergency = near > 0 && divisions < near * EMERGENCY_NEAR;
   if (emergency) econ.aiEmergency = true;
   // Nödläge (fienden i hemlandet, armén långt under målet): allt till armén utom halva flyget;
   // ej påbörjade fartyg och brigader stryks så att kön får plats med nya divisioner.
@@ -180,7 +196,7 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
     if (war && !emergency && support) {
       const eligible = Object.values(state.units).filter((u) => u.owner === tag && !u.lentFrom && state.unitTypes[u.type]?.brigades?.includes(support));
       let have = eligible.filter((u) => u.brigade).length + econ.queue.filter((q) => q.attachTo).length;
-      const want = Math.floor(eligible.length * BRIGADE_SHARE);
+      const want = Math.floor(eligible.length * (own >= landTarget ? BRIGADE_SHARE_FULL : BRIGADE_SHARE));
       const bc = itemCost(state, { type: support, attachTo: "x" }, tag);
       for (const u of eligible.sort((a, b) => (a.id < b.id ? -1 : 1))) {
         if (used.land >= budget.land || have >= want || !room()) break;
@@ -216,7 +232,17 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
   }
   // Flyg som inte kan byggas (målet nått, ingen bas) går till flottan i krig.
   if (war && shares.navy > 0 && used.air < budget.air) budget.navy += budget.air - used.air;
+  if (war && !state.navalPowers?.includes(tag)) budget.navy = Math.min(budget.navy, available * NAVY_SHARE_LANDPOWER_MAX);
   if (navyFirst) budget.navy = Math.max(budget.navy, available - used.land - used.air);
+
+  // En landmakt lägger det som ändå blir över på fler flottiljer i stället för hundratals ubåtar.
+  const spareWings = war && !state.navalPowers?.includes(tag) && ic >= MIN_IC_FOR_WINGS ? available - used.land - used.air - budget.navy : 0;
+  for (let left = spareWings; left > 0 && ownWings < wingTarget * 1.5 && room(); ownWings++) {
+    const type = wingChoice(state, tag);
+    if (!type || queueProduction(state, tag, type, 1) !== null) break;
+    const c = itemCost(state, { type }, tag);
+    left -= c.cost / c.days;
+  }
 
   // 4. Flottan.
   while (budget.navy > 0 && used.navy < budget.navy && room()) {

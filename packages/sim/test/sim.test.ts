@@ -2189,7 +2189,7 @@ describe("flottan: grund", () => {
     it("nödläge: fienden i hemlandet och armén långt under målet – allt till milis och infanteri", () => {
       const { s, econ } = prodState();
       s.navalPowers = ["GER"];
-      for (let i = 0; i < 10; i++) addUnit(s, `p${i}`, "POL", "y");
+      for (let i = 0; i < 10; i++) addUnit(s, `p${i}`, "POL", "x");
       s.unitTypes.militia = { ...s.unitTypes.infantry!, id: "militia", cost: 140, buildDays: 20 };
       // Ett ej påbörjat fartyg stryks ur kön.
       econ.queue.push({ id: "GER-q1", type: "destroyer", progress: 0, daily: 0 });
