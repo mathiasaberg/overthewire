@@ -24,10 +24,20 @@ while (date() < end) {
   };
   for (let h = 0; h < HOURS_PER_DAY; h++)
     for (const e of step(s)) {
+      if (e.type === "capitulated" || e.type === "armistice" || e.type === "nationAnnexed") console.error(date(), e.type, e.nation);
       if (e.type === "unitDeployed" && TAGS.includes(e.owner)) add(e.owner, `n:${s.units[e.unitId]?.type ?? "?"}`, 1);
       if (e.type === "wingDeployed" && TAGS.includes(e.owner)) add(e.owner, `n:${s.wings?.[e.wingId]?.type ?? "?"}`, 1);
       if (e.type === "shipLaunched" && TAGS.includes(e.owner)) add(e.owner, `n:${s.fleets?.[e.fleetId]?.ships[0]?.type ?? "?"}`, 1);
     }
+  // Förloppet på stderr, varje kvartal: divisioner/flottiljer, krigsekonomi och serievana.
+  if (/-(01|04|07|10)-01$/.test(date())) {
+    const line = [...TAGS, "FRA"].map((t) => {
+      const e = s.economy?.[t];
+      const n = Object.values(s.units).filter((u) => u.owner === t).length, w = Object.values(s.wings ?? {}).filter((x) => x.owner === t).length;
+      return `${t} ${n}/${w} we${Math.round(100 * (e?.warEconomy ?? 0))} s${["infantry", "vehicles", "aircraft", "ships"].map((c) => Math.round(100 * ((e?.serial as Record<string, number> | undefined)?.[c] ?? 0))).join(",")}`;
+    });
+    console.error(date(), "|", line.join(" | "));
+  }
   for (const t of TAGS) {
     const e = s.economy?.[t];
     if (!e) continue;

@@ -76,6 +76,18 @@ const PACT_MASS_RANGE = 0.25;
 const FOCUS_THREAT = 1.5;
 /** Andel av hotet mot en frontprovins som måste stå kvar som försvar när andra enheter anfaller. */
 const GARRISON_SHARE = 0.5;
+/**
+ * Högst så många divisioner per provins i uppmarsch och försvar (stridens stapling: åtta slåss
+ * fullt ut, combat.ts). Förr stod 88 tyska divisioner i en provins och 36 sovjetiska i en annan,
+ * och en enda inringning tog hela armén.
+ */
+const MAX_STACK = 10;
+/** Uttänjd front: under så många divisioner per frontprovins; orter med minst så många segerpoäng tas ändå. */
+const STRETCHED = 1.5;
+const STRETCHED_MIN_VP = 3;
+/** Livlinor (hamnar som försörjer en armé i ockuperat land): högst en per så många divisioner, och vikt. */
+const LIFELINE_UNITS = 4;
+const LIFELINE_WEIGHT = 1.4;
 /** Hur mycket en allierads hotade frontprovins väger jämfört med en egen. */
 const ALLY_FRONT_WEIGHT = 0.5;
 /** Kraftsamling: så mycket mer än kvoten AI:n vill ha samlat vid ett anfallsmål. */
@@ -360,6 +372,24 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
       }
     }
   }
+  // Livlinor: hamnar och flodhamnar i ockuperat land som för in försörjningen till en armé (Japan
+  // längs Yangtze). Faller de blir hela armén avskuren, så en hamn med fienden inom två steg får
+  // minst en division, och en som redan är hotad väger tyngre. Förr stod de tomma medan armén gick
+  // vidare inåt landet, och 25 japanska divisioner gick under när Kina tog tillbaka dem.
+  if (enemiesNow.length > 0) {
+    const mean = units.reduce((s, u) => s + power(state, u, "defense"), 0) / units.length;
+    const hostileAt = (pid: ProvinceId) => isHostile(state, tag, state.provinces[pid]!);
+    const lifelines = own
+      .filter((pid) => {
+        const p = state.provinces[pid]!;
+        return p.owner !== tag && (p.port || p.coastal) && (mySupply[pid] ?? 0) > 0 && p.neighbors.some((n) => hostileAt(n) || state.provinces[n]!.neighbors.some(hostileAt));
+      })
+      .slice(0, Math.floor(units.length / LIFELINE_UNITS));
+    for (const pid of lifelines) {
+      if (!threat.has(pid)) watch.push(pid);
+      threat.set(pid, Math.max(mean, (threat.get(pid) ?? 0) * LIFELINE_WEIGHT));
+    }
+  }
   const guarded = [...front, ...watch, ...allyFront].sort();
 
   // 2. Anfall.
@@ -376,6 +406,19 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
       // Defensiv återhållsamhet: bara eget eller allierat land tas tillbaka.
       if (hold && !(hold.defensive && np.owner !== np.controller && friendly(np.owner))) continue;
       targets.add(n);
+    }
+  }
+  // Uttänjd front: har nationen färre än STRETCHED divisioner per frontprovins, och fienden minst lika
+  // många, tas bara mål som inte gör fronten längre (eller eget land och viktiga orter). Japan tänjde
+  // annars ut sig i Kina med en division per provins tills fronten brast vintern 1939–40.
+  const foesTotal = enemiesNow.reduce((n, e) => n + (shared.unitsOf.get(e)?.length ?? 0), 0);
+  if (front.length > 0 && units.length < front.length * STRETCHED && foesTotal >= units.length) {
+    for (const t of targets) {
+      const p = state.provinces[t]!;
+      if (p.owner === tag || friendly(p.owner) || (p.victoryPoints ?? 0) >= STRETCHED_MIN_VP) continue;
+      const hostileNeighbour = (pid: ProvinceId, except: ProvinceId) => state.provinces[pid]!.neighbors.some((n) => n !== except && isHostile(state, tag, state.provinces[n]!));
+      const relieved = p.neighbors.filter((n) => state.provinces[n]!.controller === tag && !hostileNeighbour(n, t)).length;
+      if ((hostileNeighbour(t, t) ? 1 : 0) > relieved) targets.delete(t);
     }
   }
   /** Hotet mot en egen provins utom det som kommer från grannprovinsen `except`. */
@@ -509,7 +552,9 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     const border = own.filter((pid) => state.provinces[pid]!.neighbors.some((n) => state.provinces[n]?.controller === enemy));
     if (border.length === 0) continue;
     const cap = state.nations[enemy]?.capital ? state.provinces[state.nations[enemy]!.capital!] : undefined;
-    const nAxes = Math.min(FOCUS_AXES, Math.max(1, Math.round(border.length / FOCUS_FRONT_PER_AXIS)));
+    // Så många områden att armén får plats (MAX_STACK), minst en per FOCUS_FRONT_PER_AXIS provinser.
+    const room = Math.ceil((units.length * FOCUS_SHARE) / MAX_STACK);
+    const nAxes = Math.min(border.length, Math.max(room, Math.min(FOCUS_AXES, Math.max(1, Math.round(border.length / FOCUS_FRONT_PER_AXIS)))));
     // Jämnt fördelade längs gränsen (armégrupperna 1941): gränsen delas i nAxes lika delar efter
     // läge längs gränsens huvudriktning, och i varje del väljs provinsen närmast fiendens huvudstad.
     const lat = border.map((pid) => state.provinces[pid]!.lat ?? 0);
@@ -552,6 +597,13 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
       if (u.owner !== tag && friendly(u.owner)) defense.set(pid, (defense.get(pid) ?? 0) + power(state, u, "defense"));
     }
   }
+  // Antal divisioner som står i eller är på väg till varje provins (även med tåg).
+  const stack = new Map<ProvinceId, number>();
+  for (const u of units) {
+    const dest = u.rail?.to ?? (u.path.length > 0 ? u.path[u.path.length - 1]! : u.location);
+    stack.set(dest, (stack.get(dest) ?? 0) + 1);
+  }
+  for (const t of Object.values(state.railTransit ?? {})) if (t.unit.owner === tag) stack.set(t.to, (stack.get(t.to) ?? 0) + 1);
   // Avstånd i steg genom eget och allierat land, per startprovins (enheter i samma provins delar).
   const distCache = new Map<ProvinceId, Map<ProvinceId, number>>();
   // Järnvägen (steg 2): långa förflyttningar går med tåg när det finns plats; avståndet räknas då
@@ -562,9 +614,10 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     const u = state.units[id]!;
     // Står enheten redan i en frontprovins som behöver den, stannar den.
     const hereNeed = (threat.get(u.location) ?? 0) - (defense.get(u.location) ?? 0) + power(state, u, "defense");
-    if (threat.has(u.location) && hereNeed > 0) continue;
+    const crowded = (stack.get(u.location) ?? 0) > MAX_STACK;
+    if (!crowded && threat.has(u.location) && hereNeed > 0) continue;
     // Står den i en uppmarsch som behöver den, stannar den också.
-    if ((offense.get(u.location) ?? 0) > 0) {
+    if (!crowded && (offense.get(u.location) ?? 0) > 0) {
       offense.set(u.location, Math.max(0, offense.get(u.location)! - power(state, u, "attack")));
       continue;
     }
@@ -575,7 +628,7 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     let bestScore = 0;
     for (const pid of goals) {
       const d = dist.get(pid);
-      if (d === undefined || pid === u.location) continue;
+      if (d === undefined || pid === u.location || (stack.get(pid) ?? 0) >= MAX_STACK) continue;
       const defNeed = ((threat.get(pid) ?? 0) - (defense.get(pid) ?? 0)) * (isAllyFront.has(pid) ? ALLY_FRONT_WEIGHT : 1);
       const need = Math.max(defNeed, (offense.get(pid) ?? 0) * OFFENSE_WEIGHT);
       // Utan hot alls: dra ändå mot fronten (svagt), så att reserver inte blir kvar i baklandet.
@@ -593,6 +646,8 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     }
     if (best && (byRail || order(state, u, best, idle))) {
       defense.set(best, (defense.get(best) ?? 0) + power(state, u, "defense"));
+      stack.set(best, (stack.get(best) ?? 0) + 1);
+      stack.set(u.location, (stack.get(u.location) ?? 1) - 1);
       if (offense.has(best)) offense.set(best, Math.max(0, offense.get(best)! - power(state, u, "attack")));
       if (threat.has(u.location)) defense.set(u.location, (defense.get(u.location) ?? 0) - power(state, u, "defense"));
     }

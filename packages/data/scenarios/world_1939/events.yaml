@@ -1258,8 +1258,8 @@
       historical: true
       ai_weight: 90
       effects:
-        - modifier: { nation: USA, key: warEconomy, amount: 0.15, days: 1460, name: The Two-Ocean Navy }
-        - modifier: { nation: USA, key: warEconomyRate, amount: 1, days: 1460, name: The Two-Ocean Navy }
+        - modifier: { nation: USA, key: warEconomy, amount: 0.25, days: 1460, name: The Two-Ocean Navy }
+        - modifier: { nation: USA, key: warEconomyRate, amount: 2, days: 1460, name: The Two-Ocean Navy }
         - relations: { a: USA, b: JAP, amount: -15 }
         - add_dissent: { nation: USA, amount: 2 }
     - id: hemisphere
@@ -1779,7 +1779,7 @@
       effects:
         - modifier: { nation: USA, key: industry, amount: 0.15, days: 1460, name: The Victory Program }
         - modifier: { nation: USA, key: consumerDemand, amount: -0.02, days: 1460, name: Rationing }
-        - modifier: { nation: USA, key: warEconomyRate, amount: 1.5, days: 1460, name: The Victory Program }
+        - modifier: { nation: USA, key: warEconomyRate, amount: 1, days: 1460, name: The Victory Program }
         - modifier: { nation: USA, key: warEconomy, amount: 0.15, days: 1460, name: Arsenal of Democracy }
         - add_dissent: { nation: USA, amount: 3 }
     - id: business

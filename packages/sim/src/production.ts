@@ -82,8 +82,16 @@ export const SUPPLY_TARGETS = [0, 15, 30, 60, 90];
 const SUPPLY_FILL_RATE = 0.03;
 /** Förnödenheter per dag och division om enhetstypen inte anger något. */
 const DEFAULT_SUPPLY_USE = 0.4;
+/** I fred förbrukar förbanden mindre (kaserner, ingen ammunition, delvis hemförlovade). */
+export const PEACE_SUPPLY_USE = 0.6;
 /** Påfyllning per timme vid full försörjning och full finansiering (styrkepoäng). */
 export const REINFORCE_PER_HOUR = 0.05;
+/**
+ * Under denna försörjning kommer ingen ersättning fram; över den går påfyllningen i takt med
+ * försörjningen. (Förr 0,75: då fick ingen division långt från hemlandet ersättning alls, och
+ * den japanska armén i Kina och den tyska i öster smälte bort.)
+ */
+export const REINFORCE_MIN_SUPPLY = 0.3;
 /**
  * Kostnad för påfyllning (förnödenheter) per styrkepoäng, som andel av divisionens pris. En hel
  * påfyllning kostar 40 % av en ny division: förlusterna är mest män (arbetskraften betalas fullt),
@@ -355,7 +363,7 @@ export function prioritizeProduction(state: GameState, tag: NationTag, itemId: s
 
 /** Påfyllning per timme för en enhet, med hänsyn till försörjning och finansiering. */
 export function reinforceRate(state: GameState, unit: Unit, supply: number): number {
-  if (supply < 0.75) return 0;
+  if (supply < REINFORCE_MIN_SUPPLY) return 0;
   const funding = state.economy?.[unit.owner]?.reinforceFunding ?? 1;
   return REINFORCE_PER_HOUR * supply * funding;
 }
@@ -441,10 +449,11 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     const spentBy: Record<SerialClass, number> = { infantry: 0, vehicles: 0, aircraft: 0, ships: 0 };
     const serialFactor = Object.fromEntries(SERIAL_CLASSES.map((c) => [c, serialCostFactor(state, tag, c)])) as Record<SerialClass, number>;
     const tagSupply = state.supply?.[tag] ?? {};
+    const atWarNow = state.wars.some(([a, b]) => a === tag || b === tag);
     for (const u of unitsOf.get(tag) ?? []) {
       const level = tagSupply[u.location] ?? 0;
-      use += (statsOf(state, u).supplyUse ?? DEFAULT_SUPPLY_USE) * (u.strength / 100) * level * (fighting.has(u.id) ? 2 : 1);
-      if (u.strength >= 100 || level < 0.75) continue;
+      use += (statsOf(state, u).supplyUse ?? DEFAULT_SUPPLY_USE) * (u.strength / 100) * level * (fighting.has(u.id) ? 2 : atWarNow ? 1 : PEACE_SUPPLY_USE);
+      if (u.strength >= 100 || level < REINFORCE_MIN_SUPPLY) continue;
       const points = Math.min(100 - u.strength, REINFORCE_PER_HOUR * level * 24);
       const bc = u.brigade ? (state.brigadeTypes?.[u.brigade]?.cost ?? 0) : 0;
       const cls = serialClassOf(state, { type: u.type })!;

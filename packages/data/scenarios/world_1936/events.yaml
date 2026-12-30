@@ -3633,13 +3633,13 @@
     - modifier:
         nation: USA
         key: warEconomy
-        amount: 0.15
+        amount: 0.25
         days: 1460
         name: The Two-Ocean Navy
     - modifier:
         nation: USA
         key: warEconomyRate
-        amount: 1
+        amount: 2
         days: 1460
         name: The Two-Ocean Navy
     - relations:
@@ -4625,7 +4625,7 @@
     - modifier:
         nation: USA
         key: warEconomyRate
-        amount: 1.5
+        amount: 1
         days: 1460
         name: The Victory Program
     - modifier:

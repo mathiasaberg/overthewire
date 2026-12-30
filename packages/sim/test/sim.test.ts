@@ -688,12 +688,12 @@ describe("produktion", () => {
     econ.supplies = 0;
     econ.supplyTargetDays = 0;
     run(s, 24);
-    // Förbrukning: 6 × 0,4 × 50 % = 1,2. Påfyllning: 6 enheter × 1,2 poäng × 100 IC × 0,004 = 2,88.
-    expect(econ.supplyUsed).toBeCloseTo(1.2, 1);
+    // Förbrukning i fred: 6 × 0,4 × 50 % × 0,6 = 0,72. Påfyllning: 6 × 1,2 poäng × 100 IC × 0,004 = 2,88.
+    expect(econ.supplyUsed).toBeCloseTo(0.72, 1);
     expect(econ.reinforce).toBeCloseTo(2.88, 1);
-    expect(econ.supplyProduced).toBeCloseTo(4.08, 1);
+    expect(econ.supplyProduced).toBeCloseTo(3.6, 1);
     expect(econ.production).toBe(0);
-    expect(econ.unused).toBeCloseTo(30 - 2.4 - 4.08, 1);
+    expect(econ.unused).toBeCloseTo(30 - 2.4 - 3.6, 1);
     expect(econ.reinforceFunding).toBe(1);
     expect(econ.supplyFactor).toBe(1);
 
@@ -705,7 +705,7 @@ describe("produktion", () => {
 
     // Utan IC tar lagret slut: trupperna får en del, påfyllningen stannar.
     for (const p of Object.values(s.provinces)) p.industry = 0;
-    econ.supplies = 0.6;
+    econ.supplies = 0.36;
     run(s, 24);
     expect(econ.supplyFactor).toBeCloseTo(0.5, 1);
     expect(econ.reinforceFunding).toBe(0);
