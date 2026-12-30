@@ -4,6 +4,7 @@
  * - **Lastning** (embark): divisioner i en hamn där en egen flotta med transporter ligger går
  *   ombord, en division per transportflottilj (kapaciteten). Ombord finns de i fleet.cargo och
  *   inte i state.units – de strider inte, förbrukar inget och syns som en siffra på countern.
+ *   Från en havszon går det också att hämta divisioner på en vänlig kust utan hamn (evakuering).
  * - **Lossning** (disembark): i hamnen, eller från en havszon till en angränsande kustprovins.
  *   - Egen, allierad eller med passage: divisionerna går iland (organisationen ×0,7 från havet).
  *   - Fientlig men tom: landstigningen tar provinsen direkt (organisationen ×0,5).
@@ -31,6 +32,9 @@ export const AMPHIBIOUS_FACTOR_MOUNTAIN = 0.65;
 /** Organisation kvar efter landstigning på vänlig respektive tom fientlig kust. */
 const LAND_ORG_FRIENDLY = 0.7;
 const LAND_ORG_HOSTILE = 0.5;
+/** Lastning från en strand utan hamn: organisation och styrka som följer med. */
+const BEACH_ORG = 0.5;
+const BEACH_STRENGTH = 0.9;
 /** Kustbombardemangets andel av fartygens värde (läggs till anfallarnas eld). */
 export const SHORE_BOMBARD_FACTOR = 0.5;
 /** Hangarfartygens flyg vid landstigning (som kustbombardemang, före SHORE_BOMBARD_FACTOR). */
@@ -90,13 +94,22 @@ export function landingUnits(state: GameState, f: Fleet): Unit[] {
 export function embark(state: GameState, tag: NationTag, fleetId: string, unitIds: UnitId[]): string | null {
   const f = ownFleet(state, tag, fleetId);
   if (typeof f === "string") return f;
-  if (isSeaZone(state, f.location)) return "The fleet must be in port to take troops aboard";
+  // Från en havszon hämtas divisioner på en vänlig kust utan hamn (Dunkirk, Guadalcanal): den
+  // tunga utrustningen lämnas till stor del kvar, så de tappar organisation och lite styrka.
+  const beach = isSeaZone(state, f.location);
+  if (beach && f.path.length > 0) return "Stop the fleet first";
+  if (beach && stormAt(state, f.location)) return "A storm prevents loading from the beach";
   if (inSeaBattleLike(state, f)) return "The fleet is in battle";
   const units = [...new Set(unitIds)].map((id) => state.units[id]);
   if (units.length === 0 || units.some((u) => !u)) return "Unknown division";
   for (const u of units as Unit[]) {
     if (u.owner !== tag) return "That division is not yours";
-    if (u.location !== f.location) return `${u.name} is not in ${state.provinces[f.location]?.name ?? "port"}`;
+    if (beach) {
+      const p = state.provinces[u.location];
+      if (!p || !state.seaZones?.[f.location]?.coasts.includes(u.location)) return `${u.name} is not on this coast`;
+      if (atWar(state, tag, p.controller)) return `${p.name} is in enemy hands`;
+      if (u.landing) return `${u.name} is landing`;
+    } else if (u.location !== f.location) return `${u.name} is not in ${state.provinces[f.location]?.name ?? "port"}`;
     if (inBattle(state, u.id)) return `${u.name} is in battle`;
   }
   const room = fleetCapacity(state, f) - (f.cargo?.length ?? 0);
@@ -107,6 +120,10 @@ export function embark(state: GameState, tag: NationTag, fleetId: string, unitId
     u.path = [];
     u.progress = 0;
     u.entrench = 0;
+    if (beach) {
+      u.org *= BEACH_ORG;
+      u.strength *= BEACH_STRENGTH;
+    }
     delete state.units[u.id];
     f.cargo.push(u);
   }

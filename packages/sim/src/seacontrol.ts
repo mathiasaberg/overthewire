@@ -36,6 +36,9 @@ const add = (rec: Record<NationTag, number>, tag: NationTag, v: number) => {
   if (v > 0) rec[tag] = Math.round(((rec[tag] ?? 0) + v) * 10) / 10;
 };
 
+/** Flottans ytstridskraft. */
+export const surfacePower = (state: GameState, f: Fleet): number => surface(state, f);
+
 function surface(state: GameState, f: Fleet): number {
   let p = 0;
   for (const s of f.ships) {

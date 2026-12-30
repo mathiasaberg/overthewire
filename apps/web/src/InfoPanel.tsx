@@ -131,7 +131,7 @@ function EmbarkButton({ state, you, units, onOrder }: { state: GameState; you: N
   if (own.length === 0 || new Set(own.map((u) => u.location)).size !== 1) return null;
   const port = own[0]!.location;
   const fleets = Object.values(state.fleets ?? {})
-    .filter((f) => canCommand(state, you, f.owner) && f.location === port && fleetCapacity(state, f) > 0)
+    .filter((f) => canCommand(state, you, f.owner) && fleetCapacity(state, f) > 0 && (f.location === port || (f.path.length === 0 && !!state.seaZones?.[f.location]?.coasts.includes(port))))
     .sort((a, b) => fleetCapacity(state, b) - (b.cargo?.length ?? 0) - (fleetCapacity(state, a) - (a.cargo?.length ?? 0)));
   const f = fleets[0];
   if (!f) return null;
@@ -140,10 +140,10 @@ function EmbarkButton({ state, you, units, onOrder }: { state: GameState; you: N
   return (
     <button
       disabled={!!blocked}
-      title={blocked ?? `Take the selected divisions aboard ${f.name} (${room} free)`}
+      title={blocked ?? `Take the selected divisions aboard ${f.name} (${room} free)${f.location === port ? "" : ". From an open beach they lose half their organisation and some equipment"}`}
       onClick={() => onOrder({ type: "embark", fleetId: f.id, unitIds: own.map((u) => u.id) })}
     >
-      Embark
+      {f.location === port ? "Embark" : "Evacuate"}
     </button>
   );
 }

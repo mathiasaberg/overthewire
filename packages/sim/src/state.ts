@@ -1074,6 +1074,8 @@ export interface SeaOp {
   target: ProvinceId;
   /** Havszonen landstigningen sker från (invade). */
   zone?: ProvinceId;
+  /** Lastning från en strand utan hamn: havszonen flottan hämtar i (port är då kustprovinsen). */
+  pickup?: ProvinceId;
   units: UnitId[];
   stage: "gather" | "sail" | "land" | "return";
   since: number;

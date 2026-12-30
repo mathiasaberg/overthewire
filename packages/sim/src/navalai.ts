@@ -17,7 +17,7 @@
  *   Kräver minst MIN_IC_FOR_SHIPS.
  */
 import { militaryAI } from "./cooperation.js";
-import { seaOpFleets } from "./amphibai.js";
+import { escortNeed, seaOpFleets } from "./amphibai.js";
 import { fleetCapacity } from "./landing.js";
 import { atWar } from "./diplomacy.js";
 import { baseDistances, canDock, findSeaPath, fleetRange, isSeaZone, mergeFleets, moveFleet, nearestBase, REBASE_RANGE, setFleetMission, shipTypeOf } from "./naval.js";
@@ -58,6 +58,8 @@ const FORWARD_WEAK_KM = 4000;
 const FORWARD_ODDS = 1.2;
 const FORWARD_BASE_LEVEL = 3;
 const REBASE_DAY = 2;
+/** Täckningsstyrkan vid en landstigning ska vara så här många gånger starkare än fienden i zonen. */
+const COVER_ODDS = 1.5;
 /** En fiende med mindre industri och flotta än så är ingen egen sjökrigsskådeplats. */
 const THEATRE_IC = 40;
 
@@ -281,6 +283,40 @@ function planNavy(state: GameState, tag: NationTag) {
 
   planRebasing(state, tag, surface);
   for (let i = surface.length - 1; i >= 0; i--) if (rebasing(state, surface[i]!)) surface.splice(i, 1);
+
+  // Täckning av landstigningar: de starkaste flottorna inom räckhåll går till zonen tills de är
+  // klart starkare än fienden där.
+  for (const op of state.seaOps ?? []) {
+    if (op.nation !== tag || op.kind !== "invade" || !op.zone) continue;
+    // Eskorten samlas först i lastningshamnen och går med i landstigningsflottan (amphibai.ts).
+    const convoy = state.fleets?.[op.fleet];
+    if (convoy && op.stage === "gather") {
+      let lack = escortNeed(state, op, convoy) - surfacePower(state, convoy);
+      for (let i = 0; i < surface.length && lack > 0; ) {
+        const f = surface[i]!;
+        const km = baseDistances(state, op.port).get(f.base) ?? (f.base === op.port ? 0 : Infinity);
+        if (km > fleetRange(state, f) || (f.location !== op.port && !findSeaPath(state, f, op.port))) {
+          i++;
+          continue;
+        }
+        lack -= surfacePower(state, f);
+        send(state, f, op.port, "patrol");
+        surface.splice(i, 1);
+      }
+    }
+    const need = COVER_ODDS * enemyPower(state, tag, op.zone);
+    let have = 0;
+    for (let i = 0; i < surface.length && have < need; ) {
+      const f = surface[i]!;
+      if (!inRange(state, f).has(op.zone)) {
+        i++;
+        continue;
+      }
+      have += surfacePower(state, f);
+      send(state, f, op.zone, "patrol");
+      surface.splice(i, 1);
+    }
+  }
 
   // Eskort: om egna sjövägar har förluster, flottan bäst på ubåtsjakt (inte den starkaste) skyddar.
   const threat = new Map<ProvinceId, number>();
