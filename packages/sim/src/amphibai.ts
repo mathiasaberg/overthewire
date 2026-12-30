@@ -144,15 +144,35 @@ function safePath(state: GameState, f: Fleet, from: ProvinceId, to: ProvinceId, 
   const path = findSeaPath(state, probe, to);
   if (!path) return null;
   const danger = enemyAtSea(state, f.owner);
-  for (const z of path) {
-    if (!isSeaZone(state, z)) continue;
-    // Ett djärvt företag (fiendens huvudstad, Weserübung) tar risken med fientliga flottor till sjöss.
+  const bad = (z: ProvinceId): boolean => {
     const bal = zoneBalance(state, z, f.owner);
-    // Behärskar vi själva zonen går konvojen fram trots fiendens flottor där.
-    if (danger.has(z) && !bold && bal.own < bal.enemy * 1.5) return null;
-    if (bal.enemy > OVERWHELMING * (bold ? 3 : 1) * Math.max(1, bal.own)) return null;
+    // Behärskar vi själva zonen går konvojen fram trots fiendens flottor där. Ett djärvt företag
+    // (fiendens huvudstad, Weserübung) tar risken med fientliga flottor till sjöss.
+    if (danger.has(z) && !bold && bal.own < bal.enemy * 1.5) return true;
+    return bal.enemy > OVERWHELMING * (bold ? 3 : 1) * Math.max(1, bal.own);
+  };
+  if (!path.some((z) => isSeaZone(state, z) && bad(z))) return path;
+  // Närmaste vägen är farlig: gå runt (Honolulu–Taiwan söder om Marianerna).
+  const known = new Map<ProvinceId, boolean>();
+  return findSeaPath(state, probe, to, (z) => {
+    let b = known.get(z);
+    if (b === undefined) known.set(z, (b = z !== from && bad(z)));
+    return b;
+  });
+}
+
+/** Ger flottan order, längs en säker väg om det finns någon. */
+function sail(state: GameState, tag: NationTag, id: string, to: ProvinceId): string | null {
+  const err = moveFleet(state, tag, id, to);
+  if (err) return err;
+  const f = state.fleets![id]!;
+  const path = safePath(state, f, f.location, to);
+  if (path?.length && path[0] === f.path[0]) f.path = path;
+  else if (path?.length) {
+    f.path = path;
+    f.progress = 0;
   }
-  return path;
+  return null;
 }
 
 /** Zoner där en fientlig ytflotta ligger till sjöss (cache per tick). */
@@ -203,7 +223,7 @@ function progressOps(state: GameState, events: SimEvent[]) {
     const done = () => {
       if (isSeaZone(state, f.location)) {
         const home = nearestBase(state, f.owner, f.location);
-        if (home) moveFleet(state, f.owner, f.id, home);
+        if (home) sail(state, f.owner, f.id, home);
       }
       setFleetMission(state, f.owner, f.id, "port");
     };
@@ -217,7 +237,7 @@ function progressOps(state: GameState, events: SimEvent[]) {
     }
     if (op.stage === "gather") {
       if (f.location !== op.port) {
-        if (f.path.length === 0 && moveFleet(state, f.owner, f.id, op.port) !== null) continue; // når inte hamnen
+        if (f.path.length === 0 && sail(state, f.owner, f.id, op.port) !== null) continue; // når inte hamnen
         keep.push(op);
         continue;
       }
@@ -229,7 +249,7 @@ function progressOps(state: GameState, events: SimEvent[]) {
       if (aboard > 0 && (waiting === 0 || aboard >= fleetCapacity(state, f) || age >= GATHER_DAYS)) {
         // Segla: hamnen för överskeppning, havszonen för landstigning.
         const dest = op.kind === "ferry" ? op.target : op.zone!;
-        if (!safePath(state, f, f.location, dest, op.kind === "invade") || moveFleet(state, f.owner, f.id, dest) !== null) {
+        if (!safePath(state, f, f.location, dest, op.kind === "invade") || sail(state, f.owner, f.id, dest) !== null) {
           if (age < GATHER_DAYS * 2) keep.push(op);
           else {
             disembark(state, f.owner, f.id, f.location, events);
@@ -250,7 +270,7 @@ function progressOps(state: GameState, events: SimEvent[]) {
     if (op.stage === "sail") {
       // Tom förflyttning till uppmarschhamnen (utan operation kallade flott-AI:n hem den varje dag).
       if (op.kind === "ferry" && op.units.length === 0 && !f.cargo?.length && f.location !== op.target && age <= MAX_OP_DAYS) {
-        if (f.path.length > 0 || moveFleet(state, f.owner, f.id, op.target) === null) keep.push(op);
+        if (f.path.length > 0 || sail(state, f.owner, f.id, op.target) === null) keep.push(op);
         continue;
       }
       if (!f.cargo?.length) {
@@ -263,7 +283,7 @@ function progressOps(state: GameState, events: SimEvent[]) {
       }
       const dest = op.kind === "ferry" ? op.target : op.zone!;
       if (f.location !== dest) {
-        if (moveFleet(state, f.owner, f.id, dest) === null) keep.push(op);
+        if (sail(state, f.owner, f.id, dest) === null) keep.push(op);
         else {
           if (!isSeaZone(state, f.location)) disembark(state, f.owner, f.id, f.location, events);
           done();
@@ -307,7 +327,7 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
     if (!isSeaZone(state, f.location)) disembark(state, tag, f.id, f.location, events);
     else {
       const port = nearestBase(state, tag, f.location);
-      if (port) moveFleet(state, tag, f.id, port);
+      if (port) sail(state, tag, f.id, port);
     }
   }
   const fleets = Object.keys(state.fleets ?? {})
@@ -445,7 +465,7 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
       }
     }
     // Samla invasionsflottan i hamnen innan fler divisioner hämtas hemifrån.
-    if (base && !atBase && lift < INVASION_LIFT && airDistanceKm(state, f.location, base) <= fleetRange(state, f) && safePath(state, f, f.location, base) && moveFleet(state, tag, f.id, base) === null) {
+    if (base && !atBase && lift < INVASION_LIFT && airDistanceKm(state, f.location, base) <= fleetRange(state, f) && safePath(state, f, f.location, base) && sail(state, tag, f.id, base) === null) {
       (state.seaOps ??= []).push({ id: nextOpId(state), nation: tag, fleet: f.id, kind: "ferry", port: f.location, target: base, units: [], stage: "sail", since: state.tick });
       lift += cap;
       continue;

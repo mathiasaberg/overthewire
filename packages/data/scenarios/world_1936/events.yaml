@@ -2796,6 +2796,19 @@
           nation: FRA
     - not:
         flag: barbarossa_decided
+    - not:
+        army_ratio_below:
+          a: GER
+          b: SOV
+          ratio: 0.78
+    - any:
+      - date_before: 1941-08-10
+      - all:
+        - date_after: 1942-05-10
+        - date_before: 1942-08-10
+      - all:
+        - date_after: 1943-05-10
+        - date_before: 1943-08-10
   mean_time_to_happen_days: 0
   options:
   - id: attack

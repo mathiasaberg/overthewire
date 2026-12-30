@@ -166,14 +166,14 @@ export function seaPathBlocker(state: GameState, fleet: Fleet, to: ProvinceId): 
  * Kortaste sjöväg för flottan till en havszon eller vänlig marinbas, inom räckvidd från basen.
  * Returnerar vägen exklusive nuvarande plats, eller null.
  */
-export function findSeaPath(state: GameState, fleet: Fleet, to: ProvinceId): ProvinceId[] | null {
+export function findSeaPath(state: GameState, fleet: Fleet, to: ProvinceId, avoid?: (zone: ProvinceId) => boolean): ProvinceId[] | null {
   if (fleet.location === to) return [];
   if (seaPathBlocker(state, fleet, to)) return null;
   const range = fleetRange(state, fleet) * (isSeaZone(state, to) ? 1 : REBASE_RANGE);
   const fromBase = baseDistances(state, fleet.base);
   const prev = new Map<ProvinceId, ProvinceId>();
   const allowed = (id: ProvinceId) =>
-    isSeaZone(state, id) ? (fromBase.get(id) ?? Infinity) <= range : id === to && canDock(state, fleet.owner, id);
+    isSeaZone(state, id) ? (fromBase.get(id) ?? Infinity) <= range && !avoid?.(id) : id === to && canDock(state, fleet.owner, id);
   const dist = dijkstra(state, fleet.location, allowed, prev, fleet.owner);
   if (!dist.has(to)) return null;
   const path: ProvinceId[] = [];
