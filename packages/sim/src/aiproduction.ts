@@ -59,7 +59,9 @@ const IC_PER_WING = 2.5;
 /** Samma krigsmål för armén som förut (production.ts). */
 const ARMS_RACE = 1.2;
 const WAR_ARMY_PER_IC = 0.9;
+/** Utan landfront: armén byggs ut så långt officerskåren räcker, men alltid till en grundarmé per IC (USA:s 90 divisioner). */
 const CADRE_FLOOR = 0.78;
+const BASE_ARMY_PER_IC = 0.17;
 const MIN_WAR_ARMY = 12;
 
 type Category = "land" | "air" | "navy";
@@ -193,7 +195,7 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
   const officerNeed = econ.officerNeed ?? 0;
   const capital = state.nations[tag]?.capital;
   const landWar = homeland || planned.size > 0 || !capital || frontDistances(state, tag).has(capital);
-  const cadreCap = war && !landWar && econ.officers !== undefined && officerNeed > 0 ? Math.max(MIN_WAR_ARMY, (divisions * econ.officers) / officerNeed / CADRE_FLOOR) : Infinity;
+  const cadreCap = war && !landWar && econ.officers !== undefined && officerNeed > 0 ? Math.max(MIN_WAR_ARMY, ic * BASE_ARMY_PER_IC, (divisions * econ.officers) / officerNeed / CADRE_FLOOR) : Infinity;
   const landTarget = Math.min(cadreCap, Math.max(war ? Math.min(warCap, theirs * ARMS_RACE + 2) : 0, rearm ?? 0));
   const wingTarget = war ? Math.max(1, Math.floor(ic / IC_PER_WING)) : rearmWings ?? 0;
 

@@ -33,7 +33,7 @@ const SHORTAGE_PUSH = 1.5;
 const SCHOOL_FLOOR = 0.6;
 /** Reservofficerarna kallas in i ett stort krig: så stor del av reserven per dag, upp till denna täckning. */
 export const RESERVE_CALL_UP = 1 / 45;
-export const RESERVE_COVERAGE = 0.8;
+export const RESERVE_COVERAGE = 0.9;
 /** Över full täckning utbildas bara reserven, i denna andel av takten. */
 const RESERVE_GROWTH = 0.3;
 /** Skolorna utbildar inte fler än så här många gånger behovet (reserven). */
