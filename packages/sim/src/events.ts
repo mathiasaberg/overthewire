@@ -489,6 +489,7 @@ function moveCapital(state: GameState, tag: NationTag, events: SimEvent[]) {
   events.push({ type: "capitalMoved", nation: tag, from: from ?? "", to: cap });
 }
 
+const EXILE_MIN_UNITS = 0.25;
 /**
  * Exilregering (Fria franska-mönstret): värden får en andel av nationens arbetskraft (som den
  * själv bygger förband av), nationens flottor utanför dess hamnar och dess förband som står i
@@ -507,6 +508,10 @@ function exileGovernment(state: GameState, tag: NationTag, host: NationTag, shar
     const c = state.provinces[u.location]?.controller;
     if (c && c !== tag && friendlyTo(c)) moved.push(u.id);
   }
+  // Bara en del går över till exilregeringen (minst en fjärdedel); resten följer regeringen hem.
+  // Förr fick Tyskland femtio italienska divisioner på en dag när Italien begärde vapenstillestånd.
+  moved.sort();
+  moved.length = Math.min(moved.length, Math.ceil(moved.length * Math.max(share, EXILE_MIN_UNITS)));
   detach(state, moved);
   for (const id of moved) {
     const u = state.units[id]!;
