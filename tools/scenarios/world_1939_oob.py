@@ -609,10 +609,11 @@ WAR_ECONOMY = {
 # Fredsnivån som ekonomin går mot före kriget (upprustningen 1939–41).
 WAR_ECONOMY_PEACE = {"SOV": 0.4, "JAP": 0.3, "ITA": 0.15}
 # Serieproduktionens vana 1939 (serial.ts): de som rustat i stor skala har börjat lära sig.
+# Frankrike mobiliserade B-divisioner med gamla reservofficerare.
 # Officerskåren 1939 som andel av behovet (officers.ts) och reservofficerare i tusental. Tyskland hade
 # byggt ut Reichswehrs utvalda kår; Röda armén saknade en fjärdedel och hade förlorat de äldsta i
 # utrensningarna; USA hade en liten armé men stora kurser för reservofficerare (ROTC).
-OFFICERS = {"GER": 1.12, "ENG": 1.0, "FRA": 0.95, "SOV": 0.58, "JAP": 1.05, "ITA": 0.7, "POL": 0.9, "CHI": 0.4, "FIN": 1.1, "USA": 1.2, "CAN": 1.1, "AST": 1.1, "SWE": 1.0, "SWI": 1.0, "ROM": 0.7, "HUN": 0.85, "TUR": 0.75, "SPA": 0.8, "YUG": 0.75, "GRE": 0.9}
+OFFICERS = {"GER": 1.12, "ENG": 1.0, "FRA": 0.8, "SOV": 0.58, "JAP": 1.05, "ITA": 0.7, "POL": 0.9, "CHI": 0.4, "FIN": 1.1, "USA": 1.2, "CAN": 1.1, "AST": 1.1, "SWE": 1.0, "SWI": 1.0, "ROM": 0.7, "HUN": 0.85, "TUR": 0.75, "SPA": 0.8, "YUG": 0.75, "GRE": 0.9}
 OFFICER_RESERVE = {"SOV": 60, "USA": 45, "GER": 12, "FRA": 12, "JAP": 12, "ENG": 10, "ITA": 12, "POL": 6, "CAN": 2, "AST": 2, "CHI": 5, "ROM": 4, "HUN": 3, "TUR": 4}
 # Mobiliseringsförråden 1939 i IC-dagar (depots.ts); en infanteridivision kostar cirka 300. Röda armén
 # satte upp omkring 280 nya divisioner andra halvåret 1941, till stor del med äldre vapen.
@@ -803,6 +804,10 @@ RESEARCH_BONUS = {
 AIRBORNE_1939 = {"GER", "SOV", "ITA", "FRA"}
 
 
+# Luckor mot områdets nivå: fransk och sovjetisk ledning gick med kurir och telefon; radion var få förunnad.
+MISSING_TECHS = {"FRA": ("elc_radio_1936",), "SOV": ("elc_radio_1936", "ldoc_officer_schools_1937"), "ITA": ("elc_radio_1936",)}
+
+
 def start_techs(tag, nation):
     import yaml
     techs = yaml.safe_load(open(os.path.join(ROOT, "packages", "data", "technologies.yaml")))
@@ -843,6 +848,8 @@ def start_techs(tag, nation):
                 continue
             # Fallskärmstrupper fanns 1939 bara i några länder.
             if t["id"] == "para_model_1938" and tag not in AIRBORNE_1939:
+                continue
+            if t["id"] in MISSING_TECHS.get(tag, ()):
                 continue
             if all(q in done for q in t.get("requires", [])):
                 done.add(t["id"])

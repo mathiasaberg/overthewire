@@ -905,7 +905,6 @@
     "elc_computing_1937",
     "elc_encryption_1937",
     "elc_radar_1937",
-    "elc_radio_1936",
     "elc_tabulating_1936",
     "ftr_model_1936",
     "ind_agri_1936",
@@ -973,7 +972,7 @@
    "manpower": 900,
    "mobilization": "extensive",
    "warEconomy": 0.3,
-   "officers": 0.95,
+   "officers": 0.8,
    "officerReserve": 12,
    "depots": 2500,
    "serial": 0.1
@@ -1539,7 +1538,6 @@
     "cv_model_1939",
     "dd_model_1936",
     "dd_model_1939",
-    "elc_radio_1936",
     "elc_tabulating_1936",
     "ftr_model_1936",
     "hf_model_1938",
@@ -2679,7 +2677,6 @@
     "cl_model_1936",
     "cv_model_1936",
     "dd_model_1936",
-    "elc_radio_1936",
     "elc_tabulating_1936",
     "ftr_model_1936",
     "hf_model_1938",
@@ -2761,6 +2758,7 @@
     "free_market": 5,
     "standing_army": 5
    },
+   "idleCapacity": 0.35,
    "population": 170919,
    "manpower": 3000,
    "mobilization": "extensive",
@@ -2769,8 +2767,7 @@
    "officers": 0.58,
    "officerReserve": 60,
    "depots": 26000,
-   "serial": 0.25,
-   "idleCapacity": 0.35
+   "serial": 0.25
   },
   {
    "tag": "SPA",

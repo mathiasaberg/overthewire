@@ -1947,12 +1947,12 @@
     "free_market": 5,
     "standing_army": 5
    },
+   "idleCapacity": 0.35,
    "population": 170919,
    "manpower": 2500,
    "mobilization": "extensive",
    "officers": 0.95,
    "depots": 13000,
-   "idleCapacity": 0.35,
    "officerReserve": 45,
    "warEconomy": 0.15,
    "warEconomyPeace": 0.3

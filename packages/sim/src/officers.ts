@@ -24,9 +24,11 @@ export const OFFICERS_PER_DIVISION = 0.5;
 export const OFFICERS_PER_VEHICLE_DIVISION = 0.6;
 export const OFFICERS_PER_MILITIA = 0.25;
 export const OFFICERS_PER_WING = 0.15;
-/** Kårens tillväxt per dag i krig utan tekniker och skolor: fördubbling på drygt tre år; i fred hälften. */
-export const OFFICER_GROWTH = 1 / 1700;
-const PEACE_GROWTH = 0.5;
+/** Kårens tillväxt per dag i krig utan tekniker och skolor: fördubbling på två och ett halvt år; i fred en tredjedel. */
+export const OFFICER_GROWTH = 1 / 1300;
+const PEACE_GROWTH = 0.37;
+/** Saknas officerare befordras underofficerare och kurserna utökas: högst så mycket snabbare vid tom kår. */
+const SHORTAGE_PUSH = 1.5;
 /** Skolornas storlek i förhållande till kåren som störst. */
 const SCHOOL_FLOOR = 0.6;
 /** Reservofficerarna kallas in i ett stort krig: så stor del av reserven per dag, upp till denna täckning. */
@@ -100,7 +102,7 @@ export function officerGrowth(state: GameState, tag: NationTag, econ: NationEcon
   const schools = 1 + (state.research?.[tag]?.done.length ? techMods(state, tag).officers / 100 : 0);
   // En liten kår i ett stort land kan aldrig växa ur ingenting: minst en liten grundskola.
   const war = state.wars.some(([a, b]) => a === tag || b === tag);
-  const pace = (war ? 1 : PEACE_GROWTH) * (econ.officers >= (econ.officerNeed ?? 0) ? RESERVE_GROWTH : 1);
+  const pace = (war ? 1 : PEACE_GROWTH) * (econ.officers >= (econ.officerNeed ?? 0) ? RESERVE_GROWTH : 1 + (war ? SHORTAGE_PUSH * (1 - econ.officers / Math.max(0.01, econ.officerNeed ?? 0)) : 0));
   // Skolorna och staberna hemma finns kvar även när fältarmén gått under.
   const base = Math.max(econ.officers, (econ.officerPeak ?? 0) * SCHOOL_FLOOR);
   return Math.min(room, Math.max(0.01, base * OFFICER_GROWTH) * pace * schools * trainingInfo(state, tag).officers);
