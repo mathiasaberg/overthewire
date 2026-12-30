@@ -673,6 +673,8 @@ export function createInitialState({
     // Krigsekonomin: scenariots värde är både startläget och fredsnivån.
     const w = n.warEconomy ?? (atWar ? DEFAULT_WAR_ECONOMY.war : DEFAULT_WAR_ECONOMY.peace);
     econ.warEconomy = w;
+    const v = n.serial ?? 0;
+    econ.serial = { infantry: v, vehicles: v, aircraft: v, ships: v };
     econ.warEconomyBase = n.warEconomyPeace ?? n.warEconomy ?? DEFAULT_WAR_ECONOMY.peace;
     econ.consumerShare = consumerDemand(state, n.tag);
   }

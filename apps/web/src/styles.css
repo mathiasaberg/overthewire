@@ -396,6 +396,9 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .icbar .unused, .iclegend i.unused { background: rgba(43, 42, 36, 0.25); }
 .iclegend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85em; }
 .iclegend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.serial { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 14px; font-size: 0.9em; }
+.serial > span > i { display: block; height: 5px; background: rgba(0, 0, 0, 0.18); font-style: normal; }
+.serial > span > i > i { display: block; height: 100%; background: #6b7d3a; }
 .prodnote { font-size: 0.85em; opacity: 0.8; margin: 6px 0 0; line-height: 1.35; }
 .warn { color: #9b4a12; opacity: 1; }
 .prodqueue, .prodtypes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }

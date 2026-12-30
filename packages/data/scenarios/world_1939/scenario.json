@@ -102,7 +102,7 @@
    "idleCapacity": 0.3,
    "population": 8260,
    "mobilization": "volunteer",
-   "warEconomy": 0.1
+   "warEconomy": 0.05
   },
   {
    "tag": "BEL",
@@ -333,7 +333,7 @@
    "idleCapacity": 0.5,
    "population": 11267,
    "mobilization": "volunteer",
-   "warEconomy": 0.1
+   "warEconomy": 0.05
   },
   {
    "tag": "CHI",
@@ -372,7 +372,7 @@
    },
    "population": 430000,
    "manpower": 1500,
-   "warEconomy": 0.6
+   "warEconomy": 0.4
   },
   {
    "tag": "CHL",
@@ -737,7 +737,8 @@
    "population": 47760,
    "colonialPopulation": 490414,
    "manpower": 300,
-   "warEconomy": 0.35,
+   "warEconomy": 0.25,
+   "serial": 0.1,
    "syntheticOil": 0.15
   },
   {
@@ -843,7 +844,7 @@
    },
    "population": 3700,
    "mobilization": "extensive",
-   "warEconomy": 0.3
+   "warEconomy": 0.2
   },
   {
    "tag": "FRA",
@@ -955,7 +956,8 @@
    "colonialPopulation": 70024,
    "manpower": 900,
    "mobilization": "extensive",
-   "warEconomy": 0.45
+   "warEconomy": 0.3,
+   "serial": 0.1
   },
   {
    "tag": "GER",
@@ -1139,7 +1141,8 @@
    "population": 86755,
    "manpower": 1200,
    "mobilization": "extensive",
-   "warEconomy": 0.55,
+   "warEconomy": 0.3,
+   "serial": 0.25,
    "syntheticOil": 2.2,
    "syntheticRare": 1,
    "stockDays": {
@@ -1573,7 +1576,9 @@
    "population": 44300,
    "colonialPopulation": 13297,
    "manpower": 700,
-   "warEconomy": 0.3
+   "warEconomy": 0.1,
+   "warEconomyPeace": 0.15,
+   "serial": 0.1
   },
   {
    "tag": "JAP",
@@ -1701,7 +1706,9 @@
    "colonialPopulation": 28800,
    "manpower": 800,
    "mobilization": "extensive",
-   "warEconomy": 0.55,
+   "warEconomy": 0.2,
+   "warEconomyPeace": 0.3,
+   "serial": 0.1,
    "syntheticOil": 0.2
   },
   {
@@ -1897,7 +1904,7 @@
     "standing_army": 3
    },
    "population": 43000,
-   "warEconomy": 0.4
+   "warEconomy": 0.3
   },
   {
    "tag": "MEX",
@@ -2084,7 +2091,7 @@
    "idleCapacity": 0.2,
    "population": 1707,
    "mobilization": "volunteer",
-   "warEconomy": 0.1
+   "warEconomy": 0.05
   },
   {
    "tag": "OMA",
@@ -2254,7 +2261,8 @@
    "population": 34849,
    "manpower": 400,
    "mobilization": "extensive",
-   "warEconomy": 0.5
+   "warEconomy": 0.4,
+   "serial": 0.05
   },
   {
    "tag": "POR",
@@ -2444,7 +2452,7 @@
    "idleCapacity": 0.2,
    "population": 10644,
    "mobilization": "volunteer",
-   "warEconomy": 0.1
+   "warEconomy": 0.05
   },
   {
    "tag": "SAL",
@@ -2710,7 +2718,9 @@
    "population": 170919,
    "manpower": 3000,
    "mobilization": "extensive",
-   "warEconomy": 0.5
+   "warEconomy": 0.3,
+   "warEconomyPeace": 0.4,
+   "serial": 0.25
   },
   {
    "tag": "SPA",
@@ -3596,7 +3606,7 @@
    "colonial": true
   },
   "aberdeen": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "aberdeenshire": {
    "industry": 0.4
@@ -3607,7 +3617,7 @@
    "colonial": true
   },
   "abilene": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "abu_kamal": {
    "industry": 0.06,
@@ -3666,7 +3676,7 @@
    "colonial": true
   },
   "agana": {
-   "industry": 0.08,
+   "industry": 0.1,
    "infra": 0.3,
    "colonial": true
   },
@@ -3718,7 +3728,7 @@
    "industry": 0.15
   },
   "akita": {
-   "industry": 1.6
+   "industry": 1.35
   },
   "al_aqabah": {
    "industry": 0.1,
@@ -3767,82 +3777,82 @@
    "colonial": true
   },
   "alaska": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_16": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_ii": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_iii": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_iv": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_ix": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_v": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_vi": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_vii": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_viii": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_x": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_xi": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_xii": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_xiii": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_xiv": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
   "alaska_xv": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
@@ -3856,7 +3866,7 @@
    "industry": 0.11
   },
   "albuquerque": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "albury": {
    "industry": 0.3
@@ -3942,7 +3952,7 @@
    "colonial": true
   },
   "anchorage": {
-   "industry": 0.15,
+   "industry": 0.2,
    "infra": 0.3,
    "colonial": true
   },
@@ -3975,7 +3985,7 @@
    "colonial": true
   },
   "andong": {
-   "industry": 0.09,
+   "industry": 0.08,
    "infra": 0.3,
    "colonial": true
   },
@@ -4019,7 +4029,7 @@
    "colonial": true
   },
   "aomori": {
-   "industry": 1.6
+   "industry": 1.35
   },
   "aosta": {
    "industry": 0.32,
@@ -4082,7 +4092,7 @@
    "industry": 0.85
   },
   "arizona": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "arkhangel_sk": {
    "industry": 0.15
@@ -4146,7 +4156,7 @@
    "industry": 0.4
   },
   "asahikawa": {
-   "industry": 1.6
+   "industry": 1.35
   },
   "asansol": {
    "industry": 0.58,
@@ -4188,7 +4198,7 @@
    "colonial": true
   },
   "atka": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
@@ -4196,7 +4206,7 @@
    "industry": 0.15
   },
   "atlanta": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "atyrau": {
    "industry": 0.4
@@ -4207,7 +4217,7 @@
    "colonial": true
   },
   "austin": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "auxerre": {
    "industry": 0.3
@@ -4367,7 +4377,7 @@
    "airBase": 4
   },
   "bangor": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "bangui": {
    "industry": 0.28,
@@ -4447,7 +4457,7 @@
    "industry": 0.4
   },
   "beaumont": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "bechar": {
    "industry": 0.02,
@@ -4509,7 +4519,7 @@
    "colonial": true
   },
   "bemidji": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "bengaluru": {
    "industry": 0.58,
@@ -4550,7 +4560,7 @@
    "industry": 0.79
   },
   "bethel": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
@@ -4595,7 +4605,7 @@
    "industry": 1.99
   },
   "big_delta": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
@@ -4619,7 +4629,7 @@
    "industry": 0.15
   },
   "billings": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "bintulu": {
    "industry": 0.1,
@@ -4632,11 +4642,11 @@
    "colonial": true
   },
   "birmingham": {
-   "industry": 4.33,
+   "industry": 5.66,
    "victoryPoints": 5
   },
   "bishop": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "biskra": {
    "industry": 0.02,
@@ -4649,7 +4659,7 @@
    "colonial": true
   },
   "bismarck": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "bissau": {
    "industry": 0.08,
@@ -4678,7 +4688,7 @@
    "industry": 0.04
   },
   "boise": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "bologna": {
    "industry": 1.6
@@ -4725,7 +4735,7 @@
    "industry": 0.07
   },
   "boston": {
-   "industry": 4.33,
+   "industry": 5.66,
    "navalBase": 6
   },
   "boulia": {
@@ -4890,10 +4900,10 @@
    "industry": 0.11
   },
   "burlington": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "butte": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "buy": {
    "industry": 0.15
@@ -4942,7 +4952,7 @@
    "industry": 2.16
   },
   "california": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "cambridge_bay": {
    "industry": 0.02,
@@ -4987,7 +4997,7 @@
    "navalBase": 4
   },
   "casper": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "castello": {
    "industry": 0.28
@@ -5009,10 +5019,10 @@
    "industry": 0.37
   },
   "cedar_city": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "cedar_rapids": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "ceerigaabo": {
    "industry": 0.1,
@@ -5060,17 +5070,17 @@
    "industry": 2.2
   },
   "charleston": {
-   "industry": 1.62,
+   "industry": 2.12,
    "navalBase": 4
   },
   "charleville": {
    "industry": 0.11
   },
   "charlotte": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "charlottesville": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "charlottetown": {
    "industry": 0.02,
@@ -5104,7 +5114,7 @@
    "industry": 0.14
   },
   "cheongju": {
-   "industry": 0.35,
+   "industry": 0.29,
    "infra": 0.45,
    "colonial": true
   },
@@ -5134,10 +5144,10 @@
    "industry": 0.4
   },
   "cheyenne": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "chicago": {
-   "industry": 4.33,
+   "industry": 5.66,
    "victoryPoints": 5
   },
   "chicoutimi": {
@@ -5177,13 +5187,13 @@
    "industry": 0.15
   },
   "chongjin": {
-   "industry": 2.67
+   "industry": 2.25
   },
   "chongqing": {
    "industry": 0.03
   },
   "chosan": {
-   "industry": 0.03,
+   "industry": 0.02,
    "infra": 0.15,
    "colonial": true
   },
@@ -5201,7 +5211,7 @@
    "airBase": 4
   },
   "cincinnati": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "ciudad_real": {
    "industry": 0.11
@@ -5216,16 +5226,16 @@
    "industry": 1.49
   },
   "cleveland": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "clovis": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "cluj_napoca": {
    "industry": 0.59
   },
   "cody": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "coffs_harbour": {
    "industry": 0.3
@@ -5253,10 +5263,10 @@
    "navalBase": 6
   },
   "colorado_springs": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "columbus": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "conakry": {
    "industry": 0.45,
@@ -5315,7 +5325,7 @@
    "colonial": true
   },
   "daejeon": {
-   "industry": 0.55,
+   "industry": 0.47,
    "infra": 0.45,
    "colonial": true
   },
@@ -5332,7 +5342,7 @@
    "industry": 0.07
   },
   "dallas": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "daloa": {
    "industry": 0.14,
@@ -5374,7 +5384,7 @@
    "colonial": true
   },
   "davenport": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "dawei": {
    "industry": 0.1,
@@ -5424,10 +5434,10 @@
    "colonial": true
   },
   "denver": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "des_moines": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "dese": {
    "industry": 0.08,
@@ -5435,7 +5445,7 @@
    "colonial": true
   },
   "detroit": {
-   "industry": 4.33,
+   "industry": 5.66,
    "victoryPoints": 5,
    "airBase": 6
   },
@@ -5453,7 +5463,7 @@
    "colonial": true
   },
   "dickinson": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "diffa": {
    "industry": 0.02,
@@ -5502,7 +5512,7 @@
    "industry": 0.15
   },
   "dodge_city": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "doha": {
    "industry": 0.58,
@@ -5564,7 +5574,7 @@
    "industry": 0.03
   },
   "dumas": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "dundee": {
    "industry": 1.06,
@@ -5574,10 +5584,10 @@
    "industry": 0.13
   },
   "durango": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "durham": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "dusseldorf": {
    "industry": 5.31,
@@ -5656,7 +5666,7 @@
    "colonial": true
   },
   "el_paso": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "elisabethville": {
    "industry": 0.64,
@@ -5667,7 +5677,7 @@
    "industry": 0.4
   },
   "elko": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "embu": {
    "industry": 0.08,
@@ -5703,7 +5713,7 @@
    "industry": 0.3
   },
   "evansville": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "eyl": {
    "industry": 0.03,
@@ -5727,7 +5737,7 @@
    "fort": 5
   },
   "fairbanks": {
-   "industry": 0.08,
+   "industry": 0.1,
    "infra": 0.3,
    "colonial": true
   },
@@ -5737,13 +5747,13 @@
    "colonial": true
   },
   "fargo": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "fargona": {
    "industry": 1.26
   },
   "farmington": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "faya_largeau": {
    "industry": 0.02,
@@ -5752,7 +5762,7 @@
    "fort": 5
   },
   "fayetteville": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "fengcheng": {
    "industry": 0.07
@@ -5771,7 +5781,7 @@
    "colonial": true
   },
   "flagstaff": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "flensburg": {
    "industry": 1.06,
@@ -5804,7 +5814,7 @@
    "industry": 0.16
   },
   "fort_smith": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "fort_william": {
    "industry": 0.4
@@ -5836,13 +5846,13 @@
    "fort": 4
   },
   "fresno": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "frolovo": {
    "industry": 0.15
   },
   "ft_worth": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "fuan": {
    "industry": 0.07
@@ -5857,10 +5867,10 @@
    "industry": 0.03
   },
   "fukui": {
-   "industry": 1.6
+   "industry": 1.35
   },
   "fukuoka": {
-   "industry": 4.27,
+   "industry": 3.59,
    "navalBase": 10
   },
   "funchal": {
@@ -5869,7 +5879,7 @@
    "colonial": true
   },
   "fusan": {
-   "industry": 0.55,
+   "industry": 0.47,
    "infra": 0.45,
    "colonial": true
   },
@@ -5906,7 +5916,7 @@
    "industry": 0.59
   },
   "gambell": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
@@ -5914,7 +5924,7 @@
    "industry": 0.76
   },
   "gangneung": {
-   "industry": 0.09,
+   "industry": 0.08,
    "infra": 0.3,
    "colonial": true
   },
@@ -5927,7 +5937,7 @@
    "colonial": true
   },
   "garden_city": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "garissa": {
    "industry": 0.08,
@@ -5998,7 +6008,7 @@
    "colonial": true
   },
   "gifu": {
-   "industry": 0.32
+   "industry": 0.27
   },
   "gijon": {
    "industry": 0.53
@@ -6007,7 +6017,7 @@
    "industry": 0.16
   },
   "gillette": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "giurgiu": {
    "industry": 0.31
@@ -6071,13 +6081,13 @@
    "industry": 0.53
   },
   "grand_forks": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "grand_island": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "grand_junction": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "grand_prairie": {
    "industry": 0.16
@@ -6091,7 +6101,7 @@
    "industry": 1.99
   },
   "great_falls": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "greater_poland": {
    "industry": 0.16
@@ -6103,7 +6113,7 @@
    "industry": 0.16
   },
   "greenville": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "grenoble": {
    "industry": 1.49,
@@ -6210,7 +6220,7 @@
    "colonial": true
   },
   "gwangju": {
-   "industry": 0.55,
+   "industry": 0.47,
    "infra": 0.45,
    "colonial": true
   },
@@ -6261,7 +6271,7 @@
    "colonial": true
   },
   "hamamatsu": {
-   "industry": 2.67
+   "industry": 2.25
   },
   "hamburg": {
    "industry": 5.31,
@@ -6275,7 +6285,7 @@
    "colonial": true
   },
   "hamhung": {
-   "industry": 0.35,
+   "industry": 0.29,
    "infra": 0.45,
    "colonial": true
   },
@@ -6306,7 +6316,7 @@
    "industry": 0.12
   },
   "harrisburg": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "harstad": {
    "industry": 0.04,
@@ -6352,7 +6362,7 @@
    "industry": 1.99
   },
   "heijo": {
-   "industry": 0.55,
+   "industry": 0.47,
    "infra": 0.45,
    "colonial": true
   },
@@ -6387,19 +6397,19 @@
    "industry": 0.4
   },
   "hilo": {
-   "industry": 0.08,
+   "industry": 0.1,
    "infra": 0.3,
    "colonial": true
   },
   "hirosaki": {
-   "industry": 0.85
+   "industry": 0.72
   },
   "hiroshima": {
-   "industry": 4.27,
+   "industry": 3.59,
    "navalBase": 10
   },
   "hiroshima_ii": {
-   "industry": 0.32
+   "industry": 0.27
   },
   "hisar": {
    "industry": 0.36,
@@ -6415,10 +6425,10 @@
    "industry": 1.06
   },
   "hokkaido": {
-   "industry": 0.32
+   "industry": 0.27
   },
   "hokkaido_ii": {
-   "industry": 0.32
+   "industry": 0.27
   },
   "homs": {
    "industry": 0.45,
@@ -6449,7 +6459,7 @@
    "colonial": true
   },
   "honolulu": {
-   "industry": 0.3,
+   "industry": 0.39,
    "infra": 0.45,
    "colonial": true,
    "victoryPoints": 5,
@@ -6457,7 +6467,7 @@
    "airBase": 6
   },
   "hoonah": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
@@ -6465,7 +6475,7 @@
    "industry": 0.76
   },
   "houston": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "hsinking": {
    "industry": 0.65,
@@ -6538,10 +6548,10 @@
    "industry": 0.03
   },
   "huntington": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "hydaburg": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
@@ -6551,7 +6561,7 @@
    "colonial": true
   },
   "hyeson": {
-   "industry": 0.14,
+   "industry": 0.12,
    "infra": 0.15,
    "colonial": true
   },
@@ -6575,7 +6585,7 @@
    "colonial": true
   },
   "idaho_falls": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "igloolik": {
    "industry": 0.16
@@ -6681,7 +6691,7 @@
    "industry": 0.15
   },
   "iwaki": {
-   "industry": 1.6
+   "industry": 1.35
   },
   "izhevsk": {
    "industry": 1.26
@@ -6695,7 +6705,7 @@
    "colonial": true
   },
   "jackson": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "jaen": {
    "industry": 0.28
@@ -6719,7 +6729,7 @@
    "colonial": true
   },
   "jeju": {
-   "industry": 0.17,
+   "industry": 0.15,
    "infra": 0.3,
    "colonial": true
   },
@@ -6821,13 +6831,13 @@
    "colonial": true
   },
   "johnson_city": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "jonkoping": {
    "industry": 1.0
   },
   "joplin": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "jura": {
    "industry": 0.3
@@ -6844,12 +6854,12 @@
    "colonial": true
   },
   "kaesong": {
-   "industry": 0.17,
+   "industry": 0.15,
    "infra": 0.3,
    "colonial": true
   },
   "kagoshima": {
-   "industry": 2.67,
+   "industry": 2.25,
    "airBase": 6
   },
   "kalbarri": {
@@ -6938,16 +6948,16 @@
    "industry": 0.4
   },
   "kanab": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "kanash": {
    "industry": 0.15
   },
   "kanazawa": {
-   "industry": 2.67
+   "industry": 2.25
   },
   "kanggye": {
-   "industry": 0.14,
+   "industry": 0.12,
    "infra": 0.15,
    "colonial": true
   },
@@ -6965,10 +6975,10 @@
    "colonial": true
   },
   "kansas_city": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "kaohsiung": {
-   "industry": 0.55,
+   "industry": 0.47,
    "infra": 0.45,
    "colonial": true,
    "navalBase": 4,
@@ -7038,7 +7048,7 @@
    "industry": 2.02
   },
   "keijo": {
-   "industry": 0.55,
+   "industry": 0.47,
    "infra": 0.45,
    "colonial": true,
    "victoryPoints": 5,
@@ -7064,7 +7074,7 @@
    "colonial": true
   },
   "ketchikan": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
@@ -7142,7 +7152,7 @@
    "colonial": true
   },
   "kilchu": {
-   "industry": 0.09,
+   "industry": 0.08,
    "infra": 0.3,
    "colonial": true
   },
@@ -7212,13 +7222,13 @@
    "industry": 0.4
   },
   "knoxville": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "kobe": {
-   "industry": 4.27
+   "industry": 3.59
   },
   "kodiak": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
@@ -7434,7 +7444,7 @@
    "colonial": true
   },
   "lafayette": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "laghouat": {
    "industry": 0.02,
@@ -7457,7 +7467,7 @@
    "colonial": true
   },
   "lamar": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "lanzhou": {
    "industry": 0.37
@@ -7468,10 +7478,10 @@
    "colonial": true
   },
   "laredo": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "las_cruces": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "las_palmas": {
    "industry": 0.07,
@@ -7479,7 +7489,7 @@
    "colonial": true
   },
   "las_vegas": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "lata": {
    "industry": 0.04,
@@ -7549,10 +7559,10 @@
    "fort": 3
   },
   "lewiston": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "lexington": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "lgov": {
    "industry": 0.15
@@ -7608,7 +7618,7 @@
    "industry": 0.16
   },
   "little_rock": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "liupanshui": {
    "industry": 0.37
@@ -7674,7 +7684,7 @@
    "colonial": true
   },
   "los_angeles": {
-   "industry": 4.33,
+   "industry": 5.66,
    "victoryPoints": 5,
    "navalBase": 10,
    "airBase": 6
@@ -7685,7 +7695,7 @@
    "colonial": true
   },
   "louisville": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "lourenco_marques": {
    "industry": 0.27,
@@ -7716,7 +7726,7 @@
    "colonial": true
   },
   "lubbock": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "lublin": {
    "industry": 0.16
@@ -7821,7 +7831,7 @@
    "colonial": true
   },
   "maebashi": {
-   "industry": 1.6
+   "industry": 1.35
   },
   "mafraq": {
    "industry": 0.03,
@@ -8068,13 +8078,13 @@
    "industry": 0.28
   },
   "matsue": {
-   "industry": 0.85
+   "industry": 0.72
   },
   "matsumoto": {
-   "industry": 1.6
+   "industry": 1.35
   },
   "matsuyama": {
-   "industry": 2.67
+   "industry": 2.25
   },
   "maumere": {
    "industry": 0.08,
@@ -8133,7 +8143,7 @@
    "colonial": true
   },
   "medford": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "meizhou": {
    "industry": 0.14
@@ -8174,7 +8184,7 @@
    "navalBase": 2
   },
   "memphis": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "mendefera": {
    "industry": 0.17,
@@ -8203,7 +8213,7 @@
    "industry": 0.15
   },
   "miami": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "michurinsk": {
    "industry": 0.4
@@ -8212,7 +8222,7 @@
    "industry": 1.99
   },
   "mie": {
-   "industry": 0.32
+   "industry": 0.27
   },
   "mikhaylovka": {
    "industry": 0.4
@@ -8224,7 +8234,7 @@
    "aa": 2
   },
   "miles_city": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "millerovo": {
    "industry": 0.15
@@ -8245,7 +8255,7 @@
    "colonial": true
   },
   "milwaukee": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "mindelo": {
    "industry": 0.04,
@@ -8256,7 +8266,7 @@
    "industry": 0.04
   },
   "minneapolis": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "minsk": {
    "industry": 0.15,
@@ -8291,13 +8301,13 @@
    "colonial": true
   },
   "missoula": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "mitchell": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "miyazaki": {
-   "industry": 1.6
+   "industry": 1.35
   },
   "mizdah": {
    "industry": 0.03,
@@ -8305,7 +8315,7 @@
    "colonial": true
   },
   "mobile": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "mogadishu": {
    "industry": 0.55,
@@ -8332,10 +8342,10 @@
    "colonial": true
   },
   "montana": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "montgomery": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "montpellier": {
    "industry": 1.49
@@ -8365,7 +8375,7 @@
    "industry": 0.11
   },
   "morioka": {
-   "industry": 1.6
+   "industry": 1.35
   },
   "moroni": {
    "industry": 0.08,
@@ -8496,10 +8506,10 @@
    "industry": 0.76
   },
   "nagano": {
-   "industry": 2.67
+   "industry": 2.25
   },
   "nagoya": {
-   "industry": 4.27,
+   "industry": 3.59,
    "victoryPoints": 5
   },
   "nagpur": {
@@ -8521,7 +8531,7 @@
    "colonial": true
   },
   "nampo": {
-   "industry": 0.55,
+   "industry": 0.47,
    "infra": 0.45,
    "colonial": true
   },
@@ -8572,7 +8582,7 @@
    "industry": 0.15
   },
   "nashville": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "nasir": {
    "industry": 0.03,
@@ -8606,7 +8616,7 @@
    "colonial": true
   },
   "nebraska": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "nekemte": {
    "industry": 0.08,
@@ -8639,13 +8649,13 @@
    "colonial": true
   },
   "new_orleans": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "new_south_wales": {
    "industry": 0.11
   },
   "new_york": {
-   "industry": 4.33,
+   "industry": 5.66,
    "victoryPoints": 10,
    "navalBase": 8
   },
@@ -8701,7 +8711,7 @@
    "industry": 0.4
   },
   "niigata": {
-   "industry": 2.67
+   "industry": 2.25
   },
   "ninde": {
    "industry": 0.14
@@ -8757,7 +8767,7 @@
    "colonial": true
   },
   "north_gyeongsang": {
-   "industry": 0.03,
+   "industry": 0.02,
    "infra": 0.15,
    "colonial": true
   },
@@ -8772,7 +8782,7 @@
    "colonial": true
   },
   "north_platte": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "northern": {
    "industry": 0.03,
@@ -8985,13 +8995,13 @@
    "colonial": true
   },
   "obihiro": {
-   "industry": 0.85
+   "industry": 0.72
   },
   "obninsk": {
    "industry": 0.4
   },
   "odessa": {
-   "industry": 0.87,
+   "industry": 1.13,
    "victoryPoints": 5
   },
   "odessa_ii": {
@@ -9007,16 +9017,16 @@
    "fort": 3
   },
   "ogden": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "oise": {
    "industry": 0.3
   },
   "oita": {
-   "industry": 1.6
+   "industry": 1.35
   },
   "okayama": {
-   "industry": 2.67
+   "industry": 2.25
   },
   "okha": {
    "industry": 0.02,
@@ -9046,7 +9056,7 @@
    "industry": 0.15
   },
   "omaha": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "omsk": {
    "industry": 2.02
@@ -9076,7 +9086,7 @@
    "industry": 1.0
   },
   "oregon": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "orekhovo_zuevo": {
    "industry": 0.4
@@ -9136,7 +9146,7 @@
    "industry": 0.76
   },
   "osaka": {
-   "industry": 4.27,
+   "industry": 3.59,
    "victoryPoints": 5
   },
   "oshawa": {
@@ -9209,7 +9219,7 @@
    "colonial": true
   },
   "pago_pago": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
@@ -9324,7 +9334,7 @@
    "industry": 0.76
   },
   "pecos": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "pecs": {
    "industry": 0.7
@@ -9372,7 +9382,7 @@
    "industry": 0.76
   },
   "philadelphia": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "phnom_penh": {
    "industry": 0.45,
@@ -9380,10 +9390,10 @@
    "colonial": true
   },
   "phoenix": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "pierre": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "pingdingshan": {
    "industry": 0.23
@@ -9485,7 +9495,7 @@
    "colonial": true
   },
   "portland": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "porto_novo": {
    "industry": 0.02,
@@ -9682,7 +9692,7 @@
    "colonial": true
   },
   "raleigh": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "rampur": {
    "industry": 0.15,
@@ -9709,10 +9719,10 @@
    "industry": 0.16
   },
   "rapid_city": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "rason": {
-   "industry": 0.85
+   "industry": 0.72
   },
   "rawalpindi": {
    "industry": 0.58,
@@ -9756,7 +9766,7 @@
    "industry": 1.49
   },
   "reno": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "resita": {
    "industry": 0.31
@@ -9789,13 +9799,13 @@
    "colonial": true
   },
   "riverton": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "rivne": {
    "industry": 0.16
   },
   "rochester": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "rockhampton": {
    "industry": 0.3
@@ -9850,7 +9860,7 @@
    "industry": 0.15
   },
   "roswell": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "rouen": {
    "industry": 2.48
@@ -9939,7 +9949,7 @@
    "colonial": true
   },
   "sakhalin": {
-   "industry": 0.32
+   "industry": 0.27
   },
   "sakhalin_ii": {
    "industry": 0.02,
@@ -9971,7 +9981,7 @@
    "industry": 0.15
   },
   "salina": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "salisbury": {
    "industry": 0.58,
@@ -9982,7 +9992,7 @@
    "industry": 0.4
   },
   "salt_lake_city": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "salzburg": {
    "industry": 0.4
@@ -10001,18 +10011,18 @@
    "colonial": true
   },
   "san_angelo": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "san_antonio": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "san_francisco": {
-   "industry": 4.33,
+   "industry": 5.66,
    "victoryPoints": 5,
    "navalBase": 8
   },
   "san_juan": {
-   "industry": 0.47,
+   "industry": 0.62,
    "infra": 0.45,
    "colonial": true
   },
@@ -10020,7 +10030,7 @@
    "industry": 0.53
   },
   "sand_point": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
@@ -10048,7 +10058,7 @@
    "colonial": true
   },
   "santa_fe": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "santo_antonio": {
    "industry": 0.02,
@@ -10069,7 +10079,7 @@
    "industry": 0.3
   },
   "sapporo": {
-   "industry": 4.27
+   "industry": 3.59
   },
   "saransk": {
    "industry": 0.76
@@ -10093,10 +10103,10 @@
    "industry": 0.85
   },
   "sault_ste_marie": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "savannah": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "savoie": {
    "industry": 0.3,
@@ -10106,7 +10116,7 @@
    "industry": 0.16
   },
   "seattle": {
-   "industry": 4.33,
+   "industry": 5.66,
    "navalBase": 8
   },
   "sefra": {
@@ -10118,7 +10128,7 @@
    "industry": 0.15
   },
   "sendai": {
-   "industry": 4.27
+   "industry": 3.59
   },
   "sept_iles": {
    "industry": 0.16
@@ -10218,11 +10228,11 @@
    "industry": 0.65
   },
   "shiga": {
-   "industry": 0.32,
+   "industry": 0.27,
    "navalBase": 8
   },
   "shimonoseki": {
-   "industry": 1.6
+   "industry": 1.35
   },
   "shishou": {
    "industry": 0.14
@@ -10231,7 +10241,7 @@
    "industry": 0.23
   },
   "shizuoka": {
-   "industry": 2.67
+   "industry": 2.25
   },
   "shkoder": {
    "industry": 0.85,
@@ -10246,7 +10256,7 @@
    "industry": 0.4
   },
   "shreveport": {
-   "industry": 1.62,
+   "industry": 2.12,
    "airBase": 6
   },
   "shuangyashan": {
@@ -10299,12 +10309,12 @@
    "airBase": 4
   },
   "sinuiju": {
-   "industry": 0.17,
+   "industry": 0.15,
    "infra": 0.3,
    "colonial": true
   },
   "sioux_falls": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "siping": {
    "industry": 0.41
@@ -10315,7 +10325,7 @@
    "colonial": true
   },
   "skagway": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
@@ -10399,7 +10409,7 @@
    "colonial": true
   },
   "south_dakota": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "south_gyeongsang": {
    "industry": 0.03,
@@ -10410,7 +10420,7 @@
    "industry": 1.99
   },
   "southaven": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "southend_on_sea": {
    "industry": 3.32,
@@ -10423,10 +10433,10 @@
    "colonial": true
   },
   "spokane": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "springfield": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "srednekolymsk": {
    "industry": 0.15
@@ -10443,7 +10453,7 @@
    "industry": 0.79
   },
   "st_cloud": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "st_denis": {
    "industry": 0.08,
@@ -10456,7 +10466,7 @@
    "colonial": true
   },
   "st_louis": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "stalingrad": {
    "industry": 1.26,
@@ -10582,7 +10592,7 @@
    "industry": 1.0
   },
   "superior": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "surabaya": {
    "industry": 0.5,
@@ -10628,7 +10638,7 @@
    "industry": 0.76
   },
   "syracuse": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "szeged": {
    "industry": 0.7
@@ -10665,7 +10675,7 @@
    "airBase": 4
   },
   "taihoku": {
-   "industry": 0.55,
+   "industry": 0.47,
    "infra": 0.45,
    "colonial": true
   },
@@ -10673,7 +10683,7 @@
    "industry": 0.4
   },
   "tallahassee": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "tamanrasset": {
    "industry": 0.06,
@@ -10688,7 +10698,7 @@
    "industry": 0.15
   },
   "tampa": {
-   "industry": 4.33
+   "industry": 5.66
   },
   "tangier": {
    "industry": 0.88,
@@ -10858,17 +10868,17 @@
    "colonial": true
   },
   "tokushima": {
-   "industry": 1.6
+   "industry": 1.35
   },
   "tokyo": {
-   "industry": 4.27,
+   "industry": 3.59,
    "victoryPoints": 30,
    "navalBase": 10,
    "airBase": 10,
    "aa": 2
   },
   "toledo": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "toledo_ii": {
    "industry": 0.11
@@ -10895,7 +10905,7 @@
    "industry": 0.07
   },
   "topeka": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "toronto": {
    "industry": 2.16,
@@ -10910,7 +10920,7 @@
    "industry": 0.15
   },
   "tottori": {
-   "industry": 0.85
+   "industry": 0.72
   },
   "touggourt": {
    "industry": 0.06,
@@ -10936,7 +10946,7 @@
    "industry": 0.26
   },
   "traverse_city": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "trento": {
    "industry": 0.85
@@ -10947,7 +10957,7 @@
    "navalBase": 6
   },
   "trinidad": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "tripoli": {
    "industry": 0.55,
@@ -10984,7 +10994,7 @@
    "navalBase": 4
   },
   "tucson": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "tula": {
    "industry": 0.76
@@ -10993,7 +11003,7 @@
    "industry": 0.31
   },
   "tulsa": {
-   "industry": 2.7
+   "industry": 3.54
   },
   "tunis": {
    "industry": 0.45,
@@ -11065,7 +11075,7 @@
    "industry": 0.7
   },
   "urbana": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "ushuaia": {
    "industry": 0.06,
@@ -11079,13 +11089,13 @@
    "industry": 0.15
   },
   "utah": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "utenos": {
    "industry": 0.16
   },
   "utqiagvik": {
-   "industry": 0.03,
+   "industry": 0.04,
    "infra": 0.3,
    "colonial": true
   },
@@ -11094,7 +11104,7 @@
    "airBase": 4
   },
   "utsunomiya": {
-   "industry": 2.67
+   "industry": 2.25
   },
   "val_d_or": {
    "industry": 0.16
@@ -11154,10 +11164,10 @@
    "industry": 0.32
   },
   "vernal": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "vernon": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "verona": {
    "industry": 1.6
@@ -11355,7 +11365,7 @@
    "navalBase": 6
   },
   "wailuku": {
-   "industry": 0.08,
+   "industry": 0.1,
    "infra": 0.3,
    "colonial": true
   },
@@ -11375,10 +11385,10 @@
    "colonial": true
   },
   "wakayama": {
-   "industry": 1.6
+   "industry": 1.35
   },
   "walla_walla": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "wangqing": {
    "industry": 0.13
@@ -11402,13 +11412,13 @@
    "aa": 2
   },
   "washington_d_c": {
-   "industry": 4.33,
+   "industry": 5.66,
    "victoryPoints": 30,
    "navalBase": 10,
    "airBase": 8
   },
   "waterloo": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "wau": {
    "industry": 0.08,
@@ -11416,7 +11426,7 @@
    "colonial": true
   },
   "wausau": {
-   "industry": 0.87
+   "industry": 1.13
   },
   "weipa": {
    "industry": 0.11
@@ -11459,7 +11469,7 @@
    "industry": 0.11
   },
   "wichita": {
-   "industry": 1.62
+   "industry": 2.12
   },
   "wiesbaden": {
    "industry": 3.32
@@ -11479,7 +11489,7 @@
    "industry": 1.35
   },
   "wonsan": {
-   "industry": 0.17,
+   "industry": 0.15,
    "infra": 0.3,
    "colonial": true
   },
@@ -11525,7 +11535,7 @@
    "industry": 0.24
   },
   "yankton": {
-   "industry": 0.32
+   "industry": 0.42
   },
   "yaroslavl": {
    "industry": 0.15
@@ -11590,7 +11600,7 @@
    "industry": 0.14
   },
   "yuzhno_sakhalinsk": {
-   "industry": 0.09,
+   "industry": 0.08,
    "infra": 0.3,
    "colonial": true
   },
@@ -22052,8 +22062,8 @@
    "by": "1941-06-22"
   },
   "USA": {
-   "divisions": 30,
-   "wings": 22,
+   "divisions": 37,
+   "wings": 32,
    "by": "1941-12-07"
   },
   "JAP": {

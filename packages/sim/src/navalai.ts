@@ -232,7 +232,6 @@ function planNavy(state: GameState, tag: NationTag) {
   }
 }
 
-/** Ett fartyg i taget i kön när nationen är i krig med en kuststat och har varv och industri. */
 /** Önskad sammansättning (andel av fartygen) för en sjömakt, i fred och krig. */
 const FLEET_MIX: Record<"peace" | "war", Record<string, number>> = {
   peace: { capital: 0.15, carrier: 0.1, cruiser: 0.25, screen: 0.35, submarine: 0.15 },
@@ -261,11 +260,28 @@ export function aiShipType(state: GameState, tag: NationTag, war: boolean): stri
     const enemies = state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : []));
     const enemyTrade = (state.trades ?? []).some((t) => t.route === "sea" && enemies.includes(t.importer));
     const subs = all.filter((t) => role(t) === "submarine").length;
-    return [enemyTrade && subs * 2 >= all.length - subs ? "submarine" : null, "destroyer", "submarine"].find((t) => t && can(t)) ?? null;
+    // Mot fiendens sjöhandel: fyra ubåtar av fem fartyg (Tyskland byggde nästan inget annat).
+    return [enemyTrade && subs < 4 * (all.length - subs + 1) ? "submarine" : null, "destroyer", "submarine"].find((t) => t && can(t)) ?? null;
   }
   const warships = all.filter((t) => role(t) !== "transport");
   const count = (r: string) => warships.filter((t) => role(t) === r).length;
-  const mix = FLEET_MIX[war ? "war" : "peace"];
+  const mix = { ...FLEET_MIX[war ? "war" : "peace"] };
+  // Fiendens ubåtar kräver fler eskorter; är fiendens ytflotta liten räcker det med färre stora skepp.
+  if (war) {
+    const foes = new Set(state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : [])));
+    let subs = 0, surface = 0, ownSurface = 0;
+    for (const f of Object.values(state.fleets ?? {})) {
+      for (const sh of f.ships) {
+        const r = role(sh.type);
+        if (f.owner === tag && r !== "submarine" && r !== "transport") ownSurface++;
+        else if (foes.has(f.owner)) r === "submarine" ? subs++ : r !== "transport" && surface++;
+      }
+    }
+    mix.screen! += Math.min(0.2, (0.2 * subs) / Math.max(1, warships.length));
+    const need = Math.max(0.5, Math.min(1.5, surface / Math.max(1, ownSurface)));
+    mix.capital! *= need;
+    mix.carrier! *= Math.max(1, need);
+  }
   const roles = Object.keys(mix)
     .filter((r) => r !== "carrier" || count("carrier") > 0)
     .sort((a, b) => count(a) / (warships.length + 1) - mix[a]! - (count(b) / (warships.length + 1) - mix[b]!));

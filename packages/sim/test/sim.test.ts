@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { HOMELAND_RATE, runWarEconomy, WAR_ECONOMY_RATE } from "../src/dissent.js";
+import { runSerial, serialCap, SERIAL_BASE } from "../src/serial.js";
 import { modifierFactor } from "../src/modifiers.js";
 import { addWar } from "../src/diplomacy.js";
 import { AI_INTERVAL } from "../src/ai.js";
@@ -8,6 +10,7 @@ import { embargoed, proposeTrade, runTrade } from "../src/trade.js";
 import { rearmamentDivisions } from "../src/rearmament.js";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
 import { signPeace } from "../src/peace.js";
+import { landChooser } from "../src/aichoice.js";
 import { planAIProduction, productionShares } from "../src/aiproduction.js";
 import { aiShipType } from "../src/navalai.js";
 import { daylight, NIGHT_LAND_ATTACK, nightAttackFactor } from "../src/daylight.js";
@@ -2173,6 +2176,30 @@ describe("flottan: grund", () => {
       expect(t.econ.aiEmergency).toBeUndefined();
     });
 
+    it("arméns val: pansar när det finns råd, infanteri när oljan är slut, dyr arbetskraft gynnar pansar", () => {
+      const { s, econ } = prodState();
+      const inf = (s.unitTypes.infantry = { ...s.unitTypes.infantry!, cost: 300, manpower: 12 });
+      s.unitTypes.armor = { ...inf, id: "armor", softAttack: 8, hardAttack: 8, defense: 4, toughness: 6, softness: 0.2, speed: 6, cost: 600, buildDays: 50, manpower: 10, oilUse: 1 };
+      const share = () => {
+        econ.queue = [];
+        const next = landChooser(s, "GER", { war: true, ic: 60, enemyHard: 0.1, emergency: false })!;
+        const picks = Array.from({ length: 60 }, next);
+        return picks.filter((t) => t === "armor").length / 60;
+      };
+      const stock = { oil: 1000 } as NonNullable<typeof econ.stock>;
+      econ.stock = stock;
+      econ.oilNeed = 1;
+      econ.manpowerGrowth = 1;
+      const rich = share();
+      expect(rich).toBeGreaterThan(0.05);
+      expect(rich).toBeLessThan(0.4);
+      stock.oil = 0;
+      expect(share()).toBeLessThan(rich / 2);
+      stock.oil = 1000;
+      econ.manpower = 0;
+      expect(share()).toBeGreaterThan(rich);
+    });
+
     it("sjömakten bygger mot sammansättningen: det som fattas mest", () => {
       const { s } = prodState();
       s.navalPowers = ["GER"];
@@ -3319,20 +3346,22 @@ describe("konsumtionsvaror och missnöje", () => {
     const econ = economyOf(s, "GER");
     econ.warEconomy = 0;
     econ.warEconomyBase = 0;
+    // En jämbördig fiende: målet är full krigsekonomi (WAR_SCALE).
+    for (const p of Object.values(s.provinces)) if (p.owner === "POL") p.industry = 1000;
     run(s, 24);
     // Civil demokrati: 90 % av IC till konsumtionsvaror.
     expect(consumerDemand(s, "GER")).toBeCloseTo(0.9, 3);
     addWar(s, "GER", "POL");
     run(s, 24 * 365);
-    // Ett år i krig: ungefär halva vägen (1 − e^(−365/540) ≈ 0,49).
-    expect(econ.warEconomy!).toBeGreaterThan(0.45);
-    expect(econ.warEconomy!).toBeLessThan(0.53);
+    // Ett år i krig: en tredjedel av vägen (1 − e^(−365/900) ≈ 0,33).
+    expect(econ.warEconomy!).toBeGreaterThan(0.3);
+    expect(econ.warEconomy!).toBeLessThan(0.36);
     expect(consumerDemand(s, "GER")).toBeCloseTo(0.9 - 0.78 * econ.warEconomy!, 2);
     // Totalt krig (modifieraren) går fortare.
     const before = econ.warEconomy!;
     s.modifiers = [{ nation: "GER", key: "warEconomyRate", amount: 1, name: "Total war", start: s.tick, until: s.tick + 24 * 400 }];
     run(s, 24 * 30);
-    expect(econ.warEconomy! - before).toBeGreaterThan(2 * (1 - before) * (1 - Math.exp(-30 / 540)) * 0.9);
+    expect(econ.warEconomy! - before).toBeGreaterThan(2 * (1 - before) * (1 - Math.exp(-30 / 900)) * 0.9);
     // Fred: tillbaka mot fredsnivån, långsammare.
     s.wars = [];
     s.modifiers = [];
@@ -3340,6 +3369,44 @@ describe("konsumtionsvaror och missnöje", () => {
     run(s, 24 * 30);
     expect(econ.warEconomy!).toBeLessThan(top);
     expect(top - econ.warEconomy!).toBeLessThan(top * (30 / 1080) * 1.1);
+  });
+
+  it("krigsekonomin: ett litet krig ger bara en del av omställningen; fienden på eget kärnland ger full fart", () => {
+    const s = eco();
+    const econ = economyOf(s, "GER");
+    econ.warEconomy = 0.1;
+    econ.warEconomyBase = 0.1;
+    for (const p of Object.values(s.provinces)) p.industry = p.owner === "GER" ? 100 : 1;
+    addWar(s, "GER", "POL");
+    run(s, 24 * 60);
+    expect(econ.warEconomy!).toBeLessThan(0.12);
+    const mine = Object.values(s.provinces).filter((p) => p.owner === "GER");
+    mine[0]!.controller = "POL";
+    const before = econ.warEconomy!;
+    runWarEconomy(s, "GER", econ);
+    expect(econ.warEconomy! - before).toBeCloseTo((1 - before) * (HOMELAND_RATE * WAR_ECONOMY_RATE), 3);
+  });
+
+  it("serieproduktion: vanan växer i slaget som tillverkas, glöms annars, och sänker kostnaden", () => {
+    const s = eco();
+    const econ = economyOf(s, "GER");
+    econ.serial = { infantry: 0, vehicles: 0.5, aircraft: 0, ships: 0 };
+    const full = itemCost(s, { type: "infantry" }, "GER").cost;
+    const spent = { infantry: 10, vehicles: 0, aircraft: 0, ships: 0 };
+    const one = { infantry: 1, vehicles: 0, aircraft: 0, ships: 0 };
+    for (let d = 0; d < 600; d++) runSerial(econ, spent, one);
+    expect(econ.serial.infantry!).toBeCloseTo(1 - Math.exp(-1), 1);
+    expect(econ.serial.vehicles!).toBeCloseTo(0.5 * Math.exp(-600 / 900), 1);
+    expect(itemCost(s, { type: "infantry" }, "GER").cost).toBeCloseTo(full * (1 - econ.serial.infantry! * SERIAL_BASE), 1);
+    // Sex typer i samma slag på en gång: hälften så snabb inlärning.
+    const a = { ...econ, serial: { infantry: 0 } }, b = { ...econ, serial: { infantry: 0 } };
+    runSerial(a, spent, one);
+    runSerial(b, spent, { ...one, infantry: 6 });
+    expect(b.serial.infantry).toBeCloseTo(a.serial.infantry / 2, 4);
+    // Industritekniken höjer taket.
+    s.technologies = { ...s.technologies, ind_x: { id: "ind_x", name: "Flow", area: "industry", year: 1938, days: 10, effects: [{ serial: 10 }] } as never };
+    s.research = { GER: { done: ["ind_x"], active: [], queue: [], progress: {} } };
+    expect(serialCap(s, "GER")).toBeCloseTo(SERIAL_BASE + 0.1, 5);
   });
 
   it("utbildning: ur doktrinerna och reglaget; nya förband och påfyllning får den som erfarenhet", () => {

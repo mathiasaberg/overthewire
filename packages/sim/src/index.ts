@@ -37,6 +37,7 @@ export * from "./railway.js";
 export * from "./evacuation.js";
 export * from "./daylight.js";
 export * from "./dissent.js";
+export * from "./serial.js";
 export * from "./policy.js";
 export * from "./admirals.js";
 export * from "./aircommands.js";

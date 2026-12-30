@@ -152,6 +152,8 @@ export const NationSchema = z.object({
   warEconomy: z.number().min(0).max(1).optional(),
   /** Fredsnivån som krigsekonomin går mot i fred (upprustning före kriget); saknas: warEconomy. */
   warEconomyPeace: z.number().min(0).max(1).optional(),
+  /** Serieproduktionens vana vid start, 0–1, i alla slag (serial.ts). */
+  serial: z.number().min(0).max(1).optional(),
 });
 
 export const TechEffectSchema = z.union([
@@ -208,6 +210,7 @@ export const TechEffectSchema = z.union([
   z.object({ landing: z.number() }).strict(),
   z.object({ upgrade_cost: z.number() }).strict(),
   z.object({ training: z.number() }).strict(),
+  z.object({ serial: z.number() }).strict(),
   z.object({ research: z.number() }).strict(),
   z.object({ encryption: z.number() }).strict(),
   z.object({ decryption: z.number() }).strict(),

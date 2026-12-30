@@ -20,6 +20,11 @@ import {
   BUILDINGS,
   shipyard,
   airfield,
+  SERIAL_CLASSES,
+  serialCap,
+  serialCostFactor,
+  serialLevel,
+  type SerialClass,
 } from "@otw/sim";
 
 /** IC från handel per dag (positivt för export, negativt för import). */
@@ -42,6 +47,8 @@ export function formatManpower(k: number): string {
 import { SymbolIcon } from "./map/MapCanvas.js";
 import { TypeComparison } from "./UnitView.js";
 import { ConsumerGoods } from "./ConsumerGoods.js";
+
+const SERIAL_NAMES: Record<SerialClass, string> = { infantry: "Infantry", vehicles: "Vehicles", aircraft: "Aircraft", ships: "Ships" };
 
 /** Produktion: industrikapacitet, hur den fördelas, kön och vad man kan bygga. */
 export function ProductionPanel({
@@ -221,6 +228,24 @@ export function ProductionPanel({
         Higher mobilization brings more recruits but takes workers from the factories. Colonies contribute a small share,
         occupied land none.
       </p>
+
+      {econ?.serial && (
+        <>
+          <h3>Serial production</h3>
+          <div className="serial" title="Factories get better at what they keep building. Experience fades when a class is not built, and grows slowly when more than three types of it are built at once.">
+            {SERIAL_CLASSES.map((c) => (
+              <span key={c}>
+                <b>{SERIAL_NAMES[c]}</b> {Math.round(100 * serialLevel(state, you, c))}%
+                <i>
+                  <i style={{ width: `${100 * serialLevel(state, you, c)}%` }} />
+                </i>
+                −{Math.round(100 * (1 - serialCostFactor(state, you, c)))}% cost
+              </span>
+            ))}
+          </div>
+          <p className="prodnote">Up to −{Math.round(100 * serialCap(state, you))}% at full experience. Industrial technology and a planned economy raise the limit.</p>
+        </>
+      )}
 
       <h3>Queue</h3>
       {queue.length === 0 ? (

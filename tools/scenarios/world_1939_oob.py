@@ -37,7 +37,7 @@ MAX_DIST_KM = 600
 # 1941; spelets mål är mycket lägre eftersom divisionerna här är fulla och utrustade. USA:s armé växte från 9 till 36 divisioner till Pearl Harbor.
 REARMAMENT_1939 = {
     "SOV": {"divisions": 200, "wings": 30, "by": "1941-06-22"},
-    "USA": {"divisions": 30, "wings": 22, "by": "1941-12-07"},
+    "USA": {"divisions": 37, "wings": 32, "by": "1941-12-07"},
     "JAP": {"divisions": 80, "wings": 18, "by": "1941-12-07"},
     "ITA": {"divisions": 80, "wings": 16, "by": "1940-06-10"},
 }
@@ -552,12 +552,13 @@ g("CUB", -82.4, 23.1, U(["Ejército de Cuba"], "infantry", 30))
 # Flodhamnar längs Yangtze (japanska flottans flodeskader försörjde Wuhan uppför floden).
 YANGTZE_PORTS = ["zhenjiang", "nanking", "maanshan", "tongling", "anqing", "jiujiang", "huangshi", "hankow", "yueyang"]
 WARS = [["GER", "POL"], ["CHI", "JAP"]]
+# USA och Japan efter BNP 1939 mot Tyskland (2,26 och 0,48; plan/design-krigsekonomi.md).
 # Industri (IC) 1939: ungefärliga nivåer för stormakterna och de krigförande, i proportion till
 # industriproduktionen 1938–39. Kolonier (provinser som inte hänger ihop med huvudstaden över land)
 # (provinser som inte hänger ihop med huvudstaden och ligger mer än COLONY_MIN_KM bort)
 # räknas med COLONIAL_WEIGHT. Övriga nationer behåller IC ur städernas storlek, med samma kolonivikt.
 IC_TARGET = {
-    "GER": 165, "ENG": 135, "FRA": 95, "SOV": 175, "USA": 260, "ITA": 65, "JAP": 95, "POL": 25,
+    "GER": 165, "ENG": 135, "FRA": 95, "SOV": 175, "USA": 340, "ITA": 65, "JAP": 80, "POL": 25,
     "CHI": 45, "CAN": 25, "AST": 15, "HOL": 25, "BEL": 20, "SWE": 25, "HUN": 14, "ROM": 14, "SPA": 18,
     "MAN": 12, "TUR": 14, "BRA": 14, "ARG": 12, "SAF": 10, "YUG": 10, "SWI": 12, "MEX": 8, "PER": 6,
     "EGY": 6, "POR": 6, "SIA": 4, "CHL": 4, "IRQ": 3, "VEN": 3, "COL": 3, "PHI": 3, "PRU": 3, "SAU": 2,
@@ -602,9 +603,13 @@ MOBILIZATION = {
 # (tak ~70 %), Storbritannien 15 %, USA 1–2 %, Sovjet ~17 % 1940 men med planekonomins
 # förberedelser, Japan i krig med Kina sedan 1937, Italien 8 %. Övriga: 0,5 i krig, annars 0,15.
 WAR_ECONOMY = {
-    "GER": 0.55, "SOV": 0.5, "JAP": 0.55, "CHI": 0.6, "MAN": 0.4, "ITA": 0.3, "ENG": 0.35, "FRA": 0.45, "POL": 0.5,
-    "USA": 0.02, "CAN": 0.1, "AST": 0.1, "NZL": 0.1, "SAF": 0.1, "FIN": 0.3,
+    "GER": 0.3, "SOV": 0.3, "JAP": 0.2, "CHI": 0.4, "MAN": 0.3, "ITA": 0.1, "ENG": 0.25, "FRA": 0.3, "POL": 0.4,
+    "USA": 0.02, "CAN": 0.05, "AST": 0.05, "NZL": 0.05, "SAF": 0.05, "FIN": 0.2,
 }
+# Fredsnivån som ekonomin går mot före kriget (upprustningen 1939–41).
+WAR_ECONOMY_PEACE = {"SOV": 0.4, "JAP": 0.3, "ITA": 0.15}
+# Serieproduktionens vana 1939 (serial.ts): de som rustat i stor skala har börjat lära sig.
+SERIAL = {"GER": 0.25, "SOV": 0.25, "JAP": 0.1, "ITA": 0.1, "ENG": 0.1, "FRA": 0.1, "POL": 0.05}
 # Outnyttjad kapacitet (andel IC som kan växa med krigsekonomin): arbetslöshet och stilla fabriker
 # efter depressionen. USA:s BNP växte 72 % 1939–44, Kanadas och Australiens mycket, Storbritanniens
 # 20 % (plan/design-krigsekonomi.md).
@@ -1165,7 +1170,7 @@ def main():
             n["lean"] = LEAN[t]
         else:
             n.pop("lean", None)
-        for k in ("population", "colonialPopulation", "manpower", "mobilization", "syntheticOil", "syntheticRare", "stockDays", "warEconomy", "warEconomyPeace"):
+        for k in ("population", "colonialPopulation", "manpower", "mobilization", "syntheticOil", "syntheticRare", "stockDays", "warEconomy", "warEconomyPeace", "serial"):
             n.pop(k, None)
         if t in POPULATION_SPLIT:
             n["population"], n["colonialPopulation"] = POPULATION_SPLIT[t]
@@ -1177,6 +1182,10 @@ def main():
             n["mobilization"] = MOBILIZATION[t]
         if t in WAR_ECONOMY:
             n["warEconomy"] = WAR_ECONOMY[t]
+        if t in WAR_ECONOMY_PEACE:
+            n["warEconomyPeace"] = WAR_ECONOMY_PEACE[t]
+        if t in SERIAL:
+            n["serial"] = SERIAL[t]
         if t in SYNTHETIC_OIL:
             n["syntheticOil"] = SYNTHETIC_OIL[t]
         if t in SYNTHETIC_RARE:

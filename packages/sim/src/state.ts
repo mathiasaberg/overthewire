@@ -347,6 +347,8 @@ export type TechEffect =
   | { upgrade_cost: number }
   /** Utbildning: erfarenhet (0–100) som nya förband och påfyllning får (combat.ts). */
   | { training: number }
+  /** Serieproduktion: tak för kostnadssänkningen i procentenheter (serial.ts). */
+  | { serial: number }
   | { research: number }
   /** Kryptering och kodknäckning (intel.ts): +1 per teknik. */
   | { encryption: number }
@@ -777,6 +779,8 @@ export interface NationEconomy {
   warEconomy?: number;
   /** Fredsnivån för krigsekonomin (scenariot; modifieraren warEconomy läggs till). */
   warEconomyBase?: number;
+  /** Serieproduktion: vana 0–1 per slag (infantry, vehicles, aircraft, ships; serial.ts). */
+  serial?: Partial<Record<"infantry" | "vehicles" | "aircraft" | "ships", number>>;
   consumerGoods?: number;
   consumerNeed?: number;
   /** Bokföring för missnöjet: förlorade divisioner i dag, segrar, landets värde och huvudstaden i går. */

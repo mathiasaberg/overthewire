@@ -2059,6 +2059,7 @@
   line: Production
   days: 102
   effects:
+  - {serial: 3}
   - {industry: 3}
   description: Moving assembly lines in arms factories.
 - id: ind_flow_1938
@@ -2069,6 +2070,7 @@
   days: 114
   requires: [ind_assembly_1936]
   effects:
+  - {serial: 3}
   - {industry: 4}
   description: Continuous flow in aircraft and tank plants.
 - id: ind_mass_1940
@@ -2079,6 +2081,7 @@
   days: 126
   requires: [ind_flow_1938]
   effects:
+  - {serial: 4}
   - {industry: 4}
   description: Willow Run-style mass production.
 - id: ind_rationalisation_1942
@@ -2089,6 +2092,7 @@
   days: 138
   requires: [ind_mass_1940]
   effects:
+  - {serial: 5}
   - {industry: 5}
   description: Speer's rationalisation, fewer types in larger runs.
 - id: ind_dispersal_1944
@@ -2141,6 +2145,7 @@
   days: 132
   requires: [ind_machine_tools_1937]
   effects:
+  - {serial: 4}
   - {upgrade_cost: -15}
   description: Interchangeable parts make refits cheaper.
 - id: ind_hydrogenation_1938

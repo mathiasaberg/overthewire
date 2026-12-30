@@ -258,28 +258,6 @@ function planAir(state: GameState, tag: NationTag) {
   }
 }
 
-/**
- * Typ för nästa flygflottilj (aiproduction.ts): jakt tills den är hälften av flygvapnet, en
- * sjömakt var femte sjöbombare, annars attackplan (störtbombare om nationen har sådana).
- */
-export function aiWingType(state: GameState, tag: NationTag): string | null {
-  if (!state.airTypes) return null;
-  const can = (t: string) => !!state.airTypes?.[t] && buildBlocker(state, tag, t) === null;
-  const own = Object.values(state.wings ?? {}).filter((w) => w.owner === tag);
-  for (const q of economyOf(state, tag).queue) if (state.airTypes[q.type]) own.push({ type: q.type } as Wing);
-  const role = (w: Wing) => airTypeOf(state, w)?.role ?? state.airTypes?.[w.type]?.role;
-  const fighters = own.filter((w) => role(w) === "fighter").length;
-  const naval = own.filter((w) => role(w) === "naval_bomber").length;
-  const hasCas = own.some((w) => role(w) === "cas");
-  const order =
-    fighters * 2 < own.length + 1
-      ? ["fighter"]
-      : state.navalPowers?.includes(tag) && naval * 5 < own.length
-        ? ["naval_bomber", "tactical"]
-        : hasCas ? ["cas", "tactical"] : ["tactical", "cas"];
-  return [...order, "fighter"].find(can) ?? null;
-}
-
 /** Varje dag: AI-nationernas flyg (nybyggena väljs i aiproduction.ts). */
 export function runAirAI(state: GameState) {
   if (!state.wings || state.tick % 24 !== AIR_AI_HOUR) return;

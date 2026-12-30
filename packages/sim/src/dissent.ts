@@ -30,10 +30,15 @@ export const CONSUMER_DEMAND = {
   authoritarian: { peace: 0.75, war: 0.06 },
 } as const;
 /**
- * Omställningen per dag: krigsekonomin närmar sig målet (1 i krig, fredsnivån i fred) med denna
- * andel av avståndet (i krig ungefär två tredjedelar på ett och ett halvt år; i fred långsammare).
+ * Omställningen per dag: krigsekonomin närmar sig målet med denna andel av avståndet (i krig
+ * ungefär två tredjedelar på två och ett halvt år, så att produktionen växer till 1943–44; i fred
+ * långsammare nedåt). Målet i krig beror på hur stort kriget är: fiendernas IC mot den egna gånger
+ * WAR_SCALE, högst 1. Japan ställer inte om helt för Kina, och Sovjet inte för Finland. Står
+ * fienden på eget kärnland går det HOMELAND_RATE gånger så fort (Sovjet 1941).
  */
-export const WAR_ECONOMY_RATE = 1 / 540;
+export const WAR_ECONOMY_RATE = 1 / 900;
+export const WAR_SCALE = 1.2;
+export const HOMELAND_RATE = 2;
 export const PEACE_ECONOMY_RATE = 1 / 1080;
 /** Krigsekonomi för en nation som scenariot inte anger: i krig och i fred. */
 export const DEFAULT_WAR_ECONOMY = { war: 0.5, peace: 0.15 };
@@ -117,8 +122,18 @@ export function runWarEconomy(state: GameState, tag: NationTag, econ: NationEcon
   const war = inWar(state, tag);
   const now = econ.warEconomy;
   const peace = Math.min(1, Math.max(0, (econ.warEconomyBase ?? DEFAULT_WAR_ECONOMY.peace) + modifierSum(state, tag, "warEconomy")));
-  const target = war ? 1 : peace;
-  const rate = (war || target > now ? WAR_ECONOMY_RATE : PEACE_ECONOMY_RATE) * Math.max(0.1, 1 + modifierSum(state, tag, "warEconomyRate"));
+  let target = peace, homeland = 1;
+  if (war) {
+    const enemies = new Set(state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : [])));
+    let theirs = 0;
+    for (const e of enemies) theirs += state.economy?.[e]?.ic ?? 0;
+    target = Math.max(peace, Math.min(1, (WAR_SCALE * theirs) / Math.max(1, econ.ic ?? 1)));
+    if (Object.values(state.provinces).some((p) => (p.core ?? p.owner) === tag && !p.colonial && enemies.has(p.controller))) {
+      target = 1;
+      homeland = HOMELAND_RATE;
+    }
+  }
+  const rate = homeland * (target > now ? WAR_ECONOMY_RATE : PEACE_ECONOMY_RATE) * Math.max(0.1, 1 + modifierSum(state, tag, "warEconomyRate"));
   econ.warEconomy = Math.round((now + (target - now) * rate) * 10000) / 10000;
 }
 

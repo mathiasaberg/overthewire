@@ -13,23 +13,22 @@
  *   brigader på divisioner utan brigad (upp till BRIGADE_SHARE) och sedan till flyg och flotta. Inget blir över i krig
  *   (Italien 1940 stod annars med hela industrin stilla).
  * - **I fred** bygger AI:n mot upprustningsmålet (rearmament.ts) och sjömakterna bygger flottan
- *   (PEACE_NAVY_SHARE). Resten står stilla: en fredsekonomi.
+ *   (PEACE_NAVY_SHARE, och det som armén och flyget lämnar).
  * - **Nödläge:** fienden i hemlandet, armén under EMERGENCY_SHARE av målet och fienden fler.
  *   Då gäller inte taket per IC (målet är fiendens armé), flottan får inget och flyget hälften,
  *   ej påbörjade fartyg och brigader stryks ur kön, inga nya brigader, inga uppgraderingar
  *   (upgrades.ts), och armén bygger bara milis och infanteri (Sovjet 1941).
- * - **Arméns mix:** mest infanteri (milis för små nationer i krig och i nödläget), pansar och
- *   motoriserat för den som redan har sådant, bergsdivisioner för den som har. Var tredje infanteridivision får
- *   artilleri, eller pansarvärn när fiendens armé har minst ANTI_TANK_ABOVE pansar.
- * - **Flyg** (airai.ts: aiWingType) och **fartyg** (navalai.ts: aiShipType) väljs efter vad
- *   nationen redan har.
+ * - **Arméns mix och flygtyperna** väljs efter styrka per kostnad, olja, arbetskraft, tidspress och
+ *   roll (aichoice.ts). Var tredje infanteridivision får artilleri, eller pansarvärn när fiendens armé har minst ANTI_TANK_ABOVE pansar.
+ * - **Fartyg** (navalai.ts: aiShipType) väljs efter vad nationen redan har och fiendens flotta.
  */
-import { MIN_IC_FOR_WINGS, aiWingType } from "./airai.js";
+import { MIN_IC_FOR_WINGS } from "./airai.js";
+import { landChooser, wingChoice } from "./aichoice.js";
 import { MIN_IC_FOR_SHIPS, aiShipType } from "./navalai.js";
 import { shipyard } from "./naval.js";
-import { MAX_QUEUE, buildBlocker, economyOf, itemCost, queueBrigade, queueProduction } from "./production.js";
+import { maxQueue, buildBlocker, economyOf, itemCost, queueBrigade, queueProduction } from "./production.js";
 import { rearmamentDivisions, rearmamentWings } from "./rearmament.js";
-import type { GameState, NationTag, ProductionItem, UnitTypeId } from "./state.js";
+import type { GameState, NationTag, ProductionItem } from "./state.js";
 
 /** Andel av IC till flyg. */
 export const AIR_SHARE = 0.25;
@@ -52,9 +51,6 @@ const IC_PER_WING = 3;
 const ARMS_RACE = 1.2;
 const WAR_ARMY_PER_IC = 0.9;
 const MIN_WAR_ARMY = 12;
-const MILITIA_IC = 20;
-/** Pansar och motoriserat byggs av nationer med minst så här mycket IC (även utan sådana förband). */
-const ARMOR_MIN_IC = 40;
 
 type Category = "land" | "air" | "navy";
 
@@ -160,16 +156,19 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
     }
   }
   const budget = { land: available * shares.land, air: available * shares.air, navy: available * shares.navy };
-  const room = () => econ.queue.length < MAX_QUEUE - 2;
+  const room = () => econ.queue.length < maxQueue(state, tag) - 2;
 
   // 1. Armén.
   const used = queued(state, tag);
   const reserve = (econ.manpowerGrowth ?? 0) * 30;
-  const mix = landMix(state, tag, war, ic, enemyHard / Math.max(1, theirs), emergency);
-  if (mix) {
-    while (used.land < budget.land && own < landTarget && room()) {
-      const type = mix.cycle[(econ.nextItem - 1) % mix.cycle.length]!;
-      const brigade = type === "infantry" && mix.support && econ.nextItem % 3 === 0 ? mix.support : undefined;
+  const enemyHardShare = enemyHard / Math.max(1, theirs);
+  const next = own < landTarget && used.land < budget.land ? landChooser(state, tag, { war, ic, enemyHard: enemyHardShare, emergency }) : null;
+  const canInfantry = buildBlocker(state, tag, "infantry") === null;
+  if (canInfantry) {
+    const support = [enemyHardShare >= ANTI_TANK_ABOVE ? "anti_tank" : "artillery", "artillery"].find((b) => buildBlocker(state, tag, "infantry", b) === null);
+    while (next && used.land < budget.land && own < landTarget && room()) {
+      const type = next();
+      const brigade = type === "infantry" && support && econ.nextItem % 3 === 0 ? support : undefined;
       const c = itemCost(state, { type, brigade }, tag);
       if ((econ.manpower ?? 0) - c.manpower < reserve) break;
       if (queueProduction(state, tag, type, 1, brigade) !== null) break;
@@ -178,8 +177,7 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
     }
     // 2. Brigader till divisioner utan brigad, i krig. (I fred får bara nya divisioner brigad:
     //    Röda armén 1941 hade divisionerna men inte artilleriet till dem.)
-    if (war && !emergency) {
-      const support = mix.support ?? "artillery";
+    if (war && !emergency && support) {
       const eligible = Object.values(state.units).filter((u) => u.owner === tag && !u.lentFrom && state.unitTypes[u.type]?.brigades?.includes(support));
       let have = eligible.filter((u) => u.brigade).length + econ.queue.filter((q) => q.attachTo).length;
       const want = Math.floor(eligible.length * BRIGADE_SHARE);
@@ -203,10 +201,14 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
     }
   }
 
+  // I fred går det som armén och flyget inte behöver till en sjömakts flotta, om landet rustar
+  // (krigsekonomin är satt av upprustningen, så dess industri ska inte stå stilla).
+  const navyFirst = !war && shares.navy > 0;
+
   // 3. Flyg.
   let ownWings = wings + airQueued;
   while (budget.air > 0 && used.air < budget.air && ownWings < wingTarget && room()) {
-    const type = aiWingType(state, tag);
+    const type = wingChoice(state, tag);
     if (!type || queueProduction(state, tag, type, 1) !== null) break;
     const c = itemCost(state, { type }, tag);
     used.air += c.cost / c.days;
@@ -214,6 +216,7 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
   }
   // Flyg som inte kan byggas (målet nått, ingen bas) går till flottan i krig.
   if (war && shares.navy > 0 && used.air < budget.air) budget.navy += budget.air - used.air;
+  if (navyFirst) budget.navy = Math.max(budget.navy, available - used.land - used.air);
 
   // 4. Flottan.
   while (budget.navy > 0 && used.navy < budget.navy && room()) {
@@ -222,34 +225,4 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
     const c = itemCost(state, { type }, tag);
     used.navy += c.cost / c.days;
   }
-}
-
-/** Arméns byggcykel och understödsbrigad. */
-function landMix(state: GameState, tag: NationTag, war: boolean, ic: number, enemyHardShare: number, emergency = false) {
-  const can = (t: UnitTypeId) => !!state.unitTypes[t] && buildBlocker(state, tag, t) === null;
-  if (!can("infantry")) return null;
-  const owned = new Set(Object.values(state.units).filter((u) => u.owner === tag).map((u) => u.type));
-  const has = (...types: UnitTypeId[]) => types.some((t) => owned.has(t));
-  // Bästa byggbara typ i en familj (t.ex. tungt pansar före pansar före lätt pansar).
-  const best = (...types: UnitTypeId[]) => types.find(can);
-  // Milis: för små nationer i krig (billigt, snabbt, mest arbetskraft). I nödläget (fienden i
-  // hemlandet, armén långt under målet) var fjärde division milis, som folkvärnet framför Moskva
-  // 1941 – inte hela produktionen.
-  const smallAtWar = war && ic < MILITIA_IC && can("militia");
-  const cycle: UnitTypeId[] = smallAtWar ? ["militia", "militia", "infantry"] : emergency && can("militia") ? ["infantry", "infantry", "militia"] : ["infantry", "infantry", "infantry"];
-  // Pansar och motoriserat för den som kan bygga det och har industri till det (inte bara den som
-  // råkar ha kvar sådana divisioner: förr byggde Tyskland och Sovjet aldrig nya när de första gått
-  // förlorade). Doktrinen styr hur mycket: Mobile Warfare dubbelt, Mass Assault mest infanteri.
-  const armor = best("heavy_armor", "armor", "light_armor");
-  const mobile = best("mechanized", "motorized");
-  const done = new Set(state.research?.[tag]?.done ?? []);
-  const mechanised = ic >= ARMOR_MIN_IC || has("armor", "light_armor", "heavy_armor");
-  if (armor && mechanised && !smallAtWar) {
-    cycle.push(armor);
-    if (done.has("ldoc_mob_1936") && !emergency) cycle.push(armor);
-  }
-  if (!emergency && mobile && (mechanised || has("motorized", "mechanized")) && !smallAtWar) cycle.push(mobile);
-  if (!emergency && has("mountain") && can("mountain")) cycle.push("mountain");
-  const support = [enemyHardShare >= ANTI_TANK_ABOVE ? "anti_tank" : "artillery", "artillery"].find((b) => buildBlocker(state, tag, "infantry", b) === null);
-  return { cycle, support };
 }

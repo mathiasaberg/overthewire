@@ -2687,6 +2687,12 @@
         from: USA
         to: ENG
         share: 0.08
+    - modifier:
+        nation: USA
+        key: warEconomy
+        amount: 0.1
+        days: 1460
+        name: Lend-Lease orders
     - relations:
         a: USA
         b: GER
@@ -3426,6 +3432,69 @@
     - add_dissent:
         nation: USA
         amount: -2
+- id: two_ocean_navy
+  title: The Two-Ocean Navy
+  description: 'With France beaten, America may have to face Germany and Japan alone, in two oceans at
+    once. The Navy asks for the largest shipbuilding programme in history, and the President for fifty
+    thousand aircraft a year. The factories exist – many of them have stood idle since 1929.
+
+    '
+  fire_for:
+  - USA
+  trigger:
+    all:
+    - date_after: 1940-07-19
+    - not:
+        at_war_any:
+          nation: USA
+    - any:
+      - capital_lost:
+          nation: FRA
+      - capitulated:
+          nation: FRA
+      - event_option:
+          event: armistice_government
+          option: armistice
+          nation: FRA
+  mean_time_to_happen_days: 0
+  options:
+  - id: build
+    text: Build ships and aircraft for two oceans
+    historical: true
+    ai_weight: 90
+    effects:
+    - modifier:
+        nation: USA
+        key: warEconomy
+        amount: 0.15
+        days: 1460
+        name: The Two-Ocean Navy
+    - modifier:
+        nation: USA
+        key: warEconomyRate
+        amount: 1
+        days: 1460
+        name: The Two-Ocean Navy
+    - relations:
+        a: USA
+        b: JAP
+        amount: -15
+    - add_dissent:
+        nation: USA
+        amount: 2
+  - id: hemisphere
+    text: Defend the hemisphere, nothing more
+    ai_weight: 10
+    effects:
+    - modifier:
+        nation: USA
+        key: warEconomy
+        amount: 0.04
+        days: 1460
+        name: Hemisphere defence
+    - add_dissent:
+        nation: USA
+        amount: -3
 - id: destroyers_for_bases
   title: Destroyers for Bases
   description: 'France has fallen and Britain fights on alone, short of escorts. Churchill asks for fifty

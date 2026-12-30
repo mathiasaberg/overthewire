@@ -23,6 +23,7 @@
  * 15 IC per dag i 30 dagar.
  */
 import { trainingOf } from "./combat.js";
+import { runSerial, SERIAL_CLASSES, serialClassOf, serialCostFactor, type SerialClass } from "./serial.js";
 import { planAIProduction } from "./aiproduction.js";
 import { railRoute } from "./railway.js";
 import { runUpgrades } from "./upgrades.js";
@@ -102,6 +103,13 @@ export const STOCKPILE_DAYS = 365;
 const NEW_UNIT_ORG = 0.3;
 /** Längsta kö. */
 export const MAX_QUEUE = 30;
+/**
+ * Högsta antal beställningar i kön: MAX_QUEUE, eller en per fyra IC för de största. (Med 30 fick
+ * USA bara ut ungefär 260 IC per dag av 430 år 1943, och resten stod stilla.)
+ */
+export function maxQueue(state: GameState, tag: NationTag): number {
+  return Math.max(MAX_QUEUE, Math.round((state.economy?.[tag]?.ic ?? 0) / 4));
+}
 
 export function emptyEconomy(): NationEconomy {
   return {
@@ -162,7 +170,7 @@ export function buildCost(state: GameState, type: UnitTypeId, owner?: NationTag)
   const t = state.unitTypes[type];
   const cost = t?.cost ?? 500, days = t?.buildDays ?? 30;
   if (!owner) return { cost, days };
-  return { cost: cost * techFactor(state, owner, "buildCost"), days: Math.max(1, days * techFactor(state, owner, "buildTime")) };
+  return { cost: cost * techFactor(state, owner, "buildCost") * serialCostFactor(state, owner, serialClassOf(state, { type })), days: Math.max(1, days * techFactor(state, owner, "buildTime")) };
 }
 
 /** Förnödenheter per dag för en division av typen vid full styrka. */
@@ -223,7 +231,7 @@ export function queueBuilding(state: GameState, tag: NationTag, kind: BuildingKi
   const err = buildingBlocker(state, tag, kind, province);
   if (err) return err;
   const econ = economyOf(state, tag);
-  if (econ.queue.length + 1 > MAX_QUEUE) return `The production queue is full (max ${MAX_QUEUE})`;
+  if (econ.queue.length + 1 > maxQueue(state, tag)) return `The production queue is full (max ${maxQueue(state, tag)})`;
   econ.queue.push({ id: `${tag}-p${econ.nextItem++}`, type: kind, building: { kind, province }, progress: 0, daily: 0 });
   return null;
 }
@@ -236,18 +244,19 @@ export function itemCost(state: GameState, item: Pick<ProductionItem, "type" | "
     const b = BUILDINGS[item.building.kind];
     return { cost: b.cost * costFactor, days: Math.max(1, b.days * timeFactor), manpower: 0 };
   }
+  const serial = serialCostFactor(state, tag, serialClassOf(state, item));
   const ship = state.shipTypes?.[item.type];
-  if (ship && !item.attachTo) return { cost: ship.cost * costFactor, days: Math.max(1, ship.buildDays * timeFactor * techFactor(state, tag, "navalBuild")), manpower: ship.manpower };
+  if (ship && !item.attachTo) return { cost: ship.cost * costFactor * serial, days: Math.max(1, ship.buildDays * timeFactor * techFactor(state, tag, "navalBuild")), manpower: ship.manpower };
   const air = state.airTypes?.[item.type];
-  if (air && !item.attachTo) return { cost: air.cost * costFactor, days: Math.max(1, air.buildDays * timeFactor), manpower: air.manpower };
+  if (air && !item.attachTo) return { cost: air.cost * costFactor * serial, days: Math.max(1, air.buildDays * timeFactor), manpower: air.manpower };
   if (item.attachTo) {
     const b = state.brigadeTypes?.[item.type];
-    return { cost: (b?.cost ?? 150) * costFactor, days: Math.max(1, (b?.buildDays ?? 20) * timeFactor), manpower: b?.manpower ?? 0 };
+    return { cost: (b?.cost ?? 150) * costFactor * serial, days: Math.max(1, (b?.buildDays ?? 20) * timeFactor), manpower: b?.manpower ?? 0 };
   }
   const d = buildCost(state, item.type, tag);
   const b = item.brigade ? state.brigadeTypes?.[item.brigade] : undefined;
   return {
-    cost: d.cost + (b ? b.cost * costFactor : 0),
+    cost: d.cost + (b ? b.cost * costFactor * serialCostFactor(state, tag, serialClassOf(state, { type: item.brigade!, attachTo: "x" })) : 0),
     days: Math.max(d.days, b ? b.buildDays * timeFactor : 0),
     manpower: manpowerCost(state, item.type) + (b?.manpower ?? 0),
   };
@@ -296,7 +305,7 @@ export function queueBrigade(state: GameState, tag: NationTag, brigade: string, 
   if (err) return err;
   const econ = economyOf(state, tag);
   if (econ.queue.some((q) => q.attachTo === unitId)) return "A brigade is already being built for this division";
-  if (econ.queue.length + 1 > MAX_QUEUE) return `The production queue is full (max ${MAX_QUEUE})`;
+  if (econ.queue.length + 1 > maxQueue(state, tag)) return `The production queue is full (max ${maxQueue(state, tag)})`;
   const { manpower } = itemCost(state, { type: brigade, attachTo: unitId }, tag);
   if ((econ.manpower ?? 0) < manpower) return `Not enough manpower (${Math.floor(econ.manpower ?? 0)}k available, ${manpower}k needed)`;
   econ.manpower = (econ.manpower ?? 0) - manpower;
@@ -310,7 +319,7 @@ export function queueProduction(state: GameState, tag: NationTag, type: UnitType
   if (blocked) return blocked;
   const econ = economyOf(state, tag);
   const n = Math.max(1, Math.min(10, Math.floor(count)));
-  if (econ.queue.length + n > MAX_QUEUE) return `The production queue is full (max ${MAX_QUEUE})`;
+  if (econ.queue.length + n > maxQueue(state, tag)) return `The production queue is full (max ${maxQueue(state, tag)})`;
   const mp = itemCost(state, { type, brigade }, tag).manpower;
   const pool = econ.manpower ?? 0;
   if (pool < mp * n) {
@@ -428,6 +437,9 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     // 1. Truppernas förbrukning (det som når fram) och påfyllningens behov.
     let use = 0, need = 0, needMp = 0;
     const reinforceFactor = techFactor(state, tag, "reinforce");
+    // Serieproduktionen: påfyllningen räknas till sitt slag (serial.ts).
+    const spentBy: Record<SerialClass, number> = { infantry: 0, vehicles: 0, aircraft: 0, ships: 0 };
+    const serialFactor = Object.fromEntries(SERIAL_CLASSES.map((c) => [c, serialCostFactor(state, tag, c)])) as Record<SerialClass, number>;
     const tagSupply = state.supply?.[tag] ?? {};
     for (const u of unitsOf.get(tag) ?? []) {
       const level = tagSupply[u.location] ?? 0;
@@ -435,7 +447,10 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       if (u.strength >= 100 || level < 0.75) continue;
       const points = Math.min(100 - u.strength, REINFORCE_PER_HOUR * level * 24);
       const bc = u.brigade ? (state.brigadeTypes?.[u.brigade]?.cost ?? 0) : 0;
-      need += points * (buildCost(state, u.type).cost + bc) * REINFORCE_COST_PER_POINT * reinforceFactor;
+      const cls = serialClassOf(state, { type: u.type })!;
+      const n = points * (buildCost(state, u.type).cost + bc) * REINFORCE_COST_PER_POINT * reinforceFactor * serialFactor[cls];
+      need += n;
+      spentBy[cls] += n;
       needMp += (points / 100) * manpowerCost(state, u.type) * reinforceFactor;
     }
 
@@ -491,14 +506,22 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       econ.manpower = (econ.manpower ?? 0) + itemCost(state, item, tag).manpower;
     }
     let spent = 0;
+    for (const c of SERIAL_CLASSES) spentBy[c] *= econ.reinforceFunding;
+    const typesBy: Record<SerialClass, Set<string>> = { infantry: new Set(), vehicles: new Set(), aircraft: new Set(), ships: new Set() };
     for (const item of econ.queue) {
       const { cost, days } = itemCost(state, item, tag);
       const give = Math.max(0, Math.min(cost / days, left, cost - item.progress));
       item.progress += give;
       item.daily = round1(give);
+      const cls = give > 0 ? serialClassOf(state, item) : null;
+      if (cls) {
+        spentBy[cls] += give;
+        typesBy[cls].add(item.type);
+      }
       left -= give;
       spent += give;
     }
+    runSerial(econ, spentBy, { infantry: typesBy.infantry.size, vehicles: typesBy.vehicles.size, aircraft: typesBy.aircraft.size, ships: typesBy.ships.size });
     // Det som togs ur förråden dras av (först det som blev över av dagens IC).
     const fromStock = Math.max(0, Math.min(draw, spent - rest));
     econ.supplies -= fromStock;
