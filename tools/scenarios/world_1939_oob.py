@@ -614,7 +614,7 @@ WAR_ECONOMY_PEACE = {"SOV": 0.4, "JAP": 0.3, "ITA": 0.15}
 # byggt ut Reichswehrs utvalda kår; Röda armén saknade en fjärdedel och hade förlorat de äldsta i
 # utrensningarna; USA hade en liten armé men stora kurser för reservofficerare (ROTC).
 OFFICERS = {"GER": 1.12, "ENG": 1.0, "FRA": 0.8, "SOV": 0.58, "JAP": 1.05, "ITA": 0.7, "POL": 0.9, "CHI": 0.4, "FIN": 1.1, "USA": 1.2, "CAN": 1.1, "AST": 1.1, "SWE": 1.0, "SWI": 1.0, "ROM": 0.7, "HUN": 0.85, "TUR": 0.75, "SPA": 0.8, "YUG": 0.75, "GRE": 0.9}
-OFFICER_RESERVE = {"SOV": 60, "USA": 45, "GER": 12, "FRA": 12, "JAP": 12, "ENG": 10, "ITA": 12, "POL": 6, "CAN": 2, "AST": 2, "CHI": 5, "ROM": 4, "HUN": 3, "TUR": 4}
+OFFICER_RESERVE = {"SOV": 60, "USA": 26, "GER": 12, "FRA": 12, "JAP": 12, "ENG": 10, "ITA": 12, "POL": 6, "CAN": 2, "AST": 2, "CHI": 5, "ROM": 4, "HUN": 3, "TUR": 4}
 # Mobiliseringsförråden 1939 i IC-dagar (depots.ts); en infanteridivision kostar cirka 300. Röda armén
 # satte upp omkring 280 nya divisioner andra halvåret 1941, till stor del med äldre vapen.
 DEPOTS = {"SOV": 26000, "GER": 3000, "FRA": 2500, "ITA": 1500, "JAP": 2500, "POL": 600, "ENG": 600, "USA": 1500, "CHI": 0, "ROM": 600, "HUN": 300, "TUR": 600}

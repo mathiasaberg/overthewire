@@ -29,7 +29,7 @@ import { depotAllowance } from "./depots.js";
 import { airDistanceKm } from "./air.js";
 import { shipyard } from "./naval.js";
 import { lawOf, setMobilization } from "./manpower.js";
-import { maxQueue, buildBlocker, economyOf, itemCost, queueBrigade, queueBuilding, queueProduction } from "./production.js";
+import { maxQueue, buildBlocker, economyOf, frontDistances, itemCost, queueBrigade, queueBuilding, queueProduction } from "./production.js";
 import { rearmamentDivisions, rearmamentWings } from "./rearmament.js";
 import type { GameState, NationTag, ProductionItem } from "./state.js";
 
@@ -59,6 +59,7 @@ const IC_PER_WING = 2.5;
 /** Samma krigsmål för armén som förut (production.ts). */
 const ARMS_RACE = 1.2;
 const WAR_ARMY_PER_IC = 0.9;
+const CADRE_FLOOR = 0.78;
 const MIN_WAR_ARMY = 12;
 
 type Category = "land" | "air" | "navy";
@@ -186,7 +187,14 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
   // arbetskraften räcker (Sovjet satte upp hundratals nya divisioner 1941, mest ur reserverna).
   const homeland = war && homelandFront(state, tag, enemies);
   const warCap = homeland ? theirs * ARMS_RACE + 2 : Math.max(ic * WAR_ARMY_PER_IC, MIN_WAR_ARMY);
-  const landTarget = Math.max(war ? Math.min(warCap, theirs * ARMS_RACE + 2) : 0, rearm ?? 0);
+  // Den som har havet mellan sig och fienden sätter inte upp fler divisioner än officerskåren kan
+  // leda (USA:s 90-divisionsarmé): resten går till flyg och flotta. Med en front på land, eller ett
+  // fälttåg i sikte, går mängden före.
+  const officerNeed = econ.officerNeed ?? 0;
+  const capital = state.nations[tag]?.capital;
+  const landWar = homeland || planned.size > 0 || !capital || frontDistances(state, tag).has(capital);
+  const cadreCap = war && !landWar && econ.officers !== undefined && officerNeed > 0 ? Math.max(MIN_WAR_ARMY, (divisions * econ.officers) / officerNeed / CADRE_FLOOR) : Infinity;
+  const landTarget = Math.min(cadreCap, Math.max(war ? Math.min(warCap, theirs * ARMS_RACE + 2) : 0, rearm ?? 0));
   const wingTarget = war ? Math.max(1, Math.floor(ic / IC_PER_WING)) : rearmWings ?? 0;
 
   let own = divisions + landQueued;

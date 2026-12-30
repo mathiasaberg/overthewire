@@ -80,6 +80,12 @@ export function fleetRange(state: GameState, fleet: Fleet): number {
   return Number.isFinite(r) ? r : 0;
 }
 
+/**
+ * Byte av bas: i marschfart, med påfyllning till sjöss från tankfartyg och ingen reserv för strid,
+ * kommer en flotta längre än på uppdrag (jagarna från Atlanten till Stilla havet via Panama).
+ */
+export const REBASE_RANGE = 1.5;
+
 /** Oljeförbrukning per dag: full under gång, halv till sjöss, ingen i hamn. */
 export function fleetOilUse(state: GameState, fleet: Fleet): number {
   if (!isSeaZone(state, fleet.location) && fleet.path.length === 0) return 0;
@@ -163,7 +169,7 @@ export function seaPathBlocker(state: GameState, fleet: Fleet, to: ProvinceId): 
 export function findSeaPath(state: GameState, fleet: Fleet, to: ProvinceId): ProvinceId[] | null {
   if (fleet.location === to) return [];
   if (seaPathBlocker(state, fleet, to)) return null;
-  const range = fleetRange(state, fleet);
+  const range = fleetRange(state, fleet) * (isSeaZone(state, to) ? 1 : REBASE_RANGE);
   const fromBase = baseDistances(state, fleet.base);
   const prev = new Map<ProvinceId, ProvinceId>();
   const allowed = (id: ProvinceId) =>

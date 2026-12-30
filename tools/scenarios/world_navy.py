@@ -30,7 +30,7 @@ NAVAL_BASES = {
     "leros": (37.15, 26.85, 4), "cagliari": (39.22, 9.12, 4),
     # USA
     "norfolk": (36.95, -76.33, 10), "new_york": (40.7, -74.0, 8), "boston": (42.36, -71.05, 6),
-    "charleston": (32.78, -79.93, 4), "san_diego": (32.7, -117.2, 10, "USA"), "san_francisco": (37.8, -122.4, 8),
+    "charleston": (32.78, -79.93, 4), "balboa": (8.95, -79.57, 4, "PAN"), "san_diego": (32.7, -117.2, 10, "USA"), "san_francisco": (37.8, -122.4, 8),
     "bremerton": (47.56, -122.63, 8), "pearl_harbor": (21.35, -157.97, 10), "cavite": (14.48, 120.9, 6),
     # Japan
     "yokosuka": (35.28, 139.67, 10), "kure": (34.24, 132.56, 10), "sasebo": (33.16, 129.72, 10),

@@ -2244,7 +2244,7 @@
    "mobilization": "volunteer",
    "officers": 1.2,
    "depots": 750,
-   "officerReserve": 40,
+   "officerReserve": 22,
    "warEconomy": 0.0,
    "warEconomyPeace": 0.02
   },
@@ -12171,7 +12171,8 @@
    "airBase": 2
   },
   "panama_city": {
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 4
   },
   "port_au_prince": {
    "victoryPoints": 5

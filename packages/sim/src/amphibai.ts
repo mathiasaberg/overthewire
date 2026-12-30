@@ -43,6 +43,9 @@ const HOME_GUARD = 0.75;
 /** Hemmaförsvaret när ingen fiende står inom HOME_THREAT_KM från huvudstaden (USA 1942). */
 const HOME_GUARD_SAFE = 0.2;
 const HOME_THREAT_KM = 1200;
+/** Ett örike (hemlandet högst så här många provinser) i krig med en sjömakt håller kvar denna andel av armén. */
+const ISLAND_HOME_MAX = 90;
+const ISLAND_GUARD = 0.15;
 /** Landstigning: andel av fiendens förband i grannprovinserna som räknas in i försvaret. */
 const NEAR_ENEMY = 0.5;
 /** Landstigning i en stormakts hemland (IC över detta) räknar med reserver bakom kusten. */
@@ -54,6 +57,8 @@ const MIN_INVADE = 3;
 const MAX_INVADE_KM = 1500;
 /** Mot fiendens avlägsna öar och kolonier når en sjömakt längre (Salomonöarna, Marianerna). */
 const MAX_ISLAND_KM = 5200;
+/** En etapp åt rätt håll ska vara minst så här mycket närmare (km sjöväg). */
+const CLOSER_KM = 1000;
 /** Landstigning: mål värda minst så här mycket (huvudstad, stora städer) tas med risk. */
 const BOLD_VALUE = 8;
 /** Sjövägen är för farlig när fiendens sjömakt i zonen är så här många gånger vår (zoneBalance). */
@@ -142,8 +147,9 @@ function safePath(state: GameState, f: Fleet, from: ProvinceId, to: ProvinceId, 
   for (const z of path) {
     if (!isSeaZone(state, z)) continue;
     // Ett djärvt företag (fiendens huvudstad, Weserübung) tar risken med fientliga flottor till sjöss.
-    if (danger.has(z) && !bold) return null;
     const bal = zoneBalance(state, z, f.owner);
+    // Behärskar vi själva zonen går konvojen fram trots fiendens flottor där.
+    if (danger.has(z) && !bold && bal.own < bal.enemy * 1.5) return null;
     if (bal.enemy > OVERWHELMING * (bold ? 3 : 1) * Math.max(1, bal.own)) return null;
   }
   return path;
@@ -322,9 +328,10 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
     if (!h) hopCache.set(port, (h = landHops(state, tag, port)));
     return h;
   };
-  // Hamnar som lånade divisioner kan marschera till (deras eget land, inte vårt).
+  // Hamnar som lånade divisioner, och egna i allierat land på väg mellan två fronter (Aden),
+  // kan marschera till.
   const lentAt = new Set<ProvinceId>();
-  for (const u of own) if (u.lentFrom) for (const id of hopsFrom(u.location).keys()) if (state.provinces[id]?.navalBase) lentAt.add(id);
+  for (const u of own) if (u.lentFrom || (state.provinces[u.location] && state.provinces[u.location]!.controller !== tag)) for (const id of hopsFrom(u.location).keys()) if (state.provinces[id]?.navalBase) lentAt.add(id);
   const enemyByProv = new Map<ProvinceId, Unit[]>();
   for (const e of Object.values(state.units)) if (atWar(state, tag, e.owner)) (enemyByProv.get(e.location) ?? enemyByProv.set(e.location, []).get(e.location)!).push(e);
   // Uppmarschhamnar: vänliga hamnar inom MAX_INVADE_KM från fiendens kust, för den som saknar
@@ -462,9 +469,13 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
       // Står fienden nära (Storbritannien 1940) stannar tre fjärdedelar; annars en femtedel.
       const threatened = enemyCoast.some((c) => airDistanceKm(state, capital, c) <= HOME_THREAT_KM) || [...enemyByProv.keys()].some((id) => airDistanceKm(state, capital, id) <= HOME_THREAT_KM);
       const guard = ((state.homeGuard ??= {})[tag] ??= Math.ceil(atHome.length * (threatened ? HOME_GUARD : HOME_GUARD_SAFE)));
+      // I krig med en sjömakt står alltid en del av hela armén kvar på hemöarna (Japan hade 1944
+      // inte en enda division hemma: alla stod i Kina).
+      const seaFoe = foes.some((t) => state.navalPowers?.includes(t) && !state.capitulated.includes(t));
+      const keep = Math.max(guard, seaFoe && home.size <= ISLAND_HOME_MAX ? Math.ceil(own.length * ISLAND_GUARD) : 0);
       // Bara från hemön och lånade divisioner (expeditionsstyrkor från samväldet, aidiplomacy.ts):
       // kolonialgarnisonerna (Indien, Afrika) stannar där de är.
-      allowed = Math.max(0, atHome.length - guard) + lent.length;
+      allowed = Math.max(0, atHome.length - keep) + lent.length;
       stranded.splice(0, stranded.length, ...lent, ...atHome);
     }
     if (allowed > 0 && !atBase) {
@@ -479,8 +490,11 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
         const hops = hopsFrom(port);
         const near = stranded.filter((u) => hops.has(u.location)).slice(0, Math.min(cap, allowed));
         // Flest divisioner, och vid lika den hamn som har kortast väg kvar (Los Angeles före Boston mot Japan).
-        const legs = relay.get(port) ?? 99;
+        // Hamnen där flottan redan ligger går före, och en hamn den inte når räknas inte (förr väntade
+        // hundra divisioner i Aden medan transporterna där försökte hämta sex i Los Angeles).
+        const legs = port === f.location ? -1 : (relay.get(port) ?? 99);
         if (near.length === 0 || (best && (near.length < best.units.length || (near.length === best.units.length && legs >= bestLegs)))) continue;
+        if (port !== f.location && !safePath(state, f, f.location, port)) continue;
         // Mål: vänlig hamn med landväg till fronten; bäst är kort väg till fronten plus kort sjöväg.
         const targets = Object.keys(state.provinces)
           .filter((id) => toFront.has(id) && canDock(state, tag, id) && !isHostile(state, tag, state.provinces[id]!))
@@ -517,6 +531,17 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
             .sort((a, b) => a[1] - b[1] || seaKm(port, a[0]) - seaKm(port, b[0]) || a[0].localeCompare(b[0]))
             .find(([id]) => safePath(state, f, port, id));
           if (step) target = step[0];
+        }
+        // Är det sista steget spärrat av fiendens flotta: närmare fronten så långt vattnen är våra
+        // (Aden–Singapore medan Sydkinesiska havet är japanskt).
+        if (!target && relay.has(port)) {
+          const left = (id: ProvinceId) => Math.min(Infinity, ...[...stagingPorts, ...targets].map((t) => seaKm(t, id)));
+          const here = left(port);
+          const step = allPorts
+            .filter((id) => relay.has(id) && left(id) < here - CLOSER_KM && seaKm(port, id) <= fleetRange(state, f))
+            .sort((a, b) => left(a) - left(b) || a.localeCompare(b))
+            .find((id) => safePath(state, f, port, id));
+          if (step) target = step;
         }
         if (target) {
           best = { port, units: near, target };

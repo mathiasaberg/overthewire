@@ -20,7 +20,7 @@ import { militaryAI } from "./cooperation.js";
 import { seaOpFleets } from "./amphibai.js";
 import { fleetCapacity } from "./landing.js";
 import { atWar } from "./diplomacy.js";
-import { baseDistances, findSeaPath, fleetRange, isSeaZone, mergeFleets, moveFleet, setFleetMission, shipTypeOf } from "./naval.js";
+import { baseDistances, canDock, findSeaPath, fleetRange, isSeaZone, mergeFleets, moveFleet, nearestBase, REBASE_RANGE, setFleetMission, shipTypeOf } from "./naval.js";
 import { buildBlocker, economyOf } from "./production.js";
 import { CONTROL_MIN, seaRoute } from "./seacontrol.js";
 import { inSeaBattle } from "./seabattle.js";
@@ -47,6 +47,19 @@ const MIN_LIFT = 3;
  * hela arméer över Atlanten.
  */
 const NAVAL_POWER_LIFT_SHARE = 0.2;
+
+/** Ombasering: längre bort än så från varje viktig fiendes huvudbas gör en flotta ingen nytta (km sjöväg). */
+const OUT_OF_WAR_KM = 5000;
+/** Andel av ytflottorna som stannar i hemmahamnarna. */
+const HOME_FLEET_SHARE = 0.25;
+/** Främre bas: så här långt från fiendens huvudbas, längre när vår samlade styrka där är underlägsen. */
+const FORWARD_MIN_KM = 500;
+const FORWARD_WEAK_KM = 4000;
+const FORWARD_ODDS = 1.2;
+const FORWARD_BASE_LEVEL = 3;
+const REBASE_DAY = 2;
+/** En fiende med mindre industri och flotta än så är ingen egen sjökrigsskådeplats. */
+const THEATRE_IC = 40;
 
 const ships = (f: Fleet) => f.ships.filter((s) => s.strength > 0);
 const roleOf = (state: GameState, f: Fleet) => new Set(ships(f).map((s) => shipTypeOf(state, s)?.role));
@@ -117,6 +130,76 @@ function enemyFleetsAtSea(state: GameState, tag: NationTag): Fleet[] {
   );
 }
 
+/** På väg till en ny bas (planRebasing); sådana flottor får inga andra order. */
+const rebasing = (state: GameState, f: Fleet) => {
+  const end = f.path[f.path.length - 1];
+  return end !== undefined && !isSeaZone(state, end) && end !== f.base;
+};
+
+/**
+ * Sjömakternas tyngdpunkt: en gång i veckan flyttas ytflottor som ligger utanför kriget till de
+ * hav där fiendens flottor finns, i proportion till fiendens styrka. USA:s flotta gick till Stilla
+ * havet 1942, och den brittiska följde efter när Tyskland var slaget 1945. Förr låg hela den
+ * amerikanska flottan kvar i Washington. Är vi svagare där väljs en bas längre bort (Pearl Harbor).
+ */
+function planRebasing(state: GameState, tag: NationTag, surface: Fleet[]) {
+  if (!state.navalPowers?.includes(tag) || Math.floor(state.tick / 24) % 7 !== REBASE_DAY) return;
+  // Fiendernas huvudbaser: den med mest ytstyrka, annars marinbasen närmast huvudstaden.
+  const theatres: { main: ProvinceId; power: number }[] = [];
+  for (const e of [...new Set(state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : [])))].sort()) {
+    const at = new Map<ProvinceId, number>();
+    for (const f of Object.values(state.fleets ?? {})) if (f.owner === e && surfacePower(state, f) > 0) at.set(f.base, (at.get(f.base) ?? 0) + surfacePower(state, f));
+    const power = [...at.values()].reduce((a, b) => a + b, 0);
+    if ((state.economy?.[e]?.ic ?? 0) < THEATRE_IC) continue;
+    const main = [...at].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? (state.nations[e]?.capital ? nearestBase(state, e, state.nations[e]!.capital) : null);
+    if (main) theatres.push({ main, power: Math.max(1, power) });
+  }
+  if (theatres.length === 0) return;
+  const near = (base: ProvinceId, main: ProvinceId) => baseDistances(state, main).get(base) ?? Infinity;
+  const ours = theatres.map((t) => surface.filter((f) => near(f.base, t.main) <= OUT_OF_WAR_KM).reduce((n, f) => n + surfacePower(state, f), 0));
+  const idle = surface.filter((f) => f.path.length === 0 && !isSeaZone(state, f.location) && theatres.every((t) => near(f.base, t.main) > OUT_OF_WAR_KM));
+  const ports = Object.keys(state.provinces).filter((id) => (state.provinces[id]!.navalBase ?? 0) >= FORWARD_BASE_LEVEL && canDock(state, tag, id)).sort();
+  const total = idle.reduce((n, f) => n + surfacePower(state, f), 0);
+  const foe = theatres.reduce((n, t) => n + t.power, 0);
+  // De starkaste flottorna går, resten stannar hemma.
+  const go = idle.slice(0, Math.max(0, idle.length - Math.ceil(surface.length * HOME_FLEET_SHARE)));
+  for (const f of go) {
+    // Skådeplatsen där vi har minst i förhållande till fienden.
+    let ti = 0;
+    for (let i = 1; i < theatres.length; i++) if (ours[i]! / theatres[i]!.power < ours[ti]! / theatres[ti]!.power) ti = i;
+    const t = theatres[ti]!;
+    const strong = ours[ti]! + (total * t.power) / foe >= FORWARD_ODDS * t.power;
+    const min = strong ? FORWARD_MIN_KM : FORWARD_WEAK_KM;
+    const here = near(f.base, t.main);
+    const goals = ports.filter((p) => near(p, t.main) >= min && near(p, t.main) < here - 1000).sort((a, b) => near(a, t.main) - near(b, t.main) || a.localeCompare(b));
+    ours[ti]! += surfacePower(state, f);
+    const step = nextPort(state, f, goals.slice(0, 6), ports);
+    if (step) send(state, f, step, "patrol");
+  }
+}
+
+/** Nästa hamn på vägen till något av målen (i prioritetsordning), med hopp inom flottans räckvidd. */
+function nextPort(state: GameState, f: Fleet, goals: ProvinceId[], ports: ProvinceId[]): ProvinceId | null {
+  const range = fleetRange(state, f) * REBASE_RANGE * 0.95;
+  const km = (a: ProvinceId, b: ProvinceId) => Math.min(Infinity, ...(state.provinces[b]?.seaZones ?? []).map((z) => baseDistances(state, a).get(z) ?? Infinity));
+  const first = new Map<ProvinceId, ProvinceId | null>([[f.location, null]]);
+  let ring: ProvinceId[] = [f.location];
+  while (ring.length) {
+    const next: ProvinceId[] = [];
+    for (const from of ring) {
+      for (const p of ports) {
+        if (first.has(p) || km(from, p) > range) continue;
+        if (from === f.location && !findSeaPath(state, f, p)) continue;
+        first.set(p, from === f.location ? p : first.get(from)!);
+        next.push(p);
+      }
+    }
+    ring = next;
+  }
+  for (const g of goals) if (first.get(g)) return first.get(g)!;
+  return null;
+}
+
 function planNavy(state: GameState, tag: NationTag) {
   const fleets = Object.keys(state.fleets ?? {})
     .sort()
@@ -156,6 +239,7 @@ function planNavy(state: GameState, tag: NationTag) {
       else if (f.mission !== "port") setFleetMission(state, tag, f.id, "port");
       continue;
     }
+    if (rebasing(state, f)) continue;
     const s = avgStrength(f);
     const inPort = !isSeaZone(state, f.location);
     if (s < REPAIR_BELOW || (inPort && f.location === f.base && s < READY_AT && atWarNow)) {
@@ -194,6 +278,9 @@ function planNavy(state: GameState, tag: NationTag) {
   }
 
   const surface = active.filter((x) => !isSubFleet(state, x)).sort((a, b) => surfacePower(state, b) - surfacePower(state, a));
+
+  planRebasing(state, tag, surface);
+  for (let i = surface.length - 1; i >= 0; i--) if (rebasing(state, surface[i]!)) surface.splice(i, 1);
 
   // Eskort: om egna sjövägar har förluster, flottan bäst på ubåtsjakt (inte den starkaste) skyddar.
   const threat = new Map<ProvinceId, number>();

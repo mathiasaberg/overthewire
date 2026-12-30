@@ -131,7 +131,7 @@ MOBILIZATION_1936 = {
 # Officerskåren 1936 (officers.ts): Reichswehrs hundratusen man var utvalda och utbildade att leda
 # nästa nivå, Röda armén var ännu inte utrensad.
 OFFICERS_1936 = {"GER": 1.25, "SOV": 0.95, "ITA": 0.75, "JAP": 1.05, "USA": 1.2, "ENG": 1.05, "FRA": 1.0, "POL": 0.95, "SPA": 0.7, "ETH": 0.3, "CHI": 0.4}
-OFFICER_RESERVE_1936 = {"SOV": 45, "GER": 10, "USA": 40, "ENG": 8, "JAP": 10, "FRA": 12, "ITA": 10, "POL": 5, "CHI": 4}
+OFFICER_RESERVE_1936 = {"SOV": 45, "GER": 10, "USA": 22, "ENG": 8, "JAP": 10, "FRA": 12, "ITA": 10, "POL": 5, "CHI": 4}
 WAR_ECONOMY_1936 = {
     "GER": (0.1, 0.3), "SOV": (0.15, 0.3), "JAP": (0.1, 0.2), "ITA": (0.25, 0.1), "ETH": (0.5, 0.15),
     "ENG": (0.02, 0.25), "FRA": (0.05, 0.3), "USA": (0.0, 0.02), "POL": (0.2, 0.35), "CZE": (0.2, 0.3),
