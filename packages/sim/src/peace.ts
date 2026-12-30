@@ -251,8 +251,24 @@ export function willingToConcede(state: GameState, tag: NationTag): boolean {
   return c.share <= c.threshold + CONCEDE_MARGIN;
 }
 
+/**
+ * Krig mellan stormakter förs till slutet: den som håller på att vinna släpper inte en slagen
+ * stormakt med en förhandlingsfred, om inte det egna folket är utmattat eller regeringen valt att
+ * hålla dörren öppen (eventet Unconditional Surrender?). Förr räddade Sovjets separatfred 1943
+ * ett Tyskland som just skulle falla.
+ */
+const GREAT_POWER_IC = 50;
+const WAR_WEARY = 40;
+export function fightsToTheEnd(state: GameState, winner: NationTag, loser: NationTag): boolean {
+  const ic = (t: NationTag) => Math.max(state.economy?.[t]?.icBase ?? 0, state.economy?.[t]?.ic ?? 0);
+  // Den slagnes industri kan redan vara erövrad: räkna fraktionsledare som stormakter.
+  const great = (t: NationTag) => ic(t) >= GREAT_POWER_IC || factionOf(state, t)?.leader === t;
+  return great(winner) && great(loser) && (state.economy?.[winner]?.dissent ?? 0) < WAR_WEARY && state.eventChoices?.[`unconditional_surrender:${winner}`] !== "open_door";
+}
+
 /** Skulle AI:n godta förslaget? */
 export function aiAcceptsPeace(state: GameState, t: PeaceTerms): boolean {
+  if (warScore(state, t.to, t.from) > 0 && fightsToTheEnd(state, t.to, t.from)) return false;
   if (t.demands.some((id) => state.provinces[id]?.owner === t.to) && !willingToConcede(state, t.to)) return false;
   return judgePeace(state, t).accept;
 }
@@ -397,6 +413,7 @@ export function runAIPeace(state: GameState, events: SimEvent[]) {
       if (state.peaceOffers.some((o) => (o.from === from && o.to === to) || (o.from === to && o.to === from))) continue;
       const score = warScore(state, from, to);
       let terms: PeaceTerms | null = null;
+      if (score >= AI_PEACE_WIN_SCORE && fightsToTheEnd(state, from, to)) continue;
       if (score >= AI_PEACE_WIN_SCORE && warDays(state, from, to) >= AI_PEACE_MIN_DAYS) terms = winnerTerms(state, from, to, free);
       else if (willingToConcede(state, from)) terms = loserTerms(state, from, to);
       if (!terms) continue;

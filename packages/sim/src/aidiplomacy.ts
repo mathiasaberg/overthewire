@@ -36,6 +36,9 @@ import type { SimEvent } from "./tick.js";
 const AI_DIPLO_HOUR = 9;
 /** Andel av de strandade divisionerna som lånas ut. */
 export const LEND_SHARE = 0.75;
+/** En större makt lånar bara ut en kår (Italien 1941 gav annars bort tre fjärdedelar av sin armé). */
+const LEND_SHARE_MAJOR = 0.15;
+const LEND_MAJOR_IC = 40;
 /** Diplomatiska poäng som AI:n sparar (till krav) innan den ger bort ritningar. */
 const BLUEPRINT_RESERVE = 30;
 /** Bara nationer med minst så här mycket industri ger bort ritningar (stormakterna). */
@@ -104,8 +107,10 @@ function lendStranded(state: GameState, tag: NationTag, events: SimEvent[]) {
   const docks = [...theirFront.keys()].filter((id) => canDock(state, to, id));
   if (!homePorts.some((h) => docks.some((d) => airDistanceKm(state, h, d) <= range))) return;
   // Hemförsvaret räknas på alla egna divisioner som inte redan är utlånade (fast andel).
-  const keep = Math.ceil(own.length * (1 - LEND_SHARE));
-  const lend = stranded.slice(0, Math.max(0, own.length - keep));
+  const lent = Object.values(state.units).filter((u) => u.lentFrom === tag).length;
+  const share = ic(tag) >= LEND_MAJOR_IC ? LEND_SHARE_MAJOR : LEND_SHARE;
+  // Hemförsvaret räknas på hela armén, så att utlåningen inte fortsätter vecka efter vecka.
+  const lend = stranded.slice(0, Math.max(0, Math.floor((own.length + lent) * share) - (ic(tag) >= LEND_MAJOR_IC ? lent : 0)));
   if (lend.length) lendUnits(state, tag, to, lend.map((u) => u.id), events);
 }
 
