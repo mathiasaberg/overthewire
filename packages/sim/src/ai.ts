@@ -24,7 +24,7 @@ import { militaryAI } from "./cooperation.js";
 import { freeTransports, isAirborne } from "./paradrop.js";
 import { crossesRiver, power, RIVER_ATTACK_FACTOR } from "./combat.js";
 import { atWar, hasAccess, isHostile } from "./diplomacy.js";
-import { allied, factionOf, pactBetween } from "./factions.js";
+import { allied, factionOf, neutralityOf, pactBetween } from "./factions.js";
 import { relationOf } from "./relations.js";
 import { statsOf } from "./research.js";
 import { distanceKm, findPath } from "./pathfinding.js";
@@ -67,6 +67,10 @@ const COAST_MAX_LIFT = 40;
 /** Grannar med minst så goda relationer bevakas med denna andel av hotet. */
 const FRIENDLY_RELATION = 50;
 const FRIENDLY_THREAT = 0.25;
+/** En granne med högre neutralitet än så kan inte gå i krig på länge (gränsen är 40): bevakas lätt.
+ * Förr stod sjuttio brittiska divisioner i Sahara mot det neutrala Vichyfrankrike 1945. */
+const SAFE_NEUTRALITY = 60;
+const SAFE_NEUTRAL_THREAT = 0.25;
 /** Nationer i fred planerar markförband så här ofta (timmar). */
 const PEACE_INTERVAL = 24;
 /** Pakten väger allt mindre när grannens andel förband vid gränsen går från FROM till FROM + RANGE. */
@@ -335,7 +339,9 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
             ? pactWeight(e.owner)
             : relationOf(state, tag, e.owner) >= FRIENDLY_RELATION || leansToUs(e.owner)
               ? FRIENDLY_THREAT
-              : 1;
+              : neutralityOf(state, e.owner) > SAFE_NEUTRALITY
+                ? SAFE_NEUTRAL_THREAT
+                : 1;
         t += power(state, e, "attack") * w;
       }
     }
@@ -584,6 +590,8 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
   // uppmarschen för de valda anfallsmålen).
   if (guarded.length === 0 && offense.size === 0) return;
   const goals = [...new Set([...guarded, ...offense.keys()])].sort();
+  // I krig drar reserverna mot fronten, inte mot gränser till neutrala.
+  const drift = new Set(front.length || allyFront.length ? [...front, ...allyFront] : enemiesNow.length ? [] : guarded);
   const defense = new Map<ProvinceId, number>();
   for (const u of units) {
     const dest = u.path.length > 0 ? u.path[u.path.length - 1]! : u.location;
@@ -632,7 +640,7 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
       const defNeed = ((threat.get(pid) ?? 0) - (defense.get(pid) ?? 0)) * (isAllyFront.has(pid) ? ALLY_FRONT_WEIGHT : 1);
       const need = Math.max(defNeed, (offense.get(pid) ?? 0) * OFFENSE_WEIGHT);
       // Utan hot alls: dra ändå mot fronten (svagt), så att reserver inte blir kvar i baklandet.
-      const score = (need > 0 ? need : threat.size > 0 && !threat.has(u.location) ? 0.1 : 0) / (1 + effDist(d));
+      const score = (need > 0 ? need : threat.size > 0 && !threat.has(u.location) && drift.has(pid) ? 0.1 : 0) / (1 + effDist(d));
       if (score > bestScore) {
         bestScore = score;
         best = pid;

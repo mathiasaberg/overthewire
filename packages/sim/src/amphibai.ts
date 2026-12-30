@@ -227,6 +227,11 @@ function progressOps(state: GameState, events: SimEvent[]) {
       continue;
     }
     if (op.stage === "sail") {
+      // Tom förflyttning till uppmarschhamnen (utan operation kallade flott-AI:n hem den varje dag).
+      if (op.kind === "ferry" && op.units.length === 0 && !f.cargo?.length && f.location !== op.target && age <= MAX_OP_DAYS) {
+        if (f.path.length > 0 || moveFleet(state, f.owner, f.id, op.target) === null) keep.push(op);
+        continue;
+      }
       if (!f.cargo?.length) {
         done();
         continue;
@@ -340,12 +345,13 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>) {
       }
     }
   }
+  if (amphibDebug.tag === tag) amphibDebug.log(`${state.tick} uppmarsch: ${waiting.length} väntar (${guardAtHome} hemma), hamn ${base ?? "ingen"}, uppmarschhamnar ${stagingPorts.join(",")}`);
   // Lastförmåga som redan ligger i eller är på väg till hamnen, eller landstiger.
   let lift = 0;
   if (base) {
     for (const f of Object.values(state.fleets ?? {})) {
       if (f.owner !== tag || !transportsOf(state, f)) continue;
-      const inv = state.seaOps?.some((o) => o.fleet === f.id && o.kind === "invade");
+      const inv = state.seaOps?.some((o) => o.fleet === f.id && (o.kind === "invade" || (o.target === base && o.units.length === 0)));
       if (inv || (!opFleets.has(f.id) && (f.path.length ? f.path[f.path.length - 1] : f.location) === base)) lift += fleetCapacity(state, f);
     }
   }
@@ -382,6 +388,7 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>) {
     }
     // Samla invasionsflottan i hamnen innan fler divisioner hämtas hemifrån.
     if (base && !atBase && lift < INVASION_LIFT && airDistanceKm(state, f.location, base) <= fleetRange(state, f) && safePath(state, f, f.location, base) && moveFleet(state, tag, f.id, base) === null) {
+      (state.seaOps ??= []).push({ id: nextOpId(state), nation: tag, fleet: f.id, kind: "ferry", port: f.location, target: base, units: [], stage: "sail", since: state.tick });
       lift += cap;
       continue;
     }
@@ -395,7 +402,9 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>) {
     if (capital && !toFront.has(capital)) {
       const home = hopsFrom(capital);
       const atHome = stranded.filter((u) => home.has(u.location) && !u.lentFrom);
-      const lent = stranded.filter((u) => u.lentFrom);
+      // Lånade divisioner, och egna i ockuperat land långt från varje front (fälttåget där är över:
+      // 1945 stod fyrtio brittiska divisioner kvar i Libyens öken).
+      const lent = stranded.filter((u) => u.lentFrom || (!home.has(u.location) && state.provinces[u.location]?.owner !== tag && state.provinces[u.location]?.controller === tag));
       // Står fienden nära (Storbritannien 1940) stannar tre fjärdedelar; annars en femtedel.
       const threatened = enemyCoast.some((c) => airDistanceKm(state, capital, c) <= HOME_THREAT_KM) || [...enemyByProv.keys()].some((id) => airDistanceKm(state, capital, id) <= HOME_THREAT_KM);
       const guard = ((state.homeGuard ??= {})[tag] ??= Math.ceil(atHome.length * (threatened ? HOME_GUARD : HOME_GUARD_SAFE)));

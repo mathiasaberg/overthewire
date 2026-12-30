@@ -20,7 +20,7 @@ import { militaryAI } from "./cooperation.js";
 import { seaOpFleets } from "./amphibai.js";
 import { fleetCapacity } from "./landing.js";
 import { atWar } from "./diplomacy.js";
-import { baseDistances, fleetRange, isSeaZone, mergeFleets, moveFleet, setFleetMission, shipTypeOf } from "./naval.js";
+import { baseDistances, findSeaPath, fleetRange, isSeaZone, mergeFleets, moveFleet, setFleetMission, shipTypeOf } from "./naval.js";
 import { buildBlocker, economyOf } from "./production.js";
 import { CONTROL_MIN, seaRoute } from "./seacontrol.js";
 import { inSeaBattle } from "./seabattle.js";
@@ -32,6 +32,12 @@ export const REPAIR_BELOW = 60;
 const READY_AT = 90;
 export const MIN_IC_FOR_SHIPS = 40;
 const NAVAL_AI_HOUR = 5;
+/** Stridsgrupper: fartyg i samma hamn slås ihop till så här stora flottor; större än SMALL rörs inte. */
+const GROUP_SIZE = 8;
+const GROUP_SMALL = 4;
+/** Högst denna andel av ytflottorna på eskort, och trupptransporternas vikt mot handeln. */
+const ESCORT_SHARE = 0.5;
+const TROOP_ESCORT_WEIGHT = 50;
 /** Under så här många divisioners lastförmåga bygger AI:n transporter först. */
 const MIN_LIFT = 3;
 /**
@@ -40,7 +46,7 @@ const MIN_LIFT = 3;
  * Historiskt landsteg de allierade med åtta divisioner den första dagen i Normandie och skeppade
  * hela arméer över Atlanten.
  */
-const NAVAL_POWER_LIFT_SHARE = 0.12;
+const NAVAL_POWER_LIFT_SHARE = 0.2;
 
 const ships = (f: Fleet) => f.ships.filter((s) => s.strength > 0);
 const roleOf = (state: GameState, f: Fleet) => new Set(ships(f).map((s) => shipTypeOf(state, s)?.role));
@@ -131,6 +137,17 @@ function planNavy(state: GameState, tag: NationTag) {
     if (!into) idleTransports.set(f.location, f);
     else mergeFleets(state, tag, f.id, into.id);
   }
+  // Nybyggda krigsfartyg i samma hamn bildar stridsgrupper (förr förblev varje fartyg en egen
+  // flotta: USA hade 177 flottor 1945, och ingen av dem rådde på en ubåtsflottilj).
+  const groups = new Map<string, Fleet>();
+  for (const f of fleets) {
+    if (!state.fleets?.[f.id] || isTransportFleet(state, f) || isSeaZone(state, f.location) || inOps.has(f.id) || f.retreating || (f.cargo?.length ?? 0) > 0 || f.path.length > 0) continue;
+    if (f.ships.length > GROUP_SMALL) continue;
+    const key = `${f.location}:${isSubFleet(state, f)}`;
+    const into = groups.get(key);
+    if (into && into.ships.length + f.ships.length <= GROUP_SIZE) mergeFleets(state, tag, f.id, into.id);
+    else groups.set(key, f);
+  }
   for (const f of fleets) {
     if (!state.fleets?.[f.id]) continue;
     if (inSeaBattle(state, f) || f.retreating || (f.cargo?.length ?? 0) > 0 || inOps.has(f.id)) continue;
@@ -179,7 +196,6 @@ function planNavy(state: GameState, tag: NationTag) {
   const surface = active.filter((x) => !isSubFleet(state, x)).sort((a, b) => surfacePower(state, b) - surfacePower(state, a));
 
   // Eskort: om egna sjövägar har förluster, flottan bäst på ubåtsjakt (inte den starkaste) skyddar.
-  let escort: Fleet | null = null;
   const threat = new Map<ProvinceId, number>();
   for (const t of state.trades ?? []) {
     if (t.importer !== tag || t.route !== "sea" || !t.lost) continue;
@@ -190,16 +206,29 @@ function planNavy(state: GameState, tag: NationTag) {
       if (raid > 0) threat.set(z, (threat.get(z) ?? 0) + raid * t.amount);
     }
   }
+  // Trupptransporterna: zoner längs vägen med fiendens ubåtar väger tyngst.
+  const hunters = new Map<ProvinceId, number>();
+  for (const f of Object.values(state.fleets ?? {})) if (atWar(state, tag, f.owner) && isSeaZone(state, f.location) && isSubFleet(state, f)) hunters.set(f.location, (hunters.get(f.location) ?? 0) + f.ships.length);
+  for (const op of state.seaOps ?? []) {
+    const f = op.nation === tag ? state.fleets?.[op.fleet] : undefined;
+    if (!f) continue;
+    const ahead = f.path.length ? [f.location, ...f.path] : isSeaZone(state, f.location) ? [f.location] : (findSeaPath(state, f, op.zone ?? op.target) ?? []);
+    for (const z of ahead) if (isSeaZone(state, z) && hunters.has(z)) threat.set(z, (threat.get(z) ?? 0) + TROOP_ESCORT_WEIGHT * hunters.get(z)! * Math.max(1, op.units.length));
+  }
+  const escorts = new Set<string>();
   if (threat.size > 0) {
+    const maxEscorts = Math.max(1, Math.floor(surface.length * ESCORT_SHARE));
     const candidates = surface.slice(1).filter((f) => escortValue(state, f) > 0);
     candidates.sort((a, b) => escortValue(state, b) - escortValue(state, a));
     for (const f of candidates) {
       const reach = inRange(state, f);
       const zone = [...threat].filter(([z]) => reach.has(z)).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]?.[0];
       if (!zone) continue;
-      escort = f;
+      escorts.add(f.id);
       send(state, f, zone, "escort");
-      break;
+      // Nästa grupp tar en annan zon om hotet där är minst hälften så stort.
+      threat.set(zone, threat.get(zone)! / 2);
+      if (escorts.size >= maxEscorts) break;
     }
   }
 
@@ -207,7 +236,7 @@ function planNavy(state: GameState, tag: NationTag) {
   const targets = enemyFleetsAtSea(state, tag);
   const engaged = new Set<string>();
   for (const f of surface) {
-    if (f === escort) continue;
+    if (escorts.has(f.id)) continue;
     const power = surfacePower(state, f);
     const reach = inRange(state, f);
     let best: Fleet | null = null, bd = Infinity;
