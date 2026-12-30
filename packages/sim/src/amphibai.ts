@@ -19,7 +19,7 @@ import { atWar, hasAccess } from "./diplomacy.js";
 import { isHostile } from "./diplomacy.js";
 import { disembark, embark, fleetCapacity, landingUnits, AMPHIBIOUS_FACTOR } from "./landing.js";
 import { airDistanceKm } from "./air.js";
-import { baseDistances, canDock, findSeaPath, fleetRange, isSeaZone, moveFleet, nearestBase, setFleetMission, shipTypeOf } from "./naval.js";
+import { baseDistances, canDock, findSeaPath, fleetRange, isSeaZone, mergeFleets, moveFleet, nearestBase, setFleetMission, shipTypeOf } from "./naval.js";
 import { findPath } from "./pathfinding.js";
 import { frontDistances } from "./production.js";
 import { zoneBalance } from "./seacontrol.js";
@@ -64,6 +64,21 @@ const INVADE_RATIO = 1.3;
 const GATHER_HOPS = 4;
 /** Landstigning: så många av de bästa målen prövas mot hamnarna. */
 const INVADE_CANDIDATES = 12;
+
+/**
+ * Invasionsstyrkan: när så många lediga divisioner står i uppmarschhamnarna (utöver hemmaförsvaret)
+ * samlas transporter till en flotta som bär INVASION_LIFT divisioner, och landstigning går före
+ * överskeppning. Förr skeppade varje transportflottilj en division i taget till Storbritannien och
+ * 180 amerikanska divisioner stod där 1944 utan att landstiga.
+ */
+const STAGED_ENOUGH = 10;
+const INVASION_LIFT = 12;
+/** Uppmarschön behåller denna andel av sina divisioner hemma när huvudstaden ligger där, högst MAX. */
+const STAGING_GUARD = 0.4;
+const STAGING_GUARD_MAX = 15;
+/** Ett brohuvud fylls på medan det ligger så här nära fronten (steg) och har färre divisioner än så. */
+const BEACH_HOPS = 2;
+const BEACH_STACK = 12;
 
 const transportsOf = (state: GameState, f: Fleet) =>
   f.ships.length > 0 && f.ships.every((s) => shipTypeOf(state, s)?.role === "transport");
@@ -300,8 +315,76 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>) {
   const staged = new Set<ProvinceId>();
   for (const port of stagingPorts) for (const id of hopsFrom(port).keys()) staged.add(id);
 
+  // Transportflottor i samma hamn slås ihop (upp till INVASION_LIFT divisioner).
+  for (let i = 0; i < fleets.length; i++) {
+    for (let j = fleets.length - 1; j > i; j--) {
+      const a = fleets[i]!, b = fleets[j]!;
+      if (a.location !== b.location || fleetCapacity(state, a) + fleetCapacity(state, b) > INVASION_LIFT) continue;
+      if (mergeFleets(state, tag, b.id, a.id) === null) fleets.splice(j, 1);
+    }
+  }
+  const home = state.nations[tag]?.capital;
+  const waiting = own.filter((u) => idleUnit(state, u, busy, fighting) && staged.has(u.location) && !toFront.has(u.location));
+  const guardAtHome = home && staged.has(home) ? Math.min(STAGING_GUARD_MAX, Math.ceil(waiting.length * STAGING_GUARD)) : 0;
+  const invasion = waiting.length - guardAtHome >= STAGED_ENOUGH;
+  // Hamnen där styrkan samlas: flest väntande divisioner inom GATHER_HOPS, sedan närmast fiendens kust.
+  let base: ProvinceId | null = null;
+  if (invasion) {
+    let bn = 0;
+    for (const port of [...stagingPorts].sort((a, b) => coastKm(a) - coastKm(b) || a.localeCompare(b))) {
+      const hops = hopsFrom(port);
+      const n = waiting.reduce((k, u) => k + ((hops.get(u.location) ?? 99) <= GATHER_HOPS ? 1 : 0), 0);
+      if (n > bn) {
+        bn = n;
+        base = port;
+      }
+    }
+  }
+  // Lastförmåga som redan ligger i eller är på väg till hamnen, eller landstiger.
+  let lift = 0;
+  if (base) {
+    for (const f of Object.values(state.fleets ?? {})) {
+      if (f.owner !== tag || !transportsOf(state, f)) continue;
+      const inv = state.seaOps?.some((o) => o.fleet === f.id && o.kind === "invade");
+      if (inv || (!opFleets.has(f.id) && (f.path.length ? f.path[f.path.length - 1] : f.location) === base)) lift += fleetCapacity(state, f);
+    }
+  }
+  // Brohuvuden: egna eller vänliga kustprovinser vid en front, som en flotta kan nå från hamnen.
+  const beaches = base
+    ? Object.entries(state.seaZones ?? {}).flatMap(([zone, z]) => z.coasts.map((target) => ({ zone, target })))
+        .filter(({ target }) => {
+          const p = state.provinces[target];
+          if (!p || isHostile(state, tag, p) || (toFront.get(target) ?? 99) > BEACH_HOPS) return false;
+          if (!(p.controller === tag || hasAccess(state, tag, p.controller)) || airDistanceKm(state, base!, target) > MAX_INVADE_KM) return false;
+          return own.filter((u) => u.location === target).length < BEACH_STACK;
+        })
+        .sort((a, b) => airDistanceKm(state, base!, a.target) - airDistanceKm(state, base!, b.target) || a.target.localeCompare(b.target) || a.zone.localeCompare(b.zone))
+        .slice(0, INVADE_CANDIDATES)
+    : [];
+
   for (const f of fleets) {
     const cap = fleetCapacity(state, f);
+    const atBase = !!base && f.location === base;
+    // Först brohuvudet: divisionerna i uppmarschhamnen följer efter så länge där finns plats.
+    if (atBase && beaches.length) {
+      const hops = hopsFrom(base!);
+      const units = waiting
+        .filter((u) => !busy.has(u.id) && (hops.get(u.location) ?? 99) <= GATHER_HOPS)
+        .sort((a, b) => hops.get(a.location)! - hops.get(b.location)! || a.id.localeCompare(b.id))
+        .slice(0, cap);
+      const spot = units.length ? beaches.find((b) => safePath(state, f, base!, b.zone, true)) : undefined;
+      const sent = spot ? units.filter((u) => walkTo(state, u, base!)) : [];
+      if (spot && sent.length) {
+        for (const u of sent) busy.add(u.id);
+        (state.seaOps ??= []).push({ id: nextOpId(state), nation: tag, fleet: f.id, kind: "invade", port: base!, zone: spot.zone, target: spot.target, units: sent.map((u) => u.id), stage: "gather", since: state.tick });
+        continue;
+      }
+    }
+    // Samla invasionsflottan i hamnen innan fler divisioner hämtas hemifrån.
+    if (base && !atBase && lift < INVASION_LIFT && airDistanceKm(state, f.location, base) <= fleetRange(state, f) && safePath(state, f, f.location, base) && moveFleet(state, tag, f.id, base) === null) {
+      lift += cap;
+      continue;
+    }
     // --- Överskeppning: divisioner utan landväg till fronten.
     const stranded = own.filter((u) => idleUnit(state, u, busy, fighting) && !toFront.has(u.location) && !staged.has(u.location) && !isSeaZone(state, u.location));
     // Hemmaförsvaret: en ö-nation (huvudstaden utan landväg till fronten) behåller hemma hälften av
@@ -321,7 +404,7 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>) {
       allowed = Math.max(0, atHome.length - guard) + lent.length;
       stranded.splice(0, stranded.length, ...lent, ...atHome);
     }
-    if (allowed > 0) {
+    if (allowed > 0 && !atBase) {
       // Hamnen: den egna hamn dit flest strandade kan marschera och dit flottan når.
       const ports = Object.keys(state.provinces)
         // Egna hamnar, och allierade hamnar där lånade divisioner står (Halifax, Sydney).
@@ -427,7 +510,7 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>) {
             .slice(0, cap);
           const atk = cands.reduce((s, u) => s + power(state, u, "attack"), 0) * AMPHIBIOUS_FACTOR;
           if (amphibDebug.tag === tag) amphibDebug.log(`  ${target} via ${port}: ${cands.length} div atk ${atk.toFixed(1)} mot ${(def * INVADE_RATIO).toFixed(1)}`);
-          if (cands.length < Math.min(MIN_INVADE, cap) || atk < def * INVADE_RATIO) continue;
+          if (cands.length < (base ? MIN_INVADE : Math.min(MIN_INVADE, cap)) || atk < def * INVADE_RATIO) continue;
           bestInv = { score, port, zone: zoneId, target, units: cands };
           break;
         }
