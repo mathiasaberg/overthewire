@@ -277,8 +277,18 @@ function progressOps(state: GameState, events: SimEvent[]) {
 }
 
 /** Planerar nya operationer för nationen med lediga transportflottor i hamn. */
-function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>) {
+function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events: SimEvent[]) {
   const opFleets = seaOpFleets(state);
+  // Flottor med last men utan operation (en landstigning som slogs tillbaka eller avbröts): hem och
+  // lossa. Förr låg de kvar i hamnen med trupperna ombord, och hela invasionsflottan var borta.
+  for (const f of Object.values(state.fleets ?? {})) {
+    if (f.owner !== tag || !f.cargo?.length || opFleets.has(f.id) || !transportsOf(state, f) || f.path.length > 0 || landingUnits(state, f).length > 0) continue;
+    if (!isSeaZone(state, f.location)) disembark(state, tag, f.id, f.location, events);
+    else {
+      const port = nearestBase(state, tag, f.location);
+      if (port) moveFleet(state, tag, f.id, port);
+    }
+  }
   const fleets = Object.keys(state.fleets ?? {})
     .sort()
     .map((id) => state.fleets![id]!)
@@ -339,7 +349,8 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>) {
     for (const port of [...stagingPorts].sort((a, b) => coastKm(a) - coastKm(b) || a.localeCompare(b))) {
       const hops = hopsFrom(port);
       const n = waiting.reduce((k, u) => k + ((hops.get(u.location) ?? 99) <= GATHER_HOPS ? 1 : 0), 0);
-      if (n > bn) {
+      // Bara en hamn som någon ledig transportflotta når (annars samlades 66 divisioner i Akaba).
+      if (n > bn && fleets.some((f) => f.location === port || (airDistanceKm(state, f.location, port) <= fleetRange(state, f) && safePath(state, f, f.location, port)))) {
         bn = n;
         base = port;
       }
@@ -545,6 +556,6 @@ export function runAmphibAI(state: GameState, events: SimEvent[]) {
   for (const tag of Object.keys(state.nations).sort()) {
     if (state.humanNations.includes(tag) || state.capitulated.includes(tag) || !militaryAI(state, tag)) continue;
     if (!state.wars.some(([a, b]) => a === tag || b === tag)) continue;
-    planOps(state, tag, fighting);
+    planOps(state, tag, fighting, events);
   }
 }
