@@ -111,7 +111,8 @@ function capitulate(state: GameState, tag: NationTag, events: SimEvent[]) {
   // Sydamerika i stället för österut.
   const rump = Object.keys(state.provinces).filter((id) => {
     const p = state.provinces[id]!;
-    return p.owner === tag && p.controller === tag && !nearest.has(id);
+    // Erövrat land räknas inte (Tyskland levde annars vidare i det ockuperade Norge 1943).
+    return p.owner === tag && p.controller === tag && !nearest.has(id) && (p.core === undefined || p.core === tag);
   });
   const rumpValue = rump.reduce((v, id) => v + provinceValue(state, state.provinces[id]!), 0);
   if (main && rump.length && rumpValue >= ARMISTICE_MIN_VALUE) {
