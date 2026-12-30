@@ -207,8 +207,10 @@ export const BUILDINGS: Record<BuildingKind, { name: string; cost: number; days:
   airbase: { name: "Air base", cost: 120, days: 30 },
   aa: { name: "Anti-aircraft", cost: 100, days: 20 },
   radar: { name: "Radar", cost: 150, days: 40 },
+  port: { name: "Naval base", cost: 200, days: 40 },
 };
 export const MAX_AIRBASE = 10;
+export const MAX_NAVAL_BASE = 10;
 export const MAX_FORT = 10;
 export const MAX_PROVINCE_IC = 15;
 export const INFRA_STEP = 0.1;
@@ -217,7 +219,7 @@ export const INFRA_STEP = 0.1;
 function plannedLevel(state: GameState, tag: NationTag, kind: BuildingKind, province: ProvinceId): number {
   const p = state.provinces[province]!;
   const queued = economyOf(state, tag).queue.filter((q) => q.building?.kind === kind && q.building.province === province).length;
-  const now = kind === "fort" ? (p.fort ?? 0) : kind === "infra" ? Math.round(p.infra * 10) : kind === "airbase" ? (p.airBase ?? 0) : kind === "aa" ? (p.aa ?? 0) : kind === "radar" ? (p.radar ?? 0) : (p.industry ?? 0.5);
+  const now = kind === "fort" ? (p.fort ?? 0) : kind === "infra" ? Math.round(p.infra * 10) : kind === "airbase" ? (p.airBase ?? 0) : kind === "aa" ? (p.aa ?? 0) : kind === "radar" ? (p.radar ?? 0) : kind === "port" ? (p.navalBase ?? 0) : (p.industry ?? 0.5);
   return now + queued;
 }
 
@@ -225,13 +227,16 @@ function plannedLevel(state: GameState, tag: NationTag, kind: BuildingKind, prov
 export function buildingBlocker(state: GameState, tag: NationTag, kind: BuildingKind, province: ProvinceId): string | null {
   const p = state.provinces[province];
   if (!p || !BUILDINGS[kind]) return "Unknown province";
-  if (p.owner !== tag || p.controller !== tag) return "You can only build in provinces you own and hold";
+  // En framskjuten marinbas kan byggas också på erövrad kust (Ulithi, Guam 1944).
+  if (p.controller !== tag || (p.owner !== tag && kind !== "port")) return "You can only build in provinces you own and hold";
+  if (kind === "port" && !p.seaZones?.length) return "A naval base needs a coast";
   const level = plannedLevel(state, tag, kind, province);
   if (kind === "fort" && level >= MAX_FORT) return `Fortifications are at most level ${MAX_FORT}`;
   if (kind === "infra" && level >= 10) return "Infrastructure is already at 100%";
   if (kind === "industry" && level + 1 > MAX_PROVINCE_IC) return `A province can have at most ${MAX_PROVINCE_IC} IC`;
   if (kind === "airbase" && level >= MAX_AIRBASE) return `Air bases are at most level ${MAX_AIRBASE}`;
   if (kind === "aa" && level >= 10) return "Anti-aircraft defences are at most level 10";
+  if (kind === "port" && level >= MAX_NAVAL_BASE) return `Naval bases are at most level ${MAX_NAVAL_BASE}`;
   if (kind === "radar" && level >= 10) return "Radar is at most level 10";
   return null;
 }
@@ -562,15 +567,16 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
         // Bygget gäller bara om provinsen fortfarande är vår; annars är investeringen förlorad.
         econ.queue.splice(econ.queue.indexOf(item), 1);
         const p = state.provinces[item.building.province];
-        if (!p || p.owner !== tag || p.controller !== tag) continue;
         const kind = item.building.kind;
+        if (!p || p.controller !== tag || (p.owner !== tag && kind !== "port")) continue;
         if (kind === "fort") p.fort = Math.min(MAX_FORT, (p.fort ?? 0) + 1);
         else if (kind === "infra") p.infra = Math.min(1, Math.round((p.infra + INFRA_STEP) * 10) / 10);
         else if (kind === "airbase") p.airBase = Math.min(MAX_AIRBASE, (p.airBase ?? 0) + 1);
         else if (kind === "aa") p.aa = Math.min(10, (p.aa ?? 0) + 1);
+        else if (kind === "port") p.navalBase = Math.min(MAX_NAVAL_BASE, (p.navalBase ?? 0) + 1);
         else if (kind === "radar") p.radar = Math.min(10, (p.radar ?? 0) + 1);
         else p.industry = Math.min(MAX_PROVINCE_IC, Math.round(((p.industry ?? 0.5) + 1) * 100) / 100);
-        const level = kind === "fort" ? p.fort! : kind === "infra" ? p.infra : kind === "airbase" ? p.airBase! : kind === "aa" ? p.aa! : kind === "radar" ? p.radar! : p.industry!;
+        const level = kind === "fort" ? p.fort! : kind === "infra" ? p.infra : kind === "airbase" ? p.airBase! : kind === "aa" ? p.aa! : kind === "radar" ? p.radar! : kind === "port" ? p.navalBase! : p.industry!;
         events.push({ type: "buildingCompleted", owner: tag, province: p.id, kind, level });
         continue;
       }

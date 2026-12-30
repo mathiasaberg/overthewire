@@ -15,7 +15,7 @@
  * - **I fred** bygger AI:n mot upprustningsmålet (rearmament.ts) och sjömakterna bygger flottan
  *   (PEACE_NAVY_SHARE, och det som armén och flyget lämnar).
  * - **Nödläge:** fienden i hemlandet, armén under EMERGENCY_SHARE av målet och fienden fler.
- *   Då gäller inte taket per IC (målet är fiendens armé), flottan får inget och flyget hälften,
+ *   Då gäller inte taket per IC (målet är fiendens armé), flottan får inget,
  *   ej påbörjade fartyg och brigader stryks ur kön, inga nya brigader, inga uppgraderingar
  *   (upgrades.ts), och armén bygger bara milis och infanteri (Sovjet 1941).
  * - **Arméns mix och flygtyperna** väljs efter styrka per kostnad, olja, arbetskraft, tidspress och
@@ -26,9 +26,10 @@ import { MIN_IC_FOR_WINGS } from "./airai.js";
 import { landChooser, wingChoice } from "./aichoice.js";
 import { MIN_IC_FOR_SHIPS, aiShipType } from "./navalai.js";
 import { depotAllowance } from "./depots.js";
+import { airDistanceKm } from "./air.js";
 import { shipyard } from "./naval.js";
 import { lawOf, setMobilization } from "./manpower.js";
-import { maxQueue, buildBlocker, economyOf, itemCost, queueBrigade, queueProduction } from "./production.js";
+import { maxQueue, buildBlocker, economyOf, itemCost, queueBrigade, queueBuilding, queueProduction } from "./production.js";
 import { rearmamentDivisions, rearmamentWings } from "./rearmament.js";
 import type { GameState, NationTag, ProductionItem } from "./state.js";
 
@@ -130,6 +131,25 @@ export function aiMobilize(state: GameState, tag: NationTag, war: boolean) {
   setMobilization(state, tag, next);
 }
 
+/** Avstånd: fiendens hemland inom FORWARD_KM, ingen vänlig marinbas inom BASE_GAP_KM. */
+const FORWARD_KM = 5000;
+const BASE_GAP_KM = 1200;
+function forwardBase(state: GameState, tag: NationTag, enemies: Set<NationTag>): string | null {
+  const all = Object.values(state.provinces);
+  const capitals = [...enemies].filter((e) => (state.economy?.[e]?.ic ?? 0) > 40).map((e) => state.nations[e]?.capital).filter((c): c is string => !!c && enemies.has(state.provinces[c]?.controller ?? ""));
+  if (!capitals.length) return null;
+  const bases = all.filter((p) => p.navalBase && !enemies.has(p.controller));
+  let best: string | null = null, bd = FORWARD_KM;
+  for (const p of all) {
+    if (p.controller !== tag || p.owner === tag || p.navalBase || !p.seaZones?.length) continue;
+    const d = Math.min(...capitals.map((c) => airDistanceKm(state, p.id, c)));
+    if (d >= bd || bases.some((b) => airDistanceKm(state, b.id, p.id) < BASE_GAP_KM)) continue;
+    bd = d;
+    best = p.id;
+  }
+  return best;
+}
+
 /** Fyller AI-nationens kö. `available` är den IC som blir över för produktionen i dag. */
 export function planAIProduction(state: GameState, tag: NationTag, available: number) {
   if (available <= 0) return;
@@ -182,11 +202,11 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
   }
   const emergency = near > 0 && divisions < near * EMERGENCY_NEAR;
   if (emergency) econ.aiEmergency = true;
-  // Nödläge (fienden i hemlandet, armén långt under målet): allt till armén utom halva flyget;
+  // Nödläge (fienden i hemlandet, armén långt under målet): allt till armén utom flyget;
   // ej påbörjade fartyg och brigader stryks så att kön får plats med nya divisioner.
   if (emergency) {
-    shares.land += shares.navy + shares.air / 2;
-    shares.air /= 2;
+    // Flyget behåller sin andel: vapenförråden (depots.ts) bär uppsättningen av nya divisioner.
+    shares.land += shares.navy;
     shares.navy = 0;
     for (const q of [...econ.queue]) {
       if (q.progress > 0 || !(q.attachTo || state.shipTypes?.[q.type])) continue;
@@ -196,6 +216,12 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
   }
   const budget = { land: available * shares.land + depotAllowance(state, tag), air: available * shares.air, navy: available * shares.navy };
   const room = () => econ.queue.length < maxQueue(state, tag) - 2;
+
+  // 0. Framskjuten marinbas: en erövrad kust nära fienden utan egen hamn i närheten (Pacific 1943–45).
+  if (war && state.navalPowers?.includes(tag) && !econ.queue.some((q) => q.building?.kind === "port")) {
+    const site = forwardBase(state, tag, enemies);
+    if (site) queueBuilding(state, tag, "port", site);
+  }
 
   // 1. Armén.
   const used = queued(state, tag);

@@ -558,7 +558,7 @@ WARS = [["GER", "POL"], ["CHI", "JAP"]]
 # (provinser som inte hänger ihop med huvudstaden och ligger mer än COLONY_MIN_KM bort)
 # räknas med COLONIAL_WEIGHT. Övriga nationer behåller IC ur städernas storlek, med samma kolonivikt.
 IC_TARGET = {
-    "GER": 165, "ENG": 135, "FRA": 95, "SOV": 175, "USA": 340, "ITA": 65, "JAP": 80, "POL": 25,
+    "GER": 165, "ENG": 135, "FRA": 95, "SOV": 160, "USA": 340, "ITA": 65, "JAP": 80, "POL": 25,
     "CHI": 45, "CAN": 25, "AST": 15, "HOL": 25, "BEL": 20, "SWE": 25, "HUN": 14, "ROM": 14, "SPA": 18,
     "MAN": 12, "TUR": 14, "BRA": 14, "ARG": 12, "SAF": 10, "YUG": 10, "SWI": 12, "MEX": 8, "PER": 6,
     "EGY": 6, "POR": 6, "SIA": 4, "CHL": 4, "IRQ": 3, "VEN": 3, "COL": 3, "PHI": 3, "PRU": 3, "SAU": 2,
@@ -620,8 +620,9 @@ DEPOTS = {"SOV": 26000, "GER": 3000, "FRA": 2500, "ITA": 1500, "JAP": 2500, "POL
 SERIAL = {"GER": 0.25, "SOV": 0.25, "JAP": 0.1, "ITA": 0.1, "ENG": 0.1, "FRA": 0.1, "POL": 0.05}
 # Outnyttjad kapacitet (andel IC som kan växa med krigsekonomin): arbetslöshet och stilla fabriker
 # efter depressionen. USA:s BNP växte 72 % 1939–44, Kanadas och Australiens mycket, Storbritanniens
-# 20 % (plan/design-krigsekonomi.md).
-IDLE_CAPACITY = {"USA": 0.7, "CAN": 0.5, "AST": 0.3, "NZL": 0.2, "SAF": 0.2, "ENG": 0.15}
+# 20 % (plan/design-krigsekonomi.md). Sovjet: tre skift, sjudagarsveckor och kvinnor och ungdomar i
+# fabrikerna höll uppe tillverkningen 1942 trots att en tredjedel av industrin låg bakom fronten.
+IDLE_CAPACITY = {"USA": 0.7, "CAN": 0.5, "AST": 0.3, "NZL": 0.2, "SAF": 0.2, "ENG": 0.15, "SOV": 0.35}
 # Arbetskraftspool vid start (tusental); övriga får ett halvårs rekryter.
 MANPOWER = {
     "GER": 1200, "SOV": 3000, "FRA": 900, "ENG": 300, "ITA": 700, "JAP": 800, "USA": 150, "POL": 400,

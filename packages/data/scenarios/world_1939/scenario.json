@@ -2769,7 +2769,8 @@
    "officers": 0.58,
    "officerReserve": 60,
    "depots": 26000,
-   "serial": 0.25
+   "serial": 0.25,
+   "idleCapacity": 0.35
   },
   {
    "tag": "SPA",
@@ -3659,7 +3660,7 @@
    "colonial": true
   },
   "abakan": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "abeche": {
    "industry": 0.06,
@@ -3786,7 +3787,7 @@
    "colonial": true
   },
   "akhtubinsk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "akita": {
    "industry": 1.35
@@ -3933,7 +3934,7 @@
    "industry": 0.3
   },
   "alekseyevka": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "aleppo": {
    "industry": 0.45,
@@ -3961,7 +3962,7 @@
    "industry": 1.06
   },
   "alma_ata": {
-   "industry": 2.02
+   "industry": 1.85
   },
   "almeria": {
    "industry": 0.28
@@ -4005,7 +4006,7 @@
    "navalBase": 6
   },
   "anadyr": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "anbyon": {
    "industry": 0.03,
@@ -4102,7 +4103,7 @@
    "colonial": true
   },
   "aqtobe": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "ar_raqqah": {
    "industry": 0.06,
@@ -4118,7 +4119,7 @@
    "colonial": true
   },
   "aral": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "arawa": {
    "industry": 0.01,
@@ -4131,7 +4132,7 @@
    "colonial": true
   },
   "archangel": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "archipel_des_crozet": {
    "industry": 0.03,
@@ -4156,19 +4157,19 @@
    "industry": 0.42
   },
   "arkhangel_sk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "arkhangel_sk_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "arkhangel_sk_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "arkhangel_sk_iv": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "arkhangel_sk_v": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "arkhangel_sk_vi": {
    "industry": 0.02,
@@ -4184,7 +4185,7 @@
    "industry": 0.44
   },
   "armavir": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "arnhem": {
    "industry": 0.92
@@ -4195,7 +4196,7 @@
    "colonial": true
   },
   "arsenyev": {
-   "industry": 0.4,
+   "industry": 0.37,
    "fort": 3
   },
   "arua": {
@@ -4214,7 +4215,7 @@
    "colonial": true
   },
   "arzamas": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "asahikawa": {
    "industry": 1.35
@@ -4225,7 +4226,7 @@
    "colonial": true
   },
   "ashgabat": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "asmara": {
    "industry": 0.35,
@@ -4243,10 +4244,10 @@
    "industry": 0.85
   },
   "astrakhan": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "astrakhan_2": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "ataq": {
    "industry": 0.04,
@@ -4264,13 +4265,13 @@
    "colonial": true
   },
   "atkarsk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "atlanta": {
    "industry": 5.66
   },
   "atyrau": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "aurangabad": {
    "industry": 0.58,
@@ -4317,7 +4318,7 @@
    "colonial": true
   },
   "babruysk": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "bacau": {
    "industry": 0.31
@@ -4362,18 +4363,18 @@
    "industry": 0.24
   },
   "baku": {
-   "industry": 2.02,
+   "industry": 1.85,
    "victoryPoints": 10,
    "aa": 2
   },
   "balakovo": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "balashov": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "balkanabat": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "ballarat": {
    "industry": 0.3
@@ -4470,7 +4471,7 @@
    "industry": 2.67
   },
   "barysaw": {
-   "industry": 0.4,
+   "industry": 0.37,
    "fort": 3
   },
   "bas_rhin": {
@@ -4488,7 +4489,7 @@
    "colonial": true
   },
   "batagay": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "batavia": {
    "industry": 0.5,
@@ -4563,16 +4564,16 @@
    "industry": 0.7
   },
   "belaya_kalitva": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "belfast": {
    "industry": 1.99
   },
   "belgorod": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "belgorod_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "belize_city": {
    "industry": 0.1,
@@ -4603,10 +4604,10 @@
    "colonial": true
   },
   "berdyansk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "berezniki": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "bergamo": {
    "industry": 1.6
@@ -4626,7 +4627,7 @@
    "colonial": true
   },
   "bezhetsk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "beziers": {
    "industry": 0.79
@@ -4676,7 +4677,7 @@
    "colonial": true
   },
   "bila_tserkva": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "bilaspur": {
    "industry": 0.36,
@@ -4687,7 +4688,7 @@
    "industry": 0.88
   },
   "bilibino": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "billings": {
    "industry": 1.13
@@ -4731,10 +4732,10 @@
    "industry": 0.31
   },
   "blagodarnyy": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "blagoveshchensk": {
-   "industry": 0.76,
+   "industry": 0.69,
    "fort": 3
   },
   "boa_vista_ii": {
@@ -4743,7 +4744,7 @@
    "colonial": true
   },
   "bodaybo": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "bohol": {
    "industry": 0.04
@@ -4784,13 +4785,13 @@
    "victoryPoints": 3
   },
   "borisoglebsk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "borlange": {
    "industry": 0.37
   },
   "borovichi": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "bose": {
    "industry": 0.07
@@ -4812,7 +4813,7 @@
    "industry": 1.99
   },
   "boyarka": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "bozen": {
    "industry": 0.32
@@ -4841,7 +4842,7 @@
    "industry": 0.59
   },
   "bratsk": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "braunschweig": {
    "industry": 1.99
@@ -4907,7 +4908,7 @@
    "industry": 0.11
   },
   "brovary": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "brussels": {
    "industry": 5.88,
@@ -4915,16 +4916,16 @@
    "airBase": 4
   },
   "bryansk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "bryansk_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "bryansk_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "bryansk_iv": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "brzesc": {
    "industry": 0.79
@@ -4967,10 +4968,10 @@
    "industry": 0.42
   },
   "buy": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "buzuluk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "bydgoszcz": {
    "industry": 0.79
@@ -5119,7 +5120,7 @@
    "industry": 0.14
   },
   "chapaev": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "chapleau": {
    "industry": 0.16
@@ -5154,7 +5155,7 @@
    "colonial": true
   },
   "cheboksary": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "chegga": {
    "industry": 0.02,
@@ -5162,7 +5163,7 @@
    "colonial": true
   },
   "chelyabinsk": {
-   "industry": 2.02
+   "industry": 1.85
   },
   "chengde": {
    "industry": 0.24
@@ -5184,22 +5185,22 @@
    "navalBase": 6
   },
   "cherkasy": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "cherkasy_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "chernihiv": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "chernihiv_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "chernihiv_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "chernobyl": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "chernyakhovsk": {
    "industry": 0.4
@@ -5226,7 +5227,7 @@
    "industry": 0.98
   },
   "chita": {
-   "industry": 0.76,
+   "industry": 0.69,
    "airBase": 4
   },
   "chitungwiza": {
@@ -5245,7 +5246,7 @@
    "colonial": true
   },
   "chokurdakh": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "chongjin": {
    "industry": 2.25
@@ -5264,7 +5265,7 @@
    "colonial": true
   },
   "chumikan": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "chungking": {
    "industry": 0.37,
@@ -5567,10 +5568,10 @@
    "fort": 5
   },
   "dnepropetrovsk": {
-   "industry": 2.02
+   "industry": 1.85
   },
   "dnipropetrovs_k": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "dodge_city": {
    "industry": 0.42
@@ -5581,7 +5582,7 @@
    "colonial": true
   },
   "donets_k": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "dong_hoi": {
    "industry": 0.08,
@@ -5655,7 +5656,7 @@
    "fort": 2
   },
   "dyatkovo": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "echuca": {
    "industry": 0.11
@@ -5735,7 +5736,7 @@
    "colonial": true
   },
   "elista": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "elko": {
    "industry": 0.42
@@ -5751,7 +5752,7 @@
    "colonial": true
   },
   "engels": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "er_rachidia": {
    "industry": 0.12,
@@ -5811,7 +5812,7 @@
    "industry": 1.13
   },
   "fargona": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "farmington": {
    "industry": 0.42
@@ -5910,7 +5911,7 @@
    "industry": 3.54
   },
   "frolovo": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "ft_worth": {
    "industry": 5.66
@@ -5982,7 +5983,7 @@
    "colonial": true
   },
   "ganca": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "gangneung": {
    "industry": 0.08,
@@ -6006,7 +6007,7 @@
    "colonial": true
   },
   "gatchina": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "gavle": {
    "industry": 1.0
@@ -6093,7 +6094,7 @@
    "victoryPoints": 3
   },
   "glazov": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "gleiwitz": {
    "industry": 3.32
@@ -6112,14 +6113,14 @@
    "industry": 0.07
   },
   "gomel": {
-   "industry": 0.15,
+   "industry": 0.14,
    "fort": 3
   },
   "gomel_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "gomel_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "gorakhpur": {
    "industry": 0.36,
@@ -6127,7 +6128,7 @@
    "colonial": true
   },
   "gorky": {
-   "industry": 2.02,
+   "industry": 1.85,
    "victoryPoints": 5
   },
   "goteborg": {
@@ -6192,7 +6193,7 @@
    "industry": 1.72
   },
   "grozny": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "grudziadz": {
    "industry": 0.42
@@ -6201,7 +6202,7 @@
    "industry": 1.06
   },
   "gryazi": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "grytviken": {
    "industry": 0.04,
@@ -6256,7 +6257,7 @@
    "industry": 0.14
   },
   "gubkin": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "guilin": {
    "industry": 0.23
@@ -6512,7 +6513,7 @@
    "colonial": true
   },
   "homyel": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "honiara": {
    "industry": 0.1,
@@ -6533,7 +6534,7 @@
    "colonial": true
   },
   "horlivka": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "houston": {
    "industry": 5.66
@@ -6652,7 +6653,7 @@
    "industry": 0.16
   },
   "illichivsk": {
-   "industry": 0.4,
+   "industry": 0.37,
    "fort": 3,
    "airBase": 6
   },
@@ -6719,7 +6720,7 @@
    "colonial": true
   },
   "irkutsk": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "isabel": {
    "industry": 0.04,
@@ -6740,22 +6741,22 @@
    "industry": 0.11
   },
   "ivanovo": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "ivanovo_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "ivanovo_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "ivdel": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "iwaki": {
    "industry": 1.35
   },
   "izhevsk": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "izmayil": {
    "industry": 0.31
@@ -6907,7 +6908,7 @@
    "industry": 0.03
   },
   "kabardin_balkar": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kadugli": {
    "industry": 0.08,
@@ -6957,35 +6958,35 @@
    "colonial": true
   },
   "kalinin": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "kalmar": {
    "industry": 0.37,
    "navalBase": 6
   },
   "kalmyk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kalmyk_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kalmyk_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kalmyk_iv": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kaluga": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kaluga_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kaluga_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kaluga_iv": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kamchatka": {
    "industry": 0.02,
@@ -6993,7 +6994,7 @@
    "colonial": true
   },
   "kamenka": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kampala": {
    "industry": 0.58,
@@ -7006,13 +7007,13 @@
    "colonial": true
   },
   "kamyshin": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "kanab": {
    "industry": 0.42
   },
   "kanash": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kanazawa": {
    "industry": 2.25
@@ -7067,7 +7068,7 @@
    "colonial": true
   },
   "karelia": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "karlovarsky": {
    "industry": 0.4
@@ -7084,7 +7085,7 @@
    "colonial": true
   },
   "kasimov": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kassala": {
    "industry": 0.15,
@@ -7098,7 +7099,7 @@
    "industry": 2.11
   },
   "kavalerovo": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kayes": {
    "industry": 0.06,
@@ -7106,7 +7107,7 @@
    "colonial": true
   },
   "kazan": {
-   "industry": 2.02
+   "industry": 1.85
   },
   "keijo": {
    "industry": 0.47,
@@ -7116,7 +7117,7 @@
    "airBase": 4
   },
   "kem": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kenitra": {
    "industry": 0.28,
@@ -7127,7 +7128,7 @@
    "industry": 0.4
   },
   "kerch": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "kerma": {
    "industry": 0.03,
@@ -7150,16 +7151,16 @@
    "colonial": true
   },
   "khandyga": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "khanty_mansiysk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "kharkiv": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kharkov": {
-   "industry": 2.02,
+   "industry": 1.85,
    "victoryPoints": 5,
    "airBase": 6
   },
@@ -7169,7 +7170,7 @@
    "colonial": true
   },
   "khatanga": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "khenchela": {
    "industry": 0.02,
@@ -7177,27 +7178,27 @@
    "colonial": true
   },
   "kherson": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "kherson_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kherson_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "khmel_nyts_kyy": {
-   "industry": 0.15,
+   "industry": 0.14,
    "fort": 3
   },
   "khmelnytskyy": {
-   "industry": 0.76,
+   "industry": 0.69,
    "fort": 3
   },
   "kielce": {
    "industry": 0.79
   },
   "kiev": {
-   "industry": 2.02,
+   "industry": 1.85,
    "victoryPoints": 10,
    "fort": 4,
    "airBase": 8
@@ -7228,10 +7229,10 @@
    "colonial": true
   },
   "kimry": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "kineshma": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "kingston": {
    "industry": 0.36,
@@ -7244,19 +7245,19 @@
    "colonial": true
   },
   "kirov": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kirov_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kirovohrad": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kirovohrad_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kirsanov": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kisangani": {
    "industry": 0.4,
@@ -7277,10 +7278,10 @@
    "industry": 1.06
   },
   "klin": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "klintsy": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "knoxville": {
    "industry": 3.54
@@ -7294,16 +7295,16 @@
    "colonial": true
   },
   "kodinskiy": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kolomna": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "komi": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "komi_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kommuneqarfik_sermersooq": {
    "industry": 0.04,
@@ -7316,7 +7317,7 @@
    "colonial": true
   },
   "komsomolsk_na_amure": {
-   "industry": 0.76,
+   "industry": 0.69,
    "fort": 3,
    "airBase": 4
   },
@@ -7332,13 +7333,13 @@
    "airBase": 6
   },
   "konotop": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "korf": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "korosten": {
-   "industry": 0.4,
+   "industry": 0.37,
    "fort": 3
   },
   "kos": {
@@ -7364,10 +7365,10 @@
    "colonial": true
   },
   "kostroma": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "kostroma_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kota": {
    "industry": 0.36,
@@ -7380,13 +7381,13 @@
    "colonial": true
   },
   "kotelnich": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kotlas": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "kovrov": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "kowel": {
    "industry": 0.42
@@ -7397,38 +7398,38 @@
    "airBase": 4
   },
   "kramatorsk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "krasnodar": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "krasnodar_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "krasnokamensk": {
-   "industry": 0.4,
+   "industry": 0.37,
    "fort": 3
   },
   "krasnoyarsk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "krasnoyarsk_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "krasnoyarsk_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kremenchuk": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "kristianstad": {
    "industry": 0.37
   },
   "kropotkin": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "kryvyy_rih": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "kuala_lumpur": {
    "industry": 0.58,
@@ -7455,13 +7456,13 @@
    "colonial": true
   },
   "kurgan": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "kursk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "kutaisi": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "kuwait_city": {
    "industry": 0.58,
@@ -7473,10 +7474,10 @@
    "fort": 2
   },
   "kuybyshev": {
-   "industry": 2.02
+   "industry": 1.85
   },
   "kuznetsk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "l_viv": {
    "industry": 0.16
@@ -7592,14 +7593,14 @@
    "victoryPoints": 3
   },
   "leningrad": {
-   "industry": 2.02,
+   "industry": 1.85,
    "victoryPoints": 15,
    "navalBase": 8,
    "airBase": 8,
    "aa": 3
   },
   "leningrad_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "leon": {
    "industry": 0.28
@@ -7613,10 +7614,10 @@
    "industry": 0.37
   },
   "lesosibirsk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "lesozavodsk": {
-   "industry": 0.15,
+   "industry": 0.14,
    "fort": 3
   },
   "lewiston": {
@@ -7626,7 +7627,7 @@
    "industry": 2.12
   },
   "lgov": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "lianxian": {
    "industry": 0.14
@@ -7673,7 +7674,7 @@
    "industry": 1.99
   },
   "lipetsk": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "little_current": {
    "industry": 0.16
@@ -7693,7 +7694,7 @@
    "colonial": true
   },
   "livny": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "lodwar": {
    "industry": 0.03,
@@ -7807,7 +7808,7 @@
    "colonial": true
   },
   "luga": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "luganville": {
    "industry": 0.04,
@@ -7819,7 +7820,7 @@
    "navalBase": 6
   },
   "luhans_k": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "lulea": {
    "industry": 0.37
@@ -7905,7 +7906,7 @@
    "colonial": true
   },
   "magadan": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "magallanes_y_antartica_chilena": {
    "industry": 0.03,
@@ -7936,7 +7937,7 @@
    "colonial": true
   },
   "mahilyow": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "maiduguri": {
    "industry": 0.36,
@@ -7954,7 +7955,7 @@
    "colonial": true
   },
   "makhachkala": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "malabo": {
    "industry": 0.04,
@@ -8058,7 +8059,7 @@
    "colonial": true
   },
   "mangyshlak": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "mannheim": {
    "industry": 5.31,
@@ -8176,7 +8177,7 @@
    "colonial": true
   },
   "mazyr": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "mbale": {
    "industry": 0.15,
@@ -8228,7 +8229,7 @@
    "industry": 0.28
   },
   "melitopol": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "mellie_a": {
    "industry": 0.04,
@@ -8271,13 +8272,13 @@
    "industry": 0.3
   },
   "mezen": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "miami": {
    "industry": 5.66
   },
   "michurinsk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "middlesbrough": {
    "industry": 1.99
@@ -8286,7 +8287,7 @@
    "industry": 0.27
   },
   "mikhaylovka": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "milan": {
    "industry": 4.27,
@@ -8298,7 +8299,7 @@
    "industry": 0.42
   },
   "millerovo": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "milne_bay": {
    "industry": 0.01,
@@ -8330,23 +8331,23 @@
    "industry": 5.66
   },
   "minsk": {
-   "industry": 0.15,
+   "industry": 0.14,
    "victoryPoints": 5,
    "fort": 3
   },
   "minsk_ii": {
-   "industry": 0.15,
+   "industry": 0.14,
    "fort": 3,
    "airBase": 8
   },
   "minsk_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "minsk_iv": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "mirny": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "mirpur_khas": {
    "industry": 0.15,
@@ -8384,13 +8385,13 @@
    "colonial": true
   },
   "mogilev": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "molodeczno": {
    "industry": 0.42
   },
   "molotov": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "mongu": {
    "industry": 0.08,
@@ -8430,7 +8431,7 @@
    "navalBase": 4
   },
   "mordovia": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "moree": {
    "industry": 0.11
@@ -8444,10 +8445,10 @@
    "colonial": true
   },
   "morshansk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "moscow": {
-   "industry": 2.02,
+   "industry": 1.85,
    "victoryPoints": 30,
    "airBase": 10,
    "aa": 4
@@ -8462,7 +8463,7 @@
    "colonial": true
   },
   "moskovskaya": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "mostaganem": {
    "industry": 0.08,
@@ -8483,7 +8484,7 @@
    "colonial": true
   },
   "mozhga": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "mt_hagen": {
    "industry": 0.04,
@@ -8491,7 +8492,7 @@
    "colonial": true
   },
   "mtsensk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "mudangiang": {
    "industry": 0.65
@@ -8516,15 +8517,15 @@
    "navalBase": 6
   },
   "murmansk": {
-   "industry": 0.76,
+   "industry": 0.69,
    "victoryPoints": 3,
    "navalBase": 4
   },
   "murmansk_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "murom": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "murzuq": {
    "industry": 0.03,
@@ -8543,10 +8544,10 @@
    "colonial": true
   },
   "mykolayiv": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "mykolayiv_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "n_djamena": {
    "industry": 0.28,
@@ -8564,7 +8565,7 @@
    "colonial": true
   },
   "naberezhnyye_chelny": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "nagano": {
    "industry": 2.25
@@ -8584,7 +8585,7 @@
    "colonial": true
   },
   "nakhodka": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "nakuru": {
    "industry": 0.15,
@@ -8640,7 +8641,7 @@
    "airBase": 6
   },
   "naryan_mar": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "nashville": {
    "industry": 3.54
@@ -8669,7 +8670,7 @@
    "industry": 0.11
   },
   "naxcivan": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "naypyidaw": {
    "industry": 0.36,
@@ -8685,7 +8686,7 @@
    "colonial": true
   },
   "nelidovo": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "nellore": {
    "industry": 0.36,
@@ -8698,7 +8699,7 @@
    "colonial": true
   },
   "neryungri": {
-   "industry": 0.4,
+   "industry": 0.37,
    "fort": 3
   },
   "nevers": {
@@ -8781,25 +8782,25 @@
    "industry": 0.37
   },
   "nizhegorod": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "nizhegorod_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "nizhegorod_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "nizhenvartovsk": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "nizhny_tagil": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "nizhyn": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "noginsk": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "nordland": {
    "industry": 0.04,
@@ -8814,7 +8815,7 @@
    "airBase": 6
   },
   "norilsk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "norman_wells": {
    "industry": 0.16
@@ -8924,34 +8925,34 @@
    "colonial": true
   },
   "novgorod": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "novgorod_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "novgorod_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "novgorod_iv": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "novgorod_v": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "novokuznetsk": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "novomoskovsk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "novorossiysk": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "novosibirsk": {
-   "industry": 2.02
+   "industry": 1.85
   },
   "novy_port": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "nueva_gerona": {
    "industry": 0.09
@@ -9025,7 +9026,7 @@
    "colonial": true
   },
   "nur_sultan": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "nurnberg": {
    "industry": 3.32
@@ -9059,22 +9060,22 @@
    "industry": 0.72
   },
   "obninsk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "odessa": {
    "industry": 1.13,
    "victoryPoints": 5
   },
   "odessa_ii": {
-   "industry": 0.15,
+   "industry": 0.14,
    "fort": 3
   },
   "odessa_iii": {
-   "industry": 0.15,
+   "industry": 0.14,
    "fort": 3
   },
   "odessa_iv": {
-   "industry": 0.15,
+   "industry": 0.14,
    "fort": 3
   },
   "ogden": {
@@ -9114,16 +9115,16 @@
    "industry": 1.06
   },
   "olyokminsk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "omaha": {
    "industry": 3.54
   },
   "omsk": {
-   "industry": 2.02
+   "industry": 1.85
   },
   "omsukchan": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "oppeln": {
    "industry": 1.06
@@ -9132,7 +9133,7 @@
    "industry": 0.59
   },
   "oral": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "oran": {
    "industry": 0.28,
@@ -9141,7 +9142,7 @@
    "navalBase": 6
   },
   "ordzhonikidze": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "orebro": {
    "industry": 1.0
@@ -9150,13 +9151,13 @@
    "industry": 0.42
   },
   "orekhovo_zuevo": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "orel": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "orenburg": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "orense": {
    "industry": 0.11
@@ -9201,10 +9202,10 @@
    "industry": 0.3
   },
   "orsha": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "orsk": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "osaka": {
    "industry": 3.59,
@@ -9214,7 +9215,7 @@
    "industry": 0.81
   },
   "oskemen": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "ostergotland": {
    "industry": 0.37
@@ -9311,7 +9312,7 @@
    "colonial": true
   },
   "pallasovka": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "palma": {
    "industry": 0.53
@@ -9381,7 +9382,7 @@
    "navalBase": 8
   },
   "partizansk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "passau": {
    "industry": 1.06
@@ -9392,7 +9393,7 @@
    "colonial": true
   },
   "pavlodar": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "pecos": {
    "industry": 0.42
@@ -9406,7 +9407,7 @@
    "colonial": true
   },
   "penza": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "penzance": {
    "industry": 0.4
@@ -9434,13 +9435,13 @@
    "airBase": 8
   },
   "petropavlovsk": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "petropavlovsk_kamchatsky": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "petrozavodsk": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "philadelphia": {
    "industry": 5.66
@@ -9495,14 +9496,14 @@
    "industry": 0.79
   },
   "polatsk": {
-   "industry": 0.4,
+   "industry": 0.37,
    "fort": 3
   },
   "poltava": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "poltava_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "pomeranian": {
    "industry": 0.4
@@ -9584,42 +9585,42 @@
    "aa": 1
   },
   "primor_ye": {
-   "industry": 0.15,
+   "industry": 0.14,
    "fort": 3
   },
   "primor_ye_ii": {
-   "industry": 0.15,
+   "industry": 0.14,
    "fort": 3
   },
   "primor_ye_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "primor_ye_iv": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "prince_george": {
    "industry": 0.43
   },
   "provideniya": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "pskov": {
-   "industry": 0.76,
+   "industry": 0.69,
    "fort": 3
   },
   "pskov_ii": {
-   "industry": 0.15,
+   "industry": 0.14,
    "fort": 3
   },
   "pskov_iii": {
-   "industry": 0.15,
+   "industry": 0.14,
    "fort": 3
   },
   "pskov_iv": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "pskov_v": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "puerto_princesa": {
    "industry": 0.12
@@ -9635,10 +9636,10 @@
    "colonial": true
   },
   "put_lenina": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "pyatigorsk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "qaanaaq": {
    "industry": 0.04,
@@ -9646,7 +9647,7 @@
    "colonial": true
   },
   "qaraghandy": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "qasigiannguit": {
    "industry": 0.04,
@@ -9721,16 +9722,16 @@
    "industry": 0.11
   },
   "qulsary": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "qunghirot": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "quzhou": {
    "industry": 0.14
   },
   "qyzylorda": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "raba": {
    "industry": 0.08,
@@ -9897,28 +9898,28 @@
    "industry": 1.06
   },
   "roslavl": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "rostock": {
    "industry": 1.99
   },
   "rostov": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "rostov_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "rostov_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "rostov_iv": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "rostov_v": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "rostov_vi": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "roswell": {
    "industry": 0.42
@@ -9935,22 +9936,22 @@
    "colonial": true
   },
   "rustavi": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "ryazan": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "ryazan_2": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "ryazan_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "rzeszow": {
    "industry": 0.79
   },
   "rzhev": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "saarbrucken": {
    "industry": 3.32,
@@ -9972,7 +9973,7 @@
    "industry": 0.4
   },
   "safonovo": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "saidu": {
    "industry": 0.58,
@@ -10039,7 +10040,7 @@
    "industry": 0.11
   },
   "salekhard": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "salina": {
    "industry": 0.42
@@ -10050,7 +10051,7 @@
    "colonial": true
   },
   "salsk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "salt_lake_city": {
    "industry": 3.54
@@ -10101,7 +10102,7 @@
    "colonial": true
   },
   "sangar": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "santa_catarina": {
    "industry": 0.02,
@@ -10143,22 +10144,22 @@
    "industry": 3.59
   },
   "saransk": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "saratov": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "saratov_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "saskatoon": {
    "industry": 0.43
   },
   "saskylakh": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "sasovo": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "sassari": {
    "industry": 0.85
@@ -10186,7 +10187,7 @@
    "colonial": true
   },
   "segezha": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "sendai": {
    "industry": 3.59
@@ -10195,13 +10196,13 @@
    "industry": 0.16
   },
   "serdobsk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "sergiyev_posad": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "serpukhov": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "setif": {
    "industry": 0.14,
@@ -10209,7 +10210,7 @@
    "colonial": true
   },
   "sevastopol": {
-   "industry": 0.76,
+   "industry": 0.69,
    "victoryPoints": 5,
    "fort": 3,
    "navalBase": 8,
@@ -10221,10 +10222,10 @@
    "colonial": true
   },
   "severobaykalsk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "severodvinsk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "seville": {
    "industry": 1.4
@@ -10244,7 +10245,7 @@
    "industry": 0.03
   },
   "shakhty": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "shalaurova": {
    "industry": 0.02,
@@ -10275,10 +10276,10 @@
    "industry": 0.03
   },
   "sharya": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "shebekino": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "shendi": {
    "industry": 0.08,
@@ -10314,7 +10315,7 @@
    "colonial": true
   },
   "shostka": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "shreveport": {
    "industry": 2.12,
@@ -10324,10 +10325,10 @@
    "industry": 0.41
   },
   "shuya": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "shymkent": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "sibiu": {
    "industry": 0.31
@@ -10391,33 +10392,33 @@
    "colonial": true
   },
   "slantsy": {
-   "industry": 0.15,
+   "industry": 0.14,
    "fort": 3
   },
   "smolensk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "smolensk_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "smolensk_iii": {
-   "industry": 0.15,
+   "industry": 0.14,
    "airBase": 6
   },
   "smolensk_iv": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "smolensk_v": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "smolensk_vi": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "sochi": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "sokol": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "somali": {
    "industry": 0.03,
@@ -10500,7 +10501,7 @@
    "industry": 2.12
   },
   "srednekolymsk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "srinagar": {
    "industry": 0.58,
@@ -10530,11 +10531,11 @@
    "industry": 5.66
   },
   "stalingrad": {
-   "industry": 1.26,
+   "industry": 1.15,
    "victoryPoints": 10
   },
   "stalino": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "stanislawow": {
    "industry": 0.79
@@ -10545,16 +10546,16 @@
    "colonial": true
   },
   "staraya_russa": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "starsy_oskol": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "stavropol": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "stavropol_2": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "steiermark": {
    "industry": 0.4
@@ -10563,7 +10564,7 @@
    "industry": 0.4
   },
   "sterlitamak": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "stettin": {
    "industry": 1.99
@@ -10609,7 +10610,7 @@
    "industry": 0.43
   },
   "sukhumi": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "sukkur": {
    "industry": 0.15,
@@ -10647,7 +10648,7 @@
    "colonial": true
   },
   "sumy": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "sundsvall": {
    "industry": 1.0
@@ -10662,7 +10663,7 @@
    "navalBase": 6
   },
   "surgut": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "surt": {
    "industry": 0.09,
@@ -10680,11 +10681,11 @@
    "colonial": true
   },
   "sverdlovsk": {
-   "industry": 2.02,
+   "industry": 1.85,
    "victoryPoints": 5
   },
   "svobodnyy": {
-   "industry": 0.4,
+   "industry": 0.37,
    "fort": 3
   },
   "swietokrzyskie": {
@@ -10696,7 +10697,7 @@
    "navalBase": 6
   },
   "syktyvkar": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "syracuse": {
    "industry": 3.54
@@ -10732,7 +10733,7 @@
    "colonial": true
   },
   "taganrog": {
-   "industry": 0.76,
+   "industry": 0.69,
    "airBase": 4
   },
   "taihoku": {
@@ -10741,7 +10742,7 @@
    "colonial": true
   },
   "taldyqorghan": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "tallahassee": {
    "industry": 2.12
@@ -10753,10 +10754,10 @@
    "fort": 5
   },
   "tambov": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "tambov_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "tampa": {
    "industry": 5.66
@@ -10795,7 +10796,7 @@
    "industry": 0.11
   },
   "tashkent": {
-   "industry": 2.02
+   "industry": 1.85
   },
   "taunggyi": {
    "industry": 0.08,
@@ -10870,17 +10871,17 @@
    "colonial": true
   },
   "tiflis": {
-   "industry": 2.02,
+   "industry": 1.85,
    "airBase": 4
   },
   "tikhvin": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "tiksi": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "timashevsk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "timbuktu": {
    "industry": 0.02,
@@ -10949,7 +10950,7 @@
    "airBase": 4
   },
   "tomsk": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "tongatapu": {
    "industry": 0.04,
@@ -10978,7 +10979,7 @@
    "colonial": true
   },
   "torzhok": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "tottori": {
    "industry": 0.72
@@ -11041,7 +11042,7 @@
    "colonial": true
   },
   "tskhinvali": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "tuamotu_gambier": {
    "industry": 0.03,
@@ -11058,7 +11059,7 @@
    "industry": 3.54
   },
   "tula": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "tulcea": {
    "industry": 0.31
@@ -11074,7 +11075,7 @@
    "airBase": 2
   },
   "tura": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "turbat": {
    "industry": 0.1,
@@ -11088,19 +11089,19 @@
    "airBase": 6
   },
   "turkmenabat": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "tver": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "tver_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "tver_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "udachny": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "udaipur": {
    "industry": 0.15,
@@ -11112,22 +11113,22 @@
    "fort": 3
   },
   "ufa": {
-   "industry": 2.02
+   "industry": 1.85
   },
   "uglich": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "ukhta": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "ulm": {
    "industry": 1.06
   },
   "ulyanovsk": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "uman": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "umea": {
    "industry": 1.0
@@ -11144,10 +11145,10 @@
    "colonial": true
   },
   "usinsk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "ust_nera": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "utah": {
    "industry": 0.42
@@ -11210,13 +11211,13 @@
    "industry": 1.0
   },
   "velikiy_novgorod": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "velikiye_luki": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "velsk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "venice": {
    "industry": 1.6
@@ -11267,7 +11268,7 @@
    "industry": 0.53
   },
   "vilyuysk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vinh": {
    "industry": 0.28,
@@ -11275,7 +11276,7 @@
    "colonial": true
   },
   "vinnytsya": {
-   "industry": 0.76,
+   "industry": 0.69,
    "fort": 3
   },
   "viqueque": {
@@ -11295,26 +11296,26 @@
    "industry": 0.16
   },
   "vitebsk_ii": {
-   "industry": 0.15,
+   "industry": 0.14,
    "fort": 3
   },
   "vitebsk_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vitoria_2": {
    "industry": 0.53
   },
   "vitsyebsk": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "vladimir": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vladimir_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vladivostok": {
-   "industry": 1.26,
+   "industry": 1.15,
    "fort": 3,
    "navalBase": 8,
    "airBase": 6
@@ -11324,97 +11325,97 @@
    "fort": 3
   },
   "volgodonsk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "volgograd": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "volgograd_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "volgograd_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "volgograd_iv": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "volgograd_v": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "volgograd_vi": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vologda": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vologda_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vologda_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vologda_iv": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vologda_ix": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vologda_v": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vologda_vi": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vologda_vii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vologda_viii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vologda_x": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vologda_xi": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "volsk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "volyn": {
    "industry": 0.16
   },
   "vorkuta": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "voronezh": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "voronezh_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "voronezh_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "voronezh_iv": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "voronezh_v": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "voroshilovgrad": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "voznesensk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "vyazma": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "vyshnniy_volochek": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "vyska": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "wadi_halfa": {
    "industry": 0.03,
@@ -11496,10 +11497,10 @@
    "industry": 0.37
   },
   "west_kazakhstan": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "west_kazakhstan_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "west_pomeranian": {
    "industry": 0.4
@@ -11585,7 +11586,7 @@
    "industry": 0.23
   },
   "yakutsk": {
-   "industry": 0.76
+   "industry": 0.69
   },
   "yamal_nenets": {
    "industry": 0.02,
@@ -11599,16 +11600,16 @@
    "industry": 0.42
   },
   "yaroslavl": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "yaroslavl_2": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "yefremov": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "yelets": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "yellowknife": {
    "industry": 0.16
@@ -11619,10 +11620,10 @@
    "colonial": true
   },
   "yerevan": {
-   "industry": 2.02
+   "industry": 1.85
   },
   "yeysk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "yichang": {
    "industry": 0.23
@@ -11671,7 +11672,7 @@
    "colonial": true
   },
   "zaporozhye": {
-   "industry": 1.26
+   "industry": 1.15
   },
   "zaragoza": {
    "industry": 0.88
@@ -11683,7 +11684,7 @@
    "fort": 5
   },
   "zelenokumsk": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "zemlya_bunge": {
    "industry": 0.02,
@@ -11697,7 +11698,7 @@
    "industry": 0.37
   },
   "zhanibek": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "zhanjiang": {
    "industry": 0.37
@@ -11712,13 +11713,13 @@
    "industry": 0.03
   },
   "zheleznogorsk": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "zhengzhou": {
    "industry": 0.37
   },
   "zhetiqara": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "zhijiang": {
    "industry": 0.07
@@ -11732,17 +11733,17 @@
    "industry": 0.24
   },
   "zhytomyr": {
-   "industry": 0.15,
+   "industry": 0.14,
    "fort": 3
   },
   "zhytomyr_ii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "zhytomyr_iii": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "zima": {
-   "industry": 0.4
+   "industry": 0.37
   },
   "zinder": {
    "industry": 0.12,
@@ -11770,7 +11771,7 @@
    "colonial": true
   },
   "zyryanka": {
-   "industry": 0.15
+   "industry": 0.14
   },
   "abaetetuba": {
    "industry": 0.15

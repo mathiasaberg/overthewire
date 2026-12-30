@@ -999,6 +999,7 @@ function BuildSection({ state, you, provinceId, onOrder }: { state: GameState; y
     { kind: "industry", label: "Industry +1 IC", help: "More industrial capacity (slow to build)" },
     { kind: "airbase", label: "Air base +1", help: "Room for one more air wing at full recovery (max 10)" },
     { kind: "aa", label: "Anti-air +1", help: "Shoots at enemy aircraft over the province (max 10)" },
+    { kind: "port", label: "Naval base +1", help: "Room for fleets to dock, repair and load troops, also on a coast we have captured (max 10)" },
     { kind: "radar", label: "Radar +1", help: "Our fighters find enemy aircraft over the area more often (max 10)" },
   ];
   // Byggen ligger bakom en egen knapp och kräver två klick (önskemål: lätt hänt att man råkar

@@ -89,7 +89,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("addToArmy"), armyId: z.string().max(20), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
       z.object({ type: z.literal("removeFromArmy"), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
       z.object({ type: z.literal("setArmyLeader"), armyId: z.string().max(20), leaderId: z.string().max(40).nullable() }),
-      z.object({ type: z.literal("queueBuilding"), kind: z.enum(["fort", "infra", "industry", "airbase", "aa", "radar"]), province: z.string().max(64) }),
+      z.object({ type: z.literal("queueBuilding"), kind: z.enum(["fort", "infra", "industry", "airbase", "aa", "radar", "port"]), province: z.string().max(64) }),
       z.object({ type: z.literal("moveFleet"), fleetId: z.string().max(20), to: z.string().max(64) }),
       z.object({ type: z.literal("haltFleet"), fleetId: z.string().max(20) }),
       z.object({ type: z.literal("setFleetMission"), fleetId: z.string().max(20), mission: z.enum(["patrol", "raid", "escort", "port"]) }),
@@ -170,7 +170,7 @@ export interface StatePatch {
   diplomacy?: DiplomacyPatch;
   /** Provinser vars befästning, infrastruktur eller industri ändrats. */
   /** Byggen som vyn ser dem; `seen` = tick då främmande byggen senast sågs (0 = förkrigsuppgifter, saknas = aktuellt). */
-  buildings?: { id: ProvinceId; fort: number; infra: number; industry: number; airBase?: number; aa?: number; radar?: number; bombed?: number; airBaseHit?: number; seen?: number; gauge?: Gauge; unrest?: boolean; resistance?: number }[];
+  buildings?: { id: ProvinceId; fort: number; infra: number; industry: number; airBase?: number; aa?: number; radar?: number; navalBase?: number; bombed?: number; airBaseHit?: number; seen?: number; gauge?: Gauge; unrest?: boolean; resistance?: number }[];
   /** Järnväg och evakuering för vyn: egna och allierades tåg, egna evakueringar, spårbyten (alla). */
   /** Offentligt utbud och efterfrågan hos AI-nationerna (trade.ts: marketOf), en gång per dag. */
   market?: NonNullable<GameState["market"]>;
@@ -322,7 +322,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
     next.provinces = next.provinces === state.provinces ? { ...state.provinces } : next.provinces;
     for (const b of patch.buildings) {
       const cur = next.provinces[b.id];
-      if (cur) next.provinces[b.id] = { ...cur, fort: b.fort, infra: b.infra, industry: b.industry, airBase: b.airBase, aa: b.aa, radar: b.radar, bombed: b.bombed, airBaseHit: b.airBaseHit, seenTick: b.seen, gauge: b.gauge, unrest: b.unrest, resistance: b.resistance };
+      if (cur) next.provinces[b.id] = { ...cur, fort: b.fort, infra: b.infra, industry: b.industry, airBase: b.airBase, aa: b.aa, radar: b.radar, navalBase: b.navalBase, bombed: b.bombed, airBaseHit: b.airBaseHit, seenTick: b.seen, gauge: b.gauge, unrest: b.unrest, resistance: b.resistance };
     }
   }
   if (patch.armies) next.armies = patch.armies;

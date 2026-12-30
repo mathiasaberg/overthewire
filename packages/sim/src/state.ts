@@ -723,7 +723,7 @@ export interface ProductionItem {
 }
 
 /** Provinsbyggen i produktionskön. */
-export type BuildingKind = "fort" | "infra" | "industry" | "airbase" | "aa" | "radar";
+export type BuildingKind = "fort" | "infra" | "industry" | "airbase" | "aa" | "radar" | "port";
 
 /** Råvaror: kol (energi), malm (metall), olja och strategiska material. Se resources.ts. */
 export type Resource = "coal" | "ore" | "oil" | "rare" | "food";

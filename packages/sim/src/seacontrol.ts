@@ -17,6 +17,7 @@
  * vägen med fientliga rädare (minus egen eskort) tar en andel av lasten (RAID_LOSS per poäng,
  * högst 50 % per zon). Det ersätter den gamla blockaden (krig med en "sjömakt").
  */
+import { canalNeighbors, canalSig } from "./canals.js";
 import { admiralEscort, admiralRaid } from "./admirals.js";
 import { atWar } from "./diplomacy.js";
 import { allied } from "./factions.js";
@@ -262,7 +263,9 @@ function findSeaRoute(state: GameState, a: NationTag, b: NationTag): ProvinceId[
       for (let p = prev.get(cur); p !== undefined; p = prev.get(p)) path.unshift(p);
       return path;
     }
-    for (const [n, km] of edges.get(cur) ?? []) {
+    // Kanalerna är öppna för lasten när båda parter får gå igenom.
+    const canals = canalNeighbors(state, cur, a).filter((n) => canalNeighbors(state, cur, b).includes(n)).map((n) => [n, seaDistanceKm(state, state.seaZones![cur]!, state.seaZones![n]!)] as [ProvinceId, number]);
+    for (const [n, km] of [...(edges.get(cur) ?? []), ...canals]) {
       if (done.has(n) || !open(n)) continue;
       const nd = d + km;
       if (nd < (dist.get(n) ?? Infinity)) {
@@ -297,7 +300,7 @@ export function closedZonesSig(state: GameState, tag: NationTag): string {
   const sigs = cached(state).sigs;
   const hit = sigs.get(tag);
   if (hit !== undefined) return hit;
-  const sig = [...closedZones(state, tag)].sort().join(",");
+  const sig = `${[...closedZones(state, tag)].sort().join(",")}/${canalSig(state, tag)}`;
   sigs.set(tag, sig);
   return sig;
 }
@@ -315,7 +318,7 @@ export function reachableSea(state: GameState, tag: NationTag, homeCoast: Provin
     }
   }
   for (let i = 0; i < queue.length; i++) {
-    for (const n of state.seaZones?.[queue[i]!]?.neighbors ?? []) {
+    for (const n of [...(state.seaZones?.[queue[i]!]?.neighbors ?? []), ...canalNeighbors(state, queue[i]!, tag)]) {
       if (seen.has(n) || closed.has(n)) continue;
       seen.add(n);
       queue.push(n);

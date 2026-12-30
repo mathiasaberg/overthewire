@@ -10,6 +10,7 @@
  *   stillastående, ingen i hamn (räknas in i nationens oljebehov i production.ts).
  * - Sjöslag, konvojer, transporter och marin AI kommer i senare steg (plan/design-flotta-flyg.md).
  */
+import { canalNeighbors } from "./canals.js";
 import { hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { inSeaBattle } from "./seabattle.js";
@@ -54,9 +55,9 @@ export function canDock(state: GameState, tag: NationTag, provinceId: ProvinceId
 }
 
 /** Grannar i havsgrafen. Hamnar tas med oavsett vem som håller dem; canDock avgör om man får gå in. */
-function seaNeighbors(state: GameState, id: ProvinceId): ProvinceId[] {
+function seaNeighbors(state: GameState, id: ProvinceId, tag?: NationTag): ProvinceId[] {
   const z = state.seaZones?.[id];
-  if (z) return [...z.neighbors, ...z.coasts.filter((c) => state.provinces[c]?.navalBase)];
+  if (z) return [...z.neighbors, ...canalNeighbors(state, id, tag), ...z.coasts.filter((c) => state.provinces[c]?.navalBase)];
   return state.provinces[id]?.seaZones ?? [];
 }
 
@@ -107,7 +108,7 @@ export function baseDistances(state: GameState, base: ProvinceId): Map<ProvinceI
   return dist;
 }
 
-function dijkstra(state: GameState, from: ProvinceId, allowed: (id: ProvinceId) => boolean, prev?: Map<ProvinceId, ProvinceId>) {
+function dijkstra(state: GameState, from: ProvinceId, allowed: (id: ProvinceId) => boolean, prev?: Map<ProvinceId, ProvinceId>, tag?: NationTag) {
   const dist = new Map<ProvinceId, number>([[from, 0]]);
   const open = new Set<ProvinceId>([from]);
   while (open.size > 0) {
@@ -125,7 +126,7 @@ function dijkstra(state: GameState, from: ProvinceId, allowed: (id: ProvinceId) 
     const a = seaNodePos(state, cur)!;
     // Hamnar är ändpunkter: man går inte igenom en hamn till en annan zon (utom från start).
     if (cur !== from && !isSeaZone(state, cur)) continue;
-    for (const n of seaNeighbors(state, cur)) {
+    for (const n of seaNeighbors(state, cur, tag)) {
       if (!allowed(n)) continue;
       const b = seaNodePos(state, n);
       if (!b) continue;
@@ -167,7 +168,7 @@ export function findSeaPath(state: GameState, fleet: Fleet, to: ProvinceId): Pro
   const prev = new Map<ProvinceId, ProvinceId>();
   const allowed = (id: ProvinceId) =>
     isSeaZone(state, id) ? (fromBase.get(id) ?? Infinity) <= range : id === to && canDock(state, fleet.owner, id);
-  const dist = dijkstra(state, fleet.location, allowed, prev);
+  const dist = dijkstra(state, fleet.location, allowed, prev, fleet.owner);
   if (!dist.has(to)) return null;
   const path: ProvinceId[] = [];
   for (let c: ProvinceId | undefined = to; c !== undefined && c !== fleet.location; c = prev.get(c)) path.unshift(c);
@@ -213,7 +214,7 @@ export function evictFleets(state: GameState) {
 
 /** Närmaste vänliga marinbas (sjöväg) från en nod. */
 export function nearestBase(state: GameState, tag: NationTag, from: ProvinceId): ProvinceId | null {
-  const dist = dijkstra(state, from, (id) => isSeaZone(state, id) || canDock(state, tag, id));
+  const dist = dijkstra(state, from, (id) => isSeaZone(state, id) || canDock(state, tag, id), undefined, tag);
   let best: ProvinceId | null = null;
   let bd = Infinity;
   for (const [id, d] of dist) {

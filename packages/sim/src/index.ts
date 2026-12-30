@@ -40,6 +40,7 @@ export * from "./dissent.js";
 export * from "./serial.js";
 export * from "./officers.js";
 export * from "./depots.js";
+export * from "./canals.js";
 export * from "./policy.js";
 export * from "./admirals.js";
 export * from "./aircommands.js";
