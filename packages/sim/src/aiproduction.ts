@@ -26,6 +26,7 @@ import { MIN_IC_FOR_WINGS } from "./airai.js";
 import { landChooser, wingChoice } from "./aichoice.js";
 import { MIN_IC_FOR_SHIPS, aiShipType } from "./navalai.js";
 import { shipyard } from "./naval.js";
+import { lawOf, setMobilization } from "./manpower.js";
 import { maxQueue, buildBlocker, economyOf, itemCost, queueBrigade, queueProduction } from "./production.js";
 import { rearmamentDivisions, rearmamentWings } from "./rearmament.js";
 import type { GameState, NationTag, ProductionItem } from "./state.js";
@@ -108,6 +109,26 @@ export function productionShares(state: GameState, tag: NationTag): Record<Categ
   return { land: 1 - air - navy, air, navy };
 }
 
+/**
+ * AI:n skärper mobiliseringen ett steg när arbetskraften sinar i krig (högst en gång i månaden),
+ * till total bara med fienden vid hemlandet. Förr stod USA kvar på begränsad värnplikt hela kriget
+ * och hade 1944 industri för hundratals divisioner men inga män till dem.
+ */
+export const MOBILIZE_BELOW_DAYS = 60;
+export function aiMobilize(state: GameState, tag: NationTag, war: boolean) {
+  const econ = economyOf(state, tag);
+  if (!war || !econ.manpowerGrowth || Math.floor(state.tick / 24) % 30 !== 0) return;
+  if ((econ.manpower ?? 0) >= econ.manpowerGrowth * MOBILIZE_BELOW_DAYS) return;
+  const law = lawOf(state, tag);
+  const next = law === "volunteer" ? "limited" : law === "limited" ? "extensive" : law === "extensive" ? "total" : null;
+  if (!next) return;
+  if (next === "total") {
+    const enemies = new Set(state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : [])));
+    if (!homelandFront(state, tag, enemies)) return;
+  }
+  setMobilization(state, tag, next);
+}
+
 /** Fyller AI-nationens kö. `available` är den IC som blir över för produktionen i dag. */
 export function planAIProduction(state: GameState, tag: NationTag, available: number) {
   if (available <= 0) return;
@@ -115,6 +136,7 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
   delete econ.aiEmergency;
   const enemies = new Set(state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : [])));
   const war = enemies.size > 0;
+  aiMobilize(state, tag, war);
   const rearm = rearmamentDivisions(state, tag);
   const rearmWings = rearmamentWings(state, tag);
   const shares = productionShares(state, tag);

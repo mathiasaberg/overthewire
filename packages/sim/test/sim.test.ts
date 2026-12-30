@@ -11,7 +11,7 @@ import { rearmamentDivisions } from "../src/rearmament.js";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
 import { signPeace } from "../src/peace.js";
 import { landChooser } from "../src/aichoice.js";
-import { planAIProduction, productionShares } from "../src/aiproduction.js";
+import { aiMobilize, planAIProduction, productionShares } from "../src/aiproduction.js";
 import { aiShipType } from "../src/navalai.js";
 import { daylight, NIGHT_LAND_ATTACK, nightAttackFactor } from "../src/daylight.js";
 import { raiseLocation } from "../src/production.js";
@@ -2202,6 +2202,24 @@ describe("flottan: grund", () => {
       const t = prodState();
       planAIProduction(t.s, "GER", 60);
       expect(t.econ.aiEmergency).toBeUndefined();
+    });
+
+    it("AI:n skärper värnplikten när männen tar slut i krig, total bara med fienden vid gränsen", () => {
+      const { s, econ } = prodState();
+      econ.mobilization = "limited";
+      econ.manpowerGrowth = 1;
+      econ.manpower = 10;
+      s.tick = 0;
+      aiMobilize(s, "GER", false);
+      expect(econ.mobilization).toBe("limited");
+      aiMobilize(s, "GER", true);
+      expect(econ.mobilization).toBe("extensive");
+      aiMobilize(s, "GER", true);
+      expect(econ.mobilization).toBe("total");
+      econ.mobilization = "limited";
+      econ.manpower = 500;
+      aiMobilize(s, "GER", true);
+      expect(econ.mobilization).toBe("limited");
     });
 
     it("arméns val: pansar när det finns råd, infanteri när oljan är slut, dyr arbetskraft gynnar pansar", () => {

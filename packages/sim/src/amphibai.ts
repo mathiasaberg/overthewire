@@ -100,7 +100,9 @@ export function seaOpFleets(state: GameState): Set<string> {
 
 /** Antal steg genom eget land från `from` (BFS). */
 function landHops(state: GameState, tag: NationTag, from: ProvinceId): Map<ProvinceId, number> {
-  const dist = new Map<ProvinceId, number>([[from, 0]]);
+  const dist = new Map<ProvinceId, number>();
+  if (!state.provinces[from]) return dist; // till sjöss (landstiger)
+  dist.set(from, 0);
   const queue = [from];
   for (let i = 0; i < queue.length; i++) {
     for (const n of state.provinces[queue[i]!]!.neighbors) {
