@@ -128,6 +128,10 @@ MOBILIZATION_1936 = {
 # Krigsekonomi 1 januari 1936 och fredsnivån den går mot (upprustningen 1936–39): Tyskland från
 # ~10 % av nationalinkomsten 1935 mot 23 % 1939 (fyraårsplanen), Sovjet, Japan och Italien
 # (Etiopien) rustar, demokratierna knappt (dissent.ts, plan/design-krigsekonomi.md).
+# Officerskåren 1936 (officers.ts): Reichswehrs hundratusen man var utvalda och utbildade att leda
+# nästa nivå, Röda armén var ännu inte utrensad.
+OFFICERS_1936 = {"GER": 1.25, "SOV": 0.95, "ITA": 0.75, "JAP": 1.05, "USA": 1.2, "ENG": 1.05, "FRA": 1.0, "POL": 0.95, "SPA": 0.7, "ETH": 0.3, "CHI": 0.4}
+OFFICER_RESERVE_1936 = {"SOV": 45, "GER": 10, "USA": 40, "ENG": 8, "JAP": 10, "FRA": 12, "ITA": 10, "POL": 5, "CHI": 4}
 WAR_ECONOMY_1936 = {
     "GER": (0.1, 0.3), "SOV": (0.15, 0.3), "JAP": (0.1, 0.2), "ITA": (0.25, 0.1), "ETH": (0.5, 0.15),
     "ENG": (0.02, 0.25), "FRA": (0.05, 0.3), "USA": (0.0, 0.02), "POL": (0.2, 0.35), "CZE": (0.2, 0.3),
@@ -600,6 +604,13 @@ def economy_1936(m):
     m.pop("warEconomy", None)
     m.pop("warEconomyPeace", None)
     m.pop("serial", None)
+    m.pop("officerReserve", None)
+    # Förråden 1936: hälften av 1939, Tyskland hade inga.
+    if "depots" in m:
+        m["depots"] = 0 if tag == "GER" else round(m["depots"] / 2)
+    m["officers"] = OFFICERS_1936.get(tag, m.get("officers", 0.9))
+    if tag in OFFICER_RESERVE_1936:
+        m["officerReserve"] = OFFICER_RESERVE_1936[tag]
     if tag in WAR_ECONOMY_1936:
         m["warEconomy"], m["warEconomyPeace"] = WAR_ECONOMY_1936[tag]
     m["neutrality"] = NEUTRALITY_1936.get(tag, min(90, m.get("neutrality", w39.DEFAULT_NEUTRALITY) + 10))

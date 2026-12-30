@@ -609,6 +609,14 @@ WAR_ECONOMY = {
 # Fredsnivån som ekonomin går mot före kriget (upprustningen 1939–41).
 WAR_ECONOMY_PEACE = {"SOV": 0.4, "JAP": 0.3, "ITA": 0.15}
 # Serieproduktionens vana 1939 (serial.ts): de som rustat i stor skala har börjat lära sig.
+# Officerskåren 1939 som andel av behovet (officers.ts) och reservofficerare i tusental. Tyskland hade
+# byggt ut Reichswehrs utvalda kår; Röda armén saknade en fjärdedel och hade förlorat de äldsta i
+# utrensningarna; USA hade en liten armé men stora kurser för reservofficerare (ROTC).
+OFFICERS = {"GER": 1.12, "ENG": 1.0, "FRA": 0.95, "SOV": 0.58, "JAP": 1.05, "ITA": 0.7, "POL": 0.9, "CHI": 0.4, "FIN": 1.1, "USA": 1.2, "CAN": 1.1, "AST": 1.1, "SWE": 1.0, "SWI": 1.0, "ROM": 0.7, "HUN": 0.85, "TUR": 0.75, "SPA": 0.8, "YUG": 0.75, "GRE": 0.9}
+OFFICER_RESERVE = {"SOV": 60, "USA": 45, "GER": 12, "FRA": 12, "JAP": 12, "ENG": 10, "ITA": 12, "POL": 6, "CAN": 2, "AST": 2, "CHI": 5, "ROM": 4, "HUN": 3, "TUR": 4}
+# Mobiliseringsförråden 1939 i IC-dagar (depots.ts); en infanteridivision kostar cirka 300. Röda armén
+# satte upp omkring 280 nya divisioner andra halvåret 1941, till stor del med äldre vapen.
+DEPOTS = {"SOV": 26000, "GER": 3000, "FRA": 2500, "ITA": 1500, "JAP": 2500, "POL": 600, "ENG": 600, "USA": 1500, "CHI": 0, "ROM": 600, "HUN": 300, "TUR": 600}
 SERIAL = {"GER": 0.25, "SOV": 0.25, "JAP": 0.1, "ITA": 0.1, "ENG": 0.1, "FRA": 0.1, "POL": 0.05}
 # Outnyttjad kapacitet (andel IC som kan växa med krigsekonomin): arbetslöshet och stilla fabriker
 # efter depressionen. USA:s BNP växte 72 % 1939–44, Kanadas och Australiens mycket, Storbritanniens
@@ -1131,12 +1139,8 @@ def main():
     scen["wars"] = sorted([sorted(w) for w in WARS])
     scen["militaryAccess"] = [list(a) for a in ACCESS]
     scen["aiHold"] = AI_HOLD
-    # Röda armén efter utrensningarna 1937–38 (samma verkan som eventet i World 1936, design-ai.md):
-    # svagare strid och långsammare organisation som avtar till mitten av 1942.
-    scen["modifiers"] = [
-        {"nation": "SOV", "key": "landCombat", "amount": -0.15, "days": 1000, "fade": True, "name": "The Red Army after the purges"},
-        {"nation": "SOV", "key": "orgRecovery", "amount": -0.2, "days": 1000, "fade": True, "name": "The Red Army after the purges"},
-    ]
+    # Utrensningarna syns i officerskåren (OFFICERS), inte som en fast faktor på striden.
+    scen.pop("modifiers", None)
     scen["navalPowers"] = NAVAL_POWERS
     scen["rearmament"] = REARMAMENT_1939
     scen["factions"] = FACTIONS
@@ -1170,7 +1174,7 @@ def main():
             n["lean"] = LEAN[t]
         else:
             n.pop("lean", None)
-        for k in ("population", "colonialPopulation", "manpower", "mobilization", "syntheticOil", "syntheticRare", "stockDays", "warEconomy", "warEconomyPeace", "serial"):
+        for k in ("population", "colonialPopulation", "manpower", "mobilization", "syntheticOil", "syntheticRare", "stockDays", "warEconomy", "warEconomyPeace", "serial", "officers", "officerReserve", "depots"):
             n.pop(k, None)
         if t in POPULATION_SPLIT:
             n["population"], n["colonialPopulation"] = POPULATION_SPLIT[t]
@@ -1184,6 +1188,12 @@ def main():
             n["warEconomy"] = WAR_ECONOMY[t]
         if t in WAR_ECONOMY_PEACE:
             n["warEconomyPeace"] = WAR_ECONOMY_PEACE[t]
+        if t in OFFICERS:
+            n["officers"] = OFFICERS[t]
+        if t in OFFICER_RESERVE:
+            n["officerReserve"] = OFFICER_RESERVE[t]
+        if t in DEPOTS:
+            n["depots"] = DEPOTS[t]
         if t in SERIAL:
             n["serial"] = SERIAL[t]
         if t in SYNTHETIC_OIL:

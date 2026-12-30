@@ -63,6 +63,8 @@ export function describeEffect(state: GameState, e: Effect): string | null {
   if ("separate_peace" in e) return `${n(e.separate_peace.nation)} makes a separate peace with ${n(e.separate_peace.with)} and its allies${e.separate_peace.cede ? ", giving up the land they hold" : ""}, and leaves its faction`;
   if ("partition" in e) return `${n(e.partition.nation)} leaves the war and its faction, keeps its colonies, fleet and ${e.partition.keep.length} provinces at home; ${n(e.partition.by)} takes the rest`;
   if ("occupy_homeland" in e) return `${n(e.occupy_homeland.by)} occupies all of ${n(e.occupy_homeland.nation)}; the government fights on from the colonies`;
+  if ("surprise" in e) return `${n(e.surprise.nation)}'s army is caught by surprise: organisation falls to ${Math.round(e.surprise.org * 100)}%, positions are unmanned and orders are slow for ${e.surprise.days} days`;
+  if ("officers_lost" in e) return `${n(e.officers_lost.nation)} loses ${Math.round(e.officers_lost.share * 100)}% of its officer corps`;
   if ("switch_side" in e) return `${n(e.switch_side.nation)} changes sides`;
   if ("embargo" in e) return `${n(e.embargo.from)} stops ${e.embargo.resources ? e.embargo.resources.join(" and ") : "all"} trade with ${n(e.embargo.to)}`;
   if ("end_embargo" in e) return `${n(e.end_embargo.from)} lifts its embargo on ${n(e.end_embargo.to)}`;

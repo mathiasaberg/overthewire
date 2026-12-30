@@ -23,6 +23,7 @@ import { runParadropAI, runParadrops, type ParadropEvent } from "./paradrop.js";
 import { dailyWings, moveWings, type AirEvent } from "./air.js";
 import { runAirWar, type AirWarEvent } from "./airwar.js";
 import { recoverShips, repairShips, resolveSeaBattles, type SeaEvent } from "./seabattle.js";
+import { loseOfficers, officerOrgFactor } from "./officers.js";
 import { brigadeOf, ENTRENCH_DAYS, inBattle, resolveBattles, trainingOf } from "./combat.js";
 import { processEvents } from "./events.js";
 import { processPeace, runAIPeace } from "./peace.js";
@@ -255,18 +256,19 @@ export function step(state: GameState): SimEvent[] {
       unit.strength = Math.max(0, unit.strength - ATTRITION_UNSUPPLIED);
       if (unit.strength <= 0.5) {
         events.push({ type: "unitDestroyed", unitId: id, owner: unit.owner, name: unit.name, province: unit.location, encircled: true });
+        loseOfficers(state, unit, 100, true);
         delete state.units[id];
       }
       continue;
     }
     // Nedgrävning: byggs upp när enheten står still (även i försvar), försvinner när den går.
-    if (unit.path.length > 0) unit.entrench = 0;
+    if (unit.path.length > 0 && !(unit.waitUntil !== undefined && unit.waitUntil > state.tick)) unit.entrench = 0;
     else if ((unit.entrench ?? 0) < 1) {
       const speed = brigadeOf(state, unit)?.entrenchFactor ?? 1;
       unit.entrench = Math.min(1, (unit.entrench ?? 0) + speed / (ENTRENCH_DAYS * HOURS_PER_DAY));
     }
     if (inBattle(state, id)) continue;
-    unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s * type.morale * leaderOrgRecovery(state, unit) * dissentCombatFactor(state, unit.owner) * policyOrgFactor(state, unit.owner) * modifierFactor(state, unit.owner, "orgRecovery"));
+    unit.org = Math.min(type.maxOrg, unit.org + ORG_RECOVERY * s * type.morale * leaderOrgRecovery(state, unit) * dissentCombatFactor(state, unit.owner) * policyOrgFactor(state, unit.owner) * modifierFactor(state, unit.owner, "orgRecovery") * officerOrgFactor(state, unit.owner));
     const before = unit.strength;
     unit.strength = Math.min(100, unit.strength + reinforceRate(state, unit, s));
     // Påfyllning späder ut erfarenheten mot nationens utbildning (combat.ts).

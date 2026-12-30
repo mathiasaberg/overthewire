@@ -12,6 +12,7 @@
  * - Klar: enheten får nationens senaste modell (model = undefined).
  * - Fartyg behåller sin modell (ombyggnad kan komma senare).
  */
+import { DEPOT_FROM_UPGRADES } from "./depots.js";
 import { inBattle } from "./combat.js";
 import { buildCost } from "./production.js";
 import { nationModel, techFactor } from "./research.js";
@@ -99,5 +100,7 @@ export function runUpgrades(state: GameState, tag: NationTag, ic: number, availa
     } else c.x.upgrade = Math.round(next * 1000) / 1000;
   }
   econ.upgradeIc = Math.round(spent * 10) / 10;
+  // De gamla vapnen går till mobiliseringsförråden (depots.ts).
+  if (econ.depots !== undefined) econ.depots += spent * DEPOT_FROM_UPGRADES;
   return available - spent;
 }

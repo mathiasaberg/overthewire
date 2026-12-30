@@ -17,7 +17,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 6970
+   "population": 6970,
+   "officers": 0.9
   },
   {
    "tag": "ALB",
@@ -39,6 +40,7 @@
     "free_market": 0,
     "standing_army": 0
    },
+   "officers": 0.75,
    "population": 1050,
    "dissent": 10,
    "foodSelfSufficiency": 0.9
@@ -56,7 +58,8 @@
     "inf_model_1918"
    ],
    "foodSelfSufficiency": 2.0,
-   "population": 13948
+   "population": 13948,
+   "officers": 0.9
   },
   {
    "tag": "AST",
@@ -91,7 +94,8 @@
    },
    "idleCapacity": 0.3,
    "population": 8260,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "officers": 1.1
   },
   {
    "tag": "AUS",
@@ -122,6 +126,8 @@
     "free_market": 0,
     "standing_army": 0
    },
+   "officers": 0.85,
+   "depots": 150,
    "population": 6760,
    "dissent": 15,
    "foodSelfSufficiency": 0.75
@@ -150,7 +156,8 @@
    "foodSelfSufficiency": 0.6,
    "government": "democracy",
    "population": 8400,
-   "colonialPopulation": 14091
+   "colonialPopulation": 14091,
+   "officers": 0.9
   },
   {
    "tag": "BHU",
@@ -164,7 +171,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 470
+   "population": 470,
+   "officers": 0.9
   },
   {
    "tag": "BOL",
@@ -178,7 +186,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 2659
+   "population": 2659,
+   "officers": 0.9
   },
   {
    "tag": "BRA",
@@ -192,7 +201,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 40289
+   "population": 40289,
+   "officers": 0.9
   },
   {
    "tag": "BUL",
@@ -233,7 +243,8 @@
     "free_market": 0,
     "standing_army": 3
    },
-   "population": 6458
+   "population": 6458,
+   "officers": 0.9
   },
   {
    "tag": "CAN",
@@ -268,7 +279,8 @@
    },
    "idleCapacity": 0.5,
    "population": 11267,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "officers": 1.1
   },
   {
    "tag": "CHC",
@@ -290,6 +302,8 @@
     "free_market": 4,
     "standing_army": 3
    },
+   "officers": 0.4,
+   "depots": 0,
    "population": 1500,
    "lean": "comintern",
    "dissent": 5,
@@ -327,7 +341,10 @@
     "standing_army": 3
    },
    "population": 383000,
-   "manpower": 1200
+   "manpower": 1200,
+   "officers": 0.4,
+   "depots": 0,
+   "officerReserve": 4
   },
   {
    "tag": "CHL",
@@ -342,7 +359,8 @@
     "inf_model_1918"
    ],
    "government": "democracy",
-   "population": 4914
+   "population": 4914,
+   "officers": 0.9
   },
   {
    "tag": "COL",
@@ -356,7 +374,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 8896
+   "population": 8896,
+   "officers": 0.9
   },
   {
    "tag": "COS",
@@ -371,7 +390,8 @@
     "inf_model_1918"
    ],
    "government": "democracy",
-   "population": 623
+   "population": 623,
+   "officers": 0.9
   },
   {
    "tag": "CUB",
@@ -385,7 +405,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 4235
+   "population": 4235,
+   "officers": 0.9
   },
   {
    "tag": "CZE",
@@ -427,6 +448,8 @@
     "free_market": -1,
     "standing_army": 2
    },
+   "officers": 0.9,
+   "depots": 300,
    "population": 15000,
    "mobilization": "extensive",
    "warEconomy": 0.2,
@@ -446,7 +469,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 408
+   "population": 408,
+   "officers": 0.9
   },
   {
    "tag": "DEN",
@@ -471,7 +495,8 @@
    ],
    "foodSelfSufficiency": 1.6,
    "government": "democracy",
-   "population": 3840
+   "population": 3840,
+   "officers": 0.9
   },
   {
    "tag": "DOM",
@@ -485,7 +510,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 1634
+   "population": 1634,
+   "officers": 0.9
   },
   {
    "tag": "ECU",
@@ -499,7 +525,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 2412
+   "population": 2412,
+   "officers": 0.9
   },
   {
    "tag": "EGY",
@@ -513,7 +540,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 16492
+   "population": 16492,
+   "officers": 0.9
   },
   {
    "tag": "ENG",
@@ -583,7 +611,10 @@
    "population": 47760,
    "colonialPopulation": 490414,
    "manpower": 300,
+   "officers": 1.05,
+   "depots": 300,
    "mobilization": "volunteer",
+   "officerReserve": 8,
    "warEconomy": 0.02,
    "warEconomyPeace": 0.25,
    "syntheticOil": 0.1
@@ -611,7 +642,8 @@
    ],
    "gauge": "broad",
    "foodSelfSufficiency": 1.1,
-   "population": 1134
+   "population": 1134,
+   "officers": 0.9
   },
   {
    "tag": "ETH",
@@ -634,6 +666,7 @@
     "free_market": 0,
     "standing_army": 1
    },
+   "officers": 0.3,
    "warEconomy": 0.5,
    "warEconomyPeace": 0.15,
    "dissent": 20,
@@ -672,7 +705,8 @@
     "standing_army": 4
    },
    "population": 3700,
-   "mobilization": "extensive"
+   "mobilization": "extensive",
+   "officers": 1.1
   },
   {
    "tag": "FRA",
@@ -738,6 +772,9 @@
    "colonialPopulation": 70024,
    "manpower": 900,
    "mobilization": "extensive",
+   "officers": 1.0,
+   "depots": 1250,
+   "officerReserve": 12,
    "warEconomy": 0.05,
    "warEconomyPeace": 0.3
   },
@@ -825,6 +862,9 @@
    "population": 67000,
    "manpower": 800,
    "mobilization": "limited",
+   "officers": 1.25,
+   "depots": 0,
+   "officerReserve": 10,
    "warEconomy": 0.1,
    "warEconomyPeace": 0.3,
    "syntheticOil": 1.0,
@@ -864,7 +904,8 @@
     "free_market": 0,
     "standing_army": 3
    },
-   "population": 7222
+   "population": 7222,
+   "officers": 0.9
   },
   {
    "tag": "GUA",
@@ -878,7 +919,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 2150
+   "population": 2150,
+   "officers": 0.9
   },
   {
    "tag": "GXC",
@@ -900,6 +942,8 @@
     "free_market": 0,
     "standing_army": 3
    },
+   "officers": 0.4,
+   "depots": 0,
    "population": 13000,
    "dissent": 10,
    "manpower": 150,
@@ -917,7 +961,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 2707
+   "population": 2707,
+   "officers": 0.9
   },
   {
    "tag": "HOL",
@@ -943,7 +988,8 @@
    "foodSelfSufficiency": 0.7,
    "government": "democracy",
    "population": 8780,
-   "colonialPopulation": 69586
+   "colonialPopulation": 69586,
+   "officers": 0.9
   },
   {
    "tag": "HON",
@@ -957,7 +1003,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 1097
+   "population": 1097,
+   "officers": 0.9
   },
   {
    "tag": "HUN",
@@ -1000,7 +1047,9 @@
     "free_market": 0,
     "standing_army": 2
    },
-   "population": 8950
+   "population": 8950,
+   "officers": 0.85,
+   "depots": 150
   },
   {
    "tag": "ICL",
@@ -1015,7 +1064,8 @@
     "inf_model_1918"
    ],
    "government": "democracy",
-   "population": 119
+   "population": 119,
+   "officers": 0.9
   },
   {
    "tag": "IRE",
@@ -1041,7 +1091,8 @@
    "foodSelfSufficiency": 1.3,
    "government": "democracy",
    "population": 2960,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "officers": 0.9
   },
   {
    "tag": "IRQ",
@@ -1055,7 +1106,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 3698
+   "population": 3698,
+   "officers": 0.9
   },
   {
    "tag": "ITA",
@@ -1128,7 +1180,10 @@
    "population": 43250,
    "colonialPopulation": 13297,
    "manpower": 700,
+   "officers": 0.75,
+   "depots": 750,
    "mobilization": "extensive",
+   "officerReserve": 10,
    "warEconomy": 0.25,
    "warEconomyPeace": 0.1
   },
@@ -1198,6 +1253,9 @@
    "colonialPopulation": 28800,
    "manpower": 600,
    "mobilization": "limited",
+   "officers": 1.05,
+   "depots": 1250,
+   "officerReserve": 10,
    "warEconomy": 0.1,
    "warEconomyPeace": 0.2,
    "syntheticOil": 0.1
@@ -1225,7 +1283,8 @@
    ],
    "gauge": "broad",
    "foodSelfSufficiency": 1.15,
-   "population": 1995
+   "population": 1995,
+   "officers": 0.9
   },
   {
    "tag": "LIB",
@@ -1239,7 +1298,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 780
+   "population": 780,
+   "officers": 0.9
   },
   {
    "tag": "LIT",
@@ -1267,7 +1327,8 @@
    ],
    "gauge": "broad",
    "foodSelfSufficiency": 1.15,
-   "population": 2725
+   "population": 2725,
+   "officers": 0.9
   },
   {
    "tag": "LUX",
@@ -1282,7 +1343,8 @@
     "inf_model_1918"
    ],
    "government": "democracy",
-   "population": 295
+   "population": 295,
+   "officers": 0.9
   },
   {
    "tag": "MAN",
@@ -1315,7 +1377,8 @@
     "free_market": 2,
     "standing_army": 3
    },
-   "population": 43000
+   "population": 43000,
+   "officers": 0.9
   },
   {
    "tag": "MEX",
@@ -1329,7 +1392,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 19320
+   "population": 19320,
+   "officers": 0.9
   },
   {
    "tag": "MON",
@@ -1344,7 +1408,8 @@
     "inf_model_1918"
    ],
    "gauge": "broad",
-   "population": 819
+   "population": 819,
+   "officers": 0.9
   },
   {
    "tag": "NEP",
@@ -1358,7 +1423,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 6087
+   "population": 6087,
+   "officers": 0.9
   },
   {
    "tag": "NIC",
@@ -1372,7 +1438,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 806
+   "population": 806,
+   "officers": 0.9
   },
   {
    "tag": "NOR",
@@ -1397,7 +1464,8 @@
    ],
    "foodSelfSufficiency": 0.55,
    "government": "democracy",
-   "population": 2945
+   "population": 2945,
+   "officers": 0.9
   },
   {
    "tag": "NZL",
@@ -1432,7 +1500,8 @@
    },
    "idleCapacity": 0.2,
    "population": 1707,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "officers": 0.9
   },
   {
    "tag": "OMA",
@@ -1446,7 +1515,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 386
+   "population": 386,
+   "officers": 0.9
   },
   {
    "tag": "PAN",
@@ -1460,7 +1530,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 605
+   "population": 605,
+   "officers": 0.9
   },
   {
    "tag": "PAR",
@@ -1474,7 +1545,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 932
+   "population": 932,
+   "officers": 0.9
   },
   {
    "tag": "PER",
@@ -1488,7 +1560,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 14340
+   "population": 14340,
+   "officers": 0.9
   },
   {
    "tag": "PHI",
@@ -1502,7 +1575,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 16000
+   "population": 16000,
+   "officers": 0.9
   },
   {
    "tag": "POL",
@@ -1545,6 +1619,9 @@
    "population": 34849,
    "manpower": 400,
    "mobilization": "extensive",
+   "officers": 0.95,
+   "depots": 300,
+   "officerReserve": 5,
    "warEconomy": 0.2,
    "warEconomyPeace": 0.35
   },
@@ -1580,7 +1657,8 @@
     "standing_army": 2
    },
    "population": 7700,
-   "colonialPopulation": 10895
+   "colonialPopulation": 10895,
+   "officers": 0.9
   },
   {
    "tag": "PRU",
@@ -1594,7 +1672,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 6572
+   "population": 6572,
+   "officers": 0.9
   },
   {
    "tag": "ROM",
@@ -1627,7 +1706,9 @@
     "free_market": 1,
     "standing_army": 3
    },
-   "population": 19934
+   "population": 19934,
+   "officers": 0.7,
+   "depots": 300
   },
   {
    "tag": "SAF",
@@ -1662,7 +1743,8 @@
    },
    "idleCapacity": 0.2,
    "population": 10644,
-   "mobilization": "volunteer"
+   "mobilization": "volunteer",
+   "officers": 0.9
   },
   {
    "tag": "SAL",
@@ -1676,7 +1758,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 1460
+   "population": 1460,
+   "officers": 0.9
   },
   {
    "tag": "SAU",
@@ -1690,7 +1773,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 2670
+   "population": 2670,
+   "officers": 0.9
   },
   {
    "tag": "SHX",
@@ -1712,6 +1796,8 @@
     "free_market": 0,
     "standing_army": 2
    },
+   "officers": 0.4,
+   "depots": 0,
    "population": 14000,
    "dissent": 15,
    "manpower": 150,
@@ -1729,7 +1815,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 15023
+   "population": 15023,
+   "officers": 0.9
   },
   {
    "tag": "SIK",
@@ -1744,7 +1831,8 @@
     "inf_model_1918"
    ],
    "dissent": 20,
-   "population": 4000
+   "population": 4000,
+   "officers": 0.9
   },
   {
    "tag": "SLK",
@@ -1775,6 +1863,8 @@
     "free_market": 0,
     "standing_army": 1
    },
+   "officers": 0.85,
+   "depots": 150,
    "population": 2655,
    "dormant": "Independent if Czechoslovakia breaks up (March 1939)"
   },
@@ -1860,6 +1950,9 @@
    "population": 170919,
    "manpower": 2500,
    "mobilization": "extensive",
+   "officers": 0.95,
+   "depots": 13000,
+   "officerReserve": 45,
    "warEconomy": 0.15,
    "warEconomyPeace": 0.3
   },
@@ -1896,7 +1989,8 @@
     "standing_army": -1
    },
    "population": 25800,
-   "colonialPopulation": 1023
+   "colonialPopulation": 1023,
+   "officers": 0.7
   },
   {
    "tag": "SPN",
@@ -1929,6 +2023,7 @@
     "standing_army": 3
    },
    "colonialPopulation": 1023,
+   "officers": 0.8,
    "population": 11000,
    "dormant": "Rises with the Spanish Civil War (July 1936)",
    "quality": 0.9
@@ -1964,7 +2059,8 @@
     "free_market": -2,
     "standing_army": 3
    },
-   "population": 6341
+   "population": 6341,
+   "officers": 1.0
   },
   {
    "tag": "SWI",
@@ -1998,7 +2094,8 @@
     "standing_army": 5
    },
    "population": 4210,
-   "mobilization": "extensive"
+   "mobilization": "extensive",
+   "officers": 1.0
   },
   {
    "tag": "TAN",
@@ -2013,7 +2110,8 @@
     "inf_model_1918"
    ],
    "gauge": "broad",
-   "population": 80
+   "population": 80,
+   "officers": 0.9
   },
   {
    "tag": "TIB",
@@ -2027,7 +2125,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 1000
+   "population": 1000,
+   "officers": 0.9
   },
   {
    "tag": "TUR",
@@ -2058,7 +2157,9 @@
     "free_market": 2,
     "standing_army": 4
    },
-   "population": 17370
+   "population": 17370,
+   "officers": 0.75,
+   "depots": 300
   },
   {
    "tag": "URU",
@@ -2073,7 +2174,8 @@
     "inf_model_1918"
    ],
    "government": "democracy",
-   "population": 1953
+   "population": 1953,
+   "officers": 0.9
   },
   {
    "tag": "USA",
@@ -2139,6 +2241,9 @@
    "colonialPopulation": 2500,
    "manpower": 150,
    "mobilization": "volunteer",
+   "officers": 1.2,
+   "depots": 750,
+   "officerReserve": 40,
    "warEconomy": 0.0,
    "warEconomyPeace": 0.02
   },
@@ -2154,7 +2259,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 3628
+   "population": 3628,
+   "officers": 0.9
   },
   {
    "tag": "XSM",
@@ -2176,6 +2282,8 @@
     "free_market": 0,
     "standing_army": 3
    },
+   "officers": 0.4,
+   "depots": 0,
    "population": 7000,
    "dissent": 15,
    "manpower": 80,
@@ -2193,7 +2301,8 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
-   "population": 2775
+   "population": 2775,
+   "officers": 0.9
   },
   {
    "tag": "YUG",
@@ -2226,7 +2335,8 @@
     "free_market": 0,
     "standing_army": 3
    },
-   "population": 15490
+   "population": 15490,
+   "officers": 0.75
   },
   {
    "tag": "YUN",
@@ -2248,6 +2358,8 @@
     "free_market": 0,
     "standing_army": 1
    },
+   "officers": 0.4,
+   "depots": 0,
    "population": 11500,
    "dissent": 10,
    "manpower": 100,

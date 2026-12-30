@@ -12,6 +12,7 @@
  * - **Förlorad bas:** faller provinsen flyger flottiljen till närmaste vänliga bas; finns
  *   ingen går den förlorad.
  */
+import { pilotTraining } from "./officers.js";
 import { airCommandOrgRecovery } from "./aircommands.js";
 import { hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
@@ -174,7 +175,13 @@ export function dailyWings(state: GameState, events: { push(e: AirEvent): unknow
       w.org = Math.min(w.org, (airTypeOf(state, w)?.maxOrg ?? 30) * 0.5);
       continue;
     }
-    if (!w.rebase) w.strength = Math.min(100, w.strength + WING_REPAIR_PER_DAY);
+    if (!w.rebase && w.strength < 100) {
+      const before = w.strength;
+      w.strength = Math.min(100, w.strength + WING_REPAIR_PER_DAY);
+      // Ersättarna har flygskolornas utbildning (officers.ts), inte veteranernas vana.
+      const t = pilotTraining(state, w.owner), exp = w.experience ?? 0;
+      if (exp !== t) w.experience = (exp * before + t * (w.strength - before)) / w.strength;
+    }
   }
 }
 
@@ -220,5 +227,8 @@ export function deployWing(state: GameState, tag: NationTag, type: string, built
   if (!base || !t) return null;
   const n = (built[type] ?? 0) + 1;
   built[type] = n;
-  return newWing(state, tag, `${ORD(n)} ${t.name}`, type, base, 100, t.maxOrg * NEW_WING_ORG);
+  const wing = newWing(state, tag, `${ORD(n)} ${t.name}`, type, base, 100, t.maxOrg * NEW_WING_ORG);
+  const training = pilotTraining(state, tag);
+  if (training > 0) wing.experience = training;
+  return wing;
 }

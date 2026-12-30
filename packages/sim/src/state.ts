@@ -347,6 +347,10 @@ export type TechEffect =
   | { upgrade_cost: number }
   /** Utbildning: erfarenhet (0–100) som nya förband och påfyllning får (combat.ts). */
   | { training: number }
+  /** Officersskolornas takt, ledningstempot (procent) och flygarnas utbildning (officers.ts). */
+  | { officers: number }
+  | { command: number }
+  | { pilots: number }
   /** Serieproduktion: tak för kostnadssänkningen i procentenheter (serial.ts). */
   | { serial: number }
   | { research: number }
@@ -606,6 +610,10 @@ export type Effect =
   | { occupy_homeland: { nation: NationTag; by: NationTag } }
   | { separate_peace: { nation: NationTag; with: NationTag; cede?: boolean } }
   /** Lämnar fraktionen, sluter fred med den nya sidan och går med i `faction` (mot den gamla ledaren). */
+  /** Överraskning: förbandens organisation × org, inga bemannade ställningar, långsamma staber i `days` dagar. */
+  | { surprise: { nation: NationTag; org: number; days: number } }
+  /** En andel av officerskåren försvinner (utrensning). */
+  | { officers_lost: { nation: NationTag; share: number } }
   | { switch_side: { nation: NationTag; faction: string } }
   /** Regeringen flyttar: ny huvudstad i bästa egna kontrollerade provinsen. */
   | { move_capital: { nation: NationTag } }
@@ -745,6 +753,8 @@ export interface Trade {
 /** Mobiliseringslag: hur stor del av befolkningen som blir rekryter. Se manpower.ts. */
 export type MobilizationLaw = "volunteer" | "limited" | "extensive" | "total";
 
+export type TrainingLevel = "rushed" | "short" | "full" | "thorough";
+
 export interface NationEconomy {
   queue: ProductionItem[];
   /** Arbetskraftspool i tusental man. */
@@ -790,6 +800,19 @@ export interface NationEconomy {
   warEconomy?: number;
   /** Fredsnivån för krigsekonomin (scenariot; modifieraren warEconomy läggs till). */
   warEconomyBase?: number;
+  /** Officerskåren i tusental, och behovet (officers.ts). Saknas i lägen utan scenariodata. */
+  officers?: number;
+  officerNeed?: number;
+  /** Reservofficerare i tusental: kallas in i ett stort krig när kåren inte räcker. */
+  officerReserve?: number;
+  /** Kårens största storlek hittills (skolorna finns kvar även när fältarmén går under). */
+  officerPeak?: number;
+  /** Vapenförråden i IC-dagar: äldre gevär, kanoner och utrustning för nya infanteridivisioner i ett stort krig (depots.ts). */
+  depots?: number;
+  /** Utbildningstiden för nya soldater, ersättare, flygare och officerare. */
+  trainingLevel?: TrainingLevel;
+  /** Staberna är överraskade till denna tick. */
+  surprisedUntil?: number;
   /** Serieproduktion: vana 0–1 per slag (infantry, vehicles, aircraft, ships; serial.ts). */
   serial?: Partial<Record<"infantry" | "vehicles" | "aircraft" | "ships", number>>;
   consumerGoods?: number;

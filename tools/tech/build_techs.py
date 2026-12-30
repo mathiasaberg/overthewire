@@ -18,7 +18,7 @@ Effekterna anges i procent (org läggs till max-organisationen):
   { brigades: [...], soft_attack, hard_attack, defense }
   { ships: [...], sea_attack, sub_attack, convoy_attack, shore, aa, sea_defense, air_defense, detection, visibility, speed, range }
   { air: [...], air_attack, soft_attack, hard_attack, naval_attack, strategic_attack, air_defense, surface_defense, speed, range, org }
-  { industry } { resource_use } { manpower } { reinforce } { build_cost } { build_time } { naval_build } { research }
+  { training } { officers } { command } { pilots } { serial } { industry } { resource_use } { manpower } { reinforce } { build_cost } { build_time } { naval_build } { research }
   { aa_effect } { radar_effect } { convoy_defense } { landing } { upgrade_cost } { encryption } { decryption }
   { air_mission: <uppdrag>, value } { synthetic_oil } { synthetic_rare }
 """
@@ -947,6 +947,38 @@ patch("sec_reactor_1942", req=["sec_nuclear_fuel_1941"])
 add("sec_nuclear_power_1946", "Nuclear Power", SEC, 1946, "Nuclear", [{"research": 2}], ["sec_reactor_1942"], desc="Power reactors and naval propulsion studies.")
 add("sec_helicopter_assault_1947", "Helicopter Assault", SEC, 1947, "Jet propulsion", [{"units": ["cavalry", "paratrooper"], "speed": 10, "org": 5}],
     ["sec_helicopter_1944"], desc="Air cavalry: troops landed by helicopter.")
+
+# --- Officerare, ledning och utbildning (plan/design-kvalitet.md) -----------------------------------
+CMD = "Command and training"
+add("ldoc_officer_schools_1937", "Officer Schools", LAND, 1937, CMD, [{"officers": 15}], ["ldoc_staff_1936"], desc="More war schools and a common tactical language for every officer.")
+add("ldoc_nco_schools_1939", "NCO Schools", LAND, 1939, CMD, [{"officers": 10}, {"training": 4}], ["ldoc_officer_schools_1937"], desc="Sergeants trained to take over the platoon when the officer falls.")
+add("ldoc_short_courses_1941", "Short Officer Courses", LAND, 1941, CMD, [{"officers": 35}, {"training": -3}], ["ldoc_officer_schools_1937"], desc="Wartime commissions after a few months: many officers, less polish.")
+add("ldoc_front_schools_1942", "Divisional Combat Schools", LAND, 1942, CMD, [{"training": 6}, {"officers": 10}], ["ldoc_nco_schools_1939"], desc="Replacements are trained by veterans in the division before they reach the line.")
+add("ldoc_command_posts_1943", "Mobile Command Posts", LAND, 1943, CMD, [{"command": 10}], ["ldoc_front_schools_1942"], desc="Commanders lead from radio vehicles close to the front.")
+AIRD = "air_doctrine"
+PIL = "Aircrew training"
+add("adoc_pilots_1937", "Operational Conversion", AIRD, 1937, PIL, [{"pilots": 8}], desc="Pilots learn their front-line aircraft before joining a squadron.")
+add("adoc_pilots_1940", "Operational Training Units", AIRD, 1940, PIL, [{"pilots": 8}], ["adoc_pilots_1937"], desc="Tour-expired veterans teach the next course.")
+add("adoc_pilots_1942", "Continental Air Training", AIRD, 1942, PIL, [{"pilots": 10}], ["adoc_pilots_1940"], desc="Large schools far from the front, with fuel and good weather.")
+# Ledningstempot följer doktrinskolan: uppdragstaktiken lägger besluten hos den som står vid fronten,
+# det metodiska slaget samlar dem hos den högre staben.
+COMMAND = {
+    "elc_radio_1936": 10, "elc_vhf_1939": 10, "arm_radio_1937": 8,
+    "ldoc_mob_1936": 30, "ldoc_mob_1938": 15, "ldoc_mob_1941": 15, "ldoc_mob_hq_1944": 10,
+    "ldoc_fire_1939": 12, "ldoc_fire_integrated_1940": 12, "ldoc_fire_rct_1942": 15, "ldoc_fire_1943": 10,
+    "ldoc_mass_1938": 8, "ldoc_mass_stages_1942": 15, "ldoc_mass_1943": 15, "ldoc_mass_1945": 15,
+    "ldoc_plan_1939": -8, "ldoc_plan_central_1942": -5, "ldoc_plan_1943": 15,
+}
+SERIAL = {"ind_assembly_1936": 3, "ind_flow_1938": 3, "ind_mass_1940": 4, "ind_rationalisation_1942": 5, "ind_standard_parts_1941": 4}
+_by = {t["id"]: t for t in T}
+for _id, _v in COMMAND.items():
+    _by[_id]["effects"].append({"command": _v})
+for _id, _v in SERIAL.items():
+    _by[_id]["effects"].insert(0, {"serial": _v})
+# Utbildningen: stabsdoktrinen och varje steg i landdoktrinen (utom ledningsgrenen ovan).
+for _t in T:
+    if _t["area"] == LAND and _t["line"] != CMD:
+        _t["effects"].insert(0, {"training": 15 if _t["id"] == "ldoc_staff_1936" else 4})
 
 class NoAliases(yaml.SafeDumper):
     """Inga YAML-ankare (&id001) – samma lista får skrivas ut flera gånger."""

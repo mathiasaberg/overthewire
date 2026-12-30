@@ -26,6 +26,7 @@ import { crossesRiver, power, RIVER_ATTACK_FACTOR } from "./combat.js";
 import { atWar, hasAccess, isHostile } from "./diplomacy.js";
 import { allied, factionOf, neutralityOf, pactBetween } from "./factions.js";
 import { relationOf } from "./relations.js";
+import { departTick } from "./officers.js";
 import { statsOf } from "./research.js";
 import { distanceKm, findPath } from "./pathfinding.js";
 import { supplyAt } from "./supply.js";
@@ -670,6 +671,9 @@ function order(state: GameState, u: Unit, target: ProvinceId, idle: Set<string>)
   const here = state.provinces[u.location]!;
   const path = here.neighbors.includes(target) ? [target] : findPath(state, u, target, { friendlyOnly: true });
   if (!path || path.length === 0) return false;
+  const depart = departTick(state, u);
+  if (depart !== undefined) u.waitUntil = depart;
+  else delete u.waitUntil;
   u.path = path;
   u.progress = 0;
   idle.delete(u.id);

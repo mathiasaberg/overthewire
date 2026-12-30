@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HOMELAND_RATE, runWarEconomy, WAR_ECONOMY_RATE } from "../src/dissent.js";
+import { depotAllowance } from "../src/depots.js";
+import { commandDelay, COMMAND_HOURS, loseOfficers, OFFICER_LOSS, officerCoverage, runOfficers, surpriseArmy } from "../src/officers.js";
 import { runSerial, serialCap, SERIAL_BASE } from "../src/serial.js";
 import { modifierFactor } from "../src/modifiers.js";
 import { addWar } from "../src/diplomacy.js";
@@ -3453,6 +3455,69 @@ describe("konsumtionsvaror och missnöje", () => {
     s.technologies = { ...s.technologies, ind_x: { id: "ind_x", name: "Flow", area: "industry", year: 1938, days: 10, effects: [{ serial: 10 }] } as never };
     s.research = { GER: { done: ["ind_x"], active: [], queue: [], progress: {} } };
     expect(serialCap(s, "GER")).toBeCloseTo(SERIAL_BASE + 0.1, 5);
+  });
+
+  it("officerskåren: täckning ur behovet, förluster i strid, utspädning av nya divisioner och ledningstempo", () => {
+    const s = eco();
+    const econ = economyOf(s, "GER");
+    expect(commandDelay(s, "GER")).toBe(0); // utan officersdata
+    for (let i = 0; i < 10; i++) addUnit(s, `o${i}`, "GER", "a");
+    econ.officers = 5;
+    runOfficers(s, "GER", econ, Object.values(s.units).filter((u) => u.owner === "GER"));
+    expect(officerCoverage(s, "GER")).toBeCloseTo(5 / econ.officerNeed!, 1);
+    const slow = (() => { econ.officers = 0.5 * econ.officerNeed!; return commandDelay(s, "GER"); })();
+    econ.officers = econ.officerNeed!;
+    expect(commandDelay(s, "GER")).toBe(COMMAND_HOURS);
+    expect(slow).toBeGreaterThan(COMMAND_HOURS * 1.4);
+    // Förlorad styrka tar officerare, en förlorad division alla.
+    const before = econ.officers;
+    loseOfficers(s, s.units.o0!, 10);
+    expect(before - econ.officers).toBeCloseTo(0.1 * 0.5 * OFFICER_LOSS, 5);
+    loseOfficers(s, s.units.o1!, 100, true);
+    expect(before - econ.officers).toBeCloseTo(0.1 * 0.5 * OFFICER_LOSS + 0.5, 5);
+    // Överraskning: organisationen faller och orderna tar längre tid.
+    const org = s.units.o2!.org;
+    surpriseArmy(s, "GER", 0.5, 10);
+    expect(s.units.o2!.org).toBeCloseTo(org / 2, 5);
+    expect(commandDelay(s, "GER")).toBeGreaterThan(COMMAND_HOURS * 2);
+  });
+
+  it("vapenförråden: öppnas i ett stort krig och betalar en del av infanteriet; reservofficerare kallas in", () => {
+    const s = eco();
+    const econ = economyOf(s, "GER");
+    econ.depots = 9000;
+    econ.officers = 1;
+    econ.officerReserve = 10;
+    for (let i = 0; i < 10; i++) addUnit(s, `o${i}`, "GER", "a");
+    expect(depotAllowance(s, "GER")).toBe(0);
+    for (const p of Object.values(s.provinces)) if (p.owner === "POL") p.industry = 100;
+    run(s, 24);
+    addWar(s, "GER", "POL");
+    expect(depotAllowance(s, "GER")).toBeCloseTo(100, 5);
+    const before = econ.officers!;
+    s.humanNations = ["GER"];
+    econ.manpower = 1000;
+    expect(applyOrder(s, "GER", { type: "queueProduction", unitType: "infantry", count: 3 }).ok).toBe(true);
+    run(s, 24);
+    expect(econ.depots!).toBeLessThan(9000);
+    expect(econ.officers!).toBeGreaterThan(before);
+    expect(econ.officerReserve!).toBeLessThan(10);
+  });
+
+  it("ledningstempot: ett stillastående förband väntar på ordern, ett på väg går direkt", () => {
+    const s = eco();
+    const econ = economyOf(s, "GER");
+    addUnit(s, "o0", "GER", "a");
+    econ.officers = 100;
+    econ.officerNeed = 100;
+    expect(applyOrder(s, "GER", { type: "move", unitId: "o0", target: "b" }).ok).toBe(true);
+    const depart = s.units.o0!.waitUntil!;
+    expect(depart).toBe(s.tick + COMMAND_HOURS);
+    expect(applyOrder(s, "GER", { type: "move", unitId: "o0", target: "c" }).ok).toBe(true);
+    expect(s.units.o0!.waitUntil).toBe(depart);
+    expect(applyOrder(s, "GER", { type: "setTraining", level: "short" }).ok).toBe(true);
+    expect(econ.trainingLevel).toBe("short");
+    expect(trainingOf(s, "GER")).toBeCloseTo(0.7 * 0 , 5);
   });
 
   it("utbildning: ur doktrinerna och reglaget; nya förband och påfyllning får den som erfarenhet", () => {

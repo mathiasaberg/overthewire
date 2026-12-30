@@ -23,6 +23,7 @@ import { atWar, hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { nextRandom } from "./rng.js";
 import { supplyCombatFactor } from "./supply.js";
+import { coordinationBonus, loseOfficers, officerCoverage, trainingInfo } from "./officers.js";
 import { statsOf, techMods } from "./research.js";
 import { slider } from "./policy.js";
 import type { Battle, GameState, NationTag, ProvinceId, Terrain, Unit, UnitId } from "./state.js";
@@ -100,7 +101,9 @@ export function trainingOf(state: GameState, tag: NationTag): number {
   if (!research && !state.policies) return 0;
   const tech = research ? techMods(state, tag).training : 0;
   const draft = state.policies ? slider(state, tag, "standing_army") : 0;
-  return Math.max(0, Math.min(TRAINING_MAX, TRAINING_BASE + tech - TRAINING_PER_DRAFT_STEP * draft));
+  const base = Math.max(0, TRAINING_BASE + tech - TRAINING_PER_DRAFT_STEP * draft);
+  // Utbildningstiden, och officerarna som ska hålla i den (officers.ts).
+  return Math.min(TRAINING_MAX, base * trainingInfo(state, tag).quality * Math.min(1.1, officerCoverage(state, tag)));
 }
 const EXPERIENCE_PER_HOUR = 0.1;
 
@@ -177,6 +180,8 @@ export function findBattles(state: GameState): Record<ProvinceId, Battle> {
     const a = state.units[id]!;
     const target = a.path[0];
     if (target === undefined || !canAttack(state, a)) continue;
+    // Ordern har inte nått fram än (ledningstempot, eller samordnad ankomst).
+    if (a.waitUntil !== undefined && state.tick < a.waitUntil) continue;
     const present = byLocation.get(target) ?? [];
     const enemies = present.filter((d) => atWar(state, a.owner, d.owner));
     if (enemies.length === 0) continue;
@@ -302,7 +307,7 @@ export function battleReport(state: GameState, b: Battle): BattleReport {
     const weather = attacking ? weatherAttackFactor(state, b.province) * nightAttackFactor(state, b.province) : 1;
     const foe = (attacking ? defenders : attackers)[0]?.owner;
     const surprise = surpriseFactor(state, units[0]?.owner, foe);
-    const fire = (rawFire * mods.stacking * (mods.combinedArms ? 1 + COMBINED_ARMS_BONUS : 1) + bombard + air) * weather * surprise;
+    const fire = (rawFire * mods.stacking * (mods.combinedArms ? 1 + coordinationBonus(state, units[0]?.owner, COMBINED_ARMS_BONUS) : 1) + bombard + air) * weather * surprise;
     return { units: list, softness: attacking ? softA : softD, rawFire, fire, bombard, air, weather, surprise, ...mods };
   };
   const A = side(attackers, softD, true);
@@ -340,6 +345,13 @@ function retreatTarget(state: GameState, unit: Unit, battles: Record<ProvinceId,
   const calm = candidates.filter((pid) => !battles[pid]);
   const pool = calm.length > 0 ? calm : candidates;
   return pool[Math.floor(nextRandom(state) * pool.length)]!;
+}
+
+/** Skada i strid, med officersförlusterna (officers.ts). */
+function hit(state: GameState, u: Unit, damage: number) {
+  const before = u.strength;
+  damageUnit(u, damage);
+  loseOfficers(state, u, before - u.strength);
 }
 
 /** Avgör en timme av alla strider. Muterar state och lägger till händelser. */
@@ -383,8 +395,8 @@ export function resolveBattles(state: GameState, events: SimEvent[]) {
     const report = battleReport(state, b);
     const r1 = 0.8 + 0.4 * nextRandom(state);
     const r2 = 0.8 + 0.4 * nextRandom(state);
-    for (const x of report.defenders.units) damageUnit(state.units[x.id]!, x.damage * r1);
-    for (const x of report.attackers.units) damageUnit(state.units[x.id]!, x.damage * r2);
+    for (const x of report.defenders.units) hit(state, state.units[x.id]!, x.damage * r1);
+    for (const x of report.attackers.units) hit(state, state.units[x.id]!, x.damage * r2);
     for (const id of [...b.attackers, ...b.defenders]) {
       const u = state.units[id]!;
       u.experience = Math.min(100, (u.experience ?? 0) + EXPERIENCE_PER_HOUR);
@@ -411,6 +423,7 @@ export function resolveBattles(state: GameState, events: SimEvent[]) {
         u.retreatedAt = state.tick;
       } else {
         events.push({ type: "unitDestroyed", unitId: id, owner: u.owner, name: u.name, province: u.location, encircled: true });
+        loseOfficers(state, u, u.strength, true);
         delete state.units[id];
       }
     }

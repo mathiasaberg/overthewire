@@ -154,6 +154,11 @@ export const NationSchema = z.object({
   warEconomyPeace: z.number().min(0).max(1).optional(),
   /** Serieproduktionens vana vid start, 0–1, i alla slag (serial.ts). */
   serial: z.number().min(0).max(1).optional(),
+  /** Officerskåren vid start som andel av behovet (officers.ts), och reservofficerare därutöver i tusental. */
+  officers: z.number().min(0).max(1.25).optional(),
+  officerReserve: z.number().min(0).optional(),
+  /** Mobiliseringsförråden i IC-dagar (depots.ts). */
+  depots: z.number().min(0).optional(),
 });
 
 export const TechEffectSchema = z.union([
@@ -210,6 +215,9 @@ export const TechEffectSchema = z.union([
   z.object({ landing: z.number() }).strict(),
   z.object({ upgrade_cost: z.number() }).strict(),
   z.object({ training: z.number() }).strict(),
+  z.object({ officers: z.number() }).strict(),
+  z.object({ command: z.number() }).strict(),
+  z.object({ pilots: z.number() }).strict(),
   z.object({ serial: z.number() }).strict(),
   z.object({ research: z.number() }).strict(),
   z.object({ encryption: z.number() }).strict(),
@@ -558,6 +566,8 @@ export const EffectSchema = z.union([
   z.object({ separate_peace: z.object({ nation: etag, with: etag, cede: z.boolean().optional() }).strict() }).strict(),
   z.object({ partition: z.object({ nation: etag, by: etag, keep: z.array(provinceId).min(1), army: z.number().int().min(0).optional() }).strict() }).strict(),
   z.object({ occupy_homeland: z.object({ nation: etag, by: etag }).strict() }).strict(),
+  z.object({ surprise: z.object({ nation: etag, org: z.number().min(0).max(1), days: z.number().min(0) }).strict() }).strict(),
+  z.object({ officers_lost: z.object({ nation: etag, share: z.number().min(0).max(1) }).strict() }).strict(),
   z.object({ switch_side: z.object({ nation: etag, faction: z.string() }).strict() }).strict(),
   z.object({ move_capital: z.object({ nation: etag }).strict() }).strict(),
   z.object({ embargo: z.object({ from: etag, to: etag, resources: z.array(z.enum(["coal", "ore", "oil", "rare", "food"])).optional() }).strict() }).strict(),

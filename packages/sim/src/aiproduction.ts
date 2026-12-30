@@ -25,6 +25,7 @@
 import { MIN_IC_FOR_WINGS } from "./airai.js";
 import { landChooser, wingChoice } from "./aichoice.js";
 import { MIN_IC_FOR_SHIPS, aiShipType } from "./navalai.js";
+import { depotAllowance } from "./depots.js";
 import { shipyard } from "./naval.js";
 import { lawOf, setMobilization } from "./manpower.js";
 import { maxQueue, buildBlocker, economyOf, itemCost, queueBrigade, queueProduction } from "./production.js";
@@ -193,7 +194,7 @@ export function planAIProduction(state: GameState, tag: NationTag, available: nu
       econ.manpower = (econ.manpower ?? 0) + itemCost(state, q, tag).manpower;
     }
   }
-  const budget = { land: available * shares.land, air: available * shares.air, navy: available * shares.navy };
+  const budget = { land: available * shares.land + depotAllowance(state, tag), air: available * shares.air, navy: available * shares.navy };
   const room = () => econ.queue.length < maxQueue(state, tag) - 2;
 
   // 1. Armén.

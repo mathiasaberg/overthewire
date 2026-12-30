@@ -21,6 +21,19 @@ import {
   shipyard,
   airfield,
   SERIAL_CLASSES,
+  COMBINED_ARMS_BONUS,
+  TRAINING_LEVELS,
+  TRAINING_ORDER,
+  commandDelay,
+  depotAllowance,
+  coordinationBonus,
+  officerCoverage,
+  officerGrowth,
+  pilotFuel,
+  pilotTraining,
+  surprised,
+  trainingLevelOf,
+  trainingOf,
   serialCap,
   serialCostFactor,
   serialLevel,
@@ -228,6 +241,55 @@ export function ProductionPanel({
         Higher mobilization brings more recruits but takes workers from the factories. Colonies contribute a small share,
         occupied land none.
       </p>
+
+      {econ?.officers !== undefined && (
+        <>
+          <h3>Officers and training</h3>
+          <div className={`icline${officerCoverage(state, you) < 0.8 ? " warn" : ""}`}>
+            <strong>{Math.round(officerCoverage(state, you) * 100)}% officers</strong>
+            <span className="icsub">
+              {Math.round(econ.officers * 10) / 10}k for {Math.round((econ.officerNeed ?? 0) * 10) / 10}k posts · +{Math.round(officerGrowth(state, you, econ) * 1000)} a day from the schools. New divisions
+              need officers, and lost ones take years to replace.
+              {(econ.officerReserve ?? 0) >= 0.1 && ` ${Math.round(econ.officerReserve! * 10) / 10}k reserve officers are called up in a major war.`}
+            </span>
+          </div>
+          <div className="icline">
+            <strong>Orders in {commandDelay(state, you)} h</strong>
+            <span className="icsub">
+              before a standing division moves or attacks{surprised(state, you) && " (the staffs are surprised)"} · combined arms +{Math.round(coordinationBonus(state, you, COMBINED_ARMS_BONUS) * 100)}%.
+              Doctrine, radio and officers make it faster.
+            </span>
+          </div>
+          {(econ.depots ?? 0) >= 1 && (
+            <div className="icline">
+              <strong>{Math.floor(econ.depots!).toLocaleString("en-US")} in the arms depots</strong>
+              <span className="icsub">
+                {depotAllowance(state, you) > 0
+                  ? `open: up to ${Math.round(depotAllowance(state, you))} a day pays for new infantry`
+                  : "closed: older weapons for new infantry divisions, handed out only in a major war"}
+              </span>
+            </div>
+          )}
+          <div className="lawpick" role="radiogroup" aria-label="Training time">
+            {TRAINING_ORDER.map((l) => (
+              <button
+                key={l}
+                role="radio"
+                aria-checked={l === trainingLevelOf(state, you)}
+                className={l === trainingLevelOf(state, you) ? "on" : ""}
+                title={`${TRAINING_LEVELS[l].text}. Build time ×${TRAINING_LEVELS[l].time}, replacements ×${TRAINING_LEVELS[l].refill}, new officers ×${TRAINING_LEVELS[l].officers}`}
+                onClick={() => l !== trainingLevelOf(state, you) && onOrder({ type: "setTraining", level: l })}
+              >
+                {TRAINING_LEVELS[l].name}
+              </button>
+            ))}
+          </div>
+          <p className="prodnote">
+            New soldiers arrive with {Math.round(trainingOf(state, you))} experience, new aircrew with {Math.round(pilotTraining(state, you))}
+            {pilotFuel(state, you) < 0.95 && ` (flying schools get ${Math.round(pilotFuel(state, you) * 100)}% of their fuel)`}.
+          </p>
+        </>
+      )}
 
       {econ?.serial && (
         <>

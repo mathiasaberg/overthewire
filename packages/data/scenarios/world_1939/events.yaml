@@ -748,9 +748,8 @@
       ai_weight: 90
       effects:
         - declare_war: { attacker: GER, defender: SOV, no_calls: true }
-        # Överraskningen: Röda armén var inte i stridsberedskap (design-ai.md, balans).
-        - modifier: { nation: SOV, key: landCombat, amount: -0.4, days: 180, fade: true, name: Caught by surprise }
-        - modifier: { nation: SOV, key: orgRecovery, amount: -0.3, days: 150, fade: true, name: Caught by surprise }
+        # Överraskningen: Röda armén stod i kaserner och övningsläger, flyget på marken (officers.ts).
+        - surprise: { nation: SOV, org: 0.5, days: 14 }
         - set_flag: barbarossa_decided
     - id: wait
       text: "Finish the war in the West first"

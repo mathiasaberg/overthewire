@@ -102,7 +102,9 @@
    "idleCapacity": 0.3,
    "population": 8260,
    "mobilization": "volunteer",
-   "warEconomy": 0.05
+   "warEconomy": 0.05,
+   "officers": 1.1,
+   "officerReserve": 2
   },
   {
    "tag": "BEL",
@@ -333,7 +335,9 @@
    "idleCapacity": 0.5,
    "population": 11267,
    "mobilization": "volunteer",
-   "warEconomy": 0.05
+   "warEconomy": 0.05,
+   "officers": 1.1,
+   "officerReserve": 2
   },
   {
    "tag": "CHI",
@@ -372,7 +376,10 @@
    },
    "population": 430000,
    "manpower": 1500,
-   "warEconomy": 0.4
+   "warEconomy": 0.4,
+   "officers": 0.4,
+   "officerReserve": 5,
+   "depots": 0
   },
   {
    "tag": "CHL",
@@ -612,6 +619,7 @@
     "adoc_night_strikes_1939",
     "adoc_operational_1937",
     "adoc_perimeter_1939",
+    "adoc_pilots_1937",
     "adoc_strafing_1938",
     "adoc_strategic_1937",
     "adoc_superiority_1936",
@@ -689,6 +697,7 @@
     "ldoc_fire_1936",
     "ldoc_fire_1938",
     "ldoc_infantry_1937",
+    "ldoc_officer_schools_1937",
     "ldoc_staff_1936",
     "mil_model_1936",
     "mot_model_1936",
@@ -738,6 +747,9 @@
    "colonialPopulation": 490414,
    "manpower": 300,
    "warEconomy": 0.25,
+   "officers": 1.0,
+   "officerReserve": 10,
+   "depots": 600,
    "serial": 0.1,
    "syntheticOil": 0.15
   },
@@ -844,7 +856,8 @@
    },
    "population": 3700,
    "mobilization": "extensive",
-   "warEconomy": 0.2
+   "warEconomy": 0.2,
+   "officers": 1.1
   },
   {
    "tag": "FRA",
@@ -860,6 +873,7 @@
     "adoc_flying_circus_1936",
     "adoc_force_substitution_1936",
     "adoc_operational_1937",
+    "adoc_pilots_1937",
     "adoc_strategic_1937",
     "adoc_superiority_1936",
     "air_engines_1937",
@@ -915,6 +929,8 @@
     "inf_supply_1936",
     "ldoc_infantry_1937",
     "ldoc_mountain_1939",
+    "ldoc_nco_schools_1939",
+    "ldoc_officer_schools_1937",
     "ldoc_plan_1936",
     "ldoc_plan_1938",
     "ldoc_plan_1939",
@@ -957,6 +973,9 @@
    "manpower": 900,
    "mobilization": "extensive",
    "warEconomy": 0.3,
+   "officers": 0.95,
+   "officerReserve": 12,
+   "depots": 2500,
    "serial": 0.1
   },
   {
@@ -988,6 +1007,7 @@
     "adoc_night_strafing_1939",
     "adoc_night_strikes_1939",
     "adoc_operational_1937",
+    "adoc_pilots_1937",
     "adoc_strafing_1938",
     "adoc_strategic_1937",
     "adoc_superiority_1936",
@@ -1071,6 +1091,8 @@
     "ldoc_mob_delay_1939",
     "ldoc_mob_spearhead_1937",
     "ldoc_mountain_1939",
+    "ldoc_nco_schools_1939",
+    "ldoc_officer_schools_1937",
     "ldoc_staff_1936",
     "mech_model_1939",
     "mil_model_1936",
@@ -1142,6 +1164,9 @@
    "manpower": 1200,
    "mobilization": "extensive",
    "warEconomy": 0.3,
+   "officers": 1.12,
+   "officerReserve": 12,
+   "depots": 3000,
    "serial": 0.25,
    "syntheticOil": 2.2,
    "syntheticRare": 1,
@@ -1203,7 +1228,8 @@
     "free_market": 0,
     "standing_army": 3
    },
-   "population": 7222
+   "population": 7222,
+   "officers": 0.9
   },
   {
    "tag": "GUA",
@@ -1378,7 +1404,10 @@
     "free_market": 0,
     "standing_army": 2
    },
-   "population": 9129
+   "population": 9129,
+   "officers": 0.85,
+   "officerReserve": 3,
+   "depots": 300
   },
   {
    "tag": "ICL",
@@ -1485,6 +1514,7 @@
     "adoc_flying_circus_1936",
     "adoc_force_substitution_1936",
     "adoc_operational_1937",
+    "adoc_pilots_1937",
     "adoc_strategic_1937",
     "adoc_superiority_1936",
     "air_carrier_groups_1938",
@@ -1527,6 +1557,7 @@
     "inf_repair_1937",
     "inf_supply_1936",
     "ldoc_infantry_1937",
+    "ldoc_officer_schools_1937",
     "ldoc_plan_1936",
     "ldoc_staff_1936",
     "mil_model_1936",
@@ -1578,6 +1609,9 @@
    "manpower": 700,
    "warEconomy": 0.1,
    "warEconomyPeace": 0.15,
+   "officers": 0.7,
+   "officerReserve": 12,
+   "depots": 1500,
    "serial": 0.1
   },
   {
@@ -1601,6 +1635,7 @@
     "adoc_logistical_strike_1938",
     "adoc_naval_air_1938",
     "adoc_operational_1937",
+    "adoc_pilots_1937",
     "adoc_strafing_1938",
     "adoc_strategic_1937",
     "adoc_superiority_1936",
@@ -1658,6 +1693,7 @@
     "ldoc_mass_1936",
     "ldoc_mass_1938",
     "ldoc_mass_front_1937",
+    "ldoc_officer_schools_1937",
     "ldoc_staff_1936",
     "mil_model_1936",
     "mot_model_1936",
@@ -1708,6 +1744,9 @@
    "mobilization": "extensive",
    "warEconomy": 0.2,
    "warEconomyPeace": 0.3,
+   "officers": 1.05,
+   "officerReserve": 12,
+   "depots": 2500,
    "serial": 0.1,
    "syntheticOil": 0.2
   },
@@ -2262,6 +2301,9 @@
    "manpower": 400,
    "mobilization": "extensive",
    "warEconomy": 0.4,
+   "officers": 0.9,
+   "officerReserve": 6,
+   "depots": 600,
    "serial": 0.05
   },
   {
@@ -2394,7 +2436,10 @@
     "free_market": 1,
     "standing_army": 3
    },
-   "population": 19934
+   "population": 19934,
+   "officers": 0.7,
+   "officerReserve": 4,
+   "depots": 600
   },
   {
    "tag": "SAF",
@@ -2601,6 +2646,7 @@
     "adoc_logistical_strike_1938",
     "adoc_naval_air_1938",
     "adoc_operational_1937",
+    "adoc_pilots_1937",
     "adoc_strafing_1938",
     "adoc_strategic_1937",
     "adoc_superiority_1936",
@@ -2720,6 +2766,9 @@
    "mobilization": "extensive",
    "warEconomy": 0.3,
    "warEconomyPeace": 0.4,
+   "officers": 0.58,
+   "officerReserve": 60,
+   "depots": 26000,
    "serial": 0.25
   },
   {
@@ -2778,7 +2827,8 @@
     "standing_army": 2
    },
    "population": 25800,
-   "colonialPopulation": 1023
+   "colonialPopulation": 1023,
+   "officers": 0.8
   },
   {
    "tag": "SWE",
@@ -2833,7 +2883,8 @@
     "free_market": -2,
     "standing_army": 3
    },
-   "population": 6341
+   "population": 6341,
+   "officers": 1.0
   },
   {
    "tag": "SWI",
@@ -2889,7 +2940,8 @@
     "standing_army": 5
    },
    "population": 4210,
-   "mobilization": "extensive"
+   "mobilization": "extensive",
+   "officers": 1.0
   },
   {
    "tag": "TAN",
@@ -2983,7 +3035,10 @@
     "free_market": 2,
     "standing_army": 4
    },
-   "population": 17370
+   "population": 17370,
+   "officers": 0.75,
+   "officerReserve": 4,
+   "depots": 600
   },
   {
    "tag": "URU",
@@ -3027,6 +3082,7 @@
     "adoc_logistical_strike_1938",
     "adoc_naval_air_1938",
     "adoc_operational_1937",
+    "adoc_pilots_1937",
     "adoc_strafing_1938",
     "adoc_strategic_1937",
     "adoc_superiority_1936",
@@ -3093,6 +3149,7 @@
     "inf_supply_1936",
     "ldoc_fire_1936",
     "ldoc_infantry_1937",
+    "ldoc_officer_schools_1937",
     "ldoc_staff_1936",
     "mil_model_1936",
     "mot_model_1936",
@@ -3140,7 +3197,10 @@
    "colonialPopulation": 2500,
    "manpower": 150,
    "mobilization": "volunteer",
-   "warEconomy": 0.02
+   "warEconomy": 0.02,
+   "officers": 1.2,
+   "officerReserve": 45,
+   "depots": 1500
   },
   {
    "tag": "VEN",
@@ -3236,7 +3296,8 @@
     "free_market": 0,
     "standing_army": 3
    },
-   "population": 15490
+   "population": 15490,
+   "officers": 0.75
   }
  ],
  "provinces": {
@@ -22035,24 +22096,6 @@
    "name": "Aeronáutica Militar",
    "type": "fighter",
    "base": "lisbon"
-  }
- ],
- "modifiers": [
-  {
-   "nation": "SOV",
-   "key": "landCombat",
-   "amount": -0.15,
-   "days": 1000,
-   "fade": true,
-   "name": "The Red Army after the purges"
-  },
-  {
-   "nation": "SOV",
-   "key": "orgRecovery",
-   "amount": -0.2,
-   "days": 1000,
-   "fade": true,
-   "name": "The Red Army after the purges"
   }
  ],
  "rearmament": {

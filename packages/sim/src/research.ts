@@ -148,6 +148,9 @@ export interface TechMods {
   landing: number;
   upgradeCost: number;
   training: number;
+  officers: number;
+  command: number;
+  pilots: number;
   serial: number;
   airMission: Partial<Record<AirMissionType, number>>;
 }
@@ -186,6 +189,9 @@ function emptyMods(): TechMods {
     landing: 0,
     upgradeCost: 0,
     training: 0,
+    officers: 0,
+    command: 0,
+    pilots: 0,
     serial: 0,
     airMission: {},
   };
@@ -263,6 +269,9 @@ function addEffects(m: TechMods, state: GameState, tech: Technology, withTypes: 
     else if ("landing" in e) m.landing += e.landing;
     else if ("upgrade_cost" in e) m.upgradeCost += e.upgrade_cost;
     else if ("training" in e) m.training += e.training;
+    else if ("officers" in e) m.officers += e.officers;
+    else if ("command" in e) m.command += e.command;
+    else if ("pilots" in e) m.pilots += e.pilots;
     else if ("serial" in e) m.serial += e.serial;
   }
 }
@@ -925,6 +934,9 @@ export function describeEffect(state: GameState, e: Technology["effects"][number
   if ("landing" in e) return `Amphibious assault ${sign(e.landing)}%`;
   if ("upgrade_cost" in e) return `Upgrade cost ${sign(e.upgrade_cost)}%`;
   if ("serial" in e) return `Serial production: up to ${e.serial}% lower cost`;
+  if ("officers" in e) return `Officer schools ${sign(e.officers)}%`;
+  if ("command" in e) return `Command speed ${sign(e.command)}%`;
+  if ("pilots" in e) return `Training of new aircrew ${sign(e.pilots)}`;
   if ("training" in e) return `Training of new troops ${sign(e.training)}`;
   if ("research" in e) return `Research speed ${sign(e.research)}%`;
   if ("encryption" in e) return `Encryption ${sign(e.encryption)} (enemy intelligence sees less of us)`;

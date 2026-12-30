@@ -725,20 +725,9 @@
           timoshenko: 0.3
         return_chance: 0.25
         return_days: 1000
-    - modifier:
+    - officers_lost:
         nation: SOV
-        key: landCombat
-        amount: -0.25
-        days: 1825
-        fade: true
-        name: The Red Army after the purges
-    - modifier:
-        nation: SOV
-        key: orgRecovery
-        amount: -0.3
-        days: 1825
-        fade: true
-        name: The Red Army after the purges
+        share: 0.4
     - modifier:
         nation: SOV
         key: consumerDemand
@@ -862,20 +851,9 @@
           timoshenko: 0.3
         return_chance: 0.25
         return_days: 900
-    - modifier:
+    - officers_lost:
         nation: SOV
-        key: landCombat
-        amount: -0.2
-        days: 1200
-        fade: true
-        name: The Red Army after the purges
-    - modifier:
-        nation: SOV
-        key: orgRecovery
-        amount: -0.25
-        days: 1200
-        fade: true
-        name: The Red Army after the purges
+        share: 0.35
     - add_dissent:
         nation: SOV
         amount: -5
@@ -2829,20 +2807,10 @@
         attacker: GER
         defender: SOV
         no_calls: true
-    - modifier:
+    - surprise:
         nation: SOV
-        key: landCombat
-        amount: -0.4
-        days: 180
-        fade: true
-        name: Caught by surprise
-    - modifier:
-        nation: SOV
-        key: orgRecovery
-        amount: -0.3
-        days: 150
-        fade: true
-        name: Caught by surprise
+        org: 0.5
+        days: 14
     - set_flag: barbarossa_decided
   - id: wait
     text: Finish the war in the West first

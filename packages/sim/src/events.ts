@@ -13,6 +13,7 @@ import { addWar, atWar } from "./diplomacy.js";
 import { addMember, declareWar, factionOf, hasGuarantee, neutralityOf, pactBetween, removeMember, setNeutrality } from "./factions.js";
 import { afterTerritoryChange, annexNation, CONCEDE_MARGIN, signPeace, warScore, withLedger, withoutLedger } from "./peace.js";
 import { disbandAtHome, partitionArmistice } from "./capitulation.js";
+import { purgeOfficers, surpriseArmy } from "./officers.js";
 import { makePuppet, masterOf, puppetsOf } from "./puppets.js";
 import { newFleet, shipyard } from "./naval.js";
 import { governmentOfNation } from "./policy.js";
@@ -340,6 +341,10 @@ function applyEffect(state: GameState, nation: NationTag, e: Effect, events: Sim
     partitionArmistice(state, e.partition.nation, e.partition.by, e.partition.keep, e.partition.army ?? 8, events);
   } else if ("occupy_homeland" in e) {
     occupyHomeland(state, e.occupy_homeland.nation, e.occupy_homeland.by, events);
+  } else if ("surprise" in e) {
+    surpriseArmy(state, e.surprise.nation, e.surprise.org, e.surprise.days);
+  } else if ("officers_lost" in e) {
+    purgeOfficers(state, e.officers_lost.nation, e.officers_lost.share);
   } else if ("switch_side" in e) {
     switchSide(state, e.switch_side.nation, e.switch_side.faction, events);
   } else if ("move_capital" in e) {

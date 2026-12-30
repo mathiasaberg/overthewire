@@ -23,6 +23,8 @@
  * 15 IC per dag i 30 dagar.
  */
 import { trainingOf } from "./combat.js";
+import { DEPOT_PART, depotAllowance } from "./depots.js";
+import { aiTraining, runOfficers, trainingInfo } from "./officers.js";
 import { runSerial, SERIAL_CLASSES, serialClassOf, serialCostFactor, type SerialClass } from "./serial.js";
 import { planAIProduction } from "./aiproduction.js";
 import { railRoute } from "./railway.js";
@@ -178,7 +180,7 @@ export function buildCost(state: GameState, type: UnitTypeId, owner?: NationTag)
   const t = state.unitTypes[type];
   const cost = t?.cost ?? 500, days = t?.buildDays ?? 30;
   if (!owner) return { cost, days };
-  return { cost: cost * techFactor(state, owner, "buildCost") * serialCostFactor(state, owner, serialClassOf(state, { type })), days: Math.max(1, days * techFactor(state, owner, "buildTime")) };
+  return { cost: cost * techFactor(state, owner, "buildCost") * serialCostFactor(state, owner, serialClassOf(state, { type })), days: Math.max(1, days * techFactor(state, owner, "buildTime") * trainingInfo(state, owner).time) };
 }
 
 /** Förnödenheter per dag för en division av typen vid full styrka. */
@@ -256,7 +258,7 @@ export function itemCost(state: GameState, item: Pick<ProductionItem, "type" | "
   const ship = state.shipTypes?.[item.type];
   if (ship && !item.attachTo) return { cost: ship.cost * costFactor * serial, days: Math.max(1, ship.buildDays * timeFactor * techFactor(state, tag, "navalBuild")), manpower: ship.manpower };
   const air = state.airTypes?.[item.type];
-  if (air && !item.attachTo) return { cost: air.cost * costFactor * serial, days: Math.max(1, air.buildDays * timeFactor), manpower: air.manpower };
+  if (air && !item.attachTo) return { cost: air.cost * costFactor * serial, days: Math.max(1, air.buildDays * timeFactor * trainingInfo(state, tag).time), manpower: air.manpower };
   if (item.attachTo) {
     const b = state.brigadeTypes?.[item.type];
     return { cost: (b?.cost ?? 150) * costFactor * serial, days: Math.max(1, (b?.buildDays ?? 20) * timeFactor), manpower: b?.manpower ?? 0 };
@@ -365,7 +367,7 @@ export function prioritizeProduction(state: GameState, tag: NationTag, itemId: s
 export function reinforceRate(state: GameState, unit: Unit, supply: number): number {
   if (supply < REINFORCE_MIN_SUPPLY) return 0;
   const funding = state.economy?.[unit.owner]?.reinforceFunding ?? 1;
-  return REINFORCE_PER_HOUR * supply * funding;
+  return REINFORCE_PER_HOUR * supply * funding * trainingInfo(state, unit.owner).refill;
 }
 
 /** Körs en gång per speldag. */
@@ -443,18 +445,21 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     econ.manpower = (econ.manpower ?? 0) + growth;
 
     // 1. Truppernas förbrukning (det som når fram) och påfyllningens behov.
+    runOfficers(state, tag, econ, unitsOf.get(tag) ?? []);
+    if (!state.humanNations.includes(tag)) aiTraining(state, tag, econ);
     let use = 0, need = 0, needMp = 0;
     const reinforceFactor = techFactor(state, tag, "reinforce");
     // Serieproduktionen: påfyllningen räknas till sitt slag (serial.ts).
     const spentBy: Record<SerialClass, number> = { infantry: 0, vehicles: 0, aircraft: 0, ships: 0 };
     const serialFactor = Object.fromEntries(SERIAL_CLASSES.map((c) => [c, serialCostFactor(state, tag, c)])) as Record<SerialClass, number>;
     const tagSupply = state.supply?.[tag] ?? {};
+    const refill = trainingInfo(state, tag).refill;
     const atWarNow = state.wars.some(([a, b]) => a === tag || b === tag);
     for (const u of unitsOf.get(tag) ?? []) {
       const level = tagSupply[u.location] ?? 0;
       use += (statsOf(state, u).supplyUse ?? DEFAULT_SUPPLY_USE) * (u.strength / 100) * level * (fighting.has(u.id) ? 2 : atWarNow ? 1 : PEACE_SUPPLY_USE);
       if (u.strength >= 100 || level < REINFORCE_MIN_SUPPLY) continue;
-      const points = Math.min(100 - u.strength, REINFORCE_PER_HOUR * level * 24);
+      const points = Math.min(100 - u.strength, REINFORCE_PER_HOUR * level * 24 * refill);
       const bc = u.brigade ? (state.brigadeTypes?.[u.brigade]?.cost ?? 0) : 0;
       const cls = serialClassOf(state, { type: u.type })!;
       const n = points * (buildCost(state, u.type).cost + bc) * REINFORCE_COST_PER_POINT * reinforceFactor * serialFactor[cls];
@@ -515,13 +520,19 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       econ.manpower = (econ.manpower ?? 0) + itemCost(state, item, tag).manpower;
     }
     let spent = 0;
+    const depot = depotAllowance(state, tag);
+    let depotLeft = depot;
     for (const c of SERIAL_CLASSES) spentBy[c] *= econ.reinforceFunding;
     const typesBy: Record<SerialClass, Set<string>> = { infantry: new Set(), vehicles: new Set(), aircraft: new Set(), ships: new Set() };
     for (const item of econ.queue) {
       const { cost, days } = itemCost(state, item, tag);
-      const give = Math.max(0, Math.min(cost / days, left, cost - item.progress));
-      item.progress += give;
-      item.daily = round1(give);
+      const most = Math.max(0, Math.min(cost / days, cost - item.progress));
+      // Vapenförråden betalar en del av infanteriet i ett stort krig (depots.ts).
+      const old = !item.building && serialClassOf(state, item) === "infantry" ? Math.min(depotLeft, most * DEPOT_PART) : 0;
+      const give = Math.max(0, Math.min(most - old, left));
+      depotLeft -= old;
+      item.progress += give + old;
+      item.daily = round1(give + old);
       const cls = give > 0 ? serialClassOf(state, item) : null;
       if (cls) {
         spentBy[cls] += give;
@@ -530,6 +541,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       left -= give;
       spent += give;
     }
+    if (depot > depotLeft) econ.depots = Math.max(0, econ.depots! - (depot - depotLeft));
     runSerial(econ, spentBy, { infantry: typesBy.infantry.size, vehicles: typesBy.vehicles.size, aircraft: typesBy.aircraft.size, ships: typesBy.ships.size });
     // Det som togs ur förråden dras av (först det som blev över av dagens IC).
     const fromStock = Math.max(0, Math.min(draw, spent - rest));

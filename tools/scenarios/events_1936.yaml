@@ -431,8 +431,7 @@
             weights: { tukhachevsky: 4, yegorov: 3, blyukher: 3, yakir: 3, uborevich: 3, kork: 3, primakov: 3, rokossovsky: 2, meretskov: 1, zhukov: 0.5, konev: 0.5, yeremenko: 0.5, timoshenko: 0.3 }
             return_chance: 0.25
             return_days: 1000
-        - modifier: { nation: SOV, key: landCombat, amount: -0.25, days: 1825, fade: true, name: The Red Army after the purges }
-        - modifier: { nation: SOV, key: orgRecovery, amount: -0.3, days: 1825, fade: true, name: The Red Army after the purges }
+        - officers_lost: { nation: SOV, share: 0.4 }
         - modifier: { nation: SOV, key: consumerDemand, amount: -0.01, days: 1095, name: The Terror }
         - add_dissent: { nation: SOV, amount: -8 }
     - id: limit
@@ -487,8 +486,7 @@
             weights: { tukhachevsky: 4, yegorov: 3, blyukher: 3, yakir: 3, uborevich: 3, kork: 3, primakov: 3, rokossovsky: 2, meretskov: 1, zhukov: 0.5, konev: 0.5, yeremenko: 0.5, timoshenko: 0.3 }
             return_chance: 0.25
             return_days: 900
-        - modifier: { nation: SOV, key: landCombat, amount: -0.2, days: 1200, fade: true, name: The Red Army after the purges }
-        - modifier: { nation: SOV, key: orgRecovery, amount: -0.25, days: 1200, fade: true, name: The Red Army after the purges }
+        - officers_lost: { nation: SOV, share: 0.35 }
         - add_dissent: { nation: SOV, amount: -5 }
 
 - id: marco_polo_bridge

@@ -26,6 +26,8 @@ import {
   type Province,
   type Unit,
   initPublicBuildings,
+  officerNeed,
+  pilotTraining,
 } from "@otw/sim";
 import {
   EventSchema,
@@ -404,6 +406,9 @@ export function industryFor(cityPop: number, infra: number): number {
   return Math.round(base * (0.5 + infra) * 100) / 100;
 }
 
+/** Officerskårens täckning för nationer utan egen uppgift. */
+const DEFAULT_OFFICERS = 0.85;
+
 /** Skapar ett startläge för simuleringen från karta + scenario. */
 export function createInitialState({
   scenario,
@@ -659,6 +664,21 @@ export function createInitialState({
   state.policies = Object.fromEntries(
     scenario.nations.map((n) => [n.tag, { ...(n.policy ?? DEFAULT_POLICY[n.government ?? "authoritarian"]) }]),
   );
+  // Officerskåren (officers.ts): täckningen vid start plus reservofficerarna.
+  for (const n of scenario.nations) {
+    const econ = state.economy?.[n.tag];
+    if (!econ || !scenario.nations.some((x) => x.officers !== undefined)) continue;
+    econ.officerNeed = Math.round(officerNeed(state, n.tag) * 100) / 100;
+    econ.officers = Math.round((econ.officerNeed * (n.officers ?? DEFAULT_OFFICERS)) * 1000) / 1000;
+    econ.officerPeak = econ.officers;
+    econ.officerReserve = n.officerReserve ?? 0;
+    econ.depots = n.depots ?? 0;
+    econ.trainingLevel = "full";
+  }
+  for (const w of Object.values(state.wings ?? {})) {
+    const t = pilotTraining(state, w.owner);
+    if (t > (w.experience ?? 0)) w.experience = t;
+  }
   // Utbildningen (combat.ts): förbanden vid start har minst nationens utbildning som erfarenhet.
   for (const u of Object.values(state.units)) {
     const t = trainingOf(state, u.owner);

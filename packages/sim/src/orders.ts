@@ -33,6 +33,8 @@ import { promoteLeader, relieveLeader, resolveCrisis } from "./command.js";
 import { createAirCommand, disbandAirCommand, renameAirCommand, setAirCommander, setWingCommand } from "./aircommands.js";
 import { cancelProduction, economyOf, prioritizeProduction, queueBrigade, queueBuilding, queueProduction, setSupplyTarget } from "./production.js";
 import { setMobilization } from "./manpower.js";
+import { departTick, setTrainingLevel } from "./officers.js";
+import type { TrainingLevel } from "./state.js";
 import { cancelTrade, proposeTrade, TRADE_PRICE } from "./trade.js";
 import type { AirMissionType, BuildingKind, CrisisOption, FleetMission, GameState, MobilizationLaw, NationTag, PolicySlider, ProvinceId, Resource, Unit, UnitId } from "./state.js";
 import type { SimEvent } from "./tick.js";
@@ -56,6 +58,7 @@ export type Order =
   | { type: "prioritizeProduction"; itemId: string }
   | { type: "setMobilization"; law: MobilizationLaw }
   | { type: "setSupplyTarget"; days: number }
+  | { type: "setTraining"; level: TrainingLevel }
   | { type: "setConsumerGoods"; share: number }
   | { type: "setPolicy"; slider: PolicySlider; dir: number }
   | { type: "setFleetAdmiral"; fleetId: string; leaderId: string | null }
@@ -293,6 +296,10 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
         : cancelTrade(state, issuer, order.tradeId, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
   }
+  if (order.type === "setTraining") {
+    const err = setTrainingLevel(state, issuer, order.level);
+    return err ? { ok: false, reason: err } : { ok: true };
+  }
   if (order.type === "setSupplyTarget") {
     const err = setSupplyTarget(state, issuer, order.days);
     return err ? { ok: false, reason: err } : { ok: true };
@@ -433,7 +440,9 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
       if (!path) return { ok: false, reason: "No route there" };
       // Samordnad ankomst: vänta med avfärden så att enheten når fram vid arriveTick.
       const hours = Math.ceil(pathHours(state, unit, path));
-      unit.waitUntil = order.arriveTick !== undefined && order.arriveTick - state.tick > hours ? order.arriveTick - hours : undefined;
+      // Ordern ska också nå fram till förbandet (ledningstempot, officers.ts).
+      const depart = departTick(state, unit);
+      unit.waitUntil = order.arriveTick !== undefined && order.arriveTick - state.tick > hours ? Math.max(order.arriveTick - hours, depart ?? 0) : depart;
       // Behåll framsteg om första steget är detsamma som innan (t.ex. omdirigering längre fram).
       if (path[0] !== unit.path[0] || unit.waitUntil !== undefined) unit.progress = 0;
       unit.path = path;
@@ -471,7 +480,9 @@ export function moveGroup(state: GameState, issuer: NationTag, unitIds: UnitId[]
   }
   state.nextMoveGroup ??= 1;
   const group = `g${state.nextMoveGroup++}`;
-  const wait = arriveTick !== undefined && arriveTick - state.tick > hours ? arriveTick - Math.ceil(hours) : undefined;
+  const departs = units.map((u) => departTick(state, u)).filter((t): t is number => t !== undefined);
+  const depart = departs.length ? Math.max(...departs) : undefined;
+  const wait = arriveTick !== undefined && arriveTick - state.tick > hours ? Math.max(arriveTick - Math.ceil(hours), depart ?? 0) : depart;
   for (const u of units) {
     delete u.rail;
     u.path = [...path!];

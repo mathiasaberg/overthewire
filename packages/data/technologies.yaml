@@ -18,7 +18,7 @@
 #   { brigades: [...], soft_attack, hard_attack, defense }
 #   { ships: [...], sea_attack, sub_attack, convoy_attack, shore, aa, sea_defense, air_defense, detection, visibility, speed, range }
 #   { air: [...], air_attack, soft_attack, hard_attack, naval_attack, strategic_attack, air_defense, surface_defense, speed, range, org }
-#   { industry } { resource_use } { manpower } { reinforce } { build_cost } { build_time } { naval_build } { research }
+#   { training } { officers } { command } { pilots } { serial } { industry } { resource_use } { manpower } { reinforce } { build_cost } { build_time } { naval_build } { research }
 #   { aa_effect } { radar_effect } { convoy_defense } { landing } { upgrade_cost } { encryption } { decryption }
 #   { air_mission: <uppdrag>, value } { synthetic_oil } { synthetic_rare }
 
@@ -738,6 +738,7 @@
   effects:
   - units: [light_armor, armor, heavy_armor]
     org: 4
+  - {command: 8}
   description: A radio in every tank, commanders in three-man turrets.
 - id: arm_sloped_1940
   name: Sloped Armour
@@ -2325,6 +2326,7 @@
   days: 102
   effects:
   - {units: all, org: 2}
+  - {command: 10}
   description: Portable radios for battalions.
 - id: elc_vhf_1939
   name: VHF Radio
@@ -2337,6 +2339,7 @@
   - {units: all, org: 2}
   - air: [fighter, heavy_fighter, cas, tactical, strategic, naval_bomber, transport_plane]
     air_attack: 4
+  - {command: 10}
   description: Clear voice radio for aircraft and tanks.
 - id: elc_walkie_1942
   name: Hand-Held Radios
@@ -2570,6 +2573,7 @@
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     speed: 5
     org: 3
+  - {command: 30}
   description: Tanks and motorised troops concentrated for deep penetration.
 - id: ldoc_mob_1938
   name: Schwerpunkt
@@ -2583,6 +2587,7 @@
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     soft_attack: 5
     hard_attack: 5
+  - {command: 15}
   description: Concentration at the decisive point.
 - id: ldoc_mob_1939
   name: Blitzkrieg
@@ -2610,6 +2615,7 @@
   - units: [light_armor, armor, heavy_armor, motorized, mechanized, infantry]
     org: 4
     defense: 4
+  - {command: 15}
   description: Ad hoc combined-arms battle groups.
 - id: ldoc_mob_1943
   name: Elastic Defence
@@ -2673,6 +2679,7 @@
   effects:
   - {training: 4}
   - {units: all, soft_attack: 4, hard_attack: 4}
+  - {command: 12}
   description: Infantry, tanks and guns working together.
 - id: ldoc_fire_1941
   name: Time on Target
@@ -2698,6 +2705,7 @@
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     soft_attack: 5
     defense: 5
+  - {command: 10}
   description: Firepower over manoeuvre.
 - id: ldoc_fire_1945
   name: Air–Land Co-operation
@@ -2737,6 +2745,7 @@
   - {units: all, soft_attack: 4}
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     speed: 3
+  - {command: 8}
   description: Simultaneous blows through the whole depth (Tukhachevsky).
 - id: ldoc_mass_1939
   name: Human Wave
@@ -2775,6 +2784,7 @@
   - {units: all, soft_attack: 5}
   - brigades: [artillery, rocket_artillery]
     soft_attack: 10
+  - {command: 15}
   description: Massed artillery and tank armies (Bagration).
 - id: ldoc_mass_1945
   name: Deep Operations
@@ -2788,6 +2798,7 @@
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     org: 5
     speed: 5
+  - {command: 15}
   description: Operational manoeuvre groups.
 - id: ldoc_plan_1936
   name: Grand Battle Plan
@@ -2825,6 +2836,7 @@
   effects:
   - {training: 4}
   - {units: all, org: 4}
+  - {command: -8}
   description: Rehearsed and fully supported attacks.
 - id: ldoc_plan_1941
   name: Trench Warfare Revisited
@@ -2848,6 +2860,7 @@
   effects:
   - {training: 4}
   - {units: all, soft_attack: 5, org: 3}
+  - {command: 15}
   description: Set-piece offensives with overwhelming preparation.
 - id: ldoc_plan_1945
   name: Integrated Defence
@@ -4669,6 +4682,7 @@
     soft_attack: 4
     hard_attack: 4
     speed: 3
+  - {command: 10}
   description: Command from the front in armoured command vehicles.
 - id: ldoc_fire_standoff_1939
   name: Stand Off Doctrine
@@ -4692,6 +4706,7 @@
   effects:
   - {training: 4}
   - {units: all, org: 2, soft_attack: 3}
+  - {command: 12}
   description: Support weapons pooled at division.
 - id: ldoc_fire_rct_1942
   name: Regimental Combat Teams
@@ -4703,6 +4718,7 @@
   effects:
   - {training: 4}
   - {units: all, org: 3, defense: 3}
+  - {command: 15}
   description: Self-contained regiments with their own guns and engineers.
 - id: ldoc_fire_defence_1944
   name: Combined Arms Defence
@@ -4776,6 +4792,7 @@
   - units: [light_armor, armor, heavy_armor, motorized, mechanized]
     org: 3
     speed: 3
+  - {command: 15}
   description: Tank corps committed in successive echelons.
 - id: ldoc_plan_preplanned_1940
   name: Pre-planned Defence
@@ -4799,6 +4816,7 @@
   effects:
   - {training: 4}
   - {units: all, org: 4}
+  - {command: -5}
   description: Army-level control of every operation.
 - id: ldoc_plan_attrition_1942
   name: Attritional Containment
@@ -5004,3 +5022,85 @@
     speed: 10
     org: 5
   description: 'Air cavalry: troops landed by helicopter.'
+- id: ldoc_officer_schools_1937
+  name: Officer Schools
+  area: land_doctrine
+  year: 1937
+  line: Command and training
+  days: 108
+  requires: [ldoc_staff_1936]
+  effects:
+  - {officers: 15}
+  description: More war schools and a common tactical language for every officer.
+- id: ldoc_nco_schools_1939
+  name: NCO Schools
+  area: land_doctrine
+  year: 1939
+  line: Command and training
+  days: 120
+  requires: [ldoc_officer_schools_1937]
+  effects:
+  - {officers: 10}
+  - {training: 4}
+  description: Sergeants trained to take over the platoon when the officer falls.
+- id: ldoc_short_courses_1941
+  name: Short Officer Courses
+  area: land_doctrine
+  year: 1941
+  line: Command and training
+  days: 132
+  requires: [ldoc_officer_schools_1937]
+  effects:
+  - {officers: 35}
+  - {training: -3}
+  description: 'Wartime commissions after a few months: many officers, less polish.'
+- id: ldoc_front_schools_1942
+  name: Divisional Combat Schools
+  area: land_doctrine
+  year: 1942
+  line: Command and training
+  days: 138
+  requires: [ldoc_nco_schools_1939]
+  effects:
+  - {training: 6}
+  - {officers: 10}
+  description: Replacements are trained by veterans in the division before they reach the line.
+- id: ldoc_command_posts_1943
+  name: Mobile Command Posts
+  area: land_doctrine
+  year: 1943
+  line: Command and training
+  days: 144
+  requires: [ldoc_front_schools_1942]
+  effects:
+  - {command: 10}
+  description: Commanders lead from radio vehicles close to the front.
+- id: adoc_pilots_1937
+  name: Operational Conversion
+  area: air_doctrine
+  year: 1937
+  line: Aircrew training
+  days: 108
+  effects:
+  - {pilots: 8}
+  description: Pilots learn their front-line aircraft before joining a squadron.
+- id: adoc_pilots_1940
+  name: Operational Training Units
+  area: air_doctrine
+  year: 1940
+  line: Aircrew training
+  days: 126
+  requires: [adoc_pilots_1937]
+  effects:
+  - {pilots: 8}
+  description: Tour-expired veterans teach the next course.
+- id: adoc_pilots_1942
+  name: Continental Air Training
+  area: air_doctrine
+  year: 1942
+  line: Aircrew training
+  days: 138
+  requires: [adoc_pilots_1940]
+  effects:
+  - {pilots: 10}
+  description: Large schools far from the front, with fuel and good weather.
