@@ -97,6 +97,20 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 .menudrop button { text-align: left; background: transparent; border: none; padding: 8px 10px; font: inherit; cursor: pointer; color: var(--ink); }
 .menudrop button:hover { background: rgba(201, 162, 39, 0.35); }
 .helppanel { width: min(460px, calc(100% - 24px)); z-index: 30; }
+.prodpanel.savespanel { position: fixed; top: 24px; left: 50%; right: auto; bottom: auto; transform: translateX(-50%); width: min(620px, calc(100vw - 24px)); height: auto; max-height: calc(100dvh - 48px); box-sizing: border-box; z-index: 60; text-align: left; }
+.savespanel.drag { outline: 3px dashed #c9a227; outline-offset: -8px; }
+.saveform { display: flex; gap: 8px; margin-bottom: 8px; }
+.saveform input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 6px 8px; }
+.savesadd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+.savesmsg { margin: 8px 0; font-weight: 600; }
+.savelist { list-style: none; margin: 10px 0; padding: 0; }
+.savelist li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding: 8px 0; border-top: 1px solid rgba(43, 42, 36, 0.2); }
+.saveinfo { display: flex; flex-direction: column; min-width: 0; flex: 1 1 260px; overflow-wrap: anywhere; font-size: 13px; }
+.saveinfo strong { font-size: 15px; }
+.savedat { opacity: 0.75; }
+.saveactions { display: flex; gap: 6px; }
+.saveactions .danger { background: #8c2f26; color: #fff; }
+.inprogress { margin: 4px 0; }
 .keys div { display: grid; grid-template-columns: 150px 1fr; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(43, 42, 36, 0.15); }
 .keys dt { font-weight: bold; }
 .keys dd { margin: 0; }

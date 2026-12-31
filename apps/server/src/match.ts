@@ -1,6 +1,8 @@
 import { allied, applyOrder, buildingsOf, economyView, marketOf, researchView, fogView, knownBuildingsAt, rememberBuildings, SPEED_MS_PER_TICK, step, visionOf, type FogView, type GameState, type KnownBuildings, type Province, type SimEvent, type Speed, type Unit, type Vision } from "@otw/sim";
 import { diplomacyOf, type ClientMessage, type PlayerInfo, type ServerMessage, type StatePatch } from "@otw/protocol";
-import { saveName, writeSave } from "./saves.js";
+import { openSave } from "./restore.js";
+import { AUTOSAVE, cleanName, deleteSave, findSave, importSave, listSaves, saveName, writeBackup, writeSave } from "./saves.js";
+import { readFileSync } from "node:fs";
 
 /** Autosave var 30:e speldag. */
 const AUTOSAVE_HOURS = 30 * 24;
@@ -66,16 +68,19 @@ export class Match {
   /** Vyerna räknas om när tiden gått eller en order getts. */
   private viewCache = new Map<string, { tick: number; version: number; view: FogView; vision: Vision | null; buildings: Map<string, BuildingEntry> }>();
   private orderVersion = 0;
+  /** Läget som senast sparades av spelaren eller laddades (tick och ordernummer). */
+  private clean = "";
 
   constructor(
     private state: GameState,
     private mapId: string,
     private scenarioId: string,
     /** Laddar ett annat scenario (lobbyns val), eller ett felmeddelande. */
-    private scenarioLoader?: { list: () => { id: string; name: string; startDate: string }[]; load: (id: string) => { state: GameState; mapId: string } | string },
+    private scenarioLoader: { list: () => { id: string; name: string; startDate: string }[]; load: (id: string) => { state: GameState; mapId: string } | string },
   ) {
     // Matchen startar pausad tills någon trycker play.
     this.pausedBy.add("lobby");
+    this.clean = this.progress();
     this.markAllSent();
     this.broadcastTimer = setInterval(() => this.flush(), BROADCAST_MS);
   }
@@ -97,6 +102,41 @@ export class Match {
   /** Simuleringen behöver veta vilka nationer som har en mänsklig spelare (för events). */
   private updateHumans() {
     this.state.humanNations = [...new Set(this.players().map((p) => p.nation))].sort();
+  }
+
+  private progress() {
+    return `${this.state.tick}:${this.orderVersion}`;
+  }
+  /** Har partiet gått vidare sedan det startades, laddades eller sparades? */
+  get dirty(): boolean {
+    return this.progress() !== this.clean;
+  }
+
+  /** Finns någon annan spelare i partiet? Då får man inte byta, hämta eller ta bort spel. */
+  private othersIn(conn: Connection): boolean {
+    return [...this.connections.values()].some((c) => c !== conn && c.player);
+  }
+
+  /** Byter parti (sparfil eller nytt scenario): alla kommer till lobbyn, och klockan står still. */
+  private replace(next: { state: GameState; mapId: string; scenarioId: string }) {
+    if (this.dirty) writeBackup(this.scenarioId, this.mapId, this.state);
+    this.state = next.state;
+    this.state.humanNations = [];
+    this.mapId = next.mapId;
+    this.scenarioId = next.scenarioId;
+    this.pending = [];
+    this.market = {};
+    this.marketDay = -1;
+    this.viewers.clear();
+    this.viewCache.clear();
+    this.orderVersion += 1;
+    this.clean = this.progress();
+    this.pausedBy = new Set(["lobby"]);
+    this.restartClock();
+    this.markAllSent();
+    for (const c of this.connections.values()) c.player = null;
+    for (const c of this.connections.values()) this.sendWelcome(c, true);
+    this.broadcastClock();
   }
 
   /** Sparar spelet. Returnerar filnamnet. */
@@ -126,12 +166,48 @@ export class Match {
         return;
       }
       case "save": {
+        const name = msg.name?.trim() ? cleanName(msg.name) : saveName(this.state);
+        if (!name) return conn.send({ type: "error", message: "Choose another name for the save" });
+        if (name.toLowerCase() === AUTOSAVE) return conn.send({ type: "error", message: "That name is used by the autosave" });
         try {
-          const file = this.save();
-          this.broadcast({ type: "notice", text: `Game saved (${file.split(/[\\/]/).pop()})` });
+          this.save(name);
+          this.clean = this.progress();
+          this.broadcast({ type: "notice", text: `Game saved (${name})` });
+          conn.send({ type: "saves", saves: listSaves(), note: `Saved as ${name}` });
         } catch (err) {
           console.error(err);
           conn.send({ type: "error", message: "Could not save the game" });
+        }
+        return;
+      }
+      case "listSaves":
+        return conn.send({ type: "saves", saves: listSaves() });
+      case "loadSave":
+      case "deleteSave":
+      case "downloadSave": {
+        if (this.othersIn(conn)) return conn.send({ type: "error", message: "Not while other players are in the game" });
+        const file = findSave(msg.name);
+        if (!file) return conn.send({ type: "error", message: "That saved game no longer exists" });
+        try {
+          if (msg.type === "downloadSave") return conn.send({ type: "saveFile", name: msg.name, data: readFileSync(file, "utf8") });
+          if (msg.type === "deleteSave") {
+            deleteSave(msg.name);
+            return conn.send({ type: "saves", saves: listSaves(), note: `Deleted ${msg.name}` });
+          }
+          this.replace(openSave(file));
+        } catch (err) {
+          console.error(err);
+          conn.send({ type: "error", message: msg.type === "loadSave" ? "This save cannot be loaded: it is damaged or from another version" : "The file could not be read" });
+        }
+        return;
+      }
+      case "uploadSave": {
+        try {
+          const name = importSave(msg.name, msg.data);
+          conn.send({ type: "saves", saves: listSaves(), note: `Added ${name}` });
+        } catch (err) {
+          console.error(String(err));
+          conn.send({ type: "error", message: `${msg.name.slice(0, 60)} is not a saved game` });
         }
         return;
       }
@@ -145,18 +221,9 @@ export class Match {
       }
       case "chooseScenario": {
         if (!this.canChooseScenario()) return conn.send({ type: "error", message: "The scenario can only be changed before anyone has joined" });
-        const loaded = this.scenarioLoader!.load(msg.scenario);
+        const loaded = this.scenarioLoader.load(msg.scenario);
         if (typeof loaded === "string") return conn.send({ type: "error", message: loaded });
-        this.state = loaded.state;
-        this.state.humanNations = [];
-        this.mapId = loaded.mapId;
-        this.scenarioId = msg.scenario;
-        this.pending = [];
-        this.market = {};
-        this.marketDay = -1;
-        this.viewers.clear();
-        this.markAllSent();
-        for (const c of this.connections.values()) this.sendWelcome(c);
+        this.replace({ ...loaded, scenarioId: msg.scenario });
         return;
       }
       case "setSpeed":
@@ -184,7 +251,7 @@ export class Match {
       this.pending.push(...step(this.state));
       if (this.state.tick % AUTOSAVE_HOURS === 0) {
         try {
-          this.save("autosave");
+          this.save(AUTOSAVE);
         } catch (err) {
           console.error("Autosave misslyckades:", err);
         }
@@ -580,7 +647,7 @@ export class Match {
     });
   }
 
-  private sendWelcome(conn: Connection) {
+  private sendWelcome(conn: Connection, replaced = false) {
     this.flush(); // så att snapshot och efterföljande patchar hänger ihop
     // Krigsdimma: snapshot och patchar för spelarens nation innehåller bara det den ser.
     const key = viewKey(conn);
@@ -611,13 +678,14 @@ export class Match {
       paused: this.pausedBy.size > 0,
       players: this.players(),
       scenarioId: this.scenarioId,
-      scenarios: this.canChooseScenario() ? this.scenarioLoader!.list() : [],
+      scenarios: this.canChooseScenario() ? this.scenarioLoader.list() : [],
+      ...(replaced ? { replaced: true } : {}),
     });
   }
 
-  /** Scenariot kan bytas i lobbyn: ingen har valt nation och spelet har inte börjat. */
+  /** Ett nytt parti kan startas i lobbyn när ingen är med i spelet (det pågående sparas undan). */
   private canChooseScenario(): boolean {
-    return !!this.scenarioLoader && this.state.tick === 0 && this.players().length === 0;
+    return this.players().length === 0;
   }
 
   private broadcastClock() {

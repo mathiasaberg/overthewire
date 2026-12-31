@@ -66,7 +66,7 @@ Se `plan/design-logistik.md`, `packages/sim/src/railway.ts` och `packages/sim/sr
 | Kartläge (politisk/försörjning) | V eller knapparna nere till vänster | Knapparna nere till vänster |
 | Kartläge råvaror / fraktioner / hav / luft | R / G / B / L | Knapparna nere till vänster |
 | Minikarta | Nere till höger: klick eller drag flyttar vyn, × fäller ihop | Samma |
-| Spelmeny | Ikonen längst till vänster i toppraden: Save game, Large windows, Keyboard shortcuts, Leave game | Samma |
+| Spelmeny | Ikonen längst till vänster i toppraden: Save game, Saved games…, Large windows, Keyboard shortcuts, Leave game | Samma |
 | Logg och chatt | Loggen längst ned (300 senaste) och chatten; ▾/▴ minimerar och visar | Samma |
 | Kartlägen | Små ikoner under minikartan (politisk, försörjning, råvaror, fraktioner, sjö, väder, flyg); kortkommandona gäller som förut | Samma |
 | Paneler: produktion, handel, forskning, diplomati | P, T, F, N, eller menyraden överst | Menyraden överst |
@@ -506,15 +506,20 @@ Arbetskraften (manpower, i tusental man) visas i produktionspanelen och på knap
 
 ## Spara och ladda
 
-- Servern autosparar var 30:e speldag och när den stängs av (Ctrl+C) till `apps/server/saves/autosave.json`.
-- Knappen **Save** i spelet sparar en fil med datum, t.ex. `save-1939-09-14-06.json`.
-- Starta från en sparfil (sökvägen räknas från `apps/server`):
+- **Saved games** öppnas med *Load a saved game…* i lobbyn eller *Saved games…* i spelmenyn. Där laddar, hämtar och tar man bort sparade spel, och sparar under eget namn.
+- **Egna filer:** *Add files…* (eller släpp filerna på fönstret) lägger till `.json` eller en `.zip` med flera sparfiler. Finns namnet redan med annat innehåll får den nya filen en siffra.
+- **Vid laddning** kommer man till valet av nation, med klockan pausad. Har partiet gått vidare sedan det sparades läggs det undan som `before-load-<datum>` (de fem senaste behålls). Man kan inte ladda, hämta eller ta bort spel medan andra spelare är med.
+- **Nytt parti:** scenarioknapparna i lobbyn startar om från början, också när ett spel pågår (det läggs undan på samma sätt).
+- *Save game* i spelmenyn sparar direkt med datum, t.ex. `save-1939-09-14-06.json`.
+- Servern autosparar var 30:e speldag, och när den stängs av (Ctrl+C) om partiet gått vidare, till `apps/server/saves/autosave.json`.
+- Servern provkör en sparfil ett dygn på en kopia innan den öppnas (`restore.ts`), så att en trasig fil inte stoppar spelet.
+- Det går också att starta direkt från en sparfil (sökvägen räknas från `apps/server`):
 
 ```sh
 LOAD=saves/autosave.json pnpm dev
 ```
 
-- Provkörningar med bara AI kan sparas som sparfiler: `pnpm --filter @otw/data outcomes world_1939 1946-01-01 0,1 --saves <katalog>` skriver `case-<frö>-<datum>.json` vid varje mätning (var sjätte månad med `--every 6`). De öppnas som vanliga sparfiler med `LOAD=`.
+- Provkörningar med bara AI kan sparas som sparfiler: `pnpm --filter @otw/data outcomes world_1939 1946-01-01 0,1 --saves <katalog>` skriver `case-<frö>-<datum>.json` vid varje mätning (var sjätte månad med `--every 6`). De öppnas i Saved games eller med `LOAD=`.
 
 ## Kartor
 

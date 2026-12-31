@@ -12,6 +12,7 @@ import { ProductionPanel } from "./ProductionPanel.js";
 import { ResourceBar } from "./ResourceBar.js";
 import { PoliticsPanel } from "./PoliticsPanel.js";
 import { TradePanel } from "./TradePanel.js";
+import { SavesDialog } from "./SavesDialog.js";
 import { MapCanvas } from "./map/MapCanvas.js";
 import { DEFAULT_POPUPS, LOG_CATEGORIES, useGame, type ChatEntry, type LogCategory, type LogEntry } from "./useGame.js";
 
@@ -26,6 +27,7 @@ export function App() {
   // Valet på kartan (för Armies-fönstret) och begäran om att välja divisioner därifrån.
   const [selection, setSelection] = useState<UnitId[]>([]);
   const [help, setHelp] = useState(false);
+  const [savesOpen, setSavesOpen] = useState(false);
   // Stora fönster: produktion, forskning, handel, diplomati och arméer fyller kartytan (sparas).
   const [bigPanels, setBigPanelsState] = useState<boolean>(() => {
     try {
@@ -49,6 +51,31 @@ export function App() {
   const diploOpen = panel === "diplomacy";
   const researchOpen = panel === "research";
   const { state, you, send } = game;
+  // En sparfil har laddats: börja om i lobbyn utan öppna fönster.
+  useEffect(() => {
+    setJoining(null);
+    setSavesOpen(false);
+    setPanel(null);
+    setHelp(false);
+    setPeaceWith(null);
+    setNationOpen(null);
+    setSelection([]);
+    setSelectRequest(null);
+  }, [game.gameNo]);
+  const closeSaves = useCallback(() => setSavesOpen(false), []);
+  const savesDialog = savesOpen && (
+    <SavesDialog
+      saves={game.saves}
+      note={game.savesNote}
+      error={game.lastError}
+      connected={game.status === "open"}
+      nationName={(t) => state?.nations[t]?.name ?? t}
+      scenarioName={(id) => game.scenarios.list.find((s) => s.id === id)?.name ?? SCENARIO_NAMES[id] ?? id}
+      canSave={!!you}
+      send={send}
+      onClose={closeSaves}
+    />
+  );
   const togglePanel = (p: NonNullable<typeof panel>) => setPanel((o) => (o === p ? null : p));
   const onOrder = useCallback((order: Order) => send({ type: "order", order }), [send]);
 
@@ -79,6 +106,7 @@ export function App() {
         // Esc stänger alla fönster ovanpå kartan (kartans egna vyer och val stängs i MapCanvas).
         setPanel(null);
         setHelp(false);
+        setSavesOpen(false);
         setPeaceWith(null);
         setNationOpen(null);
       } else if (["1", "2", "3", "4", "5"].includes(e.key)) {
@@ -101,12 +129,21 @@ export function App() {
         {game.scenarios.list.length > 1 && (
           <div className="scenariopick" role="group" aria-label="Scenario">
             {game.scenarios.list.map((s) => (
-              <button key={s.id} className={s.id === game.scenarios.current ? "on" : ""} onClick={() => s.id !== game.scenarios.current && game.send({ type: "chooseScenario", scenario: s.id })} title={`Starts ${s.startDate}`}>
+              <button key={s.id} className={s.id === game.scenarios.current && state.tick === 0 ? "on" : ""} onClick={() => (s.id !== game.scenarios.current || state.tick > 0) && game.send({ type: "chooseScenario", scenario: s.id })} title={state.tick > 0 ? `New game from ${s.startDate}. The game in progress is saved first` : `Starts ${s.startDate}`}>
                 {s.name}
                 <span>{s.startDate}</span>
               </button>
             ))}
           </div>
+        )}
+        <button className="opensaves" onClick={() => setSavesOpen(true)}>
+          Load a saved game…
+        </button>
+        {savesDialog}
+        {state.tick > 0 && (
+          <p className="inprogress">
+            Game in progress: <strong>{longDate(state.startDate, state.tick)}</strong>
+          </p>
         )}
         <p>Choose your nation</p>
         <input placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} maxLength={32} />
@@ -116,7 +153,7 @@ export function App() {
             <button
               key={n.tag}
               className={small ? "small" : ""}
-              disabled={taken.has(n.tag)}
+              disabled={taken.has(n.tag) || state.capitulated.includes(n.tag)}
               style={{ borderColor: n.color }}
               onClick={() => {
                 setJoining(n.name);
@@ -124,7 +161,7 @@ export function App() {
               }}
             >
               {n.name}
-              {taken.has(n.tag) ? " (taken)" : ""}
+              {taken.has(n.tag) ? " (taken)" : state.capitulated.includes(n.tag) ? " (defeated)" : ""}
               {n.dormant && <span className="dormantnote">{n.dormant}</span>}
             </button>
           );
@@ -155,8 +192,9 @@ export function App() {
   return (
     <NationProvider value={setNationOpen}>
     <div className={`game${bigPanels ? " bigpanels" : ""}`}>
+      {savesDialog}
       <header className="topbar">
-        <GameMenu onSave={() => game.send({ type: "save" })} onHelp={() => setHelp(true)} bigPanels={bigPanels} onBigPanels={setBigPanels} />
+        <GameMenu onSave={() => game.send({ type: "save" })} onSaves={() => setSavesOpen(true)} onHelp={() => setHelp(true)} bigPanels={bigPanels} onBigPanels={setBigPanels} />
         <span className="nation">
           <span className="flag" style={{ background: state.nations[you.nation]?.color }} />
           <strong>{state.nations[you.nation]?.name}</strong>
@@ -355,7 +393,7 @@ function Clock({
 }
 
 /** Spelmenyn bakom en ikon längst till vänster: spara, kortkommandon och lämna spelet. */
-function GameMenu({ onSave, onHelp, bigPanels, onBigPanels }: { onSave: () => void; onHelp: () => void; bigPanels: boolean; onBigPanels: (on: boolean) => void }) {
+function GameMenu({ onSave, onSaves, onHelp, bigPanels, onBigPanels }: { onSave: () => void; onSaves: () => void; onHelp: () => void; bigPanels: boolean; onBigPanels: (on: boolean) => void }) {
   const [open, setOpen] = useState(false);
   useEscape(open, closeMenu(setOpen));
   const ref = useRef<HTMLDivElement>(null);
@@ -378,6 +416,9 @@ function GameMenu({ onSave, onHelp, bigPanels, onBigPanels }: { onSave: () => vo
         <div className="menudrop" role="menu">
           <button role="menuitem" onClick={() => (onSave(), setOpen(false))}>
             Save game
+          </button>
+          <button role="menuitem" onClick={() => (onSaves(), setOpen(false))} title="Load, name, download or add saved games">
+            Saved games…
           </button>
           <button role="menuitemcheckbox" aria-checked={bigPanels} onClick={() => (onBigPanels(!bigPanels), setOpen(false))} title="Production, research, trade, diplomacy and armies fill the map area">
             {bigPanels ? "✓ " : ""}Large windows
@@ -638,6 +679,14 @@ function EventLog({
     </div>
     </>
   );
+}
+
+/** Scenarionamn när lobbyns lista inte finns (den skickas bara dit). */
+const SCENARIO_NAMES: Record<string, string> = { world_1939: "World 1939", world_1936: "World 1936" };
+
+function longDate(startDate: string, tick: number) {
+  const d = dateAt(startDate, tick);
+  return `${d.day} ${MONTHS[d.month - 1]} ${d.year}`;
 }
 
 function shortDate(startDate: string, tick: number) {

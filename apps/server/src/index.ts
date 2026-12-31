@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { WebSocketServer } from "ws";
-import { checkScenario, createInitialState, listScenarios, loadModelNames, loadScenario } from "@otw/data";
+import { checkScenario, createInitialState, listScenarios, loadScenario } from "@otw/data";
 import { ClientMessageSchema, encode } from "@otw/protocol";
 import type { GameState } from "@otw/sim";
 import { Match, type Connection } from "./match.js";
-import { readSave, SAVE_DIR } from "./saves.js";
+import { openSave } from "./restore.js";
+import { AUTOSAVE, SAVE_DIR } from "./saves.js";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const SCENARIO = process.env.SCENARIO ?? "world_1939";
@@ -16,53 +17,10 @@ let mapId: string;
 let scenarioId: string;
 
 if (LOAD) {
-  const save = readSave(LOAD);
+  const save = openSave(LOAD);
   state = save.state;
   mapId = save.mapId;
   scenarioId = save.scenarioId;
-  // Äldre sparfiler saknar industri och produktionskostnader: hämta dem från scenariot.
-  if (Object.values(state.provinces).some((p) => p.industry === undefined)) {
-    const fresh = createInitialState(loadScenario(scenarioId));
-    for (const p of Object.values(state.provinces)) p.industry ??= fresh.provinces[p.id]?.industry;
-    for (const t of Object.values(state.unitTypes)) {
-      t.cost ??= fresh.unitTypes[t.id]?.cost;
-      t.buildDays ??= fresh.unitTypes[t.id]?.buildDays;
-    }
-  }
-  // Äldre sparfiler saknar det offentliga byggläget, kärnprovinser och anspråk: hämta dem från scenariot.
-  if (!state.publicBuildings || Object.values(state.provinces).every((p) => p.core === undefined) || Object.values(state.provinces).every((p) => p.gauge === undefined)) {
-    const fresh = createInitialState(loadScenario(scenarioId));
-    state.publicBuildings ??= fresh.publicBuildings;
-    for (const p of Object.values(state.provinces)) {
-      const f = fresh.provinces[p.id];
-      if (p.core === undefined && f?.core) p.core = f.core;
-      if (!p.claims && f?.claims) p.claims = f.claims;
-      if (p.gauge === undefined && f?.gauge) p.gauge = f.gauge;
-    }
-    for (const [tag, n] of Object.entries(fresh.nations)) {
-      const cur = state.nations[tag];
-      if (cur && n.gauge && !cur.gauge) cur.gauge = n.gauge;
-      if (cur && n.evacuationSpeed && !cur.evacuationSpeed) cur.evacuationSpeed = n.evacuationSpeed;
-      if (cur && n.government && !cur.government) cur.government = n.government;
-    }
-  }
-  // Äldre sparfiler saknar livsmedel: provinsernas jordbruk hämtas från scenariot.
-  if (Object.values(state.provinces).every((p) => p.resources?.food === undefined)) {
-    const fresh = createInitialState(loadScenario(scenarioId));
-    for (const p of Object.values(state.provinces)) {
-      const food = fresh.provinces[p.id]?.resources?.food;
-      if (food) p.resources = { ...(p.resources ?? {}), food };
-    }
-  }
-  // Äldre sparfiler saknar inrikespolitikens reglage: hämta dem från scenariot.
-  if (!state.policies) state.policies = createInitialState(loadScenario(scenarioId)).policies;
-  // Befälhavare som tillkommit sedan sparfilen gjordes (t.ex. amiralerna): lägg till de som saknas.
-  const freshLeaders = createInitialState(loadScenario(scenarioId)).leaders ?? {};
-  state.leaders ??= {};
-  for (const [id, l] of Object.entries(freshLeaders)) if (!state.leaders[id]) state.leaders[id] = l;
-  // Modellnamnen är statiska data: alltid de aktuella (äldre sparfiler saknar dem).
-  const names = loadModelNames();
-  if (names) state.modelNames = names;
   console.log(`Laddade sparfil ${LOAD} (${save.savedAt})`);
 } else {
   const loaded = loadScenario(SCENARIO);
@@ -88,9 +46,10 @@ if (!LOAD) state.rngState = newSeed();
 // Ingen människa är ansluten vid start.
 state.humanNations = [];
 // Scenarion som kan väljas i lobbyn (de på världskartan).
+let scenarioList: { id: string; name: string; startDate: string }[] | null = null;
 const scenarioLoader = {
   list: () =>
-    listScenarios()
+    (scenarioList ??= listScenarios()
       .map((id) => {
         try {
           const s = loadScenario(id).scenario;
@@ -100,7 +59,7 @@ const scenarioLoader = {
         }
       })
       .filter((x): x is { id: string; name: string; startDate: string } => !!x)
-      .sort((a, b) => a.startDate.localeCompare(b.startDate)),
+      .sort((a, b) => a.startDate.localeCompare(b.startDate))),
   load: (id: string) => {
     if (!listScenarios().includes(id)) return "Unknown scenario";
     const loaded = loadScenario(id);
@@ -111,7 +70,7 @@ const scenarioLoader = {
     return { state: s, mapId: loaded.scenario.map };
   },
 };
-const match = new Match(state, mapId, scenarioId, LOAD ? undefined : scenarioLoader);
+const match = new Match(state, mapId, scenarioId, scenarioLoader);
 const wss = new WebSocketServer({ port: PORT });
 
 wss.on("connection", (ws) => {
@@ -143,7 +102,8 @@ wss.on("connection", (ws) => {
 for (const sig of ["SIGINT", "SIGTERM"] as const) {
   process.once(sig, () => {
     try {
-      console.log(`Sparat: ${match.save("autosave")}`);
+      // Ett orört parti sparas inte: då skrevs förra partiets autosave över.
+      if (match.dirty) console.log(`Sparat: ${match.save(AUTOSAVE)}`);
     } catch (err) {
       console.error("Kunde inte spara vid avstängning:", err);
     }

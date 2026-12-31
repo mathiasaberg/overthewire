@@ -1,6 +1,18 @@
 import { z } from "zod";
 import type { Army, Battle, Evacuation, Fleet, Gauge, RailTransit, SeaBattle, SeaControl, Wing, AirCombat, DiploRequest, Faction, GameState, NationResearch, Pact, Nation, NationEconomy, NationTag, PeaceOffer, PendingEvent, Trade, ProvinceId, SimEvent, Unit, UnitId } from "@otw/sim";
 
+/** En sparfil i listan över sparade spel. */
+export interface SaveInfo {
+  name: string;
+  scenario: string;
+  /** Speldatumet (ÅÅÅÅ-MM-DD). */
+  date: string;
+  savedAt: string;
+  bytes: number;
+  /** Nationer som hade spelare när spelet sparades. */
+  nations: string[];
+}
+
 /** Meddelanden klient → server. Allt som kommer in valideras med Zod på servern. */
 export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("join"), nation: z.string().regex(/^[A-Z]{3}$/), name: z.string().max(32) }),
@@ -120,7 +132,13 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("setPaused"), paused: z.boolean() }),
   /** Välj scenario i lobbyn (bara innan någon valt nation och innan spelet startat). */
   z.object({ type: z.literal("chooseScenario"), scenario: z.string().regex(/^[a-z0-9_]+$/) }),
-  z.object({ type: z.literal("save") }),
+  z.object({ type: z.literal("save"), name: z.string().max(60).optional() }),
+  z.object({ type: z.literal("listSaves") }),
+  z.object({ type: z.literal("loadSave"), name: z.string().max(80) }),
+  z.object({ type: z.literal("deleteSave"), name: z.string().max(80) }),
+  z.object({ type: z.literal("downloadSave"), name: z.string().max(80) }),
+  /** En sparfil från spelarens dator eller telefon (JSON som text). */
+  z.object({ type: z.literal("uploadSave"), name: z.string().max(200), data: z.string().max(60_000_000) }),
   z.object({ type: z.literal("chat"), text: z.string().min(1).max(300) }),
 ]);
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;
@@ -251,12 +269,16 @@ export type ServerMessage =
       /** Scenariot som spelas och de som kan väljas i lobbyn (tomt när det inte går att byta). */
       scenarioId?: string;
       scenarios?: { id: string; name: string; startDate: string }[];
+      /** Partiet har bytts (sparfil eller nytt scenario): klienten börjar om i lobbyn. */
+      replaced?: boolean;
     }
   | ({ type: "patch" } & StatePatch)
   | { type: "clock"; speed: number; paused: boolean; pausedBy: string[] }
   | { type: "players"; players: PlayerInfo[] }
   | { type: "orderRejected"; reason: string }
   | { type: "notice"; text: string }
+  | { type: "saves"; saves: SaveInfo[]; note?: string }
+  | { type: "saveFile"; name: string; data: string }
   | { type: "chat"; from: string; nation: string; text: string; tick: number }
   | { type: "error"; message: string };
 

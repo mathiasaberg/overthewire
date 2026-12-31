@@ -1,6 +1,6 @@
 import type { DiploResult } from "./NationDialog.js";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { applyPatch, type ClientMessage, type PlayerInfo, type ServerMessage } from "@otw/protocol";
+import { applyPatch, type ClientMessage, type PlayerInfo, type SaveInfo, type ServerMessage } from "@otw/protocol";
 import { allied, atWar, bindText, CRISIS_OPTION_TEXT, type GameState, type SimEvent, GOVERNMENT_NAMES, POLICY_INFO } from "@otw/sim";
 
 export type ConnStatus = "connecting" | "open" | "closed";
@@ -24,6 +24,11 @@ export interface GameView {
   dismissDiploResult: () => void;
   /** Lobbyns scenarioval. */
   scenarios: { current: string; list: { id: string; name: string; startDate: string }[] };
+  /** Sparade spel på servern (null tills de hämtats) och senaste beskedet om dem. */
+  saves: SaveInfo[] | null;
+  savesNote: string | null;
+  /** Ökar när partiet bytts ut (en sparfil laddats): fönster och val nollställs. */
+  gameNo: number;
 }
 
 const SERVER_URL =
@@ -328,6 +333,17 @@ function describe(state: GameState, prev: GameState, you: string | null, e: SimE
   }
 }
 
+function downloadText(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 /** WebSocket-anslutning med automatisk återanslutning (viktigt på mobilnät). */
 export function useGame(): GameView {
   const [status, setStatus] = useState<ConnStatus>("connecting");
@@ -343,6 +359,9 @@ export function useGame(): GameView {
   const [chat, setChat] = useState<ChatEntry[]>([]);
   // Diplomatiska besked till spelaren (svarsrutan, NationDialog.tsx), visas ett i taget.
   const [diploResults, setDiploResults] = useState<DiploResult[]>([]);
+  const [saves, setSaves] = useState<SaveInfo[] | null>(null);
+  const [savesNote, setSavesNote] = useState<string | null>(null);
+  const [gameNo, setGameNo] = useState(0);
   const youRef = useRef<string | null>(null);
   const stateRef = useRef<GameState | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
@@ -378,6 +397,15 @@ export function useGame(): GameView {
         const msg = JSON.parse(String(ev.data)) as ServerMessage;
         switch (msg.type) {
           case "welcome":
+            if (msg.replaced) {
+              // Ett annat parti: glöm nationen (annars togs den tillbaka vid återanslutning) och loggen.
+              joinRef.current = null;
+              setLog([]);
+              setDiploResults([]);
+              setLastError(null);
+              setSavesNote(null);
+              setGameNo((n) => n + 1);
+            }
             stateRef.current = msg.snapshot;
             setState(msg.snapshot);
             setMapId(msg.mapId);
@@ -427,6 +455,13 @@ export function useGame(): GameView {
             setLog((l) => [{ id: ++logSeq, tick: s?.tick ?? 0, text, tone: "info" as const }, ...l].slice(0, LOG_MAX));
             break;
           }
+          case "saves":
+            setSaves(msg.saves);
+            setSavesNote(msg.note ?? null);
+            break;
+          case "saveFile":
+            downloadText(`${msg.name}.json`, msg.data);
+            break;
           case "chat":
             setChat((c) => [{ id: ++logSeq, tick: msg.tick, from: msg.from, nation: msg.nation, text: msg.text }, ...c].slice(0, LOG_MAX));
             break;
@@ -461,5 +496,5 @@ export function useGame(): GameView {
   }, []);
 
   const dismissDiploResult = useCallback(() => setDiploResults((r) => r.slice(1)), []);
-  return { status, state, mapId, you, players, ...clock, lastError, log, chat, send, diploResults, dismissDiploResult, scenarios };
+  return { status, state, mapId, you, players, ...clock, lastError, log, chat, send, diploResults, dismissDiploResult, scenarios, saves, savesNote, gameNo };
 }
