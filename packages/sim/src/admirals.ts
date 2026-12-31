@@ -13,8 +13,8 @@ import { militaryAI } from "./cooperation.js";
 import type { Fleet, GameState, Leader, LeaderTrait, NationTag } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
-export const FLEET_COMMAND_LIMIT: Record<Leader["rank"], number> = { 1: 6, 2: 12, 3: 30 };
-export const ADMIRAL_RANK_NAMES: Record<Leader["rank"], string> = { 1: "Squadron commander", 2: "Fleet commander", 3: "Commander-in-chief" };
+export const FLEET_COMMAND_LIMIT: Record<Leader["rank"], number> = { 0: 3, 1: 6, 2: 12, 3: 30 };
+export const ADMIRAL_RANK_NAMES: Record<Leader["rank"], string> = { 0: "Flotilla commander", 1: "Squadron commander", 2: "Fleet commander", 3: "Commander-in-chief" };
 export const ADMIRAL_SKILL_BONUS = 0.05;
 /** Hur ofta AI:n fördelar sina amiraler (timmar). */
 export const AI_ADMIRAL_INTERVAL = 30 * 24;

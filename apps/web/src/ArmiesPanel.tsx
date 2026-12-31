@@ -167,6 +167,10 @@ export function ArmiesPanel({
   const leaders = availableLeaders(state, you);
   const inArmy = new Set(armies.flatMap((a) => a.units));
   const loose = Object.values(state.units).filter((u) => u.owner === you && !inArmy.has(u.id));
+  // Ensamma divisioner med egen chef visas för sig: de kan vara hundra.
+  const alone = armies.filter((a) => a.units.length === 1);
+  const bigger = armies.filter((a) => a.units.length !== 1);
+  const vacant = loose.length + armies.filter((a) => !a.leader && a.units.length > 0).length;
   const ownSel = selection.filter((id) => state.units[id]?.owner === you);
   const [tab, setTab] = useState<ForcesTab>("armies");
   const newArmy = () => {
@@ -203,8 +207,8 @@ export function ArmiesPanel({
       {tab === "armies" && (
       <>
       <p className="prodnote">
-        A general gives his army +{Math.round(SKILL_BONUS * 100)}% fire and protection per skill level, plus his traits. Corps commanders lead{" "}
-        {COMMAND_LIMIT[1]} divisions at full effect, army commanders {COMMAND_LIMIT[2]} and army group commanders {COMMAND_LIMIT[3]}; beyond that the
+        A general gives his army +{Math.round(SKILL_BONUS * 100)}% fire and protection per skill level, plus his traits. Division commanders lead a single division, corps
+        commanders {COMMAND_LIMIT[1]} divisions at full effect, army commanders {COMMAND_LIMIT[2]} and army group commanders {COMMAND_LIMIT[3]}; beyond that the
         bonus is spread thin.
       </p>
       <div className="armytop">
@@ -212,20 +216,44 @@ export function ArmiesPanel({
           New army from selection{ownSel.length > 0 && ` (${ownSel.length})`}
         </button>
         {loose.length > 0 && (
-          <button onClick={() => onSelect(loose.map((u) => u.id))} title="Select the divisions that are not in an army">
-            {loose.length} without army
+          <button onClick={() => onSelect(loose.map((u) => u.id))} title="Select the divisions that are not in an army and have no commander">
+            {loose.length} without commander
           </button>
         )}
+      </div>
+      <div className="armytop staffrow">
+        <button
+          onClick={() => onOrder({ type: "assignCommanders" })}
+          disabled={vacant === 0}
+          title="Free divisions in the same province form a corps or army; a single division gets its own commander. Armies that already have a general are left alone. New commanders are commissioned if you run out"
+        >
+          Appoint commanders{vacant > 0 && ` (${vacant})`}
+        </button>
+        <label className="staffauto" title="The staff does the same every day, also for new divisions">
+          <input type="checkbox" checked={!!state.nations[you]?.autoCommand} onChange={(e) => onOrder({ type: "assignCommanders", auto: e.target.checked })} /> Keep doing this every day
+        </label>
       </div>
 
       {armies.length === 0 ? (
         <p className="prodnote">No armies yet. Select divisions on the map and create one here, or pick "+ New army" in the side panel.</p>
       ) : (
         <ul className="armylist">
-          {armies.map((a) => (
+          {bigger.map((a) => (
             <ArmyRow key={a.id} state={state} you={you} army={a} selection={selection} leaders={leaders} onOrder={onOrder} onSelect={onSelect} />
           ))}
         </ul>
+      )}
+      {alone.length > 0 && (
+        <details className="lonedivisions">
+          <summary>
+            Single divisions with their own commander ({alone.length})
+          </summary>
+          <ul className="armylist">
+            {alone.map((a) => (
+              <ArmyRow key={a.id} state={state} you={you} army={a} selection={selection} leaders={leaders} onOrder={onOrder} onSelect={onSelect} />
+            ))}
+          </ul>
+        </details>
       )}
 
       <RailList state={state} you={you} />
@@ -298,12 +326,12 @@ function CommanderTable({ state, you, service, title, onOrder }: { state: GameSt
   const all = Object.values(state.leaders ?? {})
     .filter((l) => l.nation === you && (l.service ?? "army") === service)
     .sort((a, b) => Number(leaderAvailable(state, b)) - Number(leaderAvailable(state, a)) || leaderRank(state, b) - leaderRank(state, a) || b.skill - a.skill || a.name.localeCompare(b.name));
+  const junior = service === "army" ? all.filter((l) => leaderRank(state, l) === 0) : [];
+  const senior = junior.length ? all.filter((l) => leaderRank(state, l) > 0) : all;
   if (all.length === 0) return service === "army" ? <><h3>{title}</h3><p className="prodnote">Your nation has no named generals.</p></> : null;
   const limit = service === "navy" ? FLEET_COMMAND_LIMIT : service === "air" ? AIR_COMMAND_LIMIT : COMMAND_LIMIT;
   const what = service === "navy" ? "ships" : service === "air" ? "wings" : "divisions";
-  return (
-    <>
-      <h3>{title}</h3>
+  const table = (list: Leader[]) => (
       <table className="restable generals">
         <thead>
           <tr>
@@ -315,7 +343,7 @@ function CommanderTable({ state, you, service, title, onOrder }: { state: GameSt
           </tr>
         </thead>
         <tbody>
-          {all.map((l) => {
+          {list.map((l) => {
             const ready = leaderAvailable(state, l);
             const leads = service === "navy" ? admiralFleet(state, l.id)?.name : service === "air" ? commanderCommand(state, l.id)?.name : leaderArmy(state, l.id)?.name;
             const next = xpToNextSkill(l);
@@ -351,6 +379,17 @@ function CommanderTable({ state, you, service, title, onOrder }: { state: GameSt
           })}
         </tbody>
       </table>
+  );
+  return (
+    <>
+      <h3>{title}</h3>
+      {table(senior)}
+      {junior.length > 0 && (
+        <details className="lonedivisions">
+          <summary>Division commanders ({junior.length})</summary>
+          {table(junior)}
+        </details>
+      )}
     </>
   );
 }

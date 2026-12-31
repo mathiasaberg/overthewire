@@ -1,3 +1,6 @@
+import { commission } from "../src/commanders.js";
+import { commandOf } from "../src/leaders.js";
+import type { Army } from "../src/state.js";
 import { describe, expect, it } from "vitest";
 import { HOMELAND_RATE, runWarEconomy, WAR_ECONOMY_RATE } from "../src/dissent.js";
 import { depotAllowance } from "../src/depots.js";
@@ -4266,5 +4269,70 @@ describe("AI steg 2: järnväg och evakuering", () => {
     run(s, 2);
     const e = s.evacuations?.find((x) => x.from === "g8");
     expect(e?.to).toBe("g0");
+  });
+});
+
+describe("divisionschefer och staben (commanders.ts)", () => {
+  const setup = () => {
+    const s = makeState();
+    s.leaders = {
+      man: { id: "man", nation: "GER", name: "Erich von Manstein", rank: 2, skill: 4, traits: [] },
+      gud: { id: "gud", nation: "GER", name: "Heinz Guderian", rank: 1, skill: 3, traits: [] },
+    };
+    for (let i = 0; i < 6; i++) addUnit(s, `g${i}`, "GER", "a");
+    addUnit(s, "g6", "GER", "b");
+    addUnit(s, "g7", "GER", "c");
+    return s;
+  };
+  const own = (s: GameState) => Object.values(s.units).filter((u) => u.owner === "GER");
+
+  it("staben ger varje division en befälhavare, och befintliga arméer rörs inte", () => {
+    const s = setup();
+    const first = own(s).find((u) => own(s).filter((v) => v.location === u.location).length >= 2)!;
+    const pair = own(s).filter((u) => u.location === first.location).slice(0, 2).map((u) => u.id);
+    expect(applyOrder(s, "GER", { type: "createArmy", name: "Mine", unitIds: pair }).ok).toBe(true);
+    expect(applyOrder(s, "GER", { type: "assignCommanders" }).ok).toBe(true);
+    for (const u of own(s)) expect(commandOf(s, u), u.name).not.toBeNull();
+    expect(armyOf(s, pair[0]!)!.name).toBe("Mine");
+    expect(armyOf(s, pair[0]!)!.units).toEqual(pair);
+    const armies = (Object.values(s.armies!) as Army[]).filter((a) => a.owner === "GER");
+    expect(new Set(armies.map((a) => a.leader)).size).toBe(armies.length);
+    for (const a of armies) if (a.name !== "Mine") expect(commandFactor(s, a)).toBe(1);
+    expect(applyOrder(s, "GER", { type: "assignCommanders" }).ok).toBe(false);
+  });
+
+  it("en ensam division får en divisionschef; slås den ihop blir det en kår utan honom", () => {
+    const s = setup();
+    applyOrder(s, "GER", { type: "assignCommanders" });
+    const lone: Army[] = (Object.values(s.armies!) as Army[]).filter((a) => a.owner === "GER" && a.units.length === 1);
+    expect(lone.length).toBeGreaterThan(0);
+    const a = lone[0]!;
+    expect(leaderRank(s, s.leaders![a.leader!]!)).toBe(0);
+    expect(rankTitle(s, s.leaders![a.leader!]!)).toBe("Major General");
+    expect(a.name).toBe(s.units[a.units[0]!]!.name);
+    const other = lone[1]!.units[0]!;
+    s.units[other]!.location = s.units[a.units[0]!]!.location;
+    expect(applyOrder(s, "GER", { type: "addToArmy", armyId: a.id, unitIds: [other] }).ok).toBe(true);
+    expect(a.leader).toBeUndefined();
+    expect(a.name).toMatch(/Corps$/);
+  });
+
+  it("varje dag bara om spelaren bett om det; en svag officerskår ger sämre nya chefer", () => {
+    const s = setup();
+    step(s);
+    expect((Object.values(s.armies ?? {}) as Army[]).some((a) => a.owner === "GER")).toBe(false);
+    applyOrder(s, "GER", { type: "assignCommanders", auto: true });
+    const u = own(s)[0]!;
+    applyOrder(s, "GER", { type: "removeFromArmy", unitIds: [u.id] });
+    for (let i = 0; i < 25; i++) step(s);
+    expect(commandOf(s, s.units[u.id]!)).not.toBeNull();
+    const mean = (officers: number) => {
+      const t = setup();
+      t.economy!.GER = { ...emptyEconomy(), officers, officerNeed: 100 };
+      let n = 0;
+      for (let i = 0; i < 200; i++) n += commission(t, "GER", 0).skill;
+      return n / 200;
+    };
+    expect(mean(100)).toBeGreaterThan(mean(30) + 0.2);
   });
 });

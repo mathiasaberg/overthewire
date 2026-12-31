@@ -280,7 +280,8 @@ function ArmyBlock({ state, you, units, onOrder, onSelectMany }: { state: GameSt
   // Bara divisioner i samma provins kan slås ihop (en armé står i en provins).
   const canMerge = own.length > 1 && (groups.size > 1 || groups.has("")) && new Set(own.map((u) => u.location)).size === 1;
   const target = [...groups].filter(([a]) => a).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
-  const targetArmy = target ? state.armies?.[target] : undefined;
+  // En ensam division med egen chef är ingen armé att gå med i: då bildas en ny formation.
+  const targetArmy = target && (state.armies?.[target]?.units.length ?? 0) > 1 ? state.armies?.[target] : undefined;
   const merge = canMerge && (
     <button
       className="small"
@@ -355,7 +356,7 @@ function ArmyBlock({ state, you, units, onOrder, onSelectMany }: { state: GameSt
           {l.traits.length > 0 && <div className="dim">{l.traits.map((t) => TRAIT_INFO[t].name).join(", ")}</div>}
         </div>
       ) : (
-        <div className="armycommander dim">No commander – the army fights without a general's bonus.</div>
+        <div className="armycommander dim">No commander – it fights without a general's bonus.</div>
       )}
       <label className="armypicker" style={{ padding: 0 }}>
         <span>Commander</span>

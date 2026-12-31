@@ -14,8 +14,8 @@ import { leaderAvailable, leaderRank, leaderUnavailableReason } from "./leaders.
 import type { AirCommand, AirMissionType, GameState, Leader, LeaderTrait, NationTag, Wing } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
-export const AIR_COMMAND_LIMIT: Record<Leader["rank"], number> = { 1: 4, 2: 12, 3: 36 };
-export const AIR_RANK_NAMES: Record<Leader["rank"], string> = { 1: "Air group commander", 2: "Air fleet commander", 3: "Air army commander" };
+export const AIR_COMMAND_LIMIT: Record<Leader["rank"], number> = { 0: 2, 1: 4, 2: 12, 3: 36 };
+export const AIR_RANK_NAMES: Record<Leader["rank"], string> = { 0: "Wing commander", 1: "Air group commander", 2: "Air fleet commander", 3: "Air army commander" };
 export const AIR_SKILL_BONUS = 0.05;
 export const AI_AIR_COMMAND_INTERVAL = 30 * 24;
 export const AIR_TRAITS: LeaderTrait[] = ["fighter_tactics", "close_support", "strategic_bombing", "naval_strike", "night_operations", "air_defence", "organiser"];

@@ -342,7 +342,7 @@ export const LeaderSchema = z
     id: z.string().regex(/^[a-z0-9_]+$/),
     nation: z.string().regex(/^[A-Z]{3}$/),
     name: z.string().min(1),
-    rank: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    rank: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
     skill: z.number().int().min(1).max(5),
     traits: z
       .array(z.enum(["panzer_leader", "offensive_doctrine", "defensive_doctrine", "mountaineer", "organiser", "winter_specialist", "night_fighter", "carrier_admiral", "gunnery", "night_action", "sea_wolf", "escort_commander", "spotter", "amphibious", "fighter_tactics", "close_support", "strategic_bombing", "naval_strike", "night_operations", "air_defence"]))
@@ -359,7 +359,7 @@ export const LeaderSchema = z
       .array(z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), reason: z.enum(["died", "fell", "dismissed", "captured"]).optional() }).strict())
       .optional(),
     /** Historiska befordringar. */
-    promotions: z.array(z.object({ rank: z.union([z.literal(1), z.literal(2), z.literal(3)]), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict()).optional(),
+    promotions: z.array(z.object({ rank: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict()).optional(),
   })
   .strict();
 export type LeaderData = z.infer<typeof LeaderSchema>;

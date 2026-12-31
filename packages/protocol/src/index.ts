@@ -100,6 +100,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("disbandArmy"), armyId: z.string().max(20) }),
       z.object({ type: z.literal("addToArmy"), armyId: z.string().max(20), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
       z.object({ type: z.literal("removeFromArmy"), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
+      z.object({ type: z.literal("assignCommanders"), auto: z.boolean().optional() }),
       z.object({ type: z.literal("setArmyLeader"), armyId: z.string().max(20), leaderId: z.string().max(40).nullable() }),
       z.object({ type: z.literal("queueBuilding"), kind: z.enum(["fort", "infra", "industry", "airbase", "aa", "radar", "port"]), province: z.string().max(64) }),
       z.object({ type: z.literal("moveFleet"), fleetId: z.string().max(20), to: z.string().max(64) }),

@@ -19,6 +19,7 @@ export * from "./resources.js";
 export * from "./trade.js";
 export * from "./seacontrol.js";
 export * from "./leaders.js";
+export * from "./commanders.js";
 export * from "./intel.js";
 export * from "./naval.js";
 export * from "./seabattle.js";

@@ -125,7 +125,7 @@ export function gainXp(state: GameState, l: Leader, amount: number, events?: Sim
 
 /** Befordringar: tak per nation för en grad efter vapenslagets storlek. */
 export function rankCap(state: GameState, tag: NationTag, service: Leader["service"], rank: Leader["rank"]): number {
-  if (rank === 1) return Infinity;
+  if (rank <= 1) return Infinity;
   if ((service ?? "army") === "army") {
     const n = Object.values(state.units).filter((u) => u.owner === tag).length;
     return rank === 3 ? Math.max(1, Math.floor(n / 30)) : Math.max(2, Math.floor(n / 10));
@@ -310,6 +310,8 @@ const KILL_XP = 5;
 const SEA_BATTLE_XP = 0.1;
 const SINK_XP = 3;
 const AIR_COMBAT_XP = 0.03;
+/** En misslyckad offensiv är en fråga för kårer och större, inte för en ensam division. */
+const OFFENSIVE_MIN_DIVISIONS = 3;
 const VICTORY_KILLS = 6;
 const VICTORY_DAYS = 14;
 const CRISIS_GAP_DAYS = 60;
@@ -380,7 +382,8 @@ export function runCommand(state: GameState, events: SimEvent[], before: Map<Pro
         if (!l) continue;
         gainXp(state, l, CAPTURE_XP, out);
         const nation = state.nations[e.from];
-        if (p && nation?.capital === p.id && atWar(state, e.by, e.from)) victory(state, out, a, l, p.id, `${a.name} has taken ${p.name}, the capital of ${nation.name}`);
+        // En divisionschef får erfarenhet men firas inte (en stad kan tas av många divisioner).
+        if (p && leaderRank(state, l) > 0 && nation?.capital === p.id && atWar(state, e.by, e.from)) victory(state, out, a, l, p.id, `${a.name} has taken ${p.name}, the capital of ${nation.name}`);
       }
     } else if (e.type === "shipSunk") {
       // Slagskepp eller hangarfartyg i en flotta med amiral: 5 % att amiralen går ned med det.
@@ -548,7 +551,7 @@ function daily(state: GameState, events: SimEvent[]) {
     // Offensiv: anfallit i 14 dagar, förlorat mer än 30 % och inte tagit någon provins.
     const strength = units.reduce((s, u) => s + u.strength, 0);
     const attacking = units.some((u) => Object.values(state.battles).some((b) => b.attackers.includes(u.id)));
-    if (attacking && !a.offensive) a.offensive = { since: state.tick, strength, lastAttack: state.tick };
+    if (attacking && !a.offensive && units.length >= OFFENSIVE_MIN_DIVISIONS) a.offensive = { since: state.tick, strength, lastAttack: state.tick };
     if (a.offensive && state.tick - a.offensive.lastAttack > 3 * DAY) delete a.offensive;
     const o = a.offensive;
     if (o && !o.gained && state.tick - o.since >= 14 * DAY && strength < o.strength * 0.7) {

@@ -151,6 +151,7 @@ export function loadLeaders(): LeaderData[] {
   try {
     // Generaler och amiraler (admirals.yaml; vapenslaget sätts till navy om det saknas).
     const army = LeaderSchema.array().parse(parseYaml(readFileSync(join(ROOT, "leaders.yaml"), "utf8")) ?? []);
+    const divisions = LeaderSchema.array().parse(parseYaml(readFileSync(join(ROOT, "division_commanders.yaml"), "utf8")) ?? []);
     let navy: LeaderData[] = [];
     try {
       navy = LeaderSchema.array().parse(parseYaml(readFileSync(join(ROOT, "admirals.yaml"), "utf8")) ?? []).map((l) => ({ ...l, service: l.service ?? "navy" }));
@@ -163,7 +164,7 @@ export function loadLeaders(): LeaderData[] {
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
     }
-    return [...army, ...navy, ...air];
+    return [...army, ...divisions, ...navy, ...air];
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw err;

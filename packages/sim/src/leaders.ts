@@ -4,10 +4,12 @@
  * - En armé (eller kampgrupp) är en namngiven grupp divisioner. En division hör till högst en armé.
  * - En general kan leda en armé. Skickligheten (1–5) ger +5 % eld och skydd per nivå till
  *   arméns divisioner; egenskaperna ger +10 % i sina lägen (se TRAIT_INFO).
- * - Graden ger en befälsgräns (kår 4, armé 12, armégrupp 36 divisioner). Har armén fler
+ * - Graden ger en befälsgräns (division 1, kår 4, armé 12, armégrupp 36 divisioner). Har armén fler
  *   divisioner än så späds bonusen ut i proportion (gräns ÷ antal).
- * - AI-nationer organiserar om sina arméer en gång i månaden: divisionerna delas upp väst–öst
- *   och de skickligaste generalerna får var sin del, så stor som deras befälsgräns.
+ * - En ensam division kan ha en egen chef (en "armé" med en division, med divisionens namn).
+ * - AI-nationer organiserar om sina arméer en gång i veckan och sätter dessemellan varje dag
+ *   befälhavare för divisioner som saknar. En spelare kan be staben om detsamma
+ *   (assignCommanders). Räcker inte de namngivna utnämns nya (commanders.ts).
  */
 import { militaryAI } from "./cooperation.js";
 import type { Army, GameState, Leader, LeaderExit, LeaderTrait, NationTag, Province, ProvinceId, Terrain, Unit, UnitId } from "./state.js";
@@ -17,9 +19,10 @@ import { groundAt } from "./weather.js";
 import { dateAt } from "./time.js";
 import { statsOf } from "./research.js";
 import { breakoutFactor } from "./command.js";
+import { commission } from "./commanders.js";
 
-export const COMMAND_LIMIT: Record<Leader["rank"], number> = { 1: 4, 2: 12, 3: 36 };
-export const RANK_NAMES: Record<Leader["rank"], string> = { 1: "Corps commander", 2: "Army commander", 3: "Army group commander" };
+export const COMMAND_LIMIT: Record<Leader["rank"], number> = { 0: 1, 1: 4, 2: 12, 3: 36 };
+export const RANK_NAMES: Record<Leader["rank"], string> = { 0: "Division commander", 1: "Corps commander", 2: "Army commander", 3: "Army group commander" };
 
 /**
  * Gradnamn på engelska efter nationens system (plan/design-befal.md § 2). `from` byter namnen
@@ -31,12 +34,14 @@ const RANK_TITLES: Record<string, { titles: [string, string, string]; from?: str
   FRA: { titles: ["Corps General", "Army General", "Marshal of France"] },
   ITA: { titles: ["Corps General", "Army General", "Marshal of Italy"] },
   SOV: { titles: ["Lieutenant General", "Colonel General", "Marshal of the Soviet Union"], from: "1940-06-07", before: ["Corps Commander", "Army Commander", "Marshal of the Soviet Union"] },
-  USA: { titles: ["Lieutenant General", "General", "General of the Army"], from: "1944-12-16", before: ["Major General", "Lieutenant General", "General"] },
+  USA: { titles: ["Lieutenant General", "General", "General of the Army"], from: "1944-12-16", before: ["Lieutenant General", "General", "General"] },
   JAP: { titles: ["Lieutenant General", "General", "Marshal"] },
   POL: { titles: ["Brigadier General", "Division General", "Marshal of Poland"] },
   CHI: { titles: ["Lieutenant General", "General", "Generalissimo"] },
   FIN: { titles: ["Lieutenant General", "General", "Field Marshal"] },
 };
+/** Divisionschefernas grad (rank 0). */
+const DIVISION_TITLES: Record<string, string> = { FRA: "Division General", ITA: "Division General", POL: "Colonel", ENG: "Major-General" };
 /** Amiralernas gradnamn (admirals.ts). */
 const ADMIRAL_TITLES: typeof RANK_TITLES = {
   GER: { titles: ["Vice Admiral", "Admiral", "Grand Admiral"] },
@@ -203,12 +208,18 @@ export function leaderRank(state: GameState, l: Leader): Leader["rank"] {
 
 /** Gradnamnet för befälhavaren just nu, efter nationens system: "Field Marshal". */
 export function rankTitle(state: GameState, l: Leader): string {
+  const rank = leaderRank(state, l);
+  if (rank === 0) {
+    if (l.service === "navy") return "Commodore";
+    if (l.nation === "SOV" && today(state) < "1940-06-07") return "Division Commander";
+    return DIVISION_TITLES[RANK_SOURCE[l.nation] ?? l.nation] ?? "Major General";
+  }
   const table = l.service === "navy" ? ADMIRAL_TITLES : l.service === "air" ? AIR_TITLES : RANK_TITLES;
   const src = table[l.nation] ? l.nation : RANK_SOURCE[l.nation];
   const t = src ? table[src] : undefined;
   const fallback = l.service === "navy" ? DEFAULT_ADMIRAL_TITLES : l.service === "air" ? DEFAULT_AIR_TITLES : DEFAULT_TITLES;
   const titles = !t ? fallback : t.from && t.before && today(state) < t.from ? t.before : t.titles;
-  return titles[leaderRank(state, l) - 1]!;
+  return titles[rank - 1]!;
 }
 
 /** "Field Marshal Erwin Rommel". */
@@ -370,7 +381,14 @@ export function addToArmy(state: GameState, issuer: NationTag, armyId: string, u
   if (apart) return apart;
   detach(state, ids);
   if (!state.armies?.[a.id]) state.armies![a.id] = a; // armén själv kan ha tömts av detach (alla flyttade inom den)
+  // En ensam division med egen chef blir en kår: den får ett kårnamn, och divisionschefen lämnar plats.
+  const lone = a.units.length === 1 ? state.units[a.units[0]!] : undefined;
   a.units.push(...ids);
+  if (lone && a.units.length > 1) {
+    if (a.name === lone.name) a.name = autoArmyName(state, issuer, a.units.length);
+    const l = a.leader ? state.leaders?.[a.leader] : undefined;
+    if (l && leaderRank(state, l) === 0) delete a.leader;
+  }
   touch();
   return null;
 }
@@ -435,62 +453,106 @@ export function maintainArmies(state: GameState, events?: SimEvent[]) {
 }
 
 const ORDINAL = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
-const FORMATION: Record<Leader["rank"], string> = { 1: "Corps", 2: "Army", 3: "Army Group" };
+const FORMATION: Record<Leader["rank"], string> = { 0: "Division", 1: "Corps", 2: "Army", 3: "Army Group" };
 
 /**
- * AI-nationer: en gång i veckan ersätts deras arméer. En armé står alltid i en provins, så de
- * största staplarna får de bästa generalerna, var och en med så många divisioner som
- * befälsgränsen tillåter (en stor stapel kan få flera arméer).
+ * Sätter befälhavare för nationens divisioner som saknar: fria divisioner i samma provins blir en
+ * formation med en chef av rätt grad (en ensam division får en divisionschef), och arméer utan
+ * chef får en. Befintliga arméer och deras chefer rörs inte. De största får de skickligaste;
+ * tar de namngivna slut utnämns nya. Returnerar antalet nya uppdrag.
  */
-export function runAIArmies(state: GameState) {
-  // Första timmen i spelet och sedan en gång per intervall.
-  if (!state.leaders || (state.tick - 1) % AI_ARMY_INTERVAL !== 0) return;
+export function assignCommanders(state: GameState, tag: NationTag): number {
+  if (!state.leaders) return 0;
   state.armies ??= {};
-  touch();
-  const byNation = new Map<NationTag, Unit[]>();
+  const inArmy = new Set<UnitId>();
+  const busy = new Set<string>();
+  const vacant: Army[] = [];
+  for (const id of Object.keys(state.armies).sort()) {
+    const a = state.armies[id]!;
+    if (a.owner !== tag) continue;
+    const live = liveUnits(state, a);
+    if (live.length === 0) {
+      delete state.armies[id];
+      continue;
+    }
+    for (const u of live) inArmy.add(u.id);
+    if (a.leader) busy.add(a.leader);
+    else vacant.push(a);
+  }
+  // Utnämnda som stupat eller tagits till fånga städas bort.
+  for (const l of Object.values(state.leaders)) if (l.commissioned && l.nation === tag && (l.killed || l.captured) && !busy.has(l.id)) delete state.leaders[l.id];
+
+  const stacks = new Map<ProvinceId, UnitId[]>();
   for (const id of Object.keys(state.units).sort()) {
     const u = state.units[id]!;
-    if (!militaryAI(state, u.owner)) continue;
-    let list = byNation.get(u.owner);
-    if (!list) byNation.set(u.owner, (list = []));
-    list.push(u);
+    if (u.owner !== tag || inArmy.has(id)) continue;
+    const l = stacks.get(u.location);
+    if (l) l.push(id);
+    else stacks.set(u.location, [id]);
   }
-  for (let [tag, units] of [...byNation.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
-    // De skickligaste först (vid lika: högst grad, som tar störst del av fronten).
-    // Arméer i en kris (håll ut eller utbrytning, command.ts) behålls som de är.
-    const kept = Object.values(state.armies).filter((a) => a.owner === tag && ((a.hold && state.tick < a.hold.until) || (a.breakoutUntil !== undefined && state.tick < a.breakoutUntil)));
-    const keptUnits = new Set(kept.flatMap((a) => a.units));
-    const keptLeaders = new Set(kept.flatMap((a) => (a.leader ? [a.leader] : [])));
-    const leaders = availableLeaders(state, tag)
-      .filter((l) => !keptLeaders.has(l.id))
-      .sort((a, b) => b.skill - a.skill || leaderRank(state, b) - leaderRank(state, a) || a.id.localeCompare(b.id));
-    for (const id of Object.keys(state.armies)) if (state.armies[id]!.owner === tag && !kept.includes(state.armies[id]!)) delete state.armies[id];
-    units = units.filter((u) => !keptUnits.has(u.id));
-    if (leaders.length === 0) continue;
-    const stacks = new Map<ProvinceId, UnitId[]>();
-    for (const u of units) {
-      const s = stacks.get(u.location);
-      if (s) s.push(u.id);
-      else stacks.set(u.location, [u.id]);
+  if (stacks.size === 0 && vacant.length === 0) return 0;
+  touch();
+  const free = availableLeaders(state, tag).filter((l) => !busy.has(l.id));
+  const bySkill = (a: Leader, b: Leader) => b.skill - a.skill || leaderRank(state, b) - leaderRank(state, a) || a.id.localeCompare(b.id);
+  const high = free.filter((l) => leaderRank(state, l) >= 2).sort(bySkill);
+  const corps = free.filter((l) => leaderRank(state, l) === 1).sort(bySkill);
+  const division = free.filter((l) => leaderRank(state, l) === 0).sort(bySkill);
+  const choose = (n: number): Leader => {
+    if (n === 1) return division.shift() ?? commission(state, tag, 0);
+    // Större än en kår: en armébefälhavare om det finns någon. Annars den skickligaste.
+    if (high.length && (n > COMMAND_LIMIT[1] || !corps.length || high[0]!.skill > corps[0]!.skill)) return high.shift()!;
+    return corps.shift() ?? commission(state, tag, 1);
+  };
+  type Job = { n: number; key: string; army?: Army; units?: UnitId[] };
+  const jobs: Job[] = [
+    ...vacant.map((a) => ({ n: a.units.length, key: a.id, army: a })),
+    ...[...stacks].map(([loc, units]) => ({ n: units.length, key: loc, units })),
+  ].sort((a, b) => b.n - a.n || a.key.localeCompare(b.key));
+  let done = 0;
+  for (const job of jobs) {
+    if (job.army) {
+      job.army.leader = choose(job.n).id;
+      done++;
+      continue;
     }
-    const queue = [...stacks.entries()].filter(([, ids]) => ids.length >= 2).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
-    const counts: Record<number, number> = {};
-    let li = 0;
-    for (const [, ids] of queue) {
-      let i = 0;
-      while (i < ids.length && li < leaders.length) {
-        const l = leaders[li++]!;
-        const rank = leaderRank(state, l);
-        const take = ids.slice(i, i + COMMAND_LIMIT[rank]);
-        i += take.length;
-        counts[rank] = (counts[rank] ?? 0) + 1;
-        state.nextArmy ??= 1;
-        const id = `a${state.nextArmy++}`;
-        state.armies[id] = { id, owner: tag, name: `${ORDINAL(counts[rank]!)} ${FORMATION[rank]}`, leader: l.id, units: take };
-        if (ids.length - i < 2) break; // en ensam division blir kvar utan armé
+    const ids = job.units!;
+    for (let i = 0; i < ids.length; ) {
+      const l = choose(ids.length - i);
+      const units = ids.slice(i, i + COMMAND_LIMIT[leaderRank(state, l)]);
+      i += units.length;
+      state.nextArmy ??= 1;
+      const id = `a${state.nextArmy++}`;
+      state.armies[id] = { id, owner: tag, name: units.length === 1 ? state.units[units[0]!]!.name : autoArmyName(state, tag, units.length), leader: l.id, units };
+      done++;
+    }
+  }
+  touch();
+  return done;
+}
+
+/**
+ * AI-nationer: en gång i veckan ersätts deras arméer, så att de bästa generalerna leder de
+ * största staplarna; övriga dagar får bara divisioner utan befälhavare en. Detsamma varje dag för
+ * spelare som bett staben om det (Nation.autoCommand).
+ */
+export function runAIArmies(state: GameState) {
+  // Första timmen i spelet och sedan en gång per dag.
+  if (!state.leaders || (state.tick - 1) % 24 !== 0) return;
+  state.armies ??= {};
+  const weekly = (state.tick - 1) % AI_ARMY_INTERVAL === 0;
+  for (const tag of [...new Set(Object.values(state.units).map((u) => u.owner))].sort()) {
+    if (militaryAI(state, tag)) {
+      if (weekly) {
+        // Arméer i en kris (håll ut eller utbrytning, command.ts) behålls som de är.
+        for (const id of Object.keys(state.armies)) {
+          const a = state.armies[id]!;
+          const crisis = (a.hold && state.tick < a.hold.until) || (a.breakoutUntil !== undefined && state.tick < a.breakoutUntil);
+          if (a.owner === tag && !crisis) delete state.armies[id];
+        }
+        touch();
       }
-      if (li >= leaders.length) break;
-    }
+      assignCommanders(state, tag);
+    } else if (state.nations[tag]?.autoCommand) assignCommanders(state, tag);
   }
 }
 

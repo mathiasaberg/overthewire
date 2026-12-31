@@ -3,7 +3,7 @@ import { disembark, embark } from "./landing.js";
 import { paradrop } from "./paradrop.js";
 import { rebaseWing, renameWing } from "./air.js";
 import { recallWing, setAirMission } from "./airwar.js";
-import { addToArmy, armyOf, createArmy, disbandArmy, removeFromArmy, renameArmy, setArmyLeader } from "./leaders.js";
+import { addToArmy, armyOf, assignCommanders, createArmy, disbandArmy, removeFromArmy, renameArmy, setArmyLeader } from "./leaders.js";
 import {
   cancelPact,
   declareWar,
@@ -102,6 +102,8 @@ export type Order =
   | { type: "addToArmy"; armyId: string; unitIds: UnitId[] }
   | { type: "removeFromArmy"; unitIds: UnitId[] }
   | { type: "setArmyLeader"; armyId: string; leaderId: string | null }
+  /** Staben sätter befälhavare för alla divisioner och arméer som saknar; `auto` slår av eller på att det sker varje dag. */
+  | { type: "assignCommanders"; auto?: boolean }
   | { type: "queueBuilding"; kind: BuildingKind; province: ProvinceId }
   | { type: "moveFleet"; fleetId: string; to: ProvinceId }
   | { type: "haltFleet"; fleetId: string }
@@ -195,6 +197,17 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
     const events: SimEvent[] = [];
     const err = respondPeace(state, issuer, order.offerId, order.accept, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
+  }
+  if (order.type === "assignCommanders") {
+    const nation = state.nations[issuer];
+    if (!nation) return { ok: false, reason: "Unknown nation" };
+    if (order.auto !== undefined) {
+      if (order.auto) nation.autoCommand = true;
+      else delete nation.autoCommand;
+    }
+    if (order.auto === false) return { ok: true, events: [] };
+    if (assignCommanders(state, issuer) === 0 && order.auto === undefined) return { ok: false, reason: "Every division already has a commander" };
+    return { ok: true, events: [] };
   }
   if (
     order.type === "createArmy" ||

@@ -685,8 +685,8 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .generals td:first-child, .generals th:first-child { text-align: left; }
 .generals .gtraits { font-size: 0.8em; opacity: 0.65; }
 .generals .dimrow { opacity: 0.5; }
-.generals .gactions { white-space: nowrap; text-align: right; }
-.generals .gactions button { margin-left: 4px; }
+.generals .gactions { text-align: right; }
+.generals .gactions button { margin: 0 0 2px 4px; }
 .generals .warn { color: #9b5a12; }
 .crisisleader { font-weight: 600; opacity: 0.8; margin-top: -4px; }
 .stars { color: #b8860b; letter-spacing: -1px; white-space: nowrap; }
@@ -998,3 +998,8 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .forcestable th.left, .forcestable td.left { text-align: left; }
 .forcestable tr.clickrow { cursor: pointer; }
 .forcestable tr.clickrow:hover td { background: rgba(0, 0, 0, 0.06); }
+
+.staffrow { align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.staffauto { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9em; }
+.lonedivisions { margin: 8px 0; }
+.lonedivisions > summary { cursor: pointer; padding: 6px 0; font-weight: 600; }

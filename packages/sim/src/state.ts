@@ -81,6 +81,8 @@ export interface Province {
 }
 
 export interface Nation {
+  /** Spelaren låter staben sätta befälhavare varje dag (leaders.ts: assignCommanders). */
+  autoCommand?: boolean;
   tag: NationTag;
   name: string;
   /** Den egentliga huvudstaden medan regeringen sitter någon annanstans (events: move_capital). */
@@ -1156,8 +1158,8 @@ export interface Leader {
   id: string;
   nation: NationTag;
   name: string;
-  /** 1 = kårchef, 2 = armébefälhavare, 3 = armégruppsbefälhavare (styr befälsgränsen). */
-  rank: 1 | 2 | 3;
+  /** 0 = divisionschef, 1 = kårchef, 2 = armébefälhavare, 3 = armégruppsbefälhavare (styr befälsgränsen). */
+  rank: 0 | 1 | 2 | 3;
   /** Skicklighet 1–5. */
   skill: number;
   traits: LeaderTrait[];
@@ -1166,12 +1168,14 @@ export interface Leader {
   /** Tjänsteperioder (ersätter `from` när de finns), t.ex. Guderian avsatt 1941 och tillbaka 1943. */
   periods?: LeaderPeriod[];
   /** Historiska befordringar: graden gäller från datumet. */
-  promotions?: { rank: 1 | 2 | 3; date: string }[];
+  promotions?: { rank: 0 | 1 | 2 | 3; date: string }[];
   /** Tillfångatagen i spelet (inringad armé förintad; leaders.ts). */
   captured?: boolean;
   /** Vapenslag: armén (standard), flottan (amiraler, admirals.ts) eller flyget. */
   service?: "army" | "navy" | "air";
   // --- I spelet (command.ts) ---
+  /** Utnämnd under spelet (commanders.ts), inte en historisk person. */
+  commissioned?: boolean;
   /** Erfarenhet av strider; vid trösklar stiger skickligheten (högst två steg). */
   xp?: number;
   /** Skicklighetssteg vunna av erfarenhet. */
@@ -1390,6 +1394,8 @@ export interface GameState {
   armies?: Record<string, Army>;
   /** Flygkommandon; flottiljernas tillhörighet står på Wing.command. */
   airCommands?: Record<string, AirCommand>;
+  /** Löpnummer för befälhavare som utnämns i spelet. */
+  nextLeader?: number;
   nextArmy?: number;
   nextAirCommand?: number;
   /** Nästa id för en marschgrupp (orders.ts moveGroup). */
