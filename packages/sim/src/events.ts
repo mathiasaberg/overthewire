@@ -623,7 +623,7 @@ function fireEvent(state: GameState, def: EventDef, nation: NationTag, events: S
 /** Alternativen nationen kan välja: AI-alternativ (sidbyten, separatfred) bara för AI-nationer. */
 export function optionsFor(state: GameState, def: EventDef, nation: NationTag) {
   const human = state.humanNations.includes(nation);
-  const opts = def.options.filter((o) => !o.ai_only || !human);
+  const opts = def.options.filter((o) => (!o.ai_only || !human) && (!o.requires || checkCondition(state, o.requires, state.startDate)));
   return opts.length ? opts : def.options;
 }
 

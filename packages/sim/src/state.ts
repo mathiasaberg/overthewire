@@ -665,6 +665,8 @@ export interface EventOption {
   text: string;
   /** Bara för AI-nationer (sidbyten, separatfred: design-events.md § 9.1). */
   ai_only?: boolean;
+  /** Alternativet finns bara när villkoret gäller (t.ex. att motparten lämnat dörren öppen). */
+  requires?: Condition;
   ai_weight: number;
   historical: boolean;
   effects: Effect[];

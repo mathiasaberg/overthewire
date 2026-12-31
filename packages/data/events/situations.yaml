@@ -56,6 +56,11 @@
       - at_war_any: { nation: THIS }
       - capital_lost: { nation: THIS }
       - territory_below: { nation: THIS, share: 0.5 }
+      # Den som leder en fraktion får inget vapenstillestånd om inte motståndaren lämnat dörren
+      # öppen (Unconditional Surrender?): 1943 slapp Tyskland undan i väst i varje provkörning.
+      - any:
+          - not: { faction_leader: { nation: THIS } }
+          - event_option: { event: unconditional_surrender, option: open_door, nation: ENEMY_LEADER }
       # Frankrike mot Tyskland avgörs av sitt eget vägval (french_armistice i World 1939).
       - not: { event_option: { event: french_armistice, option: ask, nation: THIS } }
       - not: { event_option: { event: french_armistice, option: empire, nation: THIS } }
@@ -231,6 +236,8 @@
     - id: coup
       text: "The coup succeeds: seek peace in the West"
       ai_only: true
+      # Kuppmännen hade inget att komma med så länge västmakterna krävde villkorslös kapitulation.
+      requires: { event_option: { event: unconditional_surrender, option: open_door, nation: ENG } }
       ai_weight: 30
       effects:
         - separate_peace: { nation: GER, with: ENG }

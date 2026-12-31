@@ -667,6 +667,7 @@ export const EventSchema = z.object({
         ai_weight: z.number().min(0).default(1),
         historical: z.boolean().default(false),
         ai_only: z.boolean().optional(),
+        requires: ConditionSchema.optional(),
         effects: z.array(EffectSchema),
       }),
     )
