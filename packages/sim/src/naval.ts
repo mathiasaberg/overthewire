@@ -10,7 +10,7 @@
  *   stillastående, ingen i hamn (räknas in i nationens oljebehov i production.ts).
  * - Sjöslag, konvojer, transporter och marin AI kommer i senare steg (plan/design-flotta-flyg.md).
  */
-import { canalNeighbors } from "./canals.js";
+import { CANALS, canalNeighbors, canalOpen, straitClosed, type Passage } from "./canals.js";
 import { hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { inSeaBattle } from "./seabattle.js";
@@ -55,15 +55,20 @@ export function canDock(state: GameState, tag: NationTag, provinceId: ProvinceId
 }
 
 /** Grannar i havsgrafen. Hamnar tas med oavsett vem som håller dem; canDock avgör om man får gå in. */
-function seaNeighbors(state: GameState, id: ProvinceId, tag?: NationTag): ProvinceId[] {
+function seaNeighbors(state: GameState, id: ProvinceId, tag?: NationTag, what?: Passage): ProvinceId[] {
   const z = state.seaZones?.[id];
-  if (z) return [...z.neighbors, ...canalNeighbors(state, id, tag), ...z.coasts.filter((c) => state.provinces[c]?.navalBase)];
+  if (z) return [...z.neighbors.filter((n) => !straitClosed(state, id, n, tag, what)), ...canalNeighbors(state, id, tag, what), ...z.coasts.filter((c) => state.provinces[c]?.navalBase)];
   return state.provinces[id]?.seaZones ?? [];
 }
 
 export function shipTypeOf(state: GameState, ship: Ship): ShipType | undefined {
   // Med ägarens tekniker och fartygets modell (research.ts).
   return shipStats(state, ship);
+}
+
+/** Hur flottan räknas i sund och kanaler: bara ubåtar kan smyga igenom. */
+export function passageOf(state: GameState, fleet: Fleet): Passage {
+  return fleet.ships.length > 0 && fleet.ships.every((s) => shipTypeOf(state, s)?.role === "submarine") ? "submarine" : "warship";
 }
 
 /** Flottans fart (km/h): den långsammaste flottiljens. */
@@ -114,7 +119,22 @@ export function baseDistances(state: GameState, base: ProvinceId): Map<ProvinceI
   return dist;
 }
 
-function dijkstra(state: GameState, from: ProvinceId, allowed: (id: ProvinceId) => boolean, prev?: Map<ProvinceId, ProvinceId>, tag?: NationTag) {
+// Som baseDistances men med de kanaler och sund som är öppna för nationens örlogsfartyg.
+let reachCache: { zones: unknown; byKey: Map<string, Map<ProvinceId, number>> } | null = null;
+let sigCache: { provinces: unknown; tick: number; wars: number; sigs: Map<NationTag, string> } | null = null;
+/** Sjöavstånd (km) från en bas till varje nod som nationens ytfartyg får gå till. */
+export function reachDistances(state: GameState, base: ProvinceId, tag: NationTag): Map<ProvinceId, number> {
+  if (!sigCache || sigCache.provinces !== state.provinces || sigCache.tick !== state.tick || sigCache.wars !== state.wars.length) sigCache = { provinces: state.provinces, tick: state.tick, wars: state.wars.length, sigs: new Map() };
+  let sig = sigCache.sigs.get(tag);
+  if (sig === undefined) sigCache.sigs.set(tag, (sig = CANALS.map((c) => (canalOpen(state, tag, c, "warship") ? 1 : 0)).join("")));
+  if (!reachCache || reachCache.zones !== state.seaZones) reachCache = { zones: state.seaZones, byKey: new Map() };
+  const key = `${base}|${sig}`;
+  let dist = reachCache.byKey.get(key);
+  if (!dist) reachCache.byKey.set(key, (dist = dijkstra(state, base, () => true, undefined, tag, "warship")));
+  return dist;
+}
+
+function dijkstra(state: GameState, from: ProvinceId, allowed: (id: ProvinceId) => boolean, prev?: Map<ProvinceId, ProvinceId>, tag?: NationTag, what?: Passage) {
   const dist = new Map<ProvinceId, number>([[from, 0]]);
   const open = new Set<ProvinceId>([from]);
   while (open.size > 0) {
@@ -132,7 +152,7 @@ function dijkstra(state: GameState, from: ProvinceId, allowed: (id: ProvinceId) 
     const a = seaNodePos(state, cur)!;
     // Hamnar är ändpunkter: man går inte igenom en hamn till en annan zon (utom från start).
     if (cur !== from && !isSeaZone(state, cur)) continue;
-    for (const n of seaNeighbors(state, cur, tag)) {
+    for (const n of seaNeighbors(state, cur, tag, what)) {
       if (!allowed(n)) continue;
       const b = seaNodePos(state, n);
       if (!b) continue;
@@ -174,7 +194,7 @@ export function findSeaPath(state: GameState, fleet: Fleet, to: ProvinceId, avoi
   const prev = new Map<ProvinceId, ProvinceId>();
   const allowed = (id: ProvinceId) =>
     isSeaZone(state, id) ? (fromBase.get(id) ?? Infinity) <= range && !avoid?.(id) : id === to && canDock(state, fleet.owner, id);
-  const dist = dijkstra(state, fleet.location, allowed, prev, fleet.owner);
+  const dist = dijkstra(state, fleet.location, allowed, prev, fleet.owner, passageOf(state, fleet));
   if (!dist.has(to)) return null;
   const path: ProvinceId[] = [];
   for (let c: ProvinceId | undefined = to; c !== undefined && c !== fleet.location; c = prev.get(c)) path.unshift(c);
@@ -191,6 +211,12 @@ export function moveFleets(state: GameState) {
     if (inSeaBattle(state, f)) continue;
     // Målet kan ha blivit fientligt (hamnen tagen): stanna där flottan är.
     if (!isSeaZone(state, next) && !canDock(state, f.owner, next)) {
+      f.path = [];
+      f.progress = 0;
+      continue;
+    }
+    // En kanal eller ett sund kan ha stängts sedan vägen lades.
+    if (isSeaZone(state, next) && isSeaZone(state, f.location) && !seaNeighbors(state, f.location, f.owner, passageOf(state, f)).includes(next)) {
       f.path = [];
       f.progress = 0;
       continue;

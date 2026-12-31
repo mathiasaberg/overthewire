@@ -201,7 +201,7 @@ export function App() {
         </span>
         <nav className="menubar" aria-label="Game menu">
           <MenuItem active={prodOpen} onClick={() => togglePanel("production")} title="Production (P)">
-            Production <span className="ic">{state.economy?.[you.nation]?.ic ?? "–"} IC</span>
+            Production
             {(state.economy?.[you.nation]?.unused ?? 0) > 0.5 && <span className="idle" title="Industry is standing idle" />}
           </MenuItem>
           <MenuItem active={tradeOpen} onClick={() => togglePanel("trade")} title="Resources and trade (T)">
@@ -228,8 +228,8 @@ export function App() {
           <MenuItem active={panel === "politics"} onClick={() => togglePanel("politics")} title="Politics: government and domestic policy (U)">
             Politics
           </MenuItem>
-          <MenuItem active={armiesOpen} onClick={() => togglePanel("armies")} title="Armies and generals (O)">
-            Armies
+          <MenuItem active={armiesOpen} onClick={() => togglePanel("armies")} title="Forces: armies, commanders, air wings and fleets (O)">
+            Forces
           </MenuItem>
         </nav>
         <ResourceBar state={state} you={you.nation} onTrade={() => togglePanel("trade")} onProduction={() => togglePanel("production")} />
@@ -420,7 +420,7 @@ function GameMenu({ onSave, onSaves, onHelp, bigPanels, onBigPanels }: { onSave:
           <button role="menuitem" onClick={() => (onSaves(), setOpen(false))} title="Load, name, download or add saved games">
             Saved games…
           </button>
-          <button role="menuitemcheckbox" aria-checked={bigPanels} onClick={() => (onBigPanels(!bigPanels), setOpen(false))} title="Production, research, trade, diplomacy and armies fill the map area">
+          <button role="menuitemcheckbox" aria-checked={bigPanels} onClick={() => (onBigPanels(!bigPanels), setOpen(false))} title="Production, research, trade, diplomacy and forces fill the map area">
             {bigPanels ? "✓ " : ""}Large windows
           </button>
           <button role="menuitem" onClick={() => (onHelp(), setOpen(false))}>
@@ -458,7 +458,7 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
 const SHORTCUTS: [string, string][] = [
   ["Space", "Pause / resume"],
   ["1–5", "Game speed"],
-  ["P · T · F · N · O", "Production · Trade · Research · Diplomacy · Armies"],
+  ["P · T · F · N · O", "Production · Trade · Research · Diplomacy · Forces"],
   ["V · R · G · B · L · E", "Supply · Resources · Factions · Naval · Air · Weather map"],
   ["M", "Move the selected divisions"],
   ["H", "Halt"],

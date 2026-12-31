@@ -23,7 +23,7 @@ const MANPOWER_PRICE = { plenty: 3, scarce: 30 };
 /** Dagar av rekrytering i poolen som räknas som gott om folk. */
 const MANPOWER_PLENTY_DAYS = 365;
 /** Priset på en enhet olja per dag, med fulla lager och utan olja. */
-const OIL_PRICE = { plenty: 40, scarce: 600 };
+const OIL_PRICE = { plenty: 160, scarce: 2400 };
 /** Dagar av förbrukning i lager som räknas som gott om olja. */
 const OIL_PLENTY_DAYS = 90;
 /** Pansar och motoriserat byggs av nationer med minst så här mycket IC (eller som redan har det). */

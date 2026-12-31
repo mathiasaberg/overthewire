@@ -20,7 +20,7 @@
 #   { air: [...], air_attack, soft_attack, hard_attack, naval_attack, strategic_attack, air_defense, surface_defense, speed, range, org }
 #   { training } { officers } { command } { pilots } { serial } { industry } { resource_use } { manpower } { reinforce } { build_cost } { build_time } { naval_build } { research }
 #   { aa_effect } { radar_effect } { convoy_defense } { landing } { upgrade_cost } { encryption } { decryption }
-#   { air_mission: <uppdrag>, value } { synthetic_oil } { synthetic_rare }
+#   { air_mission: <uppdrag>, value } { refining } { synthetic_oil } { synthetic_rare }
 
 - id: inf_model_1918
   name: Infantry 1918
@@ -4446,7 +4446,7 @@
   line: Oil refining
   days: 102
   effects:
-  - {units: all, oil: -3}
+  - {refining: 5}
   description: Cracking and distillation.
 - id: ind_refining_1938
   name: Improved Oil Refining
@@ -4456,7 +4456,7 @@
   days: 114
   requires: [ind_refining_1936]
   effects:
-  - {units: all, oil: -4}
+  - {refining: 5}
   description: Catalytic cracking and high-octane fuel.
 - id: ind_refining_1940
   name: Advanced Oil Refining
@@ -4466,7 +4466,7 @@
   days: 126
   requires: [ind_refining_1938]
   effects:
-  - {units: all, oil: -4}
+  - {refining: 5}
   description: 100-octane aviation fuel and isomerisation.
 - id: ind_synthetic_plants_1942
   name: Improved Synthetic Oil Plants

@@ -20,7 +20,7 @@ import { militaryAI } from "./cooperation.js";
 import { escortNeed, seaOpFleets } from "./amphibai.js";
 import { fleetCapacity } from "./landing.js";
 import { atWar } from "./diplomacy.js";
-import { baseDistances, canDock, findSeaPath, fleetRange, isSeaZone, mergeFleets, moveFleet, nearestBase, REBASE_RANGE, setFleetMission, shipTypeOf } from "./naval.js";
+import { baseDistances, reachDistances, canDock, findSeaPath, fleetRange, isSeaZone, mergeFleets, moveFleet, nearestBase, REBASE_RANGE, setFleetMission, shipTypeOf } from "./naval.js";
 import { buildBlocker, economyOf } from "./production.js";
 import { CONTROL_MIN, seaRoute } from "./seacontrol.js";
 import { inSeaBattle } from "./seabattle.js";
@@ -93,7 +93,7 @@ function escortValue(state: GameState, f: Fleet): number {
 function inRange(state: GameState, f: Fleet): Map<ProvinceId, number> {
   const range = fleetRange(state, f);
   const out = new Map<ProvinceId, number>();
-  for (const [z, km] of baseDistances(state, f.base)) if (km <= range && isSeaZone(state, z)) out.set(z, km);
+  for (const [z, km] of reachDistances(state, f.base, f.owner)) if (km <= range && isSeaZone(state, z)) out.set(z, km);
   return out;
 }
 
@@ -183,7 +183,7 @@ function planRebasing(state: GameState, tag: NationTag, surface: Fleet[]) {
 /** Nästa hamn på vägen till något av målen (i prioritetsordning), med hopp inom flottans räckvidd. */
 function nextPort(state: GameState, f: Fleet, goals: ProvinceId[], ports: ProvinceId[]): ProvinceId | null {
   const range = fleetRange(state, f) * REBASE_RANGE * 0.95;
-  const km = (a: ProvinceId, b: ProvinceId) => Math.min(Infinity, ...(state.provinces[b]?.seaZones ?? []).map((z) => baseDistances(state, a).get(z) ?? Infinity));
+  const km = (a: ProvinceId, b: ProvinceId) => Math.min(Infinity, ...(state.provinces[b]?.seaZones ?? []).map((z) => reachDistances(state, a, f.owner).get(z) ?? Infinity));
   const first = new Map<ProvinceId, ProvinceId | null>([[f.location, null]]);
   let ring: ProvinceId[] = [f.location];
   while (ring.length) {
@@ -294,7 +294,7 @@ function planNavy(state: GameState, tag: NationTag) {
       let lack = escortNeed(state, op, convoy) - surfacePower(state, convoy);
       for (let i = 0; i < surface.length && lack > 0; ) {
         const f = surface[i]!;
-        const km = baseDistances(state, op.port).get(f.base) ?? (f.base === op.port ? 0 : Infinity);
+        const km = reachDistances(state, op.port, f.owner).get(f.base) ?? (f.base === op.port ? 0 : Infinity);
         if (km > fleetRange(state, f) || (f.location !== op.port && !findSeaPath(state, f, op.port))) {
           i++;
           continue;

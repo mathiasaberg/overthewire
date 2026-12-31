@@ -101,6 +101,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("addToArmy"), armyId: z.string().max(20), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
       z.object({ type: z.literal("removeFromArmy"), unitIds: z.array(z.string().max(20)).min(1).max(500) }),
       z.object({ type: z.literal("assignCommanders"), auto: z.boolean().optional() }),
+      z.object({ type: z.literal("smallTrades"), mode: z.enum(["ask", "accept", "decline"]) }),
       z.object({ type: z.literal("setArmyLeader"), armyId: z.string().max(20), leaderId: z.string().max(40).nullable() }),
       z.object({ type: z.literal("queueBuilding"), kind: z.enum(["fort", "infra", "industry", "airbase", "aa", "radar", "port"]), province: z.string().max(64) }),
       z.object({ type: z.literal("moveFleet"), fleetId: z.string().max(20), to: z.string().max(64) }),
@@ -210,6 +211,8 @@ export interface StatePatch {
   seaBattles?: Record<ProvinceId, SeaBattle>;
   /** Sjöherravälde per havszon (räknas om dagligen). */
   seaControl?: SeaControl;
+  /** Flottornas räckvidd för kontrabandkontrollen (varje vecka). */
+  navalReach?: GameState["navalReach"];
   /** Vädret per väderregion (nytt en gång per dag). */
   weather?: GameState["weather"];
   /** Krigsdimma: observationer av främmande trupper som inte identifierats (per spelare). */
@@ -332,6 +335,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   if (patch.battles) next.battles = patch.battles;
   if (patch.seaBattles) next.seaBattles = patch.seaBattles;
   if (patch.seaControl) next.seaControl = patch.seaControl;
+  if (patch.navalReach) next.navalReach = patch.navalReach;
   if (patch.weather) next.weather = patch.weather;
   if (patch.sightings) next.sightings = patch.sightings;
   if (patch.wars) next.wars = patch.wars;

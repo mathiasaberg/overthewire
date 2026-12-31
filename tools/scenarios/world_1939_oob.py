@@ -669,6 +669,10 @@ FACTIONS = [
 BELLIGERENCE = {"GER": 40, "ITA": 25, "JAP": 30, "SOV": 10}
 
 # Spårvidd (railway.ts): rysk bred spårvidd och iberisk.
+# Stormakten bakom landets oljebolag: Anglo-Iranian, Iraq Petroleum och Royal Dutch Shell (Storbritannien),
+# Standard Oil, Gulf, Shell m.fl. i Latinamerika och Arabien (USA). Styr oljehandeln (trade.ts).
+OIL_PATRON = {"PER": "ENG", "IRQ": "ENG", "HOL": "ENG", "VEN": "USA", "COL": "USA", "MEX": "USA", "PRU": "USA", "ECU": "USA",
+              "ARG": "USA", "BOL": "USA", "BRA": "USA", "CHL": "USA", "SAU": "USA"}
 GAUGE = {"SOV": "broad", "FIN": "broad", "EST": "broad", "LAT": "broad", "LIT": "broad", "MON": "broad", "TAN": "broad",
          "SPA": "iberian", "POR": "iberian"}
 # Statsskick i grova drag (konsumtionskrav, ockupationsmotstånd; design-inrikes.md § 2). Övriga: auktoritära.
@@ -1169,7 +1173,7 @@ def main():
             n["government"] = "democracy"
         else:
             n.pop("government", None)
-        for key, table in (("gauge", GAUGE), ("evacuationSpeed", EVACUATION_SPEED), ("foodSelfSufficiency", FOOD), ("dissent", DISSENT)):
+        for key, table in (("gauge", GAUGE), ("oilPatron", OIL_PATRON), ("evacuationSpeed", EVACUATION_SPEED), ("foodSelfSufficiency", FOOD), ("dissent", DISSENT)):
             if t in table:
                 n[key] = table[t]
             else:

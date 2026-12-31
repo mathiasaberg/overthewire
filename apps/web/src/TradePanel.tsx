@@ -6,6 +6,10 @@ import {
   RESOURCE_NAMES,
   RESOURCES,
   resourceBalance,
+  atWar,
+  deliveryBlocker,
+  SMALL_NATION_IC,
+  SMALL_TRADE_IC,
   tradeRoute,
   TRADE_PRICE,
   type GameState,
@@ -39,8 +43,9 @@ export function TradePanel({
   const day = Math.floor(state.tick / 24);
 
   // Möjliga partner för vald råvara (räknas om en gång per speldag).
-  const partners = useMemo(() => {
+  const { partners, blocked } = useMemo(() => {
     const out: { tag: NationTag; name: string; amount: number; route: string }[] = [];
+    const blocked: { tag: NationTag; name: string; why: string }[] = [];
     for (const tag of Object.keys(state.nations).sort()) {
       if (tag === you || state.capitulated.includes(tag) || state.humanNations.includes(tag)) continue;
       // Med dold ekonomi kommer utbudet från serverns offentliga marknad.
@@ -54,10 +59,12 @@ export function TradePanel({
           : Math.max(0, -resourceBalance(state, tag, resource));
       if (amount < MIN_TRADE) continue;
       const route = buy ? tradeRoute(state, tag, you) : tradeRoute(state, you, tag);
-      if (!route) continue;
+      const why = atWar(state, tag, you) ? null : deliveryBlocker(state, buy ? tag : you, buy ? you : tag, resource);
+      if (why) blocked.push({ tag, name: state.nations[tag]!.name, why });
+      if (!route || why) continue;
       out.push({ tag, name: state.nations[tag]!.name, amount, route });
     }
-    return out.sort((a, b) => b.amount - a.amount).slice(0, 12);
+    return { partners: out.sort((a, b) => b.amount - a.amount).slice(0, 12), blocked };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day, resource, buy, you, trades.length]);
 
@@ -234,6 +241,20 @@ export function TradePanel({
           ))}
         </select>
       </label>
+      {blocked.length > 0 && (
+        <details className="prodnote">
+          <summary>
+            {blocked.length} more {blocked.length === 1 ? "nation" : "nations"} would {buy ? "sell" : "buy"} but cannot
+          </summary>
+          <ul>
+            {blocked.map((b) => (
+              <li key={b.tag}>
+                {b.name}: {b.why}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {partners.length === 0 ? (
         <p className="prodnote">
           {buy ? "Nobody we can reach has" : "Nobody we can reach needs"} {RESOURCE_NAMES[resource].toLowerCase()}
@@ -278,11 +299,28 @@ export function TradePanel({
           })}
         </ul>
       )}
+      <h3>Small purchase requests</h3>
+      <div className="lawpick" role="radiogroup" aria-label="Small purchase requests">
+        {(["decline", "accept", "ask"] as const).map((m) => {
+          const on = (state.nations[you]?.smallTrades ?? "decline") === m;
+          return (
+            <button key={m} role="radio" aria-checked={on} className={on ? "on" : ""} onClick={() => !on && onOrder({ type: "smallTrades", mode: m })}>
+              {{ decline: "Decline", accept: "Accept", ask: "Ask me" }[m]}
+            </button>
+          );
+        })}
+      </div>
+      <p className="prodnote">
+        Requests worth less than {SMALL_TRADE_IC} IC a day, or from small nations (under {SMALL_NATION_IC} IC) that are not our friends. Accept sells
+        only what we have to spare, at the market price. Allies always reach your desk.
+      </p>
       <PlayerTrade state={state} you={you} onOrder={onOrder} />
       <p className="prodnote">
         The buyer pays in industrial goods (IC per day). Trade goes by sea along a route through waters the enemy does not
         hold (see the Naval map, B); enemy raiders on the way sink part of the cargo. Without a sea route it goes overland,
         through land not held by either side&apos;s enemies. War between the partners ends the agreement.
+        At war, the stronger navy stops all shipping to and from its enemies (contraband), except in a neutral partner&apos;s own coastal
+        waters, and whoever holds the Suez, Panama and Kiel Canals or the Danish, Turkish and Gibraltar straits decides who passes.
       </p>
       </div>
       </div>
@@ -306,7 +344,7 @@ function PlayerTrade({ state, you, onOrder }: { state: GameState; you: NationTag
   const p = price === "" ? market : Number(price);
   const to = partner || players[0]!;
   const route = buy ? tradeRoute(state, to, you) : tradeRoute(state, you, to);
-  const err = !(n >= MIN_TRADE) ? `The smallest trade is ${MIN_TRADE} per day` : !(p >= 0) ? "Invalid price" : !route ? "There is no trade route (war or blockade)" : null;
+  const err = !(n >= MIN_TRADE) ? `The smallest trade is ${MIN_TRADE} per day` : !(p >= 0) ? "Invalid price" : deliveryBlocker(state, buy ? to : you, buy ? you : to, resource);
   return (
     <>
       <h3>Trade with players</h3>

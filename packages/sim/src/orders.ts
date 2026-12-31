@@ -104,6 +104,8 @@ export type Order =
   | { type: "setArmyLeader"; armyId: string; leaderId: string | null }
   /** Staben sätter befälhavare för alla divisioner och arméer som saknar; `auto` slår av eller på att det sker varje dag. */
   | { type: "assignCommanders"; auto?: boolean }
+  /** Små köpförfrågningar från AI-nationer: fråga, godta eller avböj av sig själv. */
+  | { type: "smallTrades"; mode: "ask" | "accept" | "decline" }
   | { type: "queueBuilding"; kind: BuildingKind; province: ProvinceId }
   | { type: "moveFleet"; fleetId: string; to: ProvinceId }
   | { type: "haltFleet"; fleetId: string }
@@ -197,6 +199,13 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
     const events: SimEvent[] = [];
     const err = respondPeace(state, issuer, order.offerId, order.accept, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
+  }
+  if (order.type === "smallTrades") {
+    const nation = state.nations[issuer];
+    if (!nation) return { ok: false, reason: "Unknown nation" };
+    if (order.mode === "decline") delete nation.smallTrades;
+    else nation.smallTrades = order.mode;
+    return { ok: true };
   }
   if (order.type === "assignCommanders") {
     const nation = state.nations[issuer];

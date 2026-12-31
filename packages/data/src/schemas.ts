@@ -95,6 +95,8 @@ export const NationSchema = z.object({
   evacuationSpeed: z.number().min(0.5).max(3).optional(),
   /** Statsskick i grova drag (konsumtionskrav, ockupationsmotstånd); standard auktoritärt. */
   government: z.enum(["democracy", "authoritarian"]).optional(),
+  /** Stormakten bakom landets oljebolag: styr vem landet säljer olja till (trade.ts). */
+  oilPatron: tag.optional(),
   /** Vilande nation som uppstår genom ett event: text om när (visas i lobbyn). */
   dormant: z.string().optional(),
   /** Inrikespolitikens reglage −5 … +5 (policy.ts); saknas de används standard efter statsskick. */
@@ -235,6 +237,7 @@ export const TechEffectSchema = z.union([
   z.object({ reinforce: z.number() }).strict(),
   z.object({ build_cost: z.number() }).strict(),
   z.object({ build_time: z.number() }).strict(),
+  z.object({ refining: z.number() }).strict(),
   z.object({ synthetic_oil: z.number() }).strict(),
   z.object({ synthetic_rare: z.number() }).strict(),
 ]);

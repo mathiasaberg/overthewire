@@ -58,6 +58,7 @@
     "inf_model_1918"
    ],
    "foodSelfSufficiency": 2.0,
+   "oilPatron": "USA",
    "population": 13948,
    "officers": 0.9
   },
@@ -186,6 +187,7 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
+   "oilPatron": "USA",
    "population": 2659,
    "officers": 0.9
   },
@@ -201,6 +203,7 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
+   "oilPatron": "USA",
    "population": 40289,
    "officers": 0.9
   },
@@ -359,6 +362,7 @@
     "inf_model_1918"
    ],
    "government": "democracy",
+   "oilPatron": "USA",
    "population": 4914,
    "officers": 0.9
   },
@@ -374,6 +378,7 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
+   "oilPatron": "USA",
    "population": 8896,
    "officers": 0.9
   },
@@ -525,6 +530,7 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
+   "oilPatron": "USA",
    "population": 2412,
    "officers": 0.9
   },
@@ -987,6 +993,7 @@
    ],
    "foodSelfSufficiency": 0.7,
    "government": "democracy",
+   "oilPatron": "ENG",
    "population": 8780,
    "colonialPopulation": 69586,
    "officers": 0.9
@@ -1106,6 +1113,7 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
+   "oilPatron": "ENG",
    "population": 3698,
    "officers": 0.9
   },
@@ -1392,6 +1400,7 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
+   "oilPatron": "USA",
    "population": 19320,
    "officers": 0.9
   },
@@ -1560,6 +1569,7 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
+   "oilPatron": "ENG",
    "population": 14340,
    "officers": 0.9
   },
@@ -1672,6 +1682,7 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
+   "oilPatron": "USA",
    "population": 6572,
    "officers": 0.9
   },
@@ -1773,6 +1784,7 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
+   "oilPatron": "USA",
    "population": 2670,
    "officers": 0.9
   },
@@ -2260,6 +2272,7 @@
     "cav_model_1918",
     "inf_model_1918"
    ],
+   "oilPatron": "USA",
    "population": 3628,
    "officers": 0.9
   },

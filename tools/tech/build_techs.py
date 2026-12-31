@@ -20,7 +20,7 @@ Effekterna anges i procent (org läggs till max-organisationen):
   { air: [...], air_attack, soft_attack, hard_attack, naval_attack, strategic_attack, air_defense, surface_defense, speed, range, org }
   { training } { officers } { command } { pilots } { serial } { industry } { resource_use } { manpower } { reinforce } { build_cost } { build_time } { naval_build } { research }
   { aa_effect } { radar_effect } { convoy_defense } { landing } { upgrade_cost } { encryption } { decryption }
-  { air_mission: <uppdrag>, value } { synthetic_oil } { synthetic_rare }
+  { air_mission: <uppdrag>, value } { refining } { synthetic_oil } { synthetic_rare }
 """
 import os
 
@@ -848,10 +848,10 @@ add("ind_al_vehicle_1940", "Vehicle Assembly Lines", "industry", 1940, "Assembly
     desc="Tanks and lorries built like cars.")
 add("ind_al_small_arms_1940", "Small Arms Assembly Lines", "industry", 1940, "Assembly lines", [{"build_cost": -3}], ["ind_al_experiment_1940"],
     desc="Stamped and welded weapons (Sten, PPS, MG 42).")
-add("ind_refining_1936", "Basic Oil Refining", "industry", 1936, "Oil refining", [{"units": "all", "oil": -3}], desc="Cracking and distillation.")
-add("ind_refining_1938", "Improved Oil Refining", "industry", 1938, "Oil refining", [{"units": "all", "oil": -4}], ["ind_refining_1936"],
+add("ind_refining_1936", "Basic Oil Refining", "industry", 1936, "Oil refining", [{"refining": 5}], desc="Cracking and distillation.")
+add("ind_refining_1938", "Improved Oil Refining", "industry", 1938, "Oil refining", [{"refining": 5}], ["ind_refining_1936"],
     desc="Catalytic cracking and high-octane fuel.")
-add("ind_refining_1940", "Advanced Oil Refining", "industry", 1940, "Oil refining", [{"units": "all", "oil": -4}], ["ind_refining_1938"],
+add("ind_refining_1940", "Advanced Oil Refining", "industry", 1940, "Oil refining", [{"refining": 5}], ["ind_refining_1938"],
     desc="100-octane aviation fuel and isomerisation.")
 patch("ind_hydrogenation_1941", req=["ind_refining_1938"])
 add("ind_synthetic_plants_1942", "Improved Synthetic Oil Plants", "industry", 1942, "Synthetics", [{"synthetic_oil": 2}], ["ind_hydrogenation_1941", "ind_refining_1940"],

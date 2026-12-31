@@ -19,7 +19,7 @@ import { atWar, hasAccess } from "./diplomacy.js";
 import { isHostile } from "./diplomacy.js";
 import { disembark, embark, fleetCapacity, landingUnits, AMPHIBIOUS_FACTOR } from "./landing.js";
 import { airDistanceKm } from "./air.js";
-import { baseDistances, canDock, findSeaPath, fleetRange, isSeaZone, mergeFleets, moveFleet, nearestBase, setFleetMission, shipTypeOf, splitFleet } from "./naval.js";
+import { reachDistances, canDock, findSeaPath, fleetRange, isSeaZone, mergeFleets, moveFleet, nearestBase, setFleetMission, shipTypeOf, splitFleet } from "./naval.js";
 import { findPath } from "./pathfinding.js";
 import { frontDistances } from "./production.js";
 import { surfacePower, zoneBalance } from "./seacontrol.js";
@@ -181,7 +181,7 @@ function coverPower(state: GameState, tag: NationTag, zone: ProvinceId): number 
   if (n === undefined) {
     n = 0;
     for (const f of Object.values(state.fleets ?? {})) {
-      if (f.owner !== tag || f.retreating || (baseDistances(state, f.base).get(zone) ?? Infinity) > Math.min(COVER_KM, fleetRange(state, f))) continue;
+      if (f.owner !== tag || f.retreating || (reachDistances(state, f.base, tag).get(zone) ?? Infinity) > Math.min(COVER_KM, fleetRange(state, f))) continue;
       n += surfacePower(state, f);
     }
     c.by.set(key, n);
@@ -195,10 +195,9 @@ function coverPower(state: GameState, tag: NationTag, zone: ProvinceId): number 
  */
 export function escortNeed(state: GameState, op: SeaOp, f: Fleet): number {
   if (op.kind !== "invade" || !op.zone) return 0;
-  const near = baseDistances(state, op.zone);
   const at = new Map<ProvinceId, number>();
   for (const e of Object.values(state.fleets ?? {})) {
-    if (!atWar(state, f.owner, e.owner) || (near.get(e.base) ?? Infinity) > THREAT_KM) continue;
+    if (!atWar(state, f.owner, e.owner) || (reachDistances(state, op.zone, e.owner).get(e.base) ?? Infinity) > THREAT_KM) continue;
     const p = surfacePower(state, e);
     if (p > 0) at.set(e.base, (at.get(e.base) ?? 0) + p);
   }
@@ -448,7 +447,7 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
   // fronten. Den som inte når fram i ett steg tar nästa hamn på vägen (Los Angeles–Honolulu–Manila).
   // Avstånden är sjövägen, inte fågelvägen (Inverness–Hongkong går inte över Sibirien).
   const seaKm = (a: ProvinceId, b: ProvinceId) => {
-    const d = baseDistances(state, a);
+    const d = reachDistances(state, a, tag);
     return Math.min(...(state.provinces[b]?.seaZones ?? []).map((z) => d.get(z) ?? Infinity), Infinity);
   };
   const relay = new Map<ProvinceId, number>();
@@ -711,7 +710,7 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
     // Havszoner inom räckvidd från någon egen hamn (km), för att inte pröva mål på andra sidan jorden.
     const range = fleetRange(state, f);
     const reach = new Map<ProvinceId, number>();
-    for (const port of homePorts) for (const [z, km] of baseDistances(state, port)) if (km <= range && km < (reach.get(z) ?? Infinity)) reach.set(z, km);
+    for (const port of homePorts) for (const [z, km] of reachDistances(state, port, tag)) if (km <= range && km < (reach.get(z) ?? Infinity)) reach.set(z, km);
     for (const [zoneId, zone] of Object.entries(state.seaZones ?? {}).sort(([a], [b]) => a.localeCompare(b))) {
       const km = reach.get(zoneId);
       if (km === undefined || km > (naval ? MAX_ISLAND_KM : MAX_INVADE_KM)) continue;

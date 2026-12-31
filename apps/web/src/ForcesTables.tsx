@@ -2,7 +2,7 @@ import { useState } from "react";
 import { airTypeOf, shipTypeOf, statsOf, type GameState, type NationTag, type UnitId } from "@otw/sim";
 
 /*
- * Sammanställningar i fönstret Armies: alla divisioner, alla flygflottiljer och alla flottor, med
+ * Sammanställningar i fönstret Forces: alla divisioner, alla flygflottiljer och alla flottor, med
  * läge, styrka, organisation och uppdrag. Tabellerna sorteras med ett klick på en rubrik; en rad
  * med divisioner väljer divisionen på kartan.
  */

@@ -6,6 +6,10 @@
  * - En leverans kräver en handelsväg: över havet (en sjöväg genom havszoner som fienden inte
  *   behärskar, se seacontrol.ts) eller över land (genom provinser som ingen av parternas
  *   fiender kontrollerar). Fientliga rädare längs sjövägen sänker en del av lasten.
+ * - Kontraband: lasten till eller från en krigförande stoppas till sjöss där dess fienders
+ *   flottor är starkare än den egna sidans (seacontrol.ts: contrabandClosed). Landvägen är fri.
+ * - Skyddsmakter: länder vars olja ägs av brittiska eller amerikanska bolag (Nation.oilPatron)
+ *   säljer den inte till skyddsmaktens fiender, om inte relationen är mycket god.
  * - Avtalet bryts om parterna hamnar i krig med varandra eller handelsvägen försvinner.
  * - AI-nationer säljer det de har över och köper det de saknar, en gång i veckan.
  *   En spelare föreslår köp eller försäljning till en AI-nation, som svarar direkt. Det en
@@ -20,7 +24,9 @@
  *   deras ekonomi i övrigt är dold.
  */
 import { atWar } from "./diplomacy.js";
-import { requestPlayerTrade } from "./factions.js";
+import { relationOf } from "./relations.js";
+import { allied, requestPlayerTrade } from "./factions.js";
+import { seaDistanceKm } from "./naval.js";
 import { routeLoss, seaRoute } from "./seacontrol.js";
 import { INDUSTRY_USE, RESOURCES, RESOURCE_NAMES } from "./resources.js";
 import { techFactor } from "./research.js";
@@ -30,6 +36,42 @@ import type { SimEvent } from "./tick.js";
 /** Har `from` stoppat handeln med `to` för råvaran (events: embargo)? */
 export function embargoed(state: GameState, from: NationTag, to: NationTag, r: Resource): boolean {
   return !!state.embargoes?.some((e) => e.from === from && e.to === to && (!e.resources || e.resources.includes(r)));
+}
+
+/** Längsta landväg mellan huvudstäderna (km) för nationer som inte gränsar till varandra: ingen fraktar kol med tåg till Jemen. */
+export const OVERLAND_MAX_KM = 4000;
+/** AI:n köper hellre nära: säljarens överskott räknas halverat på detta avstånd (km). */
+const NEAR_KM = 2000;
+
+/** Avståndet mellan huvudstäderna (0 om någon saknas). */
+function capitalKm(state: GameState, a: NationTag, b: NationTag): number {
+  const pa = state.provinces[state.nations[a]?.capital ?? ""], pb = state.provinces[state.nations[b]?.capital ?? ""];
+  return pa && pb ? seaDistanceKm(state, pa, pb) : 0;
+}
+
+/** Relation från och med vilken ett land säljer olja trots att skyddsmakten säger nej. */
+export const OIL_PATRON_RELATION = 100;
+
+/** Hindrar skyddsmakten bakom landets oljebolag försäljningen till köparen? Returnerar skyddsmakten. */
+export function oilPatronBlocks(state: GameState, seller: NationTag, buyer: NationTag, r: Resource): NationTag | null {
+  if (r !== "oil") return null;
+  const patron = state.nations[seller]?.oilPatron;
+  if (!patron || patron === buyer || !state.nations[patron] || state.capitulated.includes(patron)) return null;
+  // Landet styr över sin egen olja om det självt är i krig med skyddsmakten, allierat med köparen eller spelas av någon.
+  if (atWar(state, seller, patron) || allied(state, seller, buyer) || state.humanNations.includes(seller)) return null;
+  if (!atWar(state, patron, buyer) && !embargoed(state, patron, buyer, r)) return null;
+  return relationOf(state, seller, buyer) >= OIL_PATRON_RELATION ? null : patron;
+}
+
+/** Varför exportören inte kan leverera råvaran till importören (engelska), eller null. */
+export function deliveryBlocker(state: GameState, exporter: NationTag, importer: NationTag, r: Resource): string | null {
+  const name = (t: NationTag) => state.nations[t]?.name ?? t;
+  if (embargoed(state, exporter, importer, r)) return `${name(exporter)} has placed an embargo on ${name(importer)}`;
+  const patron = oilPatronBlocks(state, exporter, importer, r);
+  if (patron) return `The oil of ${name(exporter)} is in the hands of companies loyal to ${name(patron)}: they sell to ${name(importer)} only with very good relations (${OIL_PATRON_RELATION})`;
+  if (tradeRoute(state, exporter, importer)) return null;
+  if (!atWar(state, exporter, importer) && seaRoute(state, exporter, importer, false)) return "Contraband: enemy warships stop all shipping on the way";
+  return "There is no trade route (war or blockade)";
 }
 
 /** Pris i IC per enhet och dag. */
@@ -154,12 +196,15 @@ export function tradeRoute(state: GameState, a: NationTag, b: NationTag, ctx: Ro
     return v;
   };
   const queue = [...(ctx.provincesOf.get(a) ?? [])];
+  // Långt bort: bara den som gränsar direkt till landet.
+  const last = capitalKm(state, a, b) > OVERLAND_MAX_KM ? queue.length : Infinity;
   const seen = new Set<string>(queue);
-  for (let i = 0; i < queue.length; i++) {
+  for (let i = 0; i < queue.length && i < last; i++) {
     const p = state.provinces[queue[i]!]!;
     if (p.controller === b) return "land";
     for (const nb of p.neighbors) {
       const q = state.provinces[nb];
+      if (q?.controller === b) return "land";
       if (!q || seen.has(nb) || !ok(q.controller)) continue;
       seen.add(nb);
       queue.push(nb);
@@ -186,8 +231,8 @@ export function proposeTrade(
   if (!(amount >= MIN_TRADE)) return `The smallest trade is ${MIN_TRADE} per day`;
   if (state.humanNations.includes(partner)) return "Propose trades with other players through diplomacy";
   const exporter = buy ? partner : from, importer = buy ? from : partner;
-  if (embargoed(state, exporter, importer, resource)) return `${state.nations[exporter]?.name ?? exporter} has placed an embargo on ${state.nations[importer]?.name ?? importer}`;
-  if (!tradeRoute(state, exporter, importer)) return "There is no trade route (war or blockade)";
+  const blocked = deliveryBlocker(state, exporter, importer, resource);
+  if (blocked) return blocked;
   const name = state.nations[partner]!.name;
   if (buy) {
     const spare = exportable(state, partner, resource);
@@ -276,7 +321,7 @@ export function runTrade(state: GameState, events: SimEvent[]): Map<NationTag, n
         state.capitulated.includes(t.exporter) || state.capitulated.includes(t.importer) ? null : tradeRoute(state, t.exporter, t.importer, ctx),
       );
     }
-    if (!routes.get(key) || embargoed(state, t.exporter, t.importer, t.resource)) {
+    if (!routes.get(key) || embargoed(state, t.exporter, t.importer, t.resource) || oilPatronBlocks(state, t.exporter, t.importer, t.resource)) {
       state.trades = state.trades.filter((x) => x !== t);
       events.push({ type: "tradeEnded", trade: t, reason: atWar(state, t.exporter, t.importer) ? "war" : routes.get(key) ? "embargo" : "route" });
       continue;
@@ -371,15 +416,16 @@ export function runAITrade(state: GameState, events: SimEvent[]) {
       let missing = -resourceBalance(state, tag, r);
       if (days < IMPORT_BELOW_DAYS) missing += need * 0.1; // bygg upp lagret lite
       if (missing < MIN_TRADE) continue;
-      // Köp av den som har mest över (och en handelsväg).
+      // Köp av den som har mest över och ligger nära (och en handelsväg).
       const sellers = tags
         .filter((s) => s !== tag && !state.humanNations.includes(s))
         .map((s) => ({ s, spare: exportable(state, s, r) }))
         .filter((x) => x.spare >= MIN_TRADE)
-        .sort((x, y) => y.spare - x.spare || (x.s < y.s ? -1 : 1));
+        .map((x) => ({ ...x, pull: x.spare / (1 + capitalKm(state, x.s, tag) / NEAR_KM) }))
+        .sort((x, y) => y.pull - x.pull || (x.s < y.s ? -1 : 1));
       for (const { s, spare } of sellers) {
         if (missing < MIN_TRADE) break;
-        if (embargoed(state, s, tag, r) || !tradeRoute(state, s, tag, ctx)) continue;
+        if (embargoed(state, s, tag, r) || oilPatronBlocks(state, s, tag, r) || !tradeRoute(state, s, tag, ctx)) continue;
         const amount = Math.min(missing, spare);
         addTrade(state, s, tag, r, amount, events);
         missing -= amount;
@@ -390,12 +436,25 @@ export function runAITrade(state: GameState, events: SimEvent[]) {
 }
 
 /** En AI-nation frågar samma spelare om samma råvara högst så här ofta. */
-const ASK_HUMAN_HOURS = 30 * 24;
+const ASK_HUMAN_HOURS = 90 * 24;
+/** En förfrågan är liten om den är värd mindre än så här (IC per dag)... */
+export const SMALL_TRADE_IC = 1;
+/** ...eller kommer från en nation med mindre industri än så här (IC) som varken är allierad eller vän. */
+export const SMALL_NATION_IC = 20;
+const FRIEND_RELATION = 30;
+
+/** Är köpet så litet att spelaren inte ska behöva svara på det? Allierades förfrågningar visas alltid. */
+export function isSmallTrade(state: GameState, buyer: NationTag, seller: NationTag, price: number): boolean {
+  if (allied(state, buyer, seller)) return false;
+  if (price < SMALL_TRADE_IC) return true;
+  return (state.economy?.[buyer]?.icBase ?? state.economy?.[buyer]?.ic ?? 0) < SMALL_NATION_IC && relationOf(state, buyer, seller) < FRIEND_RELATION;
+}
 
 /**
  * Handel med spelare (design-ai.md § 3 steg 5): det AI-nationerna inte får av varandra köper de av
  * en spelare som har råvaran över, till marknadspris. Spelaren svarar inom 14 dagar (factions.ts);
- * AI:n frågar samma spelare om samma råvara högst en gång i månaden.
+ * AI:n frågar samma spelare om samma råvara högst en gång i kvartalet. Små köp (isSmallTrade)
+ * sköter spelarens handelsministerium efter Nation.smallTrades: avböj (standard), godta eller fråga.
  */
 function askHumans(state: GameState, tag: NationTag, r: Resource, missing: number, ctx: ReturnType<typeof routeContext>, events: SimEvent[]) {
   const humans = state.humanNations
@@ -411,6 +470,15 @@ function askHumans(state: GameState, tag: NationTag, r: Resource, missing: numbe
     const amount = Math.round(Math.min(missing, spare) * 10) / 10;
     if (amount < MIN_TRADE) continue;
     const price = Math.round(TRADE_PRICE[r] * amount * 100) / 100;
+    if (isSmallTrade(state, tag, h, price)) {
+      const mode = state.nations[h]?.smallTrades ?? "decline";
+      if (mode === "decline") continue;
+      if (mode === "accept") {
+        if (oilPatronBlocks(state, h, tag, r)) continue;
+        addTrade(state, h, tag, r, amount, events, price);
+        return;
+      }
+    }
     if (requestPlayerTrade(state, tag, h, r, amount, true, price, events) === null) {
       (state.diploCooldown ??= {})[key] = state.tick + ASK_HUMAN_HOURS;
       return;
@@ -443,7 +511,5 @@ export function playerTradeBlocker(state: GameState, from: NationTag, partner: N
   if (!(amount >= MIN_TRADE)) return `The smallest trade is ${MIN_TRADE} per day`;
   if (!(price >= 0) || price > 1000) return "Invalid price";
   const exporter = buy ? partner : from, importer = buy ? from : partner;
-  if (embargoed(state, exporter, importer, resource)) return `${state.nations[exporter]?.name ?? exporter} has placed an embargo on ${state.nations[importer]?.name ?? importer}`;
-  if (!tradeRoute(state, exporter, importer)) return "There is no trade route (war or blockade)";
-  return null;
+  return deliveryBlocker(state, exporter, importer, resource);
 }

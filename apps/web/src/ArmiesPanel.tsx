@@ -34,7 +34,7 @@ import { railCapacity, railUsed,
 } from "@otw/sim";
 
 /*
- * Fönstret Armies (O): flikar för arméerna (med general, storlek och bonus, flygkommandona och
+ * Fönstret Forces (O): flikar för arméerna (med general, storlek och bonus, flygkommandona och
  * befälhavarna), alla divisioner, allt flyg och alla flottor. Divisioner läggs i arméer här (från
  * det som är valt på kartan) eller med Army-väljaren i sidopanelen.
  */
@@ -181,11 +181,11 @@ export function ArmiesPanel({
   };
 
   return (
-    <div className="prodpanel mainpanel armiespanel" role="dialog" aria-label="Armies">
+    <div className="prodpanel mainpanel armiespanel" role="dialog" aria-label="Forces">
       <button className="closex" onClick={onClose} aria-label="Close">
         ×
       </button>
-      <h2>Armies</h2>
+      <h2>Forces</h2>
       <div className="forcestabs" role="tablist">
         {(
           [

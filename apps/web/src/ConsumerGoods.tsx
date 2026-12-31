@@ -9,7 +9,7 @@ export const DISSENT_DRIVERS: Record<string, string> = {
   losses: "Lost divisions",
   territory: "Lost territory",
   conquest: "Conquests and victories",
-  decay: "Peace (slow recovery)",
+  decay: "Slow recovery (faster in peace)",
 };
 
 export function dissentText(d: number): string {

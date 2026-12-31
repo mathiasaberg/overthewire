@@ -60,6 +60,7 @@ export class Match {
   private sentAirLog: unknown = undefined;
   private sentAirSupport: unknown = undefined;
   private sentSeaControl: unknown = null;
+  private sentNavalReach: unknown = null;
   private sentWeather: unknown = null;
   private sentSupply = new Map<string, Record<string, number>>();
   private sentTick = -1;
@@ -262,6 +263,7 @@ export class Match {
   private markAllSent() {
     this.sentControllers = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.controller]));
     this.sentSeaControl = this.state.seaControl;
+    this.sentNavalReach = this.state.navalReach;
     this.sentWeather = this.state.weather;
     this.sentWars = JSON.stringify(this.state.wars);
     this.sentOwners = new Map(Object.values(this.state.provinces).map((p) => [p.id, p.owner]));
@@ -300,6 +302,10 @@ export class Match {
     if (this.state.seaControl !== this.sentSeaControl) {
       patch.seaControl = this.state.seaControl ?? {};
       this.sentSeaControl = this.state.seaControl;
+      if (this.state.navalReach !== this.sentNavalReach) {
+        patch.navalReach = this.state.navalReach ?? {};
+        this.sentNavalReach = this.state.navalReach;
+      }
     }
     const wars = JSON.stringify(this.state.wars);
     if (wars !== this.sentWars) {

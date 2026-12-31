@@ -425,6 +425,8 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     }
     for (const f of Object.values(state.fleets ?? {})) if (f.owner === tag) oilNeed += fleetOilUse(state, f);
     oilNeed += wingOilUse(state, tag);
+    // Raffineringen: bättre krackning ger mer drivmedel ur samma råolja, för alla vapenslag.
+    oilNeed /= techFactor(state, tag, "refining");
     const icAll = runResources(state, econ, icBase, resOf.get(tag), oilNeed, techFactor(state, tag, "resourceUse"), (popOf.get(tag) ?? 0) * FOOD_PER_THOUSAND);
     econ.ic = round1(icAll);
     // Konsumtionsvaror före allt annat (dissent.ts).

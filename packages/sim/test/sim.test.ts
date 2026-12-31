@@ -11,7 +11,9 @@ import { addWar } from "../src/diplomacy.js";
 import { AI_INTERVAL } from "../src/ai.js";
 import { emptyEconomy, itemCost } from "../src/production.js";
 import { bindText, EVENT_DEADLINE_HOURS, optionsFor, processEvents, purgeLeaders } from "../src/events.js";
-import { embargoed, proposeTrade, runTrade } from "../src/trade.js";
+import { deliveryBlocker, embargoed, isSmallTrade, OIL_PATRON_RELATION, oilPatronBlocks, proposeTrade, runTrade } from "../src/trade.js";
+import { setRelation } from "../src/relations.js";
+import { CANALS, canalHolder, canalOpen, straitClosed } from "../src/canals.js";
 import { rearmamentDivisions } from "../src/rearmament.js";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
 import { signPeace } from "../src/peace.js";
@@ -813,8 +815,9 @@ describe("handel", () => {
     expect(s.trades).toEqual([]);
   });
 
-  it("AI frågar en spelare om det den inte får av AI-nationerna, högst en gång i månaden", () => {
+  it("AI frågar en spelare om det den inte får av AI-nationerna, högst en gång i kvartalet", () => {
     const s = tradeState();
+    s.nations.SWE!.smallTrades = "ask";
     s.humanNations = ["SWE", "POL"]; // Tyskland är AI och saknar malm; Sverige är spelare med malm över
     s.tick = 7 * 24 * 10;
     const events: SimEvent[] = [];
@@ -824,14 +827,42 @@ describe("handel", () => {
     expect(req?.to).toBe("SWE");
     expect(req?.trade?.resource).toBe("ore");
     expect(req?.trade?.buy).toBe(true);
-    // Spelaren avböjer (förfrågan försvinner): ingen ny fråga förrän efter en månad.
+    // Spelaren avböjer (förfrågan försvinner): ingen ny fråga förrän efter ett kvartal.
     s.diploRequests = [];
     s.tick += 7 * 24;
     runAITrade(s, events);
     expect(s.diploRequests).toEqual([]);
-    s.tick += 4 * 7 * 24;
+    s.tick += 13 * 7 * 24;
     runAITrade(s, events);
     expect(s.diploRequests?.length).toBe(1);
+  });
+
+  it("små köpförfrågningar: avböjs i tysthet, godtas eller visas efter spelarens val; allierade visas alltid", () => {
+    const s = tradeState();
+    s.humanNations = ["SWE", "POL"];
+    s.tick = 7 * 24 * 10;
+    expect(isSmallTrade(s, "GER", "SWE", 0.5)).toBe(true);
+    s.economy!.GER!.icBase = 10;
+    runAITrade(s, []);
+    expect(s.diploRequests ?? []).toEqual([]);
+    expect(s.trades ?? []).toEqual([]);
+    expect(applyOrder(s, "SWE", { type: "smallTrades", mode: "accept" }).ok).toBe(true);
+    s.tick += 7 * 24;
+    runAITrade(s, []);
+    expect(s.trades!.some((t) => t.importer === "GER" && t.exporter === "SWE")).toBe(true);
+    s.factions = [{ id: "f", name: "F", leader: "SWE", members: ["GER", "SWE"] }] as never;
+    expect(isSmallTrade(s, "GER", "SWE", 0.5)).toBe(false);
+  });
+
+  it("oljebolagens skyddsmakt stoppar försäljningen till dess fiender, om inte relationen är mycket god", () => {
+    const s = tradeState();
+    s.nations.SWE!.oilPatron = "POL";
+    expect(oilPatronBlocks(s, "SWE", "GER", "oil")).toBe(null);
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    expect(oilPatronBlocks(s, "SWE", "GER", "oil")).toBe("POL");
+    expect(oilPatronBlocks(s, "SWE", "GER", "ore")).toBe(null);
+    setRelation(s, "SWE", "GER", OIL_PATRON_RELATION);
+    expect(oilPatronBlocks(s, "SWE", "GER", "oil")).toBe(null);
   });
 
   it("byteshandel: malm mot kol till samma marknadsvärde, betalningen går åt andra hållet", () => {
@@ -890,6 +921,64 @@ describe("handel", () => {
     ]);
     computeSeaControl(s);
     expect(tradeRoute(s, "GER", "SWE")).toBe("sea");
+  });
+
+  it("kontraband: den starkare flottan stoppar handeln över havet, lika för båda sidor, men inte i den neutrales kustvatten", () => {
+    const s = seaTradeState();
+    // S1 vid Tyskland – S2 – S3 vid Sverige; polska flottan ligger i x vid S2.
+    const z = s.seaZones!.S1!;
+    s.seaZones = {
+      S1: { ...z, neighbors: ["S2"], coasts: ["a"] },
+      S2: { ...z, id: "S2", neighbors: ["S1", "S3"], coasts: ["x"] },
+      S3: { ...z, id: "S3", neighbors: ["S2"], coasts: ["n"] },
+    };
+    s.provinces.a!.seaZones = ["S1"];
+    s.provinces.n!.seaZones = ["S3"];
+    s.provinces.x!.seaZones = ["S2"];
+    s.provinces.x!.coastal = true;
+    s.provinces.x!.navalBase = 5;
+    s.provinces.a!.navalBase = 5;
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    const pol = newFleet(s, "POL", "Flota", "x", "x", [{ id: "p1", type: "battleship", name: "Pancernik", strength: 100, org: 40 }]);
+    s.navalReach = undefined;
+    computeSeaControl(s);
+    // Zonerna är inte stängda (halv kraft i hamn), men lasten visiteras.
+    expect(zoneClosed(s, "S2", "GER")).toBe(false);
+    expect(seaRoute(s, "SWE", "GER", false)).toEqual(["S3", "S2", "S1"]);
+    expect(seaRoute(s, "SWE", "GER")).toBe(null);
+    expect(seaRoute(s, "SWE", "POL")).not.toBe(null);
+    expect(deliveryBlocker(s, "SWE", "GER", "ore")).toMatch(/Contraband/);
+    // En starkare tysk flotta vänder på det.
+    newFleet(s, "GER", "Flotte", "a", "a", [1, 2, 3].map((i) => ({ id: `g${i}`, type: "battleship", name: `S${i}`, strength: 100, org: 40 })));
+    s.navalReach = undefined;
+    computeSeaControl(s);
+    expect(seaRoute(s, "SWE", "GER")).not.toBe(null);
+    expect(seaRoute(s, "SWE", "POL")).toBe(null);
+    void pol;
+  });
+
+  it("sund: ägarens fiender kommer inte igenom, en neutral ägare stänger för örlogsfartyg men inte för handel, ubåtar smyger förbi Gibraltar", () => {
+    const s = makeState();
+    const danish = CANALS.find((c) => c.name === "Danish Straits")!, gib = CANALS.find((c) => c.name === "Strait of Gibraltar")!;
+    s.provinces.kobenhavn = { ...s.provinces.n!, id: "kobenhavn", owner: "SWE", controller: "SWE" };
+    s.provinces.cadiz = { ...s.provinces.n!, id: "cadiz", owner: "SWE", controller: "SWE" };
+    s.nations.ENG = { ...s.nations.POL!, tag: "ENG" };
+    expect(straitClosed(s, danish.a, danish.b, "GER")).toBe(false);
+    s.wars = [["ENG", "GER"]];
+    expect(straitClosed(s, danish.a, danish.b, "GER")).toBe(true);
+    expect(straitClosed(s, danish.a, danish.b, "GER", "merchant")).toBe(false);
+    expect(straitClosed(s, danish.a, danish.b, "POL")).toBe(false);
+    s.provinces.kobenhavn!.controller = "GER";
+    expect(straitClosed(s, danish.b, danish.a, "GER")).toBe(false);
+    expect(straitClosed(s, danish.b, danish.a, "ENG", "merchant")).toBe(true);
+    // Gibraltar: brittisk fästning vid en neutral kust.
+    expect(canalHolder(s, gib)).toBe("ENG");
+    expect(canalOpen(s, "GER", gib)).toBe(false);
+    expect(canalOpen(s, "GER", gib, "submarine")).toBe(true);
+    expect(canalOpen(s, "ENG", gib)).toBe(true);
+    s.provinces.cadiz!.controller = "GER";
+    expect(canalOpen(s, "GER", gib)).toBe(true);
+    expect(canalOpen(s, "ENG", gib)).toBe(false);
   });
 
   it("en flotta i hamn binder havet inom räckhåll; uppdraget i hamn gör det inte", () => {
@@ -3567,9 +3656,9 @@ describe("konsumtionsvaror och missnöje", () => {
     run(s, 24);
     const d = econ.dissentDrivers!;
     expect(d.food).toBeGreaterThan(0.4);
-    expect(d.losses).toBeCloseTo(2, 5); // 20 × 2 / 20
-    expect(d.territory).toBeGreaterThan(3); // en del av landet × 30
-    expect(d.decay).toBeUndefined(); // ingen återgång i krig
+    expect(d.losses).toBeCloseTo(1.2, 5); // 0,6 × 20 × 2 / 20
+    expect(d.territory).toBeGreaterThan(2); // en del av landet × 20
+    expect(d.decay ?? 0).toBeGreaterThanOrEqual(-0.01); // långsam återgång i krig
     const before = econ.dissent!;
     econ.victories = 1;
     run(s, 24);

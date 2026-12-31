@@ -17,7 +17,7 @@
   "cost": 900,
   "buildDays": 120,
   "manpower": 1,
-  "oilUse": 1
+  "oilUse": 0.5
  },
  {
   "id": "heavy_fighter",
@@ -37,7 +37,7 @@
   "cost": 1300,
   "buildDays": 150,
   "manpower": 1.5,
-  "oilUse": 1.5
+  "oilUse": 0.75
  },
  {
   "id": "cas",
@@ -57,7 +57,7 @@
   "cost": 900,
   "buildDays": 120,
   "manpower": 1,
-  "oilUse": 1
+  "oilUse": 0.5
  },
  {
   "id": "tactical",
@@ -77,7 +77,7 @@
   "cost": 1300,
   "buildDays": 150,
   "manpower": 1.5,
-  "oilUse": 1.5
+  "oilUse": 0.75
  },
  {
   "id": "strategic",
@@ -97,7 +97,7 @@
   "cost": 2500,
   "buildDays": 240,
   "manpower": 2,
-  "oilUse": 3
+  "oilUse": 1.5
  },
  {
   "id": "naval_bomber",
@@ -117,7 +117,7 @@
   "cost": 1200,
   "buildDays": 150,
   "manpower": 1,
-  "oilUse": 1.5
+  "oilUse": 0.75
  },
  {
   "id": "transport_plane",
@@ -137,7 +137,7 @@
   "cost": 700,
   "buildDays": 90,
   "manpower": 0.5,
-  "oilUse": 1,
+  "oilUse": 0.5,
   "capacity": 1
  }
 ]

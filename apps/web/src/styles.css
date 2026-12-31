@@ -152,6 +152,14 @@ input { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(
 .resitem .resdelta.neg { color: #e8836f; opacity: 1; }
 .resitem.low .resval { color: #f0a060; }
 .resitem.high .resval { color: #ff8a70; font-weight: bold; }
+.toptip { position: fixed; z-index: 60; width: min(280px, calc(100vw - 16px)); box-sizing: border-box; padding: 8px 10px; background: #2b2a24; color: var(--paper); border: 1px solid #6a6452; border-radius: 4px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); font-size: 0.86em; pointer-events: none; font-variant-numeric: tabular-nums; }
+.toptip h4 { margin: 0 0 4px; font-size: 1em; }
+.toptip h4:not(:first-child) { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(239, 230, 207, 0.2); }
+.toptip p { margin: 6px 0 2px; opacity: 0.7; }
+.tiprow { display: flex; justify-content: space-between; gap: 12px; line-height: 1.45; }
+.tiprow b { white-space: nowrap; font-weight: 600; }
+.tiprow b.pos { color: #8fc27a; }
+.tiprow b.neg { color: #e8836f; }
 .menuitem .idle { width: 8px; height: 8px; border-radius: 50%; background: #d9822b; box-shadow: 0 0 0 2px rgba(217, 130, 43, 0.3); }
 .menuitem .idle.short { background: #d4513c; box-shadow: 0 0 0 2px rgba(212, 81, 60, 0.35); }
 .clock { flex-shrink: 0; }

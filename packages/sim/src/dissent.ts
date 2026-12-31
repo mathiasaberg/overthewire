@@ -5,7 +5,8 @@
  *   Befolkningen kräver en andel som beror på statsskick och krig: demokratier 15 % i fred och 10 % i
  *   krig, auktoritära 8 % och 5 %.
  * - Missnöje 0–100 per nation (nationell moral). Ändras varje dag av konsumtionsvarorna, maten,
- *   bombningen, förlorade divisioner och förlorat land, segrar och en långsam återgång i fred.
+ *   bombningen (upp till en gräns), förlorade divisioner och förlorat land (hemlandet mest), segrar
+ *   och en långsam återgång, snabbare i fred än i krig.
  * - Verkan: stridskraft och organisationens återhämtning × (1 − m/250), IC × (1 − m/400),
  *   rekrytering × (1 − m/200), kapitulationsgränsen + m/400 och oroligheter från 50.
  * - Oroligheter i egna provinser (`unrest`) sänker IC, råvaror och försörjning tills en division
@@ -47,19 +48,30 @@ export const CONSUMER_DISSENT = 0.5;
 export const FOOD_DISSENT = 0.5;
 /** Överskott av konsumtionsvaror sänker missnöjet: högst så här mycket per dag (vid dubbla kravet). */
 export const CONSUMER_RELIEF = 0.25;
-/** Missnöje per dag när all industri är utslagen av bomber. */
-export const BOMBING_DISSENT = 0.5;
+/**
+ * Missnöje per dag när all industri är utslagen av bomber, och nivån där bombningen slutar bita.
+ * Bombkriget sänkte stämningen i England och Tyskland men bröt den aldrig: de amerikanska
+ * efterkrigsundersökningarna fann trötthet och apati, inte uppror. Bomber ensamma leder därför
+ * aldrig till oroligheter.
+ */
+export const BOMBING_DISSENT = 0.15;
+export const BOMBING_DISSENT_MAX = 20;
 /** Missnöje när en förlorad division är 1/20 av armén (mindre andel ger mindre). */
-export const DIVISION_LOSS_DISSENT = 1;
-/** Missnöje när hela landet förloras (andel av landets värde); huvudstaden ger dessutom en engångsstöt. */
-export const TERRITORY_LOSS_DISSENT = 30;
-export const CAPITAL_LOSS_DISSENT = 10;
+export const DIVISION_LOSS_DISSENT = 0.6;
+/**
+ * Missnöje när hela landet förloras (andel av landets värde); huvudstaden ger dessutom en engångsstöt.
+ * Förlorade erövringar känns bara lite hemma: det är hemlandet som räknas.
+ */
+export const TERRITORY_LOSS_DISSENT = 20;
+export const CONQUEST_LOSS_DISSENT = 6;
+export const CAPITAL_LOSS_DISSENT = 6;
 /** Erövringar sänker missnöjet (per andel av det egna landets värde). */
 export const CONQUEST_RELIEF = 10;
 /** En utplånad fiende sänker missnöjet. */
 export const VICTORY_RELIEF = 5;
-/** Långsam återgång per dag i fred; i krig tar krigströttheten ut den. */
+/** Långsam återgång per dag i fred; i krig tar krigströttheten ut det mesta av den. */
 export const DISSENT_DECAY = 0.03;
+export const DISSENT_DECAY_WAR = 0.01;
 
 /** Oroligheter börjar vid detta missnöje. */
 export const UNREST_FROM = 50;
@@ -226,14 +238,15 @@ export function dailyDissent(state: GameState, events: SimEvent[]) {
 
   // Landets värde: eget land som hålls, och fientligt land som hålls (hälften).
   const owned = new Map<NationTag, number>();
-  const score = new Map<NationTag, number>();
+  const home = new Map<NationTag, number>();
+  const conquests = new Map<NationTag, number>();
   const bombed = new Map<NationTag, [number, number]>();
   for (const id of Object.keys(state.provinces).sort()) {
     const p = state.provinces[id]!;
     const v = provinceValue(state, p);
     owned.set(p.owner, (owned.get(p.owner) ?? 0) + v);
-    if (p.controller === p.owner) score.set(p.owner, (score.get(p.owner) ?? 0) + v);
-    else score.set(p.controller, (score.get(p.controller) ?? 0) + v / 2);
+    const held = p.controller === p.owner ? home : conquests;
+    held.set(p.controller, (held.get(p.controller) ?? 0) + (held === home ? v : v / 2));
     if (p.controller === p.owner && p.industry) {
       const b = bombed.get(p.owner) ?? [0, 0];
       b[0] += p.industry * (p.bombed ?? 0);
@@ -263,7 +276,7 @@ export function dailyDissent(state: GameState, events: SimEvent[]) {
     if (fed < 1) add("food", FOOD_DISSENT * (1 - fed));
     // Bombningen.
     const b = bombed.get(tag);
-    if (b && b[1] > 0) add("bombing", BOMBING_DISSENT * (b[0] / b[1]));
+    if (b && b[1] > 0 && (econ.dissent ?? 0) < BOMBING_DISSENT_MAX) add("bombing", BOMBING_DISSENT * (b[0] / b[1]));
     // Förlorade divisioner (efter arméns storlek).
     if (econ.divisionsLost) {
       add("losses", (policyLossFactor(state, tag) * DIVISION_LOSS_DISSENT * 20 * econ.divisionsLost) / Math.max(20, (divisions.get(tag) ?? 0) + econ.divisionsLost));
@@ -271,13 +284,16 @@ export function dailyDissent(state: GameState, events: SimEvent[]) {
     }
     // Förlorat och erövrat land sedan i går.
     const base = Math.max(1, owned.get(tag) ?? 0);
-    const now = score.get(tag) ?? 0;
-    if (econ.landScore !== undefined) {
-      const d = now - econ.landScore;
+    const now = home.get(tag) ?? 0, abroad = conquests.get(tag) ?? 0;
+    if (econ.landScore !== undefined && econ.conquestScore !== undefined) {
+      const d = now - econ.landScore, c = abroad - econ.conquestScore;
       if (d < 0) add("territory", (TERRITORY_LOSS_DISSENT * -d) / base);
       else if (d > 0) add("conquest", (-CONQUEST_RELIEF * d) / base);
+      if (c < 0) add("territory", (CONQUEST_LOSS_DISSENT * -c) / base);
+      else if (c > 0) add("conquest", (-CONQUEST_RELIEF * c) / base);
     }
     econ.landScore = Math.round(now * 1000) / 1000;
+    econ.conquestScore = Math.round(abroad * 1000) / 1000;
     const capHeld = !!n.capital && state.provinces[n.capital]?.controller === tag;
     if (econ.capitalHeld === true && !capHeld) add("territory", CAPITAL_LOSS_DISSENT);
     econ.capitalHeld = capHeld;
@@ -285,7 +301,7 @@ export function dailyDissent(state: GameState, events: SimEvent[]) {
       add("conquest", -VICTORY_RELIEF * econ.victories);
       econ.victories = 0;
     }
-    if (!inWar(state, tag)) add("decay", -DISSENT_DECAY);
+    if ((econ.dissent ?? 0) > 0) add("decay", -(inWar(state, tag) ? DISSENT_DECAY_WAR : DISSENT_DECAY));
 
     const before = econ.dissent ?? 0;
     const delta = Object.values(drivers).reduce((s, v) => s + v, 0);

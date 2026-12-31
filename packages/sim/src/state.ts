@@ -83,6 +83,14 @@ export interface Province {
 export interface Nation {
   /** Spelaren låter staben sätta befälhavare varje dag (leaders.ts: assignCommanders). */
   autoCommand?: boolean;
+  /** Vad som händer med små köpförfrågningar från AI-nationer (trade.ts); standard "decline". */
+  smallTrades?: "ask" | "accept" | "decline";
+  /**
+   * Stormakten bakom landets oljebolag (Anglo-Iranian, Iraq Petroleum, Standard Oil): landet säljer
+   * inte olja till en nation som skyddsmakten är i krig med eller har oljeembargo mot, om inte
+   * relationen är mycket god (trade.ts: oilPatronBlocks).
+   */
+  oilPatron?: NationTag;
   tag: NationTag;
   name: string;
   /** Den egentliga huvudstaden medan regeringen sitter någon annanstans (events: move_capital). */
@@ -367,6 +375,8 @@ export type TechEffect =
   | { reinforce: number }
   | { build_cost: number }
   | { build_time: number }
+  /** Raffinering: så många procent mer drivmedel ur samma mängd råolja (land, hav och luft). */
+  | { refining: number }
   | { synthetic_oil: number }
   | { synthetic_rare: number };
 
@@ -823,6 +833,7 @@ export interface NationEconomy {
   divisionsLost?: number;
   victories?: number;
   landScore?: number;
+  conquestScore?: number;
   capitalHeld?: boolean;
   /** Användbar andel av IC efter råvarutillgången (0,25–1). */
   industryFactor?: number;
@@ -1416,6 +1427,8 @@ export interface GameState {
   nextFleetSeq?: number;
   seaBattles?: Record<ProvinceId, SeaBattle>;
   seaControl?: SeaControl;
+  /** Flottornas ytstyrka per nation och bas, räknad varje vecka (kontrabandkontrollen, seacontrol.ts). */
+  navalReach?: Record<NationTag, Record<ProvinceId, number>>;
   airTypes?: Record<string, AirType>;
   wings?: Record<string, Wing>;
   /** Senaste luftstriderna (högst AIR_LOG_MAX). */

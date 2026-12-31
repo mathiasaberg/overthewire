@@ -16,12 +16,18 @@
  * stängda för någon av dem; finns ingen är nationen blockerad till sjöss. Varje zon längs
  * vägen med fientliga rädare (minus egen eskort) tar en andel av lasten (RAID_LOSS per poäng,
  * högst 50 % per zon). Det ersätter den gamla blockaden (krig med en "sjömakt").
+ *
+ * **Kontraband** (contrabandClosed): handelsfartyg till eller från en krigförande nation visiteras
+ * och stoppas av fiendens örlogsfartyg. Varje flotta når havet kring sin bas, svagare med avståndet
+ * (state.navalReach, räknas om varje vecka). Där fiendernas samlade räckvidd är större än den egna
+ * sidans släpps ingen last fram, utom i en neutral motparts egna kustvatten. Regeln gäller alla
+ * lika: den som behärskar havet stryper fiendens handel, och den som tappar det blir själv strypt.
  */
-import { canalNeighbors, canalSig } from "./canals.js";
+import { canalNeighbors, canalSig, straitClosed } from "./canals.js";
 import { admiralEscort, admiralRaid } from "./admirals.js";
 import { atWar } from "./diplomacy.js";
 import { allied } from "./factions.js";
-import { baseDistances, canDock, isSeaZone, seaDistanceKm, shipTypeOf } from "./naval.js";
+import { reachDistances, canDock, isSeaZone, seaDistanceKm, shipTypeOf } from "./naval.js";
 import { techFactor } from "./research.js";
 import type { Fleet, GameState, NationTag, ProvinceId, SeaControl } from "./state.js";
 
@@ -31,6 +37,11 @@ export const CONTROL_MIN = 10;
 /** Förlust per rädpoäng och zon (andel av lasten), och tak per zon. */
 export const RAID_LOSS = 0.004;
 export const RAID_LOSS_MAX = 0.5;
+
+/** Kontrabandkontroll: flottans styrka halveras vid detta avstånd från basen (km). */
+export const REACH_HALF_KM = 2000;
+/** Så ofta räknas flottornas räckvidd om (timmar). */
+const REACH_INTERVAL = 7 * 24;
 
 const add = (rec: Record<NationTag, number>, tag: NationTag, v: number) => {
   if (v > 0) rec[tag] = Math.round(((rec[tag] ?? 0) + v) * 10) / 10;
@@ -76,12 +87,52 @@ export function computeSeaControl(state: GameState) {
       // Flottan i hamn binder havet omkring.
       const p = surface(state, f) * PORT_PROJECTION;
       if (p <= 0) continue;
-      for (const [zone, km] of baseDistances(state, f.location)) {
+      for (const [zone, km] of reachDistances(state, f.location, f.owner)) {
         if (km <= PROJECTION_KM && isSeaZone(state, zone)) add((z(zone).power ??= {}), f.owner, p);
       }
     }
   }
   state.seaControl = zones;
+  // Flottornas baser och styrka för kontrabandkontrollen: varje vecka, så att handeln inte
+  // öppnas och stängs av enstaka seglatser.
+  if (!state.navalReach || Math.floor(state.tick / REACH_INTERVAL) !== Math.floor((state.tick - 24) / REACH_INTERVAL)) {
+    const reach: Record<NationTag, Record<ProvinceId, number>> = {};
+    for (const id of Object.keys(state.fleets ?? {}).sort()) {
+      const f = state.fleets![id]!;
+      // En flotta som hålls kvar i hamn visiterar ingen.
+      if (f.mission !== "port") add((reach[f.owner] ??= {}), f.base, surface(state, f));
+    }
+    state.navalReach = reach;
+  }
+}
+
+/** Zoner där fiendernas flottor stoppar handeln till och från `tag` (tomt i fred). */
+export function contrabandClosed(state: GameState, tag: NationTag): Set<ProvinceId> {
+  const c = cached(state).contraband;
+  let set = c.get(tag);
+  if (set) return set;
+  c.set(tag, (set = new Set()));
+  const enemy = new Map<ProvinceId, number>(), own = new Map<ProvinceId, number>();
+  for (const t of Object.keys(state.navalReach ?? {}).sort()) {
+    const into = friendly(state, tag, t) ? own : atWar(state, tag, t) ? enemy : null;
+    if (into) for (const [zone, v] of navyInfluence(state, t)) into.set(zone, (into.get(zone) ?? 0) + v);
+  }
+  for (const [zone, v] of enemy) if (v >= CONTROL_MIN && v > (own.get(zone) ?? 0)) set.add(zone);
+  return set;
+}
+
+/** Nationens sjöstyrka per zon: varje bas flottor, svagare med sjövägens längd. */
+function navyInfluence(state: GameState, tag: NationTag): Map<ProvinceId, number> {
+  const c = cached(state).influence;
+  let out = c.get(tag);
+  if (out) return out;
+  c.set(tag, (out = new Map()));
+  for (const [base, power] of Object.entries(state.navalReach?.[tag] ?? {}).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    for (const [zone, km] of reachDistances(state, base, tag)) {
+      if (isSeaZone(state, zone)) out.set(zone, (out.get(zone) ?? 0) + power / (1 + km / REACH_HALF_KM));
+    }
+  }
+  return out;
 }
 
 /** Är `a` på samma sida som `b` (samma nation eller allierade)? */
@@ -127,11 +178,13 @@ interface Cache {
   closed: Map<NationTag, Set<ProvinceId>>;
   routes: Map<string, ProvinceId[] | null>;
   sigs: Map<NationTag, string>;
+  contraband: Map<NationTag, Set<ProvinceId>>;
+  influence: Map<NationTag, Map<ProvinceId, number>>;
 }
 let cache: Cache | null = null;
 function cached(state: GameState): Cache {
   if (!cache || cache.key !== state.seaControl || cache.wars !== state.wars || cache.warCount !== state.wars.length || cache.factions !== state.factions) {
-    cache = { key: state.seaControl, wars: state.wars, warCount: state.wars.length, factions: state.factions, coast: new Map(), closed: new Map(), routes: new Map(), sigs: new Map() };
+    cache = { key: state.seaControl, wars: state.wars, warCount: state.wars.length, factions: state.factions, coast: new Map(), closed: new Map(), routes: new Map(), sigs: new Map(), contraband: new Map(), influence: new Map() };
   }
   return cache;
 }
@@ -199,24 +252,30 @@ export function blockaded(state: GameState, tag: NationTag): boolean {
 
 /**
  * Sjöväg mellan två nationers kuster: kortaste väg genom havszoner som inte är stängda för
- * någon av dem. Returnerar zonerna längs vägen, eller null om ingen finns.
+ * någon av dem. Returnerar zonerna längs vägen, eller null om ingen finns. Med `contraband`
+ * (standard) stoppas lasten också där fienden visiterar handeln (contrabandClosed).
  */
-export function seaRoute(state: GameState, a: NationTag, b: NationTag): ProvinceId[] | null {
+export function seaRoute(state: GameState, a: NationTag, b: NationTag, contraband = true): ProvinceId[] | null {
   if (!state.seaZones) return null;
   const routes = cached(state).routes;
-  const key = `${a}>${b}`;
+  const key = `${a}>${b}${contraband ? "" : "*"}`;
   if (routes.has(key)) return routes.get(key)!;
-  const r = findSeaRoute(state, a, b);
+  const r = findSeaRoute(state, a, b, contraband);
   routes.set(key, r);
   return r;
 }
 
-function findSeaRoute(state: GameState, a: NationTag, b: NationTag): ProvinceId[] | null {
+function findSeaRoute(state: GameState, a: NationTag, b: NationTag, contraband: boolean): ProvinceId[] | null {
   if (!state.seaZones) return null;
   const from = coastZones(state, a), to = coastZones(state, b);
   if (from.size === 0 || to.size === 0) return null;
   const ca = closedZones(state, a), cb = closedZones(state, b);
-  const open = (z: ProvinceId) => !ca.has(z) && !cb.has(z);
+  const none = new Set<ProvinceId>();
+  const xa = contraband ? contrabandClosed(state, a) : none, xb = contraband ? contrabandClosed(state, b) : none;
+  // I en neutral motparts egna kustvatten får krigsfartygen inte visitera.
+  const neutral = (t: NationTag) => !state.wars.some(([x, y]) => x === t || y === t);
+  const na = neutral(a), nb = neutral(b);
+  const open = (z: ProvinceId) => !ca.has(z) && !cb.has(z) && (!xa.has(z) || (nb && to.has(z))) && (!xb.has(z) || (na && from.has(z)));
   const edges = zoneEdges(state);
   const dist = new Map<ProvinceId, number>();
   const prev = new Map<ProvinceId, ProvinceId>();
@@ -267,9 +326,9 @@ function findSeaRoute(state: GameState, a: NationTag, b: NationTag): ProvinceId[
       return path;
     }
     // Kanalerna är öppna för lasten när båda parter får gå igenom.
-    const canals = canalNeighbors(state, cur, a).filter((n) => canalNeighbors(state, cur, b).includes(n)).map((n) => [n, seaDistanceKm(state, state.seaZones![cur]!, state.seaZones![n]!)] as [ProvinceId, number]);
+    const canals = canalNeighbors(state, cur, a, "merchant").filter((n) => canalNeighbors(state, cur, b, "merchant").includes(n)).map((n) => [n, seaDistanceKm(state, state.seaZones![cur]!, state.seaZones![n]!)] as [ProvinceId, number]);
     for (const [n, km] of [...(edges.get(cur) ?? []), ...canals]) {
-      if (done.has(n) || !open(n)) continue;
+      if (done.has(n) || !open(n) || straitClosed(state, cur, n, a, "merchant") || straitClosed(state, cur, n, b, "merchant")) continue;
       const nd = d + km;
       if (nd < (dist.get(n) ?? Infinity)) {
         dist.set(n, nd);
@@ -321,7 +380,7 @@ export function reachableSea(state: GameState, tag: NationTag, homeCoast: Provin
     }
   }
   for (let i = 0; i < queue.length; i++) {
-    for (const n of [...(state.seaZones?.[queue[i]!]?.neighbors ?? []), ...canalNeighbors(state, queue[i]!, tag)]) {
+    for (const n of [...(state.seaZones?.[queue[i]!]?.neighbors ?? []).filter((n) => !straitClosed(state, queue[i]!, n, tag, "merchant")), ...canalNeighbors(state, queue[i]!, tag, "merchant")]) {
       if (seen.has(n) || closed.has(n)) continue;
       seen.add(n);
       queue.push(n);

@@ -44,6 +44,7 @@
     "mtn_model_1936"
    ],
    "foodSelfSufficiency": 2.0,
+   "oilPatron": "USA",
    "population": 13948
   },
   {
@@ -193,6 +194,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "oilPatron": "USA",
    "population": 2659
   },
   {
@@ -213,6 +215,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "oilPatron": "USA",
    "population": 40289
   },
   {
@@ -400,6 +403,7 @@
     "mtn_model_1936"
    ],
    "government": "democracy",
+   "oilPatron": "USA",
    "population": 4914
   },
   {
@@ -420,6 +424,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "oilPatron": "USA",
    "population": 8896
   },
   {
@@ -569,6 +574,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "oilPatron": "USA",
    "population": 2412
   },
   {
@@ -1316,6 +1322,7 @@
    ],
    "foodSelfSufficiency": 0.7,
    "government": "democracy",
+   "oilPatron": "ENG",
    "population": 8780,
    "colonialPopulation": 69586
   },
@@ -1496,6 +1503,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "oilPatron": "ENG",
    "population": 3698
   },
   {
@@ -1961,6 +1969,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "oilPatron": "USA",
    "population": 19320
   },
   {
@@ -2208,6 +2217,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "oilPatron": "ENG",
    "population": 14340
   },
   {
@@ -2378,6 +2388,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "oilPatron": "USA",
    "population": 6572
   },
   {
@@ -2535,6 +2546,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "oilPatron": "USA",
    "population": 2670
   },
   {
@@ -3218,6 +3230,7 @@
     "mot_model_1936",
     "mtn_model_1936"
    ],
+   "oilPatron": "USA",
    "population": 3628
   },
   {

@@ -68,11 +68,15 @@ COAL = [
     ("West Coast coal (NZ)", 171.2, -42.4, 2.5), ("Lota", -73.2, -37.1, 2), ("Sulcis", 8.6, 39.2, 1.5),
     ("Arsa", 14.1, 45.1, 1), ("Jiu Valley", 23.3, 45.4, 2), ("Pernik", 23.0, 42.6, 2),
     ("Coahuila coal", -101.4, 27.9, 1), ("Serbian lignite", 21.0, 44.3, 2),
+    ("Keelung coal", 121.6, 25.0, 2.2), ("Karafuto coal", 142.6, 47.3, 4), ("Zibo and Zaozhuang coal", 117.9, 36.6, 4),
 ]
 ORE = [
     ("Lorraine minette", 5.9, 49.3, 33), ("Normandy iron", -0.4, 49.0, 2), ("Ouenza", 8.1, 35.9, 2.5),
     ("Tunisian iron", 8.8, 35.4, 1), ("Luxembourg minette", 6.0, 49.5, 5),
-    ("Salzgitter", 10.4, 52.1, 3), ("Siegerland", 8.0, 50.85, 2), ("Lahn-Dill", 8.3, 50.6, 1),
+    # Tyskland bröt omkring 15 miljoner ton 1939, men malmen höll bara runt 30 % järn mot Kirunas 60 %:
+    # mängderna är omräknade till rik malm.
+    ("Salzgitter", 10.4, 52.1, 3), ("Peine and Ilsede", 10.2, 52.3, 1), ("Siegerland", 8.0, 50.85, 2), ("Lahn-Dill", 8.3, 50.6, 1),
+    ("Baden iron", 8.55, 47.9, 0.6), ("Amberg iron", 11.85, 49.45, 0.5),
     ("Erzberg", 14.9, 47.5, 2.6), ("Nučice", 14.1, 50.0, 1),
     ("Kiruna and Gällivare", 20.2, 67.85, 11), ("Bergslagen", 14.9, 60.1, 3), ("Kirkenes", 30.0, 69.7, 1.4),
     ("Cleveland iron", -1.1, 54.55, 3), ("Northamptonshire iron", -0.7, 52.6, 8), ("Cumberland iron", -3.4, 54.5, 1),
@@ -85,7 +89,7 @@ ORE = [
     ("Musan", 129.2, 42.2, 1), ("Hwanghae iron", 125.5, 38.5, 1), ("Kamaishi", 141.9, 39.3, 0.5),
     ("Iron Knob", 137.15, -32.7, 2.4), ("El Tofo", -71.2, -29.4, 1.6), ("Itabira", -43.2, -19.6, 0.4),
     ("Ljubija", 16.6, 44.9, 0.6), ("Częstochowa iron", 19.1, 50.8, 0.8), ("Elba", 10.3, 42.8, 1),
-    ("Thabazimbi", 27.4, -24.6, 0.5), ("Hunedoara", 22.9, 45.75, 0.2),
+    ("Thabazimbi", 27.4, -24.6, 0.5), ("Hunedoara", 22.9, 45.75, 0.2), ("Marampa", -12.4, 8.7, 0.9), ("Divriği", 38.1, 39.4, 0.25),
 ]
 OIL = [
     ("East Texas oilfield", -94.9, 32.3, 30), ("Permian Basin", -102.4, 31.9, 25), ("Texas Gulf Coast", -95.3, 29.8, 18),
@@ -99,7 +103,8 @@ OIL = [
     ("Palembang", 104.75, -2.99, 3.5), ("Balikpapan", 116.8, -1.25, 2.2), ("Pangkalan Brandan", 98.3, 4.0, 1.0),
     ("Cepu", 111.6, -7.15, 0.7),
     ("Ploiești", 26.0, 44.95, 6.6), ("Borysław", 23.4, 49.3, 0.5), ("Nienhagen", 10.1, 52.55, 0.5),
-    ("Zistersdorf", 16.8, 48.5, 0.1), ("Devoli", 19.95, 40.7, 0.13), ("Poza Rica and Tampico", -97.6, 21.8, 5.5),
+    ("Zistersdorf", 16.55, 48.4, 0.6), ("Lispe", 16.8, 46.6, 0.4),  # 1941 års nivå: fälten byggdes ut under kriget
+    ("Devoli", 19.95, 40.7, 0.13), ("Poza Rica and Tampico", -97.6, 21.8, 5.5),
     ("Barrancabermeja", -73.85, 7.07, 3), ("Trinidad oil", -61.5, 10.3, 2.6), ("Comodoro Rivadavia", -67.5, -45.86, 2.4),
     ("Talara", -81.27, -4.58, 2.1), ("Santa Elena", -80.85, -2.2, 0.3), ("Yenangyaung", 94.87, 20.47, 1.1),
     ("Digboi", 95.6, 27.4, 0.3), ("Miri", 114.0, 4.4, 0.9), ("Akita and Niigata oil", 139.9, 39.7, 0.37),
@@ -137,6 +142,11 @@ RARE = [
     ("Copperbelt", 28.2, -12.8, 3), ("Katanga copper", 27.5, -11.7, 3), ("Arizona copper", -110.9, 32.4, 3),
     ("Noranda copper", -79.0, 48.2, 1), ("Bor copper", 22.1, 44.1, 1), ("Balkhash copper", 75.0, 46.8, 1),
     ("Ashio copper", 139.45, 36.6, 1), ("Rio Tinto", -6.6, 37.7, 1),
+    ("Butte copper", -112.5, 46.0, 3), ("Bingham Canyon copper", -112.15, 40.5, 3), ("El Teniente copper", -70.4, -34.1, 3),
+    ("Flin Flon copper", -101.9, 54.8, 1), ("Urals copper", 60.2, 58.4, 1.5), ("Ufaley nickel", 60.2, 56.1, 1),
+    # antimon, kvicksilver, bly och zink
+    ("Xikuangshan antimony", 111.5, 27.8, 2), ("Almadén mercury", -4.8, 38.8, 1), ("Idrija mercury", 14.0, 46.0, 0.5),
+    ("Trepča lead and zinc", 20.9, 42.9, 1.5),
     ("Mansfeld copper", 11.55, 51.55, 1.5), ("Outokumpu copper", 29.0, 62.7, 1),
     ("Knaben molybdenum", 6.9, 58.7, 0.5), ("Bulqizë chrome", 20.3, 41.5, 0.5),
 ]

@@ -1,6 +1,24 @@
-import { ownNeed, RESOURCE_NAMES, RESOURCES, type GameState, type NationTag, type Resource } from "@otw/sim";
+import {
+  dissentCombatFactor,
+  dissentIcFactor,
+  dissentRecruitFactor,
+  fleetOilUse,
+  lawOf,
+  MOBILIZATION,
+  officerCoverage,
+  officerGrowth,
+  ownNeed,
+  RESOURCE_NAMES,
+  RESOURCES,
+  techFactor,
+  wingOilUse,
+  type GameState,
+  type NationTag,
+  type Resource,
+} from "@otw/sim";
 import { formatManpower } from "./ProductionPanel.js";
 import { ResourceIcon } from "./map/MapCanvas.js";
+import { TipRow, TopTip } from "./TopTip.js";
 import { DISSENT_DRIVERS, dissentText } from "./ConsumerGoods.js";
 
 /** Dagens nettoflöde för en råvara: produktion (med syntet) − förbrukning ± handel och byteshandel. */
@@ -40,58 +58,164 @@ function signed(n: number): string {
   return (n > 0 ? "+" : "−") + compact(Math.abs(n));
 }
 
-/** Toppradens lager: arbetskraft och de fem råvarorna med förändring per dag. Klick öppnar respektive fönster. */
+/** Toppradens siffror: industri, missnöje, arbetskraft och råvaror med förändring per dag. Klick öppnar respektive fönster. */
 export function ResourceBar({ state, you, onTrade, onProduction }: { state: GameState; you: NationTag; onTrade: () => void; onProduction: () => void }) {
   const econ = state.economy?.[you];
   if (!econ) return null;
   const growth = econ.manpowerGrowth ?? 0;
   const dissent = econ.dissent ?? 0;
-  const dDelta = Object.values(econ.dissentDrivers ?? {}).reduce((s, v) => s + v, 0);
-  const dTip = [
-    `Dissent: ${Math.round(dissent)}% (${dissentText(dissent)})`,
-    ...Object.entries(econ.dissentDrivers ?? {})
-      .filter(([, v]) => Math.abs(v) >= 0.005)
-      .map(([k, v]) => `${DISSENT_DRIVERS[k] ?? k}: ${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)} per day`),
-    "Consumer goods and the effects are in the Production window",
-  ].join("\n");
+  const drivers = Object.entries(econ.dissentDrivers ?? {}).filter(([, v]) => Math.abs(v) >= 0.005);
+  const dDelta = drivers.reduce((s, [, v]) => s + v, 0);
+  const pc = (f: number) => `${Math.round(f * 100)}%`;
+  const r1 = (n: number) => `${Math.round(n * 10) / 10}`;
+  const consumer = Math.min(econ.ic, econ.consumerGoods ?? 0);
+  const warShare = econ.ic > 0 ? 1 - consumer / econ.ic : 0;
+  const officers = econ.officers;
+  const coverage = officerCoverage(state, you);
   return (
-    <div className="resbar" aria-label="Stockpiles">
-      <button className={`resitem dissent${dissent >= 50 ? " high" : dissent >= 25 ? " low" : ""}`} onClick={onProduction} title={dTip}>
+    <div className="resbar" aria-label="Industry and stockpiles">
+      <TopTip
+        className={`resitem${(econ.industryFactor ?? 1) < 0.999 ? " low" : ""}`}
+        label={`Industry: ${Math.round(econ.ic)} IC`}
+        onClick={onProduction}
+        tip={
+          <>
+            <h4>Industry: {r1(econ.ic)} IC</h4>
+            {(econ.industryFactor ?? 1) < 0.999 && <TipRow label="Raw material shortage" value={`×${(econ.industryFactor ?? 1).toFixed(2)}`} tone="neg" />}
+            {dissent >= 1 && <TipRow label="Dissent" value={`×${dissentIcFactor(state, you).toFixed(2)}`} tone="neg" />}
+            {econ.warEconomy !== undefined && <TipRow label="Converted to war economy" value={pc(econ.warEconomy)} />}
+            <p>Used yesterday</p>
+            <TipRow label="Consumer goods" value={r1(consumer)} />
+            <TipRow label="Supplies" value={r1(econ.supplyProduced ?? 0)} />
+            {(state.research?.[you]?.icSpent ?? 0) > 0 && <TipRow label="Research" value={r1(state.research![you]!.icSpent!)} />}
+            <TipRow label="Production" value={r1(econ.production)} />
+            <TipRow label="Unused" value={r1(econ.unused)} tone={econ.unused > 0.5 ? "neg" : undefined} />
+          </>
+        }
+      >
+        <IndustryIcon />
+        <span className="resnums">
+          <span className="resval">{Math.round(econ.ic)}</span>
+          <span className={`resdelta${econ.unused > 0.5 ? " neg" : ""}`}>{econ.unused > 0.5 ? `${Math.round(econ.unused)} idle` : `${pc(warShare)} war`}</span>
+        </span>
+      </TopTip>
+      <TopTip
+        className={`resitem dissent${dissent >= 50 ? " high" : dissent >= 25 ? " low" : ""}`}
+        label={`Dissent: ${Math.round(dissent)}%`}
+        onClick={onProduction}
+        tip={
+          <>
+            <h4>
+              Dissent: {Math.round(dissent)}% ({dissentText(dissent)})
+            </h4>
+            {drivers.map(([k, v]) => (
+              <TipRow key={k} label={DISSENT_DRIVERS[k] ?? k} value={`${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)} a day`} tone={v > 0 ? "neg" : "pos"} />
+            ))}
+            {drivers.length === 0 && <p>Nothing moved it yesterday.</p>}
+            <p>What it costs us</p>
+            <TipRow label="Combat strength" value={`×${dissentCombatFactor(state, you).toFixed(2)}`} />
+            <TipRow label="Industry" value={`×${dissentIcFactor(state, you).toFixed(2)}`} />
+            <TipRow label="Recruits" value={`×${dissentRecruitFactor(state, you).toFixed(2)}`} />
+          </>
+        }
+      >
         <DissentIcon />
         <span className="resnums">
           <span className="resval">{Math.round(dissent)}%</span>
           <span className={`resdelta${dDelta > 0.005 ? " neg" : dDelta < -0.005 ? " pos" : ""}`}>{dDelta > 0.005 ? "+" : dDelta < -0.005 ? "−" : "±"}{Math.abs(dDelta) < 0.005 ? "0" : Math.abs(dDelta).toFixed(2)}</span>
         </span>
-      </button>
-      <button className="resitem" onClick={onProduction} title={`Manpower: ${formatManpower(econ.manpower ?? 0)} available, ${signed(growth * 1000)} recruits per day`}>
+      </TopTip>
+      <TopTip
+        className={`resitem${officers !== undefined && coverage < 0.8 ? " low" : ""}`}
+        label={`Manpower: ${formatManpower(econ.manpower ?? 0)}`}
+        onClick={onProduction}
+        tip={
+          <>
+            <h4>Manpower: {formatManpower(econ.manpower ?? 0)}</h4>
+            <TipRow label="Recruits" value={`${signed(growth * 1000)} a day`} tone="pos" />
+            <TipRow label="Mobilization" value={MOBILIZATION[lawOf(state, you)].name} />
+            {(econ.reinforceFunding ?? 1) < 0.999 && <TipRow label="Losses being replaced" value={pc(econ.reinforceFunding)} tone="neg" />}
+            {officers !== undefined && (
+              <>
+                <h4>Officers: {pc(coverage)} of the posts</h4>
+                <TipRow label="Serving" value={`${r1(officers)}k`} />
+                <TipRow label="Needed" value={`${r1(econ.officerNeed ?? 0)}k`} />
+                <TipRow label="From the schools" value={`+${Math.round(officerGrowth(state, you, econ) * 1000)} a day`} tone="pos" />
+                <TipRow label="Reserve officers" value={`${r1(econ.officerReserve ?? 0)}k`} />
+                {coverage < 0.8 && <p>Too few officers: orders take longer and the divisions fight worse.</p>}
+              </>
+            )}
+          </>
+        }
+      >
         <ManpowerIcon />
         <span className="resnums">
           <span className="resval">{compact((econ.manpower ?? 0) * 1000)}</span>
           <span className={`resdelta${growth > 0.05 ? " pos" : ""}`}>{signed(growth * 1000)}</span>
         </span>
-      </button>
+      </TopTip>
       {RESOURCES.map((r) => {
         const f = resourceFlow(state, you, r);
         const stock = econ.stock?.[r] ?? 0;
         const need = ownNeed(state, you, r);
         const days = need > 0 ? stock / need : Infinity;
         const low = days < 30;
-        const tip = [
-          `${RESOURCE_NAMES[r]}: ${Math.round(stock).toLocaleString("en-US")} in stock${Number.isFinite(days) ? ` (${days > 999 ? "999+" : Math.floor(days)} days)` : ""}`,
-          `Made ${compact(f.made)}, used ${compact(f.used)}${Math.abs(f.trade) >= 0.05 ? `, trade ${signed(f.trade)}` : ""} per day`,
-          `Change: ${signed(f.net)} per day`,
-        ].join("\n");
+        const synth = r === "oil" ? (econ.synthProduced ?? 0) : r === "rare" ? (econ.synthRareProduced ?? 0) : 0;
+        const lost = (state.trades ?? []).filter((t) => t.importer === you && t.resource === r && t.delivered !== undefined).reduce((n, t) => n + t.delivered! / (1 - (t.lost ?? 0)) - t.delivered!, 0);
         return (
-          <button key={r} className={`resitem${low ? " low" : ""}`} onClick={onTrade} title={tip}>
+          <TopTip
+            key={r}
+            className={`resitem${low ? " low" : ""}`}
+            label={`${RESOURCE_NAMES[r]}: ${Math.round(stock)}`}
+            onClick={onTrade}
+            tip={
+              <>
+                <h4>
+                  {RESOURCE_NAMES[r]}: {Math.round(stock).toLocaleString("en-US")}
+                </h4>
+                {Number.isFinite(days) && <TipRow label="Lasts" value={`${days > 999 ? "999+" : Math.floor(days)} days`} tone={low ? "neg" : undefined} />}
+                <TipRow label={r === "food" ? "Harvest" : r === "oil" ? "Wells" : "Mines"} value={signed(f.made - synth)} />
+                {synth > 0.05 && <TipRow label="Synthetic (from coal)" value={signed(synth)} />}
+                {Math.abs(f.trade) >= 0.05 && <TipRow label="Trade" value={signed(f.trade)} tone={f.trade > 0 ? "pos" : "neg"} />}
+                {lost >= 0.05 && <TipRow label="Sunk on the way to us" value={compact(lost)} tone="neg" />}
+                {r === "oil" ? <OilUse state={state} you={you} used={f.used} /> : <TipRow label={r === "food" ? "Eaten" : "Used by industry"} value={signed(-f.used)} />}
+                <TipRow label="Change per day" value={signed(f.net)} tone={f.net > 0.05 ? "pos" : f.net < -0.05 ? "neg" : undefined} />
+              </>
+            }
+          >
             <ResourceIcon resource={r} size={12} />
             <span className="resnums">
               <span className="resval">{compact(stock)}</span>
               <span className={`resdelta${f.net > 0.05 ? " pos" : f.net < -0.05 ? " neg" : ""}`}>{signed(f.net)}</span>
             </span>
-          </button>
+          </TopTip>
         );
       })}
     </div>
+  );
+}
+
+/** Oljans förbrukning fördelad på land, hav och luft (landstyrkorna är resten av gårdagens förbrukning). */
+function OilUse({ state, you, used }: { state: GameState; you: NationTag; used: number }) {
+  const yld = techFactor(state, you, "refining");
+  const sea = Object.values(state.fleets ?? {}).reduce((n, f) => (f.owner === you ? n + fleetOilUse(state, f) : n), 0) / yld;
+  const air = wingOilUse(state, you) / yld;
+  return (
+    <>
+      <TipRow label="Divisions" value={signed(-Math.max(0, used - sea - air))} />
+      <TipRow label="Fleets at sea" value={signed(-sea)} />
+      <TipRow label="Aircraft on missions" value={signed(-air)} />
+      {yld > 1 && <TipRow label="Refining: fuel from the same crude" value={`+${Math.round((yld - 1) * 100)}%`} tone="pos" />}
+    </>
+  );
+}
+
+function IndustryIcon() {
+  // Fabrik med skorsten.
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style={{ verticalAlign: "-1px" }}>
+      <path d="M1 11 V6.5 L4 4.5 V6.5 L7 4.5 V6.5 L8.2 5.7 V1 H10.4 V11 z" fill="#c9b27a" />
+    </svg>
   );
 }
 
