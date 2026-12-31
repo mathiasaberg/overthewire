@@ -243,6 +243,10 @@ export function judgePeace(state: GameState, t: PeaceTerms): PeaceVerdict {
  */
 export const CONCEDE_MARGIN = 0.15;
 export function willingToConcede(state: GameState, tag: NationTag): boolean {
+  // Särskilda fredsvillkor går före: Tyskland aldrig, Sovjet när det är utslaget (också från Kujbysjev).
+  if (state.nations[tag]?.peaceRule?.surrenderOnly) return false;
+  const ko = knockedOutStatus(state, tag);
+  if (ko) return ko.done;
   // En regering som flyttat eller gått i exil (Belgien, Nederländerna, Norge, Sovjet i Kujbysjev)
   // sluter ingen fred så länge den gamla huvudstaden är i fiendens hand.
   const home = state.nations[tag]?.homeCapital;
@@ -260,10 +264,58 @@ export function willingToConcede(state: GameState, tag: NationTag): boolean {
 const GREAT_POWER_IC = 50;
 const WAR_WEARY = 40;
 export function fightsToTheEnd(state: GameState, winner: NationTag, loser: NationTag): boolean {
+  // Ett utslaget Sovjet får sluta fred: resten av landet är inte värt ett fälttåg i Sibirien.
+  if (knockedOutStatus(state, loser)?.done) return false;
   const ic = (t: NationTag) => Math.max(state.economy?.[t]?.icBase ?? 0, state.economy?.[t]?.ic ?? 0);
   // Den slagnes industri kan redan vara erövrad: räkna fraktionsledare som stormakter.
   const great = (t: NationTag) => ic(t) >= GREAT_POWER_IC || factionOf(state, t)?.leader === t;
   return great(winner) && great(loser) && (state.economy?.[winner]?.dissent ?? 0) < WAR_WEARY && state.eventChoices?.[`unconditional_surrender:${winner}`] !== "open_door";
+}
+
+/** Hur långt en nation med villkoret `knockedOut` är från att vara utslagen (null utan sådant villkor). */
+export function knockedOutStatus(state: GameState, tag: NationTag): { missing: ProvinceId[]; lost: number; need: number; done: boolean } | null {
+  const rule = state.nations[tag]?.peaceRule?.knockedOut;
+  if (!rule) return null;
+  const missing = rule.provinces.filter((id) => state.provinces[id]?.controller === tag);
+  let total = 0, lost = 0;
+  for (const p of Object.values(state.provinces)) {
+    if ((p.core ?? p.owner) !== tag || p.colonial || (p.lon ?? 0) >= rule.west) continue;
+    total++;
+    if (p.controller !== tag) lost++;
+  }
+  const share = total > 0 ? lost / total : 0;
+  return { missing, lost: share, need: rule.share, done: missing.length === 0 && share >= rule.share };
+}
+
+/** Är nationen så slagen att en motståndare med fredsvillkor får sluta fred med den? */
+function beaten(state: GameState, tag: NationTag): boolean {
+  const rule = state.nations[tag]?.peaceRule;
+  if (rule?.surrenderOnly) return false;
+  const ko = knockedOutStatus(state, tag);
+  if (ko) return ko.done;
+  const c = capitulationStatus(state, tag);
+  return c.share <= c.threshold + CONCEDE_MARGIN;
+}
+
+/**
+ * Varför nationernas fredsvillkor (Nation.peaceRule) hindrar freden (engelska), eller null. En nation
+ * med villkor får segra och ta fred av en slagen motståndare eller en mindre, men inte lämna kriget
+ * mot en stormakt eller avstå land förrän villkoret är uppfyllt.
+ */
+export function peaceRuleBlocker(state: GameState, t: PeaceTerms): string | null {
+  const name = (x: NationTag) => state.nations[x]?.name ?? x;
+  for (const [x, y, gives] of [[t.from, t.to, t.concessions.length > 0], [t.to, t.from, t.demands.length > 0 || !!t.puppet]] as const) {
+    const rule = state.nations[x]?.peaceRule;
+    if (!rule) continue;
+    const great = (state.economy?.[y]?.icBase ?? state.economy?.[y]?.ic ?? 0) >= GREAT_POWER_IC || factionOf(state, y)?.leader === y;
+    if (!gives && (!great || beaten(state, y))) continue;
+    if (rule.surrenderOnly) return `There is no separate peace with ${name(x)}: the war ends only when one side has been defeated`;
+    const ko = knockedOutStatus(state, x);
+    if (!ko || ko.done) continue;
+    const cities = rule.knockedOut!.provinces.map((id) => state.provinces[id]?.name ?? id);
+    return `${name(x)} makes no separate peace until ${cities.join(", ")} and ${Math.round(ko.need * 100)}% of its European provinces are occupied (now ${Math.round(ko.lost * 100)}%)`;
+  }
+  return null;
 }
 
 /** Skulle AI:n godta förslaget? */
@@ -297,6 +349,8 @@ export function validatePeace(state: GameState, t: PeaceTerms): string | null {
   if (t.toFaction && factionOf(state, t.to)?.leader !== t.to) return "Only with a faction leader can you make peace with the whole faction";
   const pb = puppetBlocker(state, t.from);
   if (pb) return pb;
+  const rb = peaceRuleBlocker(state, t);
+  if (rb) return rb;
   if (t.puppet) {
     if (masterOf(state, t.to)) return `${state.nations[t.to]?.name ?? t.to} is already a puppet`;
     if (!Object.values(state.provinces).some((p) => p.owner === t.to && !t.demands.includes(p.id))) return "A puppet must keep some land";

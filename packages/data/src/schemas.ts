@@ -97,6 +97,14 @@ export const NationSchema = z.object({
   government: z.enum(["democracy", "authoritarian"]).optional(),
   /** Stormakten bakom landets oljebolag: styr vem landet säljer olja till (trade.ts). */
   oilPatron: tag.optional(),
+  /** Villkor för förhandlad fred (peace.ts): bara kapitulation, eller först när nationen är utslagen. */
+  peaceRule: z
+    .object({
+      surrenderOnly: z.boolean().optional(),
+      knockedOut: z.object({ provinces: z.array(z.string()).min(1), share: z.number().min(0).max(1), west: z.number() }).strict().optional(),
+    })
+    .strict()
+    .optional(),
   /** Vilande nation som uppstår genom ett event: text om när (visas i lobbyn). */
   dormant: z.string().optional(),
   /** Inrikespolitikens reglage −5 … +5 (policy.ts); saknas de används standard efter statsskick. */
@@ -547,6 +555,7 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
     z.object({ at_war_any: z.object({ nation: etag }) }).strict(),
     z.object({ at_peace: z.object({ nation: etag }) }).strict(),
     z.object({ independent: z.object({ nation: etag }) }).strict(),
+    z.object({ may_make_peace: z.object({ nation: etag, with: etag }) }).strict(),
     z.object({ controls_all: z.object({ nation: etag, provinces: z.array(provinceId).min(1) }) }).strict(),
     z.object({ controls_count: z.object({ nation: etag, provinces: z.array(provinceId).min(1), min: z.number().int().min(1) }) }).strict(),
     z.object({ event_option: z.object({ event: z.string(), option: z.string(), nation: etag.optional() }) }).strict(),

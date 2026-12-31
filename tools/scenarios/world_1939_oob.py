@@ -675,6 +675,11 @@ BELLIGERENCE = {"GER": 40, "ITA": 25, "JAP": 30, "SOV": 10}
 # Standard Oil, Gulf, Shell m.fl. i Latinamerika och Arabien (USA). Styr oljehandeln (trade.ts).
 OIL_PATRON = {"PER": "ENG", "IRQ": "ENG", "HOL": "ENG", "VEN": "USA", "COL": "USA", "MEX": "USA", "PRU": "USA", "ECU": "USA",
               "ARG": "USA", "BOL": "USA", "BRA": "USA", "CHL": "USA", "SAU": "USA"}
+# Fred (Mathias 2026-12-31): Tyskland slåss till kapitulationen, och Sovjet kan sluta separatfred först när det är utslaget.
+PEACE_RULE = {
+    "GER": {"surrenderOnly": True},
+    "SOV": {"knockedOut": {"provinces": ["leningrad", "moscow", "stalingrad"], "share": 0.67, "west": 60}},
+}
 GAUGE = {"SOV": "broad", "FIN": "broad", "EST": "broad", "LAT": "broad", "LIT": "broad", "MON": "broad", "TAN": "broad",
          "SPA": "iberian", "POR": "iberian"}
 # Statsskick i grova drag (konsumtionskrav, ockupationsmotstånd; design-inrikes.md § 2). Övriga: auktoritära.
@@ -1177,7 +1182,7 @@ def main():
             n["government"] = "democracy"
         else:
             n.pop("government", None)
-        for key, table in (("gauge", GAUGE), ("oilPatron", OIL_PATRON), ("evacuationSpeed", EVACUATION_SPEED), ("foodSelfSufficiency", FOOD), ("dissent", DISSENT)):
+        for key, table in (("gauge", GAUGE), ("oilPatron", OIL_PATRON), ("peaceRule", PEACE_RULE), ("evacuationSpeed", EVACUATION_SPEED), ("foodSelfSufficiency", FOOD), ("dissent", DISSENT)):
             if t in table:
                 n[key] = table[t]
             else:

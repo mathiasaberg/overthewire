@@ -7,6 +7,7 @@ import {
   factionOf,
   HOURS_PER_DAY,
   judgePeace,
+  peaceRuleBlocker,
   masterOf,
   PUPPET_PEACE_COST,
   warScore,
@@ -39,7 +40,7 @@ function Strength({ state, tag, label }: { state: GameState; tag: NationTag; lab
       title={
         st.capitalLost
           ? `Capital lost: surrenders below ${limit} % of its land by value`
-          : `Surrenders below ${Math.round(st.threshold * 100)} % of its land by value, or below 35 % once the capital falls`
+          : `Surrenders below ${Math.round(st.threshold * 100)} % of its land by value${state.nations[tag]?.peaceRule?.knockedOut ? "" : ", or below 35 % once the capital falls"}`
       }
     >
       <span>
@@ -142,6 +143,7 @@ export function PeaceDialog({
   const terms = { from: you, to: target, demands: [...demands], concessions: [...concessions], ...(puppet && canPuppet ? { puppet: true } : {}) };
   const { cost, limit, accept: accepts, tooEarly } = judgePeace(state, terms);
   const human = state.humanNations.includes(target);
+  const ruleErr = peaceRuleBlocker(state, terms);
   const annex = theirs.length > 0 && theirs.every((p) => demands.has(p.id));
   const puppetErr = puppet && annex ? "A puppet must keep some land" : null;
   const pending = state.peaceOffers.find((o) => (o.from === you && o.to === target) || (o.from === target && o.to === you));
@@ -239,8 +241,10 @@ export function PeaceDialog({
           Cost of these terms: <strong>{cost}</strong>
           {!human && !tooEarly && <> · they accept up to {limit}</>}
         </div>
-        <div className={`verdict ${human ? "" : accepts ? "good" : "bad"}`}>
-          {human
+        <div className={`verdict ${ruleErr ? "bad" : human ? "" : accepts ? "good" : "bad"}`}>
+          {ruleErr
+            ? `${ruleErr}.`
+            : human
             ? `${them} is played by a person and will decide (within 14 days).`
             : tooEarly
               ? `${them} will not negotiate yet – the war is too young (${tooEarly} more ${tooEarly === 1 ? "day" : "days"}, unless one side gains a decisive lead).`
@@ -271,7 +275,7 @@ export function PeaceDialog({
 
       <div className="peaceactions">
         <button onClick={onClose}>Cancel</button>
-        <button className="primary" onClick={propose} disabled={!!pending || waitDays > 0 || !!puppetErr}>
+        <button className="primary" onClick={propose} disabled={!!pending || waitDays > 0 || !!puppetErr || !!ruleErr}>
           {pending ? "Offer pending…" : waitDays > 0 ? `Refused – wait ${waitDays} d` : "Propose peace"}
         </button>
       </div>

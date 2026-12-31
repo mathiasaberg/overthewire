@@ -51,6 +51,7 @@
   fire_for: ["*"]
   trigger:
     all:
+      - may_make_peace: { nation: THIS, with: ENEMY }
       - independent: { nation: THIS }
       - ic_above: { nation: THIS, value: 60 }
       - at_war_any: { nation: THIS }
@@ -233,18 +234,6 @@
             weights: { hoepner: 4, kluge: 3, rommel: 3, leeb: 1, brauchitsch: 1, guderian: 0.5, manstein: 0.5 }
         - add_dissent: { nation: GER, amount: -10 }
         - modifier: { nation: GER, key: landCombat, amount: -0.05, days: 365, fade: true, name: The army after the plot }
-    - id: coup
-      text: "The coup succeeds: seek peace in the West"
-      ai_only: true
-      # Kuppmännen hade inget att komma med så länge västmakterna krävde villkorslös kapitulation.
-      requires: { event_option: { event: unconditional_surrender, option: open_door, nation: ENG } }
-      ai_weight: 30
-      effects:
-        - separate_peace: { nation: GER, with: ENG }
-        - separate_peace: { nation: GER, with: USA }
-        - separate_peace: { nation: GER, with: FRA }
-        - policy: { nation: GER, slider: democratic, amount: -3 }
-        - add_dissent: { nation: GER, amount: -10 }
     - id: concessions
       text: "Give the generals a free hand at the front"
       ai_weight: 0
@@ -295,6 +284,7 @@
   ai_only: true
   trigger:
     all:
+      - may_make_peace: { nation: THIS, with: ENEMY }
       - independent: { nation: THIS }
       - at_war_any: { nation: THIS }
       - not: { ic_above: { nation: THIS, value: 50 } }
@@ -392,6 +382,8 @@
   fire_for: ["*"]
   trigger:
     all:
+      # Tyskland och Sovjet har egna fredsvillkor: där finns ingen dörr att lämna öppen.
+      - may_make_peace: { nation: ENEMY, with: THIS }
       - faction_leader: { nation: THIS }
       - ic_above: { nation: ENEMY, value: 50 }
       - war_score: { a: THIS, b: ENEMY, above: 40 }

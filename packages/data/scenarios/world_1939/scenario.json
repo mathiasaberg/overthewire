@@ -1165,6 +1165,9 @@
     "free_market": 3,
     "standing_army": 4
    },
+   "peaceRule": {
+    "surrenderOnly": true
+   },
    "population": 86755,
    "manpower": 1200,
    "mobilization": "extensive",
@@ -2775,6 +2778,17 @@
     "standing_army": 5
    },
    "idleCapacity": 0.35,
+   "peaceRule": {
+    "knockedOut": {
+     "provinces": [
+      "leningrad",
+      "moscow",
+      "stalingrad"
+     ],
+     "share": 0.67,
+     "west": 60
+    }
+   },
    "population": 170919,
    "manpower": 3000,
    "mobilization": "extensive",

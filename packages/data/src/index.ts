@@ -573,7 +573,7 @@ export function createInitialState({
     supply: {},
     economy: {},
     provinces,
-    nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable, capital: n.capital, ...(n.quality !== undefined ? { quality: n.quality } : {}), ...(n.idleCapacity ? { idleCapacity: n.idleCapacity } : {}), ...(n.gauge && n.gauge !== "standard" ? { gauge: n.gauge } : {}), ...(n.evacuationSpeed !== undefined ? { evacuationSpeed: n.evacuationSpeed } : {}), ...(n.oilPatron ? { oilPatron: n.oilPatron } : {}), ...(n.government ? { government: n.government } : {}), ...(n.dormant ? { dormant: n.dormant } : {}) }])),
+    nations: Object.fromEntries(scenario.nations.map((n) => [n.tag, { tag: n.tag, name: n.name, color: n.color, playable: n.playable, capital: n.capital, ...(n.quality !== undefined ? { quality: n.quality } : {}), ...(n.idleCapacity ? { idleCapacity: n.idleCapacity } : {}), ...(n.gauge && n.gauge !== "standard" ? { gauge: n.gauge } : {}), ...(n.evacuationSpeed !== undefined ? { evacuationSpeed: n.evacuationSpeed } : {}), ...(n.peaceRule ? { peaceRule: n.peaceRule } : {}), ...(n.oilPatron ? { oilPatron: n.oilPatron } : {}), ...(n.government ? { government: n.government } : {}), ...(n.dormant ? { dormant: n.dormant } : {}) }])),
     units,
     nextUnitSeq: scenario.units.length + 1,
     nextFleetSeq: scenario.fleets.length + 1,

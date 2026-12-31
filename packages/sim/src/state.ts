@@ -91,6 +91,8 @@ export interface Nation {
    * relationen är mycket god (trade.ts: oilPatronBlocks).
    */
   oilPatron?: NationTag;
+  /** Särskilda villkor för att nationen ska kunna lämna kriget genom förhandling (peace.ts: peaceRuleBlocker). */
+  peaceRule?: PeaceRule;
   tag: NationTag;
   name: string;
   /** Den egentliga huvudstaden medan regeringen sitter någon annanstans (events: move_capital). */
@@ -122,6 +124,17 @@ export interface Nation {
    * Den äger inget, kan inte kapitulera och kan väljas i lobbyn i väntan på eventet.
    */
   dormant?: string;
+}
+
+/**
+ * När en stormakt kan lämna kriget genom förhandling. Gäller spelare och AI lika.
+ * - `surrenderOnly`: aldrig; den slåss tills den kapitulerar och annekteras (Tyskland).
+ * - `knockedOut`: först när alla orterna är ockuperade och minst andelen `share` av kärnprovinserna
+ *   väster om longituden `west` är förlorad (Sovjet).
+ */
+export interface PeaceRule {
+  surrenderOnly?: boolean;
+  knockedOut?: { provinces: ProvinceId[]; share: number; west: number };
 }
 
 /** Spårvidd: standard (1 435 mm), bred (rysk, 1 524 mm) eller iberisk (1 668 mm). */
@@ -528,6 +541,8 @@ export type Condition =
   | { at_peace: { nation: NationTag } }
   /** Nationen är inte lydstat: herren bestämmer dess krig och fred. */
   | { independent: { nation: NationTag } }
+  /** Inga särskilda fredsvillkor (Nation.peaceRule) hindrar fred mellan nationerna. */
+  | { may_make_peace: { nation: NationTag; with: NationTag } }
   /** Kontrollerar alla provinserna (eller minst `min` av dem). */
   | { controls_all: { nation: NationTag; provinces: ProvinceId[] } }
   | { controls_count: { nation: NationTag; provinces: ProvinceId[]; min: number } }

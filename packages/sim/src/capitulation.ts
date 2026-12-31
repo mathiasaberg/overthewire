@@ -17,7 +17,7 @@
 import { dissentCapitulation } from "./dissent.js";
 import { atWar } from "./diplomacy.js";
 import { factionOf, removeMember, setNeutrality } from "./factions.js";
-import { afterTerritoryChange, eliminateNation, heldValue, ownedValue, provinceValue, signPeace, withLedger } from "./peace.js";
+import { afterTerritoryChange, eliminateNation, heldValue, knockedOutStatus, ownedValue, provinceValue, signPeace, withLedger } from "./peace.js";
 import { detach } from "./leaders.js";
 import type { GameState, NationTag } from "./state.js";
 import type { SimEvent } from "./tick.js";
@@ -26,6 +26,9 @@ import type { SimEvent } from "./tick.js";
 export const CAPITULATION_THRESHOLD = 0.35;
 /** Under denna andel kapitulerar man även med huvudstaden kvar. */
 export const COLLAPSE_THRESHOLD = 0.15;
+
+/** Gränsen för en nation som måste slås ut innan den ger upp (peace.ts: knockedOutStatus). */
+export const LAST_STAND_THRESHOLD = 0.03;
 
 export interface CapitulationStatus {
   /** Värdet av det egna landet som nationen själv kontrollerar. */
@@ -50,7 +53,13 @@ export function capitulationStatus(state: GameState, tag: NationTag): Capitulati
   // I ett inbördeskrig slåss man till sista provinsen (Madrid 1936: regeringen flyttade till
   // Valencia); bara sammanbrottsgränsen gäller.
   const civil = !!state.civilWars?.some(([a, b]) => a === tag || b === tag);
-  const threshold = (capitalLost && !civil ? CAPITULATION_THRESHOLD : COLLAPSE_THRESHOLD) + dissentCapitulation(state, tag);
+  // En nation som först måste slås ut (Sovjet) ger inte upp för att huvudstaden faller: den söker
+  // fred när den är utslagen (peace.ts) eller slåss vidare tills den bryter samman.
+  const ko = knockedOutStatus(state, tag);
+  const holdsOut = !!ko;
+  // Innan den är utslagen (Leningrad håller ut) ger den inte upp alls så länge något land finns kvar.
+  if (ko && !ko.done) return { held, owned, share: owned > 0 ? held / owned : 1, capitalLost, threshold: LAST_STAND_THRESHOLD };
+  const threshold = (capitalLost && !civil && !holdsOut ? CAPITULATION_THRESHOLD : COLLAPSE_THRESHOLD) + dissentCapitulation(state, tag);
   return { held, owned, share: owned > 0 ? held / owned : 1, capitalLost, threshold };
 }
 
@@ -115,7 +124,8 @@ function capitulate(state: GameState, tag: NationTag, events: SimEvent[]) {
     return p.owner === tag && p.controller === tag && !nearest.has(id) && (p.core === undefined || p.core === tag);
   });
   const rumpValue = rump.reduce((v, id) => v + provinceValue(state, state.provinces[id]!), 0);
-  if (main && rump.length && rumpValue >= ARMISTICE_MIN_VALUE) {
+  // Tyskland kapitulerar helt: inget vapenstillestånd med en rest av landet.
+  if (main && !state.nations[tag]?.peaceRule?.surrenderOnly && rump.length && rumpValue >= ARMISTICE_MIN_VALUE) {
     armistice(state, tag, nearest, rump, events);
     return;
   }

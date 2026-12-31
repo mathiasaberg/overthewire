@@ -16,7 +16,7 @@ import { setRelation } from "../src/relations.js";
 import { CANALS, canalHolder, canalOpen, straitClosed } from "../src/canals.js";
 import { rearmamentDivisions } from "../src/rearmament.js";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
-import { aiAcceptsPeace, signPeace } from "../src/peace.js";
+import { aiAcceptsPeace, peaceRuleBlocker, signPeace, validatePeace, willingToConcede } from "../src/peace.js";
 import { landChooser } from "../src/aichoice.js";
 import { aiMobilize, planAIProduction, productionShares } from "../src/aiproduction.js";
 import { aiShipType } from "../src/navalai.js";
@@ -970,6 +970,33 @@ describe("handel", () => {
     expect(aiAcceptsPeace(s, { from: "GER", to: "SWE", demands: [], concessions: [] })).toBe(false);
     s.eventChoices = { "unconditional_surrender:SWE": "open_door" };
     expect(aiAcceptsPeace(s, { from: "GER", to: "SWE", demands: [], concessions: [] })).toBe(true);
+  });
+
+  it("fredsvillkor: Tyskland sluter aldrig separatfred, och den som måste slås ut först när orterna och landet är förlorade", () => {
+    const s = makeState();
+    s.wars = [["GER", "SWE"], ["GER", "POL"]];
+    s.warStart = {};
+    s.tick = 24 * 400;
+    economyOf(s, "SWE").icBase = 100;
+    economyOf(s, "POL").icBase = 5;
+    s.nations.GER!.peaceRule = { surrenderOnly: true };
+    const white = { from: "SWE", to: "GER", demands: [], concessions: [] };
+    expect(validatePeace(s, white)).toMatch(/no separate peace/);
+    expect(validatePeace(s, { ...white, from: "GER", to: "SWE" })).toMatch(/no separate peace/);
+    // En mindre motståndare får lämna kriget, men Tyskland avstår inget.
+    expect(peaceRuleBlocker(s, { from: "POL", to: "GER", demands: [], concessions: [] })).toBe(null);
+    const own = Object.values(s.provinces).filter((p) => p.owner === "GER").map((p) => p.id);
+    expect(peaceRuleBlocker(s, { from: "POL", to: "GER", demands: [own[0]!], concessions: [] })).toMatch(/no separate peace/);
+    for (const id of own) s.provinces[id]!.controller = "SWE";
+    expect(willingToConcede(s, "GER")).toBe(false);
+    for (const id of own) s.provinces[id]!.controller = "GER";
+    // Sverige måste slås ut: orten och två tredjedelar av landet.
+    const theirs = Object.values(s.provinces).filter((p) => p.owner === "SWE").map((p) => p.id);
+    s.nations.SWE!.peaceRule = { knockedOut: { provinces: [theirs[0]!], share: 0.67, west: 180 } };
+    expect(willingToConcede(s, "SWE")).toBe(false);
+    for (const id of theirs) s.provinces[id]!.controller = "GER";
+    expect(willingToConcede(s, "SWE")).toBe(true);
+    expect(peaceRuleBlocker(s, { from: "SWE", to: "GER", demands: [], concessions: theirs })).toBe(null);
   });
 
   it("sund: ägarens fiender kommer inte igenom, en neutral ägare stänger för örlogsfartyg men inte för handel, ubåtar smyger förbi Gibraltar", () => {

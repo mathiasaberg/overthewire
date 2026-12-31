@@ -11,7 +11,7 @@
 import { shiftPolicy } from "./policy.js";
 import { addWar, atWar } from "./diplomacy.js";
 import { addMember, declareWar, factionOf, hasGuarantee, neutralityOf, pactBetween, removeMember, setNeutrality } from "./factions.js";
-import { afterTerritoryChange, annexNation, CONCEDE_MARGIN, signPeace, warScore, withLedger, withoutLedger } from "./peace.js";
+import { afterTerritoryChange, annexNation, CONCEDE_MARGIN, peaceRuleBlocker, signPeace, warScore, withLedger, withoutLedger } from "./peace.js";
 import { disbandAtHome, partitionArmistice } from "./capitulation.js";
 import { purgeOfficers, surpriseArmy } from "./officers.js";
 import { makePuppet, masterOf, puppetsOf } from "./puppets.js";
@@ -78,6 +78,7 @@ export function checkCondition(state: GameState, c: Condition, startDate: string
   if ("capitulated" in c) return state.capitulated.includes(c.capitulated.nation);
   if ("exists" in c) return nationExists(state, c.exists.nation);
   if ("at_war_any" in c) return state.wars.some(([a, b]) => a === c.at_war_any.nation || b === c.at_war_any.nation);
+  if ("may_make_peace" in c) return !peaceRuleBlocker(state, { from: c.may_make_peace.nation, to: c.may_make_peace.with, demands: [], concessions: [] });
   if ("independent" in c) return !masterOf(state, c.independent.nation);
   if ("at_peace" in c) return !state.wars.some(([a, b]) => a === c.at_peace.nation || b === c.at_peace.nation);
   if ("controls_all" in c) return c.controls_all.provinces.every((p) => state.provinces[p]?.controller === c.controls_all.nation);
@@ -437,6 +438,7 @@ function seaRedeploy(state: GameState, tag: NationTag, count: number, days: numb
  */
 function separatePeace(state: GameState, tag: NationTag, other: NationTag, cede: boolean, events: SimEvent[]) {
   if (!state.nations[tag] || !state.nations[other] || masterOf(state, tag)) return; // en lydstat sluter ingen egen fred
+  if (peaceRuleBlocker(state, { from: tag, to: other, demands: [], concessions: [] })) return;
   const side = new Set<NationTag>([other]);
   const f = factionOf(state, other);
   for (const m of f?.members ?? []) side.add(m);
