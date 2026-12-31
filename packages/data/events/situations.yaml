@@ -51,6 +51,7 @@
   fire_for: ["*"]
   trigger:
     all:
+      - independent: { nation: THIS }
       - ic_above: { nation: THIS, value: 60 }
       - at_war_any: { nation: THIS }
       - capital_lost: { nation: THIS }
@@ -164,6 +165,7 @@
   fire_for: [ITA, ROM, BUL, HUN, YUG]
   trigger:
     all:
+      - independent: { nation: THIS }
       - in_any_faction: { nation: THIS }
       - not: { faction_leader: { nation: THIS } }
       - enemy_near: { nation: THIS }
@@ -254,6 +256,7 @@
   ai_only: true
   trigger:
     all:
+      - independent: { nation: THIS }
       - in_any_faction: { nation: THIS }
       - not: { faction_leader: { nation: THIS } }
       - not: { ic_above: { nation: THIS, value: 50 } }
@@ -285,6 +288,7 @@
   ai_only: true
   trigger:
     all:
+      - independent: { nation: THIS }
       - at_war_any: { nation: THIS }
       - not: { ic_above: { nation: THIS, value: 50 } }
       # En regering som förlorat huvudstaden sitter i exil och sluter ingen fred (Norge, Nederländerna).

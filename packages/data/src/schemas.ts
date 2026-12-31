@@ -546,6 +546,7 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
     z.object({ exists: z.object({ nation: etag }) }).strict(),
     z.object({ at_war_any: z.object({ nation: etag }) }).strict(),
     z.object({ at_peace: z.object({ nation: etag }) }).strict(),
+    z.object({ independent: z.object({ nation: etag }) }).strict(),
     z.object({ controls_all: z.object({ nation: etag, provinces: z.array(provinceId).min(1) }) }).strict(),
     z.object({ controls_count: z.object({ nation: etag, provinces: z.array(provinceId).min(1), min: z.number().int().min(1) }) }).strict(),
     z.object({ event_option: z.object({ event: z.string(), option: z.string(), nation: etag.optional() }) }).strict(),

@@ -526,6 +526,8 @@ export type Condition =
   | { exists: { nation: NationTag } }
   | { at_war_any: { nation: NationTag } }
   | { at_peace: { nation: NationTag } }
+  /** Nationen är inte lydstat: herren bestämmer dess krig och fred. */
+  | { independent: { nation: NationTag } }
   /** Kontrollerar alla provinserna (eller minst `min` av dem). */
   | { controls_all: { nation: NationTag; provinces: ProvinceId[] } }
   | { controls_count: { nation: NationTag; provinces: ProvinceId[]; min: number } }

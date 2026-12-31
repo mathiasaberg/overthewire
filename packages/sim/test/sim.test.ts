@@ -16,7 +16,7 @@ import { setRelation } from "../src/relations.js";
 import { CANALS, canalHolder, canalOpen, straitClosed } from "../src/canals.js";
 import { rearmamentDivisions } from "../src/rearmament.js";
 import { applyTribute, claimableProvinces, liberatable } from "../src/puppets.js";
-import { signPeace } from "../src/peace.js";
+import { aiAcceptsPeace, signPeace } from "../src/peace.js";
 import { landChooser } from "../src/aichoice.js";
 import { aiMobilize, planAIProduction, productionShares } from "../src/aiproduction.js";
 import { aiShipType } from "../src/navalai.js";
@@ -955,6 +955,21 @@ describe("handel", () => {
     expect(seaRoute(s, "SWE", "GER")).not.toBe(null);
     expect(seaRoute(s, "SWE", "POL")).toBe(null);
     void pol;
+  });
+
+  it("en stormakt godtar ingen fred från en slagen stormakt, även när en bundsförvant håller dess land", () => {
+    const s = makeState();
+    s.wars = [["GER", "POL"], ["GER", "SWE"]];
+    s.warStart = {};
+    s.tick = 24 * 400;
+    for (const t of ["GER", "SWE"]) economyOf(s, t).icBase = 100;
+    s.nations.GER!.capital = "a";
+    // Polen har tagit nästan allt; Sverige håller inget tyskt.
+    for (const p of Object.values(s.provinces)) if (p.owner === "GER") p.controller = "POL";
+    expect(warScore(s, "SWE", "GER")).toBeLessThanOrEqual(0);
+    expect(aiAcceptsPeace(s, { from: "GER", to: "SWE", demands: [], concessions: [] })).toBe(false);
+    s.eventChoices = { "unconditional_surrender:SWE": "open_door" };
+    expect(aiAcceptsPeace(s, { from: "GER", to: "SWE", demands: [], concessions: [] })).toBe(true);
   });
 
   it("sund: ägarens fiender kommer inte igenom, en neutral ägare stänger för örlogsfartyg men inte för handel, ubåtar smyger förbi Gibraltar", () => {

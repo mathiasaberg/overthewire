@@ -268,7 +268,9 @@ export function fightsToTheEnd(state: GameState, winner: NationTag, loser: Natio
 
 /** Skulle AI:n godta förslaget? */
 export function aiAcceptsPeace(state: GameState, t: PeaceTerms): boolean {
-  if (warScore(state, t.to, t.from) > 0 && fightsToTheEnd(state, t.to, t.from)) return false;
+  // Den slagne har förlorat också om det är en bundsförvant som håller hans land: 1943 godtog
+  // Storbritannien i varje provkörning Tysklands fred medan Sovjet stod i Preussen.
+  if (fightsToTheEnd(state, t.to, t.from) && !willingToConcede(state, t.to) && (warScore(state, t.to, t.from) > 0 || willingToConcede(state, t.from))) return false;
   if (t.demands.some((id) => state.provinces[id]?.owner === t.to) && !willingToConcede(state, t.to)) return false;
   return judgePeace(state, t).accept;
 }

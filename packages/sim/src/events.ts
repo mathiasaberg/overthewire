@@ -78,6 +78,7 @@ export function checkCondition(state: GameState, c: Condition, startDate: string
   if ("capitulated" in c) return state.capitulated.includes(c.capitulated.nation);
   if ("exists" in c) return nationExists(state, c.exists.nation);
   if ("at_war_any" in c) return state.wars.some(([a, b]) => a === c.at_war_any.nation || b === c.at_war_any.nation);
+  if ("independent" in c) return !masterOf(state, c.independent.nation);
   if ("at_peace" in c) return !state.wars.some(([a, b]) => a === c.at_peace.nation || b === c.at_peace.nation);
   if ("controls_all" in c) return c.controls_all.provinces.every((p) => state.provinces[p]?.controller === c.controls_all.nation);
   if ("controls_count" in c) return c.controls_count.provinces.filter((p) => state.provinces[p]?.controller === c.controls_count.nation).length >= c.controls_count.min;
@@ -435,7 +436,7 @@ function seaRedeploy(state: GameState, tag: NationTag, count: number, days: numb
  * tillbaka. Nationen lämnar sin fraktion (annars skulle kallelserna dra in den igen).
  */
 function separatePeace(state: GameState, tag: NationTag, other: NationTag, cede: boolean, events: SimEvent[]) {
-  if (!state.nations[tag] || !state.nations[other]) return;
+  if (!state.nations[tag] || !state.nations[other] || masterOf(state, tag)) return; // en lydstat sluter ingen egen fred
   const side = new Set<NationTag>([other]);
   const f = factionOf(state, other);
   for (const m of f?.members ?? []) side.add(m);
