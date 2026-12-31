@@ -551,7 +551,7 @@ g("CUB", -82.4, 23.1, U(["Ejército de Cuba"], "infantry", 30))
 
 # Flodhamnar längs Yangtze (japanska flottans flodeskader försörjde Wuhan uppför floden).
 YANGTZE_PORTS = ["zhenjiang", "nanking", "maanshan", "tongling", "anqing", "jiujiang", "huangshi", "hankow", "yueyang"]
-WARS = [["GER", "POL"], ["CHI", "JAP"]]
+WARS = [["GER", "POL"], ["CHI", "JAP"], ["CHI", "MAN"]]
 # USA och Japan efter BNP 1939 mot Tyskland (2,26 och 0,48; plan/design-krigsekonomi.md).
 # Industri (IC) 1939: ungefärliga nivåer för stormakterna och de krigförande, i proportion till
 # industriproduktionen 1938–39. Kolonier (provinser som inte hänger ihop med huvudstaden över land)
@@ -639,6 +639,8 @@ COLONY_MIN_KM = 800
 CORE_BOX = {"JAP": (129.5, 146.0, 30.0, 45.6)}
 
 # Sjömakter: den som är i krig med en av dem är blockerad (ingen sjöhandel) tills flottan finns.
+# Lydstater: Manchukuo följer Japan i krig (mot Kina sedan 1937), samväldet Filippinerna följer USA.
+PUPPETS = {"MAN": "JAP", "PHI": "USA"}
 NAVAL_POWERS = ["ENG", "FRA", "ITA", "JAP", "USA"]
 
 # Truppkvalitet (fast faktor på stridskraften): används inte längre. Skillnaderna kommer i stället
@@ -756,7 +758,8 @@ DEFAULT_NEUTRALITY = 70
 SYNTHETIC_RARE = {"GER": 1}
 # Förråd vid krigsutbrottet i dagars förbrukning (standard 180, olja 90). Tyskland hade byggt upp
 # lager av legeringsmetaller och gummi inför kriget.
-STOCK_DAYS = {"GER": {"rare": 360}}
+# Japan köpte skrot, malm och olja på lager för krig (omkring 6 miljoner ton olja 1941).
+STOCK_DAYS = {"GER": {"rare": 360}, "JAP": {"ore": 400, "oil": 1500}}
 # Forskning: färdiga tekniker vid start, som det senaste året per område (alla tekniker i området
 # fram till och med det året, om kraven finns) plus uttryckligen valda doktriner. Ungefärligt läge
 # hösten 1939. Övriga nationer: småstater 1936 (bara grunderna).
@@ -1149,6 +1152,7 @@ def main():
     forts = assign_forts(scen, provs)
     scen["units"] = units
     scen["wars"] = sorted([sorted(w) for w in WARS])
+    scen["puppets"] = PUPPETS
     scen["militaryAccess"] = [list(a) for a in ACCESS]
     scen["aiHold"] = AI_HOLD
     # Utrensningarna syns i officerskåren (OFFICERS), inte som en fast faktor på striden.

@@ -56,6 +56,8 @@ export const SYNTH_COAL_PER_RARE = 5;
 const SYNTH_RARE_TARGET_DAYS = 90;
 /** Kol per enhet syntetisk olja. */
 export const SYNTH_COAL_PER_OIL = 3;
+/** Oljedepåerna rymmer minst så här mycket per IC. */
+const OIL_CAP_PER_IC = 25;
 /** Syntetbränsle tillverkas när oljelagret räcker kortare än så här många dagar. */
 const SYNTH_OIL_TARGET_DAYS = 60;
 /** ...och bara av kol utöver så här många dagars förbrukning. */
@@ -164,7 +166,8 @@ export function runResources(
   const of = oilNeed > 0 ? Math.min(1, stock.oil! / oilNeed) : 1;
   used.oil = oilNeed * of;
   stock.oil = Math.max(0, stock.oil! - used.oil);
-  const oilCap = Math.max(oilNeed * STOCK_CAP_DAYS, prod.oil * 60);
+  // Depåerna rymmer mycket även när förbanden står still: förbrukningen i fred säger lite om krigets.
+  const oilCap = Math.max(oilNeed * STOCK_CAP_DAYS, prod.oil * 60, ic * OIL_CAP_PER_IC);
   if (oilCap > 0 && stock.oil > oilCap) stock.oil = oilCap;
   econ.oilFactor = round2(of);
 

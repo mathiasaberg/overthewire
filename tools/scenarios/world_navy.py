@@ -35,6 +35,8 @@ NAVAL_BASES = {
     # Japan
     "yokosuka": (35.28, 139.67, 10), "kure": (34.24, 132.56, 10), "sasebo": (33.16, 129.72, 10),
     "maizuru": (35.47, 135.38, 8), "ryojun": (38.81, 121.26, 6), "takao": (22.62, 120.27, 4),
+    # Kinas stora hamnar, som Japans armé försörjdes genom
+    "shanghai": (31.2, 121.5, 4), "tsingtao": (36.1, 120.35, 4), "whampoa": (23.1, 113.35, 2), "haiphong": (20.86, 106.7, 2),
     # Sovjetunionen
     "kronstadt": (59.99, 29.77, 8), "sevastopol": (44.6, 33.52, 8), "polyarny": (69.2, 33.45, 4),
     "vladivostok": (43.1, 131.9, 8),

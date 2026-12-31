@@ -391,6 +391,10 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
         const p = state.provinces[pid]!;
         return p.owner !== tag && (p.port || p.coastal) && (mySupply[pid] ?? 0) > 0 && p.neighbors.some((n) => hostileAt(n) || state.provinces[n]!.neighbors.some(hostileAt));
       })
+      // Marinbaser och stora städer först (Shanghai och Tsingtao före fiskelägena).
+      .map((pid) => ({ pid, v: (state.provinces[pid]!.navalBase ?? 0) + (state.provinces[pid]!.victoryPoints ?? 0) }))
+      .sort((a, b) => b.v - a.v || a.pid.localeCompare(b.pid))
+      .map((x) => x.pid)
       .slice(0, Math.floor(units.length / LIFELINE_UNITS));
     for (const pid of lifelines) {
       if (!threat.has(pid)) watch.push(pid);

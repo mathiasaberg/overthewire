@@ -2495,7 +2495,8 @@
    "industry": 0.351
   },
   "tsingtao": {
-   "industry": 0.351
+   "industry": 0.351,
+   "navalBase": 4
   },
   "heze": {
    "industry": 0.351
@@ -2568,7 +2569,8 @@
   },
   "shanghai": {
    "industry": 0.351,
-   "victoryPoints": 10
+   "victoryPoints": 10,
+   "navalBase": 4
   },
   "suzhou": {
    "industry": 0.351
@@ -2648,7 +2650,8 @@
   },
   "canton": {
    "industry": 0.351,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 2
   },
   "shenzhen": {
    "industry": 0.351
@@ -5381,7 +5384,8 @@
    "industry": 0.45,
    "infra": 0.45,
    "colonial": true,
-   "victoryPoints": 3
+   "victoryPoints": 3,
+   "navalBase": 2
   },
   "hanover": {
    "industry": 2.822,
@@ -18846,7 +18850,8 @@
   }
  },
  "puppets": {
-  "MAN": "JAP"
+  "MAN": "JAP",
+  "PHI": "USA"
  },
  "leaders": [
   {

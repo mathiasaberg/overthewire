@@ -1754,7 +1754,11 @@
    "officerReserve": 12,
    "depots": 2500,
    "serial": 0.1,
-   "syntheticOil": 0.2
+   "syntheticOil": 0.2,
+   "stockDays": {
+    "ore": 400,
+    "oil": 1500
+   }
   },
   {
    "tag": "LAT",
@@ -3451,7 +3455,8 @@
   },
   "tsingtao": {
    "controller": "JAP",
-   "industry": 0.37
+   "industry": 0.37,
+   "navalBase": 4
   },
   "heze": {
    "controller": "JAP",
@@ -3544,7 +3549,8 @@
   "shanghai": {
    "controller": "JAP",
    "industry": 0.37,
-   "victoryPoints": 10
+   "victoryPoints": 10,
+   "navalBase": 4
   },
   "suzhou": {
    "controller": "JAP",
@@ -3648,7 +3654,8 @@
   "canton": {
    "controller": "JAP",
    "industry": 0.37,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 2
   },
   "shenzhen": {
    "controller": "JAP",
@@ -6368,7 +6375,8 @@
    "industry": 0.45,
    "infra": 0.45,
    "colonial": true,
-   "victoryPoints": 3
+   "victoryPoints": 3,
+   "navalBase": 2
   },
   "hanover": {
    "industry": 3.32,
@@ -19672,6 +19680,10 @@
    "JAP"
   ],
   [
+   "CHI",
+   "MAN"
+  ],
+  [
    "GER",
    "POL"
   ]
@@ -22131,5 +22143,9 @@
    "wings": 16,
    "by": "1940-06-10"
   }
+ },
+ "puppets": {
+  "MAN": "JAP",
+  "PHI": "USA"
  }
 }

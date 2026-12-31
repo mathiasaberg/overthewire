@@ -414,7 +414,7 @@ def main():
     out["rearmament"] = rearmament(src, out)
     # Manchukuo är Japans lydstat: Kwantungarmén kan gå in i Kina därifrån och Manchukuo följer
     # Japan i krig (steg 6; utan detta saknade Japan landfront mot Kina 1937).
-    out["puppets"] = {"MAN": "JAP"}
+    out["puppets"] = {"MAN": "JAP", "PHI": "USA"}
     out["leaders"] = LEADERS_1936
     out["leaderNations"] = LEADER_NATIONS_1936
     with open(os.path.join(OUT_DIR, "scenario.json"), "w") as f:
