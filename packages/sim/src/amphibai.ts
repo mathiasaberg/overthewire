@@ -17,7 +17,7 @@
  */
 import { atWar, hasAccess } from "./diplomacy.js";
 import { isHostile } from "./diplomacy.js";
-import { disembark, embark, fleetCapacity, landingUnits, AMPHIBIOUS_FACTOR } from "./landing.js";
+import { disembark, embark, fleetCapacity, landingCraft, landingUnits, AMPHIBIOUS_FACTOR } from "./landing.js";
 import { airDistanceKm } from "./air.js";
 import { reachDistances, canDock, findSeaPath, fleetRange, isSeaZone, mergeFleets, moveFleet, nearestBase, setFleetMission, shipTypeOf, splitFleet } from "./naval.js";
 import { findPath } from "./pathfinding.js";
@@ -391,6 +391,11 @@ function progressOps(state: GameState, events: SimEvent[]) {
         else done();
         continue;
       }
+      // Fler ombord än farkosterna räckte till: resten går iland när de är lediga igen.
+      if (f.cargo?.length && age < MAX_OP_DAYS) {
+        keep.push(op);
+        continue;
+      }
       op.stage = op.kind === "invade" ? "land" : "return";
       if (op.stage === "return") {
         done();
@@ -594,6 +599,8 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
 
   for (const f of fleets) {
     const cap = fleetCapacity(state, f);
+    // En landstigning tar högst så många divisioner som farkosterna sätter iland på en gång.
+    const wave = Math.min(cap, landingCraft(state, tag).total);
     const atBase = !!base && f.location === base;
     // Först brohuvudet: divisionerna i uppmarschhamnen följer efter så länge där finns plats.
     if (atBase && beaches.length) {
@@ -601,7 +608,7 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
       const units = waiting
         .filter((u) => !busy.has(u.id) && (hops.get(u.location) ?? 99) <= GATHER_HOPS)
         .sort((a, b) => hops.get(a.location)! - hops.get(b.location)! || a.id.localeCompare(b.id))
-        .slice(0, cap);
+        .slice(0, wave);
       const spot = units.length ? beaches.find((b) => safePath(state, f, base!, b.zone, true)) : undefined;
       const sent = spot ? units.filter((u) => walkTo(state, u, base!)) : [];
       if (spot && sent.length) {
@@ -849,15 +856,15 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
           let cands = own
             .filter((u) => idleUnit(state, u, busy, fighting) && (hops.get(u.location) ?? 99) <= GATHER_HOPS && (toFront.get(u.location) ?? 99) > 1)
             .sort((a, b) => (hops.get(a.location)! - hops.get(b.location)!) || a.id.localeCompare(b.id))
-            .slice(0, cap);
+            .slice(0, wave);
           // Räcker de inte: ta från landfronten det den kan avvara, längst bakifrån, och inte fler än
           // målet kräver.
-          if (spare > 0 && !homeland && cands.length < cap && cands.reduce((s, u) => s + power(state, u, "attack"), 0) * AMPHIBIOUS_FACTOR < Math.max(1, def * INVADE_RATIO * 1.2)) {
+          if (spare > 0 && !homeland && cands.length < wave && cands.reduce((s, u) => s + power(state, u, "attack"), 0) * AMPHIBIOUS_FACTOR < Math.max(1, def * INVADE_RATIO * 1.2)) {
             const have = new Set(cands.map((u) => u.id));
-            const more = drawn(hops, have).slice(0, cap - cands.length);
+            const more = drawn(hops, have).slice(0, wave - cands.length);
             let sum = cands.reduce((s, u) => s + power(state, u, "attack"), 0) * AMPHIBIOUS_FACTOR;
             for (const u of more) {
-              if (cands.length >= (def < 1 ? 1 : Math.min(MIN_INVADE, cap)) && sum >= def * INVADE_RATIO * 1.2) break;
+              if (cands.length >= (def < 1 ? 1 : Math.min(MIN_INVADE, wave)) && sum >= def * INVADE_RATIO * 1.2) break;
               cands = [...cands, u];
               sum += power(state, u, "attack") * AMPHIBIOUS_FACTOR;
             }
@@ -865,7 +872,7 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
           const atk = cands.reduce((s, u) => s + power(state, u, "attack"), 0) * AMPHIBIOUS_FACTOR;
           if (amphibDebug.tag === tag) amphibDebug.log(`  ${target} via ${port}: ${cands.length} div atk ${atk.toFixed(1)} mot ${(def * INVADE_RATIO).toFixed(1)}`);
           // En tom ö tas av en ensam division.
-          if (cands.length < (def < 1 ? 1 : base ? MIN_INVADE : Math.min(MIN_INVADE, cap)) || atk < def * INVADE_RATIO) continue;
+          if (cands.length < (def < 1 ? 1 : base ? MIN_INVADE : Math.min(MIN_INVADE, wave)) || atk < def * INVADE_RATIO) continue;
           bestInv = { score, port, zone: zoneId, target, units: cands };
           break;
         }

@@ -14,7 +14,7 @@ import { runAIDiplomacy } from "./aidiplomacy.js";
 import { checkCapitulations } from "./capitulation.js";
 import { keepArmiesTogether, leaderOrgRecovery, maintainArmies, runAIArmies } from "./leaders.js";
 import { evictFleets, moveFleets } from "./naval.js";
-import { processLandings } from "./landing.js";
+import { processLandings, wreckPort } from "./landing.js";
 import { computeSeaControl } from "./seacontrol.js";
 import { runNavalAI } from "./navalai.js";
 import { runAmphibAI } from "./amphibai.js";
@@ -119,6 +119,7 @@ export function captureIfHostile(state: GameState, by: NationTag, target: Provin
   const owner = target.owner;
   target.controller = owner !== by && !state.capitulated.includes(owner) && allied(state, owner, by) ? owner : by;
   events.push({ type: "provinceCaptured", province: target.id, by, from: previous });
+  wreckPort(state, target, by, previous);
   // Den som förlorar eget land släpper (icke-fast) återhållsamhet mot angriparen.
   if (target.owner === previous && state.aiHold?.length) {
     state.aiHold = state.aiHold.filter((h) => h.firm || h.defensive || !(h.nation === previous && h.against === by));

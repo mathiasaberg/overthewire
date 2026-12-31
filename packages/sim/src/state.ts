@@ -39,6 +39,8 @@ export interface Province {
   fort?: number;
   /** Marinbas 0–10 (flottor kan ligga och repareras här; se naval.ts). */
   navalBase?: number;
+  /** Marinbasen är sprängd och går inte att använda förrän denna tick (landing.ts: wreckPort). */
+  portWrecked?: number;
   /** Flygbas, nivå 1–10: rymmer så många flygflottiljer fullt. */
   airBase?: number;
   /** Luftvärn 0–10: skjuter på fientliga plan över provinsen. */
@@ -390,6 +392,8 @@ export type TechEffect =
   | { build_time: number }
   /** Raffinering: så många procent mer drivmedel ur samma mängd råolja (land, hav och luft). */
   | { refining: number }
+  /** Landstigningsfarkoster: så många fler divisioner per vecka kan gå iland utan hamn. */
+  | { landing_craft: number }
   | { synthetic_oil: number }
   | { synthetic_rare: number };
 
@@ -852,6 +856,8 @@ export interface NationEconomy {
   divisionsLost?: number;
   victories?: number;
   landScore?: number;
+  /** Landstigningsfarkoster i bruk: ticken då var och en är ledig igen (landing.ts). */
+  landingUse?: number[];
   conquestScore?: number;
   capitalHeld?: boolean;
   /** Användbar andel av IC efter råvarutillgången (0,25–1). */

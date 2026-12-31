@@ -13,6 +13,12 @@
  *     (AMPHIBIOUS_FACTOR, mindre för bergsdivisioner) och stöd av kustbombardemang från egna
  *     fartyg i zonen (se combat.ts). Vinner de går de iland; stannar anfallet går de ombord
  *     igen om flottan är kvar, annars går de förlorade.
+ * - **Landstigningsfarkoster** (landingCraft): utan användbar hamn går bara ett visst antal
+ *   divisioner per vecka iland, olika för varje nation efter dess landstigningsteknik. Resten av
+ *   lasten stannar ombord tills farkoster är lediga. I en egen hamn lossas allt på en gång.
+ * - **Sprängda hamnar** (wreckPort): den som förlorar en marinbas spränger kajer och kranar, och
+ *   erövraren kan använda den först efter PORT_WRECK_DAYS. Under krigets första månad hinner
+ *   försvararen inte (Norge 1940, Filippinerna 1941).
  * - En transportflotta som förlorar fartyg i sjöslag förlorar lasten som inte längre får plats.
  *   Medan trupper landstiger kan flottan inte segla iväg.
  */
@@ -21,10 +27,10 @@ import { stormAt } from "./weather.js";
 import { atWar, hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { inBattle } from "./combat.js";
-import { isSeaZone, shipTypeOf } from "./naval.js";
-import { techFactor } from "./research.js";
+import { canDock, isSeaZone, shipTypeOf } from "./naval.js";
+import { techFactor, techMods } from "./research.js";
 import { captureIfHostile, type SimEvent } from "./tick.js";
-import type { Fleet, GameState, NationTag, ProvinceId, Unit, UnitId } from "./state.js";
+import type { Fleet, GameState, NationTag, Province, ProvinceId, Unit, UnitId } from "./state.js";
 
 /** Anfallarnas eld vid landstigning (bergsdivisioner, vana vid svår terräng, något bättre). */
 export const AMPHIBIOUS_FACTOR = 0.5;
@@ -35,6 +41,33 @@ const LAND_ORG_HOSTILE = 0.5;
 /** Lastning från en strand utan hamn: organisation och styrka som följer med. */
 const BEACH_ORG = 0.5;
 const BEACH_STRENGTH = 0.9;
+/** Landstigningsfarkoster utan teknik (divisioner per CRAFT_DAYS), och hur länge en landsatt division binder dem. */
+export const BASE_LANDING_CRAFT = 3;
+export const CRAFT_DAYS = 7;
+/** En erövrad marinbas är obrukbar så här länge (Cherbourg 1944: omkring sex veckor), utom i krigets början. */
+export const PORT_WRECK_DAYS = 42;
+export const PORT_SURPRISE_DAYS = 30;
+
+/** Nationens landstigningsfarkoster: totalt, lediga nu och när nästa blir ledig (tick). */
+export function landingCraft(state: GameState, tag: NationTag): { total: number; free: number; next?: number } {
+  const total = BASE_LANDING_CRAFT + (state.research?.[tag]?.done.length ? techMods(state, tag).landingCraft : 0);
+  const used = (state.economy?.[tag]?.landingUse ?? []).filter((t) => t > state.tick);
+  return { total, free: Math.max(0, total - used.length), ...(used.length ? { next: Math.min(...used) } : {}) };
+}
+
+/** Behövs landstigningsfarkoster för att lossa här (från havet, utan en hamn vi kan använda)? */
+export function needsCraft(state: GameState, f: Fleet, province: ProvinceId): boolean {
+  return isSeaZone(state, f.location) && !canDock(state, f.owner, province);
+}
+
+/** Försvararen spränger marinbasen när den faller i fiendens hand. */
+export function wreckPort(state: GameState, p: Province, by: NationTag, previous: NationTag) {
+  if (!p.navalBase) return;
+  const start = state.warStart?.[by < previous ? `${by}-${previous}` : `${previous}-${by}`];
+  if (start !== undefined && state.tick - start < PORT_SURPRISE_DAYS * 24) return;
+  p.portWrecked = state.tick + PORT_WRECK_DAYS * 24;
+}
+
 /** Kustbombardemangets andel av fartygens värde (läggs till anfallarnas eld). */
 export const SHORE_BOMBARD_FACTOR = 0.5;
 /** Hangarfartygens flyg vid landstigning (som kustbombardemang, före SHORE_BOMBARD_FACTOR). */
@@ -148,6 +181,10 @@ export function disembarkBlocker(state: GameState, f: Fleet, province: ProvinceI
   if (!friendly && !atWar(state, f.owner, c)) return `We are not at war with ${state.nations[c]?.name ?? c}`;
   // Storm i havszonen: ingen landstigning mot fientlig kust (lossning i vänlig hamn går).
   if (!friendly && stormAt(state, f.location)) return "A storm prevents landings";
+  if (needsCraft(state, f, province)) {
+    const craft = landingCraft(state, f.owner);
+    if (craft.free === 0) return `All our landing craft are in use (${craft.total} divisions a week without a port); the next is free in ${Math.max(1, Math.ceil(((craft.next ?? state.tick) - state.tick) / 24))} days`;
+  }
   return null;
 }
 
@@ -158,8 +195,17 @@ export function disembark(state: GameState, tag: NationTag, fleetId: string, pro
   const blocked = disembarkBlocker(state, f, province);
   if (blocked) return blocked;
   const p = state.provinces[province]!;
-  const troops = f.cargo!;
+  let troops = f.cargo!;
   f.cargo = undefined;
+  if (needsCraft(state, f, province)) {
+    const free = landingCraft(state, tag).free;
+    if (troops.length > free) {
+      f.cargo = troops.slice(free);
+      troops = troops.slice(0, free);
+    }
+    const econ = state.economy?.[tag];
+    if (econ) econ.landingUse = [...(econ.landingUse ?? []).filter((t) => t > state.tick), ...troops.map(() => state.tick + CRAFT_DAYS * 24)];
+  }
   const hostile = atWar(state, tag, p.controller);
   const defended = Object.values(state.units).some((u) => u.location === province && atWar(state, tag, u.owner));
   if (hostile && defended) {

@@ -18,6 +18,8 @@ import { canCommand,
   inSeaBattle,
   atWar,
   disembarkBlocker,
+  landingCraft,
+  needsCraft,
   fleetCapacity,
   landingTargets,
   landingUnits,
@@ -66,6 +68,7 @@ function Cargo({ state, you, fleet, onOrder }: { state: GameState; you: NationTa
     return `${p.name} – enemy${defended ? ", defended" : ", undefended"}`;
   };
   const pick = targets.includes(target) ? target : (targets[0] ?? "");
+  const craft = pick && own && needsCraft(state, fleet, pick) ? landingCraft(state, you) : null;
   const blocked = pick ? disembarkBlocker(state, fleet, pick) : "No coast to land on";
   return (
     <>
@@ -91,6 +94,11 @@ function Cargo({ state, you, fleet, onOrder }: { state: GameState; you: NationTa
               </li>
             ))}
           </ul>
+          {craft && (
+            <p className="sidenote" title="Without a usable port the troops go ashore in landing craft. Better amphibious techniques give more of them. Each division ties them up for a week.">
+              Landing craft: {craft.free} of {craft.total} free{cargo.length > craft.free ? ` – ${craft.free} of ${cargo.length} divisions can land now` : ""}
+            </p>
+          )}
           {own && (
             <div className="sideactions">
               <select value={pick} onChange={(e) => setTarget(e.target.value)} aria-label="Where to land">

@@ -246,6 +246,7 @@ export const TechEffectSchema = z.union([
   z.object({ build_cost: z.number() }).strict(),
   z.object({ build_time: z.number() }).strict(),
   z.object({ refining: z.number() }).strict(),
+  z.object({ landing_craft: z.number() }).strict(),
   z.object({ synthetic_oil: z.number() }).strict(),
   z.object({ synthetic_rare: z.number() }).strict(),
 ]);

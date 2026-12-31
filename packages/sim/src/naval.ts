@@ -50,7 +50,7 @@ export function seaDistanceKm(state: GameState, a: Pos, b: Pos): number {
 /** Kan `tag` lägga till med en flotta i provinsen (en marinbas som den eller en allierad håller)? */
 export function canDock(state: GameState, tag: NationTag, provinceId: ProvinceId): boolean {
   const p = state.provinces[provinceId];
-  if (!p || !p.navalBase) return false;
+  if (!p || !p.navalBase || (p.portWrecked ?? 0) > state.tick) return false;
   return p.controller === tag || allied(state, tag, p.controller) || hasAccess(state, tag, p.controller);
 }
 
@@ -173,6 +173,7 @@ export function seaPathBlocker(state: GameState, fleet: Fleet, to: ProvinceId): 
     const p = state.provinces[to];
     if (!p) return "Unknown destination";
     if (!p.navalBase) return `${p.name} has no naval base`;
+    if ((p.portWrecked ?? 0) > state.tick) return `The harbour of ${p.name} was wrecked; it opens in ${Math.ceil((p.portWrecked! - state.tick) / 24)} days`;
     if (!canDock(state, fleet.owner, to)) return `${p.name} is not a friendly naval base`;
   }
   const range = fleetRange(state, fleet);

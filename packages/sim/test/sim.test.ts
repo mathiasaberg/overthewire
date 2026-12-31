@@ -1,3 +1,6 @@
+import { BASE_LANDING_CRAFT, landingCraft, PORT_WRECK_DAYS } from "../src/landing.js";
+import { captureIfHostile } from "../src/tick.js";
+import { canDock } from "../src/naval.js";
 import { commission } from "../src/commanders.js";
 import { commandOf } from "../src/leaders.js";
 import type { Army } from "../src/state.js";
@@ -2467,6 +2470,37 @@ describe("flottan: grund", () => {
       expect(s.units.g1!.location).toBe("y");
       expect(s.units.g1!.org).toBeCloseTo(30, 5); // halva organisationen
       expect(s.provinces.y!.controller).toBe("GER");
+    });
+
+    it("landstigningsfarkoster: utan hamn går bara några divisioner i veckan iland, resten väntar ombord", () => {
+      const { s, f } = landState();
+      applyOrder(s, "GER", { type: "embark", fleetId: f.id, unitIds: ["g1", "g2"] });
+      f.location = "S2";
+      // Alla farkoster utom en är upptagna.
+      economyOf(s, "GER").landingUse = Array.from({ length: BASE_LANDING_CRAFT - 1 }, () => s.tick + 48);
+      expect(landingCraft(s, "GER").free).toBe(1);
+      expect(applyOrder(s, "GER", { type: "disembark", fleetId: f.id, province: "y" }).ok).toBe(true);
+      expect(f.cargo?.length).toBe(1);
+      expect(applyOrder(s, "GER", { type: "disembark", fleetId: f.id, province: "y" })).toMatchObject({ ok: false, reason: expect.stringMatching(/landing craft are in use/) });
+      s.tick += 49;
+      expect(applyOrder(s, "GER", { type: "disembark", fleetId: f.id, province: "y" }).ok).toBe(true);
+      expect(f.cargo).toBeUndefined();
+    });
+
+    it("sprängda hamnar: en erövrad marinbas är obrukbar i sex veckor, men inte i krigets början", () => {
+      const { s } = landState();
+      s.provinces.y!.navalBase = 5;
+      s.warStart = { "GER-POL": 0 };
+      s.tick = 24 * 100;
+      captureIfHostile(s, "GER", s.provinces.y!, []);
+      expect(canDock(s, "GER", "y")).toBe(false);
+      s.tick += PORT_WRECK_DAYS * 24;
+      expect(canDock(s, "GER", "y")).toBe(true);
+      s.provinces.y!.controller = "POL";
+      s.provinces.y!.portWrecked = undefined;
+      s.warStart = { "GER-POL": s.tick - 24 * 10 };
+      captureIfHostile(s, "GER", s.provinces.y!, []);
+      expect(canDock(s, "GER", "y")).toBe(true);
     });
 
     it("landstigning mot försvarare: strid från havet med straff och kustbombardemang; vinnaren går iland", () => {

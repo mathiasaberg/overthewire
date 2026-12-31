@@ -760,6 +760,7 @@ function buildingEntries(state: GameState, vision: Vision | null): Map<string, B
       ...(k.radar ? { radar: k.radar } : {}),
       // Marinbaser är kända för alla.
       ...(p.navalBase ? { navalBase: p.navalBase } : {}),
+      ...((p.portWrecked ?? 0) > state.tick ? { portWrecked: p.portWrecked } : {}),
       ...(p.bombed ? { bombed: p.bombed } : {}),
       ...(p.airBaseHit ? { airBaseHit: p.airBaseHit } : {}),
       ...(k.tick !== undefined ? { seen: k.tick } : {}),
@@ -773,7 +774,7 @@ function buildingEntries(state: GameState, vision: Vision | null): Map<string, B
 }
 
 function buildingSig(b: BuildingEntry): string {
-  return `${b.fort}|${b.infra}|${b.industry}|${b.airBase ?? 0}|${b.aa ?? 0}|${b.radar ?? 0}|${b.navalBase ?? 0}|${b.bombed ?? 0}|${b.airBaseHit ?? 0}|${b.seen ?? ""}|${b.gauge ?? ""}|${b.unrest ? 1 : 0}|${b.resistance ?? 0}`;
+  return `${b.fort}|${b.infra}|${b.industry}|${b.airBase ?? 0}|${b.aa ?? 0}|${b.radar ?? 0}|${b.navalBase ?? 0}|${b.portWrecked ?? 0}|${b.bombed ?? 0}|${b.airBaseHit ?? 0}|${b.seen ?? ""}|${b.gauge ?? ""}|${b.unrest ? 1 : 0}|${b.resistance ?? 0}`;
 }
 
 /** Provinsen med vyns byggen (för snapshoten). */

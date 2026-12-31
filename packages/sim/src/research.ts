@@ -137,6 +137,7 @@ export interface TechMods {
   industry: number;
   resourceUse: number;
   refining: number;
+  landingCraft: number;
   manpower: number;
   reinforce: number;
   buildCost: number;
@@ -179,6 +180,7 @@ function emptyMods(): TechMods {
     industry: 0,
     resourceUse: 0,
     refining: 0,
+    landingCraft: 0,
     manpower: 0,
     reinforce: 0,
     buildCost: 0,
@@ -260,6 +262,7 @@ function addEffects(m: TechMods, state: GameState, tech: Technology, withTypes: 
     else if ("industry" in e) m.industry += e.industry;
     else if ("resource_use" in e) m.resourceUse += e.resource_use;
     else if ("refining" in e) m.refining += e.refining;
+    else if ("landing_craft" in e) m.landingCraft += e.landing_craft;
     else if ("manpower" in e) m.manpower += e.manpower;
     else if ("reinforce" in e) m.reinforce += e.reinforce;
     else if ("build_cost" in e) m.buildCost += e.build_cost;
@@ -951,6 +954,7 @@ export function describeEffect(state: GameState, e: Technology["effects"][number
   if ("reinforce" in e) return `Reinforcement cost ${sign(e.reinforce)}%`;
   if ("build_cost" in e) return `Division cost ${sign(e.build_cost)}%`;
   if ("build_time" in e) return `Build time ${sign(e.build_time)}%`;
+  if ("landing_craft" in e) return `Landing craft for ${sign(e.landing_craft)} division${e.landing_craft === 1 ? "" : "s"} a week`;
   if ("refining" in e) return `Fuel from the same crude oil ${sign(e.refining)}%`;
   if ("synthetic_oil" in e) return `Synthetic fuel capacity ${sign(e.synthetic_oil)} per day`;
   return `Synthetic materials capacity ${sign(e.synthetic_rare)} per day`;

@@ -798,7 +798,10 @@ export function ProvincePanel({
           {(p.navalBase ?? 0) > 0 && (
             <div title="Naval base 0–10: fleets can dock, refit and be based here">
               <dt>Naval base</dt>
-              <dd>{p.navalBase} / 10</dd>
+              <dd>
+                {p.navalBase} / 10
+                {(p.portWrecked ?? 0) > state.tick && ` · wrecked, opens in ${Math.ceil((p.portWrecked! - state.tick) / 24)} d`}
+              </dd>
             </div>
           )}
           <div title="Victory points: weigh in war score, peace terms and capitulation (the province is worth 1 + its victory points)">

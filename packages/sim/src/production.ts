@@ -24,7 +24,7 @@
  */
 import { trainingOf } from "./combat.js";
 import { DEPOT_PART, depotAllowance } from "./depots.js";
-import { aiTraining, runOfficers, trainingInfo } from "./officers.js";
+import { officerCoverage, aiTraining, runOfficers, trainingInfo } from "./officers.js";
 import { runSerial, SERIAL_CLASSES, serialClassOf, serialCostFactor, type SerialClass } from "./serial.js";
 import { planAIProduction } from "./aiproduction.js";
 import { railRoute } from "./railway.js";
@@ -252,6 +252,8 @@ export function queueBuilding(state: GameState, tag: NationTag, kind: BuildingKi
 }
 
 /** Kostnad, byggtid och arbetskraft för en beställning (division, division med brigad, brigad eller bygge). */
+/** Från denna andel av officersbehovet utbildas nya divisioner i normal takt. */
+const FULL_CADRE = 0.9;
 export function itemCost(state: GameState, item: Pick<ProductionItem, "type" | "brigade" | "attachTo" | "building">, tag: NationTag) {
   const costFactor = techFactor(state, tag, "buildCost");
   const timeFactor = techFactor(state, tag, "buildTime");
@@ -272,7 +274,8 @@ export function itemCost(state: GameState, item: Pick<ProductionItem, "type" | "
   const b = item.brigade ? state.brigadeTypes?.[item.brigade] : undefined;
   return {
     cost: d.cost + (b ? b.cost * costFactor * serialCostFactor(state, tag, serialClassOf(state, { type: item.brigade!, attachTo: "x" })) : 0),
-    days: Math.max(d.days, b ? b.buildDays * timeFactor : 0),
+    // För få officerare: divisionen tar längre tid att utbilda (högst dubbelt). Milisen klarar sig utan.
+    days: Math.max(d.days, b ? b.buildDays * timeFactor : 0) * (item.type === "militia" ? 1 : Math.min(2, Math.max(1, FULL_CADRE / officerCoverage(state, tag)))),
     manpower: manpowerCost(state, item.type) + (b?.manpower ?? 0),
   };
 }

@@ -33,7 +33,8 @@ const SHORTAGE_PUSH = 1.5;
 const SCHOOL_FLOOR = 1;
 /**
  * I ett stort krig utbildar industrilandets civila: ingenjörer, lärare och förmän (tusental i
- * skolbas per IC). USA gick från 15 000 officerare 1939 till över 800 000 1945.
+ * skolbas per IC). Skolorna
+ * växer i takt med att landet ställer om till krig (warEconomy). USA gick från 15 000 officerare 1939 till över 800 000 1945.
  */
 const CIVILIAN_SCHOOLS = 0.08;
 /** Reservofficerarna kallas in i ett stort krig: så stor del av reserven per dag, upp till denna täckning. */
@@ -109,7 +110,7 @@ export function officerGrowth(state: GameState, tag: NationTag, econ: NationEcon
   const war = state.wars.some(([a, b]) => a === tag || b === tag);
   const pace = (war ? 1 : PEACE_GROWTH) * (econ.officers >= (econ.officerNeed ?? 0) ? RESERVE_GROWTH : 1 + (war ? SHORTAGE_PUSH * (1 - econ.officers / Math.max(0.01, econ.officerNeed ?? 0)) : 0));
   // Skolorna och staberna hemma finns kvar även när fältarmén gått under.
-  const base = Math.max(econ.officers, (econ.officerPeak ?? 0) * SCHOOL_FLOOR, war && majorWar(state, tag) ? (econ.ic ?? 0) * CIVILIAN_SCHOOLS : 0);
+  const base = Math.max(econ.officers, (econ.officerPeak ?? 0) * SCHOOL_FLOOR, war && majorWar(state, tag) ? (econ.ic ?? 0) * (econ.warEconomy ?? 1) * CIVILIAN_SCHOOLS : 0);
   return Math.min(room, Math.max(0.01, base * OFFICER_GROWTH) * pace * schools * trainingInfo(state, tag).officers);
 }
 

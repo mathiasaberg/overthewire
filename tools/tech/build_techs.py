@@ -19,7 +19,7 @@ Effekterna anges i procent (org läggs till max-organisationen):
   { ships: [...], sea_attack, sub_attack, convoy_attack, shore, aa, sea_defense, air_defense, detection, visibility, speed, range }
   { air: [...], air_attack, soft_attack, hard_attack, naval_attack, strategic_attack, air_defense, surface_defense, speed, range, org }
   { training } { officers } { command } { pilots } { serial } { industry } { resource_use } { manpower } { reinforce } { build_cost } { build_time } { naval_build } { research }
-  { aa_effect } { radar_effect } { convoy_defense } { landing } { upgrade_cost } { encryption } { decryption }
+  { aa_effect } { radar_effect } { convoy_defense } { landing } { landing_craft } { upgrade_cost } { encryption } { decryption }
   { air_mission: <uppdrag>, value } { refining } { synthetic_oil } { synthetic_rare }
 """
 import os
@@ -522,7 +522,7 @@ tech("ldoc_infantry_1937", "Infantry Warfare", LAND, 1937, "Common", [{"units": 
 tech("ldoc_logistics_1940", "Operational Logistics", LAND, 1940, "Common", [{"units": "all", "supply": -4}], ["ldoc_staff_1936"], desc="Supply planned with the operation.")
 tech("ldoc_night_1942", "Night Operations", LAND, 1942, "Common", [{"units": "all", "soft_attack": 3}], ["ldoc_infantry_1937"], desc="Attacks and infiltration at night.")
 tech("ldoc_urban_1943", "Urban Warfare", LAND, 1943, "Common", [{"units": INF, "defense": 5}], ["ldoc_night_1942"], desc="Lessons of Stalingrad.")
-tech("ldoc_amphibious_1942", "Amphibious Warfare", LAND, 1942, "Common", [{"landing": 20}], ["ldoc_infantry_1937"], desc="Landing doctrine and specialised landing craft.")
+tech("ldoc_amphibious_1942", "Amphibious Warfare", LAND, 1942, "Common", [{"landing": 20}, {"landing_craft": 2}], ["ldoc_infantry_1937"], desc="Landing doctrine and specialised landing craft.")
 
 SCHOOLS = {
     "Mobile Warfare": ("mob", [
@@ -574,7 +574,7 @@ tech("ndoc_convoy_1939", "Convoy System", NAV, 1939, "Common", [{"convoy_defense
 tech("ndoc_escort_groups_1941", "Escort Groups", NAV, 1941, "Common", [{"convoy_defense": 15}, {"ships": ESCORTS, "sub_attack": 8}], ["ndoc_convoy_1939"], desc="Trained support groups hunting U-boats (Walker).")
 tech("ndoc_air_cover_1943", "Convoy Air Cover", NAV, 1943, "Common", [{"convoy_defense": 15}], ["ndoc_escort_groups_1941"], desc="Escort carriers and very-long-range aircraft close the air gap.")
 tech("ndoc_night_1940", "Night Fighting", NAV, 1940, "Common", [{"ships": SURFACE, "sea_attack": 6}], ["ndoc_fleet_1936"], desc="Searchlights, star shells and later radar.")
-tech("ndoc_amphibious_1943", "Amphibious Assault", NAV, 1943, "Common", [{"landing": 20}], ["ndoc_fleet_1936"], desc="Landing ships, beachmasters and naval gunfire support.")
+tech("ndoc_amphibious_1943", "Amphibious Assault", NAV, 1943, "Common", [{"landing": 20}, {"landing_craft": 3}], ["ndoc_fleet_1936"], desc="Landing ships, beachmasters and naval gunfire support.")
 NSCHOOLS = {
     "Battleship Fleet": ("bb", [
         (1936, "Battleship Fleet", [{"ships": ["battleship", "battlecruiser"], "sea_attack": 8, "sea_defense": 5}], "The decisive battle between battle lines (Kantai Kessen, Jutland lessons)."),
@@ -713,13 +713,13 @@ add("cav_semimot_1938", "Semi-Motorized Cavalry", "infantry", 1938, "Cavalry",
 add("cav_armored_1945", "Armoured Cavalry", "infantry", 1945, "Cavalry",
     [{"units": ["cavalry"], "soft_attack": 10, "defense": 10, "speed": 10}], ["cav_model_1942", "mech_model_1943"],
     desc="Cavalry regiments converted to armoured cars and halftracks.")
-add("inf_marines_1937", "Naval Infantry", "infantry", 1937, "Marines and landings", [{"landing": 8}], ["inf_model_1936"],
+add("inf_marines_1937", "Naval Infantry", "infantry", 1937, "Marines and landings", [{"landing": 8}, {"landing_craft": 1}], ["inf_model_1936"],
     desc="Marine corps trained for opposed landings (USMC, Rikusentai).")
-add("inf_marines_1939", "Amphibious Tractors", "infantry", 1939, "Marines and landings", [{"landing": 8}], ["inf_marines_1937"],
+add("inf_marines_1939", "Amphibious Tractors", "infantry", 1939, "Marines and landings", [{"landing": 8}, {"landing_craft": 1}], ["inf_marines_1937"],
     desc="Tracked landing vehicles that cross reefs (LVT 'Alligator').")
 add("inf_marines_1941", "Amphibious Assault Training", "infantry", 1941, "Marines and landings",
-    [{"landing": 8}, {"units": ["infantry"], "defense": 2}], ["inf_marines_1939"], desc="Combined training of landing teams, shore parties and beachmasters.")
-add("inf_marines_1944", "Amphibious Trucks", "infantry", 1944, "Marines and landings", [{"landing": 12}], ["inf_marines_1941"],
+    [{"landing": 8}, {"landing_craft": 1}, {"units": ["infantry"], "defense": 2}], ["inf_marines_1939"], desc="Combined training of landing teams, shore parties and beachmasters.")
+add("inf_marines_1944", "Amphibious Trucks", "infantry", 1944, "Marines and landings", [{"landing": 12}, {"landing_craft": 3}], ["inf_marines_1941"],
     desc="DUKW and armoured amphtracs (LVT(A)) for the beach and beyond.")
 add("inf_supply_1936", "Rear Area Supply Dumps", "infantry", 1936, "Supply services", [{"units": "all", "supply": -3}],
     desc="Planned depots behind the front.")
