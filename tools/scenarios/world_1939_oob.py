@@ -632,7 +632,7 @@ MANPOWER = {
 # Kapacitet för syntetbränsle 1939 (olja per dag, 1 = 1 miljon ton per år): de tyska
 # hydrerverken (Leuna, Pölitz m.fl.), lite i Japan och Storbritannien (Billingham).
 # Civil oljeförbrukning per IC och dag i fred (1 = 1 Mton per år), ungefär efter förbrukningen 1938.
-CIVIL_OIL = {"USA": 0.33, "SOV": 0.09, "ENG": 0.05, "CAN": 0.15, "FRA": 0.06, "AST": 0.08, "JAP": 0.03, "GER": 0.015, "ITA": 0.02}
+CIVIL_OIL = {"USA": 0.33, "SOV": 0.09, "ENG": 0.05, "CAN": 0.15, "FRA": 0.06, "AST": 0.08, "JAP": 0.03, "GER": 0.008, "ITA": 0.01}
 SYNTHETIC_OIL = {"GER": 2.2, "JAP": 0.2, "ENG": 0.15}
 # Kolonier: provinser som inte hänger ihop med huvudstaden över land och ligger längre bort än så.
 COLONY_MIN_KM = 800

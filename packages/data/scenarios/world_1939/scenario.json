@@ -1181,7 +1181,7 @@
    "depots": 3000,
    "serial": 0.25,
    "syntheticOil": 2.2,
-   "civilOil": 0.015,
+   "civilOil": 0.008,
    "syntheticRare": 1,
    "stockDays": {
     "rare": 360
@@ -1627,7 +1627,7 @@
    "officerReserve": 12,
    "depots": 1500,
    "serial": 0.1,
-   "civilOil": 0.02
+   "civilOil": 0.01
   },
   {
    "tag": "JAP",
