@@ -822,6 +822,11 @@ AIRBORNE_1939 = {"GER", "SOV", "ITA", "FRA"}
 MISSING_TECHS = {"FRA": ("elc_radio_1936",), "SOV": ("elc_radio_1936", "ldoc_officer_schools_1937"), "ITA": ("elc_radio_1936",)}
 
 
+# Enskilda tekniker före områdets nivå: Japan hade 1939 världens främsta landstigningsvapen
+# (Daihatsu-båtarna och Shinshū Maru, brukade i Kina från 1937).
+EXTRA_TECHS = {"JAP": ["inf_marines_1939"]}
+
+
 def start_techs(tag, nation):
     import yaml
     techs = yaml.safe_load(open(os.path.join(ROOT, "packages", "data", "technologies.yaml")))
@@ -846,7 +851,7 @@ def start_techs(tag, nation):
                     stack.append(p)
         return None
 
-    done = set()
+    done = set(EXTRA_TECHS.get(tag, []))
     # Flera varv tills inget mer tillkommer (kraven kommer inte alltid före i sorteringen).
     changed = True
     while changed:

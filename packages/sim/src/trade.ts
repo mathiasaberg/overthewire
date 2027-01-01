@@ -441,9 +441,37 @@ export function runAITrade(state: GameState, events: SimEvent[]) {
         addTrade(state, s, tag, r, amount, events);
         missing -= amount;
       }
+      if (missing >= MIN_TRADE) missing -= shareWithAllies(state, tag, r, missing, daysOf, ctx, events);
       if (missing >= MIN_TRADE) askHumans(state, tag, r, missing, ctx, events);
     }
   }
+}
+
+/** Under så här många dagars lager får en nation ta över en del av en bättre försörjd allierads köp. */
+const SHARE_BELOW_DAYS = 90;
+/** Den allierade behåller så stor del av köpet. */
+const SHARE_KEEP = 0.3;
+/**
+ * Delning inom fraktionen: den som snart står utan tar över en del av en AI-allierads köp, om dennes
+ * lager räcker minst dubbelt så länge (Italien köpte 1941 all Rumäniens olja medan Tyskland stod
+ * utan). Returnerar det nya köpets mängd.
+ */
+function shareWithAllies(state: GameState, tag: NationTag, r: Resource, missing: number, daysOf: (t: NationTag, r: Resource) => number, ctx: ReturnType<typeof routeContext>, events: SimEvent[]): number {
+  const days = daysOf(tag, r);
+  if (days >= SHARE_BELOW_DAYS) return 0;
+  let got = 0;
+  for (const t of [...(state.trades ?? [])].filter((x) => x.resource === r && !x.payResource && x.importer !== tag && x.exporter !== tag).sort((a, b) => b.amount - a.amount || (a.id < b.id ? -1 : 1))) {
+    if (missing - got < MIN_TRADE) break;
+    if (state.humanNations.includes(t.importer) || state.humanNations.includes(t.exporter) || !allied(state, tag, t.importer) || daysOf(t.importer, r) < 2 * Math.max(days, 15)) continue;
+    if (deliveryBlocker(state, t.exporter, tag, r) || !tradeRoute(state, t.exporter, tag, ctx)) continue;
+    const amount = Math.min(missing - got, t.amount * (1 - SHARE_KEEP));
+    if (amount < MIN_TRADE) continue;
+    t.price = Math.round(t.price * (1 - amount / t.amount) * 100) / 100;
+    t.amount = Math.round((t.amount - amount) * 10) / 10;
+    addTrade(state, t.exporter, tag, r, amount, events);
+    got += amount;
+  }
+  return got;
 }
 
 /** En AI-nation frågar samma spelare om samma råvara högst så här ofta. */

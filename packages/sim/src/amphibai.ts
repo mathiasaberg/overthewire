@@ -235,6 +235,20 @@ export function escortNeed(state: GameState, op: SeaOp, f: Fleet): number {
   return ESCORT_ODDS * Math.max(0, ...at.values());
 }
 
+/**
+ * Egna stridsfartyg med flottan, eller redan i eller på väg till målets havszon. En eskort räcker för
+ * flera landstigningar där (förr väntade småkonvojerna tills de lossade igen, hela kriget igenom).
+ */
+function coverGoing(state: GameState, op: SeaOp, f: Fleet): number {
+  let sum = surfacePower(state, f);
+  for (const x of Object.values(state.fleets ?? {})) {
+    if (x.owner !== f.owner || x.id === f.id) continue;
+    const sameOp = state.seaOps?.some((o) => o.fleet === x.id && o.kind === "invade" && o.zone === op.zone);
+    if (sameOp || x.location === op.zone || x.path[x.path.length - 1] === op.zone) sum += surfacePower(state, x);
+  }
+  return sum;
+}
+
 /** Stridsgrupper i lastningshamnen går med i landstigningsflottan tills eskorten räcker (flott-AI:n sänder dem dit). */
 function joinEscorts(state: GameState, op: SeaOp, f: Fleet) {
   const need = escortNeed(state, op, f);
@@ -321,6 +335,7 @@ export function oilCrisis(state: GameState, tag: NationTag): boolean {
 /** Oljefältens baser: hamnar inom detta avstånd öppnar vägen dit (Singapore, Manila) och är värda mer. */
 const CAMPAIGN_KM = 2200;
 const CAMPAIGN_PORT_VALUE = 6;
+const CAMPAIGN_MIN_VALUE = 2;
 /** I fälttåget får så här stor andel av armén stå på andra sidan havet, och minst så stor avvaras från huvudfronten. */
 const CAMPAIGN_SHARE = 0.4;
 const CAMPAIGN_MIN_SPARE = 0.15;
@@ -383,7 +398,7 @@ function progressOps(state: GameState, events: SimEvent[]) {
         // Kan flottan täcka landstigningen väntar konvojen tills täckningen är på plats.
         const sea = op.zone ? zoneBalance(state, op.zone, f.owner) : null;
         const uncovered = op.kind === "invade" && !!sea && coverPower(state, f.owner, op.zone!) >= COVER_ODDS * Math.max(sea.enemy, escortNeed(state, op, f))
-          && surfacePower(state, f) < escortNeed(state, op, f);
+          && coverGoing(state, op, f) < escortNeed(state, op, f);
         if (uncovered || !safePath(state, f, f.location, dest, op.kind === "invade") || sail(state, f.owner, f.id, dest) !== null) {
           if (age < GATHER_DAYS * 2) keep.push(op);
           else {
@@ -947,19 +962,23 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
         const near = p.neighbors.reduce((sum, n) => sum + (enemyByProv.get(n) ?? []).reduce((x, e) => x + power(state, e, "attack"), 0), 0);
         // I fiendens hemland (egen kärnprovins för en stormakt) kommer motanfallet snabbare och
         // starkare: hela grannstyrkan och ett golv för reserverna bakom.
-        const homeland = p.owner === p.controller && (p.core ?? p.owner) === p.owner && (state.economy?.[p.owner]?.ic ?? 0) > HOMELAND_IC;
+        const foeCapital = state.nations[p.controller]?.capital;
+        const distant = !!foeCapital && !!state.provinces[foeCapital] && airDistanceKm(state, foeCapital, target) > RESERVES_KM;
+        const homeland = !p.colonial && !distant && p.owner === p.controller && (p.core ?? p.owner) === p.owner && (state.economy?.[p.owner]?.ic ?? 0) > HOMELAND_IC;
         // Långt bort bara mot öar och kolonier, inte mot fiendens hemland.
         if (!inTheatre(target)) continue;
         if (km > MAX_INVADE_KM && !p.colonial && !isIsland(state, target)) continue;
-        const foeCapital = state.nations[p.controller]?.capital;
-        const great = (state.economy?.[p.controller]?.ic ?? 0) > HOMELAND_IC && !(foeCapital && state.provinces[foeCapital] && airDistanceKm(state, foeCapital, target) > RESERVES_KM);
+        const great = (state.economy?.[p.controller]?.ic ?? 0) > HOMELAND_IC && !distant;
         const def = (enemyByProv.get(target) ?? []).reduce((s, e) => s + power(state, e, "defense"), 0) * TERRAIN_DEFENSE[p.terrain] + near * (homeland ? 1 : NEAR_ENEMY) + (homeland ? HOMELAND_RESERVE : great ? HOMELAND_RESERVE / 2 : 0);
         // Kusten intill en hamn är bättre: hamnen är det som bär en armé (Normandie vid Cherbourg).
         const nearPort = Math.max(0, ...p.neighbors.map((n) => (state.provinces[n]?.controller === p.controller ? (state.provinces[n]!.navalBase ?? 0) : 0))) / 4;
         const value = 1 + nearPort + (p.victoryPoints ?? 0) + (state.nations[p.controller]?.capital === target ? 10 : 0) + (p.navalBase ? 2 + (fields.some((o) => airDistanceKm(state, o, target) <= CAMPAIGN_KM) ? CAMPAIGN_PORT_VALUE : 0) : 0) + resourceValue(state, tag, p);
+        // I oljekrisen går kraften till oljan, hamnarna på vägen dit och stränderna intill dem, inte till tomma öar.
+        const campaignBeach = fields.length > 0 && p.neighbors.some((n) => state.provinces[n]?.navalBase && atWar(state, tag, state.provinces[n]!.controller) && fields.some((o) => airDistanceKm(state, o, n) <= CAMPAIGN_KM));
+        if (fields.length && value < CAMPAIGN_MIN_VALUE && !campaignBeach) continue;
         // En annan flotta är redan på väg till den tomma ön.
         if (def < 1 && state.seaOps?.some((o) => o.nation === tag && o.kind === "invade" && o.target === target)) continue;
-        cands0.push({ score: value / (1 + def) / (1 + km / 400), zone: zoneId, target, def, bold: value - resourceValue(state, tag, p) >= BOLD_VALUE, homeland });
+        cands0.push({ score: (value + (campaignBeach ? CAMPAIGN_PORT_VALUE / 2 : 0)) / (1 + def) / (1 + km / 400), zone: zoneId, target, def, bold: value - resourceValue(state, tag, p) >= BOLD_VALUE, homeland });
       }
     }
     cands0.sort((a, b) => b.score - a.score || a.target.localeCompare(b.target));
@@ -978,7 +997,7 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
           if (cautious && !assured(target, port, ready, landingCraft(state, tag).total)) continue;
           let cands = ready.slice(0, wave);
           // Oljefälten och deras hamnar ska hållas, inte bara tas: aldrig en ensam division dit.
-          const least = def < 1 && !fields.some((o) => o === target || airDistanceKm(state, o, target) <= CAMPAIGN_KM / 4) ? 1 : Math.min(MIN_INVADE, wave);
+          const least = def < 1 && !fields.length ? 1 : Math.min(MIN_INVADE, wave);
           // Räcker de inte: ta från landfronten det den kan avvara, längst bakifrån, och inte fler än
           // målet kräver.
           if (spare > 0 && !homeland && cands.length < wave && (cands.length < least || cands.reduce((s, u) => s + power(state, u, "attack"), 0) * AMPHIBIOUS_FACTOR < Math.max(1, def * INVADE_RATIO * 1.2))) {

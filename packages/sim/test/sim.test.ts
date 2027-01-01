@@ -4781,3 +4781,24 @@ describe("civil olja", () => {
     expect(oilCrisis(s, "GER")).toBe(false);
   });
 });
+
+describe("delning av råvaror", () => {
+  it("den som snart står utan olja tar över en del av en välförsörjd allierads köp", () => {
+    const s = makeState();
+    s.humanNations = [];
+    s.factions = [{ id: "f", name: "F", leader: "GER", members: ["GER", "POL"] }] as NonNullable<typeof s.factions>;
+    s.nations.SWE = { ...s.nations.POL!, tag: "SWE", name: "Sweden", capital: "y" };
+    s.provinces.y!.owner = s.provinces.y!.controller = "SWE";
+    s.wars = [];
+    for (const [tag, oil, need] of [["GER", 0, 10], ["POL", 1000, 5], ["SWE", 0, 0]] as const) {
+      const e = economyOf(s, tag);
+      e.stock = { coal: 0, ore: 0, rare: 0, food: 0, oil };
+      e.oilNeed = need;
+    }
+    s.trades = [{ id: "t1", exporter: "SWE", importer: "POL", resource: "oil", amount: 6, price: 6, since: 0 }];
+    s.tick = 0;
+    runAITrade(s, []);
+    const ger = s.trades.filter((t) => t.importer === "GER" && t.resource === "oil").reduce((n, t) => n + t.amount, 0);
+    expect(ger).toBeGreaterThan(3);
+  });
+});

@@ -589,6 +589,7 @@ def economy_1936(m):
     src_tag = "SPA" if tag == "SPN" else tag
     levels = TECH_LEVELS_1936.get(src_tag) or (SECOND_TIER_1936 if src_tag in SECOND_TIER else MINOR_1936)
     saved = w39.TECH_LEVELS.get(tag), w39.SECOND_TIER, w39.SECOND_TIER_LEVELS, w39.MINOR_LEVELS
+    w39.EXTRA_TECHS = {}  # 1939 års försprång gäller inte 1936
     w39.TECH_LEVELS[tag] = levels
     try:
         m["techs"] = w39.start_techs(tag, {"syntheticOil": SYNTH_1936.get(tag, {}).get("syntheticOil")})
