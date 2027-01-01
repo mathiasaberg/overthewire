@@ -490,12 +490,14 @@ function moveCapital(state: GameState, tag: NationTag, events: SimEvent[], homel
   if (!n) return;
   const toFront = frontDistances(state, tag);
   const safe = (id: ProvinceId) => Math.min(SAFE_CAPITAL_HOPS, toFront.get(id) ?? SAFE_CAPITAL_HOPS);
+  // En stad med industri, inte bara folk: regeringen ska inte hamna på Kamtjatka.
+  const weight = (p: GameState["provinces"][string]) => (p.victoryPoints ?? 0) + 5 * (p.industry ?? 0) + (p.population ?? 0) / 1000;
   const cands = Object.keys(state.provinces)
     .filter((id) => { const p = state.provinces[id]!; return p.owner === tag && p.controller === tag && !(homelandOnly && (p.colonial || (p.core !== undefined && p.core !== tag))); })
     .sort((a, b) => {
       const pa = state.provinces[a]!, pb = state.provinces[b]!;
       const abroad = (p: typeof pa) => p.core !== undefined && p.core !== tag;
-      return Number(!!pa.colonial) - Number(!!pb.colonial) || Number(abroad(pa)) - Number(abroad(pb)) || safe(b) - safe(a) || (pb.victoryPoints ?? 0) - (pa.victoryPoints ?? 0) || (pb.population ?? 0) - (pa.population ?? 0) || a.localeCompare(b);
+      return Number(!!pa.colonial) - Number(!!pb.colonial) || Number(abroad(pa)) - Number(abroad(pb)) || safe(b) - safe(a) || weight(pb) - weight(pa) || a.localeCompare(b);
     });
   const cap = cands[0];
   if (!cap || cap === n.capital) return;
