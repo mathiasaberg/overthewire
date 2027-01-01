@@ -636,7 +636,7 @@ describe("produktion", () => {
     expect(applyOrder(s, "GER", { type: "setMobilization", law: "total" }).ok).toBe(true);
     run(s, 24);
     expect(econ.ic).toBeCloseTo(30 * 0.85, 1);
-    expect(econ.manpowerGrowth).toBeCloseTo((40150 * 0.022) / 365, 2);
+    expect(econ.manpowerGrowth).toBeCloseTo((40150 * 0.032) / 365, 2);
   });
 
   it("påfyllning begränsas av arbetskraften", () => {

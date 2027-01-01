@@ -27,11 +27,15 @@ export interface MobilizationInfo {
   warOnly?: boolean;
 }
 
+/**
+ * Inkallelserna per år följer de verkliga: Tyskland tog in ungefär 3 % av befolkningen om året
+ * 1939–43 (tretton miljoner man), Sovjet drygt 4 % 1941–45 och USA drygt 2 % 1942–45.
+ */
 export const MOBILIZATION: Record<MobilizationLaw, MobilizationInfo> = {
   volunteer: { name: "Volunteer army", rate: 0.0025, icFactor: 1.05 },
   limited: { name: "Limited conscription", rate: 0.006, icFactor: 1 },
-  extensive: { name: "Extensive conscription", rate: 0.012, icFactor: 0.95 },
-  total: { name: "Total mobilization", rate: 0.022, icFactor: 0.85, warOnly: true },
+  extensive: { name: "Extensive conscription", rate: 0.018, icFactor: 0.95 },
+  total: { name: "Total mobilization", rate: 0.032, icFactor: 0.85, warOnly: true },
 };
 export const MOBILIZATION_LAWS: MobilizationLaw[] = ["volunteer", "limited", "extensive", "total"];
 

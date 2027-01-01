@@ -91,6 +91,11 @@ const DEFAULT_SUPPLY_USE = 0.4;
  * den får mindre (förr var den billigare ju sämre den var försörjd).
  */
 export const SUPPLY_TRANSIT_LOSS = 0.5;
+/**
+ * Fotfolk på egen mark lever till stor del av landet (mat, foder, kläder och arbetare från byarna),
+ * så industrin behöver bara stå för den här andelen. Motoriserat och pansar kräver allt.
+ */
+export const HOME_SUPPLY_SHARE = 0.6;
 /** I fred förbrukar förbanden mindre (kaserner, ingen ammunition, delvis hemförlovade). */
 export const PEACE_SUPPLY_USE = 0.6;
 /** Påfyllning per timme vid full försörjning och full finansiering (styrkepoäng). */
@@ -380,9 +385,20 @@ export function prioritizeProduction(state: GameState, tag: NationTag, itemId: s
 }
 
 /** Påfyllning per timme för en enhet, med hänsyn till försörjning och finansiering. */
+/**
+ * Infanteriet och milisen fylls på åtminstone i den här takten bara med män, gevär ur byn och det som
+ * tagits från fienden, också när industrin inte räcker (Kina 1937–45, Sovjet 1941–42).
+ */
+export const LEVY_FUNDING = 0.3;
+/** Andelen av påfyllningen som blir av: efter industrin och männen, för fotfolk minst LEVY_FUNDING om männen finns. */
+export function refillFunding(econ: NationEconomy, vehicles: boolean): number {
+  return vehicles ? econ.reinforceFunding : Math.max(econ.reinforceFunding, Math.min(LEVY_FUNDING, econ.manpowerFunding ?? 1));
+}
+
 export function reinforceRate(state: GameState, unit: Unit, supply: number): number {
   if (supply < REINFORCE_MIN_SUPPLY) return 0;
-  const funding = state.economy?.[unit.owner]?.reinforceFunding ?? 1;
+  const econ = state.economy?.[unit.owner];
+  const funding = econ ? refillFunding(econ, (state.unitTypes[unit.type]?.oilUse ?? 0) > 0) : 1;
   return REINFORCE_PER_HOUR * supply * funding * trainingInfo(state, unit.owner).refill;
 }
 
@@ -465,7 +481,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     // 1. Truppernas förbrukning (det som når fram) och påfyllningens behov.
     runOfficers(state, tag, econ, unitsOf.get(tag) ?? []);
     if (!state.humanNations.includes(tag)) aiTraining(state, tag, econ);
-    let use = 0, need = 0, needMp = 0;
+    let use = 0, need = 0, needMp = 0, needFoot = 0;
     const reinforceFactor = techFactor(state, tag, "reinforce");
     // Serieproduktionen: påfyllningen räknas till sitt slag (serial.ts).
     const spentBy: Record<SerialClass, number> = { infantry: 0, vehicles: 0, aircraft: 0, ships: 0 };
@@ -475,7 +491,9 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     const atWarNow = state.wars.some(([a, b]) => a === tag || b === tag);
     for (const u of unitsOf.get(tag) ?? []) {
       const level = tagSupply[u.location] ?? 0;
-      use += (statsOf(state, u).supplyUse ?? DEFAULT_SUPPLY_USE) * (u.strength / 100) * (level > 0 ? level + (1 - level) * SUPPLY_TRANSIT_LOSS : 0) * (fighting.has(u.id) ? 2 : atWarNow ? 1 : PEACE_SUPPLY_USE);
+      const at = state.provinces[u.location];
+      const local = atWarNow && at && at.owner === tag && at.controller === tag && !at.colonial && (at.core === undefined || at.core === tag) && !(state.unitTypes[u.type]?.oilUse ?? 0);
+      use += (local ? HOME_SUPPLY_SHARE : 1) * (statsOf(state, u).supplyUse ?? DEFAULT_SUPPLY_USE) * (u.strength / 100) * (level > 0 ? level + (1 - level) * SUPPLY_TRANSIT_LOSS : 0) * (fighting.has(u.id) ? 2 : atWarNow ? 1 : PEACE_SUPPLY_USE);
       if (u.strength >= 100 || level < REINFORCE_MIN_SUPPLY) continue;
       const points = Math.min(100 - u.strength, REINFORCE_PER_HOUR * level * 24 * refill);
       const bc = u.brigade ? (state.brigadeTypes?.[u.brigade]?.cost ?? 0) : 0;
@@ -483,7 +501,9 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       const n = points * (buildCost(state, u.type).cost + bc) * (cls === "vehicles" ? REINFORCE_COST_PER_POINT.vehicles : REINFORCE_COST_PER_POINT.infantry) * reinforceFactor * serialFactor[cls];
       need += n;
       spentBy[cls] += n;
-      needMp += (points / 100) * manpowerCost(state, u.type) * reinforceFactor;
+      const men = (points / 100) * manpowerCost(state, u.type) * reinforceFactor;
+      needMp += men;
+      if (cls === "infantry") needFoot += men;
     }
 
     // 2. IC till förnödenheter: förbrukning och påfyllning, plus en del av det som fattas till målet.
@@ -516,7 +536,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     econ.manpowerFunding = round2(mpFunding);
     econ.reinforceFunding = Math.min(supplyFunding, mpFunding);
     econ.supplies = Math.max(0, econ.supplies - need * econ.reinforceFunding);
-    econ.manpower = Math.max(0, econ.manpower - needMp * econ.reinforceFunding);
+    econ.manpower = Math.max(0, econ.manpower - needFoot * refillFunding(econ, false) - (needMp - needFoot) * econ.reinforceFunding);
     econ.reinforce = round1(need * econ.reinforceFunding);
 
     // 4b. Uppgraderingar till nya generationer (upgrades.ts), högst en femtedel av IC.

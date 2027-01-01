@@ -207,7 +207,7 @@ export function ProductionPanel({
         <p className="prodnote warn">
           {(econ.manpowerFunding ?? 1) <= econ.reinforceFunding + 1e-6
             ? `Not enough manpower to replace losses: reinforcement runs at ${Math.round(econ.reinforceFunding * 100)}% speed.`
-            : `Not enough supplies to replace losses: reinforcement runs at ${Math.round(econ.reinforceFunding * 100)}% speed.`}
+            : `Not enough supplies to replace losses: reinforcement runs at ${Math.round(econ.reinforceFunding * 100)}% speed, infantry at least 30% while there are men.`}
         </p>
       )}
 

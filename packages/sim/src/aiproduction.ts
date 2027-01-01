@@ -124,6 +124,7 @@ export function productionShares(state: GameState, tag: NationTag): Record<Categ
 export const MOBILIZE_BELOW_DAYS = 365;
 /** Total mobilisering kostar industrin 15 %: först när poolen är nästan tömd. */
 const TOTAL_BELOW_DAYS = 90;
+const TOTAL_WAR_ECONOMY = 0.7;
 export function aiMobilize(state: GameState, tag: NationTag, war: boolean) {
   const econ = economyOf(state, tag);
   if (!war || !econ.manpowerGrowth || Math.floor(state.tick / 24) % 30 !== 0) return;
@@ -133,6 +134,9 @@ export function aiMobilize(state: GameState, tag: NationTag, war: boolean) {
   if (!next) return;
   if (next === "total") {
     if ((econ.manpower ?? 0) >= econ.manpowerGrowth * TOTAL_BELOW_DAYS) return;
+    const threatened = homelandFront(state, tag, new Set(state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : []))));
+    // Det totala kriget kommer när landet ställt om (1942–43), inte den första månaden.
+    if (!threatened && (econ.warEconomy ?? 1) < TOTAL_WAR_ECONOMY) return;
     const enemies = new Set(state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : [])));
     // Också i ett stormaktskrig på andra sidan havet: USA kallade in över tio miljoner.
     if (!homelandFront(state, tag, enemies) && !majorWar(state, tag)) return;
