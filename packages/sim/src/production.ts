@@ -85,6 +85,12 @@ export const SUPPLY_TARGETS = [0, 15, 30, 60, 90];
 const SUPPLY_FILL_RATE = 0.03;
 /** Förnödenheter per dag och division om enhetstypen inte anger något. */
 const DEFAULT_SUPPLY_USE = 0.4;
+/**
+ * Det som inte når fram förbrukas till hälften på vägen: tågen, lastbilarna och hästarna äter, och en
+ * del går förlorat. En armé långt från hemlandet kostar därför nästan lika mycket som en hemma, fast
+ * den får mindre (förr var den billigare ju sämre den var försörjd).
+ */
+export const SUPPLY_TRANSIT_LOSS = 0.5;
 /** I fred förbrukar förbanden mindre (kaserner, ingen ammunition, delvis hemförlovade). */
 export const PEACE_SUPPLY_USE = 0.6;
 /** Påfyllning per timme vid full försörjning och full finansiering (styrkepoäng). */
@@ -468,7 +474,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
     const atWarNow = state.wars.some(([a, b]) => a === tag || b === tag);
     for (const u of unitsOf.get(tag) ?? []) {
       const level = tagSupply[u.location] ?? 0;
-      use += (statsOf(state, u).supplyUse ?? DEFAULT_SUPPLY_USE) * (u.strength / 100) * level * (fighting.has(u.id) ? 2 : atWarNow ? 1 : PEACE_SUPPLY_USE);
+      use += (statsOf(state, u).supplyUse ?? DEFAULT_SUPPLY_USE) * (u.strength / 100) * (level > 0 ? level + (1 - level) * SUPPLY_TRANSIT_LOSS : 0) * (fighting.has(u.id) ? 2 : atWarNow ? 1 : PEACE_SUPPLY_USE);
       if (u.strength >= 100 || level < REINFORCE_MIN_SUPPLY) continue;
       const points = Math.min(100 - u.strength, REINFORCE_PER_HOUR * level * 24 * refill);
       const bc = u.brigade ? (state.brigadeTypes?.[u.brigade]?.cost ?? 0) : 0;

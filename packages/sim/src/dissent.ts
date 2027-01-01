@@ -59,6 +59,11 @@ export const BOMBING_DISSENT_MAX = 20;
 /** Missnöje när en förlorad division är 1/20 av armén (mindre andel ger mindre). */
 export const DIVISION_LOSS_DISSENT = 0.6;
 /**
+ * I en demokrati väger divisioner som går under i en misslyckad landstigning så här mycket till:
+ * Gallipoli och Dieppe blev politiska kriser. Därför väntade de allierade tills de var säkra 1944.
+ */
+export const FAILED_LANDING_FACTOR = 2;
+/**
  * Missnöje när hela landet förloras (andel av landets värde); huvudstaden ger dessutom en engångsstöt.
  * Förlorade erövringar känns bara lite hemma: det är hemlandet som räknas.
  */
@@ -149,9 +154,13 @@ export function runWarEconomy(state: GameState, tag: NationTag, econ: NationEcon
   econ.warEconomy = Math.round((now + (target - now) * rate) * 10000) / 10000;
 }
 
-/** Andel av IC som går till konsumtionsvaror (AI:n följer kravet, lite mer vid högt missnöje). */
+/**
+ * Andel av IC som går till konsumtionsvaror. AI:n följer kravet och köper ned missnöjet med lite mer:
+ * några procent av industrin tar bort det på ett halvår (förr först över 30, och där låg Sovjet
+ * och USA kvar i flera år).
+ */
 export function consumerShare(state: GameState, tag: NationTag, econ: NationEconomy): number {
-  if (!state.humanNations.includes(tag)) return consumerDemand(state, tag) + ((econ.dissent ?? 0) > 30 ? 0.03 : 0);
+  if (!state.humanNations.includes(tag)) return consumerDemand(state, tag) + ((econ.dissent ?? 0) > 5 ? 0.03 : 0);
   return econ.consumerShare ?? consumerDemand(state, tag);
 }
 
@@ -220,6 +229,7 @@ export function noteDissentEvents(state: GameState, events: SimEvent[]) {
     if (e.type === "unitDestroyed") {
       const econ = state.economy?.[e.owner];
       if (econ) econ.divisionsLost = (econ.divisionsLost ?? 0) + 1;
+      if (econ && e.landing && isDemocracy(state, e.owner)) econ.landingsLost = (econ.landingsLost ?? 0) + 1;
     }
   }
 }
@@ -279,7 +289,10 @@ export function dailyDissent(state: GameState, events: SimEvent[]) {
     if (b && b[1] > 0 && (econ.dissent ?? 0) < BOMBING_DISSENT_MAX) add("bombing", BOMBING_DISSENT * (b[0] / b[1]));
     // Förlorade divisioner (efter arméns storlek).
     if (econ.divisionsLost) {
-      add("losses", (policyLossFactor(state, tag) * DIVISION_LOSS_DISSENT * 20 * econ.divisionsLost) / Math.max(20, (divisions.get(tag) ?? 0) + econ.divisionsLost));
+      const each = (policyLossFactor(state, tag) * DIVISION_LOSS_DISSENT * 20) / Math.max(20, (divisions.get(tag) ?? 0) + econ.divisionsLost);
+      add("losses", each * econ.divisionsLost);
+      if (econ.landingsLost) add("landings", each * econ.landingsLost * FAILED_LANDING_FACTOR);
+      delete econ.landingsLost;
       econ.divisionsLost = 0;
     }
     // Förlorat och erövrat land sedan i går.

@@ -277,6 +277,8 @@ export interface Unit {
   volunteer?: boolean;
   /** Utan försörjning sedan (tick): de medförda förråden räcker en tid (tick.ts). */
   cutSince?: number;
+  /** När divisionen senast gick iland i fiendeland (tick): går den under kort därefter är landstigningen ett nederlag (dissent.ts). */
+  landedAt?: number;
   /** När divisionen senast landade med fallskärm (luftburen försörjning de första dygnen). */
   droppedAt?: number;
   /** Bara i spelarens vy av en främmande division: underrättelsenivån (2 = typ, 3 = allt; intel.ts). */
@@ -891,6 +893,8 @@ export interface NationEconomy {
   /** Förband vid start och producerade sedan dess, per typ av division, flottilj och fartyg (tally.ts). */
   startForces?: Record<string, number>;
   produced?: Record<string, number>;
+  /** Divisioner som gått under i misslyckade landstigningar sedan i går (dissent.ts). */
+  landingsLost?: number;
   /** Samlingsplats: nya divisioner åker tåg hit från provinsen där de sattes upp (production.ts). */
   rallyPoint?: ProvinceId;
   /** Antal divisioner som satts upp per provins (fördelar uppsättningen efter befolkning). */

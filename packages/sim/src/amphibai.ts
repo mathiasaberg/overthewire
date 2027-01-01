@@ -26,6 +26,7 @@ import { frontDistances } from "./production.js";
 import { surfacePower, zoneBalance } from "./seacontrol.js";
 import { power } from "./combat.js";
 import { TERRAIN_DEFENSE } from "./combat.js";
+import { isDemocracy } from "./policy.js";
 import { militaryAI } from "./cooperation.js";
 import { orderRail } from "./railway.js";
 import { ownNeed, resourceBalance } from "./trade.js";
@@ -62,6 +63,15 @@ const MAX_INVADE_KM = 1500;
 const MAX_ISLAND_KM = 5200;
 /** Uppmarschhamnens värde halveras på detta avstånd från fiendens huvudstad. */
 const CAPITAL_PULL_KM = 2000;
+/**
+ * Demokratierna landstiger först när de är säkra på att bli kvar (Normandie 1944, inte 1942): det
+ * som kan sättas iland på två veckor ska hålla mot fiendens reserver inom RESERVE_HOPS steg.
+ */
+const RESERVE_HOPS = 6;
+const ASSURED_RATIO = 0.9;
+const FOLLOW_UP_WAVES = 2;
+/** Mot reserver större än så här (ungefär fem divisioner) krävs en hamn vid målet, och ett brohuvud i taget. */
+const SERIOUS_RESERVES = 25;
 /** Flottor inom detta avstånd (km sjöväg) kan täcka en landstigning; så mycket starkare ska de vara. */
 const COVER_KM = 3000;
 const COVER_ODDS = 1.5;
@@ -618,6 +628,37 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
     return Math.floor(a.capacity - a.load - coming);
   };
 
+  const cautious = isDemocracy(state, tag);
+  const reserveCache = new Map<ProvinceId, number>();
+  /** Fiendens anfallskraft inom RESERVE_HOPS steg från målet, mindre ju längre bort. */
+  const reserves = (target: ProvinceId) => {
+    let sum = reserveCache.get(target);
+    if (sum !== undefined) return sum;
+    sum = 0;
+    const dist = new Map([[target, 0]]);
+    const queue = [target];
+    for (let i = 0; i < queue.length; i++) {
+      const d = dist.get(queue[i]!)!;
+      for (const e of enemyByProv.get(queue[i]!) ?? []) sum += power(state, e, "attack") * (1 - d / (RESERVE_HOPS + 2));
+      if (d < RESERVE_HOPS) for (const n of state.provinces[queue[i]!]!.neighbors) if (!dist.has(n) && state.provinces[n] && atWar(state, tag, state.provinces[n]!.controller)) { dist.set(n, d + 1); queue.push(n); }
+    }
+    reserveCache.set(target, sum);
+    return sum;
+  };
+  /** Är en demokrati säker nog på framgången? `ready` är divisionerna som kan följa efter. */
+  const assured = (target: ProvinceId, ready: Unit[], wave: number) => {
+    const foe = reserves(target);
+    const p = state.provinces[target]!;
+    if (foe > SERIOUS_RESERVES) {
+      if (!p.navalBase && !p.neighbors.some((n) => state.provinces[n]?.navalBase && atWar(state, tag, state.provinces[n]!.controller))) return false;
+      // Hellre fylla det brohuvud som finns än öppna ett till.
+      if (beaches.some((b) => room(b.target) > 0)) return false;
+    }
+    const ours = ready.map((u) => power(state, u, "defense")).sort((a, b) => b - a).slice(0, wave * FOLLOW_UP_WAVES).reduce((s, x) => s + x, 0);
+    if (amphibDebug.tag === tag) amphibDebug.log(`  ${target}: reserver ${foe.toFixed(0)}, vi ${ours.toFixed(0)} med ${ready.length} divisioner`);
+    return ours >= foe * ASSURED_RATIO;
+  };
+
   for (const f of fleets) {
     const cap = fleetCapacity(state, f);
     // En landstigning tar högst så många divisioner som farkosterna sätter iland på en gång.
@@ -876,10 +917,11 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
           const hops = hopsFrom(port);
           if (![...ownAt].some((pid) => hops.has(pid))) continue;
           if (!safePath(state, f, port, zoneId, bold, coverPower(state, tag, zoneId) / COVER_ODDS) || !safePath(state, f, f.location, port)) continue;
-          let cands = own
+          const ready = own
             .filter((u) => idleUnit(state, u, busy, fighting) && (hops.get(u.location) ?? 99) <= GATHER_HOPS && (toFront.get(u.location) ?? 99) > 1)
-            .sort((a, b) => (hops.get(a.location)! - hops.get(b.location)!) || a.id.localeCompare(b.id))
-            .slice(0, wave);
+            .sort((a, b) => (hops.get(a.location)! - hops.get(b.location)!) || a.id.localeCompare(b.id));
+          if (cautious && !assured(target, ready, landingCraft(state, tag).total)) continue;
+          let cands = ready.slice(0, wave);
           // Räcker de inte: ta från landfronten det den kan avvara, längst bakifrån, och inte fler än
           // målet kräver.
           if (spare > 0 && !homeland && cands.length < wave && cands.reduce((s, u) => s + power(state, u, "attack"), 0) * AMPHIBIOUS_FACTOR < Math.max(1, def * INVADE_RATIO * 1.2)) {

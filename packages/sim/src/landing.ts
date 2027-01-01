@@ -215,6 +215,7 @@ export function disembark(state: GameState, tag: NationTag, fleetId: string, pro
       u.path = [province];
       u.progress = 0;
       u.landing = { fleet: f.id };
+      u.landedAt = state.tick;
       state.units[u.id] = u;
     }
     return null;
@@ -226,11 +227,18 @@ export function disembark(state: GameState, tag: NationTag, fleetId: string, pro
     u.location = province;
     u.path = [];
     u.progress = 0;
+    if (hostile) u.landedAt = state.tick;
     state.units[u.id] = u;
   }
   if (hostile) captureIfHostile(state, tag, p, events);
   return null;
 }
+
+/** Så länge efter landstigningen räknas en utplånad division till en misslyckad landstigning. */
+const LANDING_FAILURE_DAYS = 90;
+/** Märker händelsen för en division som gått under i eller strax efter en landstigning. */
+export const landingLoss = (state: GameState, u: Unit): { landing?: true } =>
+  u.landedAt !== undefined && state.tick - u.landedAt < LANDING_FAILURE_DAYS * 24 ? { landing: true } : {};
 
 /**
  * Varje timme, före förflyttningen: divisioner som landstiger går iland när kusten är fri,
@@ -249,7 +257,7 @@ export function processLandings(state: GameState, events: SimEvent[]) {
       if (fleet && fleet.location === u.location && (fleet.cargo?.length ?? 0) < fleetCapacity(state, fleet)) {
         (fleet.cargo ??= []).push(u);
       } else {
-        events.push({ type: "unitDestroyed", unitId: id, owner: u.owner, name: u.name, province: u.location });
+        events.push({ type: "unitDestroyed", unitId: id, owner: u.owner, name: u.name, province: u.location, landing: true });
       }
       continue;
     }

@@ -1,3 +1,4 @@
+import { dailyDissent, noteDissentEvents } from "../src/dissent.js";
 import { forceTally, forceTotals, initForceTally, noteProduced } from "../src/tally.js";
 import { supplyAttackFactor, supplyCombatFactor } from "../src/supply.js";
 import { OVERLOAD_FLOOR, overseasArea, overseasFactor, PORT_DIVISIONS } from "../src/overseas.js";
@@ -4634,5 +4635,21 @@ describe("räkningen av förband", () => {
     delete s.units.g2;
     expect(forceTally(s, "GER")).toEqual([{ type: s.units.g3!.type, cls: "land", start: 2, produced: 1, now: 1, gone: 2 }]);
     expect(forceTotals(s, "GER").land.gone).toBe(2);
+  });
+});
+
+describe("misslyckade landstigningar", () => {
+  it("kostar en demokrati mer missnöje än en vanlig förlust, men inte en diktatur", () => {
+    const loss = (gov: string, landing: boolean) => {
+      const s = makeState();
+      s.nations.GER!.government = gov as never;
+      s.economy = { GER: { queue: [], built: {}, dissent: 10 } as never };
+      addUnit(s, "g1", "GER", "a");
+      noteDissentEvents(s, [{ type: "unitDestroyed", unitId: "x", owner: "GER", name: "x", province: "c", ...(landing ? { landing: true } : {}) }]);
+      dailyDissent(s, []);
+      return s.economy.GER!.dissent!;
+    };
+    expect(loss("democracy", true)).toBeGreaterThan(loss("democracy", false));
+    expect(loss("authoritarian", true)).toBe(loss("authoritarian", false));
   });
 });

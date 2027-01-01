@@ -17,7 +17,7 @@ import { dissentCombatFactor } from "./dissent.js";
 import { modifierFactor } from "./modifiers.js";
 import { surpriseFactor } from "./intel.js";
 import { weatherAttackFactor } from "./weather.js";
-import { amphibiousFactor, shoreBombardment } from "./landing.js";
+import { amphibiousFactor, shoreBombardment, landingLoss } from "./landing.js";
 import { leaderFire, leaderProtection } from "./leaders.js";
 import { atWar, hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
@@ -409,7 +409,7 @@ export function resolveBattles(state: GameState, events: SimEvent[]) {
     for (const id of [...b.attackers, ...b.defenders]) {
       const u = state.units[id];
       if (u && u.strength <= 0.5) {
-        events.push({ type: "unitDestroyed", unitId: id, owner: u.owner, name: u.name, province: u.location });
+        events.push({ type: "unitDestroyed", unitId: id, owner: u.owner, name: u.name, province: u.location, ...landingLoss(state, u) });
         delete state.units[id];
       }
     }
@@ -425,7 +425,7 @@ export function resolveBattles(state: GameState, events: SimEvent[]) {
         u.progress = 0;
         u.retreatedAt = state.tick;
       } else {
-        events.push({ type: "unitDestroyed", unitId: id, owner: u.owner, name: u.name, province: u.location, encircled: true });
+        events.push({ type: "unitDestroyed", unitId: id, owner: u.owner, name: u.name, province: u.location, encircled: true, ...landingLoss(state, u) });
         loseOfficers(state, u, u.strength, true);
         delete state.units[id];
       }

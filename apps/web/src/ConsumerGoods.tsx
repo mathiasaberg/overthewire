@@ -7,6 +7,7 @@ export const DISSENT_DRIVERS: Record<string, string> = {
   food: "Food shortage",
   bombing: "Bombing",
   losses: "Lost divisions",
+  landings: "Failed landings",
   territory: "Lost territory",
   conquest: "Conquests and victories",
   decay: "Slow recovery (faster in peace)",

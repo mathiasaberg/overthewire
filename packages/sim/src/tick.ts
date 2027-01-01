@@ -14,7 +14,7 @@ import { runAIDiplomacy } from "./aidiplomacy.js";
 import { checkCapitulations } from "./capitulation.js";
 import { keepArmiesTogether, leaderOrgRecovery, maintainArmies, runAIArmies } from "./leaders.js";
 import { evictFleets, moveFleets } from "./naval.js";
-import { processLandings, wreckPort } from "./landing.js";
+import { processLandings, wreckPort, landingLoss } from "./landing.js";
 import { computeSeaControl } from "./seacontrol.js";
 import { runNavalAI } from "./navalai.js";
 import { runAmphibAI } from "./amphibai.js";
@@ -46,7 +46,7 @@ export type SimEvent =
   | { type: "battleStarted"; province: ProvinceId }
   | { type: "battleEnded"; province: ProvinceId; winner: "attackers" | "defenders" }
   | { type: "unitRetreated"; unitId: UnitId; from: ProvinceId; to: ProvinceId }
-  | { type: "unitDestroyed"; unitId: UnitId; owner: NationTag; name: string; province: ProvinceId; encircled?: boolean }
+  | { type: "unitDestroyed"; unitId: UnitId; owner: NationTag; name: string; province: ProvinceId; encircled?: boolean; landing?: boolean }
   | { type: "tradeSigned"; trade: Trade }
   | { type: "tradeEnded"; trade: Trade; reason: "cancelled" | "war" | "route" | "embargo" }
   | { type: "attackStalled"; unitId: UnitId; province: ProvinceId }
@@ -264,7 +264,7 @@ export function step(state: GameState): SimEvent[] {
       unit.org = Math.max(0, unit.org - ORG_DECAY_UNSUPPLIED * wear * holdFactor(state, id));
       unit.strength = Math.max(0, unit.strength - ATTRITION_UNSUPPLIED * wear);
       if (unit.strength <= 0.5) {
-        events.push({ type: "unitDestroyed", unitId: id, owner: unit.owner, name: unit.name, province: unit.location, encircled: true });
+        events.push({ type: "unitDestroyed", unitId: id, owner: unit.owner, name: unit.name, province: unit.location, encircled: true, ...landingLoss(state, unit) });
         loseOfficers(state, unit, 100, true);
         delete state.units[id];
       }

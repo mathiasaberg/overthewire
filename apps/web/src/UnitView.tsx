@@ -54,7 +54,7 @@ export const STAT_ROWS: { key: StatKey; label: string; help: string; format?: (v
   { key: "maxOrg", label: "Organisation", help: "How long the division holds together in battle" },
   { key: "morale", label: "Morale", help: "How fast organisation recovers", format: (v) => `×${r1(v)}` },
   { key: "speed", label: "Speed", help: "km/h on plains with full infrastructure" },
-  { key: "supplyUse", label: "Supply use", help: "Supplies per day at full strength (double in battle)" },
+  { key: "supplyUse", label: "Supply use", help: "Supplies per day at full strength (double in battle). Half of what does not reach the front is used up on the way" },
   { key: "oilUse", label: "Fuel use", help: "Fuel per day at full strength (double moving or in battle)" },
 ];
 

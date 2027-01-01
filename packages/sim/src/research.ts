@@ -14,6 +14,7 @@
  *   flygets tekniker tidigare efter hur stor del av IC:n som går dit (en sjömakt i krig: 0,7 år).
  */
 import { productionShares } from "./aiproduction.js";
+import { frontDistances } from "./production.js";
 import { policyFactor } from "./policy.js";
 import { modifierFactor } from "./modifiers.js";
 import type { AirMissionType, AirType, GameState, NationResearch, NationTag, Ship, ShipType, TechArea, Technology, UnitType, UnitTypeId } from "./state.js";
@@ -40,6 +41,8 @@ const BEHIND_FLOOR = 0.6;
 const MAX_RESEARCH_QUEUE = 20;
 /** AI: en andel av IC till flotta eller flyg flyttar områdets tekniker så här många år per hel andel. */
 const SITUATION_YEARS = 2;
+/** AI: en sjömakt med hela kriget på andra sidan havet tar landstigningstekniken så här många år tidigare. */
+const LANDING_YEARS = 2;
 /** AI:ns ordning mellan områden när åren är lika. */
 const AREA_ORDER: Record<TechArea, number> = {
   industry: 0,
@@ -866,9 +869,12 @@ function planAIResearch(state: GameState, tag: NationTag, r: NationResearch) {
     aircraft: shares.air * SITUATION_YEARS,
     air_doctrine: shares.air * SITUATION_YEARS,
   };
+  const capital = state.nations[tag]?.capital;
+  const overseasWar = !!capital && !!state.navalPowers?.includes(tag) && state.wars.some(([a, b]) => a === tag || b === tag) && !frontDistances(state, tag).has(capital);
   const score = (t: Technology) => {
     let v = t.year - ((r.bonus?.[t.area] ?? 0) > 0 ? 0.75 : 0) + AREA_ORDER[t.area] * 0.1 - (situation[t.area] ?? 0);
     if (t.model && t.effects.some((e) => ("units" in e && e.units !== "all" ? e.units : "ships" in e ? e.ships : "air" in e ? e.air : []).some((x) => owned.has(x)))) v -= 1.5;
+    if (overseasWar && t.effects.some((e) => "landing_craft" in e)) v -= LANDING_YEARS;
     return v;
   };
   const options = availableTechs(state, tag)
