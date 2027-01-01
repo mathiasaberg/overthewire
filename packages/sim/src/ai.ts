@@ -29,7 +29,7 @@ import { relationOf } from "./relations.js";
 import { departTick } from "./officers.js";
 import { statsOf } from "./research.js";
 import { distanceKm, findPath } from "./pathfinding.js";
-import { supplyAt } from "./supply.js";
+import { supplyAt, supplyAttackFactor } from "./supply.js";
 import { overseasArea } from "./overseas.js";
 import { orderRail, railCapacity, railUsed, railWaiting } from "./railway.js";
 import { seaOpUnits } from "./amphibai.js";
@@ -50,6 +50,12 @@ const READY_ORG = 0.6;
 const GIVE_UP_ORG = 0.25;
 /** AI anfaller bara från provinser med minst så här god försörjning. */
 const ATTACK_MIN_SUPPLY = 0.4;
+/**
+ * En utvilad armé anfaller också med tunn försörjning (den strider sämre, men att stå still för alltid
+ * är värre): Röda armén stod annars stilla 1944–46 med full organisation och 35 procents försörjning.
+ */
+const RESTED_ORG = 0.9;
+const RESTED_MIN_SUPPLY = 0.2;
 /** Tomma fiendeprovinser tas bara från provinser med minst så här god försörjning (förr 0,85, sedan 0,6:
  * då stannade framryckningen i ockuperat land och vid fel spårvidd). */
 const EMPTY_MIN_SUPPLY = 0.5;
@@ -200,6 +206,12 @@ function prepare(state: GameState): Shared {
   return { byController, unitsAt, unitsOf, fighting };
 }
 
+/** Räcker försörjningen för ett anfall? Utvilade divisioner nöjer sig med mindre. */
+function suppliedToAttack(state: GameState, u: Unit) {
+  const s = supplyAt(state, u);
+  return s >= ATTACK_MIN_SUPPLY || (s >= RESTED_MIN_SUPPLY && orgRatio(state, u) >= RESTED_ORG);
+}
+
 function orgRatio(state: GameState, u: Unit) {
   return u.org / (state.unitTypes[u.type] ? statsOf(state, u).maxOrg : 1);
 }
@@ -268,7 +280,7 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     if (
       (target && enemyUnitsAt(target).length > 0 && orgRatio(state, u) < GIVE_UP_ORG) ||
       // (utom inringade: för dem är anfallet vägen ut)
-      (intoHostile && supplyAt(state, u) < PULL_BACK_SUPPLY && (state.supply?.[tag]?.[u.location] ?? 0) > 0)
+      (intoHostile && supplyAt(state, u) < RESTED_MIN_SUPPLY * 0.75 && (state.supply?.[tag]?.[u.location] ?? 0) > 0)
     ) {
       u.path = [];
       u.progress = 0;
@@ -507,9 +519,9 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
         return c === tag || (!!c && isAllyFront.has(n));
       })
       .flatMap((n) => unitsAt.get(n) ?? [])
-      .filter((u) => u.owner === tag && idle.has(u.id) && orgRatio(state, u) >= READY_ORG && supplyAt(state, u) >= ATTACK_MIN_SUPPLY)
+      .filter((u) => u.owner === tag && idle.has(u.id) && orgRatio(state, u) >= READY_ORG && suppliedToAttack(state, u))
       .sort((a, b) => power(state, b, "attack") - power(state, a, "attack") || a.id.localeCompare(b.id));
-    const atkOf = (u: Unit) => power(state, u, "attack") * (crossesRiver(state, u.location, target) ? RIVER_ATTACK_FACTOR : 1);
+    const atkOf = (u: Unit) => power(state, u, "attack") * supplyAttackFactor(state, u) * (crossesRiver(state, u.location, target) ? RIVER_ATTACK_FACTOR : 1);
     if (candidates.length === 0) continue;
 
     if (def === 0) {
@@ -518,7 +530,7 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
         .sort((a, b) => statsOf(state, b).speed - statsOf(state, a).speed || a.id.localeCompare(b.id))
         .find((u) => {
           // Rusa inte längre in om försörjningen redan är tunn.
-          if (supplyAt(state, u) < EMPTY_MIN_SUPPLY) return false;
+          if (supplyAt(state, u) < EMPTY_MIN_SUPPLY && !(orgRatio(state, u) >= RESTED_ORG && suppliedToAttack(state, u))) return false;
           const others = (unitsAt.get(u.location) ?? []).filter((o) => o.owner === tag && o.id !== u.id);
           return others.length > 0 || threatBesides(u.location, target) === 0;
         });
@@ -593,7 +605,9 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
       .filter((n) => ownFrontSet.has(n))
       .sort((a, b) => (staged.get(b) ?? 0) - (staged.get(a) ?? 0) || a.localeCompare(b))[0];
     if (!stage) continue;
-    const need = def * ATTACK_RATIO * STAGING_MARGIN - (staged.get(stage) ?? 0);
+    // Med tunn försörjning krävs en större samling.
+    const thin = Math.min(1, 0.1 + 0.9 * (mySupply[stage] ?? 1)) / (0.5 + 0.5 * (mySupply[stage] ?? 1));
+    const need = (def * ATTACK_RATIO * STAGING_MARGIN) / thin - (staged.get(stage) ?? 0);
     if (need > 0) offense.set(stage, Math.max(offense.get(stage) ?? 0, need));
   }
 

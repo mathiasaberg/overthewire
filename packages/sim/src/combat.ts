@@ -22,7 +22,7 @@ import { leaderFire, leaderProtection } from "./leaders.js";
 import { atWar, hasAccess } from "./diplomacy.js";
 import { allied } from "./factions.js";
 import { nextRandom } from "./rng.js";
-import { supplyCombatFactor } from "./supply.js";
+import { supplyAttackFactor, supplyCombatFactor } from "./supply.js";
 import { coordinationBonus, loseOfficers, officerCoverage, trainingInfo } from "./officers.js";
 import { statsOf, techMods } from "./research.js";
 import { slider } from "./policy.js";
@@ -244,6 +244,8 @@ export interface SideReport {
   weather: number;
   /** Överraskning av kryptoövertag (1 = ingen; intel.ts), ingår i fire. */
   surprise: number;
+  /** Anfallarens försörjning (snitt av supplyAttackFactor); 1 för försvararen. */
+  supply: number;
 }
 
 export interface BattleReport {
@@ -290,7 +292,7 @@ export function battleReport(state: GameState, b: Battle): BattleReport {
       const t = statsOf(state, u);
       return {
         id: u.id,
-        fire: fireAt(state, u, targetSoftness) * riverFactor * leaderFire(state, u, attacking, province.terrain, province) * dissentCombatFactor(state, u.owner),
+        fire: fireAt(state, u, targetSoftness) * riverFactor * (attacking ? supplyAttackFactor(state, u) : 1) * leaderFire(state, u, attacking, province.terrain, province) * dissentCombatFactor(state, u.owner),
         protection: (attacking ? t.toughness : t.defense * entrenchFactor(u) * fortFactor(province.fort)) * leaderProtection(state, u, attacking, province),
         damage: 0,
         crossesRiver: river,
@@ -308,7 +310,8 @@ export function battleReport(state: GameState, b: Battle): BattleReport {
     const foe = (attacking ? defenders : attackers)[0]?.owner;
     const surprise = surpriseFactor(state, units[0]?.owner, foe);
     const fire = (rawFire * mods.stacking * (mods.combinedArms ? 1 + coordinationBonus(state, units[0]?.owner, COMBINED_ARMS_BONUS) : 1) + bombard + air) * weather * surprise;
-    return { units: list, softness: attacking ? softA : softD, rawFire, fire, bombard, air, weather, surprise, ...mods };
+    const supply = attacking && units.length ? units.reduce((s, u) => s + supplyAttackFactor(state, u), 0) / units.length : 1;
+    return { units: list, softness: attacking ? softA : softD, supply, rawFire, fire, bombard, air, weather, surprise, ...mods };
   };
   const A = side(attackers, softD, true);
   const D = side(defenders, softA, false);

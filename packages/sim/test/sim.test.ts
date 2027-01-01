@@ -1,3 +1,4 @@
+import { supplyAttackFactor, supplyCombatFactor } from "../src/supply.js";
 import { OVERLOAD_FLOOR, overseasArea, overseasFactor, PORT_DIVISIONS } from "../src/overseas.js";
 import { BASE_LANDING_CRAFT, landingCraft, PORT_WRECK_DAYS } from "../src/landing.js";
 import { captureIfHostile } from "../src/tick.js";
@@ -4600,5 +4601,21 @@ describe("inringning", () => {
     run(s, 24 * 5);
     expect(s.provinces.b!.controller).toBe("GER");
     expect(Object.values(s.units).filter((u) => u.owner === "GER").length).toBe(5);
+  });
+});
+
+describe("anfall med dålig försörjning", () => {
+  it("försvagar anfallaren mer än försvararen, utom den som nyss skars av", () => {
+    const s = makeState();
+    const u = addUnit(s, "g1", "GER", "b");
+    s.supply = { GER: { b: 1 } };
+    expect(supplyAttackFactor(s, u)).toBe(1);
+    s.supply = { GER: { b: 0.4 } };
+    expect(supplyAttackFactor(s, u) * supplyCombatFactor(s, u)).toBeCloseTo(0.46);
+    s.supply = { GER: { b: 0 } };
+    u.cutSince = s.tick;
+    expect(supplyAttackFactor(s, u)).toBe(1);
+    s.tick += 24 * 10;
+    expect(supplyAttackFactor(s, u)).toBeCloseTo(0.2);
   });
 });

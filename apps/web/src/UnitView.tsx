@@ -329,6 +329,9 @@ export function BattleView({
           {(s.surprise ?? 1) > 1.001 && (
             <span title="Codebreaking advantage over the enemy: we read their signals">surprise +{Math.round(((s.surprise ?? 1) - 1) * 100)}%</span>
           )}
+          {attacking && s.supply < 0.995 && (
+            <span title="An attack needs ammunition and fuel at the front: poor supply weakens the attacker more than the defender">attack supply ×{s.supply.toFixed(2)}</span>
+          )}
           {attacking && (s.weather ?? 1) < 0.999 && (
             <span className="lossy" title="Weather and ground weaken the attack (rain, storm, snow, mud)">
               {(() => {

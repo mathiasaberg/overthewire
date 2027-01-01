@@ -293,6 +293,20 @@ export const OIL_SUPPLY_FLOOR = 0.4;
 /** Försörjning (andel) som når fram när nationens lager är helt tomt. */
 export const STOCKOUT_FLOOR = 0.25;
 
+const CARRIED_AMMO_HOURS = 120;
+/**
+ * Ytterligare faktor för den som anfaller: ett anfall kräver ammunition och bränsle framme, ett
+ * försvar klarar sig längre på det som finns. Med supplyCombatFactor blir anfallet 0,1 + 0,9 ×
+ * försörjningen (36 % försörjning ger drygt 40 % av anfallskraften). Landstigningar har sin egen faktor.
+ */
+export function supplyAttackFactor(state: GameState, unit: Unit): number {
+  if (unit.landing) return 1;
+  const s = supplyAt(state, unit);
+  // Nyss avskurna har sin medförda ammunition kvar (utbrytning).
+  if (s <= 0 && state.tick - (unit.cutSince ?? state.tick) < CARRIED_AMMO_HOURS) return 1;
+  return (0.1 + 0.9 * s) / (0.5 + 0.5 * s);
+}
+
 /** Stridskraftsfaktor av försörjning: full försörjning 1, ingen försörjning 0,5. */
 export function supplyCombatFactor(state: GameState, unit: Unit): number {
   return 0.5 + 0.5 * supplyAt(state, unit);
