@@ -701,13 +701,14 @@ export function frontDistances(state: GameState, tag: NationTag): Map<ProvinceId
  */
 export function raiseLocation(state: GameState, tag: NationTag): ProvinceId | null {
   const supply = state.supply?.[tag] ?? {};
+  const enough = deploySupply(state, tag);
   const raised = state.economy?.[tag]?.raised ?? {};
   const front = (p: Province) => p.neighbors.some((n) => state.provinces[n] && isHostile(state, tag, state.provinces[n]!));
   let best: ProvinceId | null = null, bv = -1;
   for (const id of Object.keys(state.provinces).sort()) {
     const p = state.provinces[id]!;
     if (p.owner !== tag || p.controller !== tag || (p.core !== undefined && p.core !== tag) || p.colonial) continue;
-    if ((supply[id] ?? 0) < 0.85 || front(p)) continue;
+    if ((supply[id] ?? 0) < enough || front(p)) continue;
     const v = (p.population ?? 1) / (1 + (raised[id] ?? 0));
     if (v > bv) {
       bv = v;
@@ -737,6 +738,17 @@ export function setRallyPoint(state: GameState, tag: NationTag, province: Provin
 }
 
 /**
+ * Försörjningen som krävs där ett förband sätts upp: god, eller den bästa landet har. Har
+ * huvudstaden fallit når ingen provins över 60 %, och då sattes förr inga förband upp alls: femton
+ * färdiga divisioner låg kvar i kön och Sovjets hela industri stod stilla i två och ett halvt år.
+ */
+function deploySupply(state: GameState, tag: NationTag): number {
+  let best = 0;
+  for (const [id, s] of Object.entries(state.supply?.[tag] ?? {})) if (s > best && state.provinces[id]?.owner === tag && state.provinces[id]!.controller === tag) best = s;
+  return best > 0 ? Math.min(0.85, best * 0.95) : 0.85;
+}
+
+/**
  * Huvudstaden om den är egen, försörjd och når en front över land (eller om det inte finns
  * någon front). Annars den egna, väl försörjda provins som ligger närmast en front – så att t.ex.
  * Japan sätter in nya divisioner i Korea i stället för på öarna. Sista utväg: närmaste egna,
@@ -744,7 +756,8 @@ export function setRallyPoint(state: GameState, tag: NationTag, province: Provin
  */
 export function deployLocation(state: GameState, tag: NationTag): ProvinceId | null {
   const supply = state.supply?.[tag] ?? {};
-  const ok = (p: Province) => p.controller === tag && p.owner === tag && (supply[p.id] ?? 0) >= 0.85;
+  const enough = deploySupply(state, tag);
+  const ok = (p: Province) => p.controller === tag && p.owner === tag && (supply[p.id] ?? 0) >= enough;
   const capital = state.nations[tag]?.capital;
   const toFront = frontDistances(state, tag);
   if (toFront.size > 0 && !(capital && state.provinces[capital] && ok(state.provinces[capital]!) && toFront.has(capital))) {

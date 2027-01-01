@@ -4671,3 +4671,14 @@ describe("säcken", () => {
     expect(left).toBeLessThan(5);
   });
 });
+
+describe("uppsättning utan huvudstad", () => {
+  it("nya divisioner sätts upp också när försörjningen är begränsad", () => {
+    const s = makeState();
+    s.supply = { GER: { a: 0, b: 0.6, c: 0.6 } };
+    s.nations.GER!.capital = "a";
+    s.provinces.a!.controller = "POL";
+    expect(deployLocation(s, "GER")).not.toBeNull();
+    expect(raiseLocation(s, "GER")).not.toBeNull();
+  });
+});
