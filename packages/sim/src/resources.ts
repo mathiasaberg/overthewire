@@ -62,7 +62,7 @@ export const SYNTH_COAL_PER_OIL = 3;
 /** Oljedepåerna rymmer minst så här mycket per IC. */
 export const OIL_CAP_PER_IC = 25;
 /** Syntetbränsle tillverkas när oljelagret räcker kortare än så här många dagar. */
-const SYNTH_OIL_TARGET_DAYS = 60;
+const SYNTH_OIL_TARGET_DAYS = 90;
 /** ...och bara av kol utöver så här många dagars förbrukning. */
 const SYNTH_COAL_RESERVE_DAYS = 30;
 

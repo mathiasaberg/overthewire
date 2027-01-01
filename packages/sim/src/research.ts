@@ -43,6 +43,9 @@ const MAX_RESEARCH_QUEUE = 20;
 const SITUATION_YEARS = 2;
 /** AI: en sjömakt med hela kriget på andra sidan havet tar landstigningstekniken så här många år tidigare. */
 const LANDING_YEARS = 3;
+/** AI: den som förbrukar mer olja än den utvinner och har mindre än OIL_SHORT_DAYS i lager forskar fram syntetbränsle och raffinering så här många år tidigare. */
+const OIL_YEARS = 3;
+const OIL_SHORT_DAYS = 540;
 /** AI:ns ordning mellan områden när åren är lika. */
 const AREA_ORDER: Record<TechArea, number> = {
   industry: 0,
@@ -871,10 +874,13 @@ function planAIResearch(state: GameState, tag: NationTag, r: NationResearch) {
   };
   const capital = state.nations[tag]?.capital;
   const overseasWar = !!capital && !!state.navalPowers?.includes(tag) && state.wars.some(([a, b]) => a === tag || b === tag) && !frontDistances(state, tag).has(capital);
+  const e0 = state.economy?.[tag];
+  const oilShort = (e0?.oilNeed ?? 0) > Math.max(1, e0?.resProduced?.oil ?? 0) && (e0?.stock?.oil ?? 0) < e0!.oilNeed! * OIL_SHORT_DAYS;
   const score = (t: Technology) => {
     let v = t.year - ((r.bonus?.[t.area] ?? 0) > 0 ? 0.75 : 0) + AREA_ORDER[t.area] * 0.1 - (situation[t.area] ?? 0);
     if (t.model && t.effects.some((e) => ("units" in e && e.units !== "all" ? e.units : "ships" in e ? e.ships : "air" in e ? e.air : []).some((x) => owned.has(x)))) v -= 1.5;
     if (overseasWar && t.effects.some((e) => "landing_craft" in e)) v -= LANDING_YEARS;
+    if (oilShort && t.effects.some((e) => "synthetic_oil" in e || "refining" in e)) v -= OIL_YEARS;
     return v;
   };
   const options = availableTechs(state, tag)
