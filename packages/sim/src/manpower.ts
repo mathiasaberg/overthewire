@@ -13,6 +13,7 @@
  *   Påfyllning kostar typens arbetskraft per förlorad styrkeprocent.
  * - Är poolen tom fylls inget på och inget nytt kan beställas.
  */
+import { occupationInfo } from "./occupation.js";
 import { techFactor } from "./research.js";
 import type { GameState, MobilizationLaw, NationTag, UnitTypeId } from "./state.js";
 
@@ -56,17 +57,21 @@ export function manpowerCost(state: GameState, type: UnitTypeId): number {
 /** Rekryter per dag (tusental) för alla nationer, med nuvarande mobilisering. */
 export function manpowerGrowthAll(state: GameState): Map<NationTag, number> {
   const base = new Map<NationTag, number>();
+  // Främmande befolkning under nationens styre: tvångsarbetare frigör egna män (occupation.ts).
+  const alien = new Map<NationTag, number>();
   for (const id of Object.keys(state.provinces).sort()) {
     const p = state.provinces[id]!;
-    if (!p.population || p.owner !== p.controller) continue;
+    if (!p.population) continue;
+    if (!p.colonial && (p.owner !== p.controller || (p.core !== undefined && p.core !== p.owner))) alien.set(p.controller, (alien.get(p.controller) ?? 0) + p.population);
+    if (p.owner !== p.controller) continue;
     // Annekterat land med ett annat folk ger frivilliga som en koloni: 276 miljoner kineser ryckte
     // annars in i den japanska armén.
     const foreign = p.core !== undefined && p.core !== p.owner;
-    const pop = p.population * (p.colonial || foreign ? COLONIAL_SHARE : 1);
+    const pop = p.population * (foreign ? COLONIAL_SHARE * occupationInfo(state, p.owner).volunteers : p.colonial ? COLONIAL_SHARE : 1);
     base.set(p.owner, (base.get(p.owner) ?? 0) + pop);
   }
   const out = new Map<NationTag, number>();
-  for (const [tag, pop] of base) out.set(tag, ((pop * MOBILIZATION[lawOf(state, tag)].rate) / 365) * techFactor(state, tag, "manpower"));
+  for (const [tag, pop] of base) out.set(tag, (1 + occupationInfo(state, tag).labour * Math.min(1, (alien.get(tag) ?? 0) / Math.max(1, pop))) * ((pop * MOBILIZATION[lawOf(state, tag)].rate) / 365) * techFactor(state, tag, "manpower"));
   return out;
 }
 

@@ -22,9 +22,10 @@
  * Kostnader är i "IC-dagar": en division som kostar 450 tar 450 IC under en dag, eller
  * 15 IC per dag i 30 dagar.
  */
+import { aiOccupation, industryShare } from "./occupation.js";
 import { noteProduced } from "./tally.js";
 import { trainingOf } from "./combat.js";
-import { DEPOT_PART, depotAllowance } from "./depots.js";
+import { DEPOT_PART, depotAllowance, majorWar } from "./depots.js";
 import { officerCoverage, aiTraining, runOfficers, trainingInfo } from "./officers.js";
 import { runSerial, SERIAL_CLASSES, serialClassOf, serialCostFactor, type SerialClass } from "./serial.js";
 import { planAIProduction } from "./aiproduction.js";
@@ -58,21 +59,6 @@ import type {
   UnitTypeId, BuildingKind } from "./state.js";
 import type { SimEvent } from "./tick.js";
 
-/** Andel av en ockuperad provins IC som ockupanten får. */
-export const OCCUPIED_IC_SHARE = 0.3;
-/**
- * Andel av IC i en provins som nationen äger men som är någon annans kärnland (erövrad och
- * annekterad, t.ex. Polen och Frankrike efter kapitulationen). Förr gav sådan mark full IC, och
- * Tysklands industri växte med 60 % till 1941; historiskt växte BNP med 14 % 1939–44
- * (plan/design-krigsekonomi.md).
- */
-export const ANNEXED_IC_SHARE = 0.5;
-
-/** Andel av provinsens IC som kontrollanten får (egen mark, annekterad mark, ockuperad mark). */
-function controlShare(p: { owner: NationTag; controller: NationTag; core?: NationTag }): number {
-  if (p.owner !== p.controller) return OCCUPIED_IC_SHARE;
-  return p.core !== undefined && p.core !== p.owner ? ANNEXED_IC_SHARE : 1;
-}
 /** Standardmål för förnödenhetslagret, i dagars förbrukning. */
 export const DEFAULT_SUPPLY_DAYS = 30;
 /** Valbara lagermål (dagar). */
@@ -166,7 +152,7 @@ export function industryOf(state: GameState, tag: NationTag): { total: number; o
   let owned = 0, occupied = 0;
   for (const p of Object.values(state.provinces)) {
     if (p.controller !== tag) continue;
-    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0)) * provinceOutputFactor(p) * controlShare(p);
+    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0)) * provinceOutputFactor(p) * industryShare(state, p);
     if (p.owner === tag) owned += ic;
     else occupied += ic;
   }
@@ -179,7 +165,7 @@ export function industryAll(state: GameState): Map<NationTag, number> {
   const occupied = new Map<NationTag, number>();
   for (const id of Object.keys(state.provinces).sort()) {
     const p = state.provinces[id]!;
-    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0)) * provinceOutputFactor(p) * controlShare(p);
+    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0)) * provinceOutputFactor(p) * industryShare(state, p);
     if (p.owner === p.controller) owned.set(p.controller, (owned.get(p.controller) ?? 0) + ic);
     else occupied.set(p.controller, (occupied.get(p.controller) ?? 0) + ic);
   }
@@ -480,7 +466,10 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
 
     // 1. Truppernas förbrukning (det som når fram) och påfyllningens behov.
     runOfficers(state, tag, econ, unitsOf.get(tag) ?? []);
-    if (!state.humanNations.includes(tag)) aiTraining(state, tag, econ);
+    if (!state.humanNations.includes(tag)) {
+      aiTraining(state, tag, econ);
+      aiOccupation(state, tag, majorWar(state, tag));
+    }
     let use = 0, need = 0, needMp = 0, needFoot = 0;
     const reinforceFactor = techFactor(state, tag, "reinforce");
     // Serieproduktionen: påfyllningen räknas till sitt slag (serial.ts).

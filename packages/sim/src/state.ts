@@ -794,6 +794,8 @@ export type MobilizationLaw = "volunteer" | "limited" | "extensive" | "total";
 
 export type TrainingLevel = "rushed" | "short" | "full" | "thorough";
 
+export type OccupationPolicy = "cooperation" | "administration" | "exploitation";
+
 export interface NationEconomy {
   queue: ProductionItem[];
   /** Arbetskraftspool i tusental man. */
@@ -850,6 +852,9 @@ export interface NationEconomy {
   depots?: number;
   /** Utbildningstiden för nya soldater, ersättare, flygare och officerare. */
   trainingLevel?: TrainingLevel;
+  /** Hur ockuperat och annekterat land styrs, och när det senast ändrades (occupation.ts). */
+  occupation?: OccupationPolicy;
+  occupationSince?: number;
   /** Staberna är överraskade till denna tick. */
   surprisedUntil?: number;
   /** Serieproduktion: vana 0–1 per slag (infantry, vehicles, aircraft, ships; serial.ts). */

@@ -1,5 +1,12 @@
 import {
   activeModifiers,
+  industryOf,
+  isAnnexed,
+  OCCUPATION_MIN_DAYS,
+  OCCUPATION_ORDER,
+  OCCUPATION_POLICIES,
+  occupationBlocker,
+  occupationOf,
   EVAC_MIN,
   evacuationReadiness,
   dateAt,
@@ -123,6 +130,36 @@ export function PoliticsPanel({ state, you, onOrder, onClose }: { state: GameSta
             );
           })}
         </div>
+        {(() => {
+          const lands = Object.values(state.provinces).filter((p) => p.controller === you && (p.owner !== you || isAnnexed(p)));
+          const now = occupationOf(state, you);
+          const avg = lands.length ? lands.reduce((s, p) => s + (p.resistance ?? 0), 0) / lands.length : 0;
+          const info = OCCUPATION_POLICIES[now];
+          const per = (x: number) => `${Math.round(x * 100)}%`;
+          return (
+            <>
+              <h3>Occupied territory</h3>
+              <div className="lawpick three" role="radiogroup" aria-label="Occupation policy">
+                {OCCUPATION_ORDER.map((o) => {
+                  const block = o === now ? null : occupationBlocker(state, you, o);
+                  const i = OCCUPATION_POLICIES[o];
+                  return (
+                    <button key={o} role="radio" aria-checked={o === now} className={o === now ? "on" : ""} disabled={!!block} title={block ?? `${i.text}. Industry: ${per(i.occupied)} in occupied and ${per(i.annexed)} in annexed land`} onClick={() => o !== now && onOrder({ type: "setOccupation", policy: o })}>
+                      {i.name}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="prodnote">
+                {info.text}. We use {per(info.occupied)} of the industry in occupied and {per(info.annexed)} in annexed land.{" "}
+                {lands.length > 0
+                  ? `We hold ${lands.length} foreign provinces; resistance averages ${Math.round(avg)}%, and a division in a province keeps it down. Occupied land gives ${Math.round(industryOf(state, you).occupied)} IC.`
+                  : "We hold no foreign land at the moment."}{" "}
+                The policy can be changed every {OCCUPATION_MIN_DAYS} days.
+              </p>
+            </>
+          );
+        })()}
         <h3>Effects of the present policy</h3>
         <dl className="sidestats policyeffects">
           {effects.map(([k, v]) => (

@@ -1,3 +1,4 @@
+import { industryShare, setOccupation } from "../src/occupation.js";
 import { REINFORCE_COST_PER_POINT } from "../src/production.js";
 import { dailyDissent, noteDissentEvents } from "../src/dissent.js";
 import { forceTally, forceTotals, initForceTally, noteProduced } from "../src/tally.js";
@@ -4710,5 +4711,35 @@ describe("huvudstaden flyttar", () => {
 describe("ersättarna", () => {
   it("pansar kostar mer industri per förlust än infanteri", () => {
     expect(REINFORCE_COST_PER_POINT.vehicles).toBeGreaterThan(1.5 * REINFORCE_COST_PER_POINT.infantry);
+  });
+});
+
+describe("ockupationspolitiken", () => {
+  function occupied(policy?: "cooperation" | "exploitation") {
+    const s = makeState();
+    s.humanNations = ["GER", "POL"];
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    s.provinces.x!.controller = "GER";
+    s.nations.POL!.capital = "y";
+    economyOf(s, "GER");
+    if (policy) expect(setOccupation(s, "GER", policy)).toBeNull();
+    return s;
+  }
+  it("utsugning ger mer industri och mer motstånd, samarbete tvärtom", () => {
+    const a = occupied("cooperation"), b = occupied(), c = occupied("exploitation");
+    expect(industryShare(a, a.provinces.x!)).toBeLessThan(industryShare(b, b.provinces.x!));
+    expect(industryShare(c, c.provinces.x!)).toBeGreaterThan(industryShare(b, b.provinces.x!));
+    for (const s of [a, b, c]) run(s, 24 * 20);
+    expect(a.provinces.x!.resistance ?? 0).toBeLessThan(b.provinces.x!.resistance!);
+    expect(c.provinces.x!.resistance!).toBeGreaterThan(b.provinces.x!.resistance!);
+  });
+  it("en demokrati kan inte suga ut, och politiken ligger fast en tid", () => {
+    const s = occupied("cooperation");
+    expect(applyOrder(s, "GER", { type: "setOccupation", policy: "exploitation" }).ok).toBe(false);
+    s.tick += 24 * 91;
+    expect(applyOrder(s, "GER", { type: "setOccupation", policy: "exploitation" }).ok).toBe(true);
+    s.nations.POL!.government = "democracy";
+    economyOf(s, "POL");
+    expect(setOccupation(s, "POL", "exploitation")).toMatch(/democracy/);
   });
 });

@@ -33,6 +33,8 @@ import { promoteLeader, relieveLeader, resolveCrisis } from "./command.js";
 import { createAirCommand, disbandAirCommand, renameAirCommand, setAirCommander, setWingCommand } from "./aircommands.js";
 import { cancelProduction, economyOf, prioritizeProduction, queueBrigade, queueBuilding, queueProduction, setSupplyTarget } from "./production.js";
 import { setMobilization } from "./manpower.js";
+import { setOccupation } from "./occupation.js";
+import type { OccupationPolicy } from "./state.js";
 import { departTick, setTrainingLevel } from "./officers.js";
 import type { TrainingLevel } from "./state.js";
 import { cancelTrade, proposeTrade, TRADE_PRICE } from "./trade.js";
@@ -59,6 +61,7 @@ export type Order =
   | { type: "setMobilization"; law: MobilizationLaw }
   | { type: "setSupplyTarget"; days: number }
   | { type: "setTraining"; level: TrainingLevel }
+  | { type: "setOccupation"; policy: OccupationPolicy }
   | { type: "setConsumerGoods"; share: number }
   | { type: "setPolicy"; slider: PolicySlider; dir: number }
   | { type: "setFleetAdmiral"; fleetId: string; leaderId: string | null }
@@ -317,6 +320,10 @@ export function applyOrder(state: GameState, issuer: NationTag, order: Order): O
           : proposeTrade(state, issuer, order.partner, order.resource, order.amount, order.buy, events, barterOf(order))
         : cancelTrade(state, issuer, order.tradeId, events);
     return err ? { ok: false, reason: err } : { ok: true, events };
+  }
+  if (order.type === "setOccupation") {
+    const err = setOccupation(state, issuer, order.policy);
+    return err ? { ok: false, reason: err } : { ok: true };
   }
   if (order.type === "setTraining") {
     const err = setTrainingLevel(state, issuer, order.level);

@@ -43,6 +43,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       z.object({ type: z.literal("cancelProduction"), itemId: z.string().max(60) }),
       z.object({ type: z.literal("prioritizeProduction"), itemId: z.string().max(60) }),
       z.object({ type: z.literal("setMobilization"), law: z.enum(["volunteer", "limited", "extensive", "total"]) }),
+      z.object({ type: z.literal("setOccupation"), policy: z.enum(["cooperation", "administration", "exploitation"]) }),
       z.object({ type: z.literal("setTraining"), level: z.enum(["rushed", "short", "full", "thorough"]) }),
       z.object({ type: z.literal("setSupplyTarget"), days: z.number().int().min(0).max(365) }),
       z.object({ type: z.literal("setConsumerGoods"), share: z.number().min(0).max(0.5) }),

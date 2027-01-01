@@ -1038,3 +1038,4 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 @media (min-width: 1100px) {
   .game.bigpanels .armiespanel .branchcols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 }
+.lawpick.three { grid-template-columns: repeat(3, 1fr); }

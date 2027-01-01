@@ -13,6 +13,7 @@
  *   står där en vecka. Partisaner (`resistance` 0–100) växer i ockuperat land och sänker
  *   ockupantens utbyte; garnisoner håller dem nere.
  */
+import { isAnnexed, occupationInfo } from "./occupation.js";
 import { modifierSum } from "./modifiers.js";
 import { isDemocracy, policyConsumerDemand, policyLossFactor, policyResistance } from "./policy.js";
 import { provinceValue } from "./peace.js";
@@ -196,14 +197,14 @@ export function dissentCapitulation(state: GameState, tag: NationTag): number {
 export function provinceOutputFactor(p: Province): number {
   let f = 1;
   if (p.unrest) f *= UNREST_OUTPUT;
-  if (p.resistance && p.controller !== p.owner) f *= 1 - p.resistance / 200;
+  if (p.resistance) f *= 1 - p.resistance / 200;
   return f;
 }
 /** Försörjning i provinsen för kontrollanten. */
 export function provinceSupplyFactor(p: Province): number {
   let f = 1;
   if (p.unrest) f *= UNREST_SUPPLY;
-  if (p.resistance && p.controller !== p.owner) f *= 1 - p.resistance / 300;
+  if (p.resistance) f *= 1 - p.resistance / 300;
   return f;
 }
 
@@ -324,7 +325,14 @@ export function dailyDissent(state: GameState, events: SimEvent[]) {
   for (const id of Object.keys(state.provinces).sort()) {
     const p = state.provinces[id]!;
     if (p.controller === p.owner) {
-      if (p.resistance) delete p.resistance;
+      // Annekterat land gör motstånd bara när det sugs ut, och lugnar sig annars.
+      if (p.resistance || isAnnexed(p)) {
+        let g = isAnnexed(p) ? occupationInfo(state, p.owner).annexedResistance || -0.1 : -100;
+        if (garrison.get(id)?.has(p.owner)) g -= RESISTANCE_GARRISON;
+        const r = Math.min(100, Math.max(0, (p.resistance ?? 0) + g));
+        if (r > 0) p.resistance = Math.round(r * 100) / 100;
+        else delete p.resistance;
+      }
       const d = dissentOf(state, p.owner);
       const guarded = garrison.get(id)?.has(p.owner) ?? false;
       if (p.unrest) {
@@ -356,6 +364,7 @@ export function dailyDissent(state: GameState, events: SimEvent[]) {
       if (state.nations[core] && !state.capitulated.includes(core)) g += RESISTANCE_NATION_ALIVE;
       if (governmentOf(state, p.controller) === "democracy") g += RESISTANCE_DEMOCRACY;
       g += policyResistance(state, p.controller);
+      g *= occupationInfo(state, p.controller).resistance;
       if (p.colonial || !(p.population ?? 0)) g /= 3;
       if (garrison.get(id)?.has(p.controller)) g -= RESISTANCE_GARRISON;
       const r = Math.min(100, Math.max(0, (p.resistance ?? 0) + g));

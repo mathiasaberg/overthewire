@@ -25,7 +25,8 @@ import { brigadeModelLabel, unitModelLabel, modelOf, nationModel, canCommand, da
   fleetCapacity,
   atWar,
   condition,
-  OCCUPIED_IC_SHARE,
+  industryShare,
+  isAnnexed,
   RESOURCE_NAMES,
   RESOURCES,
   statsOf,
@@ -735,10 +736,10 @@ export function ProvincePanel({
               </dd>
             </div>
           )}
-          <div title={occupied ? `The occupier gets ${pct(OCCUPIED_IC_SHARE)} of it` : "Industrial capacity"}>
+          <div title={occupied || isAnnexed(p) ? `${state.nations[p.controller]?.name ?? "The occupier"} gets ${pct(industryShare(state, p))} of it (occupation policy, see Politics)` : "Industrial capacity"}>
             <dt>Industry</dt>
             <dd>
-              {r1(ic)} IC{occupied && <span className="dim"> ({r1(ic * OCCUPIED_IC_SHARE)} used)</span>}
+              {r1(ic)} IC{(occupied || isAnnexed(p)) && <span className="dim"> ({r1(ic * industryShare(state, p))} used)</span>}
             </dd>
           </div>
           <div title={`Fortifications 0–${MAX_FORT}: each level gives defenders +${Math.round(FORT_DEFENSE * 100)}% protection and costs attackers more losses`}>
@@ -769,7 +770,7 @@ export function ProvincePanel({
               <dd className="lossy">station a division here</dd>
             </div>
           )}
-          {(p.resistance ?? 0) >= 1 && p.controller !== p.owner && (
+          {(p.resistance ?? 0) >= 1 && (
             <div title="Partisans in occupied land: lower the occupier's industry, resources and supply here. A garrison division wears them down; it grows faster while the old nation still fights.">
               <dt>Resistance</dt>
               <dd className={(p.resistance ?? 0) >= 40 ? "lossy" : ""}>{Math.round(p.resistance ?? 0)}%</dd>
