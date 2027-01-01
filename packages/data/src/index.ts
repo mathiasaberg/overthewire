@@ -25,6 +25,7 @@ import {
   type GameState,
   type Province,
   type Unit,
+  initForceTally,
   initPublicBuildings,
   officerNeed,
   pilotTraining,
@@ -701,6 +702,7 @@ export function createInitialState({
   }
   // Byggen som var kända av alla vid start (underrättelser om byggen, intel.ts).
   initPublicBuildings(state);
+  initForceTally(state);
   // Relationer, aggressivitet och diplomatiska poäng (bara när scenariot har fraktioner och neutralitet).
   if (state.neutrality) {
     initRelations(state);

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { airTypeOf, shipTypeOf, statsOf, type GameState, type NationTag, type UnitId } from "@otw/sim";
+import { airTypeOf, allied, forceTally, forceTotals, shipTypeOf, statsOf, type GameState, type NationTag, type UnitId } from "@otw/sim";
 
 /*
  * Sammanställningar i fönstret Forces: alla divisioner, alla flygflottiljer och alla flottor, med
@@ -177,6 +177,98 @@ export function FleetTable({ state, you }: { state: GameState; you: NationTag })
           { key: "org", label: "Org", value: (f) => pct(avg(f, (s) => (s.org / (shipTypeOf(state, s)?.maxOrg ?? 30)) * 100)) },
         ]}
       />
+    </>
+  );
+}
+
+const CLASS_NAMES = { land: "Divisions", air: "Air wings", naval: "Ships" } as const;
+const MAJORS: NationTag[] = ["GER", "ITA", "JAP", "ENG", "FRA", "USA", "SOV", "CHI"];
+
+/**
+ * Producerade, kvarvarande och förlorade förband. Egna och allierades nationer går att välja, och alla
+ * när krigsdimman är av (utvecklarläget).
+ */
+export function TallyTable({ state, you, reveal }: { state: GameState; you: NationTag; reveal: boolean }) {
+  const [picked, setPicked] = useState<NationTag>(you);
+  const open = (t: NationTag) => t === you || reveal || allied(state, you, t);
+  const tag = open(picked) ? picked : you;
+  const name = (t: NationTag) => state.nations[t]?.name ?? t;
+  const typeName = (t: string) => state.unitTypes[t]?.name ?? state.airTypes?.[t]?.name ?? state.shipTypes?.[t]?.name ?? t;
+  const nations = Object.keys(state.economy ?? {}).filter(open).sort((a, b) => Number(b === you) - Number(a === you) || name(a).localeCompare(name(b)));
+  const rows = forceTally(state, tag);
+  const totals = forceTotals(state, tag);
+  const compare = MAJORS.filter((t) => state.economy?.[t] && open(t));
+  return (
+    <>
+      <p className="prodnote">
+        Everything built since the game began. Gone means destroyed, disbanded or handed over.{" "}
+        {nations.length > 1 && (
+          <select value={tag} onChange={(e) => setPicked(e.target.value)} aria-label="Nation">
+            {nations.map((t) => (
+              <option key={t} value={t}>
+                {name(t)}
+              </option>
+            ))}
+          </select>
+        )}
+      </p>
+      <table className="restable forcestable tally">
+        <thead>
+          <tr>
+            <th className="left">{name(tag)}</th>
+            <th title="When the game began">Start</th>
+            <th>Produced</th>
+            <th title="Destroyed, disbanded or handed over">Gone</th>
+            <th>Now</th>
+          </tr>
+        </thead>
+        {(["land", "air", "naval"] as const).map((cls) => {
+          const list = rows.filter((r) => r.cls === cls);
+          if (list.length === 0) return null;
+          const line = (key: string, label: string, r: { start: number; produced: number; gone: number; now: number }, total = false) => (
+            <tr key={key} className={total ? "total" : undefined}>
+              <td className="left">{label}</td>
+              <td>{r.start}</td>
+              <td>{r.produced}</td>
+              <td>{r.gone}</td>
+              <td>{r.now}</td>
+            </tr>
+          );
+          return (
+            <tbody key={cls}>
+              {line(cls, CLASS_NAMES[cls], totals[cls], true)}
+              {list.map((r) => line(r.type, typeName(r.type), r))}
+            </tbody>
+          );
+        })}
+      </table>
+      {compare.length > 1 && (
+        <table className="restable forcestable tally">
+          <thead>
+            <tr>
+              <th className="left">Produced / now</th>
+              <th>Divisions</th>
+              <th>Air wings</th>
+              <th>Ships</th>
+            </tr>
+          </thead>
+          <tbody>
+            {compare.map((t) => {
+              const x = forceTotals(state, t);
+              return (
+                <tr key={t} className="clickrow" onClick={() => setPicked(t)}>
+                  <td className="left">{name(t)}</td>
+                  {(["land", "air", "naval"] as const).map((c) => (
+                    <td key={c}>
+                      {x[c].produced} / {x[c].now}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
     </>
   );
 }

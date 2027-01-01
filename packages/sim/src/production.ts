@@ -22,6 +22,7 @@
  * Kostnader är i "IC-dagar": en division som kostar 450 tar 450 IC under en dag, eller
  * 15 IC per dag i 30 dagar.
  */
+import { noteProduced } from "./tally.js";
 import { trainingOf } from "./combat.js";
 import { DEPOT_PART, depotAllowance } from "./depots.js";
 import { officerCoverage, aiTraining, runOfficers, trainingInfo } from "./officers.js";
@@ -600,6 +601,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
         const fleet = launchShip(state, tag, item.type, econ.built);
         if (!fleet) continue; // ingen bas just nu – vänta
         econ.queue.splice(econ.queue.indexOf(item), 1);
+        noteProduced(state, tag, item.type);
         events.push({ type: "shipLaunched", fleetId: fleet.id, owner: tag, name: fleet.name, province: fleet.location });
         continue;
       }
@@ -608,6 +610,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
         const wing = deployWing(state, tag, item.type, econ.built);
         if (!wing) continue; // ingen bas just nu – vänta
         econ.queue.splice(econ.queue.indexOf(item), 1);
+        noteProduced(state, tag, item.type);
         events.push({ type: "wingDeployed", wingId: wing.id, owner: tag, name: wing.name, province: wing.base });
         continue;
       }
@@ -624,6 +627,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       econ.queue.splice(econ.queue.indexOf(item), 1);
       (econ.raised ??= {})[home] = (econ.raised[home] ?? 0) + 1;
       const unit = createUnit(state, tag, item.type, where);
+      noteProduced(state, tag, item.type);
       if (item.brigade) unit.brigade = item.brigade;
       if (byRail && where === home) unit.rail = { to: goal!, queued: state.tick };
       events.push({ type: "unitDeployed", unitId: unit.id, owner: tag, name: unit.name, province: where });

@@ -23,6 +23,8 @@ export interface GameView {
   diploResults: DiploResult[];
   dismissDiploResult: () => void;
   /** Lobbyns scenarioval. */
+  /** Utvecklarläget, om servern har det: krigsdimman i den egna vyn. */
+  dev: { fog: boolean } | null;
   scenarios: { current: string; list: { id: string; name: string; startDate: string }[] };
   /** Sparade spel på servern (null tills de hämtats) och senaste beskedet om dem. */
   saves: SaveInfo[] | null;
@@ -352,6 +354,7 @@ export function useGame(): GameView {
   const [you, setYou] = useState<PlayerInfo | null>(null);
   const [players, setPlayers] = useState<PlayerInfo[]>([]);
   // Lobbyns scenarioval (tom lista när scenariot inte längre kan bytas).
+  const [dev, setDev] = useState<{ fog: boolean } | null>(null);
   const [scenarios, setScenarios] = useState<{ current: string; list: { id: string; name: string; startDate: string }[] }>({ current: "", list: [] });
   const [clock, setClock] = useState({ speed: 2, paused: true, pausedBy: [] as string[] });
   const [lastError, setLastError] = useState<string | null>(null);
@@ -408,6 +411,7 @@ export function useGame(): GameView {
             }
             stateRef.current = msg.snapshot;
             setState(msg.snapshot);
+            setDev(msg.dev ?? null);
             setMapId(msg.mapId);
             setYou(msg.you);
             youRef.current = msg.you?.nation ?? null;
@@ -496,5 +500,5 @@ export function useGame(): GameView {
   }, []);
 
   const dismissDiploResult = useCallback(() => setDiploResults((r) => r.slice(1)), []);
-  return { status, state, mapId, you, players, ...clock, lastError, log, chat, send, diploResults, dismissDiploResult, scenarios, saves, savesNote, gameNo };
+  return { dev, status, state, mapId, you, players, ...clock, lastError, log, chat, send, diploResults, dismissDiploResult, scenarios, saves, savesNote, gameNo };
 }

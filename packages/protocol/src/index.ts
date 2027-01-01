@@ -141,6 +141,8 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("downloadSave"), name: z.string().max(80) }),
   /** En sparfil från spelarens dator eller telefon (JSON som text). */
   z.object({ type: z.literal("uploadSave"), name: z.string().max(200), data: z.string().max(60_000_000) }),
+  /** Utvecklarläget: krigsdimman av eller på för den egna vyn. */
+  z.object({ type: z.literal("dev"), fog: z.boolean() }),
   z.object({ type: z.literal("chat"), text: z.string().min(1).max(300) }),
 ]);
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;
@@ -275,6 +277,8 @@ export type ServerMessage =
       scenarios?: { id: string; name: string; startDate: string }[];
       /** Partiet har bytts (sparfil eller nytt scenario): klienten börjar om i lobbyn. */
       replaced?: boolean;
+      /** Utvecklarläget finns på servern; `fog` är krigsdimman i den egna vyn. */
+      dev?: { fog: boolean };
     }
   | ({ type: "patch" } & StatePatch)
   | { type: "clock"; speed: number; paused: boolean; pausedBy: string[] }

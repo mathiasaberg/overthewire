@@ -1,7 +1,7 @@
 import { tickLabel } from "./arrival.js";
 import { useState } from "react";
 import { CommanderLine } from "./AirPanel.js";
-import { DivisionTable, FleetTable, WingTable } from "./ForcesTables.js";
+import { DivisionTable, FleetTable, TallyTable, WingTable } from "./ForcesTables.js";
 import { railCapacity, railUsed,
   admiralFleet,
   AIR_COMMAND_LIMIT,
@@ -38,7 +38,7 @@ import { railCapacity, railUsed,
  * befälhavarna), alla divisioner, allt flyg och alla flottor. Divisioner läggs i arméer här (från
  * det som är valt på kartan) eller med Army-väljaren i sidopanelen.
  */
-type ForcesTab = "armies" | "divisions" | "air" | "navy";
+type ForcesTab = "armies" | "divisions" | "air" | "navy" | "totals";
 
 
 function Stars({ n }: { n: number }) {
@@ -150,6 +150,7 @@ export function ArmiesPanel({
   state,
   you,
   selection,
+  reveal,
   onOrder,
   onSelect,
   onClose,
@@ -157,6 +158,8 @@ export function ArmiesPanel({
   state: GameState;
   you: NationTag;
   selection: UnitId[];
+  /** Krigsdimman är av (utvecklarläget): alla nationers siffror går att visa. */
+  reveal: boolean;
   onOrder: (o: Order) => void;
   onSelect: (ids: UnitId[]) => void;
   onClose: () => void;
@@ -193,6 +196,7 @@ export function ArmiesPanel({
             ["divisions", "Divisions"],
             ["air", "Air"],
             ["navy", "Navy"],
+            ["totals", "Totals"],
           ] as [ForcesTab, string][]
         ).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "tab active" : "tab"} onClick={() => setTab(id)}>
@@ -204,6 +208,7 @@ export function ArmiesPanel({
       {tab === "divisions" && <DivisionTable state={state} you={you} onSelect={onSelect} />}
       {tab === "air" && <WingTable state={state} you={you} />}
       {tab === "navy" && <FleetTable state={state} you={you} />}
+      {tab === "totals" && <TallyTable state={state} you={you} reveal={reveal} />}
       {tab === "armies" && (
       <>
       <p className="prodnote">

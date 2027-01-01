@@ -11,7 +11,12 @@ export interface Connection {
   id: string;
   player: PlayerInfo | null;
   send(msg: ServerMessage): void;
+  /** Utvecklarläget: krigsdimman avslagen för den här anslutningen. */
+  noFog?: boolean;
 }
+
+/** Utvecklarläget (krigsdimma av/på i spelmenyn). Stängs av med DEV_TOOLS=0 när spelet ska ut till spelare. */
+const DEV_TOOLS = process.env.DEV_TOOLS !== "0";
 
 /** Hur ofta ändringar skickas ut till klienterna, oberoende av spelhastighet. */
 const BROADCAST_MS = 100;
@@ -135,7 +140,10 @@ export class Match {
     this.pausedBy = new Set(["lobby"]);
     this.restartClock();
     this.markAllSent();
-    for (const c of this.connections.values()) c.player = null;
+    for (const c of this.connections.values()) {
+      c.player = null;
+      c.noFog = false;
+    }
     for (const c of this.connections.values()) this.sendWelcome(c, true);
     this.broadcastClock();
   }
@@ -152,6 +160,11 @@ export class Match {
         const taken = [...this.connections.values()].some((c) => c !== conn && c.player?.nation === msg.nation);
         if (taken) return conn.send({ type: "error", message: "That nation is already taken" });
         conn.player = { name: msg.name || "Player", nation: msg.nation };
+        // Med fler spelare gäller krigsdimman alla.
+        if (this.othersIn(conn)) for (const c of this.connections.values()) if (c.noFog) {
+          c.noFog = false;
+          if (c !== conn) this.sendWelcome(c);
+        }
         this.updateHumans();
         this.sendWelcome(conn);
         this.broadcastPlayers();
@@ -211,6 +224,13 @@ export class Match {
           conn.send({ type: "error", message: `${msg.name.slice(0, 60)} is not a saved game` });
         }
         return;
+      }
+      case "dev": {
+        if (!DEV_TOOLS) return conn.send({ type: "error", message: "Developer tools are switched off on this server" });
+        if (!conn.player) return conn.send({ type: "error", message: "Choose a nation first" });
+        if (!msg.fog && this.othersIn(conn)) return conn.send({ type: "error", message: "Not while other players are in the game" });
+        conn.noFog = !msg.fog;
+        return this.sendWelcome(conn);
       }
       case "chat": {
         // Chatt mellan spelarna: skickas till alla anslutna, sparas inte.
@@ -686,6 +706,7 @@ export class Match {
       scenarioId: this.scenarioId,
       scenarios: this.canChooseScenario() ? this.scenarioLoader.list() : [],
       ...(replaced ? { replaced: true } : {}),
+      ...(DEV_TOOLS ? { dev: { fog: !conn.noFog } } : {}),
     });
   }
 
@@ -718,7 +739,7 @@ export class Match {
 
 /** Vilken vy en anslutning får: spelarens nation, eller hela läget i lobbyn. */
 function viewKey(c: Connection): string {
-  return c.player?.nation ?? "*";
+  return c.noFog ? "*" : (c.player?.nation ?? "*");
 }
 
 interface ViewerSent {

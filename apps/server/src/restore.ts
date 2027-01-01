@@ -1,6 +1,6 @@
 /** Öppnar en sparfil: läser den, fyller i det som tillkommit sedan den skrevs och provkör den. */
 import { createInitialState, listScenarios, loadModelNames, loadScenario } from "@otw/data";
-import { step, type GameState } from "@otw/sim";
+import { countForces, step, type GameState } from "@otw/sim";
 import { readSave, type SaveFile } from "./saves.js";
 
 export function openSave(path: string): SaveFile {
@@ -56,6 +56,20 @@ function upgrade(state: GameState, scenarioId: string) {
   const freshLeaders = initial().leaders ?? {};
   state.leaders ??= {};
   for (const [id, l] of Object.entries(freshLeaders)) if (!state.leaders[id]) state.leaders[id] = l;
+  // Äldre sparfiler saknar räkningen av producerade förband: starten ur scenariot, resten ur numreringen.
+  const econ = state.economy ?? {};
+  if (Object.values(econ).some((e) => !e.startForces)) {
+    const fresh = initial();
+    for (const [tag, e] of Object.entries(econ)) {
+      if (e.startForces) continue;
+      const start = (e.startForces = countForces(fresh, tag));
+      e.produced = {};
+      for (const [type, n] of Object.entries(e.built ?? {})) {
+        const made = state.airTypes?.[type] ? n : n - (start[type] ?? 0); // flottiljernas nummer börjar på noll
+        if (made > 0) e.produced[type] = made;
+      }
+    }
+  }
   // Modellnamnen är statiska data: alltid de aktuella (äldre sparfiler saknar dem).
   const names = loadModelNames();
   if (names) state.modelNames = names;

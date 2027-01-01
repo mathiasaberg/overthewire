@@ -1,3 +1,4 @@
+import { forceTally, forceTotals, initForceTally, noteProduced } from "../src/tally.js";
 import { supplyAttackFactor, supplyCombatFactor } from "../src/supply.js";
 import { OVERLOAD_FLOOR, overseasArea, overseasFactor, PORT_DIVISIONS } from "../src/overseas.js";
 import { BASE_LANDING_CRAFT, landingCraft, PORT_WRECK_DAYS } from "../src/landing.js";
@@ -4617,5 +4618,21 @@ describe("anfall med dålig försörjning", () => {
     expect(supplyAttackFactor(s, u)).toBe(1);
     s.tick += 24 * 10;
     expect(supplyAttackFactor(s, u)).toBeCloseTo(0.2);
+  });
+});
+
+describe("räkningen av förband", () => {
+  it("skiljer på start, producerade, kvar och förlorade", () => {
+    const s = makeState();
+    s.economy = { GER: { queue: [], built: {} } as never };
+    addUnit(s, "g1", "GER", "a");
+    addUnit(s, "g2", "GER", "b");
+    initForceTally(s);
+    addUnit(s, "g3", "GER", "b");
+    noteProduced(s, "GER", s.units.g3!.type);
+    delete s.units.g1;
+    delete s.units.g2;
+    expect(forceTally(s, "GER")).toEqual([{ type: s.units.g3!.type, cls: "land", start: 2, produced: 1, now: 1, gone: 2 }]);
+    expect(forceTotals(s, "GER").land.gone).toBe(2);
   });
 });

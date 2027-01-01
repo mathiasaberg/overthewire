@@ -194,11 +194,16 @@ export function App() {
     <div className={`game${bigPanels ? " bigpanels" : ""}`}>
       {savesDialog}
       <header className="topbar">
-        <GameMenu onSave={() => game.send({ type: "save" })} onSaves={() => setSavesOpen(true)} onHelp={() => setHelp(true)} bigPanels={bigPanels} onBigPanels={setBigPanels} />
+        <GameMenu onSave={() => game.send({ type: "save" })} onSaves={() => setSavesOpen(true)} onHelp={() => setHelp(true)} bigPanels={bigPanels} onBigPanels={setBigPanels} dev={game.dev} onFog={(fog) => game.send({ type: "dev", fog })} />
         <span className="nation">
           <span className="flag" style={{ background: state.nations[you.nation]?.color }} />
           <strong>{state.nations[you.nation]?.name}</strong>
         </span>
+        {game.dev && !game.dev.fog && (
+          <button className="fogoff" onClick={() => game.send({ type: "dev", fog: true })} title="Developer tool: you see everything. Click to turn fog of war on again">
+            Fog off
+          </button>
+        )}
         <nav className="menubar" aria-label="Game menu">
           <MenuItem active={prodOpen} onClick={() => togglePanel("production")} title="Production (P)">
             Production
@@ -293,6 +298,7 @@ export function App() {
             state={state}
             you={you.nation}
             selection={selection}
+            reveal={!!game.dev && !game.dev.fog}
             onOrder={onOrder}
             onSelect={(ids) => setSelectRequest((r) => ({ ids, n: (r?.n ?? 0) + 1 }))}
             onClose={() => setPanel(null)}
@@ -393,7 +399,7 @@ function Clock({
 }
 
 /** Spelmenyn bakom en ikon längst till vänster: spara, kortkommandon och lämna spelet. */
-function GameMenu({ onSave, onSaves, onHelp, bigPanels, onBigPanels }: { onSave: () => void; onSaves: () => void; onHelp: () => void; bigPanels: boolean; onBigPanels: (on: boolean) => void }) {
+function GameMenu({ onSave, onSaves, onHelp, bigPanels, onBigPanels, dev, onFog }: { dev: { fog: boolean } | null; onFog: (on: boolean) => void; onSave: () => void; onSaves: () => void; onHelp: () => void; bigPanels: boolean; onBigPanels: (on: boolean) => void }) {
   const [open, setOpen] = useState(false);
   useEscape(open, closeMenu(setOpen));
   const ref = useRef<HTMLDivElement>(null);
@@ -423,6 +429,11 @@ function GameMenu({ onSave, onSaves, onHelp, bigPanels, onBigPanels }: { onSave:
           <button role="menuitemcheckbox" aria-checked={bigPanels} onClick={() => (onBigPanels(!bigPanels), setOpen(false))} title="Production, research, trade, diplomacy and forces fill the map area">
             {bigPanels ? "✓ " : ""}Large windows
           </button>
+          {dev && (
+            <button role="menuitemcheckbox" aria-checked={dev.fog} onClick={() => (onFog(!dev.fog), setOpen(false))} title="Developer tool: see every nation's forces, economy and research. Only when you play alone">
+              {dev.fog ? "✓ " : ""}Fog of war (dev)
+            </button>
+          )}
           <button role="menuitem" onClick={() => (onHelp(), setOpen(false))}>
             Keyboard shortcuts
           </button>

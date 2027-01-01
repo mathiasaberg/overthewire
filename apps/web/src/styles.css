@@ -1011,3 +1011,7 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .staffauto { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9em; }
 .lonedivisions { margin: 8px 0; }
 .lonedivisions > summary { cursor: pointer; padding: 6px 0; font-weight: 600; }
+.tally { margin-bottom: 14px; }
+.tally .total td { font-weight: 600; border-top: 1px solid rgba(43, 42, 36, 0.35); }
+.tally tr:not(.total) td.left { padding-left: 12px; }
+.fogoff { border: 1px solid #e0904a; color: #f0b070; background: transparent; border-radius: 4px; padding: 1px 7px; font-size: 0.85em; white-space: nowrap; align-self: center; }

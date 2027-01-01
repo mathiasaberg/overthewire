@@ -888,6 +888,9 @@ export interface NationEconomy {
   nextItem: number;
   /** Antal byggda divisioner per typ (för numrering). */
   built: Record<UnitTypeId, number>;
+  /** Förband vid start och producerade sedan dess, per typ av division, flottilj och fartyg (tally.ts). */
+  startForces?: Record<string, number>;
+  produced?: Record<string, number>;
   /** Samlingsplats: nya divisioner åker tåg hit från provinsen där de sattes upp (production.ts). */
   rallyPoint?: ProvinceId;
   /** Antal divisioner som satts upp per provins (fördelar uppsättningen efter befolkning). */
