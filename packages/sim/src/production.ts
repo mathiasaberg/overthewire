@@ -108,12 +108,12 @@ export const REINFORCE_PER_HOUR = 0.05;
 export const REINFORCE_MIN_SUPPLY = 0.3;
 /**
  * Kostnad för påfyllning (förnödenheter) per styrkepoäng, som andel av divisionens pris. Infanteriets
- * förluster är mest män (en femtedel av priset för en hel påfyllning), pansarets och de motoriserades
+ * förluster är mest män (drygt en fjärdedel av priset för en hel påfyllning), pansarets och de motoriserades
  * mest materiel (drygt hälften). Arbetskraften betalas fullt. Det gynnar den som har folk men ont om
  * fabriker (Sovjet, Kina), och gör en pansartung armé dyr att hålla igång. Med hela priset (0,01) åt påfyllningen
  * all industri i ett stort krig: Sovjet byggde inte en division på ett halvår efter juni 1941.
  */
-export const REINFORCE_COST_PER_POINT = { infantry: 0.002, vehicles: 0.0055 } as const;
+export const REINFORCE_COST_PER_POINT = { infantry: 0.0028, vehicles: 0.0055 } as const;
 /** Högsta andel av dagens IC som går till påfyllning. */
 export const REINFORCE_MAX_SHARE = 0.3;
 /** Högsta andel av IC:n per dag som produktionen kan ta ur förråden (lagret över målet). */

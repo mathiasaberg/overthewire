@@ -124,7 +124,7 @@ export function productionShares(state: GameState, tag: NationTag): Record<Categ
 export const MOBILIZE_BELOW_DAYS = 365;
 /** Total mobilisering kostar industrin 15 %: först när poolen är nästan tömd. */
 const TOTAL_BELOW_DAYS = 90;
-const TOTAL_WAR_ECONOMY = 0.7;
+const TOTAL_WAR_ECONOMY = 0.85;
 export function aiMobilize(state: GameState, tag: NationTag, war: boolean) {
   const econ = economyOf(state, tag);
   if (!war || !econ.manpowerGrowth || Math.floor(state.tick / 24) % 30 !== 0) return;

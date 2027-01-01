@@ -7,7 +7,7 @@
  * - Mobiliseringen är en lag som spelaren väljer. Högre mobilisering ger fler rekryter men
  *   tar folk från industrin (lägre IC). Total mobilisering kräver krig.
  * - En division kostar fler män än som står i den: trossen, staberna, ersättningsbataljonerna och
- *   verkstäderna bakom den räknas in (infanteri 28 000, unit_types.json). Med bara divisionens egna
+ *   verkstäderna bakom den räknas in (infanteri 25 000, unit_types.json). Med bara divisionens egna
  *   män (12 000) hade alla gott om folk hela kriget, och Sovjets största tillgång var värdelös.
  * - En ny division kostar arbetskraft när den läggs i kön (återbetalas om den avbryts).
  *   Påfyllning kostar typens arbetskraft per förlorad styrkeprocent.

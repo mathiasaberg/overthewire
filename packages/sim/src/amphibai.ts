@@ -69,7 +69,7 @@ const CAPITAL_PULL_KM = 2000;
  * del av dem längre bort (de kommer med tåg). Mot fastlandet krävs en uppmarschhamn i närheten.
  */
 const RESERVE_HOPS = 6;
-const ASSURED_RATIO = 1;
+const ASSURED_RATIO = 1.3;
 const DISTANT_RESERVES = 0.1;
 const FOLLOW_UP_WAVES = 2;
 /** Mot reserver större än så här (ungefär fem divisioner) krävs en hamn vid målet, och ett brohuvud i taget. */

@@ -703,12 +703,12 @@ describe("produktion", () => {
     econ.supplies = 0;
     econ.supplyTargetDays = 0;
     run(s, 24);
-    // Förbrukning i fred: 6 × 0,4 × 50 % × 0,6 = 0,72. Påfyllning: 6 × 1,2 poäng × 100 IC × 0,002 = 1,44.
+    // Förbrukning i fred: 6 × 0,4 × 50 % × 0,6 = 0,72. Påfyllning: 6 × 1,2 poäng × 100 IC × 0,0028 = 2,02.
     expect(econ.supplyUsed).toBeCloseTo(0.72, 1);
-    expect(econ.reinforce).toBeCloseTo(1.44, 1);
-    expect(econ.supplyProduced).toBeCloseTo(2.16, 1);
+    expect(econ.reinforce).toBeCloseTo(2.02, 1);
+    expect(econ.supplyProduced).toBeCloseTo(2.8, 1);
     expect(econ.production).toBe(0);
-    expect(econ.unused).toBeCloseTo(30 - 2.4 - 2.16, 1);
+    expect(econ.unused).toBeCloseTo(30 - 2.4 - 2.8, 1);
     expect(econ.reinforceFunding).toBeCloseTo(1);
     expect(econ.supplyFactor).toBe(1);
 
@@ -4709,6 +4709,6 @@ describe("huvudstaden flyttar", () => {
 
 describe("ersättarna", () => {
   it("pansar kostar mer industri per förlust än infanteri", () => {
-    expect(REINFORCE_COST_PER_POINT.vehicles).toBeGreaterThan(2 * REINFORCE_COST_PER_POINT.infantry);
+    expect(REINFORCE_COST_PER_POINT.vehicles).toBeGreaterThan(1.5 * REINFORCE_COST_PER_POINT.infantry);
   });
 });
