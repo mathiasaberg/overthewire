@@ -121,7 +121,9 @@ export function productionShares(state: GameState, tag: NationTag): Record<Categ
  * till total bara med fienden vid hemlandet. Förr stod USA kvar på begränsad värnplikt hela kriget
  * och hade 1944 industri för hundratals divisioner men inga män till dem.
  */
-export const MOBILIZE_BELOW_DAYS = 60;
+export const MOBILIZE_BELOW_DAYS = 365;
+/** Total mobilisering kostar industrin 15 %: först när poolen är nästan tömd. */
+const TOTAL_BELOW_DAYS = 90;
 export function aiMobilize(state: GameState, tag: NationTag, war: boolean) {
   const econ = economyOf(state, tag);
   if (!war || !econ.manpowerGrowth || Math.floor(state.tick / 24) % 30 !== 0) return;
@@ -130,6 +132,7 @@ export function aiMobilize(state: GameState, tag: NationTag, war: boolean) {
   const next = law === "volunteer" ? "limited" : law === "limited" ? "extensive" : law === "extensive" ? "total" : null;
   if (!next) return;
   if (next === "total") {
+    if ((econ.manpower ?? 0) >= econ.manpowerGrowth * TOTAL_BELOW_DAYS) return;
     const enemies = new Set(state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : [])));
     if (!homelandFront(state, tag, enemies)) return;
   }

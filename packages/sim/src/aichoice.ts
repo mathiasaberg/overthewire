@@ -13,13 +13,15 @@
  * sin andel av arméns IC-värde, och den bästa typen inom familjen.
  */
 import { atWar } from "./diplomacy.js";
-import { buildBlocker, economyOf, itemCost } from "./production.js";
+import { buildBlocker, economyOf, itemCost, REINFORCE_COST_PER_POINT } from "./production.js";
 import { unitTypeOf } from "./research.js";
 import type { GameState, NationTag, UnitTypeId } from "./state.js";
 
 export const CONCENTRATION = 1.2;
 /** Priset på 1000 man i IC-dagar, med gott om folk och när poolen är tom. */
-const MANPOWER_PRICE = { plenty: 3, scarce: 30 };
+const MANPOWER_PRICE = { plenty: 1, scarce: 20 };
+/** I krig räknas också ersättarna in: så många hela påfyllningar väntas en division behöva. */
+const EXPECTED_REFILLS = 1;
 /** Dagar av rekrytering i poolen som räknas som gott om folk. */
 const MANPOWER_PLENTY_DAYS = 365;
 /** Priset på en enhet olja per dag, med fulla lager och utan olja. */
@@ -46,7 +48,9 @@ const between = (r: { plenty: number; scarce: number }, s: number) => r.plenty +
 /** Pris i IC-dagar med arbetskraft och olja. */
 export function fullPrice(state: GameState, tag: NationTag, type: string, oilUse: number): number {
   const c = itemCost(state, { type }, tag);
-  return c.cost + c.manpower * between(MANPOWER_PRICE, manpowerScarcity(state, tag)) + oilUse * between(OIL_PRICE, oilScarcity(state, tag));
+  const war = state.wars.some(([a, b]) => a === tag || b === tag);
+  const refill = war ? EXPECTED_REFILLS * 100 * (oilUse > 0 ? REINFORCE_COST_PER_POINT.vehicles : REINFORCE_COST_PER_POINT.infantry) : 0;
+  return c.cost * (1 + refill) + c.manpower * between(MANPOWER_PRICE, manpowerScarcity(state, tag)) + oilUse * between(OIL_PRICE, oilScarcity(state, tag));
 }
 
 /** Stridsstyrkan hos en division av typen mot en armé med `enemyHard` andel pansar. */

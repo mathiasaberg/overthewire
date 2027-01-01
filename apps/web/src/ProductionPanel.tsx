@@ -177,7 +177,7 @@ export function ProductionPanel({
       </div>
       <p className="prodnote">
         Industry makes supplies first (what the troops use, plus a tenth of what is missing to the stockpile target);
-        the rest goes to production. Reinforcement takes supplies and manpower.
+        the rest goes to production. Reinforcement takes supplies and manpower: infantry mostly men, armour and motorised divisions mostly industry.
       </p>
       <p className="prodnote" title="New divisions are raised in home provinces where the manpower lives (most populous first, spread out), then go by rail to the rally point. Set it from a province's side panel.">
         New divisions are raised in your home provinces and go by rail to{" "}

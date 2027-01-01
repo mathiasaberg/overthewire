@@ -102,12 +102,13 @@ export const REINFORCE_PER_HOUR = 0.05;
  */
 export const REINFORCE_MIN_SUPPLY = 0.3;
 /**
- * Kostnad för påfyllning (förnödenheter) per styrkepoäng, som andel av divisionens pris. En hel
- * påfyllning kostar 40 % av en ny division: förlusterna är mest män (arbetskraften betalas fullt),
- * och de sårade och en del av materielen kommer tillbaka. Med hela priset (0,01) åt påfyllningen
+ * Kostnad för påfyllning (förnödenheter) per styrkepoäng, som andel av divisionens pris. Infanteriets
+ * förluster är mest män (en femtedel av priset för en hel påfyllning), pansarets och de motoriserades
+ * mest materiel (drygt hälften). Arbetskraften betalas fullt. Det gynnar den som har folk men ont om
+ * fabriker (Sovjet, Kina), och gör en pansartung armé dyr att hålla igång. Med hela priset (0,01) åt påfyllningen
  * all industri i ett stort krig: Sovjet byggde inte en division på ett halvår efter juni 1941.
  */
-const REINFORCE_COST_PER_POINT = 0.004;
+export const REINFORCE_COST_PER_POINT = { infantry: 0.002, vehicles: 0.0055 } as const;
 /** Högsta andel av dagens IC som går till påfyllning. */
 export const REINFORCE_MAX_SHARE = 0.3;
 /** Högsta andel av IC:n per dag som produktionen kan ta ur förråden (lagret över målet). */
@@ -479,7 +480,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       const points = Math.min(100 - u.strength, REINFORCE_PER_HOUR * level * 24 * refill);
       const bc = u.brigade ? (state.brigadeTypes?.[u.brigade]?.cost ?? 0) : 0;
       const cls = serialClassOf(state, { type: u.type })!;
-      const n = points * (buildCost(state, u.type).cost + bc) * REINFORCE_COST_PER_POINT * reinforceFactor * serialFactor[cls];
+      const n = points * (buildCost(state, u.type).cost + bc) * (cls === "vehicles" ? REINFORCE_COST_PER_POINT.vehicles : REINFORCE_COST_PER_POINT.infantry) * reinforceFactor * serialFactor[cls];
       need += n;
       spentBy[cls] += n;
       needMp += (points / 100) * manpowerCost(state, u.type) * reinforceFactor;

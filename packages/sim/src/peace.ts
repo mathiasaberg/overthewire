@@ -39,7 +39,7 @@ export const CAPITAL_FALLBACK_VP = 2;
 
 /** Provinsens segerpoäng (victory points). */
 export function victoryPointsOf(state: GameState, p: Province): number {
-  return p.victoryPoints ?? (state.nations[p.owner]?.capital === p.id ? CAPITAL_FALLBACK_VP : 0);
+  return p.victoryPoints ?? ((state.nations[p.owner]?.homeCapital ?? state.nations[p.owner]?.capital) === p.id ? CAPITAL_FALLBACK_VP : 0);
 }
 
 /**
@@ -494,7 +494,7 @@ function winnerTerms(state: GameState, from: NationTag, to: NationTag, free: boo
   if (held.length === 0) return null;
   if (!free) return { from, to, demands: held, concessions: [] };
   const claims = held.filter((id) => state.provinces[id]!.core === from || !!state.provinces[id]!.claims?.includes(from));
-  const cap = state.nations[to]?.capital;
+  const cap = state.nations[to]?.homeCapital ?? state.nations[to]?.capital;
   const capitalHeld = !!cap && state.provinces[cap]?.controller === from;
   if (capitalHeld && !masterOf(state, to) && !puppetBlocker(state, from)) return { from, to, demands: claims, concessions: [], puppet: true };
   return { from, to, demands: claims.length ? claims : held, concessions: [] };

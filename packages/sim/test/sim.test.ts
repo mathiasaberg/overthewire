@@ -1,3 +1,4 @@
+import { REINFORCE_COST_PER_POINT } from "../src/production.js";
 import { dailyDissent, noteDissentEvents } from "../src/dissent.js";
 import { forceTally, forceTotals, initForceTally, noteProduced } from "../src/tally.js";
 import { supplyAttackFactor, supplyCombatFactor } from "../src/supply.js";
@@ -702,13 +703,13 @@ describe("produktion", () => {
     econ.supplies = 0;
     econ.supplyTargetDays = 0;
     run(s, 24);
-    // Förbrukning i fred: 6 × 0,4 × 50 % × 0,6 = 0,72. Påfyllning: 6 × 1,2 poäng × 100 IC × 0,004 = 2,88.
+    // Förbrukning i fred: 6 × 0,4 × 50 % × 0,6 = 0,72. Påfyllning: 6 × 1,2 poäng × 100 IC × 0,002 = 1,44.
     expect(econ.supplyUsed).toBeCloseTo(0.72, 1);
-    expect(econ.reinforce).toBeCloseTo(2.88, 1);
-    expect(econ.supplyProduced).toBeCloseTo(3.6, 1);
+    expect(econ.reinforce).toBeCloseTo(1.44, 1);
+    expect(econ.supplyProduced).toBeCloseTo(2.16, 1);
     expect(econ.production).toBe(0);
-    expect(econ.unused).toBeCloseTo(30 - 2.4 - 3.6, 1);
-    expect(econ.reinforceFunding).toBe(1);
+    expect(econ.unused).toBeCloseTo(30 - 2.4 - 2.16, 1);
+    expect(econ.reinforceFunding).toBeCloseTo(1);
     expect(econ.supplyFactor).toBe(1);
 
     // Lagermål: 30 dagars förbrukning (36); det som saknas fylls på med 3 % per dag, och det som
@@ -1231,7 +1232,8 @@ describe("försörjning", () => {
     s.provinces.y!.controller = "GER";
     applyOrder(s, "GER", { type: "declareWar", target: "POL" });
     run(s, 48);
-    expect(s.supply.POL!.x).toBe(0.6); // eget land, men huvudstaden förlorad → tak 0,6
+    expect(s.nations.POL!.capital).toBe("x"); // regeringen har flyttat
+    expect(s.supply.POL!.x).toBe(1); // och försörjningen utgår därifrån
     // Gör x till ockuperat polskt land långt bort: ingen väg till eget land alls.
     const t = makeState();
     addUnit(t, "g1", "GER", "y");
@@ -1689,6 +1691,7 @@ describe("AI föreslår fred", () => {
     // En regering som flyttat från huvudstaden (i fiendens hand) sluter ingen fred.
     const t = losing();
     t.nations.POL!.homeCapital = "x";
+    t.provinces.y!.victoryPoints = 4.5; // över kapitulationsgränsen, som gäller den gamla huvudstaden
     run(t, 45 * 24);
     expect(atWar(t, "GER", "POL")).toBe(true);
   });
@@ -4270,7 +4273,7 @@ describe("lägesevents: platshållare, AI-val, separatfred, sidbyte och ny huvud
     expect(s.firedEvents["flees:POL"]).toBeDefined();
     expect(s.firedEvents["flees:GER"]).toBeUndefined();
     expect(s.nations.POL!.capital).toBe("y");
-    expect(s.economy.GER?.dissent).toBeGreaterThan(6);
+    expect(s.economy.GER?.dissent).toBeGreaterThan(1); // 7 minus glädjen över erövringen
     const r = ev.find((e) => e.type === "eventResolved");
     expect(r && "bind" in r ? r.bind : undefined).toEqual({ THIS: "POL", ENEMY: "GER", ENEMY_LEADER: "GER" });
     expect(bindText(s, "{THIS} flees from {ENEMY}", { THIS: "POL", ENEMY: "GER" })).toBe("Poland flees from Germany");
@@ -4680,5 +4683,32 @@ describe("uppsättning utan huvudstad", () => {
     s.provinces.a!.controller = "POL";
     expect(deployLocation(s, "GER")).not.toBeNull();
     expect(raiseLocation(s, "GER")).not.toBeNull();
+  });
+});
+
+describe("huvudstaden flyttar", () => {
+  it("till en egen provins utan kostnad när den faller, och hem när den befrias", () => {
+    const s = makeState();
+    s.humanNations = ["GER", "POL"];
+    s.nations.POL!.capital = "y";
+    s.provinces.x!.victoryPoints = 10; // Polen håller ut
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    s.provinces.y!.controller = "GER";
+    const ev = run(s, 24);
+    expect(s.nations.POL!.capital).toBe("x");
+    expect(s.nations.POL!.homeCapital).toBe("y");
+    expect(ev.filter((e) => e.type === "capitalMoved").length).toBe(1);
+    expect(s.economy.POL?.dissentDrivers?.territory ?? 0).toBeLessThan(6);
+    expect(capitulationStatus(s, "POL").capitalLost).toBe(true); // den gamla räknas
+    s.provinces.y!.controller = "POL";
+    run(s, 1);
+    expect(s.nations.POL!.capital).toBe("y");
+    expect(s.nations.POL!.homeCapital).toBeUndefined();
+  });
+});
+
+describe("ersättarna", () => {
+  it("pansar kostar mer industri per förlust än infanteri", () => {
+    expect(REINFORCE_COST_PER_POINT.vehicles).toBeGreaterThan(2 * REINFORCE_COST_PER_POINT.infantry);
   });
 });

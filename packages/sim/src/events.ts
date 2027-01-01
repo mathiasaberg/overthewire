@@ -478,16 +478,23 @@ function switchSide(state: GameState, tag: NationTag, factionId: string, events:
   if (old && old.leader !== tag && !state.capitulated.includes(old.leader)) declareWar(state, tag, old.leader, events);
 }
 
-/** Ny huvudstad: den värdefullaste egna provinsen som nationen själv håller, helst inte vid fronten. */
+/** Så här många steg från fronten räknas en stad som säker för regeringen. */
+const SAFE_CAPITAL_HOPS = 4;
+
+/**
+ * Ny huvudstad: en betydande stad på säkert avstånd från fronten, i hemlandet före kolonierna.
+ * Finns ingen säker tas den som ligger längst bort.
+ */
 function moveCapital(state: GameState, tag: NationTag, events: SimEvent[]) {
   const n = state.nations[tag];
   if (!n) return;
-  const front = (id: ProvinceId) => state.provinces[id]!.neighbors.some((x) => { const c = state.provinces[x]?.controller; return !!c && atWar(state, tag, c); });
+  const toFront = frontDistances(state, tag);
+  const safe = (id: ProvinceId) => Math.min(SAFE_CAPITAL_HOPS, toFront.get(id) ?? SAFE_CAPITAL_HOPS);
   const cands = Object.keys(state.provinces)
     .filter((id) => { const p = state.provinces[id]!; return p.owner === tag && p.controller === tag; })
     .sort((a, b) => {
       const pa = state.provinces[a]!, pb = state.provinces[b]!;
-      return Number(front(a)) - Number(front(b)) || Number(!!pa.colonial) - Number(!!pb.colonial) || (pb.victoryPoints ?? 0) - (pa.victoryPoints ?? 0) || (pb.population ?? 0) - (pa.population ?? 0) || a.localeCompare(b);
+      return Number(!!pa.colonial) - Number(!!pb.colonial) || safe(b) - safe(a) || (pb.victoryPoints ?? 0) - (pa.victoryPoints ?? 0) || (pb.population ?? 0) - (pa.population ?? 0) || a.localeCompare(b);
     });
   const cap = cands[0];
   if (!cap || cap === n.capital) return;
@@ -495,6 +502,29 @@ function moveCapital(state: GameState, tag: NationTag, events: SimEvent[]) {
   n.homeCapital ??= from;
   n.capital = cap;
   events.push({ type: "capitalMoved", nation: tag, from: from ?? "", to: cap });
+}
+
+/**
+ * Faller huvudstaden flyttar regeringen genast till en säkrare stad, utan kostnad (Kujbysjev 1941,
+ * Bordeaux 1940), och hem igen när den gamla är befriad. Den ursprungliga huvudstaden
+ * (homeCapital) räknas fortfarande för kapitulationen och freden.
+ */
+export function maintainCapitals(state: GameState, events: SimEvent[]) {
+  for (const tag of Object.keys(state.nations).sort()) {
+    const n = state.nations[tag]!;
+    if (!n.capital || state.capitulated.includes(tag)) continue;
+    const old = n.homeCapital ? state.provinces[n.homeCapital] : undefined;
+    if (n.homeCapital && old?.controller === tag) {
+      events.push({ type: "capitalMoved", nation: tag, from: n.capital, to: n.homeCapital });
+      n.capital = n.homeCapital;
+      delete n.homeCapital;
+      continue;
+    }
+    // Avträdd i en fred: den nya huvudstaden är den rätta.
+    if (old && old.owner !== tag && !atWar(state, tag, old.controller)) delete n.homeCapital;
+    const now = state.provinces[n.capital];
+    if (now && now.controller !== tag && atWar(state, tag, now.controller)) moveCapital(state, tag, events);
+  }
 }
 
 const EXILE_MIN_UNITS = 0.25;
@@ -677,14 +707,6 @@ export function processEvents(state: GameState, events: SimEvent[], newDay: bool
     }
   }
   if (!newDay) return;
-  // En befriad huvudstad: regeringen flyttar tillbaka.
-  for (const n of Object.values(state.nations)) {
-    if (n.homeCapital && state.provinces[n.homeCapital]?.controller === n.tag) {
-      events.push({ type: "capitalMoved", nation: n.tag, from: n.capital ?? "", to: n.homeCapital });
-      n.capital = n.homeCapital;
-      delete n.homeCapital;
-    }
-  }
   // Platshållarna räknas en gång per nation och dag, och bara när ett lägesevent behöver dem.
   const binds = new Map<NationTag, Record<string, NationTag>>();
   const bindFor = (n: NationTag) => {

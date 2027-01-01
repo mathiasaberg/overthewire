@@ -863,7 +863,6 @@ export interface NationEconomy {
   /** Landstigningsfarkoster i bruk: ticken då var och en är ledig igen (landing.ts). */
   landingUse?: number[];
   conquestScore?: number;
-  capitalHeld?: boolean;
   /** Användbar andel av IC efter råvarutillgången (0,25–1). */
   industryFactor?: number;
   /** Andel av förbandens oljebehov som lagret räckte till (0–1). */

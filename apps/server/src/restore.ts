@@ -70,6 +70,8 @@ function upgrade(state: GameState, scenarioId: string) {
       }
     }
   }
+  // Arbetskraften per division är statiska data: alltid den aktuella.
+  for (const [id, u] of Object.entries(initial().unitTypes)) if (state.unitTypes[id]) state.unitTypes[id]!.manpower = u.manpower;
   // Modellnamnen är statiska data: alltid de aktuella (äldre sparfiler saknar dem).
   const names = loadModelNames();
   if (names) state.modelNames = names;

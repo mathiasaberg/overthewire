@@ -25,7 +25,7 @@ import { runAirWar, type AirWarEvent } from "./airwar.js";
 import { recoverShips, repairShips, resolveSeaBattles, type SeaEvent } from "./seabattle.js";
 import { loseOfficers, officerOrgFactor } from "./officers.js";
 import { brigadeOf, ENTRENCH_DAYS, inBattle, resolveBattles, trainingOf } from "./combat.js";
-import { processEvents } from "./events.js";
+import { maintainCapitals, processEvents } from "./events.js";
 import { processPeace, runAIPeace } from "./peace.js";
 import { reinforceRate, runEconomy } from "./production.js";
 import { atWar, canEnter, isHostile } from "./diplomacy.js";
@@ -149,6 +149,7 @@ export function step(state: GameState): SimEvent[] {
   if (!state.seaControl || state.tick % HOURS_PER_DAY === 1) computeSeaControl(state);
 
   // 0. Försörjning räknas om, sedan ger AI:n order till nationer utan spelare.
+  maintainCapitals(state, events);
   computeSupply(state); // räknas bara om när territorium, krig eller nationer ändrats
   runAI(state, events);
   runAIArmies(state);

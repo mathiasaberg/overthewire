@@ -48,7 +48,9 @@ export function capitulationStatus(state: GameState, tag: NationTag): Capitulati
   // Med värdeliggaren påslagen (peace.ts: withLedger) utan ett varv över alla provinser.
   const owned = ownedValue(state, tag);
   const held = heldValue(state, tag, tag);
-  const cap = state.nations[tag]?.capital;
+  // Den ursprungliga huvudstaden räknas, också när regeringen flyttat (events.ts: maintainCapitals):
+  // Frankrike ger upp när Paris och två tredjedelar av landet är borta, fast regeringen sitter i Bordeaux.
+  const cap = state.nations[tag]?.homeCapital ?? state.nations[tag]?.capital;
   const capitalLost = !!cap && state.provinces[cap]?.controller !== tag;
   // Missnöjet höjer gränsen: ett trött folk ger upp tidigare (dissent.ts).
   // I ett inbördeskrig slåss man till sista provinsen (Madrid 1936: regeringen flyttade till

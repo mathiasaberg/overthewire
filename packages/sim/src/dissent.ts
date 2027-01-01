@@ -64,12 +64,11 @@ export const DIVISION_LOSS_DISSENT = 0.6;
  */
 export const FAILED_LANDING_FACTOR = 2;
 /**
- * Missnöje när hela landet förloras (andel av landets värde); huvudstaden ger dessutom en engångsstöt.
+ * Missnöje när hela landet förloras (andel av landets värde); regeringen flyttar utan kostnad (events.ts).
  * Förlorade erövringar känns bara lite hemma: det är hemlandet som räknas.
  */
 export const TERRITORY_LOSS_DISSENT = 20;
 export const CONQUEST_LOSS_DISSENT = 6;
-export const CAPITAL_LOSS_DISSENT = 6;
 /** Erövringar sänker missnöjet (per andel av det egna landets värde). */
 export const CONQUEST_RELIEF = 10;
 /** En utplånad fiende sänker missnöjet. */
@@ -307,9 +306,6 @@ export function dailyDissent(state: GameState, events: SimEvent[]) {
     }
     econ.landScore = Math.round(now * 1000) / 1000;
     econ.conquestScore = Math.round(abroad * 1000) / 1000;
-    const capHeld = !!n.capital && state.provinces[n.capital]?.controller === tag;
-    if (econ.capitalHeld === true && !capHeld) add("territory", CAPITAL_LOSS_DISSENT);
-    econ.capitalHeld = capHeld;
     if (econ.victories) {
       add("conquest", -VICTORY_RELIEF * econ.victories);
       econ.victories = 0;

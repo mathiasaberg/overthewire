@@ -14,34 +14,6 @@
 # market_liberal, social_conservative; diktaturer = paternal_autocrat, fascist,
 # national_socialist, leninist, stalinist.
 
-- id: government_flees
-  title: The Government Flees
-  description: >
-    {ENEMY} holds our capital. The ministries are packing their files onto trains, and the
-    cabinet must decide where the war will be run from now – if it is to be run at all.
-  fire_for: ["*"]
-  trigger:
-    all:
-      - at_war_any: { nation: THIS }
-      - capital_lost: { nation: THIS }
-  mean_time_to_happen_days: 0
-  options:
-    - id: relocate
-      text: "Move the government and fight on"
-      historical: true
-      ai_weight: 80
-      effects:
-        - move_capital: { nation: THIS }
-        - add_dissent: { nation: THIS, amount: 5 }
-        - modifier: { nation: THIS, key: industry, amount: -0.1, days: 180, fade: true, name: The government in flight }
-    - id: no_retreat
-      text: "No retreat – rally the nation from the field"
-      ai_weight: 0
-      effects:
-        - add_dissent: { nation: THIS, amount: 12 }
-        - modifier: { nation: THIS, key: manpower, amount: 0.1, days: 180, name: The call to arms }
-        - modifier: { nation: THIS, key: industry, amount: -0.2, days: 180, fade: true, name: "No ministries, no plan" }
-
 - id: armistice_government
   title: An Armistice Government
   description: >
