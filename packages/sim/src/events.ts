@@ -494,7 +494,7 @@ function moveCapital(state: GameState, tag: NationTag, events: SimEvent[], homel
     .filter((id) => { const p = state.provinces[id]!; return p.owner === tag && p.controller === tag && !(homelandOnly && (p.colonial || (p.core !== undefined && p.core !== tag))); })
     .sort((a, b) => {
       const pa = state.provinces[a]!, pb = state.provinces[b]!;
-      const abroad = (p: Province) => p.core !== undefined && p.core !== tag;
+      const abroad = (p: typeof pa) => p.core !== undefined && p.core !== tag;
       return Number(!!pa.colonial) - Number(!!pb.colonial) || Number(abroad(pa)) - Number(abroad(pb)) || safe(b) - safe(a) || (pb.victoryPoints ?? 0) - (pa.victoryPoints ?? 0) || (pb.population ?? 0) - (pa.population ?? 0) || a.localeCompare(b);
     });
   const cap = cands[0];
