@@ -105,7 +105,8 @@
    "mobilization": "volunteer",
    "warEconomy": 0.05,
    "officers": 1.1,
-   "officerReserve": 2
+   "officerReserve": 2,
+   "civilOil": 0.08
   },
   {
    "tag": "BEL",
@@ -340,7 +341,8 @@
    "mobilization": "volunteer",
    "warEconomy": 0.05,
    "officers": 1.1,
-   "officerReserve": 2
+   "officerReserve": 2,
+   "civilOil": 0.15
   },
   {
    "tag": "CHI",
@@ -757,7 +759,8 @@
    "officerReserve": 10,
    "depots": 600,
    "serial": 0.1,
-   "syntheticOil": 0.15
+   "syntheticOil": 0.15,
+   "civilOil": 0.05
   },
   {
    "tag": "EST",
@@ -981,7 +984,8 @@
    "officers": 0.8,
    "officerReserve": 12,
    "depots": 2500,
-   "serial": 0.1
+   "serial": 0.1,
+   "civilOil": 0.06
   },
   {
    "tag": "GER",
@@ -1177,6 +1181,7 @@
    "depots": 3000,
    "serial": 0.25,
    "syntheticOil": 2.2,
+   "civilOil": 0.015,
    "syntheticRare": 1,
    "stockDays": {
     "rare": 360
@@ -1621,7 +1626,8 @@
    "officers": 0.7,
    "officerReserve": 12,
    "depots": 1500,
-   "serial": 0.1
+   "serial": 0.1,
+   "civilOil": 0.02
   },
   {
    "tag": "JAP",
@@ -1758,6 +1764,7 @@
    "depots": 2500,
    "serial": 0.1,
    "syntheticOil": 0.2,
+   "civilOil": 0.03,
    "stockDays": {
     "ore": 400,
     "oil": 1500
@@ -2797,7 +2804,8 @@
    "officers": 0.58,
    "officerReserve": 60,
    "depots": 26000,
-   "serial": 0.25
+   "serial": 0.25,
+   "civilOil": 0.09
   },
   {
    "tag": "SPA",
@@ -3228,7 +3236,8 @@
    "warEconomy": 0.02,
    "officers": 1.2,
    "officerReserve": 26,
-   "depots": 1500
+   "depots": 1500,
+   "civilOil": 0.33
   },
   {
    "tag": "VEN",
@@ -21329,6 +21338,22 @@
     {
      "type": "transport",
      "name": "Dai-yon Yusō Sentai"
+    },
+    {
+     "type": "transport",
+     "name": "Dai-go Yusō Sentai"
+    },
+    {
+     "type": "transport",
+     "name": "Dai-roku Yusō Sentai"
+    },
+    {
+     "type": "transport",
+     "name": "Dai-shichi Yusō Sentai"
+    },
+    {
+     "type": "transport",
+     "name": "Dai-hachi Yusō Sentai"
     }
    ]
   },

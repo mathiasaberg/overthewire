@@ -1,3 +1,5 @@
+import { oilCrisis } from "../src/amphibai.js";
+import { CIVIL_OIL_FLOOR, runResources } from "../src/resources.js";
 import { industryShare, setOccupation } from "../src/occupation.js";
 import { REINFORCE_COST_PER_POINT } from "../src/production.js";
 import { dailyDissent, noteDissentEvents } from "../src/dissent.js";
@@ -4747,5 +4749,35 @@ describe("ockupationspolitiken", () => {
     s.nations.POL!.government = "democracy";
     economyOf(s, "POL");
     expect(setOccupation(s, "POL", "exploitation")).toMatch(/democracy/);
+  });
+});
+
+describe("civil olja", () => {
+  it("ransoneras i krigsekonomin, går efter förbanden och sänker industrin när den fattas", () => {
+    const s = makeState();
+    const econ = economyOf(s, "GER");
+    econ.civilOil = 0.1;
+    econ.warEconomy = 0;
+    const full = { coal: 9999, ore: 9999, rare: 9999, food: 9999 };
+    econ.stock = { ...full, oil: 100 };
+    runResources(s, econ, 100, undefined, 5);
+    expect(econ.oilNeed).toBeCloseTo(15, 1);
+    econ.warEconomy = 1;
+    runResources(s, econ, 100, undefined, 5);
+    expect(econ.oilNeed).toBeCloseTo(9, 1);
+    econ.stock = { ...full, oil: 5 };
+    expect(runResources(s, econ, 100, undefined, 5)).toBeCloseTo(100 * CIVIL_OIL_FLOOR, 0);
+    expect(econ.oilFactor).toBe(1);
+  });
+  it("oljekris: bara för en sjömakt med underskott och krympande lager", () => {
+    const s = makeState();
+    const econ = economyOf(s, "GER");
+    econ.oilNeed = 5;
+    econ.stock = { coal: 0, ore: 0, rare: 0, food: 0, oil: 500 };
+    expect(oilCrisis(s, "GER")).toBe(false);
+    s.navalPowers = ["GER"];
+    expect(oilCrisis(s, "GER")).toBe(true);
+    econ.stock.oil = 5000;
+    expect(oilCrisis(s, "GER")).toBe(false);
   });
 });

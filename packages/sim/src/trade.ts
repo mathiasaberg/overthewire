@@ -25,7 +25,7 @@
  */
 import { atWar } from "./diplomacy.js";
 import { relationOf } from "./relations.js";
-import { allied, requestPlayerTrade } from "./factions.js";
+import { allied, factionOf, requestPlayerTrade } from "./factions.js";
 import { seaDistanceKm } from "./naval.js";
 import { routeLoss, seaRoute } from "./seacontrol.js";
 import { INDUSTRY_USE, RESOURCES, RESOURCE_NAMES } from "./resources.js";
@@ -63,12 +63,23 @@ export function oilPatronBlocks(state: GameState, seller: NationTag, buyer: Nati
   return relationOf(state, seller, buyer) >= OIL_PATRON_RELATION ? null : patron;
 }
 
+/**
+ * Ett land säljer inte olja till en nation vars fraktion det är i krig med (förr sålde Sovjet tjugo
+ * laster om dagen till Japan över Mandsjuriet mitt under kriget mot Tyskland). Returnerar fienden.
+ */
+export function enemyFactionBlocks(state: GameState, seller: NationTag, buyer: NationTag, r: Resource): NationTag | null {
+  if (r !== "oil" || state.humanNations.includes(seller)) return null;
+  return factionOf(state, buyer)?.members.find((m) => m !== buyer && atWar(state, seller, m)) ?? null;
+}
+
 /** Varför exportören inte kan leverera råvaran till importören (engelska), eller null. */
 export function deliveryBlocker(state: GameState, exporter: NationTag, importer: NationTag, r: Resource): string | null {
   const name = (t: NationTag) => state.nations[t]?.name ?? t;
   if (embargoed(state, exporter, importer, r)) return `${name(exporter)} has placed an embargo on ${name(importer)}`;
   const patron = oilPatronBlocks(state, exporter, importer, r);
   if (patron) return `The oil of ${name(exporter)} is in the hands of companies loyal to ${name(patron)}: they sell to ${name(importer)} only with very good relations (${OIL_PATRON_RELATION})`;
+  const foe = enemyFactionBlocks(state, exporter, importer, r);
+  if (foe) return `${name(exporter)} sells no oil to an ally of its enemy ${name(foe)}`;
   if (tradeRoute(state, exporter, importer)) return null;
   if (!atWar(state, exporter, importer) && seaRoute(state, exporter, importer, false)) return "Contraband: enemy warships stop all shipping on the way";
   return "There is no trade route (war or blockade)";
@@ -321,7 +332,7 @@ export function runTrade(state: GameState, events: SimEvent[]): Map<NationTag, n
         state.capitulated.includes(t.exporter) || state.capitulated.includes(t.importer) ? null : tradeRoute(state, t.exporter, t.importer, ctx),
       );
     }
-    if (!routes.get(key) || embargoed(state, t.exporter, t.importer, t.resource) || oilPatronBlocks(state, t.exporter, t.importer, t.resource)) {
+    if (!routes.get(key) || embargoed(state, t.exporter, t.importer, t.resource) || oilPatronBlocks(state, t.exporter, t.importer, t.resource) || enemyFactionBlocks(state, t.exporter, t.importer, t.resource)) {
       state.trades = state.trades.filter((x) => x !== t);
       events.push({ type: "tradeEnded", trade: t, reason: atWar(state, t.exporter, t.importer) ? "war" : routes.get(key) ? "embargo" : "route" });
       continue;
@@ -425,7 +436,7 @@ export function runAITrade(state: GameState, events: SimEvent[]) {
         .sort((x, y) => y.pull - x.pull || (x.s < y.s ? -1 : 1));
       for (const { s, spare } of sellers) {
         if (missing < MIN_TRADE) break;
-        if (embargoed(state, s, tag, r) || oilPatronBlocks(state, s, tag, r) || !tradeRoute(state, s, tag, ctx)) continue;
+        if (embargoed(state, s, tag, r) || oilPatronBlocks(state, s, tag, r) || enemyFactionBlocks(state, s, tag, r) || !tradeRoute(state, s, tag, ctx)) continue;
         const amount = Math.min(missing, spare);
         addTrade(state, s, tag, r, amount, events);
         missing -= amount;

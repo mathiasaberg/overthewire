@@ -200,9 +200,13 @@ function OilUse({ state, you, used }: { state: GameState; you: NationTag; used: 
   const yld = techFactor(state, you, "refining");
   const sea = Object.values(state.fleets ?? {}).reduce((n, f) => (f.owner === you ? n + fleetOilUse(state, f) : n), 0) / yld;
   const air = wingOilUse(state, you) / yld;
+  const econ = state.economy?.[you];
+  // Förbanden får sitt först: den civila ekonomin får det som blir över.
+  const civil = Math.min(econ?.oilCivil ?? 0, Math.max(0, used - Math.max(0, (econ?.oilNeed ?? 0) - (econ?.oilCivil ?? 0))));
   return (
     <>
-      <TipRow label="Divisions" value={signed(-Math.max(0, used - sea - air))} />
+      <TipRow label="Divisions" value={signed(-Math.max(0, used - sea - air - civil))} />
+      {civil > 0 && <TipRow label="Civilian economy" value={signed(-civil)} />}
       <TipRow label="Fleets at sea" value={signed(-sea)} />
       <TipRow label="Aircraft on missions" value={signed(-air)} />
       {yld > 1 && <TipRow label="Refining: fuel from the same crude" value={`+${Math.round((yld - 1) * 100)}%`} tone="pos" />}

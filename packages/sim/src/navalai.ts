@@ -17,7 +17,7 @@
  *   Kräver minst MIN_IC_FOR_SHIPS.
  */
 import { militaryAI } from "./cooperation.js";
-import { escortNeed, seaOpFleets } from "./amphibai.js";
+import { escortNeed, oilCrisis, seaOpFleets } from "./amphibai.js";
 import { fleetCapacity } from "./landing.js";
 import { atWar } from "./diplomacy.js";
 import { baseDistances, reachDistances, canDock, findSeaPath, fleetRange, isSeaZone, mergeFleets, moveFleet, nearestBase, REBASE_RANGE, setFleetMission, shipTypeOf } from "./naval.js";
@@ -38,6 +38,8 @@ const GROUP_SMALL = 4;
 /** Högst denna andel av ytflottorna på eskort, och trupptransporternas vikt mot handeln. */
 const ESCORT_SHARE = 0.5;
 const TROOP_ESCORT_WEIGHT = 50;
+/** Lastförmåga (divisioner) som en sjömakt i oljekris bygger upp för fälttåget mot oljefälten. */
+const CAMPAIGN_LIFT = 12;
 /** Under så här många divisioners lastförmåga bygger AI:n transporter först. */
 const MIN_LIFT = 3;
 /**
@@ -404,7 +406,7 @@ export function aiShipType(state: GameState, tag: NationTag, war: boolean): stri
   const perTransport = state.shipTypes.transport?.capacity ?? 1;
   const lift = mine.reduce((n, f) => n + fleetCapacity(state, f), 0) + queuedTypes.filter((t) => t === "transport").length * perTransport;
   const divisions = state.navalPowers?.includes(tag) ? Object.values(state.units).filter((u) => u.owner === tag).length : 0;
-  const wantLift = Math.max(MIN_LIFT, Math.round(divisions * NAVAL_POWER_LIFT_SHARE));
+  const wantLift = Math.max(MIN_LIFT, oilCrisis(state, tag) ? CAMPAIGN_LIFT : 0, Math.round(divisions * NAVAL_POWER_LIFT_SHARE));
   if (war && lift < wantLift && can("transport")) return "transport";
   const all = [...types, ...queuedTypes];
   const role = (t: string) => state.shipTypes?.[t]?.role;

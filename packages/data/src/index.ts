@@ -10,6 +10,7 @@ import {
   DEFAULT_SUPPLY_DAYS,
   economyOf,
   INDUSTRY_USE,
+  OIL_CAP_PER_IC,
   FOOD_START_DAYS,
   consumerDemand,
   DEFAULT_WAR_ECONOMY,
@@ -618,12 +619,13 @@ export function createInitialState({
       coal: Math.round(ic * INDUSTRY_USE.coal * (days.coal ?? START_STOCK_DAYS)),
       ore: Math.round(ic * INDUSTRY_USE.ore * (days.ore ?? START_STOCK_DAYS)),
       rare: Math.round(ic * INDUSTRY_USE.rare * (days.rare ?? START_STOCK_DAYS)),
-      oil: Math.round((oilNeed.get(n.tag) ?? 0) * (days.oil ?? START_OIL_DAYS)),
+      oil: Math.round(Math.min(ic * OIL_CAP_PER_IC, ((oilNeed.get(n.tag) ?? 0) + ic * (n.civilOil ?? 0) * 0.7) * (days.oil ?? START_OIL_DAYS))),
       ...n.stock,
     };
     econ.industryFactor = 1;
     econ.oilFactor = 1;
     if (n.syntheticOil) econ.syntheticOil = n.syntheticOil;
+    if (n.civilOil) econ.civilOil = n.civilOil;
     if (n.syntheticRare) econ.syntheticRare = n.syntheticRare;
   }
   // Startteknik höjer max-organisationen: enheterna börjar fulla.
@@ -763,6 +765,34 @@ const RURAL_DENSITY: Record<string, number> = {
 };
 
 /**
+ * Hur glest landet är mot vad terrängen säger: kallt, torrt eller otillgängligt (lon0, lon1, lat0,
+ * lat1, andel; den första rutan som träffar gäller). Utan dem bodde mer än hälften av Sovjets folk
+ * öster om Ural, och Kanadas folkrikaste provins var Igloolik.
+ */
+const SPARSE: [number, number, number, number, number][] = [
+  [-180, -50, 52, 90, 0.005], // Alaska, norra Kanada, Grönland
+  [-130, -50, 49, 52, 0.15], // präriens och Labradors norra del
+  [-120, -101, 30, 49, 0.12], // Klippiga bergen och de torra slätterna
+  [4, 32, 62, 72, 0.15], // norra Skandinavien och Finland
+  [32, 60, 62, 90, 0.1], // norra Ryssland
+  [60, 180, 57.5, 90, 0.01], // norra Sibirien
+  [95, 180, 42, 57.5, 0.06], // östra Sibirien, Amur och Kamtjatka
+  [60, 95, 50, 57.5, 0.3], // Transsibiriska bältet
+  [50, 76, 43, 50, 0.08], // Kazakstans stäpp
+  [50, 64, 36, 43, 0.08], // Karakum
+  [76, 103, 27, 50, 0.04], // Tibet, Xinjiang och Gobi
+  [103, 118, 41.5, 50, 0.08], // Mongoliet
+  [-76, -48, -14, 6, 0.08], // Amazonas
+  [-76, -60, -56, -39, 0.08], // Patagonien
+  [-15, 35, 17, 29.5, 0.02], // Sahara
+  [35, 60, 13, 31, 0.1], // Arabien
+  [113, 141, -32, -11, 0.01], // Australiens inland och norr
+  [141, 146, -32, -11, 0.05],
+];
+const sparseness = (lon: number | undefined, lat: number | undefined) =>
+  lon === undefined || lat === undefined ? 1 : (SPARSE.find(([a, b, c, d]) => lon >= a && lon < b && lat >= c && lat < d)?.[4] ?? 1);
+
+/**
  * Fördelar varje nations befolkning (scenariots `population`, i tusental) på dess provinser,
  * efter städernas storlek plus landsbygd efter yta och terräng. Har nationen `colonialPopulation`
  * fördelas den på kolonierna och `population` på kärnlandet. Nationer utan siffra får en
@@ -772,7 +802,7 @@ function distributePopulation(provinces: Record<string, Province>, map: MapData,
   const meta = new Map(map.provinces.map((p) => [p.id, p]));
   const weight = (p: Province) => {
     const m = meta.get(p.id)!;
-    return (m.cityPop ?? 0) / 1000 + ((m.areaKm2 ?? 0) * (RURAL_DENSITY[p.terrain] ?? 10)) / 1000;
+    return (m.cityPop ?? 0) / 1000 + ((m.areaKm2 ?? 0) * (RURAL_DENSITY[p.terrain] ?? 10) * sparseness(m.lon, m.lat)) / 1000;
   };
   const byOwner = new Map<string, Province[]>();
   for (const id of Object.keys(provinces).sort()) {

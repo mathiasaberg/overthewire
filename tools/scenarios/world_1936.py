@@ -316,7 +316,7 @@ def main():
     chi["population"] = max(1000, chi["population"] - sum(NEW_NATIONS[t]["population"] for t in WARLORDS))
     for tag, d in {**NEW_NATIONS, **DORMANT}.items():
         tpl = by_tag[d["template"]]
-        m = {k: json.loads(json.dumps(v)) for k, v in tpl.items() if k not in ("lean", "claims", "manpower", "dissent", "foodSelfSufficiency", "population", "stockDays", "syntheticOil", "syntheticRare", "researchBonus", "experience", "belligerence", "mobilization")}
+        m = {k: json.loads(json.dumps(v)) for k, v in tpl.items() if k not in ("lean", "claims", "manpower", "dissent", "foodSelfSufficiency", "population", "stockDays", "syntheticOil", "syntheticRare", "civilOil", "researchBonus", "experience", "belligerence", "mobilization")}
         cap = d["capital"]
         if tag in DORMANT:
             pass  # äger inget förrän eventet

@@ -825,6 +825,9 @@ export interface NationEconomy {
   resUsed?: Record<Resource, number>;
   /** Oljebehov senaste dagen. */
   oilNeed?: number;
+  /** Civil oljeförbrukning per IC och dag i fred, och dagens civila behov (resources.ts). */
+  civilOil?: number;
+  oilCivil?: number;
   /** Livsmedelsbehov senaste dagen (befolkning i miljoner) och andelen som räckte (0–1). */
   foodNeed?: number;
   foodFactor?: number;

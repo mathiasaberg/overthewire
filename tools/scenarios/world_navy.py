@@ -198,7 +198,7 @@ FLEETS = [
     # (BEF över Kanalen, japanska landstigningar i Kina, tyska Weserübung 1940).
     ("ENG", "Sea Transport Service", "portsmouth", S(TP, "1st Transport Flotilla", "2nd Transport Flotilla", "3rd Transport Flotilla", "4th Transport Flotilla")),
     ("GER", "Seetransportflottille", "kiel", S(TP, "1. Seetransportstaffel", "2. Seetransportstaffel", "3. Seetransportstaffel")),
-    ("JAP", "Senpaku Butai", "kure", S(TP, "Dai-ichi Yusō Sentai", "Dai-ni Yusō Sentai", "Dai-san Yusō Sentai", "Dai-yon Yusō Sentai")),
+    ("JAP", "Senpaku Butai", "kure", S(TP, "Dai-ichi Yusō Sentai", "Dai-ni Yusō Sentai", "Dai-san Yusō Sentai", "Dai-yon Yusō Sentai", "Dai-go Yusō Sentai", "Dai-roku Yusō Sentai", "Dai-shichi Yusō Sentai", "Dai-hachi Yusō Sentai")),
     ("USA", "Naval Transportation Service", "norfolk", S(TP, "Transport Division 1", "Transport Division 2")),
     ("ITA", "Trasporti Militari", "naples", S(TP, "1° Gruppo Trasporti", "2° Gruppo Trasporti")),
     ("FRA", "Transports Maritimes", "toulon", S(TP, "1re Flottille de Transport", "2e Flottille de Transport")),

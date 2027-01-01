@@ -75,7 +75,7 @@ export function TradePanel({
     const v = (n * TRADE_PRICE[resource]) / TRADE_PRICE[barter];
     return buy ? Math.ceil(v * 10 - 1e-9) / 10 : Math.floor(v * 10 + 1e-9) / 10;
   };
-  const short = (["coal", "ore", "rare"] as const).filter((r) => {
+  const short = (["coal", "ore", "rare", "oil"] as const).filter((r) => {
     const need = ownNeed(state, you, r);
     return need > 0 && (econ?.stock?.[r] ?? 0) < need;
   });
@@ -113,7 +113,7 @@ export function TradePanel({
           <tr>
             <th />
             <th title="Produced per day in our provinces (and occupied land at half)">Made</th>
-            <th title="Used per day: industry, fuel for motorized and armored divisions, or food for the population">Used</th>
+            <th title="Used per day: industry, fuel for divisions, ships, aircraft and the civilian economy, or food for the population">Used</th>
             <th title="Imports minus exports per day">Trade</th>
             <th>Stock</th>
           </tr>

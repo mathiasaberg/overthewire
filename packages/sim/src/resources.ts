@@ -8,6 +8,9 @@
  *   lagret inte sjunker den användbara IC:n efter den råvara som är knappast (lägst 25 %).
  * - Olja förbrukas av motoriserade förband och pansar, dubbelt när de rör sig eller strider.
  *   Utan olja blir de långsammare och svagare.
+ * - Civil olja: ekonomin använder olja per IC (econ.civilOil, störst i USA). Ransoneringen i
+ *   krigsekonomin sparar upp till CIVIL_OIL_RATIONING. Förbanden får sitt först; fattas civil olja
+ *   går industrin ned till CIVIL_OIL_FLOOR.
  * - Livsmedel (1 = mat för en miljon människor ett dygn) produceras i jordbruksprovinser och äts av
  *   befolkningen i nationens egna provinser. Brist sänker rekryteringen (och ger missnöje).
  * - Nationer med syntetbränsleverk omvandlar överskottskol till olja (3 kol → 1 olja) när
@@ -57,11 +60,20 @@ const SYNTH_RARE_TARGET_DAYS = 90;
 /** Kol per enhet syntetisk olja. */
 export const SYNTH_COAL_PER_OIL = 3;
 /** Oljedepåerna rymmer minst så här mycket per IC. */
-const OIL_CAP_PER_IC = 25;
+export const OIL_CAP_PER_IC = 25;
 /** Syntetbränsle tillverkas när oljelagret räcker kortare än så här många dagar. */
 const SYNTH_OIL_TARGET_DAYS = 60;
 /** ...och bara av kol utöver så här många dagars förbrukning. */
 const SYNTH_COAL_RESERVE_DAYS = 30;
+
+/** Andel av den civila oljan som ransoneringen sparar i en fullt omställd krigsekonomi. */
+export const CIVIL_OIL_RATIONING = 0.6;
+/** Industrins andel när den civila oljan är slut. */
+export const CIVIL_OIL_FLOOR = 0.85;
+/** Civilt oljebehov per dag. */
+export function civilOilNeed(econ: NationEconomy, ic: number): number {
+  return ic * (econ.civilOil ?? 0) * (1 - CIVIL_OIL_RATIONING * (econ.warEconomy ?? 0));
+}
 
 /** Råvaruproduktion per dag för alla nationer (efter förbindelse och ockupation). */
 export function resourceProductionAll(state: GameState): Map<NationTag, Record<Resource, number>> {
@@ -101,12 +113,14 @@ export function runResources(
   econ: NationEconomy,
   ic: number,
   produced: Record<Resource, number> | undefined,
-  oilNeed: number,
+  forceOil: number,
   /** Råvaruförbrukning per IC jämfört med grundvärdet (tekniker). */
   useFactor = 1,
   /** Livsmedelsbehov (befolkningen i egna provinser, miljoner). */
   foodNeed = 0,
 ): number {
+  const civil = civilOilNeed(econ, ic);
+  const oilNeed = forceOil + civil;
   // Saknas lager (äldre sparfiler, testlägen) börjar nationen med ett halvårs förbrukning.
   const stock = (econ.stock ??= {
     coal: ic * INDUSTRY_USE.coal * 180,
@@ -163,8 +177,11 @@ export function runResources(
   econ.industryFactor = round2(factor);
 
   // Förbandens olja.
-  const of = oilNeed > 0 ? Math.min(1, stock.oil! / oilNeed) : 1;
-  used.oil = oilNeed * of;
+  const of = forceOil > 0 ? Math.min(1, stock.oil! / forceOil) : 1;
+  // Den civila ekonomin får det som blir över.
+  const co = civil > 0 ? Math.min(1, Math.max(0, stock.oil! - forceOil * of) / civil) : 1;
+  used.oil = forceOil * of + civil * co;
+  econ.industryFactor = round2(Math.min(factor, CIVIL_OIL_FLOOR + (1 - CIVIL_OIL_FLOOR) * co));
   stock.oil = Math.max(0, stock.oil! - used.oil);
   // Depåerna rymmer mycket även när förbanden står still: förbrukningen i fred säger lite om krigets.
   const oilCap = Math.max(oilNeed * STOCK_CAP_DAYS, prod.oil * 60, ic * OIL_CAP_PER_IC);
@@ -181,6 +198,7 @@ export function runResources(
   econ.foodNeed = round2(foodNeed);
   econ.resUsed = Object.fromEntries(RESOURCES.map((r) => [r, round2(used[r])])) as Record<Resource, number>;
   econ.oilNeed = round2(oilNeed);
+  econ.oilCivil = round2(civil);
   return ic * econ.industryFactor;
 }
 

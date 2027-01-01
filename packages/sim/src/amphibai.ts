@@ -306,6 +306,30 @@ function resourceValue(state: GameState, tag: NationTag, p: Province): number {
   return v;
 }
 
+/** Oljan räcker kortare än så här många dagar, med underskott: sjömakten söker egna källor. */
+const OIL_CRISIS_DAYS = 540;
+/**
+ * Oljekris: en sjömakt som förbrukar mer olja än den får och vars lager är på väg att ta slut (Japan
+ * efter embargot). Då planeras ett fälttåg mot fiendens oljefält (planOps) och transporter byggs (navalai.ts).
+ */
+export function oilCrisis(state: GameState, tag: NationTag): boolean {
+  if (!state.navalPowers?.includes(tag)) return false;
+  const need = ownNeed(state, tag, "oil");
+  return need > 0.5 && resourceBalance(state, tag, "oil") < 0 && (state.economy?.[tag]?.stock?.oil ?? 0) < need * OIL_CRISIS_DAYS;
+}
+/** Oljefältens baser: hamnar inom detta avstånd öppnar vägen dit (Singapore, Manila) och är värda mer. */
+const CAMPAIGN_KM = 2200;
+const CAMPAIGN_PORT_VALUE = 6;
+/** I fälttåget får så här stor andel av armén stå på andra sidan havet, och minst så stor avvaras från huvudfronten. */
+const CAMPAIGN_SHARE = 0.4;
+const CAMPAIGN_MIN_SPARE = 0.15;
+/**
+ * En nation med en landfront nära hemlandet skickar ingen armé längre bort än så till andras land
+ * (en tredjedel av Japans transportflotta låg i Flensburg 1942).
+ */
+const FAR_THEATRE_KM = 7000;
+const HOME_THEATRE_KM = 4000;
+
 /** Nästa id för en operation. */
 function nextOpId(state: GameState): string {
   state.nextSeaOp = (state.nextSeaOp ?? 0) + 1;
@@ -491,7 +515,12 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
     const p = state.provinces[id]!;
     return !!p.navalBase && canDock(state, tag, id) && !isHostile(state, tag, p);
   };
-  const stagingPorts = Object.keys(state.provinces).filter((id) => friendlyPort(id) && !toFront.has(id) && coastKm(id) <= MAX_INVADE_KM).sort();
+  const capitalAt = state.nations[tag]?.capital;
+  const homeWar = !!capitalAt && !!state.provinces[capitalAt] && own.some((u) => toFront.get(u.location) === 0 && airDistanceKm(state, capitalAt, u.location) <= HOME_THEATRE_KM);
+  const inTheatre = (id: ProvinceId) => !homeWar || state.provinces[id]!.controller === tag || airDistanceKm(state, capitalAt!, id) <= FAR_THEATRE_KM;
+  // Oljekrisen: fiendens oljefält på andra sidan havet är fälttågets mål.
+  const fields = oilCrisis(state, tag) ? Object.keys(state.provinces).filter((id) => (state.provinces[id]!.resources?.oil ?? 0) >= 0.3 && atWar(state, tag, state.provinces[id]!.controller) && inTheatre(id) && !toFront.has(id)) : [];
+  const stagingPorts = Object.keys(state.provinces).filter((id) => friendlyPort(id) && inTheatre(id) && !toFront.has(id) && coastKm(id) <= MAX_INVADE_KM).sort();
   // Etapper: hur många sjöresor varje vänlig hamn ligger från en uppmarschhamn eller en hamn vid
   // fronten. Den som inte når fram i ett steg tar nästa hamn på vägen (Los Angeles–Honolulu–Manila).
   // Avstånden är sjövägen, inte fågelvägen (Inverness–Hongkong går inte över Sibirien).
@@ -594,7 +623,8 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
       // På andra sidan havet: de som varken står hemma eller mot huvudfrontens fiende (Kanton hör till Kina).
       const near = parts.filter((x) => x === home || [...x.foes].some((t) => fronts[0]!.foes.has(t)));
       const overseas = own.filter((u) => busy.has(u.id) || !near.some((x) => x.hops.has(u.location))).length;
-      spare = Math.max(0, Math.floor(Math.min(own.length * EXPEDITION_SHARE - overseas, fronts[0].units * (1 - fronts[0].theirs / Math.max(1, fronts[0].ours)))));
+      const free = fronts[0].units * (1 - fronts[0].theirs / Math.max(1, fronts[0].ours));
+      spare = Math.max(0, Math.floor(Math.min(own.length * (fields.length ? CAMPAIGN_SHARE : EXPEDITION_SHARE) - overseas, fields.length ? Math.max(free, fronts[0].units * CAMPAIGN_MIN_SPARE) : free)));
       const each = fronts[0].ours / fronts[0].units;
       for (const x of parts) if (x !== fronts[0] && x !== home && x.ports.length && x.theirs > x.ours) reliefs.push({ ports: x.ports, need: Math.ceil((x.theirs - x.ours) / Math.max(1, each)) });
       reliefs.sort((a, b) => b.need - a.need || a.ports[0]!.localeCompare(b.ports[0]!));
@@ -781,7 +811,7 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
         if (port !== f.location && !safePath(state, f, f.location, port)) continue;
         // Mål: vänlig hamn med landväg till fronten; bäst är kort väg till fronten plus kort sjöväg.
         const targets = Object.keys(state.provinces)
-          .filter((id) => toFront.has(id) && canDock(state, tag, id) && !isHostile(state, tag, state.provinces[id]!) && room(id) > 0)
+          .filter((id) => toFront.has(id) && inTheatre(id) && canDock(state, tag, id) && !isHostile(state, tag, state.provinces[id]!) && room(id) > 0)
           .sort((a, b) => toFront.get(a)! - toFront.get(b)! || a.localeCompare(b));
         let target: ProvinceId | null = null, tScore = Infinity;
         // Också uppmarschhamnar mot fiendens kust (hamnar med landväg till fronten ligger ofta utom
@@ -899,12 +929,13 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
         // starkare: hela grannstyrkan och ett golv för reserverna bakom.
         const homeland = p.owner === p.controller && (p.core ?? p.owner) === p.owner && (state.economy?.[p.owner]?.ic ?? 0) > HOMELAND_IC;
         // Långt bort bara mot öar och kolonier, inte mot fiendens hemland.
+        if (!inTheatre(target)) continue;
         if (km > MAX_INVADE_KM && !p.colonial && !isIsland(state, target)) continue;
         const great = (state.economy?.[p.controller]?.ic ?? 0) > HOMELAND_IC;
         const def = (enemyByProv.get(target) ?? []).reduce((s, e) => s + power(state, e, "defense"), 0) * TERRAIN_DEFENSE[p.terrain] + near * (homeland ? 1 : NEAR_ENEMY) + (homeland ? HOMELAND_RESERVE : great ? HOMELAND_RESERVE / 2 : 0);
         // Kusten intill en hamn är bättre: hamnen är det som bär en armé (Normandie vid Cherbourg).
         const nearPort = Math.max(0, ...p.neighbors.map((n) => (state.provinces[n]?.controller === p.controller ? (state.provinces[n]!.navalBase ?? 0) : 0))) / 4;
-        const value = 1 + nearPort + (p.victoryPoints ?? 0) + (state.nations[p.controller]?.capital === target ? 10 : 0) + (p.navalBase ? 2 : 0) + resourceValue(state, tag, p);
+        const value = 1 + nearPort + (p.victoryPoints ?? 0) + (state.nations[p.controller]?.capital === target ? 10 : 0) + (p.navalBase ? 2 + (fields.some((o) => airDistanceKm(state, o, target) <= CAMPAIGN_KM) ? CAMPAIGN_PORT_VALUE : 0) : 0) + resourceValue(state, tag, p);
         // En annan flotta är redan på väg till den tomma ön.
         if (def < 1 && state.seaOps?.some((o) => o.nation === tag && o.kind === "invade" && o.target === target)) continue;
         cands0.push({ score: value / (1 + def) / (1 + km / 400), zone: zoneId, target, def, bold: value - resourceValue(state, tag, p) >= BOLD_VALUE, homeland });

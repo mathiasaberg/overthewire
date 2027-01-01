@@ -96,7 +96,8 @@
    "idleCapacity": 0.3,
    "population": 8260,
    "mobilization": "volunteer",
-   "officers": 1.1
+   "officers": 1.1,
+   "civilOil": 0.08
   },
   {
    "tag": "AUS",
@@ -283,7 +284,8 @@
    "idleCapacity": 0.5,
    "population": 11267,
    "mobilization": "volunteer",
-   "officers": 1.1
+   "officers": 1.1,
+   "civilOil": 0.15
   },
   {
    "tag": "CHC",
@@ -619,6 +621,7 @@
    "manpower": 300,
    "officers": 1.05,
    "depots": 300,
+   "civilOil": 0.05,
    "mobilization": "volunteer",
    "officerReserve": 8,
    "warEconomy": 0.02,
@@ -780,6 +783,7 @@
    "mobilization": "extensive",
    "officers": 1.0,
    "depots": 1250,
+   "civilOil": 0.06,
    "officerReserve": 12,
    "warEconomy": 0.05,
    "warEconomyPeace": 0.3
@@ -873,6 +877,7 @@
    "mobilization": "limited",
    "officers": 1.25,
    "depots": 0,
+   "civilOil": 0.015,
    "officerReserve": 10,
    "warEconomy": 0.1,
    "warEconomyPeace": 0.3,
@@ -1193,6 +1198,7 @@
    "manpower": 700,
    "officers": 0.75,
    "depots": 750,
+   "civilOil": 0.02,
    "mobilization": "extensive",
    "officerReserve": 10,
    "warEconomy": 0.25,
@@ -1266,6 +1272,7 @@
    "mobilization": "limited",
    "officers": 1.05,
    "depots": 1250,
+   "civilOil": 0.03,
    "officerReserve": 10,
    "warEconomy": 0.1,
    "warEconomyPeace": 0.2,
@@ -1979,6 +1986,7 @@
    "mobilization": "extensive",
    "officers": 0.95,
    "depots": 13000,
+   "civilOil": 0.09,
    "officerReserve": 45,
    "warEconomy": 0.15,
    "warEconomyPeace": 0.3
@@ -2270,6 +2278,7 @@
    "mobilization": "volunteer",
    "officers": 1.2,
    "depots": 750,
+   "civilOil": 0.33,
    "officerReserve": 22,
    "warEconomy": 0.0,
    "warEconomyPeace": 0.02
@@ -18268,6 +18277,22 @@
     {
      "type": "transport",
      "name": "Dai-yon Yusō Sentai"
+    },
+    {
+     "type": "transport",
+     "name": "Dai-go Yusō Sentai"
+    },
+    {
+     "type": "transport",
+     "name": "Dai-roku Yusō Sentai"
+    },
+    {
+     "type": "transport",
+     "name": "Dai-shichi Yusō Sentai"
+    },
+    {
+     "type": "transport",
+     "name": "Dai-hachi Yusō Sentai"
     }
    ]
   },

@@ -130,6 +130,8 @@ export const NationSchema = z.object({
   manpower: z.number().min(0).optional(),
   /** Kapacitet för syntetbränsle vid start (olja per dag). */
   syntheticOil: z.number().min(0).optional(),
+  /** Civil oljeförbrukning per IC och dag i fred (bilar, sjöfart, fabriker), se resources.ts. */
+  civilOil: z.number().min(0).max(1).optional(),
   /** Kapacitet för syntetiska strategiska material (Buna m.m.) vid start, per dag. */
   syntheticRare: z.number().min(0).optional(),
   /** Råvarulager vid start i dagars förbrukning (i stället för 180, olja 90), t.ex. Tysklands förråd. */
