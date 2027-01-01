@@ -2,7 +2,8 @@
  * Arbetskraft (manpower), i tusental man.
  *
  * - Varje provins har en befolkning. Egna, kontrollerade provinser ger rekryter varje dag:
- *   befolkning × mobiliseringsgrad per år ÷ 365. Kolonier ger 10 %, ockuperat land inget.
+ *   befolkning × mobiliseringsgrad per år ÷ 365. Kolonier och annekterat land med
+ *   ett annat folk ger 10 %, ockuperat land inget.
  * - Mobiliseringen är en lag som spelaren väljer. Högre mobilisering ger fler rekryter men
  *   tar folk från industrin (lägre IC). Total mobilisering kräver krig.
  * - En division kostar fler män än som står i den: trossen, staberna, ersättningsbataljonerna och
@@ -54,7 +55,10 @@ export function manpowerGrowthAll(state: GameState): Map<NationTag, number> {
   for (const id of Object.keys(state.provinces).sort()) {
     const p = state.provinces[id]!;
     if (!p.population || p.owner !== p.controller) continue;
-    const pop = p.population * (p.colonial ? COLONIAL_SHARE : 1);
+    // Annekterat land med ett annat folk ger frivilliga som en koloni: 276 miljoner kineser ryckte
+    // annars in i den japanska armén.
+    const foreign = p.core !== undefined && p.core !== p.owner;
+    const pop = p.population * (p.colonial || foreign ? COLONIAL_SHARE : 1);
     base.set(p.owner, (base.get(p.owner) ?? 0) + pop);
   }
   const out = new Map<NationTag, number>();

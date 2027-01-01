@@ -25,7 +25,7 @@
 import { MIN_IC_FOR_WINGS } from "./airai.js";
 import { landChooser, wingChoice } from "./aichoice.js";
 import { MIN_IC_FOR_SHIPS, aiShipType } from "./navalai.js";
-import { depotAllowance } from "./depots.js";
+import { depotAllowance, majorWar } from "./depots.js";
 import { airDistanceKm } from "./air.js";
 import { shipyard } from "./naval.js";
 import { lawOf, setMobilization } from "./manpower.js";
@@ -118,7 +118,7 @@ export function productionShares(state: GameState, tag: NationTag): Record<Categ
 
 /**
  * AI:n skärper mobiliseringen ett steg när arbetskraften sinar i krig (högst en gång i månaden),
- * till total bara med fienden vid hemlandet. Förr stod USA kvar på begränsad värnplikt hela kriget
+ * till total med fienden vid hemlandet eller i ett stormaktskrig. Förr stod USA kvar på begränsad värnplikt hela kriget
  * och hade 1944 industri för hundratals divisioner men inga män till dem.
  */
 export const MOBILIZE_BELOW_DAYS = 365;
@@ -134,7 +134,8 @@ export function aiMobilize(state: GameState, tag: NationTag, war: boolean) {
   if (next === "total") {
     if ((econ.manpower ?? 0) >= econ.manpowerGrowth * TOTAL_BELOW_DAYS) return;
     const enemies = new Set(state.wars.flatMap(([a, b]) => (a === tag ? [b] : b === tag ? [a] : [])));
-    if (!homelandFront(state, tag, enemies)) return;
+    // Också i ett stormaktskrig på andra sidan havet: USA kallade in över tio miljoner.
+    if (!homelandFront(state, tag, enemies) && !majorWar(state, tag)) return;
   }
   setMobilization(state, tag, next);
 }

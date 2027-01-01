@@ -242,6 +242,8 @@ export function judgePeace(state: GameState, t: PeaceTerms): PeaceVerdict {
  * sammanbrott. En regering i exil eller som flyttat huvudstaden sluter ingen fred.
  */
 export const CONCEDE_MARGIN = 0.15;
+/** Armén står kvar när den har minst så stor andel av den starkaste fiendens divisioner. */
+const ARMY_STANDS = 0.5;
 export function willingToConcede(state: GameState, tag: NationTag): boolean {
   // Särskilda fredsvillkor går före: Tyskland aldrig, Sovjet när det är utslaget (också från Kujbysjev).
   if (state.nations[tag]?.peaceRule?.surrenderOnly) return false;
@@ -252,7 +254,19 @@ export function willingToConcede(state: GameState, tag: NationTag): boolean {
   const home = state.nations[tag]?.homeCapital;
   if (home && state.provinces[home]?.controller !== tag) return false;
   const c = capitulationStatus(state, tag);
-  return c.share <= c.threshold + CONCEDE_MARGIN;
+  if (c.share > c.threshold + CONCEDE_MARGIN) return false;
+  // Så länge huvudstaden och armén står kvar fortsätter kriget (Chungking gav aldrig upp, fast
+  // Japan höll hela kusten).
+  if (!c.capitalLost && c.share > c.threshold) {
+    let own = 0;
+    const theirs = new Map<NationTag, number>();
+    for (const u of Object.values(state.units)) {
+      if (u.owner === tag) own++;
+      else if (atWar(state, tag, u.owner)) theirs.set(u.owner, (theirs.get(u.owner) ?? 0) + 1);
+    }
+    if (own > 0 && own >= ARMY_STANDS * Math.max(0, ...theirs.values())) return false;
+  }
+  return true;
 }
 
 /**
