@@ -955,6 +955,10 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .policyname { font-weight: 600; font-size: 0.95em; }
 .policyctl { display: grid; grid-template-columns: auto 7.5em 1fr 7.5em auto; align-items: center; gap: 8px; }
 .policyend { font-size: 0.85em; opacity: 0.8; }
+@media (max-width: 600px) {
+  .policyctl { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .policyctl .policytrack { grid-column: 1 / -1; grid-row: 2; }
+}
 .policyctl .policyend:last-of-type { text-align: right; }
 .policytrack { display: flex; justify-content: space-between; gap: 3px; }
 .policytrack i { flex: 1; height: 10px; border-radius: 2px; background: rgba(43, 42, 36, 0.15); }

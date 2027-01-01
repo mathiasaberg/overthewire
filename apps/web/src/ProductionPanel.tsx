@@ -238,8 +238,8 @@ export function ProductionPanel({
         })}
       </div>
       <p className="prodnote">
-        Higher mobilization brings more recruits but takes workers from the factories. Colonies contribute a small share,
-        occupied land none.
+        Higher mobilization brings more recruits but takes workers from the factories. Colonies and annexed peoples
+        contribute a small share, occupied land none. The occupation policy (Politics) changes both.
       </p>
 
       {econ?.officers !== undefined && (

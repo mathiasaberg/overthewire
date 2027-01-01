@@ -147,12 +147,17 @@ export function economyOf(state: GameState, tag: NationTag): NationEconomy {
   return (state.economy[tag] ??= emptyEconomy());
 }
 
+/** IC som provinsen ger kontrollanten, efter bombning, oroligheter och ockupationspolitiken. */
+export function provinceIc(state: GameState, p: Province): number {
+  return (p.industry ?? 0.5) * (1 - (p.bombed ?? 0)) * provinceOutputFactor(p) * industryShare(state, p);
+}
+
 /** Nationens industrikapacitet just nu (IC). */
 export function industryOf(state: GameState, tag: NationTag): { total: number; owned: number; occupied: number } {
   let owned = 0, occupied = 0;
   for (const p of Object.values(state.provinces)) {
     if (p.controller !== tag) continue;
-    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0)) * provinceOutputFactor(p) * industryShare(state, p);
+    const ic = provinceIc(state, p);
     if (p.owner === tag) owned += ic;
     else occupied += ic;
   }
@@ -165,7 +170,7 @@ export function industryAll(state: GameState): Map<NationTag, number> {
   const occupied = new Map<NationTag, number>();
   for (const id of Object.keys(state.provinces).sort()) {
     const p = state.provinces[id]!;
-    const ic = (p.industry ?? 0.5) * (1 - (p.bombed ?? 0)) * provinceOutputFactor(p) * industryShare(state, p);
+    const ic = provinceIc(state, p);
     if (p.owner === p.controller) owned.set(p.controller, (owned.get(p.controller) ?? 0) + ic);
     else occupied.set(p.controller, (occupied.get(p.controller) ?? 0) + ic);
   }

@@ -1,6 +1,6 @@
 import {
   activeModifiers,
-  industryOf,
+  provinceIc,
   isAnnexed,
   OCCUPATION_MIN_DAYS,
   OCCUPATION_ORDER,
@@ -153,7 +153,7 @@ export function PoliticsPanel({ state, you, onOrder, onClose }: { state: GameSta
               <p className="prodnote">
                 {info.text}. We use {per(info.occupied)} of the industry in occupied and {per(info.annexed)} in annexed land.{" "}
                 {lands.length > 0
-                  ? `We hold ${lands.length} foreign provinces; resistance averages ${Math.round(avg)}%, and a division in a province keeps it down. Occupied land gives ${Math.round(industryOf(state, you).occupied)} IC.`
+                  ? `We hold ${lands.length} foreign provinces; resistance averages ${Math.round(avg)}%, and a division in a province keeps it down. Together they give ${Math.round(lands.reduce((s, p) => s + provinceIc(state, p), 0))} IC.`
                   : "We hold no foreign land at the moment."}{" "}
                 The policy can be changed every {OCCUPATION_MIN_DAYS} days.
               </p>
