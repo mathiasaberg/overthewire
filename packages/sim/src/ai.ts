@@ -148,6 +148,9 @@ const NECK_MIN = 6;
 /** Halsen: en vaktdivision per så många divisioner som skulle skäras av, högst NECK_MAX. */
 const NECK_PER_GUARD = 5;
 const NECK_MAX = 8;
+/** Säcken utryms när fienden vid halsen är så mycket starkare än vakten och minst så många divisioner hotas. */
+const SACK_ODDS = 1.2;
+const SACK_MIN = 10;
 /** Halsen: par av provinser prövas bara för arméer av den här storleken. */
 const NECK_PAIRS_ARMY = 60;
 /** Värdet av en hamn när armén är större än hamnarna försörjer. */
@@ -735,7 +738,13 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     const capital = state.nations[tag]?.capital;
     if (!capital || state.provinces[capital]?.controller !== tag) return;
     const at = new Map<ProvinceId, number>();
-    for (const u of units) at.set(u.location, (at.get(u.location) ?? 0) + 1);
+    const guard = new Map<ProvinceId, number>();
+    for (const u of units) {
+      at.set(u.location, (at.get(u.location) ?? 0) + 1);
+      guard.set(u.location, (guard.get(u.location) ?? 0) + power(state, u, "defense"));
+    }
+    // Hotet som det är, innan halsarna räknas upp nedan.
+    const foe = new Map(threat);
     const reached = (a?: ProvinceId, b?: ProvinceId) => {
       const seen = new Set([capital]);
       const queue = [capital];
@@ -744,21 +753,54 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
         n += at.get(queue[i]!) ?? 0;
         for (const m of state.provinces[queue[i]!]!.neighbors) if (m !== a && m !== b && !seen.has(m) && inNet(m)) { seen.add(m); queue.push(m); }
       }
+      last = seen;
       return n;
+    };
+    let last = new Set<ProvinceId>();
+    /** Den farligaste halsen: provinserna som fortfarande nås om den faller, och hur illa det står till. */
+    let sack: { p: ProvinceId; safe: Set<ProvinceId>; behind: number; odds: number } | null = null;
+    const weigh = (p: ProvinceId, q: ProvinceId | undefined, behind: number) => {
+      if (behind < SACK_MIN) return;
+      const odds = (foe.get(p) ?? 0) / Math.max(1, guard.get(p) ?? 0);
+      if (odds >= SACK_ODDS && (!sack || behind * odds > sack.behind * sack.odds)) sack = { p, safe: last, behind, odds };
     };
     const all = reached();
     for (const p of front) {
       if (p === capital || !inNet(p)) continue;
       let behind = all - reached(p) - (at.get(p) ?? 0);
+      weigh(p, undefined, behind);
       if (behind < NECK_MIN && units.length >= NECK_PAIRS_ARMY) {
         // En granne bakom, som fienden når i nästa steg.
         for (const q of state.provinces[p]!.neighbors) {
           if (q === capital || !inNet(q)) continue;
-          behind = Math.max(behind, (all - reached(p, q) - (at.get(p) ?? 0) - (at.get(q) ?? 0)) / 2);
+          const both = all - reached(p, q) - (at.get(p) ?? 0) - (at.get(q) ?? 0);
+          // Ett par räknas bara när fienden redan står intill båda.
+          if ((foe.get(q) ?? 0) > 0) weigh(p, q, both);
+          behind = Math.max(behind, both / 2);
         }
       }
       if (behind < NECK_MIN) continue;
       threat.set(p, Math.max((threat.get(p) ?? 0) * LIFELINE_WEIGHT, mean * Math.min(NECK_MAX, behind / NECK_PER_GUARD)));
+    }
+    if (sack) evacuate(sack);
+  }
+
+  /**
+   * Drar armén ur en säck innan den sluts (som tyskarna ur Rzjev 1943, och inte ur Stalingrad): de som
+   * står bakom halsen marscherar till den och vidare. De som strider stannar och täcker.
+   */
+  function evacuate(s: { p: ProvinceId; safe: Set<ProvinceId> }) {
+    const mine = (id: ProvinceId) => state.provinces[id]?.controller === tag;
+    // Närmaste trygga provins från varje plats i säcken, genom eget land.
+    const to = new Map<ProvinceId, ProvinceId>();
+    const queue = [...s.safe].filter((id) => mine(id)).sort();
+    for (const id of queue) to.set(id, id);
+    for (let i = 0; i < queue.length; i++) for (const n of state.provinces[queue[i]!]!.neighbors) if (!to.has(n) && mine(n)) { to.set(n, to.get(queue[i]!)!); queue.push(n); }
+    for (const id of [...idle].sort()) {
+      const u = state.units[id]!;
+      if (s.safe.has(u.location) || u.location === s.p) continue;
+      const goal = to.get(u.location);
+      if (goal && goal !== u.location) order(state, u, goal, idle);
     }
   }
 

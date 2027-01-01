@@ -4653,3 +4653,21 @@ describe("misslyckade landstigningar", () => {
     expect(loss("authoritarian", true)).toBe(loss("authoritarian", false));
   });
 });
+
+describe("säcken", () => {
+  it("AI:n drar ut armén innan halsen faller", () => {
+    // Kedjan a – b – c: armén i c hänger på b, där fienden (x) är mycket starkare än vakten.
+    const s = makeState();
+    s.humanNations = ["POL"];
+    s.nations.GER!.capital = "a";
+    s.nations.POL!.capital = "x";
+    s.wars.push(["GER", "POL"]);
+    for (let i = 0; i < 8; i++) addUnit(s, `ga${i}`, "GER", "a");
+    addUnit(s, "gb", "GER", "b");
+    for (let i = 0; i < 14; i++) addUnit(s, `gc${String(i).padStart(2, "0")}`, "GER", "c");
+    for (let i = 0; i < 40; i++) addUnit(s, `p${i}`, "POL", "x");
+    run(s, 24 * 3);
+    const left = Object.values(s.units).filter((u) => u.owner === "GER" && u.location === "c" && u.path.length === 0).length;
+    expect(left).toBeLessThan(5);
+  });
+});

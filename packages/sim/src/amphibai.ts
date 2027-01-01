@@ -65,10 +65,12 @@ const MAX_ISLAND_KM = 5200;
 const CAPITAL_PULL_KM = 2000;
 /**
  * Demokratierna landstiger först när de är säkra på att bli kvar (Normandie 1944, inte 1942): det
- * som kan sättas iland på två veckor ska hålla mot fiendens reserver inom RESERVE_HOPS steg.
+ * som kan sättas iland på två veckor ska hålla mot fiendens reserver inom RESERVE_HOPS steg och en
+ * del av dem längre bort (de kommer med tåg). Mot fastlandet krävs en uppmarschhamn i närheten.
  */
 const RESERVE_HOPS = 6;
-const ASSURED_RATIO = 0.9;
+const ASSURED_RATIO = 1;
+const DISTANT_RESERVES = 0.1;
 const FOLLOW_UP_WAVES = 2;
 /** Mot reserver större än så här (ungefär fem divisioner) krävs en hamn vid målet, och ett brohuvud i taget. */
 const SERIOUS_RESERVES = 25;
@@ -639,17 +641,18 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
     const queue = [target];
     for (let i = 0; i < queue.length; i++) {
       const d = dist.get(queue[i]!)!;
-      for (const e of enemyByProv.get(queue[i]!) ?? []) sum += power(state, e, "attack") * (1 - d / (RESERVE_HOPS + 2));
-      if (d < RESERVE_HOPS) for (const n of state.provinces[queue[i]!]!.neighbors) if (!dist.has(n) && state.provinces[n] && atWar(state, tag, state.provinces[n]!.controller)) { dist.set(n, d + 1); queue.push(n); }
+      for (const e of enemyByProv.get(queue[i]!) ?? []) sum += power(state, e, "attack") * (d <= RESERVE_HOPS ? 1 - d / (RESERVE_HOPS + 2) : DISTANT_RESERVES);
+      for (const n of state.provinces[queue[i]!]!.neighbors) if (!dist.has(n) && state.provinces[n] && atWar(state, tag, state.provinces[n]!.controller)) { dist.set(n, d + 1); queue.push(n); }
     }
     reserveCache.set(target, sum);
     return sum;
   };
   /** Är en demokrati säker nog på framgången? `ready` är divisionerna som kan följa efter. */
-  const assured = (target: ProvinceId, ready: Unit[], wave: number) => {
+  const assured = (target: ProvinceId, port: ProvinceId, ready: Unit[], wave: number) => {
     const foe = reserves(target);
     const p = state.provinces[target]!;
     if (foe > SERIOUS_RESERVES) {
+      if (seaKm(port, target) > MAX_INVADE_KM) return false;
       if (!p.navalBase && !p.neighbors.some((n) => state.provinces[n]?.navalBase && atWar(state, tag, state.provinces[n]!.controller))) return false;
       // Hellre fylla det brohuvud som finns än öppna ett till.
       if (beaches.some((b) => room(b.target) > 0)) return false;
@@ -920,7 +923,7 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
           const ready = own
             .filter((u) => idleUnit(state, u, busy, fighting) && (hops.get(u.location) ?? 99) <= GATHER_HOPS && (toFront.get(u.location) ?? 99) > 1)
             .sort((a, b) => (hops.get(a.location)! - hops.get(b.location)!) || a.id.localeCompare(b.id));
-          if (cautious && !assured(target, ready, landingCraft(state, tag).total)) continue;
+          if (cautious && !assured(target, port, ready, landingCraft(state, tag).total)) continue;
           let cands = ready.slice(0, wave);
           // Räcker de inte: ta från landfronten det den kan avvara, längst bakifrån, och inte fler än
           // målet kräver.

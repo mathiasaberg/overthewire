@@ -42,7 +42,7 @@ const MAX_RESEARCH_QUEUE = 20;
 /** AI: en andel av IC till flotta eller flyg flyttar områdets tekniker så här många år per hel andel. */
 const SITUATION_YEARS = 2;
 /** AI: en sjömakt med hela kriget på andra sidan havet tar landstigningstekniken så här många år tidigare. */
-const LANDING_YEARS = 2;
+const LANDING_YEARS = 3;
 /** AI:ns ordning mellan områden när åren är lika. */
 const AREA_ORDER: Record<TechArea, number> = {
   industry: 0,
