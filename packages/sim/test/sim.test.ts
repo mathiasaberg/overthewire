@@ -3626,6 +3626,12 @@ describe("konsumtionsvaror och missnöje", () => {
     expect(econ.serial.vehicles!).toBeCloseTo(0.5 * Math.exp(-600 / 900), 1);
     expect(itemCost(s, { type: "infantry" }, "GER").cost).toBeCloseTo(full * (1 - econ.serial.infantry! * SERIAL_BASE), 1);
     // Sex typer i samma slag på en gång: hälften så snabb inlärning.
+    // Ammunitionen lärs in när den tar en stor del av industrin, annars inte.
+    const am = { ...econ, serial: { supplies: 0 } as NonNullable<typeof econ.serial> };
+    runSerial(am, spent, one, 0);
+    expect(am.serial.supplies).toBe(0);
+    runSerial(am, spent, one, 0.3);
+    expect(am.serial.supplies!).toBeGreaterThan(0);
     const a = { ...econ, serial: { infantry: 0 } }, b = { ...econ, serial: { infantry: 0 } };
     runSerial(a, spent, one);
     runSerial(b, spent, { ...one, infantry: 6 });

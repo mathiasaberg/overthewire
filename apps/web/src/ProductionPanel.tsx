@@ -37,7 +37,7 @@ import {
   serialCap,
   serialCostFactor,
   serialLevel,
-  type SerialClass,
+  type SerialSkill,
 } from "@otw/sim";
 
 /** IC från handel per dag (positivt för export, negativt för import). */
@@ -61,7 +61,7 @@ import { SymbolIcon } from "./map/MapCanvas.js";
 import { TypeComparison } from "./UnitView.js";
 import { ConsumerGoods } from "./ConsumerGoods.js";
 
-const SERIAL_NAMES: Record<SerialClass, string> = { infantry: "Infantry", vehicles: "Vehicles", aircraft: "Aircraft", ships: "Ships" };
+const SERIAL_NAMES: Record<SerialSkill, string> = { supplies: "Ammunition and supplies", infantry: "Infantry", vehicles: "Vehicles", aircraft: "Aircraft", ships: "Ships" };
 
 /** Produktion: industrikapacitet, hur den fördelas, kön och vad man kan bygga. */
 export function ProductionPanel({
@@ -295,7 +295,7 @@ export function ProductionPanel({
         <>
           <h3>Serial production</h3>
           <div className="serial" title="Factories get better at what they keep building. Experience fades when a class is not built, and grows slowly when more than three types of it are built at once.">
-            {SERIAL_CLASSES.map((c) => (
+            {([...SERIAL_CLASSES, "supplies"] as SerialSkill[]).map((c) => (
               <span key={c}>
                 <b>{SERIAL_NAMES[c]}</b> {Math.round(100 * serialLevel(state, you, c))}%
                 <i>

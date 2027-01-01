@@ -858,7 +858,7 @@ export interface NationEconomy {
   /** Staberna är överraskade till denna tick. */
   surprisedUntil?: number;
   /** Serieproduktion: vana 0–1 per slag (infantry, vehicles, aircraft, ships; serial.ts). */
-  serial?: Partial<Record<"infantry" | "vehicles" | "aircraft" | "ships", number>>;
+  serial?: Partial<Record<"infantry" | "vehicles" | "aircraft" | "ships" | "supplies", number>>;
   consumerGoods?: number;
   consumerNeed?: number;
   /** Bokföring för missnöjet: förlorade divisioner i dag, segrar, landets värde och huvudstaden i går. */

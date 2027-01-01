@@ -495,6 +495,10 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       if (cls === "infantry") needFoot += men;
     }
 
+    // Van tillverkning gör ammunition och förnödenheter billigare (serial.ts).
+    const supplyShare = ic > 0 ? use / ic : 0;
+    use *= serialCostFactor(state, tag, "supplies");
+
     // 2. IC till förnödenheter: förbrukning och påfyllning, plus en del av det som fattas till målet.
     // Först det trupperna förbrukar och påfyllningen, sedan forskningen, sedan påfyllning av lagret.
     const stock = econ.supplies ?? 0;
@@ -569,7 +573,7 @@ export function runEconomy(state: GameState, events: SimEvent[]) {
       spent += give;
     }
     if (depot > depotLeft) econ.depots = Math.max(0, econ.depots! - (depot - depotLeft));
-    runSerial(econ, spentBy, { infantry: typesBy.infantry.size, vehicles: typesBy.vehicles.size, aircraft: typesBy.aircraft.size, ships: typesBy.ships.size });
+    runSerial(econ, spentBy, { infantry: typesBy.infantry.size, vehicles: typesBy.vehicles.size, aircraft: typesBy.aircraft.size, ships: typesBy.ships.size }, supplyShare);
     // Det som togs ur förråden dras av (först det som blev över av dagens IC).
     const fromStock = Math.max(0, Math.min(draw, spent - rest));
     econ.supplies -= fromStock;
