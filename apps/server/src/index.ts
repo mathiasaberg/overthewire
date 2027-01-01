@@ -5,7 +5,7 @@ import { ClientMessageSchema, encode } from "@otw/protocol";
 import type { GameState } from "@otw/sim";
 import { Match, type Connection } from "./match.js";
 import { openSave } from "./restore.js";
-import { AUTOSAVE, SAVE_DIR } from "./saves.js";
+import { SAVE_DIR } from "./saves.js";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const SCENARIO = process.env.SCENARIO ?? "world_1939";
@@ -103,7 +103,7 @@ for (const sig of ["SIGINT", "SIGTERM"] as const) {
   process.once(sig, () => {
     try {
       // Ett orört parti sparas inte: då skrevs förra partiets autosave över.
-      if (match.dirty) console.log(`Sparat: ${match.save(AUTOSAVE)}`);
+      if (match.dirty) console.log(`Sparat: ${match.autosave()}`);
     } catch (err) {
       console.error("Kunde inte spara vid avstängning:", err);
     }

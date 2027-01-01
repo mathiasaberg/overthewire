@@ -538,7 +538,7 @@ Arbetskraften (manpower, i tusental man) visas i produktionspanelen och på knap
 - **Vid laddning** kommer man till valet av nation, med klockan pausad. Har partiet gått vidare sedan det sparades läggs det undan som `before-load-<datum>` (de fem senaste behålls). Man kan inte ladda, hämta eller ta bort spel medan andra spelare är med.
 - **Nytt parti:** scenarioknapparna i lobbyn startar om från början, också när ett spel pågår (det läggs undan på samma sätt).
 - *Save game* i spelmenyn sparar direkt med datum, t.ex. `save-1939-09-14-06.json`.
-- Servern autosparar var 30:e speldag, och när den stängs av (Ctrl+C) om partiet gått vidare, till `apps/server/saves/autosave.json`.
+- Servern autosparar var 10:e speldag, och när den stängs av (Ctrl+C) om partiet gått vidare, till `apps/server/saves/autosave.json`. De två förra finns kvar som `autosave-2` och `autosave-3`. Ett nytt partis första autosparning lägger undan den gamla som `before-load-…`. Ett fel i simuleringen stannar spelet i stället för servern.
 - Servern provkör en sparfil ett dygn på en kopia innan den öppnas (`restore.ts`), så att en trasig fil inte stoppar spelet.
 - Det går också att starta direkt från en sparfil (sökvägen räknas från `apps/server`):
 

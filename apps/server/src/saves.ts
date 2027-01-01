@@ -11,6 +11,9 @@ import { dateAt, type GameState } from "@otw/sim";
 
 export const SAVE_DIR = resolve(process.env.SAVE_DIR ?? join(dirname(fileURLToPath(import.meta.url)), "..", "saves"));
 export const AUTOSAVE = "autosave";
+/** De äldre autosparningarna: autosave-2 och autosave-3. */
+const AUTOSAVES = 3;
+export const isAutosave = (name: string) => /^autosave(-\d+)?$/i.test(name);
 /** Partiet som pågick när ett annat laddades sparas med detta prefix; de senaste BACKUPS behålls. */
 const BACKUP_PREFIX = "before-load-";
 const BACKUPS = 5;
@@ -129,6 +132,28 @@ export function importSave(rawName: string, text: string): string {
   }
   writeText(name, text);
   return name;
+}
+
+/**
+ * Autosparar och behåller de två förra. `first` är partiets första autosparning sedan det startades
+ * eller laddades: då sparas den tidigare undan som before-load-…, så att ett nytt parti aldrig
+ * skriver över det gamla.
+ */
+export function writeAutosave(scenarioId: string, mapId: string, state: GameState, first: boolean): string {
+  const last = findSave(AUTOSAVE);
+  if (last && first) {
+    try {
+      const old = readSave(last);
+      writeBackup(old.scenarioId, old.mapId, old.state);
+    } catch {
+      /* inte en läsbar sparfil */
+    }
+  }
+  for (let i = AUTOSAVES; i > 1; i--) {
+    const from = pathOf(i === 2 ? AUTOSAVE : `${AUTOSAVE}-${i - 1}`);
+    if (existsSync(from)) renameSync(from, pathOf(`${AUTOSAVE}-${i}`));
+  }
+  return writeSave(AUTOSAVE, scenarioId, mapId, state);
 }
 
 /** Sparar partiet som ska ersättas och städar bort de äldsta. */

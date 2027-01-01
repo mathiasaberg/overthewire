@@ -1,11 +1,11 @@
 import { allied, applyOrder, buildingsOf, economyView, marketOf, researchView, fogView, knownBuildingsAt, rememberBuildings, SPEED_MS_PER_TICK, step, visionOf, type FogView, type GameState, type KnownBuildings, type Province, type SimEvent, type Speed, type Unit, type Vision } from "@otw/sim";
 import { diplomacyOf, type ClientMessage, type PlayerInfo, type ServerMessage, type StatePatch } from "@otw/protocol";
 import { openSave } from "./restore.js";
-import { AUTOSAVE, cleanName, deleteSave, findSave, importSave, listSaves, saveName, writeBackup, writeSave } from "./saves.js";
+import { cleanName, deleteSave, findSave, importSave, isAutosave, listSaves, saveName, writeAutosave, writeBackup, writeSave } from "./saves.js";
 import { readFileSync } from "node:fs";
 
-/** Autosave var 30:e speldag. */
-const AUTOSAVE_HOURS = 30 * 24;
+/** Autosave var 10:e speldag. */
+const AUTOSAVE_HOURS = 10 * 24;
 
 export interface Connection {
   id: string;
@@ -76,6 +76,8 @@ export class Match {
   private orderVersion = 0;
   /** Läget som senast sparades av spelaren eller laddades (tick och ordernummer). */
   private clean = "";
+  /** Har partiet autosparats sedan det startades eller laddades? */
+  private autosaved = false;
 
   constructor(
     private state: GameState,
@@ -99,10 +101,17 @@ export class Match {
   disconnect(id: string) {
     const conn = this.connections.get(id);
     this.connections.delete(id);
+    // Den som pausat och försvinner lämnar spelet pausat, men vem som helst får starta det igen.
+    const who = conn?.player?.nation ?? id;
+    if (this.pausedBy.delete(who)) this.pausedBy.add("lobby");
     if (conn?.player) {
       this.updateHumans();
+      // Ingen spelare kvar: stanna, annars spelar AI:n vidare med spelarens nation.
+      if (this.players().length === 0) this.pausedBy.add("lobby");
       this.broadcastPlayers();
     }
+    this.restartClock();
+    this.broadcastClock();
   }
 
   /** Simuleringen behöver veta vilka nationer som har en mänsklig spelare (för events). */
@@ -137,6 +146,7 @@ export class Match {
     this.viewCache.clear();
     this.orderVersion += 1;
     this.clean = this.progress();
+    this.autosaved = false;
     this.pausedBy = new Set(["lobby"]);
     this.restartClock();
     this.markAllSent();
@@ -151,6 +161,12 @@ export class Match {
   /** Sparar spelet. Returnerar filnamnet. */
   save(name = saveName(this.state)): string {
     return writeSave(name, this.scenarioId, this.mapId, this.state);
+  }
+
+  autosave(): string {
+    const file = writeAutosave(this.scenarioId, this.mapId, this.state, !this.autosaved);
+    this.autosaved = true;
+    return file;
   }
 
   handle(conn: Connection, msg: ClientMessage) {
@@ -182,7 +198,7 @@ export class Match {
       case "save": {
         const name = msg.name?.trim() ? cleanName(msg.name) : saveName(this.state);
         if (!name) return conn.send({ type: "error", message: "Choose another name for the save" });
-        if (name.toLowerCase() === AUTOSAVE) return conn.send({ type: "error", message: "That name is used by the autosave" });
+        if (isAutosave(name)) return conn.send({ type: "error", message: "That name is used by the autosave" });
         try {
           this.save(name);
           this.clean = this.progress();
@@ -269,10 +285,21 @@ export class Match {
     this.tickTimer = null;
     if (this.pausedBy.size > 0) return;
     this.tickTimer = setInterval(() => {
-      this.pending.push(...step(this.state));
+      try {
+        this.pending.push(...step(this.state));
+      } catch (err) {
+        // Ett fel i simuleringen får inte fälla servern: stanna, så att spelaren kan ladda en sparning.
+        console.error("Fel i simuleringen:", err);
+        this.pausedBy.add("error");
+        this.clean = this.progress(); // det halvräknade läget ska inte sparas
+        this.restartClock();
+        this.broadcastClock();
+        this.broadcast({ type: "notice", text: "The simulation hit an error and stopped. Load the latest autosave to go on." });
+        return;
+      }
       if (this.state.tick % AUTOSAVE_HOURS === 0) {
         try {
-          this.save(AUTOSAVE);
+          this.autosave();
         } catch (err) {
           console.error("Autosave misslyckades:", err);
         }
