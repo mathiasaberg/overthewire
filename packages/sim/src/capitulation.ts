@@ -17,6 +17,7 @@
 import { dissentCapitulation } from "./dissent.js";
 import { atWar } from "./diplomacy.js";
 import { factionOf, removeMember, setNeutrality } from "./factions.js";
+import { masterOf } from "./puppets.js";
 import { afterTerritoryChange, eliminateNation, heldValue, knockedOutStatus, ownedValue, provinceValue, signPeace, withLedger } from "./peace.js";
 import { detach } from "./leaders.js";
 import type { GameState, NationTag } from "./state.js";
@@ -124,8 +125,9 @@ function capitulate(state: GameState, tag: NationTag, events: SimEvent[]) {
     return p.owner === tag && p.controller === tag && !nearest.has(id) && (p.core === undefined || p.core === tag);
   });
   const rumpValue = rump.reduce((v, id) => v + provinceValue(state, state.provinces[id]!), 0);
-  // Tyskland kapitulerar helt: inget vapenstillestånd med en rest av landet.
-  if (main && !state.nations[tag]?.peaceRule?.surrenderOnly && rump.length && rumpValue >= ARMISTICE_MIN_VALUE) {
+  // Tyskland kapitulerar helt: inget vapenstillestånd med en rest av landet. En lydstat förhandlar
+  // inte själv: dess rest går samma väg som resten.
+  if (main && !masterOf(state, tag) && !state.nations[tag]?.peaceRule?.surrenderOnly && rump.length && rumpValue >= ARMISTICE_MIN_VALUE) {
     armistice(state, tag, nearest, rump, events);
     return;
   }

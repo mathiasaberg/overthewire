@@ -17,6 +17,7 @@
  */
 import { atWar, hasAccess } from "./diplomacy.js";
 import { isHostile } from "./diplomacy.js";
+import { overseasArea, portLoad, type OverseasArea } from "./overseas.js";
 import { disembark, embark, fleetCapacity, landingCraft, landingUnits, AMPHIBIOUS_FACTOR } from "./landing.js";
 import { airDistanceKm } from "./air.js";
 import { reachDistances, canDock, findSeaPath, fleetRange, isSeaZone, mergeFleets, moveFleet, nearestBase, setFleetMission, shipTypeOf, splitFleet } from "./naval.js";
@@ -597,6 +598,26 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
           .slice(0, spare)
       : [];
 
+  // Hamnkapacitet (overseas.ts): hur många divisioner till området bakom målet kan försörja, med
+  // dem som redan är på väg avräknade. Hellre en ny landstigning än hundra divisioner genom Cherbourg.
+  const areas: OverseasArea[] = [];
+  const atHomeSea = new Set<ProvinceId>();
+  const room = (target: ProvinceId) => {
+    if (atHomeSea.has(target)) return Infinity;
+    let a = areas.find((x) => x.provinces.has(target));
+    if (!a) {
+      const found = overseasArea(state, tag, target);
+      if (!found) {
+        atHomeSea.add(target);
+        return Infinity;
+      }
+      areas.push((a = found));
+    }
+    let coming = 0;
+    for (const o of state.seaOps ?? []) if (o.target && a.provinces.has(o.target)) for (const id of o.units) if (state.units[id] && !a.provinces.has(state.units[id]!.location)) coming += portLoad(state, state.units[id]!);
+    return Math.floor(a.capacity - a.load - coming);
+  };
+
   for (const f of fleets) {
     const cap = fleetCapacity(state, f);
     // En landstigning tar högst så många divisioner som farkosterna sätter iland på en gång.
@@ -609,8 +630,8 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
         .filter((u) => !busy.has(u.id) && (hops.get(u.location) ?? 99) <= GATHER_HOPS)
         .sort((a, b) => hops.get(a.location)! - hops.get(b.location)! || a.id.localeCompare(b.id))
         .slice(0, wave);
-      const spot = units.length ? beaches.find((b) => safePath(state, f, base!, b.zone, true)) : undefined;
-      const sent = spot ? units.filter((u) => walkTo(state, u, base!)) : [];
+      const spot = units.length ? beaches.find((b) => room(b.target) > 0 && safePath(state, f, base!, b.zone, true)) : undefined;
+      const sent = spot ? units.slice(0, room(spot.target)).filter((u) => walkTo(state, u, base!)) : [];
       if (spot && sent.length) {
         for (const u of sent) busy.add(u.id);
         (state.seaOps ??= []).push({ id: nextOpId(state), nation: tag, fleet: f.id, kind: "invade", port: base!, zone: spot.zone, target: spot.target, units: sent.map((u) => u.id), stage: "gather", since: state.tick });
@@ -716,12 +737,12 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
         if (port !== f.location && !safePath(state, f, f.location, port)) continue;
         // Mål: vänlig hamn med landväg till fronten; bäst är kort väg till fronten plus kort sjöväg.
         const targets = Object.keys(state.provinces)
-          .filter((id) => toFront.has(id) && canDock(state, tag, id) && !isHostile(state, tag, state.provinces[id]!))
+          .filter((id) => toFront.has(id) && canDock(state, tag, id) && !isHostile(state, tag, state.provinces[id]!) && room(id) > 0)
           .sort((a, b) => toFront.get(a)! - toFront.get(b)! || a.localeCompare(b));
         let target: ProvinceId | null = null, tScore = Infinity;
         // Också uppmarschhamnar mot fiendens kust (hamnar med landväg till fronten ligger ofta utom
         // räckhåll, som Murmansk och Alexandria från Boston).
-        const staging = [...stagingPorts].sort((a, b) => coastKm(a) - coastKm(b) || a.localeCompare(b)).slice(0, 8);
+        const staging = [...stagingPorts].sort((a, b) => coastKm(a) - coastKm(b) || a.localeCompare(b)).filter((id) => room(id) > 0).slice(0, 8);
         for (const t of staging) {
           if (airDistanceKm(state, port, t) > fleetRange(state, f)) continue;
           const path = safePath(state, f, port, t);
@@ -763,7 +784,7 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
           if (step) target = step;
         }
         if (target) {
-          best = { port, units: near, target };
+          best = { port, units: near.slice(0, Math.max(1, room(target))), target };
           bestLegs = legs;
         }
       }
@@ -783,9 +804,9 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
       for (const x of reliefs) {
         if (x.need <= 0) continue;
         for (const port of allPorts.filter((id) => main!.has(id))) {
-          const target = x.ports.find((id) => safePath(state, f, port, id));
+          const target = x.ports.find((id) => room(id) > 0 && safePath(state, f, port, id));
           if (!target || !safePath(state, f, f.location, port)) continue;
-          const sent = drawn(hopsFrom(port), new Set()).slice(0, Math.min(cap, x.need)).filter((u) => walkTo(state, u, port));
+          const sent = drawn(hopsFrom(port), new Set()).slice(0, Math.min(cap, x.need, room(target))).filter((u) => walkTo(state, u, port));
           if (!sent.length) continue;
           for (const u of sent) busy.add(u.id);
           spare -= sent.length;
@@ -837,7 +858,9 @@ function planOps(state: GameState, tag: NationTag, fighting: Set<UnitId>, events
         if (km > MAX_INVADE_KM && !p.colonial && !isIsland(state, target)) continue;
         const great = (state.economy?.[p.controller]?.ic ?? 0) > HOMELAND_IC;
         const def = (enemyByProv.get(target) ?? []).reduce((s, e) => s + power(state, e, "defense"), 0) * TERRAIN_DEFENSE[p.terrain] + near * (homeland ? 1 : NEAR_ENEMY) + (homeland ? HOMELAND_RESERVE : great ? HOMELAND_RESERVE / 2 : 0);
-        const value = 1 + (p.victoryPoints ?? 0) + (state.nations[p.controller]?.capital === target ? 10 : 0) + (p.navalBase ? 2 : 0) + resourceValue(state, tag, p);
+        // Kusten intill en hamn är bättre: hamnen är det som bär en armé (Normandie vid Cherbourg).
+        const nearPort = Math.max(0, ...p.neighbors.map((n) => (state.provinces[n]?.controller === p.controller ? (state.provinces[n]!.navalBase ?? 0) : 0))) / 4;
+        const value = 1 + nearPort + (p.victoryPoints ?? 0) + (state.nations[p.controller]?.capital === target ? 10 : 0) + (p.navalBase ? 2 : 0) + resourceValue(state, tag, p);
         // En annan flotta är redan på väg till den tomma ön.
         if (def < 1 && state.seaOps?.some((o) => o.nation === tag && o.kind === "invade" && o.target === target)) continue;
         cands0.push({ score: value / (1 + def) / (1 + km / 400), zone: zoneId, target, def, bold: value - resourceValue(state, tag, p) >= BOLD_VALUE, homeland });

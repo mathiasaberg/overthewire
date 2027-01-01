@@ -21,6 +21,10 @@ NAVAL_BASES = {
     "brest": (48.38, -4.49, 10), "toulon": (43.12, 5.93, 10), "cherbourg": (49.64, -1.62, 6),
     "lorient": (47.75, -3.37, 4), "mers_el_kebir": (35.73, -0.7, 6), "bizerte": (37.27, 9.87, 6),
     "dakar": (14.7, -17.44, 4), "saigon": (10.78, 106.7, 4), "casablanca": (33.6, -7.6, 4),
+    # Stora handelshamnar: de avgör hur stor armé som kan försörjas över havet (overseas.ts)
+    "le_havre": (49.49, 0.11, 4), "bordeaux": (45.2, -0.9, 2), "antwerp": (51.25, 4.4, 6), "genoa": (44.4, 8.93, 4),
+    "benghazi": (32.12, 20.07, 2), "haifa": (32.82, 34.98, 2), "calcutta": (22.55, 88.33, 4), "rangoon": (16.78, 96.16, 2),
+    "trondheim": (63.43, 10.39, 2),
     # Tyskland
     "kiel": (54.32, 10.14, 10), "wilhelmshaven": (53.52, 8.13, 10), "pillau": (54.64, 19.9, 4),
     # Italien

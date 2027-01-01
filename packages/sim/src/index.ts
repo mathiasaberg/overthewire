@@ -11,6 +11,7 @@ export * from "./capitulation.js";
 export * from "./peace.js";
 export * from "./production.js";
 export * from "./supply.js";
+export * from "./overseas.js";
 export * from "./ai.js";
 export * from "./orders.js";
 export * from "./tick.js";

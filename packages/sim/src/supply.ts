@@ -12,6 +12,9 @@
  *    land). Nivån sjunker med antal steg från hemlandet – långa framstötar tappar fart.
  *  - Provinser som inte går att nå från hemlandet eller havet (inringade) får 0.
  *
+ *  - Områden utan landväg till ett hemland bär bara så många divisioner som hamnarna räcker till;
+ *    därutöver delar alla på försörjningen (overseas.ts, räknas om en gång per dag).
+ *
  * Effekter (i tick.ts och combat.ts):
  *  - organisation återhämtas i takt med försörjningen; utan försörjning sjunker den,
  *  - styrka fylls bara på med god försörjning och minskar utan försörjning,
@@ -20,6 +23,7 @@
 import { GAUGE_SUPPLY, gaugeMismatch } from "./railway.js";
 import { provinceSupplyFactor } from "./dissent.js";
 import { accessHosts, atWar } from "./diplomacy.js";
+import { overseasArea, overseasFactor } from "./overseas.js";
 import { oilEffect } from "./resources.js";
 import { closedZonesSig, reachableSea } from "./seacontrol.js";
 import type { GameState, NationTag, ProvinceId, Unit } from "./state.js";
@@ -45,7 +49,13 @@ const sortedIdsCache = new WeakMap<Record<ProvinceId, unknown>, ProvinceId[]>();
 export function computeSupply(state: GameState) {
   // Alla nationer (även utan enheter): försörjningsnätet avgör också råvarornas förbindelse.
   const nations = new Set<NationTag>([...state.humanNations, ...Object.keys(state.nations)]);
-  for (const u of Object.values(state.units)) nations.add(u.owner);
+  // Var varje nations förband står: för hamnkapaciteten.
+  const unitsIn = new Map<NationTag, Set<ProvinceId>>();
+  for (const u of Object.values(state.units)) {
+    nations.add(u.owner);
+    (unitsIn.get(u.owner) ?? unitsIn.set(u.owner, new Set()).get(u.owner)!).add(u.location);
+  }
+  const day = Math.floor(state.tick / 24);
   const tags = [...nations].filter((t) => !state.capitulated.includes(t)).sort();
 
   let ids = sortedIdsCache.get(state.provinces);
@@ -87,16 +97,41 @@ export function computeSupply(state: GameState) {
       "|" +
       hosts.map((h) => h + ":" + territorySig(h)).join("|") +
       "|" +
-      closedZonesSig(state, tag);
+      closedZonesSig(state, tag) +
+      "|" +
+      (overseasTags.get(state)?.has(tag) ? day : Math.floor(day / 7));
     const prev = state.supply?.[tag];
     if (prev && sigs.get(tag) === sig) {
       result[tag] = prev;
       continue;
     }
     sigs.set(tag, sig);
-    result[tag] = nationSupply(state, tag, byController);
+    result[tag] = limitByPorts(state, tag, nationSupply(state, tag, byController), unitsIn.get(tag));
   }
   state.supply = result;
+}
+
+/** Nationer med förband på andra sidan havet: deras hamnkapacitet räknas om varje dag, andras varje vecka. */
+const overseasTags = new WeakMap<GameState, Set<NationTag>>();
+
+/** Sänker nivån i områden på andra sidan havet där fler divisioner står än hamnarna försörjer. */
+function limitByPorts(state: GameState, tag: NationTag, levels: Record<ProvinceId, number>, at: Set<ProvinceId> | undefined): Record<ProvinceId, number> {
+  let tags = overseasTags.get(state);
+  if (!tags) overseasTags.set(state, (tags = new Set()));
+  tags.delete(tag);
+  if (!at) return levels;
+  const seen = new Set<ProvinceId>();
+  const home = state.nations[tag]?.capital;
+  for (const id of [...at].sort()) {
+    if (seen.has(id) || !(levels[id]! > 0)) continue;
+    const area = overseasArea(state, tag, id);
+    if (!area) continue;
+    for (const p of area.provinces) seen.add(p);
+    if (home) tags.add(tag);
+    const f = overseasFactor(area);
+    if (f < 1) for (const p of area.provinces) if (levels[p] !== undefined) levels[p] = Math.round(levels[p]! * f * 100) / 100;
+  }
+  return levels;
 }
 
 function nationSupply(

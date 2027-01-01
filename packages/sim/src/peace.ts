@@ -560,9 +560,11 @@ export function signPeace(state: GameState, t: PeaceTerms, events: SimEvent[], w
   state.peaceOffers = state.peaceOffers.filter((o) => !((o.from === a && o.to === b) || (o.from === b && o.to === a)));
   events.push({ type: "peaceSigned", from: t.from, to: t.to, gained: t.demands.length, lost: t.concessions.length });
 
-  // Herrar och lydstater sluter fred tillsammans (vitfred för övriga par mellan blocken).
-  for (const x of blocOf(state, t.from)) {
-    for (const y of blocOf(state, t.to)) {
+  // Herren sluter fred också för sina lydstater (vitfred för övriga par mellan blocken), men en
+  // lydstats fred drar aldrig med sig herren: när Filippinerna föll 1943 lämnade USA annars kriget.
+  const side = (tag: NationTag) => (masterOf(state, tag) ? [tag] : blocOf(state, tag));
+  for (const x of side(t.from)) {
+    for (const y of side(t.to)) {
       if (atWar(state, x, y)) signPeace(state, { from: x, to: y, demands: [], concessions: [] }, events, true);
     }
   }

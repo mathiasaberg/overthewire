@@ -275,6 +275,8 @@ export interface Unit {
   lentFrom?: NationTag;
   /** Frivilliga (events.ts expeditionary): stannar hos mottagaren utan allians så länge den är i krig. */
   volunteer?: boolean;
+  /** Utan försörjning sedan (tick): de medförda förråden räcker en tid (tick.ts). */
+  cutSince?: number;
   /** När divisionen senast landade med fallskärm (luftburen försörjning de första dygnen). */
   droppedAt?: number;
   /** Bara i spelarens vy av en främmande division: underrättelsenivån (2 = typ, 3 = allt; intel.ts). */

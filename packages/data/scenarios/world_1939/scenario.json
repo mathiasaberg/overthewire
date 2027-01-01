@@ -4467,6 +4467,7 @@
    "industry": 0.55,
    "infra": 0.45,
    "colonial": true,
+   "navalBase": 2,
    "airBase": 4
   },
   "bangor": {
@@ -4944,6 +4945,7 @@
   "brussels": {
    "industry": 5.88,
    "victoryPoints": 10,
+   "navalBase": 6,
    "airBase": 4
   },
   "bryansk": {
@@ -5039,7 +5041,8 @@
    "industry": 0.58,
    "infra": 0.45,
    "colonial": true,
-   "victoryPoints": 5
+   "victoryPoints": 5,
+   "navalBase": 4
   },
   "calgary": {
    "industry": 2.16
@@ -5157,7 +5160,8 @@
    "industry": 0.16
   },
   "charente_maritime": {
-   "industry": 0.3
+   "industry": 0.3,
+   "navalBase": 2
   },
   "charleroi": {
    "industry": 2.2
@@ -6066,7 +6070,8 @@
    "industry": 0.05
   },
   "genoa": {
-   "industry": 2.67
+   "industry": 2.67,
+   "navalBase": 4
   },
   "gent": {
    "industry": 2.2
@@ -6346,7 +6351,8 @@
   "haifa": {
    "industry": 0.58,
    "infra": 0.45,
-   "colonial": true
+   "colonial": true,
+   "navalBase": 2
   },
   "hailar": {
    "industry": 0.24
@@ -7604,7 +7610,8 @@
    "industry": 0.11
   },
   "le_havre": {
-   "industry": 1.49
+   "industry": 1.49,
+   "navalBase": 4
   },
   "leeds": {
    "industry": 5.31,
@@ -9802,7 +9809,8 @@
    "industry": 0.58,
    "infra": 0.45,
    "colonial": true,
-   "victoryPoints": 3
+   "victoryPoints": 3,
+   "navalBase": 2
   },
   "rangpur": {
    "industry": 0.15,
@@ -13191,6 +13199,9 @@
   },
   "drammen": {
    "navalBase": 4
+  },
+  "trondheim": {
+   "navalBase": 2
   }
  },
  "units": [

@@ -1,3 +1,4 @@
+import { OVERLOAD_FLOOR, overseasArea, overseasFactor, PORT_DIVISIONS } from "../src/overseas.js";
 import { BASE_LANDING_CRAFT, landingCraft, PORT_WRECK_DAYS } from "../src/landing.js";
 import { captureIfHostile } from "../src/tick.js";
 import { canDock } from "../src/naval.js";
@@ -1236,8 +1237,11 @@ describe("försörjning", () => {
     t.provinces.b!.controller = "POL";
     applyOrder(t, "GER", { type: "declareWar", target: "POL" });
     run(t, 48);
+    const early = t.units.g1!.strength;
+    expect(early).toBeGreaterThan(98); // de medförda förråden räcker de första dygnen
+    run(t, 24 * 10);
     expect(t.supply.GER!.y).toBe(0);
-    expect(t.units.g1!.strength).toBeLessThan(97);
+    expect(t.units.g1!.strength).toBeLessThan(early - 8);
     expect(t.units.g1!.org).toBeLessThan(60);
   });
 
@@ -4499,5 +4503,102 @@ describe("divisionschefer och staben (commanders.ts)", () => {
       return n / 200;
     };
     expect(mean(100)).toBeGreaterThan(mean(30) + 0.2);
+  });
+});
+
+describe("hamnkapacitet", () => {
+  /** Tyskt brohuvud i y (polsk kust); x ligger emellan och är polskt. */
+  function overseas(n: number) {
+    const s = makeState();
+    s.nations.GER!.capital = "a";
+    s.nations.POL!.capital = "x";
+    s.wars.push(["GER", "POL"]);
+    for (const id of ["a", "y"]) s.provinces[id]!.coastal = true;
+    s.provinces.y!.controller = "GER";
+    for (let i = 0; i < n; i++) addUnit(s, `g${i}`, "GER", "y");
+    return s;
+  }
+
+  it("hemlandet har ingen gräns, ett område utan landväg har det", () => {
+    const s = overseas(1);
+    expect(overseasArea(s, "GER", "b")).toBeNull();
+    expect(overseasArea(s, "GER", "y")!.load).toBe(1);
+  });
+
+  it("en marinbas höjer kapaciteten och en sprängd gör det inte", () => {
+    const s = overseas(1);
+    const bare = overseasArea(s, "GER", "y")!.capacity;
+    s.provinces.y!.navalBase = 6;
+    expect(overseasArea(s, "GER", "y")!.capacity).toBeCloseTo(bare + 6 * PORT_DIVISIONS);
+    s.provinces.y!.portWrecked = s.tick + 1000;
+    expect(overseasArea(s, "GER", "y")!.capacity).toBeCloseTo(bare);
+  });
+
+  it("för många divisioner sänker försörjningen för alla, men inte under golvet", () => {
+    const few = overseas(2), many = overseas(14), far = overseas(200);
+    for (const s of [few, many, far]) computeSupply(s);
+    expect(few.supply!.GER!.y).toBeGreaterThan(0);
+    const f = overseasFactor(overseasArea(many, "GER", "y")!);
+    expect(f).toBeLessThan(1);
+    expect(many.supply!.GER!.y).toBeCloseTo(few.supply!.GER!.y! * f, 1);
+    expect(overseasFactor(overseasArea(far, "GER", "y")!)).toBe(OVERLOAD_FLOOR);
+  });
+
+  it("en allierad med sin huvudstad i området belastar inte hamnarna", () => {
+    const s = overseas(0);
+    s.provinces.y!.owner = "POL";
+    s.provinces.y!.controller = "POL";
+    s.nations.POL!.capital = "y";
+    s.wars = [];
+    s.provinces.x!.owner = s.provinces.x!.controller = "SWE"; // ingen landväg
+    s.factions = [{ id: "f", name: "F", members: ["GER", "POL"], leader: "GER" } as never];
+    addUnit(s, "p1", "POL", "y");
+    addUnit(s, "g1", "GER", "y");
+    expect(overseasArea(s, "GER", "y")!.load).toBe(1);
+  });
+
+  it("AI:n slår tillbaka ett brohuvud trots en hotad front", () => {
+    const s = overseas(0);
+    s.humanNations = ["POL"];
+    s.provinces.y!.controller = "POL";
+    s.provinces.c!.controller = "POL";
+    for (let i = 0; i < 24; i++) addUnit(s, `g${String(i).padStart(2, "0")}`, "GER", i < 20 ? "b" : "a");
+    for (let i = 0; i < 4; i++) addUnit(s, `pc${i}`, "POL", "c");
+    for (let i = 0; i < 12; i++) addUnit(s, `px${i}`, "POL", "x");
+    run(s, 24 * 25);
+    expect(s.provinces.c!.controller).toBe("GER");
+  });
+});
+
+describe("lydstatens fred", () => {
+  it("drar inte med sig herren ur kriget, men herrens fred gäller också lydstaten", () => {
+    const setup = () => {
+      const s = makeState();
+      s.puppets = { SWE: "GER" };
+      s.wars = [["GER", "POL"], ["POL", "SWE"]];
+      return s;
+    };
+    const a = setup();
+    signPeace(a, { from: "POL", to: "SWE", demands: [], concessions: [] }, []);
+    expect(a.wars).toEqual([["GER", "POL"]]);
+    const b = setup();
+    signPeace(b, { from: "POL", to: "GER", demands: [], concessions: [] }, []);
+    expect(b.wars).toEqual([]);
+  });
+});
+
+describe("inringning", () => {
+  it("en avskuren armé bryter sig ut i stället för att stå still", () => {
+    // a (GER, huvudstad) – b (POL, en division) – c (GER, avskuren armé).
+    const s = makeState();
+    s.humanNations = ["POL"];
+    s.nations.GER!.capital = "a";
+    s.wars.push(["GER", "POL"]);
+    s.provinces.b!.controller = "POL";
+    addUnit(s, "p1", "POL", "b");
+    for (let i = 0; i < 5; i++) addUnit(s, `g${i}`, "GER", "c");
+    run(s, 24 * 5);
+    expect(s.provinces.b!.controller).toBe("GER");
+    expect(Object.values(s.units).filter((u) => u.owner === "GER").length).toBe(5);
   });
 });

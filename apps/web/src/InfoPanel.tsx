@@ -30,6 +30,8 @@ import { brigadeModelLabel, unitModelLabel, modelOf, nationModel, canCommand, da
   RESOURCES,
   statsOf,
   supplyAt,
+  overseasArea,
+  overseasFactor,
   TERRAIN_DEFENSE,
   victoryPointsOf,
   buildingBlocker,
@@ -646,6 +648,8 @@ export function ProvincePanel({
   const blocker = canDeclare ? warBlocker(state, you, c) : null;
 
   const wx = weatherAt(state, p);
+  // Hamnkapaciteten där egna divisioner står, eller i eget land, på andra sidan havet.
+  const overseas = friendly && (c === you || here.some((u) => u.owner === you)) ? overseasArea(state, you, provinceId) : null;
   return (
     <aside className="sidepanel" aria-label={p.name}>
       <div className="sidehead">
@@ -815,6 +819,16 @@ export function ProvincePanel({
               {p.colonial && <span className="dim"> colony</span>}
             </dd>
           </div>
+          {overseas && (
+            <div
+              title={`This area has no land route home and is supplied through its harbours: 2.5 divisions per naval base level, plus beaches, landing craft and a little from the land. Armour counts double, and allied divisions share it. Too many divisions lower supply for all of them.${overseas.ports.length ? ` Working harbours: ${overseas.ports.map((id) => state.provinces[id]!.name).join(", ")}.` : " No working harbour."}`}
+            >
+              <dt>Port capacity</dt>
+              <dd className={overseasFactor(overseas) < 1 ? "lowsupply" : ""}>
+                {Math.round(overseas.load)} of {Math.floor(overseas.capacity)} divisions
+              </dd>
+            </div>
+          )}
           {supply !== undefined && (
             <div title="Supply that reaches divisions here">
               <dt>Supply</dt>

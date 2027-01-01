@@ -30,6 +30,7 @@ import { departTick } from "./officers.js";
 import { statsOf } from "./research.js";
 import { distanceKm, findPath } from "./pathfinding.js";
 import { supplyAt } from "./supply.js";
+import { overseasArea } from "./overseas.js";
 import { orderRail, railCapacity, railUsed, railWaiting } from "./railway.js";
 import { seaOpUnits } from "./amphibai.js";
 import { fleetCapacity } from "./landing.js";
@@ -123,6 +124,28 @@ const RAIL_QUEUE_FACTOR = 1.5;
 const RAIL_HOPS_BASE = 2;
 /** Värdet av att komma närmare fiendens huvudstad (högst, för mål vid huvudstaden). */
 const CAPITAL_PULL = 6;
+/** Brohuvud: ett fiendeområde utan huvudstad med högst så här många provinser. */
+const BEACHHEAD_PROVINCES = 60;
+/** Brohuvud: slås tillbaka om fienden där är högst så här stor andel av vår armé, annars vanlig front. */
+const BEACHHEAD_MAX = 0.35;
+/** Brohuvud: högst så här stor andel av armén samlas mot det. */
+const BEACHHEAD_SHARE = 0.3;
+const BEACHHEAD_MIN_ARMY = 20;
+/** Inringad: divisioner med minst så stor andel av organisationen deltar i utbrytningen. */
+const BREAKOUT_ORG = 0.15;
+/** Utbrytning: anfallskraft som räcker i förhållande till försvaret (alternativet är att gå under). */
+const BREAKOUT_RATIO = 0.5;
+/** Utbrytning: värdet av varje steg genom fiendeland jämfört med fiendens försvarskraft där. */
+const BREAKOUT_DEF_WEIGHT = 0.05;
+/** Halsen: minst så många divisioner bakom en frontprovins för att den ska vaktas extra. */
+const NECK_MIN = 6;
+/** Halsen: en vaktdivision per så många divisioner som skulle skäras av, högst NECK_MAX. */
+const NECK_PER_GUARD = 5;
+const NECK_MAX = 8;
+/** Halsen: par av provinser prövas bara för arméer av den här storleken. */
+const NECK_PAIRS_ARMY = 60;
+/** Värdet av en hamn när armén är större än hamnarna försörjer. */
+const PORT_VALUE = 12;
 
 export function runAI(state: GameState, events: SimEvent[] = []) {
   if (state.tick % AI_INTERVAL !== 0) return;
@@ -244,7 +267,8 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     const intoHostile = target !== undefined && isHostile(state, tag, state.provinces[target]!);
     if (
       (target && enemyUnitsAt(target).length > 0 && orgRatio(state, u) < GIVE_UP_ORG) ||
-      (intoHostile && supplyAt(state, u) < PULL_BACK_SUPPLY)
+      // (utom inringade: för dem är anfallet vägen ut)
+      (intoHostile && supplyAt(state, u) < PULL_BACK_SUPPLY && (state.supply?.[tag]?.[u.location] ?? 0) > 0)
     ) {
       u.path = [];
       u.progress = 0;
@@ -254,6 +278,11 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
   // Fallskärmsjägare på en flygbas med transportplan hålls i reserv för hopp (se paradrop.ts).
   const paraReserve = (u: Unit) => !!u.airdrop || (isAirborne(state, u) && !!state.provinces[u.location]?.airBase && freeTransports(state, u).length > 0);
   const idle = new Set(units.filter((u) => u.path.length === 0 && !shared.fighting.has(u.id) && !paraReserve(u)).map((u) => u.id));
+
+  // 1a. Inringade arméer bryter sig ut i samlad styrka, kortaste vägen mot egna linjer, medan de har
+  // organisation kvar. Arméerna utanför anfaller samma väg (relief). Förr stod de stilla och gick
+  // under: våren 1943 försvann 86 tyska divisioner på två veckor.
+  const relief = breakOut();
 
   // 1b. Avskurna eller dåligt försörjda enheter: bryt ut/dra tillbaka mot närmaste provins med god försörjning.
   const mySupply = state.supply?.[tag] ?? {};
@@ -401,6 +430,7 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
       threat.set(pid, Math.max(mean, (threat.get(pid) ?? 0) * LIFELINE_WEIGHT));
     }
   }
+  guardNecks();
   const guarded = [...front, ...watch, ...allyFront].sort();
 
   // 2. Anfall.
@@ -460,7 +490,7 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
   const key = new Map([...targets].map((t) => [t, { own: state.provinces[t]!.owner === tag ? 0 : 1, pocket: pocketOf(t), def: defenseOf(t) }]));
   const orderedTargets = [...targets].sort((a, b) => {
     const ka = key.get(a)!, kb = key.get(b)!;
-    return ka.own - kb.own || kb.pocket - ka.pocket || ka.def - kb.def || a.localeCompare(b);
+    return Number(relief.has(b)) - Number(relief.has(a)) || ka.own - kb.own || kb.pocket - ka.pocket || ka.def - kb.def || a.localeCompare(b);
   });
 
   // Försvar som står kvar i varje egen provins (minskar när enheter ges anfallsorder).
@@ -531,6 +561,18 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     if (ownFrontSet.has(dest)) staged.set(dest, (staged.get(dest) ?? 0) + power(state, u, "attack"));
   }
   const underAttack = new Set(units.map((u) => u.path[0]).filter((x): x is ProvinceId => !!x));
+  // Står armén på andra sidan havet med för få hamnar, är nästa hamn viktigast (Cherbourg, Antwerpen).
+  const cramped = new Map<ProvinceId, boolean>();
+  const crampedAt = (t: ProvinceId) => {
+    const from = state.provinces[t]!.neighbors.find((n) => ownFrontSet.has(n));
+    if (!from) return false;
+    let v = cramped.get(from);
+    if (v === undefined) {
+      const a = overseasArea(state, tag, from);
+      cramped.set(from, (v = !!a && a.load > a.capacity * 0.7));
+    }
+    return v;
+  };
   const candidatesAxis = [...targets]
     .filter((t) => !underAttack.has(t))
     .map((t) => {
@@ -539,7 +581,8 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
       const cap = state.nations[p.controller]?.capital ? state.provinces[state.nations[p.controller]!.capital!] : undefined;
       const pull = cap ? CAPITAL_PULL * Math.max(0, 1 - distanceKm(state, p, cap) / 2000) : 0;
       const value = 1 + (p.victoryPoints ?? 0) + (p.owner === tag || friendly(p.owner) ? 3 : 0) + (p.industry ?? 0) * 0.3 + POCKET_VALUE * pocketOf(t) + pull;
-      return { t, score: value / (1 + defenseOf(t)), def: defenseOf(t) };
+      const port = (p.navalBase && crampedAt(t) ? PORT_VALUE : 0) + (relief.get(t) ?? 0);
+      return { t, score: (value + port) / (1 + defenseOf(t)), def: defenseOf(t) };
     })
     .filter((x) => x.def > 0)
     .sort((a, b) => b.score - a.score || a.t.localeCompare(b.t))
@@ -591,8 +634,184 @@ function planNation(state: GameState, tag: NationTag, shared: Shared, events: Si
     }
   }
 
+  // 2d. Brohuvuden: en fiende som gått iland slås tillbaka medan han är svag. Reserver, och om det
+  // behövs divisioner från lugnare frontavsnitt, samlas runt hela brohuvudet (förr fick det stå i ett
+  // halvår, eftersom östfronten alltid hade ett större behov).
+  if (units.length >= BEACHHEAD_MIN_ARMY) counterBeachheads();
+
   // 3. Försvar: fördela kvarvarande enheter till de mest hotade frontprovinserna (och till
   // uppmarschen för de valda anfallsmålen).
+  /** Se 1a. Returnerar fiendeprovinserna längs utbrytningsvägarna med antalet inringade divisioner. */
+  function breakOut(): Map<ProvinceId, number> {
+    const out = new Map<ProvinceId, number>();
+    const levels = state.supply?.[tag] ?? {};
+    const cut = units.filter((u) => (levels[u.location] ?? 0) <= 0 && state.provinces[u.location]?.controller === tag && !u.landing);
+    if (cut.length === 0) return out;
+    const defAt = (pid: ProvinceId) => enemyUnitsAt(pid).reduce((s, e) => s + power(state, e, "defense"), 0) * TERRAIN_DEFENSE[state.provinces[pid]!.terrain];
+    // Väg från försörjt eget land genom fiendeland in till fickorna (Dijkstra; stegen är få).
+    const cost = new Map<ProvinceId, number>();
+    const next = new Map<ProvinceId, ProvinceId>();
+    const open: { id: ProvinceId; c: number }[] = [];
+    for (const id of shared.byController.get(tag) ?? []) {
+      if (!((levels[id] ?? 0) > 0)) continue;
+      cost.set(id, 0);
+      if (state.provinces[id]!.neighbors.some((n) => isHostile(state, tag, state.provinces[n]!))) open.push({ id, c: 0 });
+    }
+    while (open.length) {
+      let bi = 0;
+      for (let i = 1; i < open.length; i++) if (open[i]!.c < open[bi]!.c || (open[i]!.c === open[bi]!.c && open[i]!.id < open[bi]!.id)) bi = i;
+      const { id, c } = open.splice(bi, 1)[0]!;
+      if (c > (cost.get(id) ?? Infinity) || c > 8) continue;
+      for (const n of state.provinces[id]!.neighbors) {
+        const np = state.provinces[n]!;
+        const mine = np.controller === tag;
+        if (!mine && !isHostile(state, tag, np)) continue;
+        const nc = c + (mine ? 0.3 : 1 + defAt(n) * BREAKOUT_DEF_WEIGHT);
+        if (nc < (cost.get(n) ?? Infinity)) {
+          cost.set(n, nc);
+          next.set(n, id);
+          open.push({ id: n, c: nc });
+        }
+      }
+    }
+    // Fickorna: sammanhängande egna provinser utan försörjning.
+    const seen = new Set<ProvinceId>();
+    for (const u of cut) {
+      if (seen.has(u.location)) continue;
+      const pocket = [u.location];
+      seen.add(u.location);
+      for (let i = 0; i < pocket.length; i++) for (const n of state.provinces[pocket[i]!]!.neighbors) {
+        if (!seen.has(n) && state.provinces[n]!.controller === tag && !((levels[n] ?? 0) > 0)) { seen.add(n); pocket.push(n); }
+      }
+      const inside = new Set(pocket);
+      // Utgången: den fickprovins som har billigaste vägen ut genom en fiendeprovins intill.
+      const exit = pocket
+        .filter((id) => next.has(id) && !inside.has(next.get(id)!))
+        .sort((a, b) => cost.get(a)! - cost.get(b)! || a.localeCompare(b))[0];
+      if (!exit) continue;
+      const target = next.get(exit)!;
+      const force = cut.filter((x) => inside.has(x.location));
+      for (let id: ProvinceId | undefined = target; id && !((levels[id] ?? 0) > 0); id = next.get(id)) if (isHostile(state, tag, state.provinces[id]!)) out.set(id, (out.get(id) ?? 0) + force.length);
+      const able = force.filter((x) => idle.has(x.id) && orgRatio(state, x) >= BREAKOUT_ORG);
+      if (!isHostile(state, tag, state.provinces[target]!)) {
+        for (const x of able) order(state, x, target, idle);
+        continue;
+      }
+      const near = state.provinces[target]!.neighbors;
+      const atkers = able.filter((x) => near.includes(x.location));
+      const atk = atkers.reduce((s, x) => s + power(state, x, "attack"), 0);
+      if (atkers.length > 0 && atk >= defAt(target) * BREAKOUT_RATIO) for (const x of atkers) order(state, x, target, idle);
+      else for (const x of atkers) idle.delete(x.id); // väntar på de andra
+      for (const x of able) if (idle.has(x.id) && !near.includes(x.location)) order(state, x, exit, idle);
+    }
+    return out;
+  }
+
+  /**
+   * Halsen: frontprovinser som en armé längre fram är beroende av. Faller en sådan (ensam eller
+   * tillsammans med en granne) skärs armén av, så den vaktas efter hur många divisioner som står
+   * bakom, också när fienden intill är svag.
+   */
+  function guardNecks() {
+    if (front.length === 0 || units.length < BEACHHEAD_MIN_ARMY) return;
+    const mean = units.reduce((s, u) => s + power(state, u, "defense"), 0) / units.length;
+    const passable = new Set([...own, ...allies.flatMap((m) => shared.byController.get(m) ?? [])]);
+    const inNet = (id: ProvinceId) => passable.has(id) && (state.provinces[id]!.controller !== tag || (mySupply[id] ?? 0) > 0);
+    // Källan: provinserna med bäst försörjning långt från fronten.
+    const capital = state.nations[tag]?.capital;
+    if (!capital || state.provinces[capital]?.controller !== tag) return;
+    const at = new Map<ProvinceId, number>();
+    for (const u of units) at.set(u.location, (at.get(u.location) ?? 0) + 1);
+    const reached = (a?: ProvinceId, b?: ProvinceId) => {
+      const seen = new Set([capital]);
+      const queue = [capital];
+      let n = 0;
+      for (let i = 0; i < queue.length; i++) {
+        n += at.get(queue[i]!) ?? 0;
+        for (const m of state.provinces[queue[i]!]!.neighbors) if (m !== a && m !== b && !seen.has(m) && inNet(m)) { seen.add(m); queue.push(m); }
+      }
+      return n;
+    };
+    const all = reached();
+    for (const p of front) {
+      if (p === capital || !inNet(p)) continue;
+      let behind = all - reached(p) - (at.get(p) ?? 0);
+      if (behind < NECK_MIN && units.length >= NECK_PAIRS_ARMY) {
+        // En granne bakom, som fienden når i nästa steg.
+        for (const q of state.provinces[p]!.neighbors) {
+          if (q === capital || !inNet(q)) continue;
+          behind = Math.max(behind, (all - reached(p, q) - (at.get(p) ?? 0) - (at.get(q) ?? 0)) / 2);
+        }
+      }
+      if (behind < NECK_MIN) continue;
+      threat.set(p, Math.max((threat.get(p) ?? 0) * LIFELINE_WEIGHT, mean * Math.min(NECK_MAX, behind / NECK_PER_GUARD)));
+    }
+  }
+
+  function counterBeachheads() {
+    const seen = new Set<ProvinceId>();
+    const hostile = (id: ProvinceId) => !!state.provinces[id] && isHostile(state, tag, state.provinces[id]!);
+    const capitals = new Set(enemiesNow.map((t) => state.nations[t]?.capital).filter((c) => c && hostile(c)));
+    for (const start of [...targets].sort()) {
+      if (seen.has(start)) continue;
+      const area = [start];
+      seen.add(start);
+      let whole = true;
+      for (let i = 0; i < area.length; i++) {
+        if (capitals.has(area[i]!) || area.length > BEACHHEAD_PROVINCES) whole = false;
+        for (const n of state.provinces[area[i]!]!.neighbors) if (!seen.has(n) && hostile(n)) { seen.add(n); area.push(n); }
+      }
+      if (!whole) continue;
+      const foesIn = area.flatMap(enemyUnitsAt);
+      if (foesIn.length === 0 || foesIn.length > units.length * BEACHHEAD_MAX) continue;
+      const rim = [...ownFrontSet].filter((id) => state.provinces[id]!.neighbors.some((n) => area.includes(n))).sort();
+      if (rim.length === 0) continue;
+      const def = area.reduce((s, id) => s + defenseOf(id), 0);
+      // Kraften som står runt brohuvudet eller är på väg dit (också på tåg).
+      const at = new Map<ProvinceId, number>();
+      const there = new Set<string>();
+      let force = 0;
+      const arriving = Object.values(state.railTransit ?? {}).filter((x) => x.unit.owner === tag).map((x) => ({ u: x.unit, to: x.to }));
+      for (const { u, to } of [...units.map((x) => ({ u: x, to: x.rail?.to ?? x.path[x.path.length - 1] ?? x.location })), ...arriving]) {
+        if (!rim.includes(to) || there.has(u.id)) continue;
+        there.add(u.id);
+        at.set(to, (at.get(to) ?? 0) + 1);
+        force += power(state, u, "attack");
+      }
+      const need = def * ATTACK_RATIO * STAGING_MARGIN;
+      // De som samlats stannar tills brohuvudet är borta.
+      for (const id of rim) offense.set(id, Math.max(offense.get(id) ?? 0, need / rim.length));
+      let missing = need - force;
+      let quota = Math.min(Math.floor(units.length * BEACHHEAD_SHARE), rim.length * MAX_STACK) - there.size;
+      if (missing <= 0 || quota <= 0) continue;
+      const hops = hopDistances(state, tag, rim[0]!);
+      const left = new Map<ProvinceId, number>();
+      const strain = (id: ProvinceId) => (threat.get(id) ?? 0) / Math.max(0.1, garrison.get(id) ?? 0);
+      // Lediga reserver först, sedan från de frontavsnitt där vi är starkast; pansar före infanteri.
+      const pool = [...idle]
+        .map((id) => state.units[id]!)
+        .filter((u) => !there.has(u.id) && hops.has(u.location) && orgRatio(state, u) >= READY_ORG)
+        .map((u) => ({ u, s: strain(u.location), d: hops.get(u.location)! }))
+        .sort((a, b) => Math.min(2, a.s) * 10 + a.d * 0.2 - (Math.min(2, b.s) * 10 + b.d * 0.2) || power(state, b.u, "attack") - power(state, a.u, "attack") || a.u.id.localeCompare(b.u.id));
+      let slots = railCapacity(state, tag) * RAIL_QUEUE_FACTOR - railUsed(state, tag, shared.unitsOf.get(tag)) - railWaiting(state, tag, shared.unitsOf.get(tag));
+      for (const { u } of pool) {
+        if (missing <= 0 || quota <= 0) break;
+        // Högst hälften av divisionerna i en hotad provins lämnar den.
+        const here = (unitsAt.get(u.location) ?? []).filter((o) => o.owner === tag).length;
+        if (strain(u.location) > 0 && (left.get(u.location) ?? 0) + 1 > here / 2) continue;
+        const to = [...rim].sort((a, b) => (at.get(a) ?? 0) - (at.get(b) ?? 0) || a.localeCompare(b))[0]!;
+        if (to === u.location) continue;
+        const rail = hops.get(u.location)! >= RAIL_MIN_HOPS && slots > 0 && orderRail(state, tag, u.id, to) === null;
+        if (rail) { slots--; idle.delete(u.id); }
+        else if (!order(state, u, to, idle)) continue;
+        left.set(u.location, (left.get(u.location) ?? 0) + 1);
+        at.set(to, (at.get(to) ?? 0) + 1);
+        garrison.set(u.location, (garrison.get(u.location) ?? 0) - power(state, u, "defense"));
+        missing -= power(state, u, "attack");
+        quota--;
+      }
+    }
+  }
   if (guarded.length === 0 && offense.size === 0) return;
   const goals = [...new Set([...guarded, ...offense.keys()])].sort();
   // I krig drar reserverna mot fronten, inte mot gränser till neutrala.

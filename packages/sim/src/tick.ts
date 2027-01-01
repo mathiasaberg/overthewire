@@ -132,6 +132,12 @@ const ORG_RECOVERY = 1.5;
 const ORG_DECAY_UNSUPPLIED = 0.4;
 /** Styrka som går förlorad per timme helt utan försörjning (≈ 2 per dag). */
 const ATTRITION_UNSUPPLIED = 0.08;
+/**
+ * Divisionerna bär med sig förråd: den första tiden utan försörjning slits de bara med den här
+ * andelen, sedan allt mer tills förråden är slut. Det ger tid för utbrytning och undsättning.
+ */
+const CARRIED_SUPPLY_WEAR = 0.25;
+const CARRIED_SUPPLY_DAYS = 14;
 
 /** Kör en tick (en speltimme). Muterar state och returnerar händelserna. */
 export function step(state: GameState): SimEvent[] {
@@ -253,8 +259,10 @@ export function step(state: GameState): SimEvent[] {
     }
     if (s <= 0) {
       // Utan försörjning: organisation och styrka nöts ned, även i strid.
-      unit.org = Math.max(0, unit.org - ORG_DECAY_UNSUPPLIED * holdFactor(state, id));
-      unit.strength = Math.max(0, unit.strength - ATTRITION_UNSUPPLIED);
+      unit.cutSince ??= state.tick;
+      const wear = Math.min(1, CARRIED_SUPPLY_WEAR + ((1 - CARRIED_SUPPLY_WEAR) * (state.tick - unit.cutSince)) / (CARRIED_SUPPLY_DAYS * HOURS_PER_DAY));
+      unit.org = Math.max(0, unit.org - ORG_DECAY_UNSUPPLIED * wear * holdFactor(state, id));
+      unit.strength = Math.max(0, unit.strength - ATTRITION_UNSUPPLIED * wear);
       if (unit.strength <= 0.5) {
         events.push({ type: "unitDestroyed", unitId: id, owner: unit.owner, name: unit.name, province: unit.location, encircled: true });
         loseOfficers(state, unit, 100, true);
@@ -262,6 +270,7 @@ export function step(state: GameState): SimEvent[] {
       }
       continue;
     }
+    if (unit.cutSince !== undefined) delete unit.cutSince;
     // Nedgrävning: byggs upp när enheten står still (även i försvar), försvinner när den går.
     if (unit.path.length > 0 && !(unit.waitUntil !== undefined && unit.waitUntil > state.tick)) unit.entrench = 0;
     else if ((unit.entrench ?? 0) < 1) {
