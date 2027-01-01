@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { airTypeOf, allied, forceTally, forceTotals, shipTypeOf, statsOf, type GameState, type NationTag, type UnitId } from "@otw/sim";
+import { useState, type ReactNode } from "react";
+import { admiralFleet, airTypeOf, availableAdmirals, type Order, allied, forceTally, forceTotals, shipTypeOf, statsOf, type GameState, type NationTag, type UnitId } from "@otw/sim";
 
 /*
  * Sammanställningar i fönstret Forces: alla divisioner, alla flygflottiljer och alla flottor, med
@@ -7,7 +7,7 @@ import { airTypeOf, allied, forceTally, forceTotals, shipTypeOf, statsOf, type G
  * med divisioner väljer divisionen på kartan.
  */
 
-type Col<T> = { key: string; label: string; value: (x: T) => string | number; title?: string; left?: boolean };
+type Col<T> = { key: string; label: string; value: (x: T) => string | number; title?: string; left?: boolean; wrap?: boolean; /** Visas i stället för värdet (som sorterar). */ render?: (x: T) => ReactNode };
 
 function SortTable<T>({ rows, cols, onRow, rowKey, initial }: { rows: T[]; cols: Col<T>[]; onRow?: (x: T) => void; rowKey: (x: T) => string; initial: string }) {
   const [sort, setSort] = useState<{ key: string; desc: boolean }>({ key: initial, desc: false });
@@ -38,8 +38,8 @@ function SortTable<T>({ rows, cols, onRow, rowKey, initial }: { rows: T[]; cols:
         {sorted.map((x) => (
           <tr key={rowKey(x)} onClick={onRow ? () => onRow(x) : undefined} className={onRow ? "clickrow" : undefined}>
             {cols.map((c) => (
-              <td key={c.key} className={c.left ? "left" : undefined}>
-                {c.value(x)}
+              <td key={c.key} className={`${c.left ? "left" : ""}${c.wrap ? " wrap" : ""}`}>
+                {c.render ? c.render(x) : c.value(x)}
               </td>
             ))}
           </tr>
@@ -50,6 +50,8 @@ function SortTable<T>({ rows, cols, onRow, rowKey, initial }: { rows: T[]; cols:
 }
 
 const pct = (x: number) => Math.round(x);
+/** "1 Battleship", "3 Battleships". */
+const count = (n: number, name: string) => `${n} ${name}${n === 1 ? "" : "s"}`;
 
 /** Alla egna divisioner. */
 export function DivisionTable({ state, you, onSelect }: { state: GameState; you: NationTag; onSelect: (ids: UnitId[]) => void }) {
@@ -66,7 +68,7 @@ export function DivisionTable({ state, you, onSelect }: { state: GameState; you:
         {units.length} divisions:{" "}
         {[...byType.entries()]
           .sort((a, b) => b[1] - a[1])
-          .map(([t, n]) => `${n} ${state.unitTypes[t]?.name ?? t}`)
+          .map(([t, n]) => count(n, state.unitTypes[t]?.name ?? t))
           .join(", ")}
         . Click a row to select the division on the map.
       </p>
@@ -134,7 +136,8 @@ export function WingTable({ state, you }: { state: GameState; you: NationTag }) 
 const FLEET_MISSIONS: Record<string, string> = { port: "In port", patrol: "Patrol", raid: "Convoy raiding", escort: "Convoy escort", strike: "Strike" };
 
 /** Alla egna flottor. */
-export function FleetTable({ state, you }: { state: GameState; you: NationTag }) {
+export function FleetTable({ state, you, onOrder }: { state: GameState; you: NationTag; onOrder: (o: Order) => void }) {
+  const admirals = availableAdmirals(state, you);
   const fleets = Object.values(state.fleets ?? {}).filter((f) => f.owner === you);
   const place = (id: string) => state.provinces[id]?.name ?? state.seaZones?.[id]?.name ?? id;
   const ships = fleets.flatMap((f) => f.ships.filter((s) => s.strength > 0));
@@ -146,7 +149,7 @@ export function FleetTable({ state, you }: { state: GameState; you: NationTag })
   const mix = (f: (typeof fleets)[number]) => {
     const m = new Map<string, number>();
     for (const s of f.ships) if (s.strength > 0) m.set(s.type, (m.get(s.type) ?? 0) + 1);
-    return [...m.entries()].map(([t, n]) => `${n} ${state.shipTypes?.[t]?.name ?? t}`).join(", ");
+    return [...m.entries()].map(([t, n]) => count(n, state.shipTypes?.[t]?.name ?? t)).join(", ");
   };
   const avg = (f: (typeof fleets)[number], g: (s: (typeof ships)[number]) => number) => {
     const live = f.ships.filter((s) => s.strength > 0);
@@ -158,7 +161,7 @@ export function FleetTable({ state, you }: { state: GameState; you: NationTag })
         {fleets.length} fleets with {ships.length} ships:{" "}
         {[...byType.entries()]
           .sort((a, b) => b[1] - a[1])
-          .map(([t, n]) => `${n} ${t}`)
+          .map(([t, n]) => count(n, t))
           .join(", ")}
         .
       </p>
@@ -170,9 +173,22 @@ export function FleetTable({ state, you }: { state: GameState; you: NationTag })
           { key: "name", label: "Fleet", left: true, value: (f) => f.name },
           { key: "where", label: "Location", left: true, value: (f) => (f.path.length ? `${place(f.location)} → ${place(f.path.at(-1)!)}` : place(f.location)) },
           { key: "mission", label: "Mission", left: true, value: (f) => (f.retreating ? "Retreating" : FLEET_MISSIONS[f.mission] ?? f.mission) },
-          { key: "ships", label: "Ships", left: true, value: mix },
+          { key: "ships", label: "Ships", left: true, wrap: true, value: mix },
           { key: "cargo", label: "Troops", value: (f) => f.cargo?.length ?? 0, title: "Divisions aboard" },
-          { key: "admiral", label: "Admiral", left: true, value: (f) => (f.admiral ? state.leaders?.[f.admiral]?.name ?? "" : "") },
+          { key: "admiral", label: "Admiral", left: true, value: (f) => (f.admiral ? state.leaders?.[f.admiral]?.name ?? "" : ""), render: (f) => (
+            <select value={f.admiral ?? ""} onChange={(e) => onOrder({ type: "setFleetAdmiral", fleetId: f.id, leaderId: e.target.value || null })} aria-label={`Admiral for ${f.name}`}>
+              <option value="">No admiral</option>
+              {admirals.map((l) => {
+                const busy = admiralFleet(state, l.id);
+                return (
+                  <option key={l.id} value={l.id}>
+                    {l.name} {"★".repeat(l.skill)}
+                    {busy && busy.id !== f.id ? ` (leads ${busy.name})` : ""}
+                  </option>
+                );
+              })}
+            </select>
+          ) },
           { key: "str", label: "Str", value: (f) => pct(avg(f, (s) => s.strength)) },
           { key: "org", label: "Org", value: (f) => pct(avg(f, (s) => (s.org / (shipTypeOf(state, s)?.maxOrg ?? 30)) * 100)) },
         ]}

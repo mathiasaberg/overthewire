@@ -34,11 +34,11 @@ import { railCapacity, railUsed,
 } from "@otw/sim";
 
 /*
- * Fönstret Forces (O): flikar för arméerna (med general, storlek och bonus, flygkommandona och
- * befälhavarna), alla divisioner, allt flyg och alla flottor. Divisioner läggs i arméer här (från
+ * Fönstret Forces (O): en flik per vapengren med dess arméer, flygkommandon eller flottor och
+ * befälhavarna (i tjänst, lediga och ej tillgängliga), alla divisioner och räkningen av förband. Divisioner läggs i arméer här (från
  * det som är valt på kartan) eller med Army-väljaren i sidopanelen.
  */
-type ForcesTab = "armies" | "divisions" | "air" | "navy" | "totals";
+type ForcesTab = "army" | "divisions" | "air" | "navy" | "totals";
 
 
 function Stars({ n }: { n: number }) {
@@ -175,7 +175,7 @@ export function ArmiesPanel({
   const bigger = armies.filter((a) => a.units.length !== 1);
   const vacant = loose.length + armies.filter((a) => !a.leader && a.units.length > 0).length;
   const ownSel = selection.filter((id) => state.units[id]?.owner === you);
-  const [tab, setTab] = useState<ForcesTab>("armies");
+  const [tab, setTab] = useState<ForcesTab>("army");
   const newArmy = () => {
     const used = new Set(armies.map((a) => a.name));
     let n = armies.length + 1;
@@ -192,7 +192,7 @@ export function ArmiesPanel({
       <div className="forcestabs" role="tablist">
         {(
           [
-            ["armies", "Armies"],
+            ["army", "Army"],
             ["divisions", "Divisions"],
             ["air", "Air"],
             ["navy", "Navy"],
@@ -204,13 +204,34 @@ export function ArmiesPanel({
           </button>
         ))}
       </div>
-      <div className="panelbody">
+      <div className={`panelbody${tab === "totals" ? "" : " onecol"}`}>
       {tab === "divisions" && <DivisionTable state={state} you={you} onSelect={onSelect} />}
-      {tab === "air" && <WingTable state={state} you={you} />}
-      {tab === "navy" && <FleetTable state={state} you={you} />}
+      {tab === "air" && (
+        <>
+          <div className="branchcols">
+            <section>
+              <AirCommands state={state} you={you} onOrder={onOrder} />
+            </section>
+            <section>
+              <CommanderTable state={state} you={you} service="air" title="Air commanders" onOrder={onOrder} />
+            </section>
+          </div>
+          <h3>Wings</h3>
+          <WingTable state={state} you={you} />
+        </>
+      )}
+      {tab === "navy" && (
+        <>
+          <h3>Fleets</h3>
+          <FleetTable state={state} you={you} onOrder={onOrder} />
+          <CommanderTable state={state} you={you} service="navy" title="Admirals" onOrder={onOrder} />
+        </>
+      )}
       {tab === "totals" && <TallyTable state={state} you={you} reveal={reveal} />}
-      {tab === "armies" && (
-      <>
+      {tab === "army" && (
+      <div className="branchcols">
+      <section>
+      <h3>Armies</h3>
       <p className="prodnote">
         A general gives his army +{Math.round(SKILL_BONUS * 100)}% fire and protection per skill level, plus his traits. Division commanders lead a single division, corps
         commanders {COMMAND_LIMIT[1]} divisions at full effect, army commanders {COMMAND_LIMIT[2]} and army group commanders {COMMAND_LIMIT[3]}; beyond that the
@@ -262,13 +283,11 @@ export function ArmiesPanel({
       )}
 
       <RailList state={state} you={you} />
-
-      <AirCommands state={state} you={you} onOrder={onOrder} />
-
+      </section>
+      <section>
       <CommanderTable state={state} you={you} service="army" title="Generals" onOrder={onOrder} />
-      <CommanderTable state={state} you={you} service="navy" title="Admirals" onOrder={onOrder} />
-      <CommanderTable state={state} you={you} service="air" title="Air commanders" onOrder={onOrder} />
-      </>
+      </section>
+      </div>
       )}
       </div>
     </div>
@@ -333,9 +352,19 @@ function CommanderTable({ state, you, service, title, onOrder }: { state: GameSt
     .sort((a, b) => Number(leaderAvailable(state, b)) - Number(leaderAvailable(state, a)) || leaderRank(state, b) - leaderRank(state, a) || b.skill - a.skill || a.name.localeCompare(b.name));
   const junior = service === "army" ? all.filter((l) => leaderRank(state, l) === 0) : [];
   const senior = junior.length ? all.filter((l) => leaderRank(state, l) > 0) : all;
-  if (all.length === 0) return service === "army" ? <><h3>{title}</h3><p className="prodnote">Your nation has no named generals.</p></> : null;
+  if (all.length === 0) return <><h3>{title}</h3><p className="prodnote">Your nation has no named {service === "navy" ? "admirals" : service === "air" ? "air commanders" : "generals"}.</p></>;
   const limit = service === "navy" ? FLEET_COMMAND_LIMIT : service === "air" ? AIR_COMMAND_LIMIT : COMMAND_LIMIT;
   const what = service === "navy" ? "ships" : service === "air" ? "wings" : "divisions";
+  const leadsOf = (l: Leader) => (service === "navy" ? admiralFleet(state, l.id)?.name : service === "air" ? commanderCommand(state, l.id)?.name : leaderArmy(state, l.id)?.name);
+  /** I tjänst, lediga och de som inte går att använda nu, var för sig. */
+  const groups = (list: Leader[]) =>
+    (
+      [
+        ["Available", list.filter((l) => leaderAvailable(state, l) && !leadsOf(l))],
+        ["In command", list.filter((l) => leaderAvailable(state, l) && leadsOf(l))],
+        ["Not available", list.filter((l) => !leaderAvailable(state, l))],
+      ] as [string, Leader[]][]
+    ).filter(([, x]) => x.length > 0);
   const table = (list: Leader[]) => (
       <table className="restable generals">
         <thead>
@@ -343,14 +372,20 @@ function CommanderTable({ state, you, service, title, onOrder }: { state: GameSt
             <th>{service === "navy" ? "Admiral" : service === "air" ? "Commander" : "General"}</th>
             <th>Rank</th>
             <th>Skill</th>
-            <th>Status</th>
+            <th>{service === "navy" ? "Fleet" : service === "air" ? "Command" : "Army"}</th>
             <th />
           </tr>
         </thead>
-        <tbody>
-          {list.map((l) => {
+        {groups(list).map(([label, part]) => (
+        <tbody key={label}>
+          <tr className="grouprow">
+            <th colSpan={5}>
+              {label} ({part.length})
+            </th>
+          </tr>
+          {part.map((l) => {
             const ready = leaderAvailable(state, l);
-            const leads = service === "navy" ? admiralFleet(state, l.id)?.name : service === "air" ? commanderCommand(state, l.id)?.name : leaderArmy(state, l.id)?.name;
+            const leads = leadsOf(l);
             const next = xpToNextSkill(l);
             const free = Math.floor((l.xp ?? 0) - (l.xpSpent ?? 0));
             const promo = promoteBlocker(state, l);
@@ -366,7 +401,7 @@ function CommanderTable({ state, you, service, title, onOrder }: { state: GameSt
                   <Stars n={l.skill} />
                   {(l.xp ?? 0) >= 1 && <div className="gtraits">xp {Math.floor(l.xp ?? 0)}</div>}
                 </td>
-                <td>{leads ?? (ready ? "Available" : leaderUnavailableReason(state, l))}</td>
+                <td>{leads ?? (ready ? "–" : leaderUnavailableReason(state, l))}</td>
                 <td className="gactions">
                   {ready && (
                     <>
@@ -383,6 +418,7 @@ function CommanderTable({ state, you, service, title, onOrder }: { state: GameSt
             );
           })}
         </tbody>
+        ))}
       </table>
   );
   return (

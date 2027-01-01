@@ -1015,3 +1015,26 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
 .tally .total td { font-weight: 600; border-top: 1px solid rgba(43, 42, 36, 0.35); }
 .tally tr:not(.total) td.left { padding-left: 12px; }
 .fogoff { border: 1px solid #e0904a; color: #f0b070; background: transparent; border-radius: 4px; padding: 1px 7px; font-size: 0.85em; white-space: nowrap; align-self: center; }
+
+/* Forces: tabellerna i full bredd från vänster, och två kolumner (förband | befälhavare) per vapengren. */
+.game.bigpanels .mainarea > .mainpanel .panelbody.onecol { column-width: auto; columns: auto; column-rule: 0; }
+.panelbody.onecol .forcestable { width: auto; min-width: min(100%, 720px); }
+.panelbody.onecol .forcestable th, .panelbody.onecol .forcestable td { padding-right: 18px; }
+.forcestable td.wrap { white-space: normal; min-width: 260px; }
+.forcestable td select { font: inherit; max-width: 240px; }
+.branchcols { display: grid; gap: 0 32px; align-items: start; }
+.branchcols > section { min-width: 0; }
+.branchcols > section > h3:first-child { margin-top: 0; }
+.generals .grouprow th { text-align: left; padding-top: 10px; font-weight: 600; opacity: 0.75; }
+@media (min-width: 1100px) {
+  .game.bigpanels .armiespanel .branchcols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .game.bigpanels .armiespanel .branchcols > section + section { border-left: 1px solid rgba(43, 42, 36, 0.15); padding-left: 24px; }
+}
+/* Befälhavartabellen ryms i sin kolumn: namn, egenskaper och grad radbryts, knapparna syns alltid. */
+.branchcols .generals td, .branchcols .generals th { white-space: normal; }
+.branchcols .generals td:nth-child(3), .branchcols .generals .gactions { white-space: nowrap; }
+.branchcols .generals .gactions { width: 1%; }
+.panelbody.onecol { overflow-x: auto; }
+@media (min-width: 1100px) {
+  .game.bigpanels .armiespanel .branchcols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+}
