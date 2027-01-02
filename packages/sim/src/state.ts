@@ -291,6 +291,10 @@ export interface Battle {
   attackers: UnitId[];
   defenders: UnitId[];
   startedTick: number;
+  /** Bara i en deltagares vy (battleview.ts): fiendens befälhavare per division, med verkan. */
+  commanders?: Record<UnitId, { leader: string; fire: number; protection: number }>;
+  /** Bara i en deltagares vy: timmar tills var sida bryter. */
+  outlook?: { attackers: number; defenders: number };
 }
 
 // --- Fraktioner och diplomati ------------------------------------------------

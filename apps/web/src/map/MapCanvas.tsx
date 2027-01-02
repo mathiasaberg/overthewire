@@ -36,7 +36,8 @@ import { canCommand, armyOf, SORTIE_HOURS,
 import { expandArmies, formations, sameSet, toggleFormation } from "../armySelect.js";
 import { drawWeatherSymbol, shownOnMap, symbolOf, SYMBOL_NAMES, WeatherIcon, type WeatherSymbol } from "../weatherSymbols.js";
 import { tickLabel, type Arrival } from "../arrival.js";
-import { BattleView, UnitView } from "../UnitView.js";
+import { BattleView } from "../BattleView.js";
+import { UnitView } from "../UnitView.js";
 import { ProvincePanel, UnitPanel } from "../InfoPanel.js";
 import { FleetPanel } from "../FleetPanel.js";
 import { SeaBattleView, ShipView } from "../ShipView.js";
@@ -456,6 +457,8 @@ interface FleetHit {
   wingIds?: string[];
   /** Markör för luftstrider på platsen. */
   airPlace?: string;
+  /** Markören för en landstrid. */
+  battle?: string;
 }
 
 interface Hit {
@@ -1058,6 +1061,10 @@ export function MapCanvas({ mapId, state, you, onOrder, editor, mapVersion, onMa
         return;
       }
       const fh = [...fleetHitsRef.current].reverse().find((h) => sx >= h.x && sx <= h.x + h.w && sy >= h.y && sy <= h.y + h.h);
+      if (fh?.battle) {
+        setBattleProvince(fh.battle);
+        return;
+      }
       if (fh?.seaBattle) {
         setSeaBattle(fh.seaBattle);
         return;
@@ -2508,7 +2515,10 @@ function drawOverlay(
   // Stridsmarkörer ovanför provinsen.
   for (const b of Object.values(state.battles)) {
     const c = at(b.province);
-    if (visible(c)) drawBattleMarker(ctx, c.x, c.y - COUNTER_H / 2 - 16);
+    if (!visible(c)) continue;
+    const my = c.y - COUNTER_H / 2 - 16;
+    drawBattleMarker(ctx, c.x, my);
+    fleetHitsRef.current.push({ fleetIds: [], owner: "", location: b.province, x: c.x - 15, y: my - 15, w: 30, h: 30, battle: b.province });
   }
 
   // Råvarukartan: ikoner och mängder på provinser med råvarukällor.

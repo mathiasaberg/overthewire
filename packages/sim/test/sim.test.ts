@@ -1,3 +1,6 @@
+import { advantage, battleOutlook, unitFactors } from "../src/battleview.js";
+import { battleReport as reportOf, findBattles as battlesIn } from "../src/combat.js";
+import { fogView as fogFor } from "../src/intel.js";
 import { historyView } from "../src/history.js";
 import { oilCrisis } from "../src/amphibai.js";
 import { CIVIL_OIL_FLOOR, runResources } from "../src/resources.js";
@@ -4815,5 +4818,40 @@ describe("statistiken", () => {
     const p = historyView(s, "GER", s.history![1]!);
     expect(p.nations.GER!.divisions).toBeDefined();
     expect(Object.keys(p.nations.POL!)).toEqual(["ic"]);
+  });
+});
+
+describe("stridsfönstret", () => {
+  function fight() {
+    const s = makeState();
+    s.humanNations = ["GER", "POL"];
+    addUnit(s, "g1", "GER", "a");
+    addUnit(s, "g2", "GER", "a");
+    addUnit(s, "p1", "POL", "x");
+    applyOrder(s, "GER", { type: "declareWar", target: "POL" });
+    for (const id of ["g1", "g2"]) s.units[id]!.path = ["x"];
+    s.units.p1!.strength = 63;
+    s.units.p1!.experience = 40;
+    s.units.p1!.entrench = 0.5;
+    s.battles = battlesIn(s);
+    return s;
+  }
+  it("divisionens faktorer ger samma eld och skydd som striden räknar med", () => {
+    const s = fight();
+    const b = s.battles.x!, r = reportOf(s, b);
+    for (const [side, attacking] of [[r.attackers, true], [r.defenders, false]] as const) {
+      for (const x of side.units) {
+        const f = unitFactors(s, b, r, s.units[x.id]!, attacking);
+        expect(f.fire.reduce((n, a) => n * a.value, f.baseFire)).toBeCloseTo(x.fire, 6);
+        expect(f.protection.reduce((n, a) => n * a.value, f.baseProtection)).toBeCloseTo(x.protection, 6);
+      }
+    }
+    expect(advantage(battleOutlook(s, b))).toBeGreaterThan(0.5);
+  });
+  it("motståndaren i en strid blir känd, avrundat och utan marschväg", () => {
+    const s = fight();
+    const v = fogFor(s, "GER");
+    expect(v.units.p1).toMatchObject({ strength: 60, experience: 40, name: s.units.p1!.name });
+    expect(v.battles.x!.outlook!.attackers).toBeGreaterThan(v.battles.x!.outlook!.defenders);
   });
 });

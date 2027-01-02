@@ -21,6 +21,7 @@
  * Det som fanns vid start är offentligt (utom radar och luftvärn). Där man har kontakt ser man det
  * verkliga läget och minns det; annars visas det man såg senast, eller det offentliga läget.
  */
+import { battleForParticipant, inBattleWith } from "./battleview.js";
 import { allied } from "./factions.js";
 import type { Fleet, GameState, KnownBuildings, NationTag, Province, ProvinceId, Sighting, Unit, Wing } from "./state.js";
 
@@ -215,6 +216,15 @@ export interface FogView {
   seaBattles: NonNullable<GameState["seaBattles"]>;
 }
 
+/**
+ * En fiendedivision som vi slåss mot: namn, styrka, organisation och erfarenhet blir kända genom
+ * fångar och iakttagelser, avrundade till tiotal. Vart den ska sedan förblir okänt.
+ */
+function fightingUnit(u: Unit): Unit {
+  const ten = (v: number) => Math.round(v / 10) * 10;
+  return { ...redactUnit(u), name: u.name, strength: Math.max(10, ten(u.strength)), org: Math.max(1, ten(u.org)), experience: ten(u.experience ?? 0), ...(u.entrench ? { entrench: Math.round(u.entrench * 10) / 10 } : {}), ...(u.model !== undefined ? { model: u.model } : {}) };
+}
+
 /** Division på nivå 2: typ, plats och nästa steg – inte namn, styrka, organisation eller erfarenhet. */
 function redactUnit(u: Unit): Unit {
   return {
@@ -278,6 +288,9 @@ export function fogView(state: GameState, viewer: NationTag, vision = visionOf(s
     if (s) s.n += n;
     else counts.set(key, { place, owner, kind, size: "few", n });
   };
+  // Motståndarna i strider som vi eller en allierad är med i.
+  const ours = new Set(Object.values(state.battles).filter((b) => inBattleWith(state, viewer, b)).map((b) => b.province));
+  const fighting = new Set([...ours].flatMap((pid) => [...state.battles[pid]!.attackers, ...state.battles[pid]!.defenders]));
   const units: Record<string, Unit> = {};
   for (const u of Object.values(state.units)) {
     if (friend(u.owner)) {
@@ -286,6 +299,7 @@ export function fogView(state: GameState, viewer: NationTag, vision = visionOf(s
     }
     const l = u.landing ? airSeaLevel(state, vision, u.owner, u.location) : landLevel(state, vision, u.owner, u.location);
     if (l === 3) units[u.id] = { ...u, seen: 3 };
+    else if (fighting.has(u.id)) units[u.id] = fightingUnit(u);
     else if (l === 2) units[u.id] = redactUnit(u);
     else if (l === 1) sight(u.location, u.owner, "land");
   }
@@ -319,7 +333,8 @@ export function fogView(state: GameState, viewer: NationTag, vision = visionOf(s
     .map(({ n, ...s }) => ({ ...s, size: (n >= 4 ? "many" : "few") as Sighting["size"] }))
     .sort((a, b) => (a.place + a.owner + a.kind < b.place + b.owner + b.kind ? -1 : 1));
   const battles: GameState["battles"] = {};
-  for (const [pid, b] of Object.entries(state.battles)) if (vision.dist.get(pid) === 0) battles[pid] = b;
+  for (const [pid, b] of Object.entries(state.battles)) if (ours.has(pid)) battles[pid] = battleForParticipant(state, viewer, b);
+    else if (vision.dist.get(pid) === 0) battles[pid] = b;
   const seaBattles: NonNullable<GameState["seaBattles"]> = {};
   for (const [z, b] of Object.entries(state.seaBattles ?? {})) if (vision.dist.get(z) === 0 || vision.radar.has(z) || friend(b.attacker) || friend(b.defender)) seaBattles[z] = b;
   return { units, fleets, wings, sightings, battles, seaBattles };

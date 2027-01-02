@@ -12,19 +12,19 @@ export function TipRow({ label, value, tone }: { label: ReactNode; value: ReactN
 }
 
 /**
- * Knapp i toppraden med en faktaruta: visas när musen står på den eller den har fokus. På pekskärm
+ * Knapp (i toppraden, stridsfönstret m.m.) med en faktaruta: visas när musen står på den eller den har fokus. På pekskärm
  * visar första trycket rutan och det andra öppnar fönstret. Rutan ligger i en portal, eftersom
  * raderna i toppen rullar i sidled och annars skulle klippa den.
  */
-export function TopTip({ label, tip, onClick, className, children }: { label: string; tip: ReactNode; onClick?: () => void; className: string; children: ReactNode }) {
+export function TopTip({ label, tip, onClick, className, children }: { label: string; tip: ReactNode; onClick?: (() => void) | undefined; className: string; children: ReactNode }) {
   const ref = useRef<HTMLButtonElement>(null);
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const [pos, setPos] = useState<{ x: number; top?: number; bottom?: number } | null>(null);
   const touch = useRef(false);
   const show = useCallback(() => {
     const r = ref.current?.getBoundingClientRect();
     if (!r) return;
     const w = Math.min(280, window.innerWidth - 16);
-    setPos({ x: Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)), y: r.bottom + 6 });
+    setPos({ x: Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)), ...(r.bottom > window.innerHeight * 0.55 ? { bottom: window.innerHeight - r.top + 6 } : { top: r.bottom + 6 }) });
   }, []);
   const hide = useCallback(() => setPos(null), []);
   // Tryck någon annanstans stänger rutan på pekskärm.
@@ -57,7 +57,7 @@ export function TopTip({ label, tip, onClick, className, children }: { label: st
       </button>
       {pos &&
         createPortal(
-          <div className="toptip" role="tooltip" style={{ left: pos.x, top: pos.y }}>
+          <div className="toptip" role="tooltip" style={{ left: pos.x, top: pos.top, bottom: pos.bottom }}>
             {tip}
           </div>,
           document.body,
