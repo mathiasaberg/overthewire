@@ -43,6 +43,19 @@ export function resourceFlow(state: GameState, you: NationTag, r: Resource): { m
   return { made, used, trade, net: made - used + trade };
 }
 
+/** Dagar tills lagret är slut med dagens underskott; null när det inte krymper. */
+export function daysLeft(state: GameState, you: NationTag, r: Resource): number | null {
+  const stock = state.economy?.[you]?.stock?.[r] ?? 0;
+  const need = ownNeed(state, you, r);
+  // Tomt lager: förbrukningen är redan nedskuren till det som kommer in, så nettot ser ut som noll.
+  if (need > 0.05 && stock < need * 0.5 && resourceFlow(state, you, r).net < 0.05) return 0;
+  const net = resourceFlow(state, you, r).net;
+  return net < -0.05 ? stock / -net : null;
+}
+
+/** "45 days", eller år när det är långt dit. */
+const longTime = (d: number) => (d >= 730 ? `${Math.round(d / 365)} years` : `${Math.floor(d)} days`);
+
 /** Kort tal för toppraden: 28k, 5.6k, 862, 9.7. */
 function compact(n: number): string {
   const a = Math.abs(n);
@@ -159,7 +172,8 @@ export function ResourceBar({ state, you, onTrade, onProduction }: { state: Game
         const stock = econ.stock?.[r] ?? 0;
         const need = ownNeed(state, you, r);
         const days = need > 0 ? stock / need : Infinity;
-        const low = days < 30;
+        const left = daysLeft(state, you, r);
+        const low = days < 30 || (left !== null && left < 90);
         const synth = r === "oil" ? (econ.synthProduced ?? 0) : r === "rare" ? (econ.synthRareProduced ?? 0) : 0;
         const lost = (state.trades ?? []).filter((t) => t.importer === you && t.resource === r && t.delivered !== undefined).reduce((n, t) => n + t.delivered! / (1 - (t.lost ?? 0)) - t.delivered!, 0);
         return (
@@ -173,7 +187,8 @@ export function ResourceBar({ state, you, onTrade, onProduction }: { state: Game
                 <h4>
                   {RESOURCE_NAMES[r]}: {Math.round(stock).toLocaleString("en-US")}
                 </h4>
-                {Number.isFinite(days) && <TipRow label="Lasts" value={`${days > 999 ? "999+" : Math.floor(days)} days`} tone={low ? "neg" : undefined} />}
+                {left !== null && <TipRow label="Runs out with today's deficit" value={left < 1 ? "now" : `in ${longTime(left)}`} tone={left < 90 ? "neg" : undefined} />}
+                {Number.isFinite(days) && <TipRow label="Covers our use without income" value={`${days > 999 ? "999+" : Math.floor(days)} days`} />}
                 <TipRow label={r === "food" ? "Harvest" : r === "oil" ? "Wells" : "Mines"} value={signed(f.made - synth)} />
                 {synth > 0.05 && <TipRow label="Synthetic (from coal)" value={signed(synth)} />}
                 {Math.abs(f.trade) >= 0.05 && <TipRow label="Trade" value={signed(f.trade)} tone={f.trade > 0 ? "pos" : "neg"} />}
@@ -186,7 +201,10 @@ export function ResourceBar({ state, you, onTrade, onProduction }: { state: Game
             <ResourceIcon resource={r} size={12} />
             <span className="resnums">
               <span className="resval">{compact(stock)}</span>
-              <span className={`resdelta${f.net > 0.05 ? " pos" : f.net < -0.05 ? " neg" : ""}`}>{signed(f.net)}</span>
+              <span className={`resdelta${f.net > 0.05 ? " pos" : f.net < -0.05 ? " neg" : ""}`}>
+                {signed(f.net)}
+                {left !== null && ` · ${left >= 730 ? `${Math.round(left / 365)}y` : `${Math.floor(left)}d`}`}
+              </span>
             </span>
           </TopTip>
         );

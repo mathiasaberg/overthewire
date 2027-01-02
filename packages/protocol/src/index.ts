@@ -224,6 +224,8 @@ export interface StatePatch {
   armies?: Record<string, Army>;
   /** Flygkommandon (skickas tillsammans med arméerna). */
   airCommands?: GameState["airCommands"];
+  /** Nya mätpunkter till statistiken (history.ts). */
+  history?: NonNullable<GameState["history"]>;
   /** Händelser för notiser och logg. */
   events: SimEvent[];
 }
@@ -359,6 +361,7 @@ export function applyPatch(state: GameState, patch: StatePatch): GameState {
   }
   if (patch.armies) next.armies = patch.armies;
   if (patch.airCommands) next.airCommands = patch.airCommands;
+  if (patch.history) next.history = [...(state.history ?? []), ...patch.history];
   if (patch.market) next.market = patch.market;
   if (patch.humanNations) next.humanNations = patch.humanNations;
   if (patch.logistics) {

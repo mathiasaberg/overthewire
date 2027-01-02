@@ -1,3 +1,5 @@
+import { pauseReasons, wantedPause } from "./autopause.js";
+import { playSound, soundFor } from "./sound.js";
 import type { DiploResult } from "./NationDialog.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { applyPatch, type ClientMessage, type PlayerInfo, type SaveInfo, type ServerMessage } from "@otw/protocol";
@@ -14,6 +16,8 @@ export interface GameView {
   speed: number;
   paused: boolean;
   pausedBy: string[];
+  /** Varför spelet pausades automatiskt (tills det startas igen). */
+  pauseNote: string | null;
   lastError: string | null;
   log: LogEntry[];
   /** Chatt mellan spelarna (nyast först). */
@@ -365,6 +369,9 @@ export function useGame(): GameView {
   const [saves, setSaves] = useState<SaveInfo[] | null>(null);
   const [savesNote, setSavesNote] = useState<string | null>(null);
   const [gameNo, setGameNo] = useState(0);
+  const [pauseNote, setPauseNote] = useState<string | null>(null);
+  const pausedRef = useRef(true);
+  const aloneRef = useRef(true);
   const youRef = useRef<string | null>(null);
   const stateRef = useRef<GameState | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
@@ -416,6 +423,9 @@ export function useGame(): GameView {
             setYou(msg.you);
             youRef.current = msg.you?.nation ?? null;
             setPlayers(msg.players);
+            aloneRef.current = msg.players.length <= 1;
+            pausedRef.current = msg.paused;
+            setPauseNote(null);
             setClock((c) => ({ ...c, speed: msg.speed, paused: msg.paused }));
             setScenarios({ current: msg.scenarioId ?? "", list: msg.scenarios ?? [] });
             break;
@@ -427,6 +437,17 @@ export function useGame(): GameView {
             stateRef.current = next;
             setState(next);
             const me = youRef.current;
+            if (me) {
+              const reasons = pauseReasons(next, s, me, msg.events);
+              const sound = soundFor(reasons);
+              if (sound) playSound(sound);
+              const why = aloneRef.current && !pausedRef.current ? wantedPause(reasons) : null;
+              if (why) {
+                pausedRef.current = true; // tills servern svarat
+                ws.send(JSON.stringify({ type: "setPaused", paused: true }));
+                setPauseNote(why);
+              }
+            }
             const results: DiploResult[] = [];
             for (const e of msg.events) {
               if (e.type === "diploAnswered" && e.request.from === me && e.request.kind !== "call") {
@@ -448,9 +469,12 @@ export function useGame(): GameView {
             break;
           }
           case "clock":
+            pausedRef.current = msg.paused;
+            if (!msg.paused) setPauseNote(null);
             setClock({ speed: msg.speed, paused: msg.paused, pausedBy: msg.pausedBy });
             break;
           case "players":
+            aloneRef.current = msg.players.length <= 1;
             setPlayers(msg.players);
             break;
           case "notice": {
@@ -500,5 +524,5 @@ export function useGame(): GameView {
   }, []);
 
   const dismissDiploResult = useCallback(() => setDiploResults((r) => r.slice(1)), []);
-  return { dev, status, state, mapId, you, players, ...clock, lastError, log, chat, send, diploResults, dismissDiploResult, scenarios, saves, savesNote, gameNo };
+  return { dev, status, state, mapId, you, players, ...clock, pauseNote, lastError, log, chat, send, diploResults, dismissDiploResult, scenarios, saves, savesNote, gameNo };
 }

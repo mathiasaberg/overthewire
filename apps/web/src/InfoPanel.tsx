@@ -1,3 +1,4 @@
+import { Flag } from "./Flag.js";
 import { GenBadge } from "./generation.js";
 import { NationLink } from "./NationDialog.js";
 import { ArrivalPicker, tickLabel, type Arrival } from "./arrival.js";
@@ -61,10 +62,6 @@ import { stackOrder } from "./map/counters.js";
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const pct = (v: number) => `${Math.round(v * 100)}%`;
-
-function Flag({ state, tag }: { state: GameState; tag: NationTag }) {
-  return <span className="sideflag" style={{ background: state.nations[tag]?.color ?? "#777" }} />;
-}
 
 /** Snabbvy för en division: mätare och de viktigaste stridsvärdena. Fördjupning via ⓘ. */
 function UnitCard({ state, you, unit, onDetails }: { state: GameState; you: NationTag; unit: Unit; onDetails: (id: UnitId) => void }) {

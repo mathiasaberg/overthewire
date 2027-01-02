@@ -1,3 +1,4 @@
+import type { HistoryPoint } from "./history.js";
 import type { RegionWeather } from "./weather.js";
 /**
  * Kärntyper för spelets tillstånd.
@@ -1309,6 +1310,8 @@ export interface Sighting {
 }
 
 export interface GameState {
+  /** Statistik över tid för statistikfönstret (history.ts). */
+  history?: HistoryPoint[];
   /** Bara i spelarens vy: observationer av främmande trupper som inte identifierats (krigsdimma). */
   sightings?: Sighting[];
   /** Vädret per väderregion (weather.ts). Sätts första timmen. */

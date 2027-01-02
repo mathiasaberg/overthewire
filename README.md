@@ -357,6 +357,15 @@ Flottan byggs i steg (se `plan/design-flotta-flyg.md`). Alla fem stegen är klar
 - **Bygg fartyg** under *Ships* i produktionspanelen; de sjösätts i nationens största egna marinbas som en egen flotta.
 - **Countrar:** flottcountern visar den ledande fartygstypens siluett i en ljus ruta, typbeteckning i den blå listen, antal flottiljer och styrka. Siluetterna är egna SVG-bilder i `apps/web/public/sprites/ships/`, genererade av `tools/sprites/ships.py` (i HoI2-anda, fören åt höger). De används också i flottpanelen och produktionspanelen.
 
+## Påminnelser, paus, statistik och ljud
+
+- **Påminnelser** (`Alerts.tsx`): ikoner i toppraden för avskurna och illa försörjda divisioner, lager som tar slut inom 90 dagar, stillastående industri, lediga forskningsplatser och arméer utan befälhavare. Klick väljer trupperna eller öppnar fönstret.
+- **Lagren** i toppraden visar dagar kvar med dagens underskott, bara när de krymper.
+- **Automatisk paus** (`autopause.ts`), bara när man spelar ensam: loggens flik *Alerts* väljer vad som stannar klockan. Skälet visas överst på kartan.
+- **Statistik** (K, `history.ts`): en mätpunkt var tionde dag för åtta stormakter och de spelade nationerna. Industrin är offentlig, resten syns för egna och allierade.
+- **Ljud** (`sound.ts`): görs med Web Audio, utan ljudfiler. Volymen ställs i spelmenyn.
+- **Flaggor** (`Flag.tsx`): egna förenklade SVG:er. Tyskland har de svartvitröda färgerna med järnkors i stället för hakkors.
+
 ## Arméer och generaler
 
 - **Arméer (kampgrupper)** är namngivna grupper av divisioner. Välj divisioner och välj "+ New army" eller en befintlig armé i Army-väljaren i sidopanelen, eller använd fönstret **Forces** (O). Där byter man namn (klicka på namnet), sätter general, väljer arméns divisioner på kartan och upplöser arméer.

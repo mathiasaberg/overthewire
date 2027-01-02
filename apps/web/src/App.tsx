@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useEscape } from "./escape.js";
 import { dateAt, researchSlots, type Order, type Speed, type UnitId } from "@otw/sim";
+import { Alerts } from "./Alerts.js";
+import { PAUSE_DEFAULT, PAUSE_KEY, PAUSE_TRIGGERS, type PauseTrigger } from "./autopause.js";
+import { Flag } from "./Flag.js";
+import { usePref } from "./prefs.js";
+import { playSound, VOLUME_DEFAULT, VOLUME_KEY } from "./sound.js";
+import { StatsPanel } from "./StatsPanel.js";
 import { ArmiesPanel } from "./ArmiesPanel.js";
 import { DiplomacyPanel, IncomingDiplo } from "./DiplomacyPanel.js";
 import { DiploResultDialog, NationDialog, NationProvider } from "./NationDialog.js";
@@ -23,7 +29,7 @@ export function App() {
   const [peaceWith, setPeaceWith] = useState<string | null>(null);
   // Diplomatifönstret för ett land (öppnas när man klickar på ett landsnamn).
   const [nationOpen, setNationOpen] = useState<string | null>(null);
-  const [panel, setPanel] = useState<"production" | "trade" | "diplomacy" | "research" | "armies" | "politics" | null>(null);
+  const [panel, setPanel] = useState<"production" | "trade" | "diplomacy" | "research" | "armies" | "politics" | "stats" | null>(null);
   // Valet på kartan (för Armies-fönstret) och begäran om att välja divisioner därifrån.
   const [selection, setSelection] = useState<UnitId[]>([]);
   const [help, setHelp] = useState(false);
@@ -102,6 +108,8 @@ export function App() {
         setPanel((o) => (o === "diplomacy" ? null : "diplomacy"));
       } else if (e.key === "u" || e.key === "U") {
         setPanel((o) => (o === "politics" ? null : "politics"));
+      } else if (e.key === "k" || e.key === "K") {
+        setPanel((o) => (o === "stats" ? null : "stats"));
       } else if (e.key === "Escape") {
         // Esc stänger alla fönster ovanpå kartan (kartans egna vyer och val stängs i MapCanvas).
         setPanel(null);
@@ -160,7 +168,7 @@ export function App() {
                 game.send({ type: "join", nation: n.tag, name: name.trim() || "Player" });
               }}
             >
-              {n.name}
+              <Flag state={state} tag={n.tag} size={small ? 11 : 16} /> {n.name}
               {taken.has(n.tag) ? " (taken)" : state.capitulated.includes(n.tag) ? " (defeated)" : ""}
               {n.dormant && <span className="dormantnote">{n.dormant}</span>}
             </button>
@@ -196,7 +204,7 @@ export function App() {
       <header className="topbar">
         <GameMenu onSave={() => game.send({ type: "save" })} onSaves={() => setSavesOpen(true)} onHelp={() => setHelp(true)} bigPanels={bigPanels} onBigPanels={setBigPanels} dev={game.dev} onFog={(fog) => game.send({ type: "dev", fog })} />
         <span className="nation">
-          <span className="flag" style={{ background: state.nations[you.nation]?.color }} />
+          <Flag state={state} tag={you.nation} size={16} />
           <strong>{state.nations[you.nation]?.name}</strong>
         </span>
         {game.dev && !game.dev.fog && (
@@ -236,7 +244,11 @@ export function App() {
           <MenuItem active={armiesOpen} onClick={() => togglePanel("armies")} title="Forces: armies, commanders, air wings and fleets (O)">
             Forces
           </MenuItem>
+          <MenuItem active={panel === "stats"} onClick={() => togglePanel("stats")} title="Statistics over time (K)">
+            Statistics
+          </MenuItem>
         </nav>
+        <Alerts state={state} you={you.nation} onPanel={(p) => setPanel(p)} onUnits={(ids) => (setPanel(null), setSelectRequest((q) => ({ ids, n: (q?.n ?? 0) + 1 })))} />
         <ResourceBar state={state} you={you.nation} onTrade={() => togglePanel("trade")} onProduction={() => togglePanel("production")} />
         <Clock
           date={dateAt(state.startDate, state.tick)}
@@ -265,7 +277,7 @@ export function App() {
           chat={game.chat}
           tick={state.tick}
           startDate={state.startDate}
-          colors={(t) => state.nations[t]?.color ?? "#777"}
+          flag={(t) => <Flag state={state} tag={t} />}
           multiplayer={game.players.length > 1}
           onChat={(text) => game.send({ type: "chat", text })}
           blocked={hasEvent}
@@ -305,12 +317,19 @@ export function App() {
           />
         )}
         {tradeOpen && <TradePanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
+        {panel === "stats" && <StatsPanel state={state} you={you.nation} reveal={!!game.dev && !game.dev.fog} onClose={() => setPanel(null)} />}
         {panel === "politics" && <PoliticsPanel state={state} you={you.nation} onOrder={onOrder} onClose={() => setPanel(null)} />}
         {peaceWith && enemies.includes(peaceWith) && (
           <PeaceDialog key={peaceWith} state={state} you={you.nation} target={peaceWith} onOrder={onOrder} onClose={() => setPeaceWith(null)} />
         )}
         {state.capitulated.includes(you.nation) && <div className="capitulated">{state.nations[you.nation]?.name} has capitulated.</div>}
         {/* Felmeddelandet ligger i kartytan (inte som egen rad i .game-rutnätet, där det tryckte ihop kartan så att den flimrade). */}
+        {game.pauseNote && game.paused && (
+          <div className="pausenote" role="status">
+            <strong>Paused:</strong> {game.pauseNote}
+            <button onClick={() => game.send({ type: "setPaused", paused: false })}>Resume</button>
+          </div>
+        )}
         {game.lastError && (
           <div className="toast" role="status">
             {game.lastError}
@@ -401,6 +420,7 @@ function Clock({
 /** Spelmenyn bakom en ikon längst till vänster: spara, kortkommandon och lämna spelet. */
 function GameMenu({ onSave, onSaves, onHelp, bigPanels, onBigPanels, dev, onFog }: { dev: { fog: boolean } | null; onFog: (on: boolean) => void; onSave: () => void; onSaves: () => void; onHelp: () => void; bigPanels: boolean; onBigPanels: (on: boolean) => void }) {
   const [open, setOpen] = useState(false);
+  const [volume, setVolume] = usePref(VOLUME_KEY, VOLUME_DEFAULT);
   useEscape(open, closeMenu(setOpen));
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -434,6 +454,10 @@ function GameMenu({ onSave, onSaves, onHelp, bigPanels, onBigPanels, dev, onFog 
               {dev.fog ? "✓ " : ""}Fog of war (dev)
             </button>
           )}
+          <label className="volume">
+            Sound {volume === 0 ? "off" : `${volume}%`}
+            <input type="range" min={0} max={100} step={10} value={volume} onChange={(e) => setVolume(Number(e.target.value))} onPointerUp={() => playSound("done")} aria-label="Sound volume" />
+          </label>
           <button role="menuitem" onClick={() => (onHelp(), setOpen(false))}>
             Keyboard shortcuts
           </button>
@@ -469,7 +493,7 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
 const SHORTCUTS: [string, string][] = [
   ["Space", "Pause / resume"],
   ["1–5", "Game speed"],
-  ["P · T · F · N · O", "Production · Trade · Research · Diplomacy · Forces"],
+  ["P · T · F · N · O · U · K", "Production · Trade · Research · Diplomacy · Forces · Politics · Statistics"],
   ["V · R · G · B · L · E", "Supply · Resources · Factions · Naval · Air · Weather map"],
   ["M", "Move the selected divisions"],
   ["H", "Halt"],
@@ -490,7 +514,7 @@ function EventLog({
   chat,
   tick,
   startDate,
-  colors,
+  flag,
   multiplayer,
   onChat,
   blocked,
@@ -499,7 +523,7 @@ function EventLog({
   chat: ChatEntry[];
   tick: number;
   startDate: string;
-  colors: (tag: string) => string;
+  flag: (tag: string) => ReactNode;
   multiplayer: boolean;
   onChat: (text: string) => void;
   /** Ett event eller en kris visas: popuperna väntar tills den är besvarad. */
@@ -521,6 +545,7 @@ function EventLog({
       /* privat läge */
     }
   };
+  const [pauseOn, setPauseOn] = usePref<PauseTrigger[]>(PAUSE_KEY, PAUSE_DEFAULT);
   const [tab, setTab] = useState<"events" | "chat" | "popups">("events");
   // Dubbelklick på loggen gör den 50 % högre, och tillbaka (sparas).
   const [tall, setTallRaw] = useState(() => {
@@ -590,7 +615,7 @@ function EventLog({
         )}
       </div>
       <p className="eventfoot">
-        Shown because “{catName(first.cat)}” is ticked under Popups in the log.
+        Shown because “{catName(first.cat)}” is ticked under Alerts in the log.
       </p>
     </div>
   );
@@ -631,8 +656,8 @@ function EventLog({
         <button className={tab === "chat" && open ? "active" : ""} onClick={() => (setTab("chat"), setOpen(true))}>
           Chat{badge(unread, "messages")}
         </button>
-        <button className={tab === "popups" && open ? "active" : ""} onClick={() => (setTab("popups"), setOpen(true))} title="Choose which events also pop up as a dialog">
-          Popups
+        <button className={tab === "popups" && open ? "active" : ""} onClick={() => (setTab("popups"), setOpen(true))} title="Choose which events pop up as a dialog or pause the game">
+          Alerts
         </button>
         {!open && latest && (
           <span className={`logpeek ${latest.tone}`} onClick={() => (setOpen(true), setTab("events"))} title="Show the log">
@@ -644,13 +669,23 @@ function EventLog({
         </button>
       </div>
       {!open ? null : tab === "popups" ? (
-        <div className="loglist">
+        <div className="loglist alertprefs">
+          <section>
+          <p className="prodnote">Pause the game when…{multiplayer ? " (only when you play alone)" : ""}</p>
+          {PAUSE_TRIGGERS.map((c) => (
+            <label key={c.id} className="popupcat">
+              <input type="checkbox" checked={pauseOn.includes(c.id)} onChange={() => setPauseOn(pauseOn.includes(c.id) ? pauseOn.filter((p) => p !== c.id) : [...pauseOn, c.id])} /> {c.name}
+            </label>
+          ))}
+          </section>
+          <section>
           <p className="prodnote">Everything goes to the log. Ticked kinds of events also pop up as a dialog that you close with OK.</p>
           {LOG_CATEGORIES.map((c) => (
             <label key={c.id} className="popupcat">
               <input type="checkbox" checked={popupCats.includes(c.id)} onChange={() => togglePopup(c.id)} /> {c.name}
             </label>
           ))}
+          </section>
         </div>
       ) : tab === "events" ? (
         <div className="loglist">
@@ -667,7 +702,7 @@ function EventLog({
             {chat.length === 0 && <p className="prodnote">{multiplayer ? "No messages yet." : "Chat with the other players here once they have joined."}</p>}
             {chat.map((c) => (
               <div key={c.id} className="logentry chatline">
-                <span className="logdate">{shortDate(startDate, c.tick)}</span> <span className="sideflag" style={{ background: colors(c.nation) }} />{" "}
+                <span className="logdate">{shortDate(startDate, c.tick)}</span> {flag(c.nation)}{" "}
                 <strong>{c.from}</strong>: {c.text}
               </div>
             ))}

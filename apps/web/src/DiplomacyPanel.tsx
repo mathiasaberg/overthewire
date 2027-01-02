@@ -1,3 +1,4 @@
+import { Flag } from "./Flag.js";
 import { Fragment, useState } from "react";
 import { RelationBar, useOpenNation } from "./NationDialog.js";
 import { RESOURCE_NAMES,
@@ -113,7 +114,7 @@ export function DiplomacyPanel({
             <span className="dlabel">At war with</span>{" "}
             {enemiesOf.map((t) => (
               <button key={t} className="warchip" onClick={() => openNation(t)} title={`${name(t)}: peace terms and diplomacy`}>
-                <span className="sideflag" style={{ background: state.nations[t]?.color }} /> {name(t)}
+                <Flag state={state} tag={t} /> {name(t)}
               </button>
             ))}
           </div>

@@ -1043,3 +1043,27 @@ button.danger { background: #8b2e1f; color: #fff; border-color: #8b2e1f; }
   .game.bigpanels .armiespanel .branchcols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 }
 .lawpick.three { grid-template-columns: repeat(3, 1fr); }
+.natflag { display: inline-block; vertical-align: -0.12em; margin-right: 2px; flex: none; outline: 1px solid rgba(0, 0, 0, 0.45); }
+/* --- Påminnelser, automatisk paus, volym och statistik --- */
+.alerts { order: 11; display: flex; align-items: center; gap: 4px; margin-left: 6px; }
+.alertbtn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 32px; min-height: 32px; padding: 0 7px; border: 1px solid #a8862a; border-radius: 4px; background: #4a3f1c; color: #f5d878; font: inherit; font-size: 0.85em; font-variant-numeric: tabular-nums; cursor: pointer; }
+.alertbtn:hover { background: #5f5124; }
+.alertbtn.urgent { border-color: #d4513c; background: #6a2418; color: #ffd9cf; }
+.alertbtn.urgent:hover { background: #823022; }
+.pausenote { position: absolute; z-index: 7; top: 10px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; max-width: calc(100% - 24px); box-sizing: border-box; padding: 7px 12px; background: #c9a227; color: #1d1b16; border: 1px solid #1d1b16; border-radius: 4px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
+.pausenote button { min-height: 30px; padding: 0 12px; }
+.volume { color: var(--ink); display: flex; flex-direction: column; gap: 2px; padding: 6px 12px; }
+.volume input { width: 100%; margin: 0; padding: 0; }
+.statstabs, .statslegend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.statstabs button.on { background: #2b2a24; color: #efe6cf; }
+.statslegend button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 4px; min-height: 30px; font-size: 0.9em; }
+.statslegend i { width: 14px; height: 3px; border-radius: 2px; }
+.statslegend .off { opacity: 0.4; text-decoration: line-through; }
+.statschart { max-width: 1000px; overflow-x: auto; }
+.statschart svg { display: block; width: 100%; min-width: 560px; height: auto; touch-action: pan-x pan-y; }
+.statschart text { font-size: 12px; fill: #2b2a24; font-variant-numeric: tabular-nums; }
+.statstable { max-width: 1000px; }
+.statstable caption { text-align: left; font-weight: bold; padding: 6px 0; }
+.statstable th.on { text-decoration: underline; }
+.statstable th:first-child, .statstable td:first-child { text-align: left; white-space: nowrap; }
+.alertprefs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 24px; }

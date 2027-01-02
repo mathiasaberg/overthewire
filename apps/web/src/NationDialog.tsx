@@ -1,3 +1,4 @@
+import { Flag } from "./Flag.js";
 /**
  * Diplomatifönstret per land (plan/design-diplomati-2.md § 4) och svarsrutan (§ 3).
  *
@@ -316,7 +317,7 @@ export function NationDialog({
         ×
       </button>
       <h2>
-        <span className="fchip big" style={{ background: n.color }} /> {n.name}
+        <Flag state={state} tag={target} size={18} /> {n.name}
         {state.humanNations.includes(target) && <span className="human" title="Human player"> ●</span>}
       </h2>
       <p className="prodnote">

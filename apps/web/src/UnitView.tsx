@@ -1,3 +1,4 @@
+import { Flag } from "./Flag.js";
 import { GenBadge } from "./generation.js";
 import { symbolOf, WeatherIcon } from "./weatherSymbols.js";
 import { allied, modelLabel, genericModelLabel, brigadeModelLabel, canCommand,
@@ -311,7 +312,13 @@ export function BattleView({
     return (
       <div className="bside">
         <h3>
-          {title}: {owners.map((o) => state.nations[o]?.name ?? o).join(", ")}
+          {title}:{" "}
+          {owners.map((o, i) => (
+            <span key={o}>
+              {i > 0 && ", "}
+              <Flag state={state} tag={o} /> {state.nations[o]?.name ?? o}
+            </span>
+          ))}
         </h3>
         <div className="bmods">
           <span title="Their fire after all modifiers">

@@ -1,3 +1,4 @@
+import { historyView } from "../src/history.js";
 import { oilCrisis } from "../src/amphibai.js";
 import { CIVIL_OIL_FLOOR, runResources } from "../src/resources.js";
 import { industryShare, setOccupation } from "../src/occupation.js";
@@ -4800,5 +4801,19 @@ describe("delning av råvaror", () => {
     runAITrade(s, []);
     const ger = s.trades.filter((t) => t.importer === "GER" && t.resource === "oil").reduce((n, t) => n + t.amount, 0);
     expect(ger).toBeGreaterThan(3);
+  });
+});
+
+describe("statistiken", () => {
+  it("mäter var tionde dag och döljer främmande nationers hemliga tal", () => {
+    const s = makeState();
+    s.humanNations = ["GER", "POL"];
+    economyOf(s, "GER");
+    economyOf(s, "POL");
+    run(s, 24 * 25);
+    expect(s.history!.map((p) => p.tick / 24)).toEqual([1, 10, 20]);
+    const p = historyView(s, "GER", s.history![1]!);
+    expect(p.nations.GER!.divisions).toBeDefined();
+    expect(Object.keys(p.nations.POL!)).toEqual(["ic"]);
   });
 });

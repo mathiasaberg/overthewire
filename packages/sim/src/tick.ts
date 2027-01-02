@@ -1,3 +1,4 @@
+import { recordHistory } from "./history.js";
 import { dailyRelations } from "./relations.js";
 import { maintainAdmirals, runAIAdmirals } from "./admirals.js";
 import { maintainAirCommands, runAIAirCommands } from "./aircommands.js";
@@ -316,6 +317,7 @@ export function step(state: GameState): SimEvent[] {
     dailyDissent(state, events);
     dailyPolicy(state);
     expireModifiers(state);
+    recordHistory(state);
     events.push({ type: "newDay", tick: state.tick });
   }
   return events;

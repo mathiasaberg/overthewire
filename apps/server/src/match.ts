@@ -1,4 +1,4 @@
-import { allied, applyOrder, buildingsOf, economyView, marketOf, researchView, fogView, knownBuildingsAt, rememberBuildings, SPEED_MS_PER_TICK, step, visionOf, type FogView, type GameState, type KnownBuildings, type Province, type SimEvent, type Speed, type Unit, type Vision } from "@otw/sim";
+import { historyView, type HistoryPoint, allied, applyOrder, buildingsOf, economyView, marketOf, researchView, fogView, knownBuildingsAt, rememberBuildings, SPEED_MS_PER_TICK, step, visionOf, type FogView, type GameState, type KnownBuildings, type Province, type SimEvent, type Speed, type Unit, type Vision } from "@otw/sim";
 import { diplomacyOf, type ClientMessage, type PlayerInfo, type ServerMessage, type StatePatch } from "@otw/protocol";
 import { openSave } from "./restore.js";
 import { cleanName, deleteSave, findSave, importSave, isAutosave, listSaves, saveName, writeAutosave, writeBackup, writeSave } from "./saves.js";
@@ -646,6 +646,12 @@ export class Match {
       sent.logistics = logisticsJson;
       changed = true;
     }
+    const history = this.state.history ?? [];
+    if (history.length > sent.history) {
+      part.history = this.historyFor(key, sent.history);
+      sent.history = history.length;
+      changed = true;
+    }
     const armies = this.armiesFor(key);
     const airCommands = this.airCommandsFor(key);
     const armiesJson = JSON.stringify([armies, airCommands]);
@@ -657,6 +663,12 @@ export class Match {
     }
     changed ||= part.units.length > 0 || part.removedUnits.length > 0 || !!part.fleets || !!part.fleetsRemoved || !!part.wings || !!part.wingsRemoved;
     return changed ? part : null;
+  }
+
+  /** Statistikens mätpunkter från och med `from`, med det som vyn får se. */
+  private historyFor(key: string, from = 0): HistoryPoint[] {
+    const points = (this.state.history ?? []).slice(from);
+    return key === "*" ? points : points.map((p) => historyView(this.state, key, p));
   }
 
   private econCache = new Map<string, { tick: number; version: number; economy: NonNullable<GameState["economy"]>; research: NonNullable<GameState["research"]>; economyJson: string; researchJson: string }>();
@@ -721,12 +733,13 @@ export class Match {
       seaBattles: JSON.stringify(view.seaBattles),
       sightings: JSON.stringify(view.sightings),
       armies: JSON.stringify([armies, airCommands]),
+      history: this.state.history?.length ?? 0,
     });
     conn.send({
       type: "welcome",
       mapId: this.mapId,
       you: conn.player,
-      snapshot: { ...this.state, provinces, knownBuildings: undefined, ...this.logisticsFor(key), economy: this.economyFor(key).economy, research: this.economyFor(key).research, market: this.market, units: view.units, fleets: view.fleets, wings: view.wings, battles: view.battles, seaBattles: view.seaBattles, sightings: view.sightings, armies, airCommands },
+      snapshot: { ...this.state, history: this.historyFor(key), provinces, knownBuildings: undefined, ...this.logisticsFor(key), economy: this.economyFor(key).economy, research: this.economyFor(key).research, market: this.market, units: view.units, fleets: view.fleets, wings: view.wings, battles: view.battles, seaBattles: view.seaBattles, sightings: view.sightings, armies, airCommands },
       speed: this.speed,
       paused: this.pausedBy.size > 0,
       players: this.players(),
@@ -781,10 +794,12 @@ interface ViewerSent {
   seaBattles: string;
   sightings: string;
   armies: string;
+  /** Antal mätpunkter som skickats. */
+  history: number;
 }
 
 function emptySent(): ViewerSent {
-  return { economy: "", research: "", logistics: "", buildings: new Map(), units: new Map(), fleets: new Map(), wings: new Map(), battles: "", seaBattles: "", sightings: "", armies: "" };
+  return { economy: "", research: "", logistics: "", buildings: new Map(), units: new Map(), fleets: new Map(), wings: new Map(), battles: "", seaBattles: "", sightings: "", armies: "", history: 0 };
 }
 
 /** En provins byggen som vyn ser dem (patchen `buildings`). */

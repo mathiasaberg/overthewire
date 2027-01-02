@@ -1,3 +1,4 @@
+import { Flag } from "./Flag.js";
 import { GenBadge } from "./generation.js";
 import { shipSpriteUrl } from "./shipSprites.js";
 import { canCommand,
@@ -365,7 +366,7 @@ export function FleetPanel({
             </strong>
           )}
           <span>
-            <span className="sideflag" style={{ background: state.nations[owner]?.color ?? "#777" }} /> {state.nations[owner]?.name ?? owner} ·{" "}
+            <Flag state={state} tag={owner} /> {state.nations[owner]?.name ?? owner} ·{" "}
             {placeName(state, fleets[0]!.location)}
           </span>
         </div>

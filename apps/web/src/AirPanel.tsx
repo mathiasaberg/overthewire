@@ -1,3 +1,4 @@
+import { Flag } from "./Flag.js";
 import { GenBadge } from "./generation.js";
 import { useState } from "react";
 import { canCommand, MISSIONS_BY_ROLE, AIR_COMMAND_LIMIT, AIR_RANK_NAMES, airCommandFactor, availableAirCommanders, commandWings, commanderCommand, leaderRank, leaderTitle, rankTitle, TRAIT_INFO, type AirCommand, allied, MISSION_NAMES, MAX_MISSION_DAYS, airTypeOf, baseCapacityFactor, missionBlocker, wingsAt, type AirMissionType, type GameState, type NationTag, type Order, type Wing } from "@otw/sim";
@@ -88,7 +89,7 @@ export function AirPanel({
             </strong>
           )}
           <span>
-            <span className="sideflag" style={{ background: state.nations[owner]?.color ?? "#777" }} /> {state.nations[owner]?.name ?? owner} · {p?.name ?? base}
+            <Flag state={state} tag={owner} /> {state.nations[owner]?.name ?? owner} · {p?.name ?? base}
           </span>
         </div>
         <button onClick={onClose} aria-label="Close" title="Deselect (Esc)">
@@ -311,7 +312,7 @@ export function AirCombatView({ state, you, place, onClose }: { state: GameState
             <ul className="airstrikes">
               {r.strikes.map((x, j) => (
                 <li key={j}>
-                  <span className="sideflag" style={{ background: state.nations[x.tag]?.color ?? "#777" }} /> <strong>{x.wing}</strong>: {x.text}
+                  <Flag state={state} tag={x.tag} /> <strong>{x.wing}</strong>: {x.text}
                 </li>
               ))}
             </ul>
@@ -320,7 +321,7 @@ export function AirCombatView({ state, you, place, onClose }: { state: GameState
             {r.sides.map((side) => (
               <div key={side.tag} className="bside">
                 <h4>
-                  <span className="sideflag" style={{ background: state.nations[side.tag]?.color ?? "#777" }} /> {state.nations[side.tag]?.name ?? side.tag}
+                  <Flag state={state} tag={side.tag} /> {state.nations[side.tag]?.name ?? side.tag}
                   {side.tag === you ? " (you)" : ""}
                 </h4>
                 <ul className="shiplist">
